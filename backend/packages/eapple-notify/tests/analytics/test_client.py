@@ -655,6 +655,12 @@ async def test_huge_api_response_rejected_without_content_length(monkeypatch):
             "paid_subscriptions",
         ),
         (
+            "App Store Subscription State Report Standard",
+            "Date\tApp Apple Identifier\tState Metric\tAuto-Renew Status\tCounts",
+            f"{DAY}\t123\tFull price\tAuto-renew on\t7\n{DAY}\t123\tVoluntary churn\t\t2",
+            "auto_renewing_subscriptions",
+        ),
+        (
             "App Store Subscription Event Report Standard",
             "Event Date\tApp Apple Identifier\tEvent Group\tEvent Name\tCounts",
             f"{DAY}\t123\tPaid subscription start\tFull price subscription start activation\t7",

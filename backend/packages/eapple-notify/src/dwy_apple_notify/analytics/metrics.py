@@ -21,6 +21,9 @@ METRIC_KEYS = (
     "proceeds_usd",
     "refunds_usd",
     "refund_count",
+    "active_subscriptions",
+    "auto_renewing_subscriptions",
+    "non_renewing_subscriptions",
     "paid_subscriptions",
     "paid_offer_subscriptions",
     "free_trials",
@@ -33,11 +36,19 @@ METRIC_KEYS = (
     "billing_recoveries",
     "trial_starts",
 )
+_RENEWAL_KEYS = ("auto_renewing_subscriptions", "non_renewing_subscriptions")
 _GROUPS = {
     DOWNLOADS: ("first_downloads", "redownloads"),
     DISCOVERY: ("impressions", "page_views"),
     PURCHASES: ("sales_usd", "proceeds_usd", "refunds_usd", "refund_count"),
-    STATE: ("paid_subscriptions", "paid_offer_subscriptions", "free_trials", "billing_issues"),
+    STATE: (
+        "active_subscriptions",
+        *_RENEWAL_KEYS,
+        "paid_subscriptions",
+        "paid_offer_subscriptions",
+        "free_trials",
+        "billing_issues",
+    ),
     EVENTS: (
         "paid_starts",
         "offer_conversions",
@@ -62,17 +73,16 @@ _EVENT_GROUPS = {
     "exits",
     "extensions",
 }
-_STATES = {
-    "Free trials",
-    "Paid offers",
-    "Full price",
-    "Preserved price",
-    "Contingent price",
+_PAID_PLAN_STATES = {"Full price", "Preserved price", "Contingent price"}
+_ACTIVE_STATES = _PAID_PLAN_STATES | {"Free trials", "Paid offers"}
+_STATES = _ACTIVE_STATES | {
     "Grace period",
     "Billing retry",
     "Suspended",
     "Voluntarily churned",
     "Involuntarily churned",
+    "Voluntary churn",
+    "Involuntary churn",
 }
 
 
@@ -119,6 +129,7 @@ def aggregate_reports(
         totals = {key: Decimal(0) for key in _GROUPS[source]}
         matching = 0
         unrecognized = False
+        renewal_status_missing = False
         for row in rows:
             try:
                 day = date.fromisoformat(row["Event Date" if source == EVENTS else "Date"])
@@ -171,7 +182,16 @@ def aggregate_reports(
                         state = row["State Metric"]
                         if state not in _STATES:
                             unrecognized = True
-                        if state in {"Full price", "Preserved price", "Contingent price"}:
+                        if state in _ACTIVE_STATES:
+                            totals["active_subscriptions"] += count
+                            renewal = row.get("Auto-Renew Status")
+                            if renewal == "Auto-renew on":
+                                totals["auto_renewing_subscriptions"] += count
+                            elif renewal == "Auto-renew off":
+                                totals["non_renewing_subscriptions"] += count
+                            elif count:
+                                renewal_status_missing = True
+                        if state in _PAID_PLAN_STATES:
                             totals["paid_subscriptions"] += count
                         if state in {"Grace period", "Billing retry", "Suspended"}:
                             totals["billing_issues"] += count
@@ -205,7 +225,12 @@ def aggregate_reports(
                 metrics[key] = AnalyticsValue(source=source, currency="USD" if key.endswith("_usd") else None)
             messages.append(source + ": unrecognized event category; affected metrics are unavailable")
         elif matching:
+            if renewal_status_missing:
+                messages.append(source + ": auto-renew status is missing or unrecognized for active rows")
             for key, value in totals.items():
+                if key in _RENEWAL_KEYS and renewal_status_missing:
+                    metrics[key] = AnalyticsValue(source=source)
+                    continue
                 metrics[key] = AnalyticsValue(
                     value=value,
                     status="available",
@@ -223,7 +248,7 @@ def aggregate_reports(
             "refund_count is negative Purchases quantity, excluding partial refund transaction counts",
             "Unique Counts and Paying Users are not summed; official store conversion rate is unavailable",
             "page_views counts only Page view events with Page Type Product page",
-            "Paid subscriptions are Paid plans; paid offers and free trials are separate stocks",
+            "Active subscriptions include paid plans, paid offers and free trials",
         )
     )
     return AppleBusinessSnapshot(

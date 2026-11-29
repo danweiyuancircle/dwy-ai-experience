@@ -222,6 +222,38 @@ def test_unknown_subscription_state_is_unavailable_without_grouping():
     assert snapshot.metrics["paid_subscriptions"].value is None
 
 
+@pytest.mark.parametrize(
+    ("renewal", "expected"),
+    [("Auto-renew on", 15), ("Auto-renew off", 11), ("", None), ("Unknown", None), (None, None)],
+)
+def test_active_and_auto_renewing_subscriptions_use_apple_state_rows(renewal, expected):
+    from dwy_apple_notify.analytics.metrics import STATE
+
+    def row(state, count, status=None):
+        return {
+            "Date": str(DAY), "App Apple Identifier": "123", "State Metric": state, "Counts": str(count),
+            **({"Auto-Renew Status": status} if status is not None else {}),
+        }
+
+    result = aggregate_reports("123", DAY, {STATE: [
+        row("Full price", 54, "Auto-renew off"),
+        row("Full price", 11, "Auto-renew on"),
+        row("Paid offers", 3, renewal),
+        row("Free trials", 1, renewal),
+        row("Grace period", 2, "Auto-renew on"),
+        row("Voluntary churn", 8, ""),
+        row("Involuntary churn", 1, ""),
+    ]})
+    assert result.metrics["active_subscriptions"].value == 69
+    assert result.metrics["paid_subscriptions"].value == 65
+    auto_renewing = result.metrics["auto_renewing_subscriptions"]
+    non_renewing = result.metrics["non_renewing_subscriptions"]
+    assert auto_renewing.value == expected
+    assert auto_renewing.status == ("unavailable" if expected is None else "available")
+    assert non_renewing.value == (None if expected is None else 69 - expected)
+    assert non_renewing.status == auto_renewing.status
+
+
 def test_unknown_event_category_does_not_claim_zero_and_missing_rows_stay_unknown():
     from dwy_apple_notify.analytics.metrics import DOWNLOADS, EVENTS
 

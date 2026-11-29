@@ -15,6 +15,9 @@ _LABELS = {
     "proceeds_usd": "收益",
     "refunds_usd": "退款金额",
     "refund_count": "负购买数量（非退款总笔数）",
+    "active_subscriptions": "有效订阅（含试用）",
+    "auto_renewing_subscriptions": "其中开启自动续费",
+    "non_renewing_subscriptions": "其中关闭自动续费",
     "paid_subscriptions": "付费订阅存量",
     "paid_offer_subscriptions": "付费优惠订阅存量",
     "free_trials": "免费试用存量",
@@ -29,7 +32,10 @@ _LABELS = {
     "review_count": "评论数（UTC 创建日）",
     "low_star_reviews": "低星评论（UTC 创建日，1–2 星）",
 }
-_STOCKS = {"paid_subscriptions", "paid_offer_subscriptions", "free_trials", "billing_issues"}
+_STOCKS = {
+    "active_subscriptions", "auto_renewing_subscriptions", "non_renewing_subscriptions",
+    "paid_subscriptions", "paid_offer_subscriptions", "free_trials", "billing_issues",
+}
 _NONADDITIVE = {"impressions", "page_views", "store_conversion_rate"}
 _DISCOVERY_COUNTS = "App Store Discovery and Engagement Standard"
 _DIMENSIONS = {
@@ -109,7 +115,7 @@ def _change(current, previous, *, stock=False, label="变化"):
 def apple_business_digest_content(
     app_name, snapshots, *, period="daily", comparison=(), week_comparison=()
 ) -> list[str]:
-    """逐项展示数值或无数据，每段 ≤2000 UTF-16 码元；周流量只累计连续完整七天。"""
+    """仅展示可用数据，每段不超过 2000 UTF-16 码元。周流量按连续完整七天累计。"""
     snapshots, previous = (
         sorted(snapshots, key=lambda s: s.report_date),
         sorted(comparison, key=lambda s: s.report_date),
@@ -138,7 +144,6 @@ def apple_business_digest_content(
     for key, label in _LABELS.items():
         value = _metric(snapshots, key, weekly)
         if not _available(value) or (key.endswith("_usd") and value.currency != "USD"):
-            lines.append(f"{label}：无数据")
             continue
         rendered = _number(value, key)
         money_present |= key.endswith("_usd")
@@ -159,7 +164,6 @@ def apple_business_digest_content(
         prefix = label + " Top 3（可见部分，不代表全量覆盖）："
         dimensions = [snap.breakdowns.get(key) for snap in snapshots]
         if any(d is None for d in dimensions):
-            lines.append(prefix + "无数据")
             continue
         totals = {}
         for dimension in dimensions:
@@ -167,7 +171,6 @@ def apple_business_digest_content(
                 totals[name] = totals.get(name, Decimal(0)) + count
         top = sorted(totals, key=lambda name: (-totals[name], name))[:3]
         if not top:
-            lines.append(prefix + "无数据")
             continue
         top += [
             name
@@ -178,7 +181,8 @@ def apple_business_digest_content(
             prefix
             + "；".join(f"{_bounded(name, 64)} {totals[name]:f}" for name in top)
         )
-    # 内部状态和诊断备注留在快照，缺失字段在正文统一显示无数据。
+    if not lines:
+        lines.append("本期暂无可展示的数据。")
     if money_present:
         header_lines.append("金额：Apple 报表 USD 估算，非最终到账。")
     if comparison_used:
