@@ -1,6 +1,6 @@
 ---
 name: dwy-git-commit
-description: "准备 git commit、写 commit message、处理 git pull / rebase 冲突、做提交前检查时必须使用（即使用户没说 skill 名）。先 fetch 再 rebase，冲突未清零不提交；暂存区不进密钥；message 用约定 type；删掉 AI 署名。只改代码、不提交时不要用。"
+description: "准备 git commit、写 commit message、处理 git pull / rebase 冲突、做提交前检查时必须使用（即使用户没说 skill 名）。先 fetch 再 rebase，盘点工作区并复查提交后余项，审查暂存区、提交消息和 AI 署名。只改代码、不提交时不要用。"
 ---
 
 # Git 提交
@@ -15,10 +15,11 @@ description: "准备 git commit、写 commit message、处理 git pull / rebase 
 
 1. 拉取远程并处理完全部冲突
 2. 安全写法检查
-3. 审查暂存改动中的临时代码并扫描敏感信息
-4. 变更范围确认
+3. 盘点工作区，处置未跟踪文件，按范围暂存
+4. 审查暂存改动中的临时代码并扫描敏感信息
 5. Scope 与 message 格式
-6. 删掉 AI 署名
+6. 删掉 AI 署名并提交
+7. 复查工作区并处理本次任务遗留项
 
 ## 2. 先同步远程
 
@@ -72,7 +73,15 @@ git commit -F /tmp/commit-msg.txt
 
 message 内无单引号时，可以用单引号：`git commit -m 'feat: 支持 runConcurrent'`。
 
-## 4. 暂存区审查
+## 4. 工作区盘点与暂存
+
+暂存前运行 `git status --short --untracked-files=all`，查看已暂存、未暂存和未跟踪的文件。开发与提交在同一任务时，开工前先记录工作区状态，结合本次实际操作区分已有改动和本次产物。按用户授权的提交范围逐项处理：
+
+- **需要交付**：源码、正式测试和 fixture、迁移、锁文件、文档、团队共享配置等，按路径暂存。预期交付的文件未出现在状态里时，用 `git check-ignore -v -- <路径>` 排查是否被现有规则误忽略。暂存后核对 `git diff --cached`，避免漏交或带入无关改动。
+- **只需在本地保留**：确认团队各环境都会生成且无需入库的产物时，用仓库 `.gitignore`，并将规则纳入本次提交。仅当前仓库副本使用的产物，用本地 `.git/info/exclude`。用 `git check-ignore -v -- <路径>` 验证规则命中。对 `.agent/`、`.codes/`、`.cloud/` 等工具目录，先核实实际用途，按具体路径忽略缓存、日志或会话状态，保留共享配置和示例。已跟踪文件不会因添加忽略规则而停止跟踪，涉及停止跟踪时先确认范围。
+- **无关或归属不明**：保留用户原有改动。归属不明时列出具体路径和原因，已暂存的可疑内容先核对范围，再执行提交。不要为了让状态干净而批量暂存、忽略或删除。
+
+## 5. 暂存区审查
 
 每次提交前，AI 主动审阅 `git diff --cached`，包括新文件和配置变更。即使没有临时标记、hook 已通过，也要根据需求、调用方和实际启用的配置判断代码用途。例如，同一个模拟服务仅由自动化测试注入时可正常提交；若应用启动时把真实服务换成了它，即使类名没有 mock，也要指出哪些业务操作会得到模拟结果。固定返回值或成功提示本身不足以判定为临时代码，须核对其触发条件和预期行为。
 
@@ -90,7 +99,7 @@ message 内无单引号时，可以用单引号：`git commit -m 'feat: 支持 r
 
 命中后停止，输出 `文件名:行号:命中片段` 和改法（`.gitignore`、改环境变量、换占位符）。用户确认后才能继续。用户强制提交时，message body 追加 `GIT-SECURITY: 用户已确认提交此内容`。
 
-## 5. 范围与 message
+## 6. 范围与 message
 
 先看 `git diff --cached`。一条 subject 说不清这次改动，就拆 commit。
 
@@ -108,7 +117,7 @@ Scope 按变更模块和仓库现有习惯。单模块优先加 scope。跨模�
 - `refactor(backend): 提取分页逻辑为共享工具`
 - `fix(eui)!: 重构 EDialog open 属性为 v-model:open`
 
-## 6. AI 署名
+## 7. AI 署名
 
 提交前看完整的 commit 命令和 message 文件。有 AI 署名就删掉再提交。环境会自己往命令里塞署名（例如 `Co-authored-by: Cursor <cursoragent@cursor.com>`），看见就去掉。
 
@@ -117,3 +126,7 @@ hook 会拦：`Co-Authored-By:`、`Generated with`、Claude / ChatGPT / GPT / Co
 名单里没有的，提交前自己判断。一行只要是在给 AI 工具、模型、Agent、机器人署名，或声明这段提交由 AI 生成、协助、代写，就删。人写的正常说明留着。
 
 不要加 `--trailer`，不要多一条 `-m` 放署名，不要把署名留在 `-F` 的文件里。hook 拦住之后删掉再交，不绕过 hook。
+
+## 8. 提交后复查
+
+再次运行 `git status --short --untracked-files=all`。本次任务遗留的交付文件继续走暂存、审查和提交，需保留的本地产物按上述规则处理。拆分提交时在最后一笔提交后核对本次任务的全部文件。交付时说明仍留在工作区的无关改动或归属待确认的文件及其原因。
