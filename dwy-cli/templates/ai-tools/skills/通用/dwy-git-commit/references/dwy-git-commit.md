@@ -13,3 +13,4 @@ description: Git 提交硬约束（先同步远程、敏感信息、message 格�
 4. 格式 `<type>(<scope>): <subject>`。`type` 只用 `feat` / `fix` / `refactor` / `chore` / `docs` / `test` / `perf` / `style` / `ci`。subject 用中文动宾，不超过 72 字。
 5. 删掉 AI 署名和「由 AI 生成」声明，含环境自动塞入的 `Co-authored-by`。hook 拦住就删掉再交，不绕过。
 6. 提交前盘点完整工作区，提交后复查。本次任务的交付文件按路径纳入提交，本地产物按用途设置忽略，保留无关改动并说明剩余项。处置步骤以 `dwy-git-commit` Skill 为准。
+7. 本次 Changelog 新增、删除或改号的版本条目须同步处理对应 tag，按 `dwy-git-commit` 核对版本、提交与本地和远端状态。推送或删除远端 tag 依各自授权执行。
