@@ -1,5 +1,7 @@
 # Mac 设计规范与组件复用
 
+- 评审自定义 `.glass`、`.glassEffect` 或 `.floating` 时，先确认它悬浮在哪块可见内容上，并检查父容器是否把样式传给无关子控件。系统导航、工具栏和 sheet 采用平台外观；表单、列表和弹窗内部操作使用标准控件。分别验证可见外形与命中范围。使用 AppleAppKit 时参照其 `apple/Docs/COMPONENT_SPECIFICATIONS.md` 的 Liquid Glass 适用范围。[Apple HIG · Materials](https://developer.apple.com/design/human-interface-guidelines/materials)
+
 - 先核对项目采用的设计规范、基础库产品及锁定版本。组件满足需求时必须直接复用。抽取时按架构 Skill 区分通用控件、可复用业务与应用窗口状态。
 - 规范应明确默认主题、语义 token、主次/危险/忙碌状态、键鼠路径、焦点/窗口归属和可访问性；具体配色与尺寸由项目/基础库文档维护，不硬编码进通用 Skill。
 - Mac UI 独立于 iOS UI 产品。共用语义不等于共用手机布局；优先原生 controlSize、toolbar、Menu、Picker、NSWindow/NSPanel 行为。系统已有玻璃背景的区域避免重复叠加材质。

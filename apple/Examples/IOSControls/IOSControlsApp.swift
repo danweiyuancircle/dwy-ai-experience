@@ -121,8 +121,6 @@ private struct IOSControlsShowcase: View {
                         Label("More actions", systemImage: "ellipsis.circle")
                     }
                 }
-                EButton("Floating action", emphasis: .primary) {}
-                    .eControlPlacement(.floating)
             }
         }
     }

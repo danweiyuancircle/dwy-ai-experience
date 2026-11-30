@@ -1,5 +1,7 @@
 # iOS 设计规范与组件复用
 
+- 评审自定义 `.glass`、`.glassEffect` 或 `.floating` 时，先确认它悬浮在哪块可见内容上，并检查父容器是否把样式传给无关子控件。系统导航、工具栏和 sheet 采用平台外观；表单、列表和弹窗内部操作使用标准控件。分别验证可见外形与命中范围。使用 AppleAppKit 时参照其 `apple/Docs/COMPONENT_SPECIFICATIONS.md` 的 Liquid Glass 适用范围。[Apple HIG · Materials](https://developer.apple.com/design/human-interface-guidelines/materials)
+
 - 团队新 iOS 应用统一接入 AppleAppKit 的 `DesignKitIOS`，先核对已发布版本、Package.resolved、实际 checkout 与公开接口，不能引用本机源码路径作为正式依赖。App、扩展、独立 scene 按实际使用链接产品并在各自根装配 `EControlTheme`；`ThemeManager` 仍只管理用户明暗偏好。既有项目按授权范围迁移，不因启用本 Skill 自动升级依赖或全量改写页面。
 - 基础库已有且满足需求的按钮、输入、选择、表单、卡片与反馈必须直接使用，禁止为每个 E 组件再建同功能包装或复制实现。需要业务语义、产品样式或交互组合时，在项目 UI 层的 `BusinessUI/`（或既有同职责目录）封装业务基础组件，优先组合共享组件；共享组件不存在或不足以支撑业务效果时，允许用 SwiftUI/UIKit 自行实现所缺部分，UI 收敛到对应业务组件，不散写到页面。不必等到跨 Feature 复用才封装，也不提前创建无需求的包装。
 - 反馈按 `dwy-apple-appkit` 的反馈组件选型处理。短暂反馈直接用 `EToast`，页内持续提示用 `EInlineNotice`，确认或必须关闭的错误用原生模态组件。

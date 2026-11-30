@@ -4,7 +4,9 @@
 
 ## 按钮着色
 
-浮动区域的次要 EButton / EIconAction 使用原生中性玻璃，清除显式品牌 tint；帮助、关闭不与主要操作争夺视觉强调。主要操作仍使用品牌色的 glassProminent，危险角色仍保留 danger 语义色。自定义图标前景由调用方负责，在实际主题与材质下核对对比度；不能将灰色图标配饱和品牌色背景。
+悬浮在内容上方的一组操作才使用 floating。组内次要 EButton / EIconAction 使用原生中性玻璃，主要操作可用 glassProminent，危险角色保留 danger 语义色。实际主题与材质下须核对图标对比度。适用范围见 [共享组件规格](./COMPONENT_SPECIFICATIONS.md#liquid-glass-的适用范围)。
+
+带取消和确认按钮的对话框，打开上下文帮助文档时优先采用系统帮助按钮，放在底部与操作按钮相对的一侧。需要独立关闭入口时，采用与宿主相称的标准控件，保留可访问名称和 Esc 语义。紧凑布局应分别核对可见外形与点击范围。[Apple HIG · Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons#Help-buttons)
 
 ## 当前接口示例
 
@@ -44,7 +46,6 @@ struct ControlsExample: View {
                     Button("重置") { name = "" }
                 }
             }
-            .eControlPlacement(.floating)
         }
         .padding()
         .eControlTheme(EControlTheme(accent: .blue))

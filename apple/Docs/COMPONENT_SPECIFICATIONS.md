@@ -13,6 +13,15 @@
 - 每个可点击控件均有可访问名称、完整命中范围和平台适用的键盘路径；颜色不能成为状态的唯一线索。
 - 正常交互、VoiceOver、长文案/字号、禁用/忙碌和取消均须验证。公开承诺的行为必须有可运行示例与必要测试。
 
+### Liquid Glass 的适用范围
+
+- 系统导航栏、工具栏、标签栏、侧栏和 sheet 由平台决定材质。放入原生容器的控件沿用系统样式，避免再次添加玻璃背景。
+- 表单、列表、卡片、弹窗标题行及底部操作行属于其宿主的内容。即使 sheet 浮在窗口上，内部的帮助、关闭、复制等操作也沿用平台标准控件。
+- 只有当自定义操作独立悬浮在可见内容上方、需要和下层内容区分时，才考虑 `.floating`。例如地图上的定位按钮。将 placement 限定在这个按钮或共同悬浮的一组操作，避免由整页或标题栏向下继承。主次、危险等操作语义独立选择。
+- 评审时指出控件下方的具体内容，并在实际界面分别检查图标、系统样式绘制后的外形和可点击范围。核对与主操作的视觉层级，以及平台适用的焦点、辅助功能名称和减少透明度表现。
+
+依据见 [Apple HIG · Materials](https://developer.apple.com/design/human-interface-guidelines/materials) 和 [Adopting Liquid Glass](https://developer.apple.com/documentation/technologyoverviews/adopting-liquid-glass)。
+
 ### 状态共存规则
 
 | 组合 | 明确行为 |

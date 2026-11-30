@@ -15,7 +15,7 @@ DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodebuild -project app
 
 `IOSControlsUITests` 从实际界面验证：键盘输入保留空白并立即回写绑定、分段切换回写绑定、全宽主按钮左右边缘各仅触发一次。界面上的动作次数和选值来自展示状态，不需要产品调试旁路。
 
-可访问性验证应覆盖长文本、375/393/430pt、辅助字号、横竖屏、iPad、安全区/键盘、VoiceOver、外接键盘、减少透明度/动态效果与增加对比度。浮动按钮在 iOS 26 起采用原生玻璃；其他内容控件保持标准样式。构建与布局测试不能替代输入法、密码 AutoFill、触摸边缘及动态材质的现场验收。
+可访问性验证应覆盖长文本、375/393/430pt、辅助字号、横竖屏、iPad、安全区/键盘、VoiceOver、外接键盘、减少透明度/动态效果与增加对比度。表单内的按钮使用标准内容样式。构建与布局测试不能替代输入法、密码 AutoFill、触摸边缘及动态材质的现场验收。
 
 字段继续使用原生 `TextField`/`SecureField`。如需直接配置更复杂编辑器或 FocusState，可把原生编辑器放进 `EFieldShell`/`EField`，不必另写字段外观。宿主拥有键盘收起、提交与取消，组件不替业务校验或 trim 输入。
 

@@ -89,12 +89,9 @@ public struct BusinessSettingsPanel: View {
                 }
             }
             .listStyle(.sidebar)
-            .scrollContentBackground(.hidden)
             .contentMargins(.top, 0, for: .scrollContent)
             .accessibilityLabel(title)
         }
-        .background(theme.colors.sidebarSurface)
-        .glassEffect(.regular, in: RoundedRectangle(cornerRadius: theme.cardRadius * 2))
         .padding(theme.spacing.controlGroup)
         .frame(width: 200)
     }
