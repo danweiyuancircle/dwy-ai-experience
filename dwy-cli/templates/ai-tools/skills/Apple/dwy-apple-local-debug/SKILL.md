@@ -22,12 +22,19 @@ description: 用户要求在本机打包、更新、安装或启动 macOS Debug 
 ```bash
 /usr/bin/python3 "$SKILL_DIR/scripts/build_debug.py" \
   --app 'Example.app' --bundle-id com.example.app --team-id YOURTEAMID \
-  --product "$PWD/build/Debug/Build/Products/Debug/Example.app" -- \
+  --product "$PWD/build/Debug.noindex/Build/Products/Debug/Example.app" -- \
   xcodebuild -project Example.xcodeproj -scheme Example -configuration Debug \
-  -destination 'platform=macOS' -derivedDataPath "$PWD/build/Debug" build
+  -destination 'platform=macOS' -derivedDataPath "$PWD/build/Debug.noindex" build
 ```
 
 `SKILL_DIR` 是当前已同步的 Skill 根目录。在项目规定的目录执行。
+
+### 搜索出现多个应用时
+
+- 按脚本列出的每个路径核对平台、构建配置和归属。同一 Bundle ID 可能同时对应 macOS Release、iOS 真机或模拟器产物及归档，这些都计入搜索结果。不能通过包装脚本、白名单或按平台过滤结果让验收通过。
+- 对已确认可丢弃的旧 macOS Debug 包，从工程根运行，在命令的 `--` 之前为每个包传入 `--stale-debug '精确路径'`。脚本只接受当前工程内同名的 `Build/Products/Debug` 产物，复核团队、签名和调试权限，在新包验签和旧实例退出后注销并清理。其他布局先核实来源，不能靠文件名批量删除。
+- 需保留的产物从构建入口使用固定的 `.noindex` 输出目录。已有 Release、归档和其他平台产物须保留；迁移前核对引用方及移动权限，迁移后注销旧注册并重新查询。仅改变后续输出路径不能消除已存在的结果。无法安全处理的路径列为阻塞项。
+- 完成标准是固定安装路径为 Spotlight 与 LaunchServices 合并后的唯一结果。重新运行未加排除的原始查询，区分实际删除、保留及仍可发现的路径；运行实例数仅用于启动验证。
 
 ### 安装验证
 

@@ -14,6 +14,34 @@ GLOBALS = FUNCTIONS["install"].__globals__
 
 
 class DebugBuildTests(unittest.TestCase):
+    def test_stale_cleanup_only_accepts_verified_project_debug_product(self):
+        with tempfile.TemporaryDirectory(dir=Path.cwd()) as tmp:
+            root = Path(tmp).resolve()
+            current = root / "current/Build/Products/Debug/Example.app"
+            old = root / "old/Build/Products/Debug/Example.app"
+            old.mkdir(parents=True)
+            current.mkdir(parents=True)
+            alias = root / "alias"
+            alias.symlink_to(root / "old", target_is_directory=True)
+            installed = root / "Example.app"
+            with patch.dict(GLOBALS, {"debug_bundle": lambda *args: self.assertEqual(args, (old, "id", "team")),
+                                      "registered_apps": lambda _: {old},
+                                      "command": lambda *args, **kw: self.assertEqual(args[1:], ("-u", old))}):
+                validate = lambda path: FUNCTIONS["validated_stale"](path, installed, current, "id", "team")
+                for path in (installed, current, alias / "Build/Products/Debug/Example.app",
+                             root / "Build/Products/Release/Example.app",
+                             root / "Build/Products/Debug-iphoneos/Example.app",
+                             root / "Saved.xcarchive/Build/Products/Debug/Example.app",
+                             Path("/other-project/Build/Products/Debug/Example.app")):
+                    with self.subTest(path=path), self.assertRaises(RuntimeError):
+                        validate(path)
+                alternate = root / "CURRENT/Build/Products/Debug/Example.app"
+                if alternate.exists():
+                    with self.assertRaises(RuntimeError):
+                        validate(alternate)
+                FUNCTIONS["remove_product"](validate(old), "id")
+                self.assertFalse(old.exists())
+
     def test_detects_indexed_rollback_and_registered_archive(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary).resolve()
