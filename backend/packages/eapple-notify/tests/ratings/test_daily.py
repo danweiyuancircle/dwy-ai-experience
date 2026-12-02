@@ -22,6 +22,7 @@ from dwy_apple_notify.ratings import (
     RatingStore,
     build_rating_tables,
     install_rating_monitor,
+    rating_report_summary,
 )
 from dwy_apple_notify.ratings.formatting import comparison_dates, digest_content, split_content
 
@@ -71,6 +72,32 @@ async def test_first_daily_digest_waits_until_due_and_restart_deduplicates(stora
     assert client.get_rating.await_count == 2
     snapshots = await rows(storage, storage[1].snapshots)
     assert len(snapshots) == 2 and all(row["count"] == 12 for row in snapshots)
+
+
+async def test_collect_only_persists_rating_without_queue_and_reads_exact_period(storage):
+    config, client, _, _ = setup(storage)
+    sessions, tables, clock = storage
+    runtime = install_rating_monitor(
+        FastAPI(), config, sessions, tables, client=client, clock=lambda: clock.value, collect_only=True,
+    )
+    assert runtime.queue is None
+    now = datetime.fromtimestamp(clock.value, UTC)
+    summary = rating_report_summary
+    assert await summary(runtime.monitor.store, config, "123", "daily", now.date(), now) is None
+    assert await runtime.monitor.run_once() == 1
+    assert await runtime.monitor.run_once() == 0
+    assert await rows(storage, tables.deliveries) == []
+    current = await summary(runtime.monitor.store, config, "123", "daily", now.date(), now)
+    assert "CN 4.70分/12条（暂无对比）" in current
+    assert "US 4.70分/12条（暂无对比）" in current
+    monthly = await summary(runtime.monitor.store, config, "123", "monthly", date(2026, 10, 31), now)
+    assert "暂不可用" in monthly
+    clock.value += 86400
+    client.get_rating.return_value = AppleRating(count=11, average=4.8)
+    assert await runtime.monitor.run_once() == 1
+    next_day = datetime.fromtimestamp(clock.value, UTC)
+    changed = await summary(runtime.monitor.store, config, "123", "daily", next_day.date(), next_day)
+    assert "-1条/+0.10分" in changed
 
 
 async def test_failed_item_is_finalized_once_without_destroying_history(storage):

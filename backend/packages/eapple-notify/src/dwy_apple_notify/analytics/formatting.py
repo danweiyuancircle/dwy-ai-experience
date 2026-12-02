@@ -54,6 +54,23 @@ def _bounded(value, limit=1800):
     )
 
 
+def combined_report_content(header: str, rows: list[tuple[str, str, str]]) -> str:
+    """生成单条报表，为每个应用的业务指标和评分分别预留空间。"""
+    budget = (2000 - len(header.encode("utf-16-le")) // 2) // len(rows) - 1
+    lines = [header]
+    for name, business, rating in rows:
+        label = _bounded(name, max(4, min(budget // 4, 64)))
+        remaining = budget - len(label.encode("utf-16-le")) // 2 - 3
+        if rating:
+            rating_budget = min(len(rating.encode("utf-16-le")) // 2, remaining // 2)
+            business = _bounded(business, remaining - rating_budget - 1)
+            body = f"{business} {_bounded(rating, rating_budget)}"
+        else:
+            body = _bounded(business, remaining)
+        lines.append(f"{label}｜{body}")
+    return "\n".join(lines)
+
+
 def _complete(snapshots, length):
     return len(snapshots) == length and all(
         right.report_date == left.report_date + timedelta(days=1)
@@ -113,7 +130,7 @@ def _change(current, previous, *, stock=False, label="变化"):
 
 
 def apple_business_digest_content(
-    app_name, snapshots, *, period="daily", comparison=(), week_comparison=()
+    app_name, snapshots, *, period="daily", comparison=(), week_comparison=(), section_only=False,
 ) -> list[str]:
     """仅展示可用数据，每段不超过 2000 UTF-16 码元。周流量按连续完整七天累计。"""
     snapshots, previous = (
@@ -189,6 +206,9 @@ def apple_business_digest_content(
         lines.insert(0, f"比较期间：{previous[0].report_date} 至 {previous[-1].report_date}")
     if week_comparison_used:
         lines.insert(0, f"上周同日：{previous_week[0].report_date}")
+    if section_only:
+        # 一条报表空间不足时优先保留现有指标，周期和应用名由外层展示。
+        return [line for line in lines if not line.startswith(("比较期间：", "上周同日："))]
     # 每段自带应用、统计日及币种，单段重试或晚到也可独立阅读。
     header = "\n".join(header_lines)
     budget = 2000 - len(header.encode("utf-16-le")) // 2 - 1

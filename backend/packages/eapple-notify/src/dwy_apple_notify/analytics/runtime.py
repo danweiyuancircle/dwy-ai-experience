@@ -10,7 +10,7 @@ from dwy_notify.sqlalchemy import SQLAlchemyDeliveryQueue
 from .appearance import DEFAULT_APPEARANCE
 from .client import AppleAnalyticsClient
 from .service import AnalyticsMonitor
-from .storage import REVENUE_SCOPE, AnalyticsStore
+from .storage import BUSINESS_SCOPE, REVENUE_SCOPE, WEEKLY_SCOPE, AnalyticsStore
 
 
 @dataclass(frozen=True)
@@ -21,26 +21,47 @@ class AnalyticsRuntime:
     queue: SQLAlchemyDeliveryQueue
 
 
+class _AnalyticsDeliveryQueue(SQLAlchemyDeliveryQueue):
+    def __init__(self, *args, selected_apps=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.selected_apps = selected_apps
+
+    async def _send(self, row):
+        app_ids = row["payload"].get("app_ids")
+        if app_ids is not None and self.selected_apps is not None:
+            if not set(app_ids).issubset(await self.selected_apps()):
+                return dict(status="suppressed", payload={}, error_code=None)
+        return await super()._send(row)
+
+
 def install_analytics_monitor(
-    app, config, sessions, tables, *, client=None, sender=None, feedback=None
+    app, config, sessions, tables, *, client=None, sender=None, notifier=None,
+    feedback=None, ratings=None, selected_apps=None, targets=None,
 ) -> AnalyticsRuntime:
     """不建表、不迁移；注入客户端不关闭，自有客户端在任务和宿主资源之后关闭。"""
     if hasattr(app.state, "dwy_analytics_monitor"):
         raise ValueError("Analytics monitor already installed")
-    notifier = configured_notifier(config) if sender is None else None
+    if sender is None and notifier is None:
+        notifier = configured_notifier(config)
     if sender is None and notifier is None:
         raise ValueError("Analytics monitor requires notifications, legacy Discord destination or sender")
     owned_client = client is None
     collector = AppleAnalyticsClient(config) if owned_client else client
     store = AnalyticsStore(sessions, tables)
-    monitor = AnalyticsMonitor(config, store, collector, feedback=feedback)
+    monitor = AnalyticsMonitor(config, store, collector, feedback=feedback, ratings=ratings,
+                               selected_apps=selected_apps, targets=targets)
     scopes = {f"{config.issuer_id}:{app_id}" for app_id in config.apps}
-    if config.revenue_reports_enabled:
+    if ratings is not None:
+        scopes.update(f"{config.issuer_id}:{scope}" for scope in (BUSINESS_SCOPE, WEEKLY_SCOPE))
+    if config.revenue_reports_enabled or ratings is not None:
         scopes.add(f"{config.issuer_id}:{REVENUE_SCOPE}")
-    queue = SQLAlchemyDeliveryQueue(
+    selection = {"selected_apps": selected_apps} if selected_apps is not None else {}
+    queue_type = _AnalyticsDeliveryQueue if selected_apps is not None else SQLAlchemyDeliveryQueue
+    queue = queue_type(
         sessions, tables.deliveries, sender, notifier=notifier, source="app_store_analytics",
         appearance=DEFAULT_APPEARANCE,
         allowed_scopes=scopes,
+        **selection,
     )
     runtime = AnalyticsRuntime(monitor, queue)
     previous_lifespan = app.router.lifespan_context

@@ -21,6 +21,47 @@ def comparison_dates(day: date) -> dict[str, date]:
     return {"日": day - timedelta(days=1), "周": day - timedelta(days=7), "月": monthly}
 
 
+def _average_change(current: float, previous: float) -> str:
+    difference = Decimal(str(current)) - Decimal(str(previous))
+    if difference != 0 and difference.quantize(Decimal("0.01")) == 0:
+        return "变化小于显示精度"
+    return f"{difference:+.2f}"
+
+
+async def rating_report_summary(
+    store, config, app_id: str, period: str, end: date, now: datetime,
+) -> str | None:
+    """读取该期评分。返回 None 表示日报仍在等待当天快照，空字符串表示应用未配置评分。"""
+    if app_id not in config.apps:
+        return ""
+    local_now = now.astimezone(ZoneInfo(config.timezone))
+    daily = period == "daily"
+    day = local_now.date() if daily else end
+    current = await store.load(config.timezone, app_id, day)
+    if daily and not current:
+        due = local_now.replace(hour=config.send_hour, minute=config.send_minute, second=0, microsecond=0)
+        # 给独立采集的租约重试留出时间，同时在经营报表时区换日前结束等待。
+        if local_now < due + timedelta(minutes=15) and (now.hour, now.minute) < (23, 55):
+            return None
+    baseline = day - timedelta(days=1 if daily else 7)
+    if period == "monthly":
+        baseline = day.replace(day=1) - timedelta(days=1)
+    previous = await store.load(config.timezone, app_id, baseline) if current else {}
+    date_label = "采集" if daily else "期末"
+    parts = []
+    for territory in config.territories:
+        name, value = territory.upper(), current.get(territory)
+        if value is None:
+            parts.append(f"{name} 暂不可用")
+            continue
+        prior = previous.get(territory)
+        change = "暂无对比"
+        if prior is not None:
+            change = f"{value.count - prior.count:+d}条/{_average_change(value.average, prior.average)}分"
+        parts.append(f"{name} {value.average:.2f}分/{value.count}条（{change}）")
+    return " · ".join([*parts, f"评分（{date_label} {day}）"])
+
+
 def digest_content(
     config, day: date, collected_at: int, current: dict, history: dict, seen_scopes: set[tuple[str, str]]
 ) -> str:
@@ -51,10 +92,7 @@ def digest_content(
                 if baseline["status"] != "ok":
                     parts.append(f"{label}变化：基准日采集失败{reference}")
                     continue
-                difference = Decimal(str(value.average)) - Decimal(str(baseline["average"]))
-                average = f"{difference:+.2f}"
-                if difference != 0 and difference.quantize(Decimal("0.01")) == 0:
-                    average = "变化小于显示精度"
+                average = _average_change(value.average, baseline["average"])
                 parts.append(
                     f"{label}变化：评分数净变化 {value.count - baseline['count']:+d}，"
                     f"均分 {average}{reference}"

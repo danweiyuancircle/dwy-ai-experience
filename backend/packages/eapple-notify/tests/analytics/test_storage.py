@@ -9,7 +9,9 @@ import pytest
 from dwyeapi.database import create_async_engine_factory, create_session_factory
 from sqlalchemy import MetaData, event, select
 
+from dwy_apple_notify.analytics.formatting import combined_report_content
 from dwy_apple_notify.analytics.models import AnalyticsApp, AnalyticsValue, AppleBusinessSnapshot
+from dwy_apple_notify.analytics.runtime import _AnalyticsDeliveryQueue
 from dwy_apple_notify.analytics.service import AnalyticsMonitor
 from dwy_apple_notify.analytics.storage import AnalyticsStore, build_analytics_tables
 
@@ -78,6 +80,84 @@ async def test_snapshot_roundtrip_account_isolation_and_restart_dedup(storage):
     assert await finish(store, other, issuer="other")
     assert len(await rows(storage, "snapshots")) == 2
     assert len({r["app_id"] for r in await rows(storage, "deliveries")}) == 2
+
+
+async def test_combined_reports_wait_and_send_one_row_per_period(storage):
+    clock = [datetime(2026, 11, 9, 8, 30, tzinfo=UTC).timestamp()]
+    store = AnalyticsStore(*storage[:2], clock=lambda: clock[0])
+    config = SimpleNamespace(
+        issuer_id="issuer", timezone="UTC", send_hour=8, send_minute=30, retention_days=400,
+        apps={"123": AnalyticsApp(name="工具"), "456": AnalyticsApp(name="阅读", daily_report_enabled=False)},
+        revenue_reports_enabled=False,
+    )
+    active = {"123", "456"}
+    ready = False
+
+    async def selected():
+        return active
+
+    async def targets():
+        return {"operations": "verified-fingerprint"}
+
+    async def collect(app_id, day, period=None):
+        data = snapshot(day).model_copy(update={"app_id": app_id})
+        if period is None:
+            return data
+        return data.model_copy(update={"metrics": {
+            key: AnalyticsValue(value=Decimal("5"), status="available", currency="USD")
+            for key in ("sales_usd", "refunds_usd", "proceeds_usd")
+        }})
+
+    async def ratings(app_id, period, end, now):
+        if period == "daily" and not ready:
+            return None
+        return f"评分 {app_id} {end}"
+
+    worker = AnalyticsMonitor(
+        config, store, SimpleNamespace(collect=collect, collect_revenue=collect),
+        ratings=ratings, selected_apps=selected, targets=targets,
+    )
+    assert await worker.run_once() == 2
+    assert len(await rows(storage, "snapshots")) == 14
+    first = {row["event_type"]: row for row in await rows(storage, "deliveries")}
+    assert set(first) == {"analytics.weekly", "analytics.revenue_monthly"}
+    monthly = first["analytics.revenue_monthly"]["payload"]["content"]
+    assert "Apple 经营月报" in monthly and "评分 456 2026-10-31" in monthly and "退款额" in monthly
+    ready = True
+    clock[0] += 60
+    await asyncio.gather(worker.run_once(), worker.run_once())
+    deliveries = await rows(storage, "deliveries")
+    assert len(deliveries) == 3
+    assert all(
+        row["payload"]["notifications"]["operations"]["fingerprint"] == "verified-fingerprint"
+        for row in deliveries
+    )
+    by_event = {row["event_type"]: row["payload"]["content"] for row in deliveries}
+    assert "工具" in by_event["analytics.daily"] and "阅读" not in by_event["analytics.daily"]
+    assert "评分 123 2026-11-07" in by_event["analytics.weekly"]
+    assert "评分 456 2026-11-07" in by_event["analytics.weekly"]
+    sent = []
+
+    async def send(body):
+        sent.append(body)
+        return "message-id"
+
+    queue = _AnalyticsDeliveryQueue(
+        storage[0], storage[1].deliveries, send, source="app_store_analytics",
+        selected_apps=selected, clock=lambda: clock[0],
+    )
+    active.remove("456")
+    assert await queue.process_pending() == 1
+    assert sent == [by_event["analytics.daily"]]
+
+
+def test_combined_report_compacts_many_apps_and_keeps_primary_values():
+    report = combined_report_content("**【Apple 经营日报】**", [
+        (f"工具{i}", "首次下载：42 · " + "业务趋势" * 20, "CN 4.80分/12条（+1条） · " + "US" * 20)
+        for i in range(40)
+    ])
+    assert len(report.encode("utf-16-le")) // 2 <= 2000
+    assert report.count("首次下载：42") == report.count("CN 4.80分") == 40
 
 
 async def test_revenue_retries_missing_period_and_queues_complete_totals_once(storage):

@@ -19,21 +19,21 @@ class RatingRuntime:
     """公开单次监控与持久队列入口，供宿主健康检查和离线执行。"""
 
     monitor: RatingMonitor
-    queue: RatingDeliveryQueue
+    queue: RatingDeliveryQueue | None
 
 
 def install_rating_monitor(
-    app, config, sessions, tables, *, client=None, sender=None, clock=time.time
+    app, config, sessions, tables, *, client=None, sender=None, clock=time.time, collect_only=False
 ) -> RatingRuntime:
     """只装配、不迁移；外部会话、HTTP 客户端和发送器均由宿主管理。"""
     if hasattr(app.state, "dwy_rating_monitor"):
         raise ValueError("Rating monitor already installed")
-    notifier = configured_notifier(config) if sender is None else None
-    if sender is None and notifier is None:
+    notifier = configured_notifier(config) if sender is None and not collect_only else None
+    if not collect_only and sender is None and notifier is None:
         raise ValueError("Rating monitor requires notifications or sender")
     owned_client = client is None
     collector = AppleRatingClient(config) if owned_client else client
-    store = RatingStore(sessions, tables, clock=clock)
+    store = RatingStore(sessions, tables, clock=clock, collect_only=collect_only)
     monitor = RatingMonitor(config, store, collector, clock=clock)
     queue = RatingDeliveryQueue(
         sessions,
@@ -43,7 +43,7 @@ def install_rating_monitor(
         app_ids=config.apps,
         appearance=DEFAULT_APPEARANCE,
         clock=clock,
-    )
+    ) if not collect_only else None
     runtime = RatingRuntime(monitor, queue)
     previous_lifespan = app.router.lifespan_context
 
@@ -53,7 +53,9 @@ def install_rating_monitor(
         try:
             async with previous_lifespan(application) as state:
                 async with asyncio.TaskGroup() as group:
-                    tasks = [group.create_task(monitor.run()), group.create_task(queue.run())]
+                    tasks = [group.create_task(monitor.run())]
+                    if queue is not None:
+                        tasks.append(group.create_task(queue.run()))
                     try:
                         yield state
                     finally:

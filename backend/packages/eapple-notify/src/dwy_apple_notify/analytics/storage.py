@@ -15,6 +15,8 @@ from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from .models import AppleBusinessSnapshot
 
 REVENUE_SCOPE = "revenue"
+BUSINESS_SCOPE = "business"
+WEEKLY_SCOPE = "business-weekly"
 
 
 @dataclass(frozen=True, slots=True)
@@ -146,6 +148,18 @@ class AnalyticsStore:
                 )
             ) is not None
 
+    async def legacy_business_apps(
+        self, issuer_id: str, apps, period: str, start: date, end: date,
+    ) -> set[str]:
+        """当天切换时跳过已由旧投递覆盖的应用。"""
+        outbox = self.tables.deliveries
+        ids = {_delivery_id(_scope(issuer_id, app_id), period, start, end, 0): app_id for app_id in apps}
+        async with self.sessions() as db:
+            found = await db.scalars(select(outbox.c.id).where(
+                outbox.c.id.in_(list(ids)), outbox.c.status != "suppressed",
+            ))
+            return {ids[delivery_id] for delivery_id in found}
+
     async def complete(
         self,
         issuer_id: str,
@@ -156,6 +170,8 @@ class AnalyticsStore:
         report_date: date,
         messages: list,
         next_poll_at: int,
+        app_ids: dict[str, list[str]] | None = None,
+        targets: dict[str, str] | None = None,
     ) -> bool:
         """替换日期版本并按账号/App/期间/分段去重；失效 worker 不得写入任何内容。"""
         scope = _scope(issuer_id, app_id)
@@ -168,6 +184,13 @@ class AnalyticsStore:
                     start.day == 1 and start <= end and end.month == start.month and end.year == start.year
                     and (end + timedelta(days=1)).day == 1
                 ),
+            }
+        elif app_id in (BUSINESS_SCOPE, WEEKLY_SCOPE):
+            if snapshots:
+                raise ValueError("Aggregated reports do not write app snapshots")
+            periods = {
+                "daily": lambda start, end: start == end,
+                "weekly": lambda start, end: (end - start).days == 6,
             }
         elif not 1 <= len(snapshots) <= 7 or any(s.app_id != app_id for s in snapshots):
             raise ValueError("Invalid analytics snapshot batch")
@@ -198,13 +221,22 @@ class AnalyticsStore:
                 for index, content in enumerate(parts):
                     if not isinstance(content, str) or not 1 <= len(content.encode("utf-16-le")) // 2 <= 2000:
                         raise ValueError("Invalid analytics notification content")
+                    payload = {"content": content}
+                    if app_ids is not None:
+                        payload["app_ids"] = app_ids[period]
+                    if targets is not None:
+                        payload["notifications"] = {
+                            name: dict(fingerprint=fingerprint, status="pending", attempts=0,
+                                       next_attempt_at=0, error_code=None, message_id=None)
+                            for name, fingerprint in targets.items()
+                        }
                     await db.execute(
                         _insert(db, outbox)
                         .values(
                             app_id=scope,
                             id=_delivery_id(scope, period, start, end, index),
                             event_type="analytics." + period,
-                            payload={"content": content},
+                            payload=payload,
                             status="pending",
                             created_at=now,
                         )

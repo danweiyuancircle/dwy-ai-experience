@@ -9,18 +9,22 @@ from zoneinfo import ZoneInfo
 
 from dwyeapi.logger import get_logger
 
-from .formatting import apple_business_digest_content
+from .formatting import apple_business_digest_content, combined_report_content
 from .models import AnalyticsCollectionError, AnalyticsValue
 from .revenue import revenue_amounts, revenue_content, revenue_periods
-from .storage import REVENUE_SCOPE
+from .storage import BUSINESS_SCOPE, REVENUE_SCOPE, WEEKLY_SCOPE
 
 
 class AnalyticsMonitor:
     """只编排采集、同口径比较和原子 outbox，发送重试复用公共队列。"""
 
-    def __init__(self, config, store, client, *, feedback=None):
-        """反馈是可选 async(app_id, UTC 创建日) 回调，不依赖评论扩展。"""
+    def __init__(
+        self, config, store, client, *, feedback=None, ratings=None, selected_apps=None, targets=None,
+    ):
+        """评分回调按应用、周期、期末和发送时间读取，返回空字符串或待采集的 None。"""
         self.config, self.store, self.client, self.feedback = config, store, client, feedback
+        self.ratings, self.selected_apps = ratings, selected_apps
+        self.targets = targets
 
     async def run_once(self) -> int:
         """发送边界后运行现有经营报表及显式启用的收入报表。"""
@@ -99,8 +103,8 @@ class AnalyticsMonitor:
                                 ],
                             ),
                         )
-                    ] if application.daily_report_enabled else []
-                    if now.weekday() == 0:
+                    ] if self.ratings is None and application.daily_report_enabled else []
+                    if self.ratings is None and now.weekday() == 0:
                         messages.append(
                             (
                                 "weekly",
@@ -151,12 +155,74 @@ class AnalyticsMonitor:
                     f"elapsed_ms={int((time.monotonic() - started) * 1000)}"
                 )
                 await self.store.fail(config.issuer_id, app_id, token, target, app_name=application.name)
-        if config.revenue_reports_enabled:
-            await self._run_revenue(now.astimezone(UTC).date())
+        apps = config.apps
+        targets = None
+        if self.ratings is not None:
+            selected = await self.selected_apps() if self.selected_apps is not None else apps
+            apps = {app_id: app for app_id, app in apps.items() if app_id in selected}
+            targets = await self.targets() if self.targets is not None else None
+            if apps and targets != {}:
+                daily_apps = {app_id: app for app_id, app in apps.items() if app.daily_report_enabled}
+                if daily_apps:
+                    await self._run_business(now, boundary, target, next_poll, "daily", daily_apps, targets)
+                if now.weekday() == 0:
+                    await self._run_business(now, boundary, target, next_poll, "weekly", apps, targets)
+        if (config.revenue_reports_enabled or self.ratings is not None) and apps and targets != {}:
+            await self._run_revenue(now.astimezone(UTC).date(), apps, targets=targets)
         return completed
 
-    async def _run_revenue(self, today):
+    async def _run_business(self, now, boundary, target, next_poll, period, apps, targets):
+        issuer = self.config.issuer_id
+        weekly = period == "weekly"
+        scope = WEEKLY_SCOPE if weekly else BUSINESS_SCOPE
+        days, title = (7, "周报") if weekly else (1, "日报")
+        start = target - timedelta(days=days - 1)
+        token = await self.store.claim(issuer, scope, target)
+        if token is None:
+            return
+        try:
+            messages = []
+            covered = await self.store.legacy_business_apps(issuer, apps, period, start, target)
+            apps = {app_id: app for app_id, app in apps.items() if app_id not in covered}
+            if apps:
+                rows = []
+                for app_id, app in apps.items():
+                    historical = await self.store.load(issuer, app_id, target - timedelta(days=13), target)
+                    snapshots = [item for item in historical if item.report_date >= start]
+                    if len(snapshots) < days and now < boundary + timedelta(minutes=15):
+                        return
+                    rating = await self.ratings(app_id, period, target, now)
+                    if rating is None:
+                        return
+                    business = "经营数据暂不可用"
+                    if len(snapshots) == days:
+                        previous_start = start - timedelta(days=days)
+                        previous = [
+                            item for item in historical if previous_start <= item.report_date < start
+                        ]
+                        week_comparison = [
+                            item for item in historical if item.report_date == target - timedelta(days=7)
+                        ]
+                        lines = apple_business_digest_content(
+                            app.name, snapshots, period=period, comparison=previous,
+                            week_comparison=week_comparison if days == 1 else (), section_only=True,
+                        )
+                        business = " · ".join(lines)
+                    rows.append((app.name, business, rating))
+                dates = f"{target}" if days == 1 else f"{start} 至 {target}"
+                header = f"**【Apple 经营{title}】**\n经营数据：{dates}（UTC）"
+                messages.append((period, start, target, [combined_report_content(header, rows)]))
+            await self.store.complete(
+                issuer, scope, token, [], report_date=target, messages=messages,
+                next_poll_at=next_poll, app_ids={period: list(apps)}, targets=targets,
+            )
+        finally:
+            await self.store.release(issuer, scope, token)
+
+    async def _run_revenue(self, today, apps=None, *, targets=None):
         config = self.config
+        if apps is None:
+            apps = config.apps
         issuer = config.issuer_id
         token = await self.store.claim(issuer, REVENUE_SCOPE, today)
         if token is None:
@@ -165,11 +231,13 @@ class AnalyticsMonitor:
             messages = []
             async with asyncio.timeout(240):
                 for period, start, end, prior, due in revenue_periods(today):
+                    if period == "weekly" and self.ratings is not None and not config.revenue_reports_enabled:
+                        continue
                     if await self.store.revenue_queued(issuer, period, start, end):
                         continue
                     current = {
                         app_id: revenue_amounts(await self.client.collect_revenue(app_id, start, period))
-                        for app_id in config.apps
+                        for app_id in apps
                     }
                     # Apple 未为部分 App 提供数据时，先留两个额外统计日补齐，再明确展示缺项。
                     if any(value is None for value in current.values()) and today < due + timedelta(days=2):
@@ -177,14 +245,20 @@ class AnalyticsMonitor:
                     previous = {
                         app_id: revenue_amounts(await self.client.collect_revenue(app_id, prior, period))
                         if current[app_id] is not None else None
-                        for app_id in config.apps
+                        for app_id in apps
                     }
+                    ratings = None
+                    if period == "monthly" and self.ratings is not None:
+                        now = datetime.fromtimestamp(self.store.clock(), ZoneInfo(config.timezone))
+                        ratings = {app_id: await self.ratings(app_id, period, end, now) for app_id in apps}
                     messages.append((
                         "revenue_" + period, start, end,
-                        revenue_content(period, start, end, config.apps, current, previous),
+                        revenue_content(period, start, end, apps, current, previous, ratings=ratings),
                     ))
+            included = {period: list(apps) for period, *_ in messages} if self.ratings is not None else None
             await self.store.complete(
                 issuer, REVENUE_SCOPE, token, [], report_date=today, messages=messages, next_poll_at=0,
+                app_ids=included, targets=targets,
             )
         finally:
             await self.store.release(issuer, REVENUE_SCOPE, token)

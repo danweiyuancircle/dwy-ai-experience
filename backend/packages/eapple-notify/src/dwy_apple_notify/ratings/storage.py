@@ -78,8 +78,25 @@ def _insert(db, table):
 class RatingStore:
     """持有当前有效租约才可原子保存当日全部结果与日报；不管理数据库生命周期。"""
 
-    def __init__(self, sessions, tables: RatingTables, *, clock: Callable[[], float] = time.time):
+    def __init__(
+        self, sessions, tables: RatingTables, *, clock: Callable[[], float] = time.time,
+        collect_only: bool = False,
+    ):
         self.sessions, self.tables, self.clock = sessions, tables, clock
+        self.collect_only = collect_only
+
+    async def load(self, timezone: str, app_id: str, day: date) -> dict[str, AppleRating | None]:
+        """读取指定采集日各地区的快照，失败以空值保留，缺采集的地区不返回。"""
+        table = self.tables.snapshots
+        async with self.sessions() as db:
+            rows = (await db.execute(select(table).where(
+                table.c.timezone == timezone, table.c.app_id == app_id, table.c.day == day.isoformat(),
+            ))).mappings()
+            return {
+                row["territory"]: AppleRating(count=row["count"], average=row["average"])
+                if row["status"] == "ok" else None
+                for row in rows
+            }
 
     async def claim(self, timezone: str, day: date) -> str | None:
         """以时区和日期持久去重；300 秒后可恢复被中断的采集。"""
@@ -159,37 +176,8 @@ class RatingStore:
             )
             if not accepted.rowcount:
                 return False
-            scope = (
-                snapshots.c.timezone == config.timezone,
-                snapshots.c.app_id.in_(config.apps),
-                snapshots.c.territory.in_(config.territories),
-            )
-            seen_scopes = set(
-                (
-                    await db.execute(
-                        select(
-                            snapshots.c.app_id,
-                            snapshots.c.territory,
-                        )
-                        .where(*scope, snapshots.c.day < day.isoformat())
-                        .distinct()
-                    )
-                ).tuples()
-            )
-            history = {
-                (row["app_id"], row["territory"], row["day"]): row
-                for row in (
-                    await db.execute(
-                        select(snapshots).where(
-                            *scope,
-                            snapshots.c.day.in_(
-                                baseline.isoformat() for baseline in comparison_dates(day).values()
-                            ),
-                        )
-                    )
-                ).mappings()
-            }
-            content = digest_content(config, day, now, results, history, seen_scopes)
+            if not self.collect_only:
+                await self._enqueue_digest(db, config, day, now, results)
             for (app_id, territory), rating in results.items():
                 await db.execute(
                     _insert(db, snapshots).values(
@@ -203,19 +191,50 @@ class RatingStore:
                         collected_at=now,
                     )
                 )
-            for index, chunk in enumerate(split_content(content)):
-                await db.execute(
-                    _insert(db, self.tables.deliveries).values(
-                        app_id=config.timezone,
-                        id=f"{day.isoformat()}:{index:04d}",
-                        event_type="ratings.daily",
-                        payload={"content": chunk, "app_ids": list(config.apps)},
-                        status="pending",
-                        created_at=now,
-                    )
-                )
             await self._cleanup(db, config, day, now)
         return True
+
+    async def _enqueue_digest(self, db, config, day, now, results):
+        snapshots = self.tables.snapshots
+        scope = (
+            snapshots.c.timezone == config.timezone,
+            snapshots.c.app_id.in_(config.apps),
+            snapshots.c.territory.in_(config.territories),
+        )
+        seen_scopes = set(
+            (
+                await db.execute(
+                    select(snapshots.c.app_id, snapshots.c.territory)
+                    .where(*scope, snapshots.c.day < day.isoformat())
+                    .distinct()
+                )
+            ).tuples()
+        )
+        history = {
+            (row["app_id"], row["territory"], row["day"]): row
+            for row in (
+                await db.execute(
+                    select(snapshots).where(
+                        *scope,
+                        snapshots.c.day.in_(
+                            baseline.isoformat() for baseline in comparison_dates(day).values()
+                        ),
+                    )
+                )
+            ).mappings()
+        }
+        content = digest_content(config, day, now, results, history, seen_scopes)
+        for index, chunk in enumerate(split_content(content)):
+            await db.execute(
+                _insert(db, self.tables.deliveries).values(
+                    app_id=config.timezone,
+                    id=f"{day.isoformat()}:{index:04d}",
+                    event_type="ratings.daily",
+                    payload={"content": chunk, "app_ids": list(config.apps)},
+                    status="pending",
+                    created_at=now,
+                )
+            )
 
     async def cleanup(self, config: AppleRatingsConfig, day: date) -> None:
         """即使今日尚未到期，也清理当前时区到期历史；其它时区保持独立。"""
