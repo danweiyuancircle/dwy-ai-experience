@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "id": "karpathy-guidelines",
+      "kind": "skill",
+      "source": "multica-ai/andrej-karpathy-skills",
+      "skill": "karpathy-guidelines",
+      "url": "https://github.com/multica-ai/andrej-karpathy-skills",
+      "note": "编码前核对假设，约束改动范围并定义可验证目标"
+    },
+    {
+      "id": "ponytail",
+      "kind": "skill",
+      "source": "DietrichGebert/ponytail",
+      "skill": "ponytail",
+      "url": "https://github.com/DietrichGebert/ponytail",
+      "note": "最小完整改动的编码指导，仅安装 Skill"
+    },
+    {
+      "id": "codebase-design",
+      "kind": "skill",
+      "source": "mattpocock/skills",
+      "skill": "codebase-design",
+      "url": "https://github.com/mattpocock/skills",
+      "note": "用小而稳定的接口隐藏模块内部复杂度"
+    },
+    {
+      "id": "openai-developer-docs",
+      "kind": "codex-mcp",
+      "source": "https://developers.openai.com/mcp",
+      "url": "https://developers.openai.com/learn/docs-mcp",
+      "note": "在 Codex 中检索 OpenAI 官方开发文档"
+    },
+    {
+      "id": "github-cli",
+      "kind": "brew",
+      "source": "gh",
+      "url": "https://formulae.brew.sh/formula/gh",
+      "note": "在终端操作 GitHub 仓库、Issue 和 Pull Request"
+    },
+    {
+      "id": "codegraph",
+      "kind": "guide",
+      "url": "https://github.com/colbymchenry/codegraph/blob/main/site/src/content/docs/getting-started/installation.md",
+      "note": "为 Codex 配置本地代码图谱 MCP，按项目初始化索引"
+    },
+    {
+      "id": "context-mode",
+      "kind": "guide",
+      "url": "https://github.com/mksglu/context-mode/blob/main/docs/install/codex.md",
+      "note": "通过 Codex 插件压缩工具输出并检索会话内容，按上游步骤启用 Hooks"
+    },
+    {
+      "id": "magpie",
+      "kind": "guide",
+      "url": "https://usemagpie.ai/",
+      "note": "新设备需要安装的应用，用于集中管理 Codex 等客户端的 Skills、MCP 和 Hooks"
+    },
+    {
+      "id": "impeccable",
+      "kind": "guide",
+      "url": "https://github.com/pbakaus/impeccable#installation",
+      "note": "界面设计规范与设计审查，使用上游安装器为 Codex 安装 Skill 和设计 Hook"
+    },
+    {
+      "id": "ui-ux-pro-max",
+      "kind": "guide",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill#installation",
+      "note": "UI/UX 设计规范套件，包含设计系统、通用设计和界面样式 Skills"
+    },
+    {
+      "id": "rtk",
+      "kind": "guide",
+      "url": "https://github.com/rtk-ai/rtk/blob/develop/docs/guide/getting-started/quick-start.md",
+      "note": "压缩开发命令的终端输出，安装后按官方说明为 Codex 配置 Hook"
+    }
+  ]
+}

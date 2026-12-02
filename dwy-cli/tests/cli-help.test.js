@@ -17,6 +17,7 @@ test('dwy --help lists sync and upgrade, no hidden commands', () => {
   assert.match(help, /dwy migrate/)
   assert.match(help, /dwy source/)
   assert.match(help, /dwy skills/)
+  assert.match(help, /dwy tools/)
   assert.match(help, /dwy completion zsh/)
   assert.match(help, /skills-catalog|官方命令|npx skills/)
   assert.match(help, /同步步骤/)

@@ -84,7 +84,8 @@ function findEntries(catalog, ids) {
   return catalog.entries.filter(entry => wanted.has(entry.id) || wanted.has(entry.source))
 }
 
-async function previewAndRun(commands, { yes, runCommand, confirmFn = confirm } = {}) {
+/** 先展示将执行的官方命令，用户确认后再执行。 */
+export async function previewAndRun(commands, { yes, runCommand, confirmFn = confirm } = {}) {
   if (!commands.length) {
     console.log(chalk.yellow('没有可执行的命令。'))
     return { ok: [], failed: [] }

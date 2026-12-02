@@ -12,6 +12,7 @@ const commandUsage = [
   ['source [路径|--clear]', '查看、设置或清除本地模板路径'],
   ['skills', '管理第三方 Skills / Plugins 收藏，并用官方命令安装、更新、卸载'],
   ['skills list|catalog|add|install|update|remove', '非交互子命令；详见 dwy skills --help'],
+  ['tools [list|install <id…>]', '读取最新第三方工具清单，查看或确认安装；详见 dwy tools --help'],
   ['completion zsh', '输出 Zsh 子命令补全脚本'],
 ]
 

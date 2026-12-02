@@ -8,6 +8,7 @@ import { selfUpgrade } from '../src/self-upgrade.js'
 import { buildHelpText, buildZshCompletion } from '../src/cli-help.js'
 import { manageTemplateSource } from '../src/template-source.js'
 import { runSkillsCommand } from '../src/skills-cmd.js'
+import { runToolsCommand } from '../src/tools-cmd.js'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const pkg = JSON.parse(readFileSync(resolve(__dirname, '..', 'package.json'), 'utf-8'))
@@ -27,6 +28,14 @@ if ((argv.includes('--version') || argv.includes('-V')) && argv[0] !== 'skills')
 } else if (argv[0] === 'skills') {
   try {
     await runSkillsCommand(argv.slice(1))
+  } catch (error) {
+    console.error(error.message)
+    process.exitCode = 1
+  }
+} else if (argv[0] === 'tools') {
+  try {
+    const result = await runToolsCommand(argv.slice(1))
+    if (result?.failed?.length) process.exitCode = 1
   } catch (error) {
     console.error(error.message)
     process.exitCode = 1

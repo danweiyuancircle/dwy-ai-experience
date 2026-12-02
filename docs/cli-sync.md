@@ -103,3 +103,20 @@ Skills 新增或变更推送到 `develop` 后，无需为内容变更单独发�
 在项目目录执行可同时更新当前项目和全局。其他项目的共享 Skills 链接自动生效；项目独立规范、Hooks 和 Rules 需进入对应项目执行，不扫描其他目录。全局 Skills 增删、通用规范和 Hooks 启停、历史内容清理仍使用 `dwy sync`。
 
 已有会话可能缓存 Skill 内容，需要重新加载。个人 Skills、Rules、Hooks 不参与 `dwy migrate`；脚本层的 sync / migrate 接口仍须显式指定范围，不从上一次交互猜测。
+
+### 第三方工具共享清单
+
+`dwy tools`（或 `dwy tools list`）每次从仓库 `develop` 读取 [third-party-tools.json](../third-party-tools.json)，列出条目 ID、用途和来源。清单推送后，支持该命令的设备无需升级 CLI 即可读取新内容。编辑时可以在仓库根目录用 `dwy tools --file third-party-tools.json` 预览。
+
+在新设备上运行 `dwy tools install karpathy-guidelines github-cli`，按需指定一个或多个 ID。CLI 先展示上游说明和安装命令，经交互确认后执行。安装到 Codex 的 Skill 和 MCP 使用当前设备的用户配置。MCP 注册以后仍按上游说明完成必要的认证。
+
+清单顶层为 `version: 1` 和 `entries` 数组。每项使用唯一的 `id`、下表的 `kind`、指向上游安装说明的 HTTPS `url`，可填写单行 `note` 说明用途。
+
+| `kind` | 条目字段 | 安装方式 |
+| --- | --- | --- |
+| `skill` | `source` 为 GitHub 的 `owner/repo`，`skill` 为要安装的名称 | 用 `npx skills` 安装到 Codex 全局 |
+| `codex-mcp` | `source` 为 HTTPS MCP 地址，由域名、可选端口和普通路径组成 | 用 `codex mcp add` 注册流式 HTTP 服务 |
+| `brew` | `source` 为 Homebrew 公式名 | 用 `brew install` 安装，已安装的旧版本可能按 Homebrew 行为升级 |
+| `guide` | 只需提供上游说明的 `url` | 输出文档链接，按上游步骤处理 |
+
+新增条目只改清单。清单是公开文件，凭据和本机路径留在用户配置中。共享清单安装与本机 `dwy skills` 收藏独立。
