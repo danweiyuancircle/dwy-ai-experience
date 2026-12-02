@@ -6,6 +6,66 @@ import DesignKitMac
 
 @MainActor
 final class MacControlHostTests: XCTestCase {
+    func testContentActionsFollowNativeControlSizeAndGroupSpacing() throws {
+        _ = NSApplication.shared
+        func render(_ theme: EControlTheme) throws -> [CGRect] {
+            let row = EActionGroup {
+                EIconAction("Record", systemImage: "record.circle") {}
+                EMenu("Options", systemImage: "slider.horizontal.3") { Button("Option") {} }
+                EButton("Stop", systemImage: "stop.fill") {}
+            }
+            .eControlTheme(theme)
+            .environment(\.controlActiveState, .active)
+            .environment(\.colorScheme, .light)
+            .fixedSize()
+            .padding(10)
+            .background(Color.white)
+            let host = NSHostingView(rootView: row)
+            let window = NSWindow(contentRect: NSRect(origin: .zero, size: host.fittingSize),
+                                  styleMask: [.borderless], backing: .buffered, defer: false)
+            window.appearance = NSAppearance(named: .aqua)
+            window.contentView = host
+            window.displayIfNeeded()
+            host.layoutSubtreeIfNeeded()
+            let rep = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
+            host.cacheDisplay(in: host.bounds, to: rep)
+            let scale = CGFloat(rep.pixelsWide) / host.bounds.width
+            var bounds: [CGRect] = []
+            var current = CGRect.null
+            for x in 0..<rep.pixelsWide {
+                let ys = (0..<rep.pixelsHigh).filter { y in
+                    guard let color = rep.colorAt(x: x, y: y)?.usingColorSpace(.sRGB) else { return false }
+                    return color.alphaComponent > 0.95 && min(color.redComponent, color.greenComponent, color.blueComponent) < 0.985
+                }
+                if let first = ys.first, let last = ys.last {
+                    current = current.union(CGRect(x: CGFloat(x) / scale, y: CGFloat(first) / scale,
+                                                   width: 1 / scale, height: CGFloat(last - first + 1) / scale))
+                } else if !current.isNull {
+                    bounds.append(current)
+                    current = .null
+                }
+            }
+            return bounds
+        }
+        var large = EControlTheme.standard
+        large.actionControlSize = .large
+        large.spacing.controlGroup = 16
+        let standardSurfaces = try render(.standard)
+        let largeSurfaces = try render(large)
+        for surfaces in [standardSurfaces, largeSurfaces] {
+            guard surfaces.count == 3 else { return XCTFail("Expected three distinct native action surfaces") }
+            let menu = try XCTUnwrap(surfaces.dropFirst().first)
+            for rect in surfaces {
+                XCTAssertEqual(rect.midY, menu.midY, accuracy: 1)
+            }
+        }
+        for (standard, large) in zip(standardSurfaces, largeSurfaces) {
+            XCTAssertGreaterThan(large.height, standard.height)
+        }
+        XCTAssertGreaterThan(largeSurfaces[2].minX - largeSurfaces[1].maxX,
+                             standardSurfaces[2].minX - standardSurfaces[1].maxX)
+    }
+
     func testToastIsCompactForShortFeedbackAndWrapsLongMessages() {
         let short = measure(EToast(message: .constant(EToastMessage("Copied")), dismissTitle: "Close")
             .fixedSize(horizontal: true, vertical: true), width: nil)

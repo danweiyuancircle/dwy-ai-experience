@@ -5,13 +5,15 @@ description: 使用或排查 AppleAppKit SwiftPM 自有基础库时使用，按�
 
 # AppleAppKit 自有基础库
 
-macOS 弹窗显式关闭入口使用 DesignKitMac 的 `ESheetCloseButton`（0.14.1 起）。可见圆盘直径 24 pt、点击区域 34 × 34 pt；标题同行，保留 Esc 和本地化辅助功能名称。通用浮动操作继续使用 `EIconAction`。
+macOS 弹窗显式关闭入口使用 DesignKitMac 的 `ESheetCloseButton`（0.14.1 起）。与标题同行，保留 Esc、扩大的点击区域和本地化辅助功能名称。按锁定版本使用组件提供的外观，页面不补画圆盘或边线。通用浮动操作使用 `EIconAction`。
 
 ## 维护 AppleAppKit 版本时
 
 仅在维护 AppleAppKit 源码仓库时适用：更新版本、Changelog 或创建/发布语义化 tag 前，对照上一发布 tag 检查本 Skill 与平台引用资料是否仍准确，覆盖公开产品/API、初始化/生命周期、权限配置、最低系统/工具链、废弃迁移及示例路径。需要同步的内容必须进入新 tag；无需更新时在该版本 Changelog 中记录“Skill 同步检查：无需更新”及具体依据。该检查不授权更新消费者依赖、推送/发布或修改全局 Skills。
 
 ## 在应用项目中使用
+
+AppleAppKit 0.16.0 起，双端可直接使用 `EIcon(systemName:)` 和带 `systemImage` 的动作、图文按钮和图标菜单。在 scene 根注入 `EControlTheme`，控件外观及菜单反馈沿用系统。Mac 的内容区尺寸档使用 `actionControlSize`；新 iOS 展示产品为 `DesignKitIOSPlayground`。
 
 项目内部仍为 App①、Features②、BizFoundation③、Foundation④四层，产品 BusinessUI 属于②，平台业务适配属于③；AppleAppKit 的通用产品对应④。单端、双端的统一目录与生成入口见 `dwy-apple-architecture`，不因增加包而增加层级，也不在消费项目建立空 Foundation 层锚点。
 

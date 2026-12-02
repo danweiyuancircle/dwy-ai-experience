@@ -4,6 +4,7 @@ import Foundation
 /// 稳定组件身份，不随标题、语言或目录位置变化。辅助值类型随所属组件说明。
 public enum EPlaygroundComponent: String, CaseIterable, Identifiable, Sendable {
     case button = "button"
+    case icon = "icon"
     case iconAction = "icon-action"
     case sheetCloseButton = "sheet-close-button"
     case menu = "menu"
@@ -44,6 +45,7 @@ public enum EPlaygroundComponent: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .button: "EButton"
         case .iconAction: "EIconAction"
+        case .icon: "EIcon"
         case .sheetCloseButton: "ESheetCloseButton"
         case .menu: "EMenu"
         case .actionGroup: "EActionGroup"
@@ -81,6 +83,7 @@ public enum EPlaygroundComponent: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .button: "ButtonExample"
         case .iconAction: "IconActionExample"
+        case .icon: "IconExample"
         case .sheetCloseButton: "SheetCloseButtonExample"
         case .menu: "MenuExample"
         case .actionGroup: "ActionGroupExample"
@@ -119,7 +122,7 @@ public enum EPlaygroundComponent: String, CaseIterable, Identifiable, Sendable {
         case .button, .iconAction, .sheetCloseButton, .menu, .actionGroup: .actions
         case .picker, .switchControl, .checkbox: .selection
         case .textField, .secureField, .searchField, .comboBox, .field, .fieldShell: .input
-        case .card, .settingsRow, .labelValue, .text: .content
+        case .card, .settingsRow, .labelValue, .text, .icon: .content
         case .statusBadge, .contentState, .notice, .toast, .taskProgress: .feedback
         case .form: .forms
         case .pageHeader, .settingsPage, .itemRow, .sidebarItem, .applicationIcon, .reorderableList, .managementListStyle: .content

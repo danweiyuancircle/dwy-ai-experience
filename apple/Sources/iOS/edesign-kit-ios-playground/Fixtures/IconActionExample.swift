@@ -12,12 +12,11 @@ struct IconActionExample: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                EIconAction(accessibilityLabel: Text("Add item"), emphasis: .primary, isBusy: isBusy, action: { count += 1 }) {
-                    Image(systemName: "plus")
+                EIconAction("Add item", systemImage: "plus", isBusy: isBusy) { count += 1 }
+                EMenu("Options", systemImage: "ellipsis") {
+                    Button("Reset") { count = 0 }
                 }
-                EIconAction(accessibilityLabel: Text("Delete item"), role: .destructive, action: { count += 1 }) {
-                    Image(systemName: "trash")
-                }
+                EButton("Delete item", systemImage: "trash", role: .destructive) { count += 1 }
             }
             Text(verbatim: "Tap count: \(count)")
         }

@@ -30,6 +30,17 @@ extension IOSPlaygroundComponent {
                     t("Use the glass placement only for floating actions, not for content.",
                       "玻璃放置仅用于浮动操作，不用于正文内容。"),
                 ])
+        case .icon:
+            IOSPlaygroundDocumentation(
+                summary: t("Display a system symbol using the scene theme.", "用当前主题展示系统图标。"),
+                capabilities: [
+                    t("Accepts an SF Symbol name.", "支持按 SF Symbol 名称选择图标。"),
+                    t("Reads its size and weight from the theme.", "字号和字重取自主题。"),
+                    t("Scales with Dynamic Type.", "跟随系统动态字体缩放。"),
+                ],
+                constraints: [
+                    t("Give meaningful standalone symbols an accessibility name.", "独立表达含义的图标应提供辅助功能名称。"),
+                ])
         case .iconAction:
             IOSPlaygroundDocumentation(
                 summary: t("Icon-only action with a mandatory accessibility name.", "必须提供可访问名称的纯图标操作。"),
@@ -39,8 +50,8 @@ extension IOSPlaygroundComponent {
                     t("Hit area is at least 44 x 44 pt.", "触点至少 44 x 44 pt。"),
                 ],
                 constraints: [
-                    t("accessibilityLabel is required; never rely on the glyph alone.",
-                      "必须传 accessibilityLabel，不能只靠图标表达。"),
+                    t("Supply a localized action name with the system symbol or the custom icon.",
+                      "系统图标与自定义图标都要传本地化操作名称。"),
                 ])
         case .menu:
             IOSPlaygroundDocumentation(
@@ -49,7 +60,8 @@ extension IOSPlaygroundComponent {
                 capabilities: [
                     t("Menu items are native Button, Divider and role: .destructive.", "菜单项为原生 Button、Divider 和 role: .destructive。"),
                     t("Disabled items stay visible and non-interactive.", "禁用项保持可见且不可点击。"),
-                    t("Label closes to a 44 pt tall bordered control.", "标签收起为 44 pt 高的边框控件。"),
+                    t("Icon and text triggers use the current action height.", "图标和文字触发器共用当前主题的操作高度。"),
+                    t("The system presents the menu indicator for the current platform and placement.", "菜单指示由系统根据平台和所在位置呈现。"),
                 ],
                 constraints: [
                     t("Do not nest a Button inside the label; use EPicker for selection instead of actions.",

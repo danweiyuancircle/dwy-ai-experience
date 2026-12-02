@@ -1,6 +1,6 @@
 # AppleAppKit 平台支持与适配记录
 
-更新日期 2026-11-28。本次版本为 `0.15.0`，发布状态与提交以对应 Git tag 和 GitHub Release 为准。本页记录 AppleAppKit 共享版本的平台边界，以及各产品和场景的验证范围。
+更新日期 2026-12-02。本次版本为 `0.16.0`，发布状态与提交以对应 Git tag 和 GitHub Release 为准。本页记录 AppleAppKit 共享版本的平台边界，以及各产品和场景的验证范围。
 
 0.15.0 移除 macOS 工具面板封装。既有面板调用方按场景迁移到 `EAlert`、`EToolWindow` 或原生 `NSPanel`。最低系统版本保持一致。
 

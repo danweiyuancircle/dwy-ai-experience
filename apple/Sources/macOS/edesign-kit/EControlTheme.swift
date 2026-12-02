@@ -217,12 +217,22 @@ public struct EControlTheme: Sendable {
     }
     public var fieldHeight: CGFloat
     public var searchHeight: CGFloat
+    /// 内容图标操作的最小布局空间；系统按钮底板由原生尺寸档决定。
     public var iconSide: CGFloat
     public var chromeIconSide: CGFloat
     public var fieldRadius: CGFloat
     public var cardRadius: CGFloat = 8
     public var iconGlyph: CGFloat = 13
+    public var iconWeight: Font.Weight = .semibold
+    /// 内容区操作使用原生尺寸档。默认继承系统或宿主指定的 controlSize。
+    public var actionControlSize: ControlSize?
+    /// 弹窗关闭按钮默认使用较大的原生点击目标。
+    public var sheetCloseControlSize: ControlSize = .extraLarge
     public var toolbarGlyph: CGFloat = 16
+
+    func symbolFont(for placement: EControlPlacement) -> Font {
+        .system(size: placement == .toolbar ? toolbarGlyph : iconGlyph, weight: iconWeight)
+    }
 
     /// 默认开箱可用；自定义品牌时同时设置 colors.onAccent，验证明暗与高对比组合。
     public init(accent: Color = ESemanticColors().accent, fieldHeight: CGFloat = 28,

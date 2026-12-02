@@ -3,8 +3,10 @@ import SwiftUI
 
 /// 原生动作菜单。选项传 Label 时保留其图标，纯 Text 不补图标；原生角色、分组与子菜单语义不变。
 public struct EMenu<Label: View, Content: View>: View {
+    @Environment(\.eControlPlacement) private var placement
     private let label: Label
     private let content: Content
+    private var iconTitle: Text?
 
     /// 自定义触发标签支持图标与图片；仅图标时调用方须提供 accessibilityLabel。
     public init(@ViewBuilder content: () -> Content, @ViewBuilder label: () -> Label) {
@@ -17,11 +19,34 @@ public struct EMenu<Label: View, Content: View>: View {
         self.init(content: content) { Text(title) }
     }
 
+    /// 纯图标菜单保留菜单项、下拉提示、VoiceOver 名称和键鼠提示。
+    public init(_ title: LocalizedStringResource, systemImage: String,
+                @ViewBuilder content: () -> Content) where Label == SwiftUI.Label<Text, EIcon> {
+        self.init(content: content) {
+            SwiftUI.Label { Text(title) } icon: { EIcon(systemName: systemImage) }
+        }
+        iconTitle = Text(title)
+    }
+
     public var body: some View {
+        if placement == .content {
+            menu.menuStyle(.button).modifier(EButtonChrome(emphasis: .secondary))
+        } else {
+            menu.modifier(EButtonChrome(emphasis: .secondary))
+        }
+    }
+
+    @ViewBuilder private var menu: some View {
         // macOS 27 默认减少符号图标；在原生 Menu 上明确保留调用方提供的图文标签。
-        Menu(content: { content }, label: { label })
-            .labelStyle(.titleAndIcon)
-            .modifier(EButtonChrome(emphasis: .secondary))
+        if let iconTitle {
+            Menu(content: { content }, label: { label.labelStyle(.iconOnly) })
+                .labelStyle(.titleAndIcon)
+                .accessibilityLabel(iconTitle)
+                .help(iconTitle)
+        } else {
+            Menu(content: { content }, label: { label })
+                .labelStyle(.titleAndIcon)
+        }
     }
 }
 
@@ -83,9 +108,10 @@ public struct EPicker<Selection: Hashable, Content: View>: View {
                 value
             }
             .menuStyle(.button)
-            .buttonStyle(EPickerMenuButtonStyle(value: value, maxLabelWidth: maxLabelWidth))
-            .menuIndicator(.hidden)
+            .modifier(EButtonChrome(emphasis: .secondary))
             .labelStyle(.titleAndIcon)
+            .frame(maxWidth: maxLabelWidth)
+            .fixedSize(horizontal: true, vertical: false)
             .accessibilityLabel(title)
             .accessibilityValue(value)
         } else {
@@ -94,31 +120,6 @@ public struct EPicker<Selection: Hashable, Content: View>: View {
             case .segmented: picker.pickerStyle(.segmented)
             }
         }
-    }
-}
-
-private struct EPickerMenuButtonStyle: ButtonStyle {
-    @Environment(\.eControlTheme) private var theme
-    @Environment(\.isEnabled) private var isEnabled
-    let value: Text
-    let maxLabelWidth: CGFloat?
-
-    func makeBody(configuration: Configuration) -> some View {
-        // macOS 26 会从 Menu 标签提取原生标题，宽度限制必须施加在真正绘制的按钮上。
-        HStack(spacing: theme.spacing.inline) {
-            value.lineLimit(1)
-                .frame(maxWidth: maxLabelWidth)
-                .fixedSize(horizontal: true, vertical: false)
-            Image(systemName: "chevron.up.chevron.down")
-                .imageScale(.small)
-                .accessibilityHidden(true)
-        }
-        .padding(.horizontal, theme.spacing.formRow)
-        .padding(.vertical, theme.spacing.inline)
-        .foregroundStyle(theme.colors.accent)
-        .background(theme.colors.accent.opacity(configuration.isPressed ? 0.16 : 0.08),
-                    in: RoundedRectangle(cornerRadius: theme.fieldRadius))
-        .opacity(isEnabled ? 1 : 0.5)
     }
 }
 

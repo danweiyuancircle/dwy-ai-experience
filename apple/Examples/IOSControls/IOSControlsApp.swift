@@ -80,6 +80,7 @@ private struct IOSControlsShowcase: View {
             VStack(alignment: .leading) {
                 Text("Appearance").font(.headline)
                 ESwitch(isOn: $useAlternateBrand) { Text("Alternate brand") }
+                    .accessibilityIdentifier("showcase.alternateBrand")
                 EActionGroup {
                     EButton("System") { theme.mode = .system }
                     EButton("Light") { theme.mode = .light }
@@ -111,15 +112,18 @@ private struct IOSControlsShowcase: View {
                     EButton("Disabled action") {}.disabled(true)
                 }
                 HStack {
-                    EIconAction(accessibilityLabel: Text("Add item"), action: {}) { Image(systemName: "plus") }
-                    EMenu {
+                    EIconAction("Add item", systemImage: "plus") { actionCount += 1 }
+                        .accessibilityIdentifier("showcase.addItem")
+                    EMenu("More actions", systemImage: "ellipsis.circle") {
                         Button("First action") { noticeCenter.show(.transientSuccess("First action completed")) }
+                            .accessibilityIdentifier("showcase.firstMenuAction")
                         Button("Disabled action") {}.disabled(true)
                         Divider()
                         Button("Dangerous action", role: .destructive) {}
-                    } label: {
-                        Label("More actions", systemImage: "ellipsis.circle")
                     }
+                    .accessibilityIdentifier("showcase.moreActions")
+                    EButton("Retry", systemImage: "arrow.clockwise") { actionCount += 1 }
+                        .accessibilityIdentifier("showcase.retryAction")
                 }
             }
         }
@@ -275,10 +279,12 @@ private struct IOSControlsShowcase: View {
     }
 
     private var alternateTheme: EControlTheme {
-        EControlTheme(accent: EAccentColors(
+        var theme = EControlTheme(accent: EAccentColors(
             light: .indigo, onLight: .white, dark: .cyan, onDark: .black,
             highContrastLight: .black, onHighContrastLight: .white,
             highContrastDark: .white, onHighContrastDark: .black
         ))
+        theme.size.action = 54
+        return theme
     }
 }

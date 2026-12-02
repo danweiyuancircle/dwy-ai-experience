@@ -43,11 +43,13 @@ public struct EAccentColors: Sendable {
 /// 本端唯一默认设计来源；仅包含值，不持有任务、服务、回调或持久化偏好。
 public struct EControlTheme: Sendable {
     public var accent: EAccentColors
-    public let colors = Colors()
-    public let typography = Typography()
-    public let spacing = Spacing()
-    public let size = Size()
-    public let radius = Radius()
+    public var colors = Colors()
+    public var typography = Typography()
+    public var spacing = Spacing()
+    public var size = Size() {
+        didSet { size.enforceTouchMinimum() }
+    }
+    public var radius = Radius()
 
     public init(accent: EAccentColors = .standard) {
         self.accent = accent
@@ -70,58 +72,73 @@ public struct EControlTheme: Sendable {
 
     /// UIKit 动态语义映射，随系统外观及辅助功能变化。
     public struct Colors: Sendable {
-        public let background = Color(uiColor: .systemGroupedBackground)
-        public let surface = Color(uiColor: .secondarySystemGroupedBackground)
-        public let elevatedSurface = Color(uiColor: .tertiarySystemGroupedBackground)
-        public let primary = Color.primary
-        public let secondary = Color.secondary
-        public let separator = Color(uiColor: .separator)
-        public let success = Color(uiColor: .systemGreen)
-        public let warning = Color(uiColor: .systemOrange)
-        public let danger = Color(uiColor: .systemRed)
-        public let selection = Color(uiColor: .tertiarySystemFill)
+        public var background = Color(uiColor: .systemGroupedBackground)
+        public var surface = Color(uiColor: .secondarySystemGroupedBackground)
+        public var elevatedSurface = Color(uiColor: .tertiarySystemGroupedBackground)
+        public var primary = Color.primary
+        public var secondary = Color.secondary
+        public var separator = Color(uiColor: .separator)
+        public var success = Color(uiColor: .systemGreen)
+        public var warning = Color(uiColor: .systemOrange)
+        public var danger = Color(uiColor: .systemRed)
+        public var selection = Color(uiColor: .tertiarySystemFill)
     }
 
     /// 语义字体保留 Dynamic Type，不暴露另一份固定字号表。
     public struct Typography: Sendable {
-        public let title = Font.title2
-        public let sectionTitle = Font.headline
-        public let body = Font.body
-        public let secondary = Font.subheadline
-        public let caption = Font.caption
-        public let monospaced = Font.body.monospaced()
+        public var title = Font.title2
+        public var sectionTitle = Font.headline
+        public var body = Font.body
+        public var secondary = Font.subheadline
+        public var caption = Font.caption
+        public var monospaced = Font.body.monospaced()
+        public var iconWeight: Font.Weight = .regular
     }
 
     /// 用于平台组件内部的标准间距；产品不逐页重填像素。
     public struct Spacing: Sendable {
-        public let inline: CGFloat = 4
-        public let controlGroup: CGFloat = 8
-        public let fieldLabel: CGFloat = 6
-        public let formRow: CGFloat = 12
-        public let group: CGFloat = 16
-        public let section: CGFloat = 24
-        public let cardInset: CGFloat = 16
+        public var inline: CGFloat = 4
+        public var controlGroup: CGFloat = 8
+        public var fieldLabel: CGFloat = 6
+        public var formRow: CGFloat = 12
+        public var group: CGFloat = 16
+        public var section: CGFloat = 24
+        public var cardInset: CGFloat = 16
+        public var compactPageInset: CGFloat = 16
+        public var regularPageInset: CGFloat = 24
         public func pageInset(horizontalSizeClass: UserInterfaceSizeClass?) -> CGFloat {
-            horizontalSizeClass == .regular ? 24 : 16
+            horizontalSizeClass == .regular ? regularPageInset : compactPageInset
         }
     }
 
     /// 外壳/触点下限，内容和辅助字号可继续撑高。
     public struct Size: Sendable {
-        public let iconGlyph: CGFloat = 20
-        public let iconHit: CGFloat = 44
-        public let action: CGFloat = 44
-        public let field: CGFloat = 44
-        public let search: CGFloat = 44
-        public let row: CGFloat = 44
-        public let toolbarAction: CGFloat = 44
+        public var iconGlyph: CGFloat = 20
+        public var iconHit: CGFloat = 44
+        public var action: CGFloat = 44
+        public var field: CGFloat = 44
+        public var search: CGFloat = 44
+        public var row: CGFloat = 44
+        public var toolbarAction: CGFloat = 44
+
+        var actionHeight: CGFloat { max(action, iconHit) }
+
+        // 主题在写入尺寸时统一保留触控下限，字段、搜索清除和自定义消费方可直接用 token。
+        fileprivate mutating func enforceTouchMinimum() {
+            iconHit = max(44, iconHit)
+            action = max(44, action)
+            field = max(44, field)
+            search = max(44, search)
+            row = max(44, row)
+            toolbarAction = max(44, toolbarAction)
+        }
     }
 
     /// 仅用于自绘字段与内容卡；原生按钮与呈现圆角不覆盖。
     public struct Radius: Sendable {
-        public let field: CGFloat = 12
-        public let card: CGFloat = 16
-        public let group: CGFloat = 16
+        public var field: CGFloat = 12
+        public var card: CGFloat = 16
+        public var group: CGFloat = 16
     }
 }
 

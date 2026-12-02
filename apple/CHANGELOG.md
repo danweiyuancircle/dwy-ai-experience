@@ -25,21 +25,21 @@ Apple App Kit（统一公开仓库中的 Apple 产品）版本记录。
 
 ---
 
-## 0.16.0 - 2026-11-26
+## 0.16.0 - 2026-12-02
 
-- `DesignKitMac` 新增文本语义封装 `EText`、`.eText(_:tone:)` 与 `ETextRole`，把 `ETypography` 字体角色和 `ESemanticColors` 文字色接到普通文本上，业务页面不再裸写 `.font(.caption)`、`.foregroundStyle(.secondary)`。`tone` 复用 `EStatusTone`。
-- `DesignKitMacPlayground` 详情页新增结构化“支持的能力”清单（每个组件中英说明新增 `## Capabilities` / `## 能力` 节，由 `EPlaygroundCatalog.Documentation.capabilities` 解析）、侧栏“主题与令牌”页（颜色浅深色十六进制、字体角色、间距、圆角、控件尺寸，均读取注入的 `EControlTheme`），以及 `--page`、`--appearance`、`--language`、`--scenario` 启动参数用于直达页面和截图。Playground 为可选开发产品，不影响应用链接的 `DesignKitMac`。Skill 同步检查（Playground 部分）：`dwy-apple-appkit` 与 `dwy-macos-development` 未引用 Playground 的目录结构、启动参数或资源格式，公开产品、初始化、最低系统和工具链均无变化，无需更新；该结论基于对两份 Skill 的关键词检索，发版前需与上一 tag 的实际差异再核对。
-- 新增可选产品 `DesignKitIOSPlayground`（iOS 18）：组件目录（搜索与分类）、详情预览、示例状态切换与重置、能力与约束、可复制 Swift 示例、主题与令牌页，入口 `IOSPlayground()`，运行方式见 `apple/Examples/IOSControls/README.md` 的 `IOSPlayground` scheme。Skill 同步检查（iOS Playground 部分）：`dwy-apple-appkit` 与 `dwy-ios-development` 未引用 Playground 目录、示例路径或资源格式，现有公开产品、初始化、最低系统和工具链契约无变化，无需更新；该结论基于关键词检索，发版前需与上一 tag 实际差异再核对。
-- 纯新增，既有 API 与行为不变。
-- Skill 同步检查更新了 `dwy-cli/templates/ai-tools/skills/Apple/dwy-apple-appkit/SKILL.md` 与 `dwy-cli/templates/ai-tools/skills/Apple/dwy-macos-development/references/design-system.md`：已采用 `DesignKitMac` 的项目从“优先使用”改为“必须使用”，并新增业务页面禁止直写的清单（系统字体与 `.secondary`、裸控件、`NSOpenPanel`/`NSAlert` 等），删除“不要机械包装 Text”的表述。iOS、权限、生命周期及最低工具链契约保持原样。
+- iOS 和 macOS 新增系统图标 `EIcon`，图标动作、图文按钮和图标菜单可直接传入本地化标题与 `systemImage`。应用通过根主题配置图标、间距和普通操作尺寸。按钮底板、菜单指示和交互反馈由系统绘制。
+- macOS 弹窗关闭按钮及显示当前选项的菜单改用原生样式。普通图标动作的 `iconSide` 保留最小布局占位，整组外观尺寸使用 `actionControlSize`。玻璃样式按控件所在场景使用。
+- `DesignKitMac` 新增 `EText` 和文字语义角色；`BusinessKitMac` 新增设置分组、信息、开关、菜单及导航行。
+- 新增可选的 `DesignKitIOSPlayground`。双端组件目录提供独立图标和组合示例，Mac 目录增加双语能力说明、主题令牌预览及启动参数。SwiftPM 模块名保留，源码目录已整理。新项目模板固定使用 0.16.0。
+- Skill 同步检查已对照 0.15.0，更新 `dwy-cli/templates/ai-tools/skills/Apple/dwy-apple-appkit/SKILL.md` 和 `dwy-cli/templates/ai-tools/skills/Apple/dwy-swift-development/references/conventions.md`。macOS 平台组件复用约定见 `dwy-cli/templates/ai-tools/skills/Apple/dwy-macos-development/references/design-system.md`。
 
 ### 兼容性
 
 | 项 | 结论 |
 |----|------|
-| 相对 0.15.0 能否不改 App 继续编 | 可以。仅新增公开类型与修饰符，没有删除或改名。 |
-| 不升会怎样 | 继续可用，但拿不到文本角色封装，页面只能继续各自写 `.font` 与 `.foregroundStyle`。 |
-| 破坏面 | 无。 |
+| 相对 0.15.0 能否不改 App 继续编 | 沿用原产品和常用控件入口的应用可继续编译。对公开 Playground 目录枚举做穷举匹配的代码需处理新增图标项。 |
+| 不升会怎样 | 旧版继续可用，无法使用新增图标入口、主题配置和示例。 |
+| 破坏面 | 系统版本会影响按钮、菜单与关闭入口的实际外观。依赖固定底板像素的快照或自行引用旧源码目录的脚本需要调整。 |
 | 持久化键变化 | 无。 |
 
 ---

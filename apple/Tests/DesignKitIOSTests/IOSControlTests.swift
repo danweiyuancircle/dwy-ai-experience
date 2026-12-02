@@ -42,6 +42,70 @@ final class IOSControlTests: XCTestCase {
         XCTAssertEqual(custom.accentPair(scheme: .light, contrast: .standard).accent, .purple)
     }
 
+    func testMixedActionsFollowThemeHeightAndKeepMinimumTouchSize() {
+        func measure<V: View>(_ view: V, theme: EControlTheme) -> CGSize {
+            UIHostingController(rootView: view.eControlTheme(theme))
+                .sizeThatFits(in: CGSize(width: 320, height: 200))
+        }
+        func sizes(_ theme: EControlTheme) -> [CGSize] {
+            [
+                measure(EIconAction("Add", systemImage: "plus") {}, theme: theme),
+                measure(EMenu("Options", systemImage: "ellipsis") { Button("Reset") {} }, theme: theme),
+                measure(EButton("Save", systemImage: "checkmark") {}, theme: theme)
+            ]
+        }
+        let standard = sizes(.standard)
+        var custom = EControlTheme.standard
+        custom.size.action = 60
+        let large = sizes(custom)
+        for index in standard.indices {
+            XCTAssertEqual(standard[index].height, standard[0].height, accuracy: 1)
+            XCTAssertEqual(large[index].height - standard[index].height, 16, accuracy: 1)
+        }
+        custom.size.action = 24
+        custom.size.iconHit = 24
+        for size in sizes(custom) {
+            XCTAssertGreaterThanOrEqual(size.height, 44)
+            XCTAssertGreaterThanOrEqual(size.width, 44)
+        }
+    }
+
+    func testSystemIconFollowsThemeAndDynamicType() {
+        func height(_ theme: EControlTheme, _ typeSize: DynamicTypeSize) -> CGFloat {
+            let icon = EIcon(systemName: "circle.fill").eControlTheme(theme).dynamicTypeSize(typeSize)
+            return UIHostingController(rootView: icon).sizeThatFits(in: CGSize(width: 200, height: 200)).height
+        }
+        var custom = EControlTheme.standard
+        custom.size.iconGlyph *= 1.5
+        XCTAssertGreaterThan(height(custom, .large), height(.standard, .large))
+        XCTAssertGreaterThan(height(custom, .accessibility3), height(custom, .large))
+    }
+
+    func testTouchTokensKeepClearButtonFieldsAndRowsUsable() {
+        var theme = EControlTheme.standard
+        theme.size.iconHit = 12
+        theme.size.action = 24
+        theme.size.field = 20
+        theme.size.search = 16
+        theme.size.row = 8
+        theme.size.toolbarAction = 22
+        XCTAssertEqual([theme.size.iconHit, theme.size.action, theme.size.field, theme.size.search,
+                        theme.size.row, theme.size.toolbarAction], Array(repeating: 44, count: 6))
+        let field = ESearchField(Text("Search"), text: .constant("query"), clearLabel: Text("Clear"))
+        XCTAssertGreaterThanOrEqual(UIHostingController(rootView: field.eControlTheme(theme))
+            .sizeThatFits(in: CGSize(width: 180, height: 200)).height, 44)
+    }
+
+    func testBusyIconPreservesGeometry() {
+        func size<V: View>(_ view: V) -> CGSize {
+            UIHostingController(rootView: view)
+                .sizeThatFits(in: CGSize(width: 320, height: 200))
+        }
+        let normal = EIconAction("Add", systemImage: "plus") {}
+        let busy = EIconAction("Add", systemImage: "plus", isBusy: true) {}
+        XCTAssertEqual(size(normal), size(busy))
+    }
+
     func testRepeatedMessagesHaveDistinctIdentityAndVerbatimIsPreserved() {
         let first = ENotice(verbatim: "  user.key \n")
         let second = ENotice(verbatim: "  user.key \n")

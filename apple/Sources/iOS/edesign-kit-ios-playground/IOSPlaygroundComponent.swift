@@ -19,6 +19,7 @@ public struct IOSPlaygroundText: Sendable, Hashable {
 /// 稳定的组件身份，不随标题、语言或目录位置变化。新增公开 E* 可视组件时必须在此补项，目录覆盖测试会拦截遗漏。
 public enum IOSPlaygroundComponent: String, CaseIterable, Identifiable, Sendable {
     case button = "button"
+    case icon = "icon"
     case iconAction = "icon-action"
     case menu = "menu"
     case actionGroup = "action-group"
@@ -50,6 +51,7 @@ public enum IOSPlaygroundComponent: String, CaseIterable, Identifiable, Sendable
     public var symbol: String {
         switch self {
         case .button: "EButton"
+        case .icon: "EIcon"
         case .iconAction: "EIconAction"
         case .menu: "EMenu"
         case .actionGroup: "EActionGroup"
@@ -84,7 +86,7 @@ public enum IOSPlaygroundComponent: String, CaseIterable, Identifiable, Sendable
         case .button, .iconAction, .menu, .actionGroup: .actions
         case .picker, .switchControl: .selection
         case .textField, .secureField, .searchField, .fieldShell, .field, .form: .input
-        case .card, .settingsRow, .labelValue, .statusBadge, .stateView: .content
+        case .icon, .card, .settingsRow, .labelValue, .statusBadge, .stateView: .content
         case .noticeHost, .toast, .inlineNotice, .taskProgress: .feedback
         case .alert, .confirm, .errorAlert: .dialogs
         }

@@ -44,6 +44,48 @@ final class IOSControlsUITests: XCTestCase {
         XCTAssertTrue(button.isEnabled)
     }
 
+    func testMixedActionsFollowSceneThemeAndRemainInteractive() {
+        app.terminate()
+        app.launchArguments = ["-AppleLanguages", "(en)"]
+        var standardHeight: CGFloat = 0
+        for alternate in [false, true] {
+            app.launch()
+            if alternate {
+                app.switches["showcase.alternateBrand"].tap()
+            }
+            let icon = app.buttons["showcase.addItem"]
+            let menu = app.buttons["showcase.moreActions"]
+            let text = app.buttons["showcase.retryAction"]
+            reveal(icon)
+            XCTAssertEqual(menu.label, "More actions")
+            XCTAssertGreaterThanOrEqual(icon.frame.width, 44)
+            XCTAssertGreaterThanOrEqual(menu.frame.width, 44)
+            XCTAssertGreaterThanOrEqual(icon.frame.height, 44)
+            for sibling in [menu, text] {
+                XCTAssertEqual(sibling.frame.height, icon.frame.height, accuracy: 1)
+                XCTAssertEqual(sibling.frame.midY, icon.frame.midY, accuracy: 1)
+            }
+            if alternate {
+                XCTAssertGreaterThan(icon.frame.height, standardHeight)
+            } else {
+                standardHeight = icon.frame.height
+            }
+            let capture = XCTAttachment(screenshot: app.screenshot())
+            capture.name = alternate ? "mixed-actions-alternate" : "mixed-actions-standard"
+            capture.lifetime = .keepAlways
+            add(capture)
+            icon.tap()
+            text.tap()
+            XCTAssertEqual(app.staticTexts["showcase.actionCount"].value as? String, "2")
+            menu.tap()
+            let item = app.buttons["showcase.firstMenuAction"]
+            XCTAssertTrue(item.waitForExistence(timeout: 3))
+            item.tap()
+            XCTAssertTrue(item.waitForNonExistence(timeout: 3))
+            app.terminate()
+        }
+    }
+
     func testFeedbackToastAndCompactPersistentNotice() {
         app.terminate()
         for dark in [false, true] {

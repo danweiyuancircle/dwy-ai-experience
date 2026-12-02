@@ -80,7 +80,7 @@
 | spacing.cardInset | 16 pt | 12 pt |
 | size.iconGlyph | 普通操作 20 pt；特殊导航优先系统决定 | 普通内容操作 13 pt；toolbar 16 pt，原生控件内字形按系统策略 |
 | size.iconHit | 最小 44×44 pt | 普通图标操作最小 28×28 pt；toolbar/floating 最小 34×34 pt |
-| size.action / field / search | 外部命中/单行外壳最小 44 pt 高，允许内容撑高 | 原生按钮由 .regular 决定；自绘单行字段最小 28 pt，搜索/过滤最小 36 pt |
+| size.action / field / search | 外部命中/单行外壳最小 44 pt 高，允许内容撑高 | 普通动作默认继承系统 `controlSize`，根主题可用 `actionControlSize` 统一指定；单行字段最小 28 pt，搜索/过滤最小 36 pt |
 | radius.field / card | 12 / 16 pt | 8 / 8 pt |
 | radius.button / window / native presentation | 原生样式/容器几何 | 原生样式/容器几何 |
 
@@ -88,7 +88,7 @@
 
 默认仅提供标准密度；Mac 的 native controlSize 可在明确工具区域使用小号，须满足该场景的命中、可读性与键盘要求。没有真实第二种布局时不另设任意密度倍率。iOS 不通过“紧凑模式”缩小触点或关闭字号放大。
 
-新组件已实现上述标准值，Mac iconSide 已统一为 28，并由定向测试检查。ADBox 旧 token 尚未迁移；数值对齐不等于目标系统视觉与交互验收通过。
+macOS 的命中范围和原生可见底板分别验收。系统可根据版本、控件类型和尺寸档调整底板，业务页面不固定系统底板的像素高度。
 
 ### 4.3 反馈与动态策略
 

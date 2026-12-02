@@ -159,8 +159,14 @@ struct IconActionExample: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            EIconAction(resource("Add item"), systemImage: "plus", isBusy: isBusy) { count += 1 }
-                .accessibilityIdentifier("playground.designkit.mac.icon-action.trigger")
+            EActionGroup {
+                EIconAction(resource("Add item"), systemImage: "plus", isBusy: isBusy) { count += 1 }
+                    .accessibilityIdentifier("playground.designkit.mac.icon-action.trigger")
+                EMenu(resource("Actions"), systemImage: "ellipsis") {
+                    Button(resource("Add item")) { count += 1 }
+                }
+                EButton(resource("Add item"), systemImage: "plus") { count += 1 }
+            }
             EIconAction(resource("Custom icon"), action: { count += 1 }) { Image(systemName: "star") }
             Text("Action count: \(count)", bundle: bundle)
         }
@@ -168,6 +174,61 @@ struct IconActionExample: View {
 
     private func resource(_ value: String.LocalizationValue) -> LocalizedStringResource {
         LocalizedStringResource(value, bundle: .atURL(bundle.bundleURL))
+    }
+}
+#endif
+```
+
+## designkit.mac.icon
+
+Source: `apple/Sources/macOS/edesign-kit-mac-playground/Fixtures/IconExample.swift`
+
+# EIcon
+
+ID: designkit.mac.icon
+Module: DesignKitMac
+Platform: macOS 26.0+
+Package: 0.11.0
+
+## Purpose
+Display a system symbol using the current control theme.
+
+## Capabilities
+- Typography — the theme supplies the symbol's point size and weight.
+- Placement — a toolbar uses the theme's toolbar glyph size.
+
+## Parameters, state and constraints
+Pass an SF Symbol name. Give a meaningful standalone icon a localized accessibility label. Hide decorative icons from accessibility.
+
+# EIcon
+
+ID: designkit.mac.icon
+Module: DesignKitMac
+Platform: macOS 26.0+
+Package: 0.11.0
+
+## 用途
+使用当前控件主题展示系统符号。
+
+## 能力
+- 字体 — 主题提供符号字号和字重。
+- 场景 — 工具栏使用主题的工具栏图标尺寸。
+
+## 参数、状态与约束
+传入 SF Symbol 名称。独立表达含义的图标应有本地化辅助功能名称，装饰图标应从辅助功能树隐藏。
+
+```swift
+#if os(macOS)
+import SwiftUI
+import DesignKitMac
+
+/// 独立状态图标使用产品本地化名称，字号和字重由当前主题提供。
+struct IconExample: View {
+    var bundle: Bundle = .main
+
+    var body: some View {
+        EIcon(systemName: "star")
+            .accessibilityLabel(Text("Custom icon", bundle: bundle))
     }
 }
 #endif
@@ -189,8 +250,8 @@ API available since: AppleAppKit 0.14.1
 Dismiss a sheet with a compact, accessible close button.
 
 ## Capabilities
-- Provides a 34 pt target around a 24 pt symbol disc.
-- Supports Escape and a localized accessibility label.
+- Hit target — a native circular button uses the theme’s extra-large control size by default.
+- Keyboard and accessibility — the button supports Escape and a localized accessibility label.
 
 ## Parameters, state and constraints
 Supply the localized label and a closure that dismisses the sheet. The host owns the presentation state.
@@ -207,8 +268,8 @@ API 起始版本：AppleAppKit 0.14.1
 在弹窗中提供带辅助功能名称的紧凑关闭按钮。
 
 ## 能力
-- 24 pt 图形圆盘与 34 pt 点击区域。
-- 支持 Escape 和本地化辅助功能名称。
+- 点击范围 — 使用系统圆形按钮，主题默认采用加大尺寸，实际外观随 macOS 调整。
+- 键盘与辅助功能 — 支持 Escape 和本地化辅助功能名称。
 
 ## 参数、状态与约束
 传入本地化名称和关闭回调，弹窗的展示状态由宿主持有。

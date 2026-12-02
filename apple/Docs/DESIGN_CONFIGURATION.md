@@ -60,6 +60,21 @@
 - 不用 Gesture 替代普通 Button 来绕过原生行为；复杂手势需要独立的可访问和键盘设计。
 - 页面不按系统版本选择组件内部材质；iOS 18/26 的差异由 DesignKitIOS 处理，Mac 26 直接用适用 API。
 
+### 内容区的图标与操作
+
+独立的系统符号使用 `EIcon(systemName:)`。纯图标动作使用 `EIconAction`，图文动作使用 `EButton`，图标菜单使用 `EMenu`。三个操作入口都接受本地化标题和 `systemImage`。图标菜单的标题也是它的辅助功能名称。
+
+iOS 的 `EIconAction(_:systemImage:)` 默认是次要操作，与普通内容按钮搭配。已有的 `init(accessibilityLabel:emphasis:role:isBusy:action:icon:)` 保留原有的低强调默认样式；自定义图片需要与普通内容按钮同级时，显式传入 `.secondary`。
+
+同组、同层级的操作可以直接放在一个 `HStack` 中。业务传入菜单选项、状态及回调。基础组件组合系统 Button、Menu、Label 和 SF Symbols，通过平台主题选择系统支持的样式和尺寸。底板、圆角、菜单指示、焦点、按压、悬停及禁用反馈由系统绘制，随系统版本演进。独立图标需要朗读时，由页面提供有意义的辅助功能名称。
+
+默认使用平台的 `EControlTheme.standard`。需要调整产品外观时，在各 scene 根注入同一份配置。验证主题时将图标按钮、图标菜单和图文按钮并排，在默认和自定义主题下检查尺寸档、中心对齐和操作反馈。系统对菜单与按钮保留的几何差异按该版本的实际效果验收，不用自画底板或附加箭头抹平。iOS 另行检查触控区域和辅助字号，macOS 检查悬停提示和键盘焦点。
+
+| 根主题配置 | iOS / iPadOS | macOS |
+|---|---|---|
+| 普通操作尺寸 | `size.action` 控制标签最小高度，`size.iconHit` 控制图标触点，原生样式可增加内边距 | `actionControlSize` 默认为 `nil`，继承系统尺寸档。原有 `iconSide` 控制纯图标动作的最小占位；调整整组底板使用系统尺寸档 |
+| 系统图标 | `size.iconGlyph`、`typography.iconWeight`，尺寸随 Dynamic Type 缩放 | `iconGlyph`、`iconWeight`，工具栏使用 `toolbarGlyph` |
+
 ## 5. 输入、状态与错误
 
 - 文本绑定保留用户输入；字数限制、IP/端口/命令校验留业务边界，不在输入控件里自动补默认值。

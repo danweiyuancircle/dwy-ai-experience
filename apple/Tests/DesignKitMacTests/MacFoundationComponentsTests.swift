@@ -6,17 +6,11 @@ import XCTest
 
 @MainActor
 final class MacFoundationComponentsTests: XCTestCase {
-    func testSheetCloseButtonKeepsCompactDiscInsideLargerTarget() throws {
+    func testSheetCloseButtonUsesTheLargerSystemTarget() {
         let button = ESheetCloseButton(Text("Close")) {}
-        XCTAssertEqual(NSHostingView(rootView: button).fittingSize, CGSize(width: 34, height: 34))
-        let renderer = ImageRenderer(content: button)
-        renderer.scale = 2
-        let bitmap = NSBitmapImageRep(cgImage: try XCTUnwrap(renderer.cgImage))
-        let center = bitmap.pixelsHigh / 2
-        let opaqueWidth = (0..<bitmap.pixelsWide).filter {
-            (bitmap.colorAt(x: $0, y: center)?.alphaComponent ?? 0) > 0.5
-        }.count
-        XCTAssertEqual(Double(opaqueWidth) / 2, 24, accuracy: 1)
+        let size = NSHostingView(rootView: button).fittingSize
+        XCTAssertGreaterThanOrEqual(size.width, 34)
+        XCTAssertGreaterThanOrEqual(size.height, 34)
     }
 
     func testToastChangesIdentityAndCancelsExpiryWhenAssistiveStateChanges() {

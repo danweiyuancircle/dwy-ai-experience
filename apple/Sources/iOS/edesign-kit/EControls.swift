@@ -12,10 +12,6 @@ public enum EButtonEmphasis: Sendable {
 public struct EButton<Label: View>: View {
     @Environment(\.eActionGroupExpandsButtons) private var expands
     @Environment(\.eControlTheme) private var theme
-    @Environment(\.eControlPlacement) private var placement
-    @Environment(\.colorScheme) private var scheme
-    @Environment(\.colorSchemeContrast) private var contrast
-    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     private let emphasis: EButtonEmphasis
     private let role: ButtonRole?
     private let isBusy: Bool
@@ -37,21 +33,30 @@ public struct EButton<Label: View>: View {
     }
 
     public var body: some View {
-        styledButton.disabled(isBusy)
-    }
-
-    private var button: some View {
         Button(role: role, action: action) {
             HStack(spacing: theme.spacing.controlGroup) {
                 if isBusy { ProgressView().accessibilityHidden(true) }
                 label
             }
             .frame(maxWidth: expands ? .infinity : nil)
-            .frame(minHeight: theme.size.action)
+            .frame(minHeight: theme.size.actionHeight)
+            .font(theme.typography.body)
         }
+        .modifier(EActionStyle(emphasis: emphasis, role: role))
+        .disabled(isBusy)
     }
+}
 
-    @ViewBuilder private var styledButton: some View {
+private struct EActionStyle: ViewModifier {
+    @Environment(\.eControlTheme) private var theme
+    @Environment(\.eControlPlacement) private var placement
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.colorSchemeContrast) private var contrast
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    let emphasis: EButtonEmphasis
+    let role: ButtonRole?
+
+    @ViewBuilder func body(content button: Content) -> some View {
         if #available(iOS 26, *), placement == .floating, !reduceTransparency {
             if emphasis == .primary {
                 button.buttonStyle(.glassProminent).tint(tint)
@@ -121,11 +126,59 @@ public struct EIconAction<Icon: View>: View {
     }
 
     public var body: some View {
-        EButton(emphasis: emphasis, role: role, isBusy: isBusy, action: action) {
-            icon.font(.system(size: theme.size.iconGlyph))
-                .frame(minWidth: theme.size.iconHit, minHeight: theme.size.iconHit)
+        EButton(emphasis: emphasis, role: role, action: action) {
+            icon.modifier(ESymbolTypography())
+                .opacity(isBusy ? 0 : 1)
+                .frame(minWidth: theme.size.iconHit)
+                .overlay {
+                    if isBusy { ProgressView().accessibilityHidden(true) }
+                }
         }
+        .disabled(isBusy)
         .accessibilityLabel(title)
+    }
+}
+
+/// SF Symbol 的尺寸和字重来自当前主题，前景色继承所在控件的语义。
+public struct EIcon: View {
+    private let systemName: String
+
+    /// 单独传达信息的图标应由调用方提供本地化的辅助功能名称。
+    public init(systemName: String) { self.systemName = systemName }
+
+    public var body: some View {
+        Image(systemName: systemName)
+            .modifier(ESymbolTypography())
+    }
+}
+
+private struct ESymbolTypography: ViewModifier {
+    @Environment(\.eControlTheme) private var theme
+    @ScaledMetric(relativeTo: .body) private var scale: CGFloat = 1
+
+    func body(content: Content) -> some View {
+        content
+            .font(.system(size: theme.size.iconGlyph * scale, weight: theme.typography.iconWeight))
+    }
+}
+
+public extension EIconAction where Icon == Image {
+    /// 系统图标操作；title 是 VoiceOver 名称，默认与同行的普通按钮同级。
+    init(_ title: LocalizedStringResource, systemImage: String, emphasis: EButtonEmphasis = .secondary,
+         role: ButtonRole? = nil, isBusy: Bool = false, action: @escaping () -> Void) {
+        self.init(accessibilityLabel: Text(title), emphasis: emphasis, role: role, isBusy: isBusy, action: action) {
+            Image(systemName: systemImage)
+        }
+    }
+}
+
+public extension EButton where Label == SwiftUI.Label<Text, EIcon> {
+    /// 图文按钮保留系统 Label 语义，图标与独立图标使用同一主题。
+    init(_ title: LocalizedStringResource, systemImage: String, emphasis: EButtonEmphasis = .secondary,
+         role: ButtonRole? = nil, isBusy: Bool = false, action: @escaping () -> Void) {
+        self.init(emphasis: emphasis, role: role, isBusy: isBusy, action: action) {
+            SwiftUI.Label { Text(title) } icon: { EIcon(systemName: systemImage) }
+        }
     }
 }
 
@@ -134,6 +187,7 @@ public struct EMenu<Label: View, Content: View>: View {
     @Environment(\.eControlTheme) private var theme
     private let label: Label
     private let content: Content
+    private var iconTitle: Text?
 
     public init(@ViewBuilder content: () -> Content, @ViewBuilder label: () -> Label) {
         self.content = content()
@@ -141,8 +195,35 @@ public struct EMenu<Label: View, Content: View>: View {
     }
 
     public var body: some View {
-        Menu { content } label: { label.frame(minHeight: theme.size.action) }
-            .buttonStyle(.bordered)
+        Menu { content } label: {
+            Group {
+                if let iconTitle {
+                    SwiftUI.Label { iconTitle } icon: { label }
+                        .labelStyle(.iconOnly)
+                        .frame(minWidth: theme.size.iconHit)
+                } else {
+                    label
+                }
+            }
+            .font(theme.typography.body)
+            .frame(minHeight: theme.size.actionHeight)
+        }
+        .modifier(EActionStyle(emphasis: .secondary, role: nil))
+    }
+}
+
+public extension EMenu where Label == Text {
+    /// 文本触发器，菜单项和选择行为由原生 Menu 提供。
+    init(_ title: LocalizedStringResource, @ViewBuilder content: () -> Content) {
+        self.init(content: content) { Text(title) }
+    }
+}
+
+public extension EMenu where Label == EIcon {
+    /// 纯图标触发器保留本地化菜单名称，并与同行操作共用触控规格。
+    init(_ title: LocalizedStringResource, systemImage: String, @ViewBuilder content: () -> Content) {
+        self.init(content: content) { EIcon(systemName: systemImage) }
+        iconTitle = Text(title)
     }
 }
 

@@ -15,8 +15,14 @@ struct IconActionExample: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            EIconAction(resource("Add item"), systemImage: "plus", isBusy: isBusy) { count += 1 }
-                .accessibilityIdentifier("playground.designkit.mac.icon-action.trigger")
+            EActionGroup {
+                EIconAction(resource("Add item"), systemImage: "plus", isBusy: isBusy) { count += 1 }
+                    .accessibilityIdentifier("playground.designkit.mac.icon-action.trigger")
+                EMenu(resource("Actions"), systemImage: "ellipsis") {
+                    Button(resource("Add item")) { count += 1 }
+                }
+                EButton(resource("Add item"), systemImage: "plus") { count += 1 }
+            }
             EIconAction(resource("Custom icon"), action: { count += 1 }) { Image(systemName: "star") }
             Text("Action count: \(count)", bundle: bundle)
         }

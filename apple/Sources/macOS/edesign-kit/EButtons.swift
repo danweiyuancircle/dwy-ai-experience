@@ -8,6 +8,20 @@ public enum EButtonEmphasis: Sendable {
     case plain
 }
 
+/// 系统符号沿用当前场景的主题字体；独立传达含义时由调用方提供本地化辅助功能名称。
+public struct EIcon: View {
+    @Environment(\.eControlTheme) private var theme
+    @Environment(\.eControlPlacement) private var placement
+    private let systemName: String
+
+    public init(systemName: String) { self.systemName = systemName }
+
+    public var body: some View {
+        Image(systemName: systemName)
+            .font(theme.symbolFont(for: placement))
+    }
+}
+
 /// 通用 Mac 操作按钮。业务方负责动作和状态；原生 Button 保留键盘、角色及辅助功能行为。
 public struct EButton<Label: View>: View {
     @Environment(\.eControlTheme) private var theme
@@ -47,11 +61,10 @@ public struct EButton<Label: View>: View {
     public var body: some View {
         Button(role: role, action: action) {
             HStack(spacing: theme.spacing.fieldLabel) {
-                if isBusy {
-                    ProgressView().controlSize(.small).accessibilityHidden(true)
-                }
+                if isBusy { ProgressView().controlSize(.small).accessibilityHidden(true) }
                 label
             }
+            .font(theme.typography.body)
         }
         .modifier(EButtonChrome(emphasis: emphasis))
         .tint(tint)
@@ -62,6 +75,16 @@ public struct EButton<Label: View>: View {
         if role == .destructive { return theme.colors.danger }
         // 次要玻璃不染品牌色，避免调用方语义图标色落在饱和底色上。
         return placement == .floating && emphasis == .secondary ? nil : theme.accent
+    }
+}
+
+public extension EButton where Label == SwiftUI.Label<Text, EIcon> {
+    /// 图文操作使用系统 Label 保留图标与标题的关系。
+    init(_ title: LocalizedStringResource, systemImage: String, emphasis: EButtonEmphasis = .secondary,
+         role: ButtonRole? = nil, isBusy: Bool = false, action: @escaping () -> Void) {
+        self.init(emphasis: emphasis, role: role, isBusy: isBusy, action: action) {
+            SwiftUI.Label { Text(title) } icon: { EIcon(systemName: systemImage) }
+        }
     }
 }
 
@@ -113,11 +136,20 @@ public struct EIconAction<Icon: View>: View {
     }
 
     public var body: some View {
-        let side = placement == .content ? theme.iconSide : theme.chromeIconSide
-        EButton(role: role, isBusy: isBusy, action: action) {
-            icon.frame(minWidth: side, minHeight: side).contentShape(Circle())
+        let chromeSide = placement == .content ? nil : theme.chromeIconSide
+        EButton(role: role, action: action) {
+            icon.font(theme.symbolFont(for: placement))
+                .frame(minWidth: chromeSide, minHeight: chromeSide)
+                .contentShape(Circle())
+                .opacity(isBusy ? 0 : 1)
+                .overlay {
+                    if isBusy { ProgressView().controlSize(.small).accessibilityHidden(true) }
+                }
         }
         .buttonBorderShape(.circle)
+        .disabled(isBusy)
+        .frame(minWidth: placement == .content ? theme.iconSide : nil,
+               minHeight: placement == .content ? theme.iconSide : nil)
         .accessibilityLabel(title)
         .help(title)
     }
@@ -136,16 +168,12 @@ public struct ESheetCloseButton: View {
 
     public var body: some View {
         Button(role: .cancel, action: action) {
-            Image(systemName: "xmark")
-                .font(.system(size: 11, weight: .semibold))
-                .foregroundStyle(theme.colors.text)
-                .frame(width: 24, height: 24)
-                .background(theme.colors.elevatedSurface, in: Circle())
-                .overlay { Circle().strokeBorder(theme.colors.separator) }
-                .frame(width: 34, height: 34)
-                .contentShape(Rectangle())
+            EIcon(systemName: "xmark")
+                .frame(minWidth: theme.toolbarGlyph, minHeight: theme.toolbarGlyph)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.bordered)
+        .buttonBorderShape(.circle)
+        .controlSize(theme.sheetCloseControlSize)
         .accessibilityLabel(title)
         .help(title)
         .keyboardShortcut(.cancelAction)
@@ -154,10 +182,19 @@ public struct ESheetCloseButton: View {
 
 struct EButtonChrome: ViewModifier {
     @Environment(\.eControlPlacement) private var placement
+    @Environment(\.eControlTheme) private var theme
     let emphasis: EButtonEmphasis
 
     @ViewBuilder
     func body(content: Content) -> some View {
+        if placement == .content, let size = theme.actionControlSize {
+            styled(content).controlSize(size)
+        } else {
+            styled(content)
+        }
+    }
+
+    @ViewBuilder private func styled(_ content: Content) -> some View {
         switch (placement, emphasis) {
         case (_, .plain): content.buttonStyle(.borderless)
         case (.floating, .primary): content.buttonStyle(.glassProminent)
@@ -172,16 +209,24 @@ struct EButtonChrome: ViewModifier {
 /// 同一操作区域；浮动场景共享玻璃采样，内容区和工具栏不额外生成玻璃背景。
 public struct EActionGroup<Content: View>: View {
     @Environment(\.eControlPlacement) private var placement
-    private let spacing: CGFloat
+    @Environment(\.eControlTheme) private var theme
+    private let spacing: CGFloat?
     private let content: Content
 
     /// spacing 同时控制布局间距与玻璃容器的邻近阈值；不要用此容器包裹整页内容。
-    public init(spacing: CGFloat = 8, @ViewBuilder content: () -> Content) {
+    public init(spacing: CGFloat, @ViewBuilder content: () -> Content) {
         self.spacing = spacing
         self.content = content()
     }
 
+    /// 未指定间距时跟随当前主题的 controlGroup。
+    public init(@ViewBuilder content: () -> Content) {
+        self.spacing = nil
+        self.content = content()
+    }
+
     public var body: some View {
+        let spacing = spacing ?? theme.spacing.controlGroup
         if placement == .floating {
             GlassEffectContainer(spacing: spacing) { HStack(spacing: spacing) { content } }
         } else {

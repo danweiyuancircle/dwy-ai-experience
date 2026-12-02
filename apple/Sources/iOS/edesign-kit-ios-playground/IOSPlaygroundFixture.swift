@@ -9,6 +9,7 @@ struct IOSPlaygroundFixture: View {
     @ViewBuilder var body: some View {
         switch component {
         case .button: ButtonExample(isBusy: scenario == .busy)
+        case .icon: IconExample()
         case .iconAction: IconActionExample(isBusy: scenario == .busy)
         case .menu: MenuExample()
         case .actionGroup: ActionGroupExample(isBusy: scenario == .busy)
