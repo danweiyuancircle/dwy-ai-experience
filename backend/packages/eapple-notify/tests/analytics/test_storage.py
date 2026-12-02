@@ -151,6 +151,33 @@ async def test_combined_reports_wait_and_send_one_row_per_period(storage):
     assert sent == [by_event["analytics.daily"]]
 
 
+async def test_combined_monthly_waits_for_latest_closed_month_without_backfill(storage):
+    clock = [datetime(2026, 12, 2, 8, 30, tzinfo=UTC).timestamp()]
+    store = AnalyticsStore(*storage[:2], clock=lambda: clock[0])
+    config = SimpleNamespace(
+        issuer_id="issuer", timezone="UTC", apps={"123": AnalyticsApp(name="工具")},
+        revenue_reports_enabled=False,
+    )
+
+    async def collect(app_id, day, period):
+        return snapshot(day).model_copy(update={"metrics": {
+            key: AnalyticsValue(value=Decimal("5"), status="available", currency="USD")
+            for key in ("sales_usd", "refunds_usd", "proceeds_usd")
+        }})
+
+    async def ratings(app_id, period, end, now):
+        return f"评分 {end}"
+
+    worker = AnalyticsMonitor(config, store, SimpleNamespace(collect_revenue=collect), ratings=ratings)
+    await worker._run_revenue(date(2026, 12, 2))
+    assert await rows(storage, "deliveries") == []
+    clock[0] += 3 * 86400
+    await worker._run_revenue(date(2026, 12, 5))
+    deliveries = await rows(storage, "deliveries")
+    assert len(deliveries) == 1
+    assert "评分 2026-11-30" in deliveries[0]["payload"]["content"]
+
+
 def test_combined_report_compacts_many_apps_and_keeps_primary_values():
     report = combined_report_content("**【Apple 经营日报】**", [
         (f"工具{i}", "首次下载：42 · " + "业务趋势" * 20, "CN 4.80分/12条（+1条） · " + "US" * 20)

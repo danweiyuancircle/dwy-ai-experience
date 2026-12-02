@@ -233,6 +233,10 @@ class AnalyticsMonitor:
                 for period, start, end, prior, due in revenue_periods(today):
                     if period == "weekly" and self.ratings is not None and not config.revenue_reports_enabled:
                         continue
+                    if period == "monthly" and self.ratings is not None:
+                        last_month_end = today.replace(day=1) - timedelta(days=1)
+                        if end != last_month_end:
+                            continue
                     if await self.store.revenue_queued(issuer, period, start, end):
                         continue
                     current = {
