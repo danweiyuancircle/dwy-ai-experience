@@ -40,6 +40,22 @@ def monitor(day="2026-10-26T08:30:00"):
     return AnalyticsMonitor(config, store, client), store, client
 
 
+@pytest.mark.parametrize("value", [(3, 2), (0, 0), None, (-1, 2), (True, 0), RuntimeError("private")])
+async def test_single_app_digest_reads_paid_users_at_period_end_without_blocking(value):
+    worker, store, _ = monitor()
+    worker.paid_users = AsyncMock(side_effect=value if isinstance(value, Exception) else None,
+                                  return_value=value)
+    assert await worker.run_once() == 1
+    worker.paid_users.assert_awaited_once_with("123", date(2026, 10, 24))
+    for _, _, _, parts in store.complete.call_args.kwargs["messages"]:
+        if value in ((3, 2), (0, 0)):
+            expected = f"期末付费用户（已记录 Apple 账号）：{sum(value)}"
+            assert expected + f"（买断 {value[0]}，仅订阅 {value[1]}）" in parts[0]
+            assert "本期暂无可展示的数据" not in parts[0]
+        else:
+            assert "期末付费用户" not in parts[0]
+
+
 async def test_boundary_two_days_ago_seven_day_refresh_and_monday_weekly_without_history_flood():
     worker, store, client = monitor("2026-10-26T08:29:59")
     assert await worker.run_once() == 0

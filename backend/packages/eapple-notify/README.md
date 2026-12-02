@@ -5,7 +5,7 @@ Apple 通知集成：购买通知验签与文案、App Store Connect 审核事�
 ## 按需安装
 
 ```bash
-pip install 'dwy-apple-notify[iap,asc,reviews,analytics,ratings]==0.2.0'
+pip install 'dwy-apple-notify[iap,asc,reviews,analytics,ratings]==0.5.0'
 ```
 
 `iap` 安装 Apple Server SDK；`asc`、`reviews`、`analytics` 分别安装现有 ASC HTTP/JWT/加密依赖。只使用审核、评论或报表时不需要 Apple Server SDK，也不需要 Resend。
@@ -36,6 +36,10 @@ pip install 'dwy-apple-notify[iap,asc,reviews,analytics,ratings]==0.2.0'
 订阅和退款 SVG／256px PNG／Lucide 许可继续随 wheel 放在 `dwy_apple_notify/assets`，作为历史兼容快照。自 `0.1.9` 起，全部默认头像统一引用仓库根 `assets/notification-icons/` 的固定公开提交；分类规则和应用显式覆盖保持不变。
 
 ## 经营统计日期
+
+`install_analytics_monitor(..., paid_users=...)` 可接入宿主记录的 Apple 账号统计。异步回调 `paid_users(app_id: str, end: date) -> tuple[int, int] | None` 按应用和 UTC 统计期末（含当日）返回买断账号数、仅订阅账号数。两类互斥，宿主负责按账号去重。经营日报、周报、月报及独立收入周报和月报在顶部逐应用展示总数和两类明细。确认为零时返回 `(0, 0)`，缺少数据时返回 `None`；单个来源异常或超过 5 秒时省略该应用人数。
+
+安装评分回调后，宿主可通过 `await runtime.monitor.business_report_parts(now, boundary, target, period, apps)` 预览与定时发送相同的经营日报或周报。传入当前时间、当天发送边界（相同时区）、UTC 期末日期、`daily` 或 `weekly`，以及本次展示的应用字典。方法只读已持久化的快照和宿主统计回调，返回消息分段列表；数据尚在等待期时返回 `None`，空应用返回空列表。
 
 每个 `AppleAnalyticsConfig.apps` 条目可设置 `daily_report_enabled: false`：该应用仍按原计划静默采集并保存快照，只在指定时区的周一发送经营周报，不发送日报。默认 `true` 保持日报加周报，评分日报是独立配置，不受此开关影响。
 

@@ -113,14 +113,25 @@ async def test_combined_reports_wait_and_send_one_row_per_period(storage):
             return None
         return f"评分 {app_id} {end}"
 
+    async def paid_users(app_id, end):
+        return (end.day, 2) if app_id == "123" else (0, 0)
+
     worker = AnalyticsMonitor(
-        config, store, SimpleNamespace(collect=collect, collect_revenue=collect),
+        config, store, SimpleNamespace(collect=collect, collect_revenue=collect), paid_users=paid_users,
         ratings=ratings, selected_apps=selected, targets=targets,
     )
     assert await worker.run_once() == 2
     assert len(await rows(storage, "snapshots")) == 14
     first = {row["event_type"]: row for row in await rows(storage, "deliveries")}
     assert set(first) == {"analytics.weekly", "analytics.revenue_monthly"}
+    now = datetime.fromtimestamp(clock[0], UTC)
+    target = date(2026, 11, 7)
+    daily_apps = {"123": config.apps["123"]}
+    assert await worker.business_report_parts(now, now, target, "daily", daily_apps) is None
+    weekly = await worker.business_report_parts(now, now, target, "weekly", config.apps)
+    assert weekly == [first["analytics.weekly"]["payload"]["content"]]
+    assert await worker.business_report_parts(now, now, target, "daily", {}) == []
+    assert len(await rows(storage, "deliveries")) == 2
     monthly = first["analytics.revenue_monthly"]["payload"]["content"]
     assert "Apple 经营月报" in monthly and "评分 456 2026-10-31" in monthly and "退款额" in monthly
     ready = True
@@ -133,9 +144,18 @@ async def test_combined_reports_wait_and_send_one_row_per_period(storage):
         for row in deliveries
     )
     by_event = {row["event_type"]: row["payload"]["content"] for row in deliveries}
+    preview = await worker.business_report_parts(now, now, target, "daily", daily_apps)
+    assert preview == [by_event["analytics.daily"]]
+    assert len(await rows(storage, "deliveries")) == 3
     assert "工具" in by_event["analytics.daily"] and "阅读" not in by_event["analytics.daily"]
     assert "评分 123 2026-11-07" in by_event["analytics.weekly"]
     assert "评分 456 2026-11-07" in by_event["analytics.weekly"]
+    for period, end_day in (("daily", 7), ("weekly", 7), ("revenue_monthly", 31)):
+        body = by_event["analytics." + period]
+        assert f"工具｜期末付费用户（已记录 Apple 账号）：{end_day + 2}（买断 {end_day}，仅订阅 2）" in body
+        second_app = "阅读｜期末付费用户（已记录 Apple 账号）：0（买断 0，仅订阅 0）"
+        assert (second_app in body) == (period != "daily")
+        assert body.index("期末付费用户") < body.index("销售额")
     sent = []
 
     async def send(body):
@@ -208,7 +228,12 @@ async def test_revenue_retries_missing_period_and_queues_complete_totals_once(st
             },
         )
 
-    worker = AnalyticsMonitor(config, store, SimpleNamespace(collect_revenue=collect))
+    async def paid_users(app_id, end):
+        if app_id == "456":
+            raise RuntimeError("private")
+        return 1, end.day
+
+    worker = AnalyticsMonitor(config, store, SimpleNamespace(collect_revenue=collect), paid_users=paid_users)
     await worker._run_revenue(day)
     assert not await rows(storage, "deliveries")
     ready = True
@@ -224,6 +249,9 @@ async def test_revenue_retries_missing_period_and_queues_complete_totals_once(st
     content = "\n".join(row["payload"]["content"] for row in deliveries)
     assert "2026-01-26 至 2026-02-01" in content
     assert "2026-01-01 至 2026-01-31" in content
+    assert "工具｜期末付费用户（已记录 Apple 账号）：2（买断 1，仅订阅 1）" in content
+    assert "工具｜期末付费用户（已记录 Apple 账号）：32（买断 1，仅订阅 31）" in content
+    assert "阅读｜期末付费用户" not in content
     assert "销售额（退款前） 100.00" in content
     assert "退款额 10.00" in content
     assert "开发者预估净收益 65.00" in content

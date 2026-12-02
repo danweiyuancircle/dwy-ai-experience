@@ -57,6 +57,16 @@ async def test_lifespan_ownership_shutdown_order_and_public_state(monkeypatch, o
         install_analytics_monitor(app, object(), object(), object())
 
 
+def test_install_forwards_paid_users_to_monitor():
+    source = AsyncMock(return_value=(1, 0))
+    runtime = install_analytics_monitor(
+        FastAPI(), SimpleNamespace(apps={"123": object()}, issuer_id="issuer", revenue_reports_enabled=False),
+        object(), SimpleNamespace(deliveries=object()), client=object(),
+        sender=AsyncMock(), paid_users=source,
+    )
+    assert runtime.monitor.paid_users is source
+
+
 def test_install_requires_destination_before_creating_resources():
     with pytest.raises(ValueError, match="destination"):
         install_analytics_monitor(FastAPI(), SimpleNamespace(notifications=None, discord_webhook_url=None),

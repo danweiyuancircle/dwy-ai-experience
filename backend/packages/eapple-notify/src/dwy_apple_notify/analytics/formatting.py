@@ -71,6 +71,22 @@ def combined_report_content(header: str, rows: list[tuple[str, str, str]]) -> st
     return "\n".join(lines)
 
 
+def with_paid_user_summary(parts: list[str], summary: list[str], *, header_lines: int) -> list[str]:
+    """在首段标题和统计日期之后插入期末人数，超长时按整行分页并保留标题日期。"""
+    if not summary:
+        return parts
+    first = parts[0].split("\n")
+    header = "\n".join(first[:header_lines])
+    pages = [header]
+    for line in [*summary, *first[header_lines:]]:
+        if line == "本期暂无可展示的数据。":
+            continue
+        if len((pages[-1] + "\n" + line).encode("utf-16-le")) > 4000:
+            pages.append(header)
+        pages[-1] += "\n" + line
+    return pages + parts[1:]
+
+
 def _complete(snapshots, length):
     return len(snapshots) == length and all(
         right.report_date == left.report_date + timedelta(days=1)

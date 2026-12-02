@@ -2,17 +2,26 @@
 
 import asyncio
 import time
-from datetime import UTC, datetime, timedelta
+from collections.abc import Awaitable, Callable, Mapping
+from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
+from typing import Literal
 from uuid import uuid4
 from zoneinfo import ZoneInfo
 
 from dwyeapi.logger import get_logger
 
-from .formatting import apple_business_digest_content, combined_report_content
-from .models import AnalyticsCollectionError, AnalyticsValue
+from .formatting import (
+    _bounded,
+    apple_business_digest_content,
+    combined_report_content,
+    with_paid_user_summary,
+)
+from .models import AnalyticsApp, AnalyticsCollectionError, AnalyticsValue
 from .revenue import revenue_amounts, revenue_content, revenue_periods
 from .storage import BUSINESS_SCOPE, REVENUE_SCOPE, WEEKLY_SCOPE
+
+PaidUserSource = Callable[[str, date], Awaitable[tuple[int, int] | None]]
 
 
 class AnalyticsMonitor:
@@ -20,11 +29,44 @@ class AnalyticsMonitor:
 
     def __init__(
         self, config, store, client, *, feedback=None, ratings=None, selected_apps=None, targets=None,
+        paid_users: PaidUserSource | None = None,
     ):
         """评分回调按应用、周期、期末和发送时间读取，返回空字符串或待采集的 None。"""
         self.config, self.store, self.client, self.feedback = config, store, client, feedback
         self.ratings, self.selected_apps = ratings, selected_apps
         self.targets = targets
+        self.paid_users = paid_users
+
+    async def _paid_user_summary(self, apps, end):
+        if self.paid_users is None:
+            return []
+
+        async def read(app_id, app):
+            try:
+                # 宿主统计独立限时，避免占满 Apple 采集的租约或阻塞其它应用。
+                async with asyncio.timeout(5):
+                    counts = await self.paid_users(app_id, end)
+            except Exception:
+                get_logger(__name__).warning(
+                    "Apple analytics paid user source failed app_id=%s end=%s", app_id, end,
+                )
+                return None
+            if counts is None:
+                return None
+            if (not isinstance(counts, tuple) or len(counts) != 2
+                    or not all(type(count) is int and count >= 0 for count in counts)):
+                get_logger(__name__).warning(
+                    "Apple analytics invalid paid user counts app_id=%s end=%s", app_id, end,
+                )
+                return None
+            buyout, subscription = counts
+            return (
+                f"{_bounded(app.name, 128)}｜期末付费用户（已记录 Apple 账号）：{buyout + subscription}"
+                f"（买断 {buyout}，仅订阅 {subscription}）"
+            )
+
+        lines = await asyncio.gather(*(read(app_id, app) for app_id, app in apps.items()))
+        return [line for line in lines if line is not None]
 
     async def run_once(self) -> int:
         """发送边界后运行现有经营报表及显式启用的收入报表。"""
@@ -115,6 +157,12 @@ class AnalyticsMonitor:
                                 ),
                             )
                         )
+                    if messages:
+                        summary = await self._paid_user_summary({app_id: application}, target)
+                        messages = [
+                            (period, begin, end, with_paid_user_summary(parts, summary, header_lines=3))
+                            for period, begin, end, parts in messages
+                        ]
                     completed += int(
                         await self.store.complete(
                             config.issuer_id,
@@ -171,12 +219,58 @@ class AnalyticsMonitor:
             await self._run_revenue(now.astimezone(UTC).date(), apps, targets=targets)
         return completed
 
+    async def business_report_parts(
+        self, now: datetime, boundary: datetime, target: date, period: Literal["daily", "weekly"],
+        apps: Mapping[str, AnalyticsApp],
+    ) -> list[str] | None:
+        """只读生成合并经营日报或周报。传入同一时区的当前时间与发送边界、UTC 期末及已筛选的应用。
+
+        需安装评分回调；等待快照或评分时返回 None，空应用集合返回空列表。
+        """
+        if period not in ("daily", "weekly"):
+            raise ValueError("Expected daily or weekly analytics report")
+        if not apps:
+            return []
+        if self.ratings is None:
+            raise ValueError("Combined analytics reports require a ratings source")
+        issuer = self.config.issuer_id
+        days, title = (7, "周报") if period == "weekly" else (1, "日报")
+        start = target - timedelta(days=days - 1)
+        rows = []
+        for app_id, app in apps.items():
+            historical = await self.store.load(issuer, app_id, target - timedelta(days=13), target)
+            snapshots = [item for item in historical if item.report_date >= start]
+            if len(snapshots) < days and now < boundary + timedelta(minutes=15):
+                return None
+            rating = await self.ratings(app_id, period, target, now)
+            if rating is None:
+                return None
+            business = "经营数据暂不可用"
+            if len(snapshots) == days:
+                previous_start = start - timedelta(days=days)
+                previous = [
+                    item for item in historical if previous_start <= item.report_date < start
+                ]
+                week_comparison = [
+                    item for item in historical if item.report_date == target - timedelta(days=7)
+                ]
+                lines = apple_business_digest_content(
+                    app.name, snapshots, period=period, comparison=previous,
+                    week_comparison=week_comparison if days == 1 else (), section_only=True,
+                )
+                business = " · ".join(lines)
+            rows.append((app.name, business, rating))
+        dates = f"{target}" if days == 1 else f"{start} 至 {target}"
+        header = f"**【Apple 经营{title}】**\n经营数据：{dates}（UTC）"
+        summary = await self._paid_user_summary(apps, target)
+        parts = [combined_report_content(header, rows)]
+        return with_paid_user_summary(parts, summary, header_lines=2)
+
     async def _run_business(self, now, boundary, target, next_poll, period, apps, targets):
         issuer = self.config.issuer_id
         weekly = period == "weekly"
         scope = WEEKLY_SCOPE if weekly else BUSINESS_SCOPE
-        days, title = (7, "周报") if weekly else (1, "日报")
-        start = target - timedelta(days=days - 1)
+        start = target - timedelta(days=6) if weekly else target
         token = await self.store.claim(issuer, scope, target)
         if token is None:
             return
@@ -185,33 +279,10 @@ class AnalyticsMonitor:
             covered = await self.store.legacy_business_apps(issuer, apps, period, start, target)
             apps = {app_id: app for app_id, app in apps.items() if app_id not in covered}
             if apps:
-                rows = []
-                for app_id, app in apps.items():
-                    historical = await self.store.load(issuer, app_id, target - timedelta(days=13), target)
-                    snapshots = [item for item in historical if item.report_date >= start]
-                    if len(snapshots) < days and now < boundary + timedelta(minutes=15):
-                        return
-                    rating = await self.ratings(app_id, period, target, now)
-                    if rating is None:
-                        return
-                    business = "经营数据暂不可用"
-                    if len(snapshots) == days:
-                        previous_start = start - timedelta(days=days)
-                        previous = [
-                            item for item in historical if previous_start <= item.report_date < start
-                        ]
-                        week_comparison = [
-                            item for item in historical if item.report_date == target - timedelta(days=7)
-                        ]
-                        lines = apple_business_digest_content(
-                            app.name, snapshots, period=period, comparison=previous,
-                            week_comparison=week_comparison if days == 1 else (), section_only=True,
-                        )
-                        business = " · ".join(lines)
-                    rows.append((app.name, business, rating))
-                dates = f"{target}" if days == 1 else f"{start} 至 {target}"
-                header = f"**【Apple 经营{title}】**\n经营数据：{dates}（UTC）"
-                messages.append((period, start, target, [combined_report_content(header, rows)]))
+                parts = await self.business_report_parts(now, boundary, target, period, apps)
+                if parts is None:
+                    return
+                messages.append((period, start, target, parts))
             await self.store.complete(
                 issuer, scope, token, [], report_date=target, messages=messages,
                 next_poll_at=next_poll, app_ids={period: list(apps)}, targets=targets,
@@ -255,10 +326,10 @@ class AnalyticsMonitor:
                     if period == "monthly" and self.ratings is not None:
                         now = datetime.fromtimestamp(self.store.clock(), ZoneInfo(config.timezone))
                         ratings = {app_id: await self.ratings(app_id, period, end, now) for app_id in apps}
-                    messages.append((
-                        "revenue_" + period, start, end,
-                        revenue_content(period, start, end, apps, current, previous, ratings=ratings),
-                    ))
+                    parts = revenue_content(period, start, end, apps, current, previous, ratings=ratings)
+                    summary = await self._paid_user_summary(apps, end)
+                    parts = with_paid_user_summary(parts, summary, header_lines=2)
+                    messages.append(("revenue_" + period, start, end, parts))
             included = {period: list(apps) for period, *_ in messages} if self.ratings is not None else None
             await self.store.complete(
                 issuer, REVENUE_SCOPE, token, [], report_date=today, messages=messages, next_poll_at=0,

@@ -91,6 +91,18 @@ def test_comparisons_require_matching_sources_and_contiguous_periods():
         apple_business_digest_content("工具", [current, current])
 
 
+def test_paid_summary_preserves_complete_lines_and_existing_pages():
+    from dwy_apple_notify.analytics.formatting import with_paid_user_summary
+
+    header = "经营月报\n2026-10-01 至 2026-10-31（UTC）"
+    rows = [f"APP-{i}｜" + "测" * 40 + "𠀀" * 64 for i in range(100)]
+    existing = [header + "\n" + "𠀀" * 950, header + "\n收入明细二"]
+    parts = with_paid_user_summary(existing, rows, header_lines=2)
+    assert all(part.startswith(header + "\n") and len(part.encode("utf-16-le")) <= 4000 for part in parts)
+    assert [line for part in parts for line in part.splitlines()[2:]] == [*rows, "𠀀" * 950, "收入明细二"]
+    assert with_paid_user_summary(existing, [], header_lines=2) == existing
+
+
 def test_deterministic_utf16_parts_keep_full_lines_and_dimension_coverage():
     snap = daily(**{key: 123456789012345678 for key in (
         "first_downloads", "redownloads", "paid_subscriptions", "paid_offer_subscriptions",

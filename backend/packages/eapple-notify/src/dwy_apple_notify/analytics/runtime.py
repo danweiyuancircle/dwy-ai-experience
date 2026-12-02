@@ -9,7 +9,7 @@ from dwy_notify.sqlalchemy import SQLAlchemyDeliveryQueue
 
 from .appearance import DEFAULT_APPEARANCE
 from .client import AppleAnalyticsClient
-from .service import AnalyticsMonitor
+from .service import AnalyticsMonitor, PaidUserSource
 from .storage import BUSINESS_SCOPE, REVENUE_SCOPE, WEEKLY_SCOPE, AnalyticsStore
 
 
@@ -36,9 +36,9 @@ class _AnalyticsDeliveryQueue(SQLAlchemyDeliveryQueue):
 
 def install_analytics_monitor(
     app, config, sessions, tables, *, client=None, sender=None, notifier=None,
-    feedback=None, ratings=None, selected_apps=None, targets=None,
+    feedback=None, ratings=None, selected_apps=None, targets=None, paid_users: PaidUserSource | None = None,
 ) -> AnalyticsRuntime:
-    """不建表、不迁移；注入客户端不关闭，自有客户端在任务和宿主资源之后关闭。"""
+    """注入客户端归宿主。paid_users 按 App 与 UTC 期末返回买断、仅订阅账号数，缺失返回 None。"""
     if hasattr(app.state, "dwy_analytics_monitor"):
         raise ValueError("Analytics monitor already installed")
     if sender is None and notifier is None:
@@ -49,7 +49,7 @@ def install_analytics_monitor(
     collector = AppleAnalyticsClient(config) if owned_client else client
     store = AnalyticsStore(sessions, tables)
     monitor = AnalyticsMonitor(config, store, collector, feedback=feedback, ratings=ratings,
-                               selected_apps=selected_apps, targets=targets)
+                               selected_apps=selected_apps, targets=targets, paid_users=paid_users)
     scopes = {f"{config.issuer_id}:{app_id}" for app_id in config.apps}
     if ratings is not None:
         scopes.update(f"{config.issuer_id}:{scope}" for scope in (BUSINESS_SCOPE, WEEKLY_SCOPE))
