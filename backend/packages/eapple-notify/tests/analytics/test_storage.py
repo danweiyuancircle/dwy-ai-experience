@@ -9,6 +9,7 @@ import pytest
 from dwyeapi.database import create_async_engine_factory, create_session_factory
 from sqlalchemy import MetaData, event, select
 
+from dwy_apple_notify.analytics import PaidUserSummary
 from dwy_apple_notify.analytics.formatting import combined_report_content
 from dwy_apple_notify.analytics.models import AnalyticsApp, AnalyticsValue, AppleBusinessSnapshot
 from dwy_apple_notify.analytics.runtime import _AnalyticsDeliveryQueue
@@ -114,7 +115,9 @@ async def test_combined_reports_wait_and_send_one_row_per_period(storage):
         return f"评分 {app_id} {end}"
 
     async def paid_users(app_id, end):
-        return (end.day, 2) if app_id == "123" else (0, 0)
+        if app_id == "123":
+            return PaidUserSummary(current=(end.day, 2), cumulative=(end.day + 5, 0))
+        return (0, 0)
 
     worker = AnalyticsMonitor(
         config, store, SimpleNamespace(collect=collect, collect_revenue=collect), paid_users=paid_users,
@@ -153,6 +156,7 @@ async def test_combined_reports_wait_and_send_one_row_per_period(storage):
     for period, end_day in (("daily", 7), ("weekly", 7), ("revenue_monthly", 31)):
         body = by_event["analytics." + period]
         assert f"工具｜期末付费用户（已记录 Apple 账号）：{end_day + 2}（买断 {end_day}，仅订阅 2）" in body
+        assert f"工具｜累计付费用户（已记录 Apple 账号）：买断 {end_day + 5}，订阅 0" in body
         second_app = "阅读｜期末付费用户（已记录 Apple 账号）：0（买断 0，仅订阅 0）"
         assert (second_app in body) == (period != "daily")
         assert body.index("期末付费用户") < body.index("销售额")
@@ -231,7 +235,7 @@ async def test_revenue_retries_missing_period_and_queues_complete_totals_once(st
     async def paid_users(app_id, end):
         if app_id == "456":
             raise RuntimeError("private")
-        return 1, end.day
+        return PaidUserSummary(current=(1, end.day), cumulative=(None, end.day))
 
     worker = AnalyticsMonitor(config, store, SimpleNamespace(collect_revenue=collect), paid_users=paid_users)
     await worker._run_revenue(day)
@@ -251,6 +255,9 @@ async def test_revenue_retries_missing_period_and_queues_complete_totals_once(st
     assert "2026-01-01 至 2026-01-31" in content
     assert "工具｜期末付费用户（已记录 Apple 账号）：2（买断 1，仅订阅 1）" in content
     assert "工具｜期末付费用户（已记录 Apple 账号）：32（买断 1，仅订阅 31）" in content
+    for row in deliveries:
+        end_day = 1 if row["event_type"] == "analytics.revenue_weekly" else 31
+        assert f"工具｜累计付费用户（已记录 Apple 账号）：订阅 {end_day}" in row["payload"]["content"]
     assert "阅读｜期末付费用户" not in content
     assert "销售额（退款前） 100.00" in content
     assert "退款额 10.00" in content

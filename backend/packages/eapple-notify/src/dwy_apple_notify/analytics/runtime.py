@@ -38,7 +38,7 @@ def install_analytics_monitor(
     app, config, sessions, tables, *, client=None, sender=None, notifier=None,
     feedback=None, ratings=None, selected_apps=None, targets=None, paid_users: PaidUserSource | None = None,
 ) -> AnalyticsRuntime:
-    """注入客户端归宿主。paid_users 按 App 与 UTC 期末返回买断、仅订阅账号数，缺失返回 None。"""
+    """注入客户端归宿主。paid_users 按 App 与 UTC 期末提供 PaidUserSummary，兼容旧期末人数元组。"""
     if hasattr(app.state, "dwy_analytics_monitor"):
         raise ValueError("Analytics monitor already installed")
     if sender is None and notifier is None:

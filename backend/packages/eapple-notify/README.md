@@ -5,7 +5,7 @@ Apple 通知集成：购买通知验签与文案、App Store Connect 审核事�
 ## 按需安装
 
 ```bash
-pip install 'dwy-apple-notify[iap,asc,reviews,analytics,ratings]==0.5.0'
+pip install 'dwy-apple-notify[iap,asc,reviews,analytics,ratings]==0.6.0'
 ```
 
 `iap` 安装 Apple Server SDK；`asc`、`reviews`、`analytics` 分别安装现有 ASC HTTP/JWT/加密依赖。只使用审核、评论或报表时不需要 Apple Server SDK，也不需要 Resend。
@@ -37,7 +37,12 @@ pip install 'dwy-apple-notify[iap,asc,reviews,analytics,ratings]==0.5.0'
 
 ## 经营统计日期
 
-`install_analytics_monitor(..., paid_users=...)` 可接入宿主记录的 Apple 账号统计。异步回调 `paid_users(app_id: str, end: date) -> tuple[int, int] | None` 按应用和 UTC 统计期末（含当日）返回买断账号数、仅订阅账号数。两类互斥，宿主负责按账号去重。经营日报、周报、月报及独立收入周报和月报在顶部逐应用展示总数和两类明细。确认为零时返回 `(0, 0)`，缺少数据时返回 `None`；单个来源异常或超过 5 秒时省略该应用人数。
+`install_analytics_monitor(..., paid_users=...)` 可接入宿主记录的 Apple 账号统计。异步回调 `paid_users(app_id: str, end: date)` 按应用和 UTC 统计期末（含当日）返回 `dwy_apple_notify.analytics.PaidUserSummary`。经营日报、周报、月报及独立收入周报和月报均在顶部逐应用展示。
+
+- `current=(买断, 仅订阅)` 表示期末仍持有权益的账号数。宿主按账号去重，两类互斥，报告展示总数和明细。旧回调返回的二元组沿用此口径。
+- `cumulative=(买断, 订阅)` 表示截至期末，宿主曾记录的两类付费账号数。每类分别去重，同一账号可同时计入两类，报告分项展示。例如 `PaidUserSummary(cumulative=(0, None))` 只显示累计买断 0 人。
+
+两个字段均可省略。回调返回 `None` 表示该应用没有可提供的统计，单个来源异常或超过 5 秒时也省略该应用人数。
 
 安装评分回调后，宿主可通过 `await runtime.monitor.business_report_parts(now, boundary, target, period, apps)` 预览与定时发送相同的经营日报或周报。传入当前时间、当天发送边界（相同时区）、UTC 期末日期、`daily` 或 `weekly`，以及本次展示的应用字典。方法只读已持久化的快照和宿主统计回调，返回消息分段列表；数据尚在等待期时返回 `None`，空应用返回空列表。
 

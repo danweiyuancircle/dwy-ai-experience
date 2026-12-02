@@ -2,12 +2,26 @@
 
 from datetime import date
 from decimal import Decimal
-from typing import Literal
+from typing import Annotated, Literal
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from pydantic import BaseModel, ConfigDict, Field, SecretStr, field_validator
 
 from ..config import ASCAppID, NotificationSettings
+
+_AccountCount = Annotated[int, Field(ge=0)]
+
+
+class PaidUserSummary(BaseModel):
+    """宿主截至 UTC 期末的已记录账号数，按应用和类别去重。
+
+    current 为互斥的期末买断和仅订阅人数。cumulative 为可重叠的历史买断和订阅人数，
+    单项未知为 None，已确认无人为 0。
+    """
+
+    model_config = ConfigDict(extra="forbid", frozen=True, strict=True)
+    current: tuple[_AccountCount, _AccountCount] | None = None
+    cumulative: tuple[_AccountCount | None, _AccountCount | None] | None = None
 
 
 class AnalyticsCollectionError(Exception):

@@ -72,7 +72,7 @@ def combined_report_content(header: str, rows: list[tuple[str, str, str]]) -> st
 
 
 def with_paid_user_summary(parts: list[str], summary: list[str], *, header_lines: int) -> list[str]:
-    """在首段标题和统计日期之后插入期末人数，超长时按整行分页并保留标题日期。"""
+    """在首段标题和统计日期之后插入账号统计，超长时按整行分页并保留标题日期。"""
     if not summary:
         return parts
     first = parts[0].split("\n")

@@ -10,6 +10,7 @@ from uuid import uuid4
 from zoneinfo import ZoneInfo
 
 from dwyeapi.logger import get_logger
+from pydantic import ValidationError
 
 from .formatting import (
     _bounded,
@@ -17,11 +18,11 @@ from .formatting import (
     combined_report_content,
     with_paid_user_summary,
 )
-from .models import AnalyticsApp, AnalyticsCollectionError, AnalyticsValue
+from .models import AnalyticsApp, AnalyticsCollectionError, AnalyticsValue, PaidUserSummary
 from .revenue import revenue_amounts, revenue_content, revenue_periods
 from .storage import BUSINESS_SCOPE, REVENUE_SCOPE, WEEKLY_SCOPE
 
-PaidUserSource = Callable[[str, date], Awaitable[tuple[int, int] | None]]
+PaidUserSource = Callable[[str, date], Awaitable[PaidUserSummary | tuple[int, int] | None]]
 
 
 class AnalyticsMonitor:
@@ -50,23 +51,36 @@ class AnalyticsMonitor:
                 get_logger(__name__).warning(
                     "Apple analytics paid user source failed app_id=%s end=%s", app_id, end,
                 )
-                return None
+                return []
             if counts is None:
-                return None
-            if (not isinstance(counts, tuple) or len(counts) != 2
-                    or not all(type(count) is int and count >= 0 for count in counts)):
+                return []
+            try:
+                summary = counts if isinstance(counts, PaidUserSummary) else PaidUserSummary(current=counts)
+            except ValidationError:
                 get_logger(__name__).warning(
                     "Apple analytics invalid paid user counts app_id=%s end=%s", app_id, end,
                 )
-                return None
-            buyout, subscription = counts
-            return (
-                f"{_bounded(app.name, 128)}｜期末付费用户（已记录 Apple 账号）：{buyout + subscription}"
-                f"（买断 {buyout}，仅订阅 {subscription}）"
-            )
+                return []
+            name = _bounded(app.name, 128)
+            lines = []
+            if summary.current is not None:
+                buyout, subscription = summary.current
+                lines.append(
+                    f"{name}｜期末付费用户（已记录 Apple 账号）：{buyout + subscription}"
+                    f"（买断 {buyout}，仅订阅 {subscription}）"
+                )
+            if summary.cumulative is not None:
+                detail = "，".join(
+                    f"{label} {count}"
+                    for label, count in zip(("买断", "订阅"), summary.cumulative, strict=True)
+                    if count is not None
+                )
+                if detail:
+                    lines.append(f"{name}｜累计付费用户（已记录 Apple 账号）：{detail}")
+            return lines
 
-        lines = await asyncio.gather(*(read(app_id, app) for app_id, app in apps.items()))
-        return [line for line in lines if line is not None]
+        groups = await asyncio.gather(*(read(app_id, app) for app_id, app in apps.items()))
+        return [line for group in groups for line in group]
 
     async def run_once(self) -> int:
         """发送边界后运行现有经营报表及显式启用的收入报表。"""

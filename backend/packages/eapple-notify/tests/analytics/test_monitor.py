@@ -8,6 +8,7 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
+from dwy_apple_notify.analytics import PaidUserSummary
 from dwy_apple_notify.analytics.models import AnalyticsApp, AnalyticsCollectionError, AppleBusinessSnapshot
 from dwy_apple_notify.analytics.service import AnalyticsMonitor
 
@@ -54,6 +55,19 @@ async def test_single_app_digest_reads_paid_users_at_period_end_without_blocking
             assert "本期暂无可展示的数据" not in parts[0]
         else:
             assert "期末付费用户" not in parts[0]
+
+
+@pytest.mark.parametrize(
+    ("counts", "detail"), [((0, None), "买断 0"), ((3, 4), "买断 3，订阅 4"), ((None, None), None)],
+)
+async def test_daily_and_weekly_show_only_known_cumulative_categories(counts, detail):
+    worker, store, _ = monitor()
+    worker.paid_users = AsyncMock(return_value=PaidUserSummary(cumulative=counts))
+    await worker.run_once()
+    for _, _, _, parts in store.complete.call_args.kwargs["messages"]:
+        assert "期末付费用户" not in parts[0]
+        rows = [line for line in parts[0].splitlines() if "累计付费用户" in line]
+        assert rows == ([f"工具｜累计付费用户（已记录 Apple 账号）：{detail}"] if detail else [])
 
 
 async def test_boundary_two_days_ago_seven_day_refresh_and_monday_weekly_without_history_flood():
