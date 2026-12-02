@@ -5,7 +5,7 @@ Apple 通知集成：购买通知验签与文案、App Store Connect 审核事�
 ## 按需安装
 
 ```bash
-pip install 'dwy-apple-notify[iap,asc,reviews,analytics,ratings]==0.6.0'
+pip install 'dwy-apple-notify[iap,asc,reviews,analytics,ratings]==0.7.0'
 ```
 
 `iap` 安装 Apple Server SDK；`asc`、`reviews`、`analytics` 分别安装现有 ASC HTTP/JWT/加密依赖。只使用审核、评论或报表时不需要 Apple Server SDK，也不需要 Resend。
@@ -37,6 +37,25 @@ pip install 'dwy-apple-notify[iap,asc,reviews,analytics,ratings]==0.6.0'
 
 ## 经营统计日期
 
+经营日报、周报、月报和收入报表可直接显示 Apple Sales and Trends 销售累计，例如「Apple 销售累计（截至 2026-11-30，太平洋时间）：买断 12 笔，付费订阅 5 人」。在账号的 `AppleAnalyticsConfig.vendor_number` 填入 App Store Connect 的 Vendor Number，并为需要官方销售统计的应用设置 `AnalyticsApp.sales_history`：
+
+```python
+from datetime import date
+
+from dwy_apple_notify.analytics import AnalyticsApp, SalesHistoryConfig
+
+app = AnalyticsApp(
+    name="示例应用",
+    sales_history=SalesHistoryConfig(
+        start_date=date(2026, 3, 1),
+        buyout_product_ids=("example.lifetime",),
+        subscription_start_date=date(2026, 5, 10),
+    ),
+)
+```
+
+`start_date` 填写应用开始销售的太平洋日期，`subscription_start_date` 填写订阅开始销售的太平洋日期。买断按配置的商品 SKU 汇总付费销售笔数；无买断时传空元组。付费订阅人数按应用内付费订阅者标识去重；未配置订阅起点时省略此项。历史报表不足时省略受影响的指标，全部缺失时显示「暂无可用数据」，已确认的零值照常显示。同轮相同应用和期末只采集一次，再次预览会重新向 Apple 读取。
+
 `install_analytics_monitor(..., paid_users=...)` 可接入宿主记录的 Apple 账号统计。异步回调 `paid_users(app_id: str, end: date)` 按应用和 UTC 统计期末（含当日）返回 `dwy_apple_notify.analytics.PaidUserSummary`。经营日报、周报、月报及独立收入周报和月报均在顶部逐应用展示。
 
 - `current=(买断, 仅订阅)` 表示期末仍持有权益的账号数。宿主按账号去重，两类互斥，报告展示总数和明细。旧回调返回的二元组沿用此口径。
@@ -44,7 +63,7 @@ pip install 'dwy-apple-notify[iap,asc,reviews,analytics,ratings]==0.6.0'
 
 两个字段均可省略。回调返回 `None` 表示该应用没有可提供的统计，单个来源异常或超过 5 秒时也省略该应用人数。
 
-安装评分回调后，宿主可通过 `await runtime.monitor.business_report_parts(now, boundary, target, period, apps)` 预览与定时发送相同的经营日报或周报。传入当前时间、当天发送边界（相同时区）、UTC 期末日期、`daily` 或 `weekly`，以及本次展示的应用字典。方法只读已持久化的快照和宿主统计回调，返回消息分段列表；数据尚在等待期时返回 `None`，空应用返回空列表。
+安装评分回调后，宿主可通过 `await runtime.monitor.business_report_parts(now, boundary, target, period, apps)` 预览与定时发送相同的经营日报或周报。传入当前时间、当天发送边界（相同时区）、UTC 期末日期、`daily` 或 `weekly`，以及本次展示的应用字典。预览读取快照和评分。启用 `sales_history` 的应用直接读取官方销售报表，其余应用读取宿主统计回调。方法返回消息分段列表，数据尚在等待期时返回 `None`，空应用返回空列表。
 
 每个 `AppleAnalyticsConfig.apps` 条目可设置 `daily_report_enabled: false`：该应用仍按原计划静默采集并保存快照，只在指定时区的周一发送经营周报，不发送日报。默认 `true` 保持日报加周报，评分日报是独立配置，不受此开关影响。
 

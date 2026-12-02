@@ -7,7 +7,9 @@ from .models import (
     AnalyticsValue,
     AppleAnalyticsConfig,
     AppleBusinessSnapshot,
+    AppleSalesTotals,
     PaidUserSummary,
+    SalesHistoryConfig,
 )
 from .storage import AnalyticsStore, AnalyticsTables, build_analytics_tables
 
@@ -17,7 +19,9 @@ __all__ = [
     "AnalyticsValue",
     "AppleAnalyticsConfig",
     "AppleBusinessSnapshot",
+    "AppleSalesTotals",
     "PaidUserSummary",
+    "SalesHistoryConfig",
     "AnalyticsStore",
     "AnalyticsTables",
     "build_analytics_tables",

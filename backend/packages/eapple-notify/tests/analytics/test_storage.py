@@ -4,12 +4,13 @@ import asyncio
 from datetime import UTC, date, datetime
 from decimal import Decimal
 from types import SimpleNamespace
+from unittest.mock import ANY, AsyncMock, call
 
 import pytest
 from dwyeapi.database import create_async_engine_factory, create_session_factory
 from sqlalchemy import MetaData, event, select
 
-from dwy_apple_notify.analytics import PaidUserSummary
+from dwy_apple_notify.analytics import AppleSalesTotals, PaidUserSummary, SalesHistoryConfig
 from dwy_apple_notify.analytics.formatting import combined_report_content
 from dwy_apple_notify.analytics.models import AnalyticsApp, AnalyticsValue, AppleBusinessSnapshot
 from dwy_apple_notify.analytics.runtime import _AnalyticsDeliveryQueue
@@ -173,6 +174,52 @@ async def test_combined_reports_wait_and_send_one_row_per_period(storage):
     active.remove("456")
     assert await queue.process_pending() == 1
     assert sent == [by_event["analytics.daily"]]
+
+
+async def test_sales_history_shared_by_daily_weekly_monthly_and_refreshed_in_preview(storage):
+    now = datetime(2026, 11, 9, 8, 30, tzinfo=UTC)
+    store = AnalyticsStore(*storage[:2], clock=now.timestamp)
+    app = AnalyticsApp(name="工具", sales_history=SalesHistoryConfig(
+        start_date=date(2026, 1, 1), buyout_product_ids=("lifetime",),
+        subscription_start_date=date(2026, 1, 1),
+    ))
+    config = SimpleNamespace(
+        issuer_id="issuer", timezone="UTC", send_hour=8, send_minute=30, retention_days=400,
+        apps={"123": app}, revenue_reports_enabled=False,
+    )
+
+    async def collect(app_id, day, period=None):
+        return snapshot(day).model_copy(update={"metrics": {
+            key: AnalyticsValue(value=Decimal("5"), status="available", currency="USD")
+            for key in ("sales_usd", "refunds_usd", "proceeds_usd")
+        }})
+
+    end, month_end = date(2026, 11, 7), date(2026, 10, 31)
+    sales = AsyncMock(side_effect=[
+        AppleSalesTotals(buyout_units=0, paid_subscribers=7),
+        AppleSalesTotals(buyout_units=9),
+        RuntimeError("private"),
+        AppleSalesTotals(buyout_units=1, paid_subscribers=8),
+    ])
+    legacy = AsyncMock()
+    worker = AnalyticsMonitor(
+        config, store, SimpleNamespace(collect=collect, collect_revenue=collect, collect_sales_totals=sales),
+        ratings=AsyncMock(return_value="评分"), paid_users=legacy,
+    )
+    assert await worker.run_once() == 1
+    messages = {row["event_type"]: row["payload"]["content"] for row in await rows(storage, "deliveries")}
+    assert sales.await_args_list == [call("123", end, deadline=ANY), call("123", month_end, deadline=ANY)]
+    for period in ("daily", "weekly"):
+        line = "工具｜Apple 销售累计（截至 2026-11-07，太平洋时间）：买断 0 笔，付费订阅 7 人"
+        assert line in messages["analytics." + period]
+    monthly = messages["analytics.revenue_monthly"]
+    assert "工具｜Apple 销售累计（截至 2026-10-31，太平洋时间）：买断 9 笔" in monthly
+    assert "付费订阅" not in monthly
+    for expected in ("暂无可用数据", "买断 1 笔，付费订阅 8 人"):
+        preview = await worker.business_report_parts(now, now, end, "daily", config.apps)
+        assert f"Apple 销售累计（截至 {end}，太平洋时间）：{expected}" in preview[0]
+    legacy.assert_not_awaited()
+    assert sales.await_count == 4 and len(await rows(storage, "deliveries")) == 3
 
 
 async def test_combined_monthly_waits_for_latest_closed_month_without_backfill(storage):

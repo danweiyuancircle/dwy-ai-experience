@@ -8,7 +8,7 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
-from dwy_apple_notify.analytics import PaidUserSummary
+from dwy_apple_notify.analytics import AppleSalesTotals, PaidUserSummary, SalesHistoryConfig
 from dwy_apple_notify.analytics.models import AnalyticsApp, AnalyticsCollectionError, AppleBusinessSnapshot
 from dwy_apple_notify.analytics.service import AnalyticsMonitor
 
@@ -68,6 +68,45 @@ async def test_daily_and_weekly_show_only_known_cumulative_categories(counts, de
         assert "期末付费用户" not in parts[0]
         rows = [line for line in parts[0].splitlines() if "累计付费用户" in line]
         assert rows == ([f"工具｜累计付费用户（已记录 Apple 账号）：{detail}"] if detail else [])
+
+
+async def test_official_sales_deadline_preserves_partial_result_and_limits_queue():
+    worker, _, client = monitor()
+    apps = {"123": AnalyticsApp(name="工具", sales_history=SalesHistoryConfig(
+        start_date=date(2026, 10, 1), buyout_product_ids=("lifetime",),
+    ))}
+    end = date(2026, 10, 24)
+    deadline = asyncio.get_running_loop().time() + 5.025
+
+    async def sales(app_id, end, *, deadline):
+        try:
+            async with asyncio.timeout_at(deadline):
+                await asyncio.Event().wait()
+        except TimeoutError:
+            return AppleSalesTotals(buyout_units=3)
+
+    client.collect_sales_totals = AsyncMock(side_effect=sales)
+    lines = await worker._paid_user_summary(apps, end, deadline=deadline)
+    assert lines == [f"工具｜Apple 销售累计（截至 {end}，太平洋时间）：买断 3 笔"]
+    client.collect_sales_totals.assert_awaited_once_with("123", end, deadline=deadline - 5)
+    async with worker._sales_gate, worker._sales_gate:
+        lines = await worker._paid_user_summary(apps, end, deadline=deadline)
+    assert "暂无可用数据" in lines[0] and client.collect_sales_totals.await_count == 1
+
+    started = asyncio.Event()
+
+    async def wait_for_cancellation(app_id, end, *, deadline):
+        started.set()
+        await asyncio.Event().wait()
+
+    client.collect_sales_totals = wait_for_cancellation
+    cache = {}
+    task = asyncio.create_task(worker._paid_user_summary(apps, end, cache))
+    await started.wait()
+    task.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await task
+    assert cache == {}
 
 
 async def test_boundary_two_days_ago_seven_day_refresh_and_monday_weekly_without_history_flood():

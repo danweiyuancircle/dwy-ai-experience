@@ -8,7 +8,9 @@ import httpx
 import pytest
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import ec
+from pydantic import ValidationError
 
+from dwy_apple_notify.analytics import AppleSalesTotals, SalesHistoryConfig
 from dwy_apple_notify.analytics.client import AppleAnalyticsClient
 from dwy_apple_notify.analytics.models import AnalyticsApp, AnalyticsCollectionError, AppleAnalyticsConfig
 
@@ -35,6 +37,33 @@ def config():
 
 def collection(data, next_url=None):
     return {"data": data, "links": {"next": next_url}}
+
+
+async def test_sales_client_requires_vendor_and_reuses_authenticated_http(monkeypatch):
+    base = config()
+    history = SalesHistoryConfig(start_date=DAY, buyout_product_ids=("permanent",))
+    with pytest.raises(ValidationError, match="before app sales history"):
+        SalesHistoryConfig(start_date=DAY, buyout_product_ids=(), subscription_start_date=date(2026, 10, 1))
+    values = base.model_dump()
+    values["apps"]["123"]["sales_history"] = history
+    with pytest.raises(ValidationError, match="vendor number"):
+        AppleAnalyticsConfig.model_validate(values)
+    settings = AppleAnalyticsConfig.model_validate({**values, "vendor_number": "012345"})
+    result = AppleSalesTotals(buyout_units=0, paid_subscribers=None)
+    read = AsyncMock(return_value=result)
+    monkeypatch.setattr("dwy_apple_notify.analytics.client.collect_sales_totals", read)
+    async with httpx.AsyncClient() as http:
+        client = AppleAnalyticsClient(settings, client=http)
+        deadline = asyncio.get_running_loop().time() + 10
+        assert await client.collect_sales_totals("123", DAY, deadline=deadline) == result
+        connection, token, *args = read.await_args.args
+        assert connection is http and len(token().split(".")) == 3
+        assert args == ["012345", "123", history, DAY]
+        assert read.await_args.kwargs == {"deadline": deadline}
+        with pytest.raises(AnalyticsCollectionError, match="analytics_unknown_app"):
+            await client.collect_sales_totals("456", DAY)
+        with pytest.raises(AnalyticsCollectionError, match="analytics_sales_not_configured"):
+            await AppleAnalyticsClient(base, client=http).collect_sales_totals("123", DAY)
 
 
 @pytest.mark.parametrize("period", ["weekly", "monthly"])

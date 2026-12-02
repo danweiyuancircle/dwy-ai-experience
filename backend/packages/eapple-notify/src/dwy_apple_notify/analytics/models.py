@@ -5,11 +5,44 @@ from decimal import Decimal
 from typing import Annotated, Literal
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from pydantic import BaseModel, ConfigDict, Field, SecretStr, field_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    SecretStr,
+    StringConstraints,
+    field_validator,
+    model_validator,
+)
 
 from ..config import ASCAppID, NotificationSettings
 
 _AccountCount = Annotated[int, Field(ge=0)]
+_Identifier = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=255)]
+
+
+class SalesHistoryConfig(BaseModel):
+    """应用的 Sales and Trends 历史起点（太平洋日期）及买断商品标识。"""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+    start_date: date
+    buyout_product_ids: tuple[_Identifier, ...]
+    subscription_start_date: date | None = None
+
+    @model_validator(mode="after")
+    def validate_history_dates(self):
+        """订阅上架日须位于该应用的销售历史内。"""
+        if self.subscription_start_date is not None and self.subscription_start_date < self.start_date:
+            raise ValueError("Subscription history cannot start before app sales history")
+        return self
+
+
+class AppleSalesTotals(BaseModel):
+    """截至报告日的买断成交笔数、付费订阅人数。缺少完整历史的指标保留 None。"""
+
+    model_config = ConfigDict(extra="forbid", frozen=True, strict=True)
+    buyout_units: _AccountCount | None = None
+    paid_subscribers: _AccountCount | None = None
 
 
 class PaidUserSummary(BaseModel):
@@ -37,6 +70,7 @@ class AnalyticsApp(BaseModel):
 
     model_config = ConfigDict(extra="forbid", frozen=True)
     name: str = Field(min_length=1, max_length=128)
+    sales_history: SalesHistoryConfig | None = None
     daily_report_enabled: bool = Field(
         default=True, strict=True, description="关闭时保留每日采集，仅周一发送经营周报",
     )
@@ -52,6 +86,7 @@ class AppleAnalyticsConfig(NotificationSettings):
     )
     key_id: str = Field(min_length=10, max_length=10, pattern=r"^[A-Z0-9]{10}$")
     private_key: SecretStr = Field(min_length=1, max_length=16384, repr=False)
+    vendor_number: _Identifier | None = None
     timezone: str = Field(default="Asia/Shanghai", min_length=1, max_length=128)
     send_hour: int = Field(default=8, ge=0, le=23, strict=True)
     send_minute: int = Field(default=30, ge=0, le=59, strict=True)
@@ -59,6 +94,13 @@ class AppleAnalyticsConfig(NotificationSettings):
     revenue_reports_enabled: bool = Field(
         default=False, strict=True, description="发送 Apple 完整收入周报和自然月报",
     )
+
+    @model_validator(mode="after")
+    def require_sales_vendor(self):
+        """启用 Sales and Trends 的账号必须提供对应的供应商编号。"""
+        if self.vendor_number is None and any(app.sales_history is not None for app in self.apps.values()):
+            raise ValueError("Sales history requires a vendor number")
+        return self
 
     @field_validator("timezone")
     @classmethod

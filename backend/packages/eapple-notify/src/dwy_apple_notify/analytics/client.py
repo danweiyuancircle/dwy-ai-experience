@@ -18,7 +18,8 @@ from dwyeapi.logger import get_logger
 
 from .._asc import asc_private_key, asc_token
 from .metrics import DISCOVERY, DOWNLOADS, EVENTS, PURCHASES, REPORT_NAMES, STATE, aggregate_reports
-from .models import AnalyticsCollectionError, AppleAnalyticsConfig, AppleBusinessSnapshot
+from .models import AnalyticsCollectionError, AppleAnalyticsConfig, AppleBusinessSnapshot, AppleSalesTotals
+from .sales import collect_sales_totals
 
 _ORIGIN = "https://api.appstoreconnect.apple.com"
 _MAX_PAGE_BYTES = 2 * 1024 * 1024
@@ -64,6 +65,19 @@ class AppleAnalyticsClient:
     def _app(self, app_id: str) -> None:
         if app_id not in self._config.apps:
             raise AnalyticsCollectionError("analytics_unknown_app")
+
+    async def collect_sales_totals(
+        self, app_id: str, end: date, *, deadline: float | None = None,
+    ) -> AppleSalesTotals:
+        """读取截至太平洋日期的官方销售累计。deadline 使用事件循环单调时钟的绝对时间。"""
+        self._app(app_id)
+        history = self._config.apps[app_id].sales_history
+        if history is None or self._config.vendor_number is None:
+            raise AnalyticsCollectionError("analytics_sales_not_configured")
+        return await collect_sales_totals(
+            self._client, lambda: asc_token(self._config, self._key, self._clock),
+            self._config.vendor_number, app_id, history, end, deadline=deadline,
+        )
 
     @staticmethod
     def _id(item: dict) -> str:
