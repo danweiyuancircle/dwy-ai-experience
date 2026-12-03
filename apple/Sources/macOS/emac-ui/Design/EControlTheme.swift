@@ -226,7 +226,8 @@ public struct EControlTheme: Sendable {
     public var iconWeight: Font.Weight = .semibold
     /// 内容区操作使用原生尺寸档。默认继承系统或宿主指定的 controlSize。
     public var actionControlSize: ControlSize?
-    /// 弹窗关闭按钮默认使用较大的原生点击目标。
+    /// 保留旧版主题的源码兼容；弹窗关闭与相邻图标按钮共用标题栏尺寸。
+    @available(*, deprecated, message: "Use chromeIconSide and toolbarGlyph for sheet header buttons.")
     public var sheetCloseControlSize: ControlSize = .extraLarge
     public var toolbarGlyph: CGFloat = 16
 

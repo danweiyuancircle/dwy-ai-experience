@@ -70,6 +70,39 @@ final class IOSControlTests: XCTestCase {
         }
     }
 
+    func testSymbolsShareSquareSlotsAndButtonGeometry() throws {
+        let proposal = CGSize(width: 320, height: 200)
+        let theme = EControlTheme.standard
+        var firstButton: CGSize?
+        for symbol in ["pencil", "trash", "info.circle", "plus", "xmark"] {
+            let icon = EIcon(systemName: symbol).eControlTheme(theme).dynamicTypeSize(.large)
+            let slot = UIHostingController(rootView: icon).sizeThatFits(in: proposal)
+            XCTAssertEqual(slot.width, theme.size.iconGlyph, accuracy: 0.5, symbol)
+            XCTAssertEqual(slot.height, slot.width, accuracy: 0.5, symbol)
+            let renderer = ImageRenderer(content: icon.padding(4))
+            renderer.scale = 2
+            let image = try XCTUnwrap(renderer.cgImage)
+            let mask = try XCTUnwrap(CGContext(data: nil, width: image.width, height: image.height,
+                                               bitsPerComponent: 8, bytesPerRow: image.width * 4,
+                                               space: CGColorSpaceCreateDeviceRGB(),
+                                               bitmapInfo: CGBitmapInfo.byteOrder32Big.rawValue | CGImageAlphaInfo.premultipliedLast.rawValue))
+            mask.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
+            let alpha = try XCTUnwrap(mask.data).assumingMemoryBound(to: UInt8.self)
+            var ink = CGRect.null
+            for y in 0..<image.height {
+                for x in 0..<image.width where alpha[y * mask.bytesPerRow + 4 * x + 3] > 32 {
+                    ink = ink.union(CGRect(x: x, y: y, width: 1, height: 1))
+                }
+            }
+            XCTAssertFalse(ink.isNull, symbol)
+            XCTAssertEqual(max(ink.width, ink.height) / renderer.scale, slot.width, accuracy: 1, symbol)
+            let button = EIconAction("Action", systemImage: symbol) {}.eControlTheme(theme)
+            let size = UIHostingController(rootView: button).sizeThatFits(in: proposal)
+            if let firstButton { XCTAssertEqual(size, firstButton, symbol) }
+            else { firstButton = size }
+        }
+    }
+
     func testSystemIconFollowsThemeAndDynamicType() {
         func height(_ theme: EControlTheme, _ typeSize: DynamicTypeSize) -> CGFloat {
             let icon = EIcon(systemName: "circle.fill").eControlTheme(theme).dynamicTypeSize(typeSize)

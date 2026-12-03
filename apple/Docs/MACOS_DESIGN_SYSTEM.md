@@ -99,3 +99,7 @@
 - [Adopting Liquid Glass](https://developer.apple.com/documentation/technologyoverviews/adopting-liquid-glass)
 - [Build an AppKit app with the new design](https://developer.apple.com/videos/play/wwdc2025/310/)
 - [Native controls](https://developer.apple.com/documentation/swiftui/controls-and-indicators)
+
+## 纯图标按钮尺寸
+
+同一组操作使用相同的 EIconAction 位置和主题。内容区按钮固定为 iconSide 正方形，SF Symbol 在 iconGlyph 正方形内居中等比缩放。标题栏使用 chromeIconSide 和 toolbarGlyph，包含关闭按钮。符号最长边对齐，短边保留原比例。自定义图像使用可缩放的 Image，保留按钮的操作名称与危险角色。

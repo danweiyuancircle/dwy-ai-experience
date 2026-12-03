@@ -179,9 +179,9 @@ public struct EIconAction<Icon: View>: View {
     public var body: some View {
         let busy = isBusy || task.isRunning
         EButton(emphasis: emphasis, role: role, action: { action.perform(with: task) }) {
-            icon.modifier(ESymbolTypography())
+            icon.modifier(ESymbolSlot())
                 .opacity(busy ? 0 : 1)
-                .frame(minWidth: theme.size.iconHit)
+                .frame(minWidth: theme.size.actionHeight)
                 .overlay {
                     if busy { ProgressView().accessibilityHidden(true) }
                 }
@@ -201,17 +201,21 @@ public struct EIcon: View {
 
     public var body: some View {
         Image(systemName: systemName)
-            .modifier(ESymbolTypography())
+            .resizable()
+            .modifier(ESymbolSlot())
     }
 }
 
-private struct ESymbolTypography: ViewModifier {
+private struct ESymbolSlot: ViewModifier {
     @Environment(\.eControlTheme) private var theme
     @ScaledMetric(relativeTo: .body) private var scale: CGFloat = 1
 
     func body(content: Content) -> some View {
+        let side = theme.size.iconGlyph * scale
         content
-            .font(.system(size: theme.size.iconGlyph * scale, weight: theme.typography.iconWeight))
+            .font(.system(size: side, weight: theme.typography.iconWeight))
+            .scaledToFit()
+            .frame(width: side, height: side)
     }
 }
 
@@ -220,14 +224,14 @@ public extension EIconAction where Icon == Image {
     init(_ title: LocalizedStringResource, systemImage: String, emphasis: EButtonEmphasis = .secondary,
          role: ButtonRole? = nil, isBusy: Bool = false, action: @escaping () -> Void) {
         self.init(title: Text(title), emphasis: emphasis, role: role, isBusy: isBusy, action: .sync(action),
-                  icon: Image(systemName: systemImage))
+                  icon: Image(systemName: systemImage).resizable())
     }
 
     /// 异步系统图标操作。
     init(_ title: LocalizedStringResource, systemImage: String, emphasis: EButtonEmphasis = .secondary,
          role: ButtonRole? = nil, isBusy: Bool = false, action: @escaping @MainActor () async -> Void) {
         self.init(title: Text(title), emphasis: emphasis, role: role, isBusy: isBusy, action: .async(action),
-                  icon: Image(systemName: systemImage))
+                  icon: Image(systemName: systemImage).resizable())
     }
 }
 

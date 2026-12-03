@@ -19,8 +19,12 @@ public struct EIcon: View {
     public init(systemName: String) { self.systemName = systemName }
 
     public var body: some View {
+        let side = placement == .toolbar ? theme.toolbarGlyph : theme.iconGlyph
         Image(systemName: systemName)
-            .font(theme.symbolFont(for: placement))
+            .resizable()
+            .scaledToFit()
+            .fontWeight(theme.iconWeight)
+            .frame(width: side, height: side)
     }
 }
 
@@ -189,7 +193,7 @@ public struct EIconAction<Icon: View>: View {
         isBusy: Bool = false,
         action: @escaping () -> Void
     ) where Icon == Image {
-        self.init(title: Text(title), role: role, isBusy: isBusy, action: .sync(action), icon: Image(systemName: systemImage))
+        self.init(title: Text(title), role: role, isBusy: isBusy, action: .sync(action), icon: Image(systemName: systemImage).resizable())
     }
 
     /// 异步 SF Symbol 操作。
@@ -200,15 +204,18 @@ public struct EIconAction<Icon: View>: View {
         isBusy: Bool = false,
         action: @escaping @MainActor () async -> Void
     ) where Icon == Image {
-        self.init(title: Text(title), role: role, isBusy: isBusy, action: .async(action), icon: Image(systemName: systemImage))
+        self.init(title: Text(title), role: role, isBusy: isBusy, action: .async(action), icon: Image(systemName: systemImage).resizable())
     }
 
     public var body: some View {
         let busy = isBusy || task.isRunning
-        let chromeSide = placement == .content ? nil : theme.chromeIconSide
+        let side = placement == .content ? theme.iconSide : theme.chromeIconSide
+        let glyph = placement == .toolbar ? theme.toolbarGlyph : theme.iconGlyph
         EButton(role: role, action: { action.perform(with: task) }) {
             icon.font(theme.symbolFont(for: placement))
-                .frame(minWidth: chromeSide, minHeight: chromeSide)
+                .scaledToFit()
+                .frame(width: glyph, height: glyph)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .contentShape(Circle())
                 .opacity(busy ? 0 : 1)
                 .overlay {
@@ -217,8 +224,11 @@ public struct EIconAction<Icon: View>: View {
         }
         .buttonBorderShape(.circle)
         .disabled(busy)
-        .frame(minWidth: placement == .content ? theme.iconSide : nil,
-               minHeight: placement == .content ? theme.iconSide : nil)
+        .buttonSizing(.flexible)
+        .frame(width: side, height: side)
+        .background {
+            if placement == .toolbar { Circle().fill(.quaternary) }
+        }
         .accessibilityLabel(title)
         .help(title)
         .onDisappear { task.cancel() }
@@ -227,7 +237,6 @@ public struct EIconAction<Icon: View>: View {
 
 /// macOS 弹窗关闭入口。标题由宿主本地化，Esc 与点击执行同一关闭动作。
 public struct ESheetCloseButton: View {
-    @Environment(\.eControlTheme) private var theme
     private let title: Text
     private let action: () -> Void
 
@@ -237,15 +246,10 @@ public struct ESheetCloseButton: View {
     }
 
     public var body: some View {
-        Button(role: .cancel, action: action) {
+        EIconAction(title, role: .cancel, action: action) {
             EIcon(systemName: "xmark")
-                .frame(minWidth: theme.toolbarGlyph, minHeight: theme.toolbarGlyph)
         }
-        .buttonStyle(.bordered)
-        .buttonBorderShape(.circle)
-        .controlSize(theme.sheetCloseControlSize)
-        .accessibilityLabel(title)
-        .help(title)
+        .eControlPlacement(.toolbar)
         .keyboardShortcut(.cancelAction)
     }
 }

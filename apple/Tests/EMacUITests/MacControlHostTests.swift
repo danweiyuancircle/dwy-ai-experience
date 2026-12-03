@@ -59,7 +59,10 @@ final class MacControlHostTests: XCTestCase {
                 XCTAssertEqual(rect.midY, menu.midY, accuracy: 1)
             }
         }
-        for (standard, large) in zip(standardSurfaces, largeSurfaces) {
+        // 纯图标操作由 iconSide 定尺，同组菜单与文字按钮仍随原生 controlSize 调整。
+        XCTAssertEqual(standardSurfaces[0].height, EControlTheme.standard.iconSide, accuracy: 1)
+        XCTAssertEqual(largeSurfaces[0].height, standardSurfaces[0].height, accuracy: 1)
+        for (standard, large) in zip(standardSurfaces.dropFirst(), largeSurfaces.dropFirst()) {
             XCTAssertGreaterThan(large.height, standard.height)
         }
         XCTAssertGreaterThan(largeSurfaces[2].minX - largeSurfaces[1].maxX,

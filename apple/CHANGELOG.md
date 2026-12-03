@@ -25,6 +25,23 @@ Apple App Kit（统一公开仓库中的 Apple 产品）版本记录。
 
 ---
 
+## 0.20.0 - 2026-12-03
+
+- iOS 与 macOS 的纯图标、图文按钮统一使用 SF Symbols 图标区域，按原比例居中缩放。iOS 默认图标为 20 pt，随动态字号变化，触控区域至少 44 pt。
+- Mac 内容区和标题栏分别使用主题的按钮尺寸和图标尺寸，关闭按钮与标题栏图标操作共用尺寸，保留 Esc 快捷键。
+- 新项目模板固定使用 0.20.0。Skill 同步检查已对照 0.19.0，更新 `dwy-cli/templates/ai-tools/skills/Apple/dwy-apple-appkit/SKILL.md` 的双端组件接入说明。
+
+### 兼容性
+
+| 项 | 结论 |
+|----|------|
+| 相对 0.19.0 能否不改 App 继续编 | 可以，现有按钮调用和系统要求保持兼容。 |
+| 不升会怎样 | 继续使用旧版图标尺寸和关闭按钮外观。 |
+| 破坏面 | 自定义关闭按钮尺寸的 Mac 应用应从已弃用的 `sheetCloseControlSize` 迁移到 `chromeIconSide` 和 `toolbarGlyph`。依赖原有几何尺寸的布局和截图应复核。 |
+| 持久化键变化 | 无。 |
+
+---
+
 ## 0.19.0 - 2026-12-03
 
 - 产品合并：30 多个产品收拢为 `ESharedCore`、`EMacCore`、`EIOSCore`、`EMacUI`、`EIOSUI`，以及可选的 `ESync`、`ESocialSignInGoogle`、按需的 `EIOSPermission<Name>` 和两个 Playground。App 只需链接本端 UI 产品，一行 `import EMacUI` / `import EIOSUI` 就能拿到本端 Core 与 `ESharedCore`。

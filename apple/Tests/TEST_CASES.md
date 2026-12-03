@@ -150,3 +150,8 @@ Playground 目录新增 page-header、settings-page、item-row、sidebar-item、
 ## EMacUI / EIOSUI 动效
 
 `apple/Tests/DesignCoreTests/TEST_CASES.md` 记录 4 项动效测试，执行 `swift test --filter MotionTests`。覆盖系统减少动态效果时禁用动画、语义预设复用既有节奏、位移转场降为淡入和公开修饰符/旧按压 API 编译兼容。双平台完整交互示例位于 `apple/Examples/Motion`；纯策略测试不代替系统设置、指针和触控验收。
+
+## 0.20.0 按钮图标
+
+- iOS 的 `testSymbolsShareSquareSlotsAndButtonGeometry` 检查五种符号的图标区域、渲染边界和按钮几何。
+- Mac 的 `testIconActionsUseTheSameButtonAndGlyphSlots` 和 `testSymbolInkFitsTheSameSquareWithoutStretching` 分别检查按钮尺寸，以及内容区、标题栏中图标的实际可见边界和居中。

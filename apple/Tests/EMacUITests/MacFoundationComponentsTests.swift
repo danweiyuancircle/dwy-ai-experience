@@ -6,11 +6,56 @@ import XCTest
 
 @MainActor
 final class MacFoundationComponentsTests: XCTestCase {
-    func testSheetCloseButtonUsesTheLargerSystemTarget() {
-        let button = ESheetCloseButton(Text("Close")) {}
-        let size = NSHostingView(rootView: button).fittingSize
-        XCTAssertGreaterThanOrEqual(size.width, 34)
-        XCTAssertGreaterThanOrEqual(size.height, 34)
+    func testIconActionsUseTheSameButtonAndGlyphSlots() {
+        var theme = EControlTheme.standard
+        theme.iconSide = 30
+        theme.iconGlyph = 15
+        for name in ["pencil", "trash", "info.circle", "plus", "xmark"] {
+            let button = EIconAction("Action", systemImage: name) {}.eControlTheme(theme)
+            XCTAssertEqual(NSHostingView(rootView: button).fittingSize, CGSize(width: 30, height: 30))
+            let icon = EIcon(systemName: name).eControlTheme(theme)
+            XCTAssertEqual(NSHostingView(rootView: icon).fittingSize, CGSize(width: 15, height: 15))
+        }
+        let close = ESheetCloseButton(Text("Close")) {}.eControlTheme(theme)
+        XCTAssertEqual(NSHostingView(rootView: close).fittingSize,
+                       CGSize(width: theme.chromeIconSide, height: theme.chromeIconSide))
+    }
+
+    func testSymbolInkFitsTheSameSquareWithoutStretching() throws {
+        var theme = EControlTheme.standard
+        theme.toolbarGlyph = 16
+        for placement in [EControlPlacement.content, .toolbar] {
+            let glyphSide = placement == .toolbar ? theme.toolbarGlyph : theme.iconGlyph
+            for name in ["pencil", "trash", "info.circle", "plus", "xmark"] {
+                let icon = EIconAction(Text("Action"), action: {}) {
+                    EIcon(systemName: name).foregroundStyle(.red)
+                }.eControlPlacement(placement).eControlTheme(theme)
+                    .environment(\.colorScheme, .light)
+                    .frame(width: 46, height: 46).background(.white)
+                let host = NSHostingView(rootView: icon)
+                let window = NSWindow(contentRect: CGRect(origin: .zero, size: host.fittingSize),
+                                      styleMask: .borderless, backing: .buffered, defer: false)
+                window.contentView = host
+                host.layoutSubtreeIfNeeded()
+                window.display()
+                let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
+                host.cacheDisplay(in: host.bounds, to: bitmap)
+                let scale = CGFloat(bitmap.pixelsWide) / host.bounds.width
+                var ink = CGRect.null
+                for y in 0..<bitmap.pixelsHigh {
+                    for x in 0..<bitmap.pixelsWide {
+                        if let color = bitmap.colorAt(x: x, y: y)?.usingColorSpace(.sRGB),
+                           color.alphaComponent > 0.9, color.redComponent - color.greenComponent > 0.15 {
+                            ink = ink.union(CGRect(x: x, y: y, width: 1, height: 1))
+                        }
+                    }
+                }
+                XCTAssertFalse(ink.isNull, name)
+                XCTAssertEqual(max(ink.width, ink.height) / scale, glyphSide, accuracy: 1, name)
+                XCTAssertEqual(ink.midX / scale, host.bounds.midX, accuracy: 1, name)
+                XCTAssertEqual(ink.midY / scale, host.bounds.midY, accuracy: 1, name)
+            }
+        }
     }
 
     func testAsyncButtonAndIconActionCompileBesideSyncOverloads() {

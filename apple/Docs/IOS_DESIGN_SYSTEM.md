@@ -134,3 +134,7 @@ struct DialogExample: View {
 - [Accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility)
 - [Adopting Liquid Glass](https://developer.apple.com/documentation/technologyoverviews/adopting-liquid-glass)
 - [Native controls](https://developer.apple.com/documentation/swiftui/controls-and-indicators)
+
+## 按钮图标
+
+标准功能图标统一使用 SF Symbols。纯图标按钮用 `EIconAction(_:systemImage:)` 并提供辅助功能名称；图文按钮用 `EButton(_:systemImage:)`，由系统 Label 排列前置图标和文字。两类按钮共用图标尺寸、字重和 Dynamic Type 缩放，符号等比居中。默认图标区域为 20 × 20 pt，触控区域至少 44 × 44 pt。页面只传操作语义与符号名。
