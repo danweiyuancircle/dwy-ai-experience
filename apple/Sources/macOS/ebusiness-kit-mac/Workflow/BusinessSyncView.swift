@@ -10,7 +10,6 @@ public struct BusinessSyncView: View {
     private let onSynchronize: (@MainActor () async throws -> Void)?
     @Environment(\.eControlTheme) private var theme
     @State private var coordinatorState: SyncState?
-    @State private var busy = false
     @State private var failed = false
 
     /// 订阅已有协调器，不启动自动同步。按钮仅调用显式 synchronize。
@@ -64,27 +63,23 @@ public struct BusinessSyncView: View {
                 ELabelValue(workflowText("sync.lastSuccess"), value: Text(lastSync, format: .dateTime))
             }
             if let onSynchronize {
-                EButton(emphasis: .secondary, isBusy: busy, action: { synchronize(onSynchronize) }) {
+                EButton(emphasis: .secondary, action: { await synchronize(onSynchronize) }) {
                     workflowText("sync.now")
                 }
-                .disabled(busy || !presentation.canSynchronize)
+                .disabled(!presentation.canSynchronize)
             }
         }
     }
 
-    private func synchronize(_ operation: @escaping @MainActor () async throws -> Void) {
-        guard !busy, let state, Self.presentation(for: state.phase).canSynchronize else { return }
-        busy = true
+    // 防重入和忙碌态由 EButton 代管；这里只处理失败反馈。
+    private func synchronize(_ operation: @MainActor () async throws -> Void) async {
         failed = false
-        Task {
-            defer { busy = false }
-            do {
-                try await operation()
-            } catch is CancellationError {
-                return
-            } catch {
-                failed = true
-            }
+        do {
+            try await operation()
+        } catch is CancellationError {
+            return
+        } catch {
+            failed = true
         }
     }
 

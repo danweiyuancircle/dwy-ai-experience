@@ -11,6 +11,8 @@ struct IOSPlaygroundFixture: View {
         case .button: ButtonExample(isBusy: scenario == .busy)
         case .icon: IconExample()
         case .iconAction: IconActionExample(isBusy: scenario == .busy)
+        case .copyAction: CopyActionExample()
+        case .shareButton: ShareButtonExample()
         case .menu: MenuExample()
         case .actionGroup: ActionGroupExample(isBusy: scenario == .busy)
         case .picker: PickerExample(isEmpty: scenario == .empty)

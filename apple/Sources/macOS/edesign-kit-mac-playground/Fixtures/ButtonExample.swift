@@ -7,6 +7,7 @@ struct ButtonExample: View {
     private let bundle: Bundle
     private let isBusy: Bool
     @State private var count = 0
+    @State private var refreshes = 0
 
     init(bundle: Bundle = .main, isBusy: Bool = false) {
         self.bundle = bundle
@@ -21,6 +22,14 @@ struct ButtonExample: View {
             EButton(resource("Plain action"), emphasis: .plain) { count += 1 }
             EButton(resource("Destructive action"), role: .destructive) { count += 1 }
             EButton(resource("Disabled action"), action: {}).disabled(true)
+            // 异步动作：按钮自己转圈、忽略连点，结束后恢复。把自己的刷新方法放在闭包里。
+            EButton(resource("Refresh"), systemImage: "arrow.clockwise") {
+                try? await Task.sleep(for: .seconds(1))
+                refreshes += 1
+            }
+            .accessibilityIdentifier("playground.designkit.mac.button.refresh")
+            Text("Refresh count: \(refreshes)", bundle: bundle)
+                .accessibilityIdentifier("playground.designkit.mac.button.refreshResult")
             Text("Action count: \(count)", bundle: bundle).accessibilityIdentifier("playground.designkit.mac.button.result")
         }
     }

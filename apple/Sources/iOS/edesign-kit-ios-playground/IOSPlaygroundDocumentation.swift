@@ -21,12 +21,14 @@ extension IOSPlaygroundComponent {
                     t("Emphasis: primary, secondary, tertiary.", "层级：primary、secondary、tertiary。"),
                     t("Native ButtonRole such as destructive uses the danger color.", "原生 ButtonRole（如 destructive）使用危险色。"),
                     t("isBusy shows a progress indicator and blocks repeat taps.", "isBusy 显示进度并阻止重复点击。"),
+                    t("An async action runs once per tap: the button spins, ignores repeats and recovers when it returns.",
+                      "传入 async 动作时按钮代管忙碌：转圈、忽略连点，返回后恢复。"),
                     t("Fills the width inside EActionGroup; 44 pt minimum height.", "在 EActionGroup 中铺满宽度；最小高度 44 pt。"),
                     t(".eControlPlacement(.floating) uses native glass on iOS 26+.", ".eControlPlacement(.floating) 在 iOS 26+ 使用原生玻璃样式。"),
                 ],
                 constraints: [
-                    t("The caller owns execution, errors and completion; busy only mirrors external state.",
-                      "执行、错误和完成由调用方负责；busy 只反映外部状态。"),
+                    t("Async actions handle their own failure feedback; use isBusy when several entries share one state.",
+                      "异步动作自行处理失败反馈；多个入口共享状态时用 isBusy。"),
                     t("Use the glass placement only for floating actions, not for content.",
                       "玻璃放置仅用于浮动操作，不用于正文内容。"),
                 ])
@@ -52,6 +54,28 @@ extension IOSPlaygroundComponent {
                 constraints: [
                     t("Supply a localized action name with the system symbol or the custom icon.",
                       "系统图标与自定义图标都要传本地化操作名称。"),
+                ])
+        case .copyAction:
+            IOSPlaygroundDocumentation(
+                summary: t("Copy a value to the system pasteboard with in-place confirmation.", "把值复制到系统剪贴板并原位确认。"),
+                capabilities: [
+                    t("The icon switches to a checkmark and resets by itself.", "图标变为对勾并自动恢复。"),
+                    t("Plays the system success haptic and announces the confirmation to VoiceOver.", "触发系统成功触感，并向 VoiceOver 播报确认文案。"),
+                    t("Writing never reads the pasteboard, so it does not trigger the paste permission prompt.", "只写入不读取剪贴板，不会触发系统粘贴权限提示。"),
+                ],
+                constraints: [
+                    t("Use EPasteboard.copy directly when the page shows its own toast.", "页面自己显示轻提示时直接用 EPasteboard.copy。"),
+                ])
+        case .shareButton:
+            IOSPlaygroundDocumentation(
+                summary: t("Open the system share sheet for a link, file or generated content.", "为链接、文件或生成的内容打开系统分享面板。"),
+                capabilities: [
+                    t("ShareLink provides AirDrop, Messages, Save to Files and installed extensions.", "ShareLink 提供隔空投送、信息、存储到文件和已安装的扩展。"),
+                    t("ESharedFile generates the file only after a target is chosen.", "ESharedFile 在选择目标后才生成文件。"),
+                    t("Emphasis and width match EButton, including full width inside EActionGroup.", "层级和宽度与 EButton 一致，在 EActionGroup 中铺满。"),
+                ],
+                constraints: [
+                    t("Do not hard-code third-party share buttons or SDKs.", "不写死第三方分享按钮，不接 SDK。"),
                 ])
         case .menu:
             IOSPlaygroundDocumentation(

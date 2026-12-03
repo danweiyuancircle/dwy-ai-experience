@@ -109,7 +109,6 @@ private struct EmailSignInSheet: View {
     @Environment(\.eControlTheme) private var theme
     @State private var email = ""
     @State private var password = ""
-    @State private var busy = false
     @State private var failed = false
 
     var body: some View {
@@ -126,7 +125,7 @@ private struct EmailSignInSheet: View {
                 Spacer()
                 EButton(action: { dismiss() }) { workflowText("common.cancel") }
                     .keyboardShortcut(.cancelAction)
-                EButton(emphasis: .primary, isBusy: busy, action: submit) {
+                EButton(emphasis: .primary, isBusy: session.isSigningIn, action: submit) {
                     workflowText("account.signIn")
                 }
                 .keyboardShortcut(.defaultAction)
@@ -135,29 +134,24 @@ private struct EmailSignInSheet: View {
         }
         .padding(theme.spacing.pageInset)
         .frame(minWidth: 340)
-        .disabled(busy || session.isSigningIn)
-        .interactiveDismissDisabled(busy || session.isSigningIn)
+        .disabled(session.isSigningIn)
+        .interactiveDismissDisabled(session.isSigningIn)
     }
 
-    private func submit() {
-        guard !busy, !session.isSigningIn else { return }
+    // 防重入由 EButton 代管；会话的 isSigningIn 覆盖其他入口发起的登录。
+    private func submit() async {
+        guard !session.isSigningIn else { return }
         let accountEmail = email.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !accountEmail.isEmpty, !password.isEmpty else { return }
-        busy = true
         failed = false
-        Task {
-            defer {
-                busy = false
-                password = ""
-            }
-            do {
-                try await session.signIn(email: accountEmail, password: password)
-                dismiss()
-            } catch is CancellationError {
-                return
-            } catch {
-                failed = true
-            }
+        defer { password = "" }
+        do {
+            try await session.signIn(email: accountEmail, password: password)
+            dismiss()
+        } catch is CancellationError {
+            return
+        } catch {
+            failed = true
         }
     }
 }

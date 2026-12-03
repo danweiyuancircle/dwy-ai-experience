@@ -290,6 +290,8 @@ struct EPlaygroundFixture: View {
         case .iconAction: IconActionExample(bundle: .module, isBusy: scenario == .busy)
         case .icon: IconExample(bundle: .module)
         case .sheetCloseButton: SheetCloseButtonExample(bundle: .module)
+        case .copyAction: CopyActionExample(bundle: .module)
+        case .shareButton: ShareButtonExample(bundle: .module)
         case .menu: MenuExample(bundle: .module)
         case .actionGroup: ActionGroupExample(bundle: .module, isBusy: scenario == .busy)
         case .picker: PickerExample(bundle: .module, isEmpty: scenario == .empty)

@@ -22,10 +22,11 @@ Trigger an explicit action with native primary, secondary, plain, destructive, b
 - Emphasis — primary, secondary or plain; the style follows the control placement (content, toolbar, floating glass).
 - Role — ButtonRole.destructive switches the tint to the danger color.
 - Busy — isBusy shows a small spinner and disables only this button.
+- Async action — pass an async closure and the button spins, ignores repeated clicks and recovers when the action returns.
 - Custom label — a ViewBuilder label accepts SF Symbols or images; icon-only labels need an accessibility name.
 
 ## Parameters, state and constraints
-The caller owns execution, errors and completion. Busy blocks only this button; the fixture increments a local count.
+Async actions handle their own failure feedback; use isBusy when several entries share one state. Busy blocks only this button; the fixture increments a local count.
 
 The fixture owns only local @State and resets on component changes or reset. Its bundle parameter defaults to .main; the catalog explicitly injects its own resource bundle. Copy into an app or resource-bearing SwiftPM consumer. Preview settings live in one window-level popover and persist while switching components, affecting only the preview subtree. System information and full documentation/code start collapsed.
 
@@ -46,10 +47,11 @@ Package: 0.11.0
 - 强调度 — primary、secondary 或 plain，样式随控件层级（内容、工具栏、浮动玻璃）变化。
 - 角色 — ButtonRole.destructive 将着色切换为危险色。
 - 忙碌 — isBusy 显示小型进度并仅禁用当前按钮。
+- 异步动作 — 传入 async 闭包时按钮自动转圈、忽略连点，动作返回后恢复。
 - 自定义标签 — ViewBuilder 标签可放 SF Symbol 或图片，仅图标时必须提供可访问名称。
 
 ## 参数、状态与约束
-执行、错误和完成由宿主负责。忙碌仅禁用此按钮；示例只增加局部计数。
+异步动作自行处理失败反馈；多个入口共享状态时用 isBusy。忙碌仅禁用此按钮；示例只增加局部计数。
 
 示例只持局部 @State，切换组件或重置后恢复。bundle 参数默认 .main；目录显式注入所属资源 bundle，可复制到应用或带资源的 SwiftPM 消费方。预览设置集中在 Playground 顶部弹出层，当前窗口切换组件时保留，仅作用预览子树；系统信息与完整说明/代码默认折叠。
 
@@ -66,6 +68,7 @@ struct ButtonExample: View {
     private let bundle: Bundle
     private let isBusy: Bool
     @State private var count = 0
+    @State private var refreshes = 0
 
     init(bundle: Bundle = .main, isBusy: Bool = false) {
         self.bundle = bundle
@@ -80,6 +83,14 @@ struct ButtonExample: View {
             EButton(resource("Plain action"), emphasis: .plain) { count += 1 }
             EButton(resource("Destructive action"), role: .destructive) { count += 1 }
             EButton(resource("Disabled action"), action: {}).disabled(true)
+            // 异步动作：按钮自己转圈、忽略连点，结束后恢复。把自己的刷新方法放在闭包里。
+            EButton(resource("Refresh"), systemImage: "arrow.clockwise") {
+                try? await Task.sleep(for: .seconds(1))
+                refreshes += 1
+            }
+            .accessibilityIdentifier("playground.designkit.mac.button.refresh")
+            Text("Refresh count: \(refreshes)", bundle: bundle)
+                .accessibilityIdentifier("playground.designkit.mac.button.refreshResult")
             Text("Action count: \(count)", bundle: bundle).accessibilityIdentifier("playground.designkit.mac.button.result")
         }
     }
@@ -289,6 +300,135 @@ struct SheetCloseButtonExample: View {
                 ESheetCloseButton(Text("Close", bundle: bundle)) { showsSheet = false }
                     .padding()
             }
+    }
+}
+#endif
+```
+
+## designkit.mac.copy-action
+
+Source: `apple/Sources/macOS/edesign-kit-mac-playground/Fixtures/CopyActionExample.swift`
+
+# ECopyAction
+
+ID: designkit.mac.copy-action
+Module: DesignKitMac
+Platform: macOS 26.0+
+Package: 0.11.0
+API available since: AppleAppKit 0.18.0
+
+## Purpose
+Copy a value to the system pasteboard with in-place confirmation.
+
+## Capabilities
+- Confirmation — the icon switches to a checkmark and resets by itself; VoiceOver announces the confirmation text.
+- Pasteboard — previous pasteboard types are cleared so paste targets never read stale rich content.
+
+## Parameters, state and constraints
+Pass the value, a localized action name and a localized confirmation. Use EPasteboard.copy directly when the page shows its own toast.
+
+# ECopyAction
+
+ID: designkit.mac.copy-action
+Module: DesignKitMac
+Platform: macOS 26.0+
+Package: 0.11.0
+API 起始版本：AppleAppKit 0.18.0
+
+## 用途
+把值复制到系统剪贴板，并原位确认。
+
+## 能力
+- 确认 — 图标变为对勾并自动恢复，VoiceOver 播报确认文案。
+- 剪贴板 — 先清空旧类型，粘贴方不会读到上一次的富文本。
+
+## 参数、状态与约束
+传入值、本地化的操作名和确认文案。页面自己显示轻提示时直接用 EPasteboard.copy。
+
+```swift
+#if os(macOS)
+import SwiftUI
+import DesignKitMac
+
+/// 复制后原位显示对勾，并向 VoiceOver 播报确认文案。
+struct CopyActionExample: View {
+    var bundle: Bundle = .main
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Text(verbatim: "192.168.1.2").textSelection(.enabled)
+            ECopyAction("192.168.1.2", title: resource("Copy IP address"), confirmation: resource("Copied"))
+                .accessibilityIdentifier("playground.designkit.mac.copy-action")
+        }
+    }
+
+    private func resource(_ value: String.LocalizationValue) -> LocalizedStringResource {
+        LocalizedStringResource(value, bundle: .atURL(bundle.bundleURL))
+    }
+}
+#endif
+```
+
+## designkit.mac.share-button
+
+Source: `apple/Sources/macOS/edesign-kit-mac-playground/Fixtures/ShareButtonExample.swift`
+
+# EShareButton
+
+ID: designkit.mac.share-button
+Module: DesignKitMac
+Platform: macOS 26.0+
+Package: 0.11.0
+API available since: AppleAppKit 0.18.0
+
+## Purpose
+Open the system share menu for a link, file or generated content.
+
+## Capabilities
+- System services — ShareLink provides AirDrop, Mail and installed share extensions; nothing is hard-coded.
+- Lazy content — ESharedFile generates the file only after the user picks a target; a failure cancels the share.
+
+## Parameters, state and constraints
+Pass a localized title and a URL or ESharedFile. Use BusinessKitMac MacFileActions for a separate Save As entry.
+
+# EShareButton
+
+ID: designkit.mac.share-button
+Module: DesignKitMac
+Platform: macOS 26.0+
+Package: 0.11.0
+API 起始版本：AppleAppKit 0.18.0
+
+## 用途
+为链接、文件或生成的内容打开系统分享菜单。
+
+## 能力
+- 系统服务 — ShareLink 提供隔空投送、邮件和已安装的分享扩展，不写死第三方。
+- 延迟内容 — ESharedFile 在用户选择目标后才生成文件，生成失败则终止分享。
+
+## 参数、状态与约束
+传入本地化标题和 URL 或 ESharedFile。需要单独的“保存到…”入口时用 BusinessKitMac 的 MacFileActions。
+
+```swift
+#if os(macOS)
+import SwiftUI
+import DesignKitMac
+
+/// 系统分享菜单：链接直接分享，文件在用户选择目标后才生成。
+struct ShareButtonExample: View {
+    var bundle: Bundle = .main
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            EShareButton(resource("Share link"), url: URL(string: "https://www.apple.com")!)
+            EShareButton(resource("Share log"), file: ESharedFile(fileName: "playground-log.txt") {
+                Data("Generated when a share target is chosen.\n".utf8)
+            }, emphasis: .primary)
+        }
+    }
+
+    private func resource(_ value: String.LocalizationValue) -> LocalizedStringResource {
+        LocalizedStringResource(value, bundle: .atURL(bundle.bundleURL))
     }
 }
 #endif

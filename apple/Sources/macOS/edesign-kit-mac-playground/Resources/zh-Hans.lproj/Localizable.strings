@@ -139,3 +139,8 @@
 "Corner radius" = "圆角";
 "Control sizes" = "控件尺寸";
 "Values are read from the injected EControlTheme; light and dark follow the preview appearance setting" = "数值直接读取注入的 EControlTheme；浅色和深色两列独立解析，不受预览外观设置影响";
+"Refresh" = "刷新";
+"Refresh count: %lld" = "刷新次数：%lld";
+"Copy IP address" = "复制 IP 地址";
+"Share link" = "分享链接";
+"Share log" = "分享日志";

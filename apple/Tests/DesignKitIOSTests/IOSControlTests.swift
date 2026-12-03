@@ -96,6 +96,34 @@ final class IOSControlTests: XCTestCase {
             .sizeThatFits(in: CGSize(width: 180, height: 200)).height, 44)
     }
 
+    func testAsyncActionsCompileBesideSyncOverloads() {
+        // 同名重载不能让既有同步调用产生歧义，异步闭包也不需要显式标注。
+        _ = EButton("Save") {}
+        _ = EButton("Refresh") { await Task.yield() }
+        _ = EButton("Refresh", systemImage: "arrow.clockwise") { await Task.yield() }
+        _ = EButton(emphasis: .primary, action: { await Task.yield() }) { Text("Sync") }
+        _ = EIconAction("Refresh", systemImage: "arrow.clockwise") {}
+        _ = EIconAction("Refresh", systemImage: "arrow.clockwise") { await Task.yield() }
+        _ = EIconAction(accessibilityLabel: Text("Refresh"), action: { await Task.yield() }) {
+            Image(systemName: "arrow.clockwise")
+        }
+    }
+
+    func testPasteboardCopyAndSystemActionsBuild() {
+        // 读取 string 会触发系统“允许粘贴”提示；只用不弹窗的 hasStrings 确认写入。
+        EPasteboard.copy("192.168.1.2")
+        XCTAssertTrue(UIPasteboard.general.hasStrings)
+
+        let file = ESharedFile(fileName: "logs.txt") { Data("log".utf8) }
+        let size = CGSize(width: 320, height: 200)
+        XCTAssertGreaterThan(UIHostingController(rootView: EShareButton("Share", url: URL(string: "https://example.com")!))
+            .sizeThatFits(in: size).height, 0)
+        XCTAssertGreaterThan(UIHostingController(rootView: EShareButton("Share logs", file: file, emphasis: .primary))
+            .sizeThatFits(in: size).height, 0)
+        XCTAssertGreaterThan(UIHostingController(rootView: ECopyAction("value", title: "Copy", confirmation: "Copied"))
+            .sizeThatFits(in: size).height, 0)
+    }
+
     func testBusyIconPreservesGeometry() {
         func size<V: View>(_ view: V) -> CGSize {
             UIHostingController(rootView: view)

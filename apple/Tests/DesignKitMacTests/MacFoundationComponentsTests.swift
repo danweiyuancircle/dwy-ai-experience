@@ -13,6 +13,38 @@ final class MacFoundationComponentsTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(size.height, 34)
     }
 
+    func testAsyncButtonAndIconActionCompileBesideSyncOverloads() {
+        // 同名重载不能让既有同步调用产生歧义，异步闭包也不需要显式标注。
+        _ = EButton("Save") {}
+        _ = EButton("Refresh") { await Task.yield() }
+        _ = EButton("Refresh", systemImage: "arrow.clockwise") { await Task.yield() }
+        _ = EButton(emphasis: .primary, action: { await Task.yield() }) { Text("Sync") }
+        _ = EIconAction("Refresh", systemImage: "arrow.clockwise") {}
+        _ = EIconAction("Refresh", systemImage: "arrow.clockwise") { await Task.yield() }
+        _ = EIconAction(Text("Refresh"), action: { await Task.yield() }) { Image(systemName: "arrow.clockwise") }
+    }
+
+    func testPasteboardCopyReplacesPreviousTypes() {
+        let board = NSPasteboard.general
+        let saved = board.string(forType: .string)
+        defer { if let saved { EPasteboard.copy(saved) } }
+        board.clearContents()
+        board.setData(Data("rich".utf8), forType: .rtf)
+        EPasteboard.copy("192.168.1.2")
+        XCTAssertEqual(board.string(forType: .string), "192.168.1.2")
+        XCTAssertNil(board.data(forType: .rtf), "旧类型不能残留，否则粘贴方可能优先读到旧内容")
+    }
+
+    func testShareAndCopyActionsBuildFromPublicAPI() {
+        let file = ESharedFile(fileName: "logs.txt") { Data("log".utf8) }
+        let views: [NSView] = [
+            NSHostingView(rootView: EShareButton("Share", url: URL(string: "https://example.com")!)),
+            NSHostingView(rootView: EShareButton("Share logs", file: file, emphasis: .primary)),
+            NSHostingView(rootView: ECopyAction("value", title: "Copy", confirmation: "Copied")),
+        ]
+        for view in views { XCTAssertGreaterThan(view.fittingSize.width, 0) }
+    }
+
     func testToastChangesIdentityAndCancelsExpiryWhenAssistiveStateChanges() {
         let id = UUID()
         let normal = EToastLifetime(id: id, hovering: false, focused: false, voiceOver: false)

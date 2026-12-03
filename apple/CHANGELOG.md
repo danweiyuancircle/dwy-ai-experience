@@ -25,6 +25,25 @@ Apple App Kit（统一公开仓库中的 Apple 产品）版本记录。
 
 ---
 
+## 0.18.0 - 2026-12-03
+
+- iOS 与 macOS 的 `EButton`、`EIconAction` 可直接传 `async` 动作：按钮代管忙碌态，原位转圈、忽略连点，动作返回后恢复，离开界面时发出取消。原 `isBusy` 保留给多入口共享状态的页面。`BusinessSyncView` 与邮件登录弹层已改用该入口，删去手写的忙碌状态。
+- 两端新增系统能力入口：`EPasteboard.copy`、带确认与读屏播报的 `ECopyAction`，以及基于系统 `ShareLink` 的 `EShareButton`。分享内容可用 `ESharedFile` 在用户选择目标后再生成。
+- `apple/Docs/COMPONENT_SPECIFICATIONS.md` 新增“组件只加行为，外观交给系统”的封装原则，以及异步按钮、剪贴板和分享的规格。两端 Playground 的按钮示例增加可点击的异步刷新。
+- 新项目模板固定使用 0.18.0。
+- Skill 同步检查已对照 0.17.0，更新 `dwy-cli/templates/ai-tools/skills/Apple/dwy-apple-appkit/SKILL.md` 的禁止写法清单。
+
+### 兼容性
+
+| 项 | 结论 |
+|----|------|
+| 相对 0.17.0 能否不改 App 继续编 | 可以。同步动作与 `isBusy` 调用不变，新增重载不产生歧义（已有测试覆盖）。 |
+| 不升会怎样 | 旧写法继续可用，无法使用异步按钮、复制和分享入口。 |
+| 破坏面 | 无公开 API 删除。产品自定义的同名 `EPasteboard`、`ECopyAction`、`EShareButton`、`ESharedFile` 会与基础库类型重名。最低系统仍为 macOS 26、iOS 18。 |
+| 持久化键变化 | 无。 |
+
+---
+
 ## 0.17.0 - 2026-12-03
 
 - macOS 新增标准设置弹框，统一侧栏、分组行、图标、标题与关闭交互，使用应用注入的主题和字号。标准分类包含通用、快捷键、解锁、帮助与反馈、关于；Debug 额外提供一键解锁及宿主扩展项。

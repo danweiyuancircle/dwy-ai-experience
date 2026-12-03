@@ -55,6 +55,8 @@ iOS/macOS 接入方对已有且满足需求的共享组件必须直接使用，�
 | 裸 `Button`、`Toggle`、`Picker`、`TextField`、`SecureField`、`Menu` | `EButton`、`EIconAction`、`ESwitch`、`EPicker`、`ETextField`、`ESecureField`、`EMenu` |
 | 裸 `ProgressView` 与手写空态、失败态 | `EContentState`、`EProgressPanelContent` |
 | `NSOpenPanel`、`NSSavePanel` | `EFileDialog` |
+| 手写 `busy` + `Task` + `defer` 复位来让按钮转圈、防连点 | `EButton` / `EIconAction` 直接传 `async` 动作（0.18.0 起）；多入口共享状态时仍用 `isBusy` |
+| `NSPasteboard` / `UIPasteboard` 直接写入；`NSSharingServicePicker`、`UIActivityViewController` 包装 | `EPasteboard.copy`、`ECopyAction`；`EShareButton`（延迟内容用 `ESharedFile`，0.18.0 起） |
 | `NSAlert`，以及 `.alert` 中手写错误文案 | `EAlert`、`EErrorAlert` |
 | 手写 Toast 与持续提示条 | `EToast`、`ENotice` |
 

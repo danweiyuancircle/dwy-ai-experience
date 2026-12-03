@@ -125,7 +125,7 @@ final class IOSPlaygroundCatalogTests: XCTestCase {
 
     /// 没有 iOS SDK 时不能编译 fixture；至少保证示例引用的 E* 符号都是 DesignKitIOS 真实公开的类型。
     func testFixturesReferenceOnlyPublicDesignKitIOSSymbols() throws {
-        let declaration = try NSRegularExpression(pattern: #"public (?:struct|enum|final class|class) (E\w+)"#)
+        let declaration = try NSRegularExpression(pattern: #"public (?:struct|enum|final class|class|typealias) (E\w+)"#)
         var publicSymbols: Set<String> = []
         for source in try publicSources() {
             let text = source as NSString

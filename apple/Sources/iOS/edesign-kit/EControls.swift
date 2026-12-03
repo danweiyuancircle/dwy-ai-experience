@@ -1,4 +1,5 @@
 #if os(iOS)
+import DesignCore
 import SwiftUI
 
 /// 操作的重要性与危险角色分开，危险操作仍传原生 ButtonRole。
@@ -8,15 +9,26 @@ public enum EButtonEmphasis: Sendable {
     case tertiary
 }
 
-/// 原生按钮；busy 仅显示外部状态、禁止重复触发，不执行或吞掉业务任务。
+/// 原生按钮。两种忙碌来源：传 `async` 动作时由按钮代管执行状态，执行中忽略重复点击、
+/// 离开界面时发出取消；多个入口共享同一状态时传 `isBusy`。任一为真都会转圈并禁用。
+/// 失败反馈由动作自己处理，组件不吞错、不重试。
 public struct EButton<Label: View>: View {
     @Environment(\.eActionGroupExpandsButtons) private var expands
     @Environment(\.eControlTheme) private var theme
+    @State private var task = EActionTask()
     private let emphasis: EButtonEmphasis
     private let role: ButtonRole?
     private let isBusy: Bool
-    private let action: () -> Void
+    private let action: EControlAction
     private let label: Label
+
+    init(emphasis: EButtonEmphasis, role: ButtonRole?, isBusy: Bool, action: EControlAction, label: Label) {
+        self.emphasis = emphasis
+        self.role = role
+        self.isBusy = isBusy
+        self.action = action
+        self.label = label
+    }
 
     public init(
         emphasis: EButtonEmphasis = .secondary,
@@ -25,17 +37,25 @@ public struct EButton<Label: View>: View {
         action: @escaping () -> Void,
         @ViewBuilder label: () -> Label
     ) {
-        self.emphasis = emphasis
-        self.role = role
-        self.isBusy = isBusy
-        self.action = action
-        self.label = label()
+        self.init(emphasis: emphasis, role: role, isBusy: isBusy, action: .sync(action), label: label())
+    }
+
+    /// 异步动作由按钮代管忙碌态；动作应在内部处理失败并响应取消。
+    public init(
+        emphasis: EButtonEmphasis = .secondary,
+        role: ButtonRole? = nil,
+        isBusy: Bool = false,
+        action: @escaping @MainActor () async -> Void,
+        @ViewBuilder label: () -> Label
+    ) {
+        self.init(emphasis: emphasis, role: role, isBusy: isBusy, action: .async(action), label: label())
     }
 
     public var body: some View {
-        Button(role: role, action: action) {
+        let busy = isBusy || task.isRunning
+        Button(role: role) { action.perform(with: task) } label: {
             HStack(spacing: theme.spacing.controlGroup) {
-                if isBusy { ProgressView().accessibilityHidden(true) }
+                if busy { ProgressView().accessibilityHidden(true) }
                 label
             }
             .frame(maxWidth: expands ? .infinity : nil)
@@ -43,11 +63,12 @@ public struct EButton<Label: View>: View {
             .font(theme.typography.body)
         }
         .modifier(EActionStyle(emphasis: emphasis, role: role))
-        .disabled(isBusy)
+        .disabled(busy)
+        .onDisappear { task.cancel() }
     }
 }
 
-private struct EActionStyle: ViewModifier {
+struct EActionStyle: ViewModifier {
     @Environment(\.eControlTheme) private var theme
     @Environment(\.eControlPlacement) private var placement
     @Environment(\.colorScheme) private var scheme
@@ -95,19 +116,41 @@ public extension EButton where Label == Text {
         isBusy: Bool = false,
         action: @escaping () -> Void
     ) {
-        self.init(emphasis: emphasis, role: role, isBusy: isBusy, action: action) { Text(title) }
+        self.init(emphasis: emphasis, role: role, isBusy: isBusy, action: .sync(action), label: Text(title))
+    }
+
+    /// 异步文字按钮。
+    init(
+        _ title: LocalizedStringResource,
+        emphasis: EButtonEmphasis = .secondary,
+        role: ButtonRole? = nil,
+        isBusy: Bool = false,
+        action: @escaping @MainActor () async -> Void
+    ) {
+        self.init(emphasis: emphasis, role: role, isBusy: isBusy, action: .async(action), label: Text(title))
     }
 }
 
 /// 纯图标操作必须提供可访问名称；图片槽支持 SF Symbol 或调用方资源。
+/// 忙碌规则与 EButton 相同：异步动作由组件代管，共享状态用 isBusy。
 public struct EIconAction<Icon: View>: View {
     @Environment(\.eControlTheme) private var theme
+    @State private var task = EActionTask()
     private let title: Text
     private let emphasis: EButtonEmphasis
     private let role: ButtonRole?
     private let isBusy: Bool
-    private let action: () -> Void
+    private let action: EControlAction
     private let icon: Icon
+
+    init(title: Text, emphasis: EButtonEmphasis, role: ButtonRole?, isBusy: Bool, action: EControlAction, icon: Icon) {
+        self.title = title
+        self.emphasis = emphasis
+        self.role = role
+        self.isBusy = isBusy
+        self.action = action
+        self.icon = icon
+    }
 
     public init(
         accessibilityLabel: Text,
@@ -117,25 +160,34 @@ public struct EIconAction<Icon: View>: View {
         action: @escaping () -> Void,
         @ViewBuilder icon: () -> Icon
     ) {
-        title = accessibilityLabel
-        self.emphasis = emphasis
-        self.role = role
-        self.isBusy = isBusy
-        self.action = action
-        self.icon = icon()
+        self.init(title: accessibilityLabel, emphasis: emphasis, role: role, isBusy: isBusy, action: .sync(action), icon: icon())
+    }
+
+    /// 异步图标操作，例如导航栏刷新。
+    public init(
+        accessibilityLabel: Text,
+        emphasis: EButtonEmphasis = .tertiary,
+        role: ButtonRole? = nil,
+        isBusy: Bool = false,
+        action: @escaping @MainActor () async -> Void,
+        @ViewBuilder icon: () -> Icon
+    ) {
+        self.init(title: accessibilityLabel, emphasis: emphasis, role: role, isBusy: isBusy, action: .async(action), icon: icon())
     }
 
     public var body: some View {
-        EButton(emphasis: emphasis, role: role, action: action) {
+        let busy = isBusy || task.isRunning
+        EButton(emphasis: emphasis, role: role, action: { action.perform(with: task) }) {
             icon.modifier(ESymbolTypography())
-                .opacity(isBusy ? 0 : 1)
+                .opacity(busy ? 0 : 1)
                 .frame(minWidth: theme.size.iconHit)
                 .overlay {
-                    if isBusy { ProgressView().accessibilityHidden(true) }
+                    if busy { ProgressView().accessibilityHidden(true) }
                 }
         }
-        .disabled(isBusy)
+        .disabled(busy)
         .accessibilityLabel(title)
+        .onDisappear { task.cancel() }
     }
 }
 
@@ -166,9 +218,15 @@ public extension EIconAction where Icon == Image {
     /// 系统图标操作；title 是 VoiceOver 名称，默认与同行的普通按钮同级。
     init(_ title: LocalizedStringResource, systemImage: String, emphasis: EButtonEmphasis = .secondary,
          role: ButtonRole? = nil, isBusy: Bool = false, action: @escaping () -> Void) {
-        self.init(accessibilityLabel: Text(title), emphasis: emphasis, role: role, isBusy: isBusy, action: action) {
-            Image(systemName: systemImage)
-        }
+        self.init(title: Text(title), emphasis: emphasis, role: role, isBusy: isBusy, action: .sync(action),
+                  icon: Image(systemName: systemImage))
+    }
+
+    /// 异步系统图标操作。
+    init(_ title: LocalizedStringResource, systemImage: String, emphasis: EButtonEmphasis = .secondary,
+         role: ButtonRole? = nil, isBusy: Bool = false, action: @escaping @MainActor () async -> Void) {
+        self.init(title: Text(title), emphasis: emphasis, role: role, isBusy: isBusy, action: .async(action),
+                  icon: Image(systemName: systemImage))
     }
 }
 
@@ -176,9 +234,15 @@ public extension EButton where Label == SwiftUI.Label<Text, EIcon> {
     /// 图文按钮保留系统 Label 语义，图标与独立图标使用同一主题。
     init(_ title: LocalizedStringResource, systemImage: String, emphasis: EButtonEmphasis = .secondary,
          role: ButtonRole? = nil, isBusy: Bool = false, action: @escaping () -> Void) {
-        self.init(emphasis: emphasis, role: role, isBusy: isBusy, action: action) {
-            SwiftUI.Label { Text(title) } icon: { EIcon(systemName: systemImage) }
-        }
+        self.init(emphasis: emphasis, role: role, isBusy: isBusy, action: .sync(action),
+                  label: SwiftUI.Label { Text(title) } icon: { EIcon(systemName: systemImage) })
+    }
+
+    /// 异步图文按钮。
+    init(_ title: LocalizedStringResource, systemImage: String, emphasis: EButtonEmphasis = .secondary,
+         role: ButtonRole? = nil, isBusy: Bool = false, action: @escaping @MainActor () async -> Void) {
+        self.init(emphasis: emphasis, role: role, isBusy: isBusy, action: .async(action),
+                  label: SwiftUI.Label { Text(title) } icon: { EIcon(systemName: systemImage) })
     }
 }
 

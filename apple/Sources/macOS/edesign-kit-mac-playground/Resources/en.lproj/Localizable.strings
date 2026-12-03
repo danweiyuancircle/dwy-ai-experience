@@ -139,3 +139,8 @@
 "Corner radius" = "Corner radius";
 "Control sizes" = "Control sizes";
 "Values are read from the injected EControlTheme; light and dark follow the preview appearance setting" = "Values are read from the injected EControlTheme; light and dark columns are resolved independently of the preview appearance setting";
+"Refresh" = "Refresh";
+"Refresh count: %lld" = "Refresh count: %lld";
+"Copy IP address" = "Copy IP address";
+"Share link" = "Share link";
+"Share log" = "Share log";
