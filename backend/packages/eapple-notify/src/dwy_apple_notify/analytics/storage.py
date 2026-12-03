@@ -8,7 +8,19 @@ from datetime import date, timedelta
 from uuid import uuid4
 
 from dwy_notify.sqlalchemy import build_delivery_table
-from sqlalchemy import JSON, BigInteger, Column, Date, MetaData, String, Table, delete, select, update
+from sqlalchemy import (
+    JSON,
+    BigInteger,
+    Boolean,
+    Column,
+    Date,
+    MetaData,
+    String,
+    Table,
+    delete,
+    select,
+    update,
+)
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 
@@ -21,11 +33,12 @@ WEEKLY_SCOPE = "business-weekly"
 
 @dataclass(frozen=True, slots=True)
 class AnalyticsTables:
-    """三张表必须使用同一数据库；定义不创建、迁移或关闭宿主资源。"""
+    """表共用宿主数据库。手动装配旧表时可省略下载历史。"""
 
     state: Table
     snapshots: Table
     deliveries: Table
+    download_history: Table | None = None
 
 
 def build_analytics_tables(metadata: MetaData, prefix: str = "app_store_analytics") -> AnalyticsTables:
@@ -54,7 +67,17 @@ def build_analytics_tables(metadata: MetaData, prefix: str = "app_store_analytic
     )
     deliveries = build_delivery_table(metadata, prefix + "_deliveries", scope_length=255)
     deliveries.append_column(Column("created_at", BigInteger, nullable=False, index=True))
-    return AnalyticsTables(state, snapshots, deliveries)
+    history = Table(
+        prefix + "_download_history",
+        metadata,
+        Column("issuer_id", String(128), primary_key=True),
+        Column("app_id", String(128), primary_key=True),
+        Column("instance_id", String(255), primary_key=True),
+        Column("processing_date", Date, nullable=False),
+        Column("is_snapshot", Boolean, nullable=False),
+        Column("counts", JSON, nullable=False),
+    )
+    return AnalyticsTables(state, snapshots, deliveries, history)
 
 
 def _scope(issuer_id, app_id):
@@ -112,6 +135,35 @@ class AnalyticsStore:
                 .values(lease_token=token, lease_until=now + lease_seconds)
             )
             return token if result.rowcount else None
+
+    async def load_download_history(
+        self, issuer_id: str, app_id: str,
+    ) -> dict[str, tuple[date, bool, dict[date, int]]]:
+        """读取该账号与应用已归档的 Apple 实例和完整覆盖标记。"""
+        table = self.tables.download_history
+        async with self.sessions() as db:
+            rows = await db.execute(
+                select(table).where(table.c.issuer_id == issuer_id, table.c.app_id == app_id)
+            )
+            return {
+                row.instance_id: (row.processing_date, row.is_snapshot, {
+                    date.fromisoformat(day): count for day, count in row.counts.items()
+                })
+                for row in rows
+            }
+
+    async def save_download_instance(
+        self, issuer_id: str, app_id: str, instance_id: str, processing_date: date,
+        is_snapshot: bool, counts: dict[date, int],
+    ) -> None:
+        """同一不可变 Apple 实例只存一次，所有分段核验完成后才可调用。"""
+        table = self.tables.download_history
+        async with self.sessions.begin() as db:
+            await db.execute(_insert(db, table).values(
+                issuer_id=issuer_id, app_id=app_id, instance_id=instance_id,
+                processing_date=processing_date, is_snapshot=is_snapshot,
+                counts={day.isoformat(): count for day, count in counts.items()},
+            ).on_conflict_do_nothing(index_elements=["issuer_id", "app_id", "instance_id"]))
 
     async def load(self, issuer_id: str, app_id: str, start: date, end: date) -> list[AppleBusinessSnapshot]:
         """读取包含边界的归一化日期区间，不把缺日补成零。"""

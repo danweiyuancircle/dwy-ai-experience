@@ -17,6 +17,7 @@ import httpx
 from dwyeapi.logger import get_logger
 
 from .._asc import asc_private_key, asc_token
+from .download_history import DownloadHistory
 from .metrics import DISCOVERY, DOWNLOADS, EVENTS, PURCHASES, REPORT_NAMES, STATE, aggregate_reports
 from .models import AnalyticsCollectionError, AppleAnalyticsConfig, AppleBusinessSnapshot, AppleSalesTotals
 from .sales import collect_sales_totals
@@ -51,6 +52,7 @@ class AppleAnalyticsClient:
         clock: Callable[[], float] = time.time,
     ):
         self._config, self._clock = config, clock
+        self._download_history = DownloadHistory(self)
         self._owns_client = client is None
         try:
             self._key = asc_private_key(config.private_key)
@@ -78,6 +80,30 @@ class AppleAnalyticsClient:
             self._client, lambda: asc_token(self._config, self._key, self._clock),
             self._config.vendor_number, app_id, history, end, deadline=deadline,
         )
+
+    def bind_download_history(self, store) -> None:
+        """在采集开始前绑定宿主的 Apple 下载归档；实例到期后仍可应用新修正。"""
+        self._download_history.store = store
+
+    async def collect_first_downloads_total(
+        self, app_id: str, end: date, *, deadline: float | None = None,
+    ) -> int | None:
+        """从首次上架至 UTC end（含）累计首次下载。deadline 使用事件循环的单调时钟。"""
+        self._app(app_id)
+        history = self._config.apps[app_id].sales_history
+        if history is None:
+            return None
+        try:
+            async with asyncio.timeout_at(deadline):
+                return await self._download_history.total(
+                    self._config.issuer_id, app_id, history.start_date, end,
+                )
+        except (AnalyticsCollectionError, TimeoutError) as error:
+            reason = error.code if isinstance(error, AnalyticsCollectionError) else "timeout"
+            get_logger(__name__).warning(
+                "Apple download history unavailable app=%s reason=%s", app_id, reason,
+            )
+            return None
 
     @staticmethod
     def _id(item: dict) -> str:

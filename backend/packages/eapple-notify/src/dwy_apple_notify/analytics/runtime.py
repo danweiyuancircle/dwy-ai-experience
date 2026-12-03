@@ -48,6 +48,9 @@ def install_analytics_monitor(
     owned_client = client is None
     collector = AppleAnalyticsClient(config) if owned_client else client
     store = AnalyticsStore(sessions, tables)
+    bind_history = getattr(collector, "bind_download_history", None)
+    if bind_history is not None and tables.download_history is not None:
+        bind_history(store)
     monitor = AnalyticsMonitor(config, store, collector, feedback=feedback, ratings=ratings,
                                selected_apps=selected_apps, targets=targets, paid_users=paid_users)
     scopes = {f"{config.issuer_id}:{app_id}" for app_id in config.apps}

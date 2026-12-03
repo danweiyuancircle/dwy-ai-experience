@@ -29,6 +29,22 @@ async def storage(tmp_path):
     await engine.dispose()
 
 
+async def test_download_history_is_durable_idempotent_and_scoped(storage):
+    sessions, tables, _ = storage
+    store = AnalyticsStore(sessions, tables)
+    day = date(2026, 10, 25)
+    await store.save_download_instance("issuer", "123", "snapshot:1", day, True, {day: 7})
+    await store.save_download_instance("issuer", "123", "snapshot:1", day, True, {})
+    await store.save_download_instance("issuer", "123", "instance2", day, False, {day: 0})
+    await store.cleanup("issuer", 7)
+    reloaded = AnalyticsStore(sessions, tables)
+    assert await reloaded.load_download_history("issuer", "123") == {
+        "snapshot:1": (day, True, {day: 7}), "instance2": (day, False, {day: 0}),
+    }
+    assert await reloaded.load_download_history("other-issuer", "123") == {}
+    assert await reloaded.load_download_history("issuer", "456") == {}
+
+
 def snapshot(day=date(2026, 10, 25), value="3"):
     return AppleBusinessSnapshot(
         app_id="123",
@@ -197,32 +213,41 @@ async def test_sales_history_shared_by_daily_weekly_monthly_and_refreshed_in_pre
 
     end, month_end = date(2026, 11, 7), date(2026, 10, 31)
     sales = AsyncMock(side_effect=[
-        AppleSalesTotals(buyout_units=0, paid_subscribers=7),
+        AppleSalesTotals(buyout_units=0, paid_subscribers=7,
+                        paid_subscribers_by_duration={"month": 0, "year": 7, "other": 0}),
         AppleSalesTotals(buyout_units=9),
         RuntimeError("private"),
         AppleSalesTotals(buyout_units=1, paid_subscribers=8),
     ])
+    downloads = AsyncMock(side_effect=[100, 77, 0, RuntimeError("private downloads")])
     legacy = AsyncMock()
     worker = AnalyticsMonitor(
-        config, store, SimpleNamespace(collect=collect, collect_revenue=collect, collect_sales_totals=sales),
+        config, store, SimpleNamespace(collect=collect, collect_revenue=collect, collect_sales_totals=sales,
+                                       collect_first_downloads_total=downloads),
         ratings=AsyncMock(return_value="评分"), paid_users=legacy,
     )
     assert await worker.run_once() == 1
     messages = {row["event_type"]: row["payload"]["content"] for row in await rows(storage, "deliveries")}
     assert sales.await_args_list == [call("123", end, deadline=ANY), call("123", month_end, deadline=ANY)]
     daily = messages["analytics.daily"].splitlines()
-    assert daily[:5] == ["**【Apple 经营日报】**", "统计日：2026-11-07（经营 UTC，Apple 累计 PT）", "工具",
-                         "累计买断：0 笔", "累计付费订阅：7 人"]
+    assert daily[:5] == ["**【Apple 经营日报】**", "统计日：2026-11-07（经营 UTC，销售累计 PT）", "工具",
+                         "累计买断：0 笔", "累计付费订阅：7 人（月付 0，年付 7）"]
     assert daily.count("工具") == 1
+    assert daily.index("累计首次下载：100 次") > daily.index("退款金额：USD 5.00")
     weekly_line = "工具｜Apple 销售累计（截至 2026-11-07，太平洋时间）：买断 0 笔，付费订阅 7 人"
-    assert weekly_line in messages["analytics.weekly"]
+    assert weekly_line + "（月付 0，年付 7）" in messages["analytics.weekly"]
+    assert "累计首次下载（截至 2026-11-07，UTC）：100 次" in messages["analytics.weekly"]
     monthly = messages["analytics.revenue_monthly"]
     assert "工具｜Apple 销售累计（截至 2026-10-31，太平洋时间）：买断 9 笔" in monthly
     assert "付费订阅" not in monthly
+    assert "累计首次下载（截至 2026-10-31，UTC）：77 次" in monthly
     missing = await worker.business_report_parts(now, now, end, "daily", config.apps)
     assert "累计买断：" not in missing[0] and "累计付费订阅：" not in missing[0]
+    assert "累计首次下载：0 次" in missing[0]
     preview = await worker.business_report_parts(now, now, end, "daily", config.apps)
     assert "工具\n累计买断：1 笔\n累计付费订阅：8 人" in preview[0]
+    assert "累计首次下载：" not in preview[0]
+    assert downloads.await_args_list == sales.await_args_list
     legacy.assert_not_awaited()
     assert sales.await_count == 4 and len(await rows(storage, "deliveries")) == 3
 

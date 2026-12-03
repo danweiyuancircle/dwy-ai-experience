@@ -43,6 +43,16 @@ class AppleSalesTotals(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True, strict=True)
     buyout_units: _AccountCount | None = None
     paid_subscribers: _AccountCount | None = None
+    paid_subscribers_by_duration: dict[Literal["month", "year", "other"], _AccountCount] | None = None
+
+    @model_validator(mode="after")
+    def validate_subscriber_breakdown(self):
+        """提供期限拆分时，三类必须完整并与同一来源的总人数相符。"""
+        counts = self.paid_subscribers_by_duration
+        if counts is not None and (counts.keys() != {"month", "year", "other"}
+                                   or sum(counts.values()) != self.paid_subscribers):
+            raise ValueError("Subscriber duration counts must cover the paid subscriber total")
+        return self
 
 
 class PaidUserSummary(BaseModel):

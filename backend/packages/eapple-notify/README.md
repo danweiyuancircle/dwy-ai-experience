@@ -5,7 +5,7 @@ Apple 通知集成：购买通知验签与文案、App Store Connect 审核事�
 ## 按需安装
 
 ```bash
-pip install 'dwy-apple-notify[iap,asc,reviews,analytics,ratings]==0.7.1'
+pip install 'dwy-apple-notify[iap,asc,reviews,analytics,ratings]==0.8.0'
 ```
 
 `iap` 安装 Apple Server SDK；`asc`、`reviews`、`analytics` 分别安装现有 ASC HTTP/JWT/加密依赖。只使用审核、评论或报表时不需要 Apple Server SDK，也不需要 Resend。
@@ -37,18 +37,24 @@ pip install 'dwy-apple-notify[iap,asc,reviews,analytics,ratings]==0.7.1'
 
 ## 经营统计日期
 
-经营日报按应用逐行展示，每段标题写明 UTC 经营日期和太平洋时间（PT）的 Apple 累计截止日。以下为同一应用的日报节选。
+经营日报按应用逐行展示。每日经营和下载使用 UTC 日期，历史销售使用太平洋日期。以下为示意数据。
 
 ```text
 **【Apple 经营日报】**
-统计日：2026-12-01（经营 UTC，Apple 累计 PT）
+统计日：2026-12-01（经营 UTC，销售累计 PT）
 ADBox
 累计买断：171 笔
-累计付费订阅：89 人
-首次下载：42
+累计付费订阅：89 人（月付 70，年付 19）
+当前有效付费订阅：28 份（月付 23，年付 5）
+累计首次下载：5000 次
+首次下载：42（较上周同日 +5.0%）
 ```
 
 非空的下载地区、收益地区和获客来源 Top 3 各占一行。评分注明采集日期，每个地区各占一行。超过消息长度时分段保留各应用数据。经营周报、月报和收入报表沿用同一行汇总 Apple 累计的格式。
+
+历史付费订阅包括已到期的订阅者，每个 Apple 订阅者标识按最近一次实际付费的标准套餐周期归类。当前有效付费按统计日仍在付费期内的订阅份数统计，包含付费优惠。两个指标均在周期可完整核对时显示月付、年付及实际存在的其他周期。日报中的首次下载、曝光、产品页访问与上周同日同口径数值比较，重新下载显示次数差。
+
+累计首次下载读取 App Store Downloads Standard 的 UTC 事件日，从应用上架至报告期末。宿主需迁移 `build_analytics_tables` 定义的下载历史表，并通过 App Store Connect API 为应用请求一次 `ONE_TIME_SNAPSHOT` 以取得已过保留期的历史。采集器继续读取 `ONGOING` 实例，持久保存 Apple 实例的按日汇总以接续累计。完整历史可核验后才展示该项。
 
 在账号的 `AppleAnalyticsConfig.vendor_number` 填入 App Store Connect 的 Vendor Number，并为需要官方销售统计的应用设置 `AnalyticsApp.sales_history`：
 

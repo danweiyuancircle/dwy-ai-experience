@@ -17,6 +17,7 @@ from zoneinfo import ZoneInfo
 import httpx
 from dwyeapi.logger import get_logger
 
+from .metrics import subscription_duration
 from .models import AppleSalesTotals, SalesHistoryConfig
 
 _BASE = "https://api.appstoreconnect.apple.com/v1"
@@ -125,7 +126,7 @@ def _rows(data, required):
     if not required.issubset(names) or len(names) != len(set(names)):
         raise _Unavailable("invalid_columns")
     for row in reader:
-        if None in row or None in row.values():
+        if None in row or any(row[name] is None for name in required):
             raise _Unavailable("invalid_row")
         yield row
 
@@ -164,8 +165,7 @@ def _buyouts(rows, sku, products):
     return total
 
 
-def _subscribers(rows, app_id):
-    ids = set()
+def _record_subscribers(rows, app_id, report_day, end, latest):
     for row in rows:
         if not row["App Apple ID"].strip():
             raise _Unavailable("missing_parent_id")
@@ -173,12 +173,26 @@ def _subscribers(rows, app_id):
             continue
         if row["Refund"]:
             raise _Unavailable("invalid_refund")
-        if _paid_units(row):
-            identifier = row["Subscriber ID"]
-            if not re.fullmatch(r"[0-9]+", identifier):
-                raise _Unavailable("missing_subscriber_id")
-            ids.add(identifier)
-    return ids
+        if not _paid_units(row):
+            continue
+        identifier = row["Subscriber ID"]
+        if not re.fullmatch(r"[0-9]+", identifier):
+            raise _Unavailable("missing_subscriber_id")
+        try:
+            event_day = date.fromisoformat(row.get("Event Date") or "")
+        except ValueError:
+            # 已发布的日报证明曾付费；缺少事件日时，只能确定它最迟发生在报表日。
+            event_day, duration = report_day, None
+        else:
+            if event_day > end:
+                continue
+            duration = subscription_duration(row.get("Standard Subscription Duration"))
+        previous = latest.get(identifier)
+        if previous is None or event_day > previous[0]:
+            latest[identifier] = event_day, duration
+        elif event_day == previous[0] and duration != previous[1]:
+            # 同日只有日期精度，文件内的行序不能证明升级的先后。
+            latest[identifier] = event_day, None
 
 
 async def collect_sales_totals(
@@ -226,6 +240,8 @@ async def collect_sales_totals(
                 ):
                     raise _Unavailable("invalid_app_sku")
 
+            latest = {}
+
             async def fetch(frequency, key):
                 async with limit:
                     data = await _get(
@@ -242,23 +258,29 @@ async def collect_sales_totals(
                         },
                         report=True,
                     )
-                if data is None:
-                    return set() if subscriptions else 0
-                if subscriptions:
-                    return _subscribers(_rows(data, _SUB_FIELDS), app_id)
-                return _buyouts(_rows(data, _BUY_FIELDS), sku, history.buyout_product_ids)
+                if data is not None:
+                    if not subscriptions:
+                        return _buyouts(_rows(data, _BUY_FIELDS), sku, history.buyout_product_ids)
+                    _record_subscribers(
+                        _rows(data, _SUB_FIELDS), app_id, date.fromisoformat(key), end, latest,
+                    )
 
-            total, ids = 0, set()
+            total = 0
             while batch := list(islice(periods, batch_size)):
                 # Join the batch even on error; no abandoned HTTP requests after returning an unknown total.
                 for result in await asyncio.gather(*(fetch(*item) for item in batch), return_exceptions=True):
                     if isinstance(result, BaseException):
                         raise result
-                    if subscriptions:
-                        ids.update(result)
-                    else:
+                    if result is not None:
                         total += result
-            return len(ids) if subscriptions else total
+            if not subscriptions:
+                return total
+            counts = {"month": 0, "year": 0, "other": 0}
+            for _, duration in latest.values():
+                if duration is None:
+                    return len(latest), None
+                counts[duration] += 1
+            return len(latest), counts
         except (
             httpx.HTTPError,
             ValueError,
@@ -290,4 +312,9 @@ async def collect_sales_totals(
             return None
 
     buyout, subscribers = await asyncio.gather(collect(False), collect(True))
-    return AppleSalesTotals(buyout_units=buyout, paid_subscribers=subscribers)
+    if subscribers is None:
+        return AppleSalesTotals(buyout_units=buyout)
+    count, breakdown = subscribers
+    return AppleSalesTotals(
+        buyout_units=buyout, paid_subscribers=count, paid_subscribers_by_duration=breakdown,
+    )

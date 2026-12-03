@@ -6,12 +6,16 @@ from datetime import date
 
 import httpx
 import pytest
+from pydantic import ValidationError
 
 from dwy_apple_notify.analytics import sales
 from dwy_apple_notify.analytics.models import AppleSalesTotals, SalesHistoryConfig
 
 _BUY = "Parent Identifier\tSKU\tProduct Type Identifier\tUnits\tCustomer Price\tCustomer Currency"
 _SUB = "App Apple ID\tSubscriber ID\tUnits\tCustomer Price\tCustomer Currency\tRefund"
+_NO_SUBSCRIBERS = AppleSalesTotals(
+    paid_subscribers=0, paid_subscribers_by_duration={"month": 0, "year": 0, "other": 0},
+)
 
 
 def report(header, *rows):
@@ -93,6 +97,76 @@ async def test_paid_rows_only_and_distinct_per_app_across_days(monkeypatch):
     assert len(requests) == 6
 
 
+@pytest.mark.parametrize("reverse", [False, True])
+async def test_last_paid_event_determines_each_historical_subscriber_duration(monkeypatch, reverse):
+    first, end = date(2026, 11, 24), date(2026, 11, 26)
+    header = _SUB + "\tEvent Date\tStandard Subscription Duration\tSubscription Offer Duration"
+
+    def reply(kind, freq, day):
+        # The last file can carry older events. Neither row order nor the offer term defines the latest plan.
+        if day == "2026-11-24":
+            rows = ["123\t111\t1\t1\tUSD\t\t2026-11-24\t1 Month\t1 Year",
+                    "123\t222\t1\t1\tUSD\t\t2026-11-24\t1 Month\t7 Days",
+                    "123\t333\t1\t1\tUSD\t\t2026-11-24\t6 Months\t7 Days"]
+        elif day == "2026-11-25":
+            rows = ["123\t111\t1\t1\tUSD\t\t2026-11-25\t1 Year\t1 Month",
+                    "123\t111\t1\t1\tUSD\t\t2026-11-25\t1 Year\t7 Days"]
+        else:
+            rows = ["123\t111\t1\t1\tUSD\t\t2026-11-24\t1 Month\t",
+                    "123\t222\t1\t1\tUSD\tYes\t2026-11-26\t1 Year\t",
+                    "123\t222\t1\t0\tUSD\t\t2026-11-26\t1 Year\t",
+                    "456\t444\t1\t1\tUSD\t\t2026-11-26\t1 Year\t",
+                    "123\t555\t1\t1\tUSD\t\t2026-11-27\t1 Year\t"]
+        return report(header, *(reversed(rows) if reverse else rows))
+
+    totals, _ = await collect(monkeypatch, date(2026, 12, 2), history(first, first, ()), end, reply)
+    assert totals == AppleSalesTotals(
+        paid_subscribers=3, paid_subscribers_by_duration={"month": 1, "year": 1, "other": 1},
+    )
+
+
+@pytest.mark.parametrize(("latest", "previous", "breakdown"), [
+    ("1 Year", "1 Month", None),
+    ("1 Month", "1 Year", None),
+    ("", "1 Month", None),
+    ("not a known term", "1 Month", None),
+    ("1 Month", "1 Month", {"month": 1, "year": 0, "other": 0}),
+])
+async def test_same_day_duration_conflict_preserves_subscriber_total(
+    monkeypatch, latest, previous, breakdown,
+):
+    day = date(2026, 11, 29)
+    prefix = "123\t111\t1\t1\tUSD\t\t2026-11-29\t"
+    totals, _ = await collect(
+        monkeypatch, date(2026, 12, 2), history(day, day, ()), day,
+        lambda *_: report(
+            _SUB + "\tEvent Date\tStandard Subscription Duration", prefix + previous, prefix + latest,
+        ),
+    )
+    assert totals == AppleSalesTotals(paid_subscribers=1, paid_subscribers_by_duration=breakdown)
+
+
+@pytest.mark.parametrize(("columns", "values"), [
+    ("Event Date", "2026-11-29"),
+    ("Standard Subscription Duration", "1 Year"),
+    ("Event Date\tStandard Subscription Duration", "bad-date\t1 Year"),
+    ("Event Date\tStandard Subscription Duration", "2026-11-29"),
+])
+async def test_missing_optional_fields_keep_paid_subscriber_count(monkeypatch, columns, values):
+    day = date(2026, 11, 29)
+    totals, _ = await collect(
+        monkeypatch, date(2026, 12, 2), history(day, day, ()), day,
+        lambda *_: report(_SUB + "\t" + columns, "123\t111\t1\t4\tUSD\t\t" + values),
+    )
+    assert totals == AppleSalesTotals(paid_subscribers=1)
+
+
+@pytest.mark.parametrize("counts", [{"month": 2, "year": 0}, {"month": 2, "year": 1, "other": 0}])
+def test_duration_counts_require_complete_reconciliation(counts):
+    with pytest.raises(ValidationError, match="paid subscriber total"):
+        AppleSalesTotals(paid_subscribers=2, paid_subscribers_by_duration=counts)
+
+
 async def test_year_month_day_partition_with_publication_lags_and_no_double_count(monkeypatch):
     totals, requests = await collect(
         monkeypatch, date(2026, 12, 2), history(date(2025, 1, 1)), date(2026, 11, 30), lambda *_: missing()
@@ -168,7 +242,7 @@ async def test_invalid_buyout_data_does_not_erase_complete_subscribers(monkeypat
         )
 
     totals, _ = await collect(monkeypatch, date(2026, 12, 2), history(first, first), first, reply)
-    assert totals == AppleSalesTotals(paid_subscribers=0)
+    assert totals == _NO_SUBSCRIBERS
 
 
 @pytest.mark.parametrize("row", ["123\t\t1\t2\tUSD\t", "123\t11\t1\t2\tUSD\tmaybe", "  \t11\t1\t2\tUSD\t"])
@@ -252,7 +326,7 @@ async def test_slow_category_closes_downloads_and_preserves_completed_total(monk
             expected = (
                 AppleSalesTotals(buyout_units=10)
                 if hang == "SUBSCRIBER"
-                else AppleSalesTotals(paid_subscribers=0)
+                else _NO_SUBSCRIBERS
             )
             assert await task == expected
     assert opened and set(closed) == set(opened)

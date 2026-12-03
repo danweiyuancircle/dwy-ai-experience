@@ -96,6 +96,7 @@ async def main(expected_version: str) -> None:
         tables = build_analytics_tables(metadata)
         assert set(metadata.tables) == {
             "app_store_analytics_state", "app_store_analytics_snapshots", "app_store_analytics_deliveries",
+            "app_store_analytics_download_history",
         }
         try:
             async with engine.begin() as connection:

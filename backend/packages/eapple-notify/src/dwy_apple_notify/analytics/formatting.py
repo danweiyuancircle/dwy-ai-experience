@@ -3,9 +3,11 @@
 from collections import Counter
 from datetime import timedelta
 from decimal import Decimal
+from typing import NamedTuple
 
 from .._text import split_content
-from .models import AnalyticsValue, AppleSalesTotals
+from .metrics import PAID_DURATION_KEYS
+from .models import AnalyticsValue, AppleBusinessSnapshot, AppleSalesTotals, PaidUserSummary
 
 _LABELS = {
     "first_downloads": "首次下载",
@@ -40,13 +42,14 @@ _STOCKS = {
 }
 _NONADDITIVE = {"impressions", "page_views", "store_conversion_rate"}
 _DISCOVERY_COUNTS = "App Store Discovery and Engagement Standard"
-_DAILY_LABELS = {
+_DAILY_PAID = {
+    "active_subscriptions": "有效订阅（含试用）", "auto_renewing_subscriptions": "自动续费开启",
+    "non_renewing_subscriptions": "自动续费关闭", "sales_usd": "销售额", "proceeds_usd": "预计收益",
+    "refunds_usd": "退款金额", "paid_starts": "付费开始", "renewals": "续订", "voluntary_churn": "主动流失",
+}
+_DAILY_ACQUISITION = {
     "first_downloads": "首次下载", "redownloads": "重新下载",
     "impressions": "曝光", "page_views": "产品页访问",
-    "sales_usd": "销售额", "proceeds_usd": "预计收益", "refunds_usd": "退款金额",
-    "active_subscriptions": "有效订阅（含试用）", "auto_renewing_subscriptions": "自动续费开启",
-    "non_renewing_subscriptions": "自动续费关闭", "paid_starts": "付费开始", "renewals": "续订",
-    "voluntary_churn": "主动流失",
 }
 _DIMENSIONS = {
     "download_territories": "下载地区",
@@ -144,9 +147,36 @@ def _number(value, key):
     return f"{value.value:f}" + ("%" if key == "store_conversion_rate" else "")
 
 
+class _AppHistory(NamedTuple):
+    paid: AppleSalesTotals | PaidUserSummary | None = None
+    first_downloads: int | None = None
+
+
+class _DailyApp(NamedTuple):
+    app_id: str
+    name: str
+    snapshot: AppleBusinessSnapshot | None
+    previous_week: AppleBusinessSnapshot | None = None
+    rating: str = ""
+    history: _AppHistory = _AppHistory()
+
+
+def _duration_detail(counts):
+    if counts is None:
+        return ""
+    labels = [f"月付 {counts['month']}", f"年付 {counts['year']}"]
+    if counts["other"]:
+        labels.append(f"其他 {counts['other']}")
+    return "（" + "，".join(labels) + "）"
+
+
 def _paid_lines(counts, end, *, daily):
     if isinstance(counts, AppleSalesTotals):
-        fields = (("买断", counts.buyout_units, "笔"), ("付费订阅", counts.paid_subscribers, "人"))
+        detail = _duration_detail(counts.paid_subscribers_by_duration)
+        fields = (
+            ("买断", counts.buyout_units, "笔"),
+            ("付费订阅", counts.paid_subscribers, "人" + detail),
+        )
         if daily:
             return [f"累计{label}：{n} {unit}" for label, n, unit in fields if n is not None]
         detail = "，".join(f"{label} {n} {unit}" for label, n, unit in fields if n is not None)
@@ -166,32 +196,57 @@ def _paid_lines(counts, end, *, daily):
     return lines
 
 
-def _daily_metrics(snapshot):
+def _daily_metrics(snapshot, previous_week=None, first_downloads=None):
     lines = []
-    for key, label in _DAILY_LABELS.items():
-        value = snapshot.metrics.get(key)
-        if value is None or not _available(value) or (key.endswith("_usd") and value.currency != "USD"):
-            continue
-        if key in ("impressions", "page_views") and value.source == _DISCOVERY_COUNTS:
-            label += "次数"
-        lines.append(f"{label}：{_number(value, key)}")
+    if snapshot is None:
+        return [f"累计首次下载：{first_downloads} 次"] if first_downloads is not None else []
+    metrics = snapshot.metrics
+    plans = [metrics.get(key, AnalyticsValue()) for key in ("paid_subscriptions", "paid_offer_subscriptions")]
+    if _same_basis(plans):
+        total = sum(value.value for value in plans)
+        durations = {d: metrics.get(key, AnalyticsValue()) for d, key in PAID_DURATION_KEYS.items()}
+        counts = None
+        if _same_basis([*plans, *durations.values()]):
+            counts = {key: value.value for key, value in durations.items()}
+            if sum(counts.values()) != total:
+                counts = None
+        lines.append(f"当前有效付费订阅：{total:f} 份" + _duration_detail(counts))
+    for fields in (_DAILY_PAID, _DAILY_ACQUISITION):
+        if fields is _DAILY_ACQUISITION and first_downloads is not None:
+            lines.append(f"累计首次下载：{first_downloads} 次")
+        for key, label in fields.items():
+            value = metrics.get(key)
+            if value is None or not _available(value) or (key.endswith("_usd") and value.currency != "USD"):
+                continue
+            if key in ("impressions", "page_views") and value.source == _DISCOVERY_COUNTS:
+                label += "次数"
+            rendered = _number(value, key)
+            if fields is _DAILY_ACQUISITION and previous_week is not None:
+                prior = previous_week.metrics.get(key)
+                if prior is not None and _same_basis([value, prior]):
+                    delta = value.value - prior.value
+                    if key == "redownloads":
+                        rendered += f"（较上周同日 {delta:+f} 次）"
+                    elif prior.value:
+                        rendered += f"（较上周同日 {delta / abs(prior.value) * 100:+.1f}%）"
+            lines.append(f"{label}：{rendered}")
     return lines + _rankings([snapshot])
 
 
 def _daily_report_parts(end, rows):
     """以 App ID 关联累计与经营数据。按应用和整行分页，单个超长外部评分行无损续页。"""
-    labels = [_bounded(name, 256) for _, name, _, _, _ in rows]
+    labels = [_bounded(row.name, 256) for row in rows]
     duplicates = Counter(labels)
-    basis = "经营 UTC，Apple 累计 PT" if any(isinstance(r[4], AppleSalesTotals) for r in rows) else "经营 UTC"
+    has_sales = any(isinstance(row.history.paid, AppleSalesTotals) for row in rows)
+    basis = "经营 UTC，销售累计 PT" if has_sales else "经营 UTC"
     header = f"**【Apple 经营日报】**\n统计日：{end}（{basis}）"
     pages = [header]
     budget = 2000 - len(header.encode("utf-16-le")) // 2 - 1
-    for (app_id, _, snapshot, rating, counts), label in zip(rows, labels, strict=True):
-        name = f"{label}（{app_id}）" if duplicates[label] > 1 else label
-        lines = _paid_lines(counts, end, daily=True)
-        if snapshot is not None:
-            lines.extend(_daily_metrics(snapshot))
-        lines.extend(rating.replace("@", "＠").splitlines())
+    for row, label in zip(rows, labels, strict=True):
+        name = f"{label}（{row.app_id}）" if duplicates[label] > 1 else label
+        lines = _paid_lines(row.history.paid, end, daily=True)
+        lines.extend(_daily_metrics(row.snapshot, row.previous_week, row.history.first_downloads))
+        lines.extend(row.rating.replace("@", "＠").splitlines())
         block = "\n".join([name, *(lines or ["本期暂无可展示的数据。"])])
         separator = "\n" if pages[-1] == header else "\n\n"
         if len((pages[-1] + separator + block).encode("utf-16-le")) <= 4000:
@@ -236,9 +291,11 @@ def apple_business_digest_content(
         raise ValueError("Analytics digest cannot combine applications")
     if not weekly:
         snap = snapshots[0]
+        week_ago = snap.report_date - timedelta(days=7)
+        prior = next((item for item in previous_week if item.report_date == week_ago), None)
         if section_only:
-            return _daily_metrics(snap) or ["本期暂无可展示的数据。"]
-        return _daily_report_parts(snap.report_date, [(snap.app_id, app_name, snap, "", None)])
+            return _daily_metrics(snap, prior) or ["本期暂无可展示的数据。"]
+        return _daily_report_parts(snap.report_date, [_DailyApp(snap.app_id, app_name, snap, prior)])
     start, end = snapshots[0].report_date, snapshots[-1].report_date
     endpoint = bool(previous) and previous[-1].report_date == start - timedelta(days=1)
     comparable = _complete(previous, 7) and endpoint

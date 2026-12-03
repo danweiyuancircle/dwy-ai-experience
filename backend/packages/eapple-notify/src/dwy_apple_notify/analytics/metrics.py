@@ -11,6 +11,11 @@ PURCHASES = "App Store Purchases Standard"
 STATE = "App Store Subscription State Report Standard"
 EVENTS = "App Store Subscription Event Report Standard"
 REPORT_NAMES = (DOWNLOADS, DISCOVERY, PURCHASES, STATE, EVENTS)
+PAID_DURATION_KEYS = {
+    "month": "active_paid_monthly_subscriptions",
+    "year": "active_paid_yearly_subscriptions",
+    "other": "active_paid_other_subscriptions",
+}
 METRIC_KEYS = (
     "first_downloads",
     "redownloads",
@@ -26,6 +31,7 @@ METRIC_KEYS = (
     "non_renewing_subscriptions",
     "paid_subscriptions",
     "paid_offer_subscriptions",
+    *PAID_DURATION_KEYS.values(),
     "free_trials",
     "paid_starts",
     "offer_conversions",
@@ -46,6 +52,7 @@ _GROUPS = {
         *_RENEWAL_KEYS,
         "paid_subscriptions",
         "paid_offer_subscriptions",
+        *PAID_DURATION_KEYS.values(),
         "free_trials",
         "billing_issues",
     ),
@@ -84,6 +91,14 @@ _STATES = _ACTIVE_STATES | {
     "Voluntary churn",
     "Involuntary churn",
 }
+
+
+def subscription_duration(value: str | None) -> str | None:
+    """将 Apple 标准订阅时长归入月、年或其他已知周期；未知值不能作为其他。"""
+    return {
+        "1 month": "month", "1 year": "year", "7 days": "other", "1 week": "other",
+        "2 months": "other", "3 months": "other", "6 months": "other",
+    }.get(value.strip().casefold()) if value else None
 
 
 def _number(row: dict[str, str], name: str, *, integer: bool = False, negative: bool = False) -> Decimal:
@@ -130,6 +145,7 @@ def aggregate_reports(
         matching = 0
         unrecognized = False
         renewal_status_missing = False
+        paid_duration_missing = False
         for row in rows:
             try:
                 day = date.fromisoformat(row["Event Date" if source == EVENTS else "Date"])
@@ -184,6 +200,12 @@ def aggregate_reports(
                             unrecognized = True
                         if state in _ACTIVE_STATES:
                             totals["active_subscriptions"] += count
+                            if count and state != "Free trials":
+                                duration = subscription_duration(row.get("Subscription Duration"))
+                                if duration is None:
+                                    paid_duration_missing = True
+                                else:
+                                    totals[PAID_DURATION_KEYS[duration]] += count
                             renewal = row.get("Auto-Renew Status")
                             if renewal == "Auto-renew on":
                                 totals["auto_renewing_subscriptions"] += count
@@ -228,7 +250,9 @@ def aggregate_reports(
             if renewal_status_missing:
                 messages.append(source + ": auto-renew status is missing or unrecognized for active rows")
             for key, value in totals.items():
-                if key in _RENEWAL_KEYS and renewal_status_missing:
+                if (key in _RENEWAL_KEYS and renewal_status_missing) or (
+                    key in PAID_DURATION_KEYS.values() and paid_duration_missing
+                ):
                     metrics[key] = AnalyticsValue(source=source)
                     continue
                 metrics[key] = AnalyticsValue(

@@ -123,7 +123,7 @@ async def test_single_scheduled_daily_matches_preview_one_line_per_value():
     assert await worker.run_once() == 1
     parts = store.complete.call_args.kwargs["messages"][0][3]
     assert parts[0].splitlines() == [
-        "**【Apple 经营日报】**", "统计日：2026-10-25（经营 UTC，Apple 累计 PT）", "ADBox",
+        "**【Apple 经营日报】**", "统计日：2026-10-25（经营 UTC，销售累计 PT）", "ADBox",
         "累计买断：171 笔", "累计付费订阅：89 人",
     ]
     store.load.return_value = [AppleBusinessSnapshot(app_id="123", report_date=target, metrics={})]
@@ -147,7 +147,7 @@ async def test_daily_pages_keep_identically_named_apps_scores_and_later_apps():
     worker.ratings = AsyncMock(side_effect=[f"评分（采集 2026-10-26）\nCN：{extra}\nUS：5 分", "", ""])
     now = datetime.fromtimestamp(store.clock(), ZoneInfo("Asia/Shanghai"))
     parts = await worker.business_report_parts(now + timedelta(minutes=20), now, target, "daily", apps)
-    header = ["**【Apple 经营日报】**", "统计日：2026-10-24（经营 UTC，Apple 累计 PT）"]
+    header = ["**【Apple 经营日报】**", "统计日：2026-10-24（经营 UTC，销售累计 PT）"]
     for part in parts:
         assert len(part.encode("utf-16-le")) <= 4000 and len(part.splitlines()) > 2
         assert part.splitlines()[:2] == header
@@ -204,7 +204,7 @@ async def test_historical_comparison_feedback_and_non_monday_daily_only():
     assert len(messages) == 1 and messages[0][0] == "daily"
     assert "UTC" in "\n".join(messages[0][3])
     assert len(feedback.await_args_list) == 7
-    store.load.assert_not_awaited()
+    store.load.assert_awaited_once_with("issuer", "123", date(2026, 10, 18), date(2026, 10, 18))
 
 
 @pytest.mark.parametrize("failure", [RuntimeError("secret"), asyncio.CancelledError()])
@@ -284,7 +284,7 @@ async def test_optional_feedback_failure_does_not_block_core_analytics():
     assert all(s.metrics["review_count"].status == "unavailable" for s in snapshots)
 
 
-async def test_daily_omits_comparison_and_needs_no_history_read():
+async def test_daily_uses_previous_week_same_date_from_store():
     from dwy_apple_notify.analytics.models import AnalyticsValue
 
     worker, store, client = monitor("2026-10-27T08:30:00")
@@ -307,8 +307,8 @@ async def test_daily_omits_comparison_and_needs_no_history_read():
     assert await worker.run_once() == 1
     assert client.collect.await_count == 7
     rendered = "\n".join(store.complete.call_args.kwargs["messages"][0][3])
-    assert "首次下载：3" in rendered and "较上周同日" not in rendered
-    store.load.assert_not_awaited()
+    assert "首次下载：3（较上周同日 +50.0%）" in rendered
+    store.load.assert_awaited_once_with("issuer", "123", date(2026, 10, 18), date(2026, 10, 18))
 
 
 @pytest.mark.parametrize("daily_report_enabled", [True, False])

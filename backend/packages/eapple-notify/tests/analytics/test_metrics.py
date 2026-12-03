@@ -212,6 +212,25 @@ def test_subscription_stocks_use_state_metric_without_requiring_grouping(state, 
     assert all(snapshot.metrics[key].value == 0 for key in stocks if key != metric)
 
 
+@pytest.mark.parametrize("duration", ["1 Year", "", "unknown"])
+def test_active_paid_duration_counts_only_paid_plans_and_offers(duration):
+    from dwy_apple_notify.analytics.metrics import STATE
+
+    rows = [
+        {"State Metric": state, "Subscription Duration": term, "Counts": str(count),
+         "Date": DAY.isoformat(), "App Apple Identifier": "123"}
+        for state, term, count in [
+            ("Full price", "1 Month", 4), ("Paid offers", duration, 2),
+            ("Preserved price", "7 Days", 1), ("Free trials", "", 10), ("Grace period", "", 3),
+        ]
+    ]
+    metrics = aggregate_reports("123", DAY, {STATE: rows}).metrics
+    assert metrics["active_subscriptions"].value == 17
+    assert metrics["paid_subscriptions"].value + metrics["paid_offer_subscriptions"].value == 7
+    buckets = [metrics[f"active_paid_{key}_subscriptions"].value for key in ("monthly", "yearly", "other")]
+    assert buckets == ([4, 2, 1] if duration == "1 Year" else [None, None, None])
+
+
 def test_unknown_subscription_state_is_unavailable_without_grouping():
     from dwy_apple_notify.analytics.metrics import STATE
 

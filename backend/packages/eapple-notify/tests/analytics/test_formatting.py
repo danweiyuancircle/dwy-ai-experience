@@ -173,7 +173,7 @@ def test_daily_week_comparison_uses_prior_same_day_and_never_fills_missing_histo
     current = daily(first_downloads=3)
     previous_week = daily(date(2026, 10, 18), first_downloads=2)
     rendered = text([current], week_comparison=[previous_week])
-    assert "较上周同日" not in rendered and "2026-10-18" not in rendered
+    assert "首次下载：3（较上周同日 +50.0%）" in rendered
     assert "上周同日" not in text([current])
     assert "+50.0%" not in text([current], week_comparison=[daily(date(2026, 10, 17), first_downloads=2)])
 
@@ -199,6 +199,22 @@ def test_daily_omits_missing_metrics_and_empty_dimensions_but_keeps_real_zero():
         assert f"{label}：" not in rendered
     for label in ("下载地区", "收益地区（USD）", "获客来源"):
         assert f"{label} Top 3" not in rendered
+
+
+def test_daily_paid_metrics_precede_acquisition_and_compare_only_the_same_basis():
+    current = daily(paid_subscriptions=20, paid_offer_subscriptions=8, active_subscriptions=35,
+                    active_paid_monthly_subscriptions=23, active_paid_yearly_subscriptions=5,
+                    active_paid_other_subscriptions=0, sales_usd=100, first_downloads=3, redownloads=4,
+                    impressions=7, page_views=1)
+    prior = daily(date(2026, 10, 18), first_downloads=2, redownloads=0, impressions=0,
+                  page_views=AnalyticsValue(value=1, status="available", source="Other"))
+    lines = text([current], week_comparison=[prior]).splitlines()[3:]
+    assert lines == [
+        "当前有效付费订阅：28 份（月付 23，年付 5）", "有效订阅（含试用）：35", "销售额：USD 100.00",
+        "首次下载：3（较上周同日 +50.0%）", "重新下载：4（较上周同日 +4 次）", "曝光：7", "产品页访问：1",
+    ]
+    legacy = daily(paid_subscriptions=20, paid_offer_subscriptions=8)
+    assert text([legacy]).splitlines()[-1] == "当前有效付费订阅：28 份"
 
 
 @pytest.mark.parametrize("period", ["daily", "weekly"])

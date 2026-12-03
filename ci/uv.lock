@@ -432,7 +432,7 @@ wheels = [
 
 [[package]]
 name = "dwy-apple-notify"
-version = "0.7.1"
+version = "0.8.0"
 source = { editable = "../backend/packages/eapple-notify" }
 dependencies = [
     { name = "dwy-notify" },
