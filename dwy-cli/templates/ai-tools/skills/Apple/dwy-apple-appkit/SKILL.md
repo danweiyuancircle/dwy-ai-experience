@@ -13,6 +13,8 @@ macOS 弹窗显式关闭入口使用 `EMacUI` 的 `ESheetCloseButton`（0.14.1 �
 
 macOS 纯图标操作由同一层设置按钮边长与符号边长。同一行使用相同 placement 和主题，SF Symbol 走 `EIconAction(systemImage:)` 或在图标槽传 `EIcon`，保留原始宽高比。标题栏的帮助、新增和关闭共用 toolbar 尺寸。先核对锁定版本是否实现这套固定尺寸规则。
 
+从 0.21.0 起，按宿主选择材质：系统工具栏里的纯图标操作使用 `EToolbarIconItem`，由系统提供材质和点击区域；浮动操作区用 `EActionGroup` 配合 `.eControlPlacement(.floating)`；表单、列表和普通卡片沿用内容主题。每个独立 scene 注入一次主题。
+
 ## 维护 AppleAppKit 版本时
 
 仅在维护 AppleAppKit 源码仓库时适用：更新版本、Changelog 或创建/发布语义化 tag 前，对照上一发布 tag 检查本 Skill 与平台引用资料是否仍准确，覆盖公开产品/API、初始化/生命周期、权限配置、最低系统/工具链、废弃迁移及示例路径。需要同步的内容必须进入新 tag；无需更新时在该版本 Changelog 中记录“Skill 同步检查：无需更新”及具体依据。该检查不授权更新消费者依赖、推送/发布或修改全局 Skills。

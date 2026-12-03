@@ -70,6 +70,18 @@ final class IOSControlTests: XCTestCase {
         }
     }
 
+    func testFloatingActionsKeepMinimumTouchTargets() {
+        let group = EActionGroup {
+            EIconAction("Settings", systemImage: "gearshape") {}
+            EButton("Save", emphasis: .primary) {}
+        }
+        .eControlPlacement(.floating)
+        let size = UIHostingController(rootView: group)
+            .sizeThatFits(in: CGSize(width: 320, height: 200))
+        XCTAssertGreaterThanOrEqual(size.height, 88)
+        XCTAssertGreaterThanOrEqual(size.width, 44)
+    }
+
     func testSymbolsShareSquareSlotsAndButtonGeometry() throws {
         let proposal = CGSize(width: 320, height: 200)
         let theme = EControlTheme.standard

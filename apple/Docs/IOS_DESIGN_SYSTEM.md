@@ -138,3 +138,15 @@ struct DialogExample: View {
 ## 按钮图标
 
 标准功能图标统一使用 SF Symbols。纯图标按钮用 `EIconAction(_:systemImage:)` 并提供辅助功能名称；图文按钮用 `EButton(_:systemImage:)`，由系统 Label 排列前置图标和文字。两类按钮共用图标尺寸、字重和 Dynamic Type 缩放，符号等比居中。默认图标区域为 20 × 20 pt，触控区域至少 44 × 44 pt。页面只传操作语义与符号名。
+
+## Liquid Glass 的使用位置
+
+| 位置 | 组件组合与默认表现 |
+|---|---|
+| 系统工具栏、导航栏 | 系统负责整组材质。设置等纯图标操作直接用 `EToolbarIconItem(Text("设置"), systemImage: "gearshape") { … }`，传入本地化名称即可。 |
+| 覆盖在内容上的独立操作区 | 在 EActionGroup 上设置 .eControlPlacement(.floating)。子按钮继承场景，主要操作使用品牌强调色，次要操作使用中性玻璃。 |
+| 列表、表单、设备卡片 | 沿用默认 content 场景，使用内容表面和常规控件。 |
+
+每个独立场景在根视图注入一次 eControlTheme。品牌色从主题传给标准控件，危险操作仍使用语义色。系统工具栏内无需自绘圆底、模糊或描边。检查浅色、深色、提高对比度和减少透明度下的图标可读性。iOS 18 自动使用兼容的按钮样式。
+
+参考：[Apple 的 Liquid Glass 采用指南](https://developer.apple.com/documentation/technologyoverviews/adopting-liquid-glass)。

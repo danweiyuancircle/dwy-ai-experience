@@ -172,12 +172,23 @@ public extension EnvironmentValues {
 public extension View {
     /// 对当前 scene/子树注入值主题，不申请权限或写入用户偏好。
     func eControlTheme(_ theme: EControlTheme) -> some View {
-        environment(\.eControlTheme, theme)
+        modifier(EControlThemeModifier(theme: theme))
     }
 
     /// 明确材质场景；不改变系统导航或弹层的所有权。
     func eControlPlacement(_ placement: EControlPlacement) -> some View {
         environment(\.eControlPlacement, placement)
+    }
+}
+
+private struct EControlThemeModifier: ViewModifier {
+    let theme: EControlTheme
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.colorSchemeContrast) private var contrast
+
+    func body(content: Content) -> some View {
+        content.environment(\.eControlTheme, theme)
+            .tint(theme.accentPair(scheme: scheme, contrast: contrast).accent)
     }
 }
 

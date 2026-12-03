@@ -148,11 +148,21 @@ public struct EField<Label: View, Content: View>: View {
 /// 移动端动作区纵向铺满；按钮角色及提交/取消行为由调用方显式提供。
 public struct EActionGroup<Content: View>: View {
     @Environment(\.eControlTheme) private var theme
+    @Environment(\.eControlPlacement) private var placement
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     private let content: Content
 
     public init(@ViewBuilder content: () -> Content) { self.content = content() }
 
     public var body: some View {
+        if #available(iOS 26, *), placement == .floating, !reduceTransparency {
+            GlassEffectContainer(spacing: theme.spacing.controlGroup) { actions }
+        } else {
+            actions
+        }
+    }
+
+    private var actions: some View {
         VStack(spacing: theme.spacing.controlGroup) { content }
             .environment(\.eActionGroupExpandsButtons, true)
     }

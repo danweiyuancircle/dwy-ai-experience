@@ -83,7 +83,7 @@ struct EActionStyle: ViewModifier {
             if emphasis == .primary {
                 button.buttonStyle(.glassProminent).tint(tint)
             } else {
-                button.buttonStyle(.glass).tint(tint)
+                button.buttonStyle(.glass).tint(role == .destructive ? theme.colors.danger : nil)
             }
         } else {
             switch emphasis {
