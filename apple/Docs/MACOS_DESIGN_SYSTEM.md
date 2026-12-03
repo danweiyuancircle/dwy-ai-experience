@@ -102,4 +102,4 @@
 
 ## 纯图标按钮尺寸
 
-同一组操作使用相同的 EIconAction 位置和主题。内容区按钮固定为 iconSide 正方形，SF Symbol 在 iconGlyph 正方形内居中等比缩放。标题栏使用 chromeIconSide 和 toolbarGlyph，包含关闭按钮。符号最长边对齐，短边保留原比例。自定义图像使用可缩放的 Image，保留按钮的操作名称与危险角色。
+同一组操作使用相同的 EIconAction 位置和主题。内容区按钮固定为 iconSide 正方形，SF Symbol 在 iconGlyph 正方形内居中等比缩放。工具栏与弹窗标题区的纯图标操作统一使用 toolbar 位置，默认圆底 26 × 26 pt、符号框 13 × 13 pt。关闭、新增和帮助按钮直接继承 chromeIconSide 和 toolbarGlyph，页面无需指定尺寸或 controlSize。符号最长边对齐，短边保留原比例。自定义图像使用可缩放的 Image，保留按钮的操作名称与危险角色。

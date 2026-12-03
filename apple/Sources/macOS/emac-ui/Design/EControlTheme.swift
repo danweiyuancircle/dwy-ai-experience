@@ -229,7 +229,7 @@ public struct EControlTheme: Sendable {
     /// 保留旧版主题的源码兼容；弹窗关闭与相邻图标按钮共用标题栏尺寸。
     @available(*, deprecated, message: "Use chromeIconSide and toolbarGlyph for sheet header buttons.")
     public var sheetCloseControlSize: ControlSize = .extraLarge
-    public var toolbarGlyph: CGFloat = 16
+    public var toolbarGlyph: CGFloat = 13
 
     func symbolFont(for placement: EControlPlacement) -> Font {
         .system(size: placement == .toolbar ? toolbarGlyph : iconGlyph, weight: iconWeight)
@@ -238,7 +238,7 @@ public struct EControlTheme: Sendable {
     /// 默认开箱可用；自定义品牌时同时设置 colors.onAccent，验证明暗与高对比组合。
     public init(accent: Color = ESemanticColors().accent, fieldHeight: CGFloat = 28,
                 searchHeight: CGFloat = 36, iconSide: CGFloat = 28,
-                chromeIconSide: CGFloat = 34, fieldRadius: CGFloat = 8) {
+                chromeIconSide: CGFloat = 26, fieldRadius: CGFloat = 8) {
         self.colors.accent = accent
         self.fieldHeight = fieldHeight
         self.searchHeight = searchHeight

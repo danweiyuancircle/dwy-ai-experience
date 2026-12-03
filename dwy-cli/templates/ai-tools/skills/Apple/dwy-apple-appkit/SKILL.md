@@ -9,6 +9,8 @@ macOS 弹窗显式关闭入口使用 `EMacUI` 的 `ESheetCloseButton`（0.14.1 �
 
 0.20.0 起，Apple 双端标准功能图标统一使用 SF Symbols。纯图标按钮走 `EIconAction(_:systemImage:)`，图文按钮走 `EButton(_:systemImage:)`。iOS 图标区域随动态字号缩放，触控区域至少 44 pt。
 
+从 0.20.1 起，macOS 工具栏和弹窗标题区的纯图标操作选用 toolbar 位置，关闭操作直接用 `ESheetCloseButton`。默认圆底 26 × 26 pt、符号框 13 × 13 pt，页面直接继承主题，无需指定尺寸。
+
 macOS 纯图标操作由同一层设置按钮边长与符号边长。同一行使用相同 placement 和主题，SF Symbol 走 `EIconAction(systemImage:)` 或在图标槽传 `EIcon`，保留原始宽高比。标题栏的帮助、新增和关闭共用 toolbar 尺寸。先核对锁定版本是否实现这套固定尺寸规则。
 
 ## 维护 AppleAppKit 版本时

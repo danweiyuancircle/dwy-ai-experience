@@ -16,14 +16,15 @@ final class MacFoundationComponentsTests: XCTestCase {
             let icon = EIcon(systemName: name).eControlTheme(theme)
             XCTAssertEqual(NSHostingView(rootView: icon).fittingSize, CGSize(width: 15, height: 15))
         }
+        let add = EIconAction("Add", systemImage: "plus") {}.eControlPlacement(.toolbar)
+        XCTAssertEqual(NSHostingView(rootView: add).fittingSize, CGSize(width: 26, height: 26))
         let close = ESheetCloseButton(Text("Close")) {}.eControlTheme(theme)
         XCTAssertEqual(NSHostingView(rootView: close).fittingSize,
                        CGSize(width: theme.chromeIconSide, height: theme.chromeIconSide))
     }
 
     func testSymbolInkFitsTheSameSquareWithoutStretching() throws {
-        var theme = EControlTheme.standard
-        theme.toolbarGlyph = 16
+        let theme = EControlTheme.standard
         for placement in [EControlPlacement.content, .toolbar] {
             let glyphSide = placement == .toolbar ? theme.toolbarGlyph : theme.iconGlyph
             for name in ["pencil", "trash", "info.circle", "plus", "xmark"] {
@@ -135,7 +136,8 @@ final class MacFoundationComponentsTests: XCTestCase {
         XCTAssertEqual(theme.colors.accent, EControlTheme.standard.colors.accent)
         XCTAssertEqual(theme.colors.onAccent, EControlTheme.standard.colors.onAccent)
         XCTAssertEqual(theme.iconSide, 28)
-        XCTAssertEqual(theme.chromeIconSide, 34)
+        XCTAssertEqual(theme.chromeIconSide, 26)
+        XCTAssertEqual(theme.toolbarGlyph, 13)
         XCTAssertEqual(theme.fieldHeight, 28)
         XCTAssertEqual(theme.searchHeight, 36)
         XCTAssertEqual(theme.fieldRadius, 8)
