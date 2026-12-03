@@ -7,6 +7,39 @@ import XCTest
 final class PurchaseTests: XCTestCase {
     private let productID = "demo.annual"
 
+    func testAnnualMonthlyAndLifetimeUseVerifiedAvailabilityAndSelection() {
+        let config = MacPaywallConfiguration(title: "Plans", plans: [
+            MacPaywallPlan(id: "annual", title: "Annual", isRecommended: true, billing: .annual),
+            MacPaywallPlan(id: "monthly", title: "Monthly", billing: .monthly),
+            MacPaywallPlan(id: "lifetime", title: "Lifetime", billing: .lifetime)
+        ])
+        let all = MacPaywallSnapshot(prices: ["annual": "$10", "monthly": "$1", "lifetime": "$20"])
+        XCTAssertEqual(config.selectedPlan(id: nil, snapshot: all)?.id, "annual")
+        XCTAssertEqual(config.selectedPlan(id: "lifetime", snapshot: all)?.id, "lifetime")
+        let partial = MacPaywallSnapshot(prices: ["annual": "", "monthly": "$1", "lifetime": "$20"])
+        XCTAssertEqual(config.selectedPlan(id: "annual", snapshot: partial)?.id, "monthly")
+        XCTAssertFalse(partial.canPurchase("annual"))
+        let upgrade = MacPaywallSnapshot(prices: all.prices, purchasedProductIDs: ["annual"],
+                                         purchasableProductIDs: ["lifetime"])
+        XCTAssertEqual(config.selectedPlan(id: "monthly", snapshot: upgrade)?.id, "lifetime")
+        XCTAssertFalse(upgrade.canPurchase("monthly"))
+        XCTAssertFalse(upgrade.canPurchase("annual"))
+        XCTAssertTrue(upgrade.canPurchase("lifetime"))
+    }
+
+    func testStoreGatingCannotBeBypassedDuringPurchase() async {
+        var purchased = false
+        let store = MacPaywallStore(
+            snapshot: { .init(prices: ["monthly": "$1"], purchasableProductIDs: []) },
+            load: {}, purchase: { _ in purchased = true; return .purchased }, restore: {}
+        )
+        let flow = MacPaywallFlow()
+        flow.begin()
+        let shouldClose = await flow.buy("monthly", store: store)
+        XCTAssertFalse(shouldClose)
+        XCTAssertFalse(purchased)
+    }
+
     func testPurchaseOnlyReturnsVerifiedAccessOnceAfterDismissal() async throws {
         let flow = MacPaywallFlow()
         let id = productID

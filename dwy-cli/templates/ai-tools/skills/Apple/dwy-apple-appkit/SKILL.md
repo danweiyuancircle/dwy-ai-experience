@@ -13,6 +13,8 @@ macOS 弹窗显式关闭入口使用 DesignKitMac 的 `ESheetCloseButton`（0.14
 
 ## 在应用项目中使用
 
+- AppleAppKit 0.17.0 起，macOS 标准设置使用 `BusinessKitMac` 的 `BusinessStandardSettings` 和 `.businessSettingsSheet`。项目提供命令、权益、帮助与反馈数据；独有页和 Debug 扩展通过公开入口插入。Debug 一键解锁只绑定本地测试权益。付费弹框使用 `MacPaywallConfiguration` 的真实商品和 `MacPaywallStore` 的实时快照。完整接入见 `apple/Docs/Mac-Business-Kit.md` 与 Mac 项目模板。
+
 AppleAppKit 0.16.0 起，双端可直接使用 `EIcon(systemName:)` 和带 `systemImage` 的动作、图文按钮和图标菜单。在 scene 根注入 `EControlTheme`，控件外观及菜单反馈沿用系统。Mac 的内容区尺寸档使用 `actionControlSize`；新 iOS 展示产品为 `DesignKitIOSPlayground`。
 
 项目内部仍为 App①、Features②、BizFoundation③、Foundation④四层，产品 BusinessUI 属于②，平台业务适配属于③；AppleAppKit 的通用产品对应④。单端、双端的统一目录与生成入口见 `dwy-apple-architecture`，不因增加包而增加层级，也不在消费项目建立空 Foundation 层锚点。

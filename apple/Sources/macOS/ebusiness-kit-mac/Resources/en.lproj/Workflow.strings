@@ -12,6 +12,7 @@
 "shortcuts.resetAll" = "Reset All Shortcuts";
 "shortcuts.resetTitle" = "Restore the default keyboard shortcuts?";
 "shortcuts.invalidModifiers" = "Include Command, Option, or Control.";
+"shortcuts.unsupported" = "Choose a shortcut that can be used as an app command with Command, Option, or Control.";
 "shortcuts.reserved" = "This shortcut is reserved.";
 "shortcuts.conflict %@" = "This shortcut is already assigned to %@.";
 "shortcuts.unreadable" = "Saved shortcuts could not be read. Reset all shortcuts to restore the defaults.";

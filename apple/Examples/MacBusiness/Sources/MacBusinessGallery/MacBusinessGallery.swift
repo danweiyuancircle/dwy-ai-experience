@@ -180,13 +180,14 @@ private struct BusinessGalleryHome: View {
                 title: "Unlock the Preview",
                 subtitle: "This is a local simulation. No payment will be made.",
                 plans: [
-                    MacPaywallPlan(id: "annual", title: "Annual", detail: "Simulated subscription", isRecommended: true),
-                    MacPaywallPlan(id: "lifetime", title: "Lifetime", detail: "Simulated one-time purchase"),
+                    MacPaywallPlan(id: "annual", title: "Annual", detail: "Simulated subscription", isRecommended: true, billing: .annual),
+                    MacPaywallPlan(id: "monthly", title: "Monthly", detail: "Simulated subscription", billing: .monthly),
+                    MacPaywallPlan(id: "lifetime", title: "Lifetime", detail: "Simulated one-time purchase", billing: .lifetime),
                 ],
                 features: [MacPaywallFeature(title: "Export files", free: "Limited", paid: "Included")]
             ),
             store: MacPaywallStore(
-                snapshot: { MacPaywallSnapshot(prices: ["annual": "$9.99", "lifetime": "$14.99"],
+                snapshot: { MacPaywallSnapshot(prices: ["annual": "$9.99", "monthly": "$0.99", "lifetime": "$14.99"],
                                               purchasedProductIDs: purchasedProducts) },
                 load: {},
                 purchase: { product in

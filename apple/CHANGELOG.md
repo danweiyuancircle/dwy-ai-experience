@@ -25,6 +25,24 @@ Apple App Kit（统一公开仓库中的 Apple 产品）版本记录。
 
 ---
 
+## 0.17.0 - 2026-12-03
+
+- macOS 新增标准设置弹框，统一侧栏、分组行、图标、标题与关闭交互，使用应用注入的主题和字号。标准分类包含通用、快捷键、解锁、帮助与反馈、关于；Debug 额外提供一键解锁及宿主扩展项。
+- 快捷键可通过应用已有的物理键码绑定录入，也可继续使用内置字符存储。原生录制器采用 KeyboardShortcuts 3.1.0。
+- 付费弹框可配置月度、年度和买断，显示宿主购买服务的实际价格、权益与可购买状态。新 Mac 项目模板使用共享设置和付费弹框。
+- Skill 同步检查已对照 0.16.0，更新 `dwy-cli/templates/ai-tools/skills/Apple/dwy-apple-appkit/SKILL.md` 与 `dwy-cli/templates/ai-tools/skills/Apple/dwy-macos-development/references/design-system.md`；使用示例见 `apple/Docs/Mac-Business-Kit.md`。
+
+### 兼容性
+
+| 项 | 结论 |
+|----|------|
+| 相对 0.16.0 能否不改 App 继续编 | 保留原设置面板、快捷键存储和付费入口。构建工具链须能解析 Swift tools 6.2 的 KeyboardShortcuts。 |
+| 不升会怎样 | 原有界面继续使用，标准弹框与原生快捷键录入需升级。 |
+| 破坏面 | 已使用共享设置和付费组件的 Mac 应用会采用新的视觉布局；调试解锁仅在 Debug 提供。最低系统仍为 macOS 26、iOS 18。 |
+| 持久化键变化 | 无。宿主可以继续管理已有键码、账号设置和购买权益。 |
+
+---
+
 ## 0.16.0 - 2026-12-02
 
 - iOS 和 macOS 新增系统图标 `EIcon`，图标动作、图文按钮和图标菜单可直接传入本地化标题与 `systemImage`。应用通过根主题配置图标、间距和普通操作尺寸。按钮底板、菜单指示和交互反馈由系统绘制。

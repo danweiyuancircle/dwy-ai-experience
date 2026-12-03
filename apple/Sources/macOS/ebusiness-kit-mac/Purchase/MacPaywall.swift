@@ -23,6 +23,7 @@ public struct MacPaywallView<Summary: View, Details: View>: View {
     private let store: MacPaywallStore
     private let scrollsContent: Bool
     private let onUnlocked: @MainActor (Set<String>) -> Void
+    private let onClose: (() -> Void)?
     private let summary: Summary
     private let details: Details
     @State private var flow = MacPaywallFlow()
@@ -32,6 +33,7 @@ public struct MacPaywallView<Summary: View, Details: View>: View {
         configuration: MacPaywallConfiguration,
         store: MacPaywallStore,
         scrollsContent: Bool,
+        onClose: (() -> Void)? = nil,
         onUnlocked: @escaping @MainActor (Set<String>) -> Void = { _ in },
         @ViewBuilder summary: () -> Summary,
         @ViewBuilder details: () -> Details
@@ -39,6 +41,7 @@ public struct MacPaywallView<Summary: View, Details: View>: View {
         self.configuration = configuration
         self.store = store
         self.scrollsContent = scrollsContent
+        self.onClose = onClose
         self.onUnlocked = onUnlocked
         self.summary = summary()
         self.details = details()
@@ -47,11 +50,20 @@ public struct MacPaywallView<Summary: View, Details: View>: View {
     public var body: some View {
         MacPaywallContent(
             configuration: configuration, store: store, flow: flow, scrollsContent: scrollsContent,
-            summary: summary, details: details, close: nil
+            summary: summary, details: details, close: onClose
         ) {
             let products = flow.takeUnlocked()
             if !products.isEmpty { onUnlocked(products) }
         }
+    }
+}
+
+public extension MacPaywallView where Summary == EmptyView, Details == EmptyView {
+    /// 标准付费页只需方案、权益和商店，嵌入时由宿主管理关闭与购买后的路由。
+    init(configuration: MacPaywallConfiguration, store: MacPaywallStore, onClose: @escaping () -> Void,
+         onUnlocked: @escaping @MainActor (Set<String>) -> Void = { _ in }) {
+        self.init(configuration: configuration, store: store, scrollsContent: true, onClose: onClose,
+                  onUnlocked: onUnlocked, summary: { EmptyView() }, details: { EmptyView() })
     }
 }
 
@@ -73,7 +85,7 @@ private struct MacPaywallPresentation: ViewModifier {
             ) {
                 isPresented = false
             }
-            .frame(minWidth: 320, idealWidth: 520, maxWidth: 620, minHeight: 380, idealHeight: 530, maxHeight: 680)
+            .frame(minWidth: 320, idealWidth: 640, minHeight: 380, idealHeight: 720)
             .presentationSizing(.fitted)
         }
     }
@@ -81,6 +93,7 @@ private struct MacPaywallPresentation: ViewModifier {
 
 private struct MacPaywallContent<Summary: View, Details: View>: View {
     @Environment(\.eControlTheme) private var theme
+    @State private var showsSubscriptionDetails = false
     @State private var selectedProductID: String?
     @State private var session: Int?
     let configuration: MacPaywallConfiguration
@@ -94,11 +107,10 @@ private struct MacPaywallContent<Summary: View, Details: View>: View {
 
     var body: some View {
         let snapshot = store.snapshot()
-        let plan = selectedPlan(in: snapshot)
+        let plan = configuration.selectedPlan(id: selectedProductID, snapshot: snapshot)
         VStack(spacing: 0) {
             if let close {
-                header(close: close)
-                Divider()
+                MacBusinessSheetHeader(title: Text(verbatim: configuration.title), onClose: close)
             }
             if scrollsContent {
                 ScrollView { purchaseContent(plan: plan, snapshot: snapshot) }
@@ -130,19 +142,42 @@ private struct MacPaywallContent<Summary: View, Details: View>: View {
     }
 
     private func purchaseContent(plan: MacPaywallPlan?, snapshot: MacPaywallSnapshot) -> some View {
-        VStack(alignment: .leading, spacing: theme.spacing.section) {
+        VStack(spacing: theme.spacing.section) {
             if let subtitle = configuration.subtitle {
-                Text(verbatim: subtitle).foregroundStyle(theme.colors.secondaryText)
+                Text(verbatim: subtitle).font(theme.typography.secondary).foregroundStyle(theme.colors.secondaryText)
+                    .multilineTextAlignment(.center)
             }
             summary
+            loadingStatus(snapshot)
+            if let message = configuration.planNotice {
+                Text(verbatim: message).font(theme.typography.secondary).foregroundStyle(theme.colors.secondaryText)
+                    .multilineTextAlignment(.center)
+            }
             VStack(spacing: theme.spacing.controlGroup) {
                 ForEach(configuration.plans) { option in
                     planRow(option, selected: option.id == plan?.id, snapshot: snapshot)
                 }
             }
-            loadingStatus(snapshot)
+            if let plan, plan.billing == .monthly || plan.billing == .annual,
+               let text = configuration.subscriptionDetails {
+                EButton(emphasis: .plain) { showsSubscriptionDetails = true } label: {
+                    Text("Subscription details", tableName: "Purchase", bundle: .module)
+                }
+                .popover(isPresented: $showsSubscriptionDetails) {
+                    VStack(alignment: .leading, spacing: theme.spacing.controlGroup) {
+                        Text("Subscription details", tableName: "Purchase", bundle: .module).font(theme.typography.sectionTitle)
+                        Text(verbatim: text).font(theme.typography.secondary).fixedSize(horizontal: false, vertical: true)
+                    }
+                    .frame(width: 300, alignment: .leading)
+                    .padding(theme.spacing.pageInset)
+                }
+            }
             if !configuration.features.isEmpty { featureComparison }
             details
+            if let url = configuration.manageSubscriptionURL {
+                Link(destination: url) { Text("Manage subscription", tableName: "Purchase", bundle: .module) }
+            }
+            restoreButton
             if configuration.termsURL != nil || configuration.privacyURL != nil {
                 HStack(spacing: theme.spacing.group) {
                     if let url = configuration.termsURL {
@@ -163,70 +198,41 @@ private struct MacPaywallContent<Summary: View, Details: View>: View {
         .padding(theme.spacing.pageInset)
     }
 
-    private func header(close: @escaping () -> Void) -> some View {
-        HStack(alignment: .center, spacing: theme.spacing.group) {
-            Text(verbatim: configuration.title)
-                .font(theme.typography.pageTitle)
-                .foregroundStyle(theme.colors.text)
-                .accessibilityAddTraits(.isHeader)
-            Spacer(minLength: 0)
-            EButton(emphasis: .plain, action: close) {
-                Label {
-                    Text("Close", tableName: "Purchase", bundle: .module)
-                } icon: {
-                    Image(systemName: "xmark")
-                }
-                .labelStyle(.iconOnly)
-            }
-            .keyboardShortcut(.cancelAction)
-            .disabled(isCompletingTransaction)
-        }
-        .padding(theme.spacing.pageInset)
-    }
-
-    private func selectedPlan(in snapshot: MacPaywallSnapshot) -> MacPaywallPlan? {
-        let options = configuration.plans
-        let available = options.filter { snapshot.prices[$0.id] != nil && !snapshot.purchasedProductIDs.contains($0.id) }
-        if let selected = available.first(where: { $0.id == selectedProductID }) { return selected }
-        return available.first(where: \.isRecommended) ?? available.first ??
-            options.first(where: { snapshot.purchasedProductIDs.contains($0.id) })
-    }
-
     private func planRow(_ plan: MacPaywallPlan, selected: Bool, snapshot: MacPaywallSnapshot) -> some View {
         let owned = snapshot.purchasedProductIDs.contains(plan.id)
         return Button {
             selectedProductID = plan.id
         } label: {
             ECard {
-                HStack(alignment: .top, spacing: theme.spacing.group) {
+                HStack(spacing: theme.spacing.group) {
                     Image(systemName: owned ? "checkmark.circle.fill" : selected ? "largecircle.fill.circle" : "circle")
+                        .font(theme.typography.title)
                         .foregroundStyle(selected || owned ? theme.accent : theme.colors.secondaryText)
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: theme.spacing.inline) {
-                        Text(verbatim: plan.title).font(theme.typography.sectionTitle)
+                        ViewThatFits(in: .horizontal) {
+                            HStack(alignment: .firstTextBaseline, spacing: theme.spacing.group) {
+                                planTitle(plan).fixedSize()
+                                Spacer(minLength: 0)
+                                priceText(plan, snapshot: snapshot).font(theme.typography.sectionTitle).fixedSize()
+                            }
+                            VStack(alignment: .leading, spacing: theme.spacing.inline) {
+                                planTitle(plan)
+                                priceText(plan, snapshot: snapshot).font(theme.typography.sectionTitle)
+                            }
+                        }
                         if let detail = plan.detail {
-                            Text(verbatim: detail)
-                                .font(theme.typography.secondary)
+                            Text(verbatim: detail).font(theme.typography.secondary)
                                 .foregroundStyle(theme.colors.secondaryText)
-                        }
-                        if plan.isRecommended {
-                            Text("Recommended", tableName: "Purchase", bundle: .module)
-                                .font(theme.typography.caption)
-                                .foregroundStyle(theme.accent)
+                                .fixedSize(horizontal: false, vertical: true)
                         }
                     }
-                    Spacer(minLength: 0)
-                    if owned {
-                        Text("Purchased", tableName: "Purchase", bundle: .module)
-                            .foregroundStyle(theme.colors.success)
-                    } else if let price = snapshot.prices[plan.id] {
-                        Text(verbatim: price).font(theme.typography.sectionTitle)
-                    } else if flow.operation != .loading {
-                        Text("Unavailable", tableName: "Purchase", bundle: .module)
-                            .foregroundStyle(theme.colors.secondaryText)
-                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
+                .frame(minHeight: theme.fieldHeight + theme.spacing.group)
+                .contentShape(Rectangle())
             }
+            .eControlTheme(cardTheme(selected: selected))
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(selected ? .isSelected : [])
@@ -234,9 +240,44 @@ private struct MacPaywallContent<Summary: View, Details: View>: View {
         .disabled(owned || snapshot.prices[plan.id] == nil || isCompletingTransaction)
     }
 
+    private func cardTheme(selected: Bool) -> EControlTheme {
+        var value = theme
+        if selected { value.colors.separator = theme.accent }
+        return value
+    }
+
+    private func planTitle(_ plan: MacPaywallPlan) -> some View {
+        HStack(spacing: theme.spacing.inline) {
+            Text(verbatim: plan.title).font(theme.typography.sectionTitle)
+            if plan.isRecommended {
+                Text("Recommended", tableName: "Purchase", bundle: .module)
+                    .font(theme.typography.caption).foregroundStyle(theme.accent)
+                    .padding(.horizontal, theme.spacing.controlGroup).padding(.vertical, theme.spacing.inline / 2)
+                    .background(theme.accent.opacity(0.12), in: Capsule())
+            }
+        }
+    }
+
+    private func priceText(_ plan: MacPaywallPlan, snapshot: MacPaywallSnapshot) -> Text {
+        if snapshot.purchasedProductIDs.contains(plan.id) {
+            return Text("Purchased", tableName: "Purchase", bundle: .module)
+        }
+        guard let price = snapshot.prices[plan.id] else {
+            if snapshot.isLoadingProducts || flow.operation == .loading {
+                return Text("Loading products…", tableName: "Purchase", bundle: .module)
+            }
+            return Text("Unavailable", tableName: "Purchase", bundle: .module)
+        }
+        switch plan.billing {
+        case .monthly: return Text("\(price) / month", tableName: "Purchase", bundle: .module)
+        case .annual: return Text("\(price) / year", tableName: "Purchase", bundle: .module)
+        default: return Text(verbatim: price)
+        }
+    }
+
     @ViewBuilder
     private func loadingStatus(_ snapshot: MacPaywallSnapshot) -> some View {
-        if flow.operation == .loading {
+        if flow.operation == .loading || snapshot.isLoadingProducts {
             ProgressView {
                 Text("Loading products…", tableName: "Purchase", bundle: .module)
             }
@@ -262,78 +303,75 @@ private struct MacPaywallContent<Summary: View, Details: View>: View {
 
     private var featureComparison: some View {
         let showColumns = configuration.features.contains { $0.free != nil || $0.paid != nil }
-        return VStack(alignment: .leading, spacing: theme.spacing.controlGroup) {
-            Text("Features", tableName: "Purchase", bundle: .module)
-                .font(theme.typography.sectionTitle)
-                .accessibilityAddTraits(.isHeader)
-            ECard {
-                Grid(alignment: .leading, horizontalSpacing: theme.spacing.group, verticalSpacing: theme.spacing.group) {
+        let columnWidth = theme.typography.nativeBodySize * 5.5
+        return VStack(spacing: 0) {
+            if showColumns {
+                HStack(spacing: 0) {
+                    Spacer(minLength: 0)
+                    (configuration.freeTierTitle.map { Text(verbatim: $0) } ?? Text("Free", tableName: "Purchase", bundle: .module))
+                        .frame(width: columnWidth)
+                    (configuration.paidTierTitle.map { Text(verbatim: $0) } ?? Text("Paid", tableName: "Purchase", bundle: .module))
+                        .foregroundStyle(theme.accent).frame(width: columnWidth)
+                }
+                .font(theme.typography.secondary.bold())
+                .padding(.bottom, theme.spacing.controlGroup)
+            }
+            ForEach(Array(configuration.features.enumerated()), id: \.offset) { index, feature in
+                if index > 0 { Divider() }
+                HStack(spacing: 0) {
+                    Text(verbatim: feature.title).frame(maxWidth: .infinity, alignment: .leading)
                     if showColumns {
-                        GridRow {
-                            Color.clear.frame(height: 0).accessibilityHidden(true)
-                            Text("Free", tableName: "Purchase", bundle: .module).font(theme.typography.sectionTitle)
-                            Text("Paid", tableName: "Purchase", bundle: .module).font(theme.typography.sectionTitle)
-                        }
-                    }
-                    ForEach(Array(configuration.features.enumerated()), id: \.offset) { _, feature in
-                        GridRow {
-                            Text(verbatim: feature.title).frame(maxWidth: .infinity, alignment: .leading)
-                            if showColumns {
-                                featureValue(feature.free)
-                                featureValue(feature.paid)
-                            }
-                        }
+                        featureValue(feature.free).frame(width: columnWidth).foregroundStyle(theme.colors.secondaryText)
+                        featureValue(feature.paid).frame(width: columnWidth).foregroundStyle(theme.accent)
                     }
                 }
+                .font(theme.typography.body)
+                .padding(.vertical, theme.spacing.controlGroup)
             }
         }
     }
 
+    @ViewBuilder
     private func featureValue(_ value: String?) -> some View {
-        Group {
-            if let value {
-                Text(verbatim: value)
+        if let value {
+            if value == "✓" {
+                Image(systemName: "checkmark").accessibilityLabel(Text("Included", tableName: "Purchase", bundle: .module))
             } else {
-                Image(systemName: "minus")
-                    .accessibilityLabel(Text("Not included", tableName: "Purchase", bundle: .module))
+                Text(verbatim: value).font(theme.typography.secondary)
             }
+        } else {
+            Image(systemName: "minus").accessibilityLabel(Text("Not included", tableName: "Purchase", bundle: .module))
         }
-        .font(theme.typography.secondary)
-        .foregroundStyle(theme.colors.secondaryText)
+    }
+
+    private var restoreButton: some View {
+        EButton(emphasis: .plain, isBusy: flow.operation == .restoring) {
+            let requestSession = session
+            Task {
+                guard flow.isCurrent(requestSession) else { return }
+                if await flow.restore(configured: configuration.restoreProductIDs, store: store),
+                   flow.isCurrent(requestSession) { finishUnlock() }
+            }
+        } label: {
+            Text("Restore Purchases", tableName: "Purchase", bundle: .module)
+        }
+        .disabled(flow.operation != .idle || configuration.restoreProductIDs.isEmpty)
     }
 
     private func footer(_ plan: MacPaywallPlan?, snapshot: MacPaywallSnapshot) -> some View {
-        VStack(alignment: .leading, spacing: theme.spacing.controlGroup) {
+        VStack(spacing: theme.spacing.controlGroup) {
             notice
-            HStack(spacing: theme.spacing.group) {
-                EButton(emphasis: .plain) {
+            if !configuration.plans.isEmpty {
+                EButton(emphasis: .primary, isBusy: flow.operation == .buying) {
+                    guard let plan else { return }
                     let requestSession = session
                     Task {
                         guard flow.isCurrent(requestSession) else { return }
-                        if await flow.restore(configured: configuration.restoreProductIDs, store: store),
-                           flow.isCurrent(requestSession) { finishUnlock() }
+                        if await flow.buy(plan.id, store: store), flow.isCurrent(requestSession) { finishUnlock() }
                     }
                 } label: {
-                    if flow.operation == .restoring {
-                        Text("Restoring…", tableName: "Purchase", bundle: .module)
-                    } else {
-                        Text("Restore Purchases", tableName: "Purchase", bundle: .module)
-                    }
-                }
-                .disabled(flow.operation != .idle || configuration.restoreProductIDs.isEmpty)
-                Spacer(minLength: 0)
-                if !configuration.plans.isEmpty {
-                    EButton(emphasis: .primary) {
-                        guard let plan else { return }
-                        let requestSession = session
-                        Task {
-                            guard flow.isCurrent(requestSession) else { return }
-                            if await flow.buy(plan.id, store: store), flow.isCurrent(requestSession) { finishUnlock() }
-                        }
-                    } label: {
-                        if flow.operation == .buying {
-                            Text("Purchasing…", tableName: "Purchase", bundle: .module)
-                        } else if let plan, snapshot.purchasedProductIDs.contains(plan.id) {
+                    Group {
+                        if let plan, snapshot.purchasedProductIDs.contains(plan.id) {
                             Text("Purchased", tableName: "Purchase", bundle: .module)
                         } else if let title = plan?.purchaseTitle {
                             Text(verbatim: title)
@@ -341,20 +379,25 @@ private struct MacPaywallContent<Summary: View, Details: View>: View {
                             Text("Purchase", tableName: "Purchase", bundle: .module)
                         }
                     }
-                    .accessibilityIdentifier("paywall.purchase")
-                    .disabled(
-                        flow.operation != .idle || flow.pendingProductID != nil ||
-                        plan.map { snapshot.prices[$0.id] == nil || snapshot.purchasedProductIDs.contains($0.id) } != false
-                    )
+                    .frame(maxWidth: .infinity)
+                }
+                .accessibilityIdentifier("paywall.purchase")
+                .disabled(flow.operation != .idle || flow.pendingProductID != nil || plan.map { snapshot.canPurchase($0.id) } != true)
+            }
+            if let plan, !snapshot.purchasedProductIDs.contains(plan.id) {
+                let price = priceText(plan, snapshot: snapshot)
+                if let suffix = plan.priceSuffix {
+                    Text("\(price)\(Text(verbatim: suffix))")
+                } else if plan.billing == .monthly || plan.billing == .annual {
+                    Text("\(price) · Auto-renews. Cancel anytime.", tableName: "Purchase", bundle: .module)
+                } else {
+                    price
                 }
             }
-            if let plan, let price = snapshot.prices[plan.id], !snapshot.purchasedProductIDs.contains(plan.id) {
-                Text(verbatim: plan.priceSuffix.map { price + $0 } ?? price)
-                    .font(theme.typography.caption)
-                    .foregroundStyle(theme.colors.secondaryText)
-                    .frame(maxWidth: .infinity, alignment: .trailing)
-            }
         }
+        .font(theme.typography.secondary)
+        .foregroundStyle(theme.colors.secondaryText)
+        .multilineTextAlignment(.center)
         .padding(theme.spacing.pageInset)
     }
 

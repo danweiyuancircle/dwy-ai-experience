@@ -7,6 +7,15 @@ import Testing
 @MainActor
 struct WorkflowTests {
     @Test
+    func recorderPreservesCharacterBasedStoresAndRejectsUnrepresentableKeys() throws {
+        let recorded = try #require(BusinessShortcut(recording: .init(.leftArrow, modifiers: [.option, .command])))
+        #expect(recorded.modifiers == [.option, .command])
+        #expect(recorded.nativeShortcut == .init(.leftArrow, modifiers: [.option, .command]))
+        #expect(BusinessShortcut(recording: .init(.a, modifiers: [.shift])) == nil)
+        #expect(BusinessShortcut(recording: .init(.keypad1, modifiers: [.command])) == nil)
+    }
+
+    @Test
     func shortcutPersistenceKeepsExplicitlyDisabledDefaultsAndSupportsReset() throws {
         try withDefaults { defaults in
             let first = try #require(BusinessShortcut(key: "K", modifiers: [.command, .shift]))
@@ -42,6 +51,8 @@ struct WorkflowTests {
                 storageKey: "bindings",
                 reserved: [additionalReserved]
             )
+            #expect(throws: BusinessShortcutError.conflict("Open")) { try store.validateRecording(first, for: "run") }
+            #expect(defaults.object(forKey: "bindings") == nil)
             #expect(throws: BusinessShortcutError.conflict("Open")) { try store.assign(first, to: "run") }
             #expect(throws: BusinessShortcutError.reservedShortcut) { try store.assign(quit, to: "run") }
             #expect(throws: BusinessShortcutError.reservedShortcut) { try store.assign(additionalReserved, to: "run") }

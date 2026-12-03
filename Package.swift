@@ -40,6 +40,7 @@ let package = Package(
         .package(url: "https://github.com/groue/GRDB.swift.git", exact: "7.11.1"),
         .package(url: "https://github.com/sushichop/Puppy.git", from: "0.9.0"),
         .package(url: "https://github.com/google/GoogleSignIn-iOS.git", exact: "9.1.0"),
+        .package(url: "https://github.com/sindresorhus/KeyboardShortcuts", exact: "3.1.0"),
         // 8.1.5 在 2026-10-14 发布，选型时未满 7 天；限制传递依赖使用已稳定版本。
         .package(url: "https://github.com/google/GoogleUtilities.git", exact: "8.1.4"),
     ],
@@ -142,6 +143,7 @@ let package = Package(
             dependencies: [
                 "DesignKitMac", "DesignCore", "L10nKit", "PurchaseCore", "LogKit",
                 "AuthCore", "SyncCore",
+                .product(name: "KeyboardShortcuts", package: "KeyboardShortcuts", condition: .when(platforms: [.macOS])),
             ],
             path: "apple/Sources/macOS/ebusiness-kit-mac",
             resources: [.process("Resources")]

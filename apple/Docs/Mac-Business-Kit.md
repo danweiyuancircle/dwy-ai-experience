@@ -9,9 +9,12 @@
 macOS 弹窗的显式关闭入口使用 `ESheetCloseButton`，与标题同行。宿主提供本地化名称和关闭回调。组件保留 Esc 和扩大的点击区域，可见圆盘使用当前系统的按钮外观。普通浮动工具按钮使用 `EIconAction`。
 
 1. macOS target 链接 `BusinessKitMac`，使用一个 `BusinessPreferences` 实例。在主窗口、SwiftUI `Settings` 场景以及独立 AppKit 宿主根视图注入 `.businessPreferences(preferences, theme:)`。已有自定义配色可以传入应用的 `EControlTheme`。
-2. 把 `BusinessSettingsPanel` 放入标准 `Settings` 窗口或原生 `.sheet`。每个 `BusinessSettingsSection` 提供稳定 ID、标题、SF Symbol 和任意 SwiftUI 内容。用 `BusinessGeneralSettings` 和 `BusinessAboutSettings` 组装通用分类。
+2. 从 0.17.0 起，使用 `.businessSettingsSheet(isPresented:standard:)` 打开主窗口所属的原生弹框。普通项目给 `BusinessStandardSettings` 传 preferences、shortcuts、解锁状态与操作、开发者选项、帮助反馈和关于配置。模板中的实际调用见 `apple/Templates/macos-app/Features/Settings/SettingsView.swift`。分类顺序、标题、圆角图标、行对齐、字号以及关闭行为由库维护。额外业务分类使用 `customSections`，已有特殊存储或反馈流程可使用内容构造入口。
 3. 购买入口通过 `.macPaywall(isPresented:configuration:store:onUnlocked:)` 挂到所属窗口。用 `MacPaywallConfiguration` 配置标题、方案、权益和法律链接，从 StoreKit 商品取得实际价格。
-4. 需要支持中心、快捷键、评分、账号或同步时，将下列组件装进自己的分类或独立视图。普通表单可以用 `MacBusinessSheet` 保持标题和底部操作可见。
+4. 各商品的 `MacPaywallPlan.billing` 对应 `.monthly`、`.annual` 或 `.lifetime`，只传入实际经营的档位。每个商品的价格、可购买状态、恢复结果和有效权益由同一购买服务提供。新项目模板以一个实际配置的买断商品为例，三档示例见 MacBusinessGallery。宿主应在设置弹框关闭后再展示付费弹框。
+5. Debug 构造 `BusinessDeveloperSettings(unlockAll:)`，提供只影响本机调试的权益绑定，其他开发选项通过其内容闭包追加。Release 使用 `BusinessDeveloperSettings()`。把隐私链接放进帮助与反馈页，关于页提供版本和评分。账号、同步和独有工具按业务需要作为扩展。
+
+快捷键页支持两种接入。使用 `BusinessShortcutStore` 时，宿主声明命令并在对应菜单、按钮或后台回调执行它。已有物理键码或账号范围存储的项目使用 `BusinessShortcutsView` 的分组绑定入口，把改键和显式清除写回原存储；全局监听时机由宿主决定。两种方式共用原生录制器，无需新增系统监听权限。
 
 | 能力 | 共享入口 | 应用提供 |
 | --- | --- | --- |

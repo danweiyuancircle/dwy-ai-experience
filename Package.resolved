@@ -1,5 +1,5 @@
 {
-  "originHash" : "1da373a170b7494c9757ab03064f38869207bc53e7cae3efb3110f6951d42cec",
+  "originHash" : "c1cdd04ede248e044ace3490c330070cbb155fe154d6a9574bf143cc18cf27dd",
   "pins" : [
     {
       "identity" : "app-check",
@@ -71,6 +71,15 @@
       "state" : {
         "revision" : "040d087ac2267d2ddd4cca36c757d1c6a05fdbfe",
         "version" : "101.0.0"
+      }
+    },
+    {
+      "identity" : "keyboardshortcuts",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/sindresorhus/KeyboardShortcuts",
+      "state" : {
+        "revision" : "772133d9dbe800fdac0473226822994c5c162c58",
+        "version" : "3.1.0"
       }
     },
     {

@@ -64,7 +64,7 @@ final class MacPaywallFlow {
     func buy(_ id: String, store: MacPaywallStore) async -> Bool {
         guard isPresented, operation == .idle, pendingProductID == nil, unlocked.isEmpty else { return false }
         let snapshot = store.snapshot()
-        guard snapshot.prices[id] != nil, !snapshot.purchasedProductIDs.contains(id) else { return false }
+        guard snapshot.canPurchase(id) else { return false }
         let session = self.session
         operation = .buying
         notice = nil

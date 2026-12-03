@@ -2,6 +2,7 @@
 import Foundation
 import Observation
 import SwiftUI
+import KeyboardShortcuts
 
 /// 可保存的 macOS 键盘组合，保存字符而非当前键盘布局下的物理键位。
 public struct BusinessShortcut: Codable, Hashable, Sendable {
@@ -89,6 +90,34 @@ public struct BusinessShortcut: Codable, Hashable, Sendable {
     }
 }
 
+@MainActor
+extension BusinessShortcut {
+    init?(recording: KeyboardShortcuts.Shortcut) {
+        guard let key = recording.toSwiftUI?.key.character else { return nil }
+        let flags = recording.modifiers
+        var modifiers = Modifiers()
+        if flags.contains(.command) { modifiers.insert(.command) }
+        if flags.contains(.control) { modifiers.insert(.control) }
+        if flags.contains(.option) { modifiers.insert(.option) }
+        if flags.contains(.shift) { modifiers.insert(.shift) }
+        self.init(key: key, modifiers: modifiers)
+    }
+
+    /// 字符存档随当前键盘布局解析，保留原来菜单和应用内路由的字符语义。
+    var nativeShortcut: KeyboardShortcuts.Shortcut? {
+        var flags = NSEvent.ModifierFlags()
+        if modifiers.contains(.command) { flags.insert(.command) }
+        if modifiers.contains(.control) { flags.insert(.control) }
+        if modifiers.contains(.option) { flags.insert(.option) }
+        if modifiers.contains(.shift) { flags.insert(.shift) }
+        for code in 0..<128 {
+            let shortcut = KeyboardShortcuts.Shortcut(.init(rawValue: code), modifiers: flags)
+            if shortcut.toSwiftUI?.key.character.lowercased() == key { return shortcut }
+        }
+        return nil
+    }
+}
+
 /// 用稳定 ID 定义一项可配置的应用命令，标题使用调用方解析的本地化文案。
 public struct BusinessShortcutAction: Identifiable, Sendable {
     public enum Scope: Sendable { case application, global }
@@ -96,12 +125,15 @@ public struct BusinessShortcutAction: Identifiable, Sendable {
     public let title: String
     public let scope: Scope
     public let defaultShortcut: BusinessShortcut?
+    public let systemImage: String
 
-    public init(id: String, title: String, scope: Scope = .application, defaultShortcut: BusinessShortcut? = nil) {
+    public init(id: String, title: String, scope: Scope = .application, defaultShortcut: BusinessShortcut? = nil,
+                systemImage: String = "keyboard") {
         self.id = id
         self.title = title
         self.scope = scope
         self.defaultShortcut = defaultShortcut
+        self.systemImage = systemImage
     }
 }
 
@@ -172,12 +204,21 @@ public final class BusinessShortcutStore {
 
     /// nil 显式停用命令，即使该命令有默认快捷键。
     public func assign(_ shortcut: BusinessShortcut?, to id: String) throws {
+        try commit(overrides(assigning: shortcut, to: id))
+    }
+
+    /// 录制器在接受按键前检查冲突；预检不能写入偏好或向系统注册。
+    func validateRecording(_ shortcut: BusinessShortcut, for id: String) throws(BusinessShortcutError) {
+        try validate(overrides(assigning: shortcut, to: id))
+    }
+
+    private func overrides(assigning shortcut: BusinessShortcut?, to id: String) throws(BusinessShortcutError) -> [String: Override] {
         if let loadError { throw loadError }
         guard let action = actions.first(where: { $0.id == id }) else { throw BusinessShortcutError.unknownAction }
         if action.scope == .global && applyGlobal == nil { throw BusinessShortcutError.globalRegistrationUnavailable }
         var edited = overrides
         edited[id] = shortcut.map(Override.assigned) ?? .disabled
-        try commit(edited)
+        return edited
     }
 
     /// 恢复命令原始定义，其他命令仍保留用户配置。
@@ -203,7 +244,7 @@ public final class BusinessShortcutStore {
         }
     }
 
-    private func validate(_ edited: [String: Override]) throws {
+    private func validate(_ edited: [String: Override]) throws(BusinessShortcutError) {
         var assigned: [BusinessShortcut: String] = [:]
         for action in actions {
             guard let shortcut = shortcut(for: action, overrides: edited) else { continue }

@@ -45,17 +45,22 @@ public struct BusinessSettingsPanel: View {
         _selection = State(initialValue: initialSectionID)
     }
 
+    /// 标准设置共用分类顺序和原生 sheet 布局，宿主负责打开和关闭。
+    public init(standard: BusinessStandardSettings, title: Text? = nil, onClose: @escaping () -> Void) {
+        self.init(title: title, sections: standard.sections, onClose: onClose)
+    }
+
     public var body: some View {
         let section = Self.selectedSection(in: sections, id: selection)
         HStack(spacing: 0) {
             sidebar(selected: section?.id)
             VStack(spacing: 0) {
                 if let onClose {
-                    MacBusinessSheetHeader(title: section?.title, onClose: onClose)
+                    MacBusinessSheetHeader(onClose: onClose)
                 }
                 if let section {
                     ESettingsPage {
-                        if onClose == nil { EPageHeader(title: section.title) }
+                        EPageHeader(title: section.title)
                         section.content()
                     }
                     // 每个分类有自己的滚动与焦点范围。
@@ -70,6 +75,7 @@ public struct BusinessSettingsPanel: View {
         }
         .frame(minWidth: 540, idealWidth: 760, minHeight: 360, idealHeight: 520)
         .background(theme.colors.background)
+        .onExitCommand(perform: onClose)
     }
 
     private func sidebar(selected: String?) -> some View {
@@ -86,11 +92,17 @@ public struct BusinessSettingsPanel: View {
                         Label { section.title } icon: { Image(systemName: section.systemImage) }
                     }
                     .tag(section.id)
+                    .accessibilityIdentifier("settings.section.\(section.id)")
                 }
             }
             .listStyle(.sidebar)
+            .scrollContentBackground(.hidden)
             .contentMargins(.top, 0, for: .scrollContent)
             .accessibilityLabel(title)
+        }
+        .frame(maxHeight: .infinity)
+        .background {
+            Color.clear.glassEffect(.regular, in: RoundedRectangle(cornerRadius: theme.cardRadius * 2))
         }
         .padding(theme.spacing.controlGroup)
         .frame(width: 200)
@@ -98,6 +110,26 @@ public struct BusinessSettingsPanel: View {
 
     static func selectedSection(in sections: [BusinessSettingsSection], id: String?) -> BusinessSettingsSection? {
         sections.first { $0.id == id } ?? sections.first
+    }
+}
+
+public extension View {
+    /// 从当前窗口呈现标准设置。关闭按钮、Esc 和系统关闭共用同一绑定。
+    func businessSettingsSheet(isPresented: Binding<Bool>, standard: BusinessStandardSettings,
+                               onDismiss: (() -> Void)? = nil) -> some View {
+        businessSettingsSheet(isPresented: isPresented, onDismiss: onDismiss) {
+            BusinessSettingsPanel(standard: standard) { isPresented.wrappedValue = false }
+        }
+    }
+
+    /// 为需要注入模型、错误提示或嵌套弹窗的设置宿主保留相同的原生弹框与尺寸。
+    func businessSettingsSheet<Content: View>(isPresented: Binding<Bool>, onDismiss: (() -> Void)? = nil,
+                                              @ViewBuilder content: @escaping () -> Content) -> some View {
+        sheet(isPresented: isPresented, onDismiss: onDismiss) {
+            content()
+                .frame(minWidth: 540, idealWidth: 760, maxWidth: 760, minHeight: 360, idealHeight: 520, maxHeight: 520)
+                .presentationSizing(.fitted)
+        }
     }
 }
 #endif

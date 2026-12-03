@@ -14,6 +14,8 @@
 
 ## 四层模板与架构检查
 
+Mac 模板固定消费当前版本的 `BusinessKitMac`。设置回归覆盖标准分类顺序与开发者分类的构建条件；快捷键回归覆盖原生录制的字符转换与冲突预检；购买回归覆盖月、年、买断商品的实时可购买状态和隐藏商品的恢复。
+
 从统一仓库根执行 `APPLE_TEMPLATE_TOOL_TESTS=1 python3 -B -m unittest discover -s apple/Tests -p 'test_*.py'`，包含真实 XcodeGen 和生成物架构检查；不设该环境变量时只跳过该项工具集成测试。使用现有 Python 3、Swift 和 XcodeGen；原生 CLI 负责读取工程/清单，不解析远端依赖或执行真实购买。
 
 | 用例 | 实际边界 |

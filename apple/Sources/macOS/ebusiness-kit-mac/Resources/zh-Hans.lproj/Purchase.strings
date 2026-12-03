@@ -17,3 +17,9 @@
 "This purchase is waiting for approval." = "这笔购买正在等待批准。";
 "There are no eligible purchases to restore." = "没有可恢复的购买记录。";
 "Access has not been confirmed for this purchase." = "这笔购买的权益尚未确认。";
+"Subscription details" = "订阅说明";
+"Manage subscription" = "管理订阅";
+"%@ / month" = "%@ / 月";
+"%@ / year" = "%@ / 年";
+"%@ · Auto-renews. Cancel anytime." = "%@ · 自动续订，随时取消";
+"Included" = "已包含";

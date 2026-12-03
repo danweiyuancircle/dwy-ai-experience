@@ -1,127 +1,79 @@
-import SwiftUI
-import StoreKit
-import DesignCore
-import DesignKitMac
+import AppKit
+import BusinessKitMac
+import BizFoundation
 import L10nKit
 import LogKit
 import PurchaseCore
-import BizFoundation
-import AppKit
+import StoreKit
+import SwiftUI
 
-// MARK: - ② Features / Settings
-// 语言 / 外观本页下拉，不进子页。有付费必须挂 DEBUG 解锁。
-
+/// 配置本产品的权益和联系渠道，布局与键盘录入使用共享库。
 struct SettingsView: View {
-    @Environment(ThemeManager.self) private var theme
+    let shortcuts: BusinessShortcutStore
+    let openPaywall: () -> Void
+    @Environment(BusinessPreferences.self) private var preferences
     @Environment(LocalizationManager.self) private var localization
     @Environment(LifetimeStore.self) private var store
     @Environment(\.requestReview) private var requestReview
     @Environment(\.openURL) private var openURL
-
+    @Environment(\.dismiss) private var dismiss
     @State private var exportError: String?
     @State private var isExporting = false
-    @State private var showPaywall = false
+    @State private var restoreError: String?
+    @State private var isRestoring = false
 
     var body: some View {
-        @Bindable var theme = theme
+        let config = BusinessStandardSettings(
+            preferences: preferences,
+            shortcuts: shortcuts,
+            unlock: BusinessUnlockSettings(
+                status: Text(verbatim: loc(store.isPurchased ? "settings_unlock_owned" : "settings_unlock_hint")),
+                openUpgrade: store.isPurchased ? nil : openPaywall,
+                restore: BusinessSettingsAction(Text(verbatim: loc("store_restore"))) {
+                    Task { await restore() }
+                }
+            ),
+            developer: developer,
+            help: BusinessHelpSettings(
+                feedback: BusinessSettingsAction(Text(verbatim: loc("settings_feedback")), perform: sendFeedback),
+                privacy: BusinessSettingsAction(Text(verbatim: loc("settings_privacy"))) {
+                    if let url = AppConfig.privacyURL(localeIdentifier: localization.locale.identifier) { openURL(url) }
+                },
+                additionalRows: {
+                    BusinessNavRow(systemImage: "square.and.arrow.up", title: Text(verbatim: loc("settings_export_logs")),
+                                   action: exportLogs)
+                        .disabled(isExporting)
+                }
+            ),
+            about: BusinessAboutSettings(rating: BusinessSettingsAction(Text(verbatim: loc("settings_rate"))) {
+                if let url = AppConfig.writeReviewURL { openURL(url) } else { requestReview() }
+            })
+        )
+        BusinessSettingsPanel(standard: config, onClose: { dismiss() })
+            .onAppear { store.startIfNeeded() }
+            .alert(loc(exportError == nil ? "store_err_title" : "settings_export_logs_failed"),
+                   isPresented: Binding(get: { exportError != nil || restoreError != nil }, set: { shown in
+                       if !shown { exportError = nil; restoreError = nil }
+                   })) {
+                Button(loc("common_ok"), role: .cancel) {}
+            } message: { Text(verbatim: exportError ?? restoreError ?? "") }
+    }
+
+    private var developer: BusinessDeveloperSettings {
+        #if DEBUG
         @Bindable var store = store
-        let _ = localization.language
-        List {
-            Section {
-                Button {
-                    showPaywall = true
-                } label: {
-                    HStack {
-                        Label(
-                            store.isPurchased ? loc("settings_unlock_owned") : loc("settings_unlock_action"),
-                            systemImage: store.isPurchased ? "checkmark.seal.fill" : "lock.fill"
-                        )
-                        Spacer()
-                        if !store.isPurchased, let price = store.priceText {
-                            Text(price)
-                                .foregroundStyle(.secondary)
-                        }
-                    }
-                }
-                #if DEBUG
-                Toggle(loc("settings_debug_unlock"), isOn: $store.debugUnlockAll)
-                #endif
-            } header: {
-                Text(loc("settings_section_unlock"))
-            } footer: {
-                Text(loc("settings_unlock_hint"))
-            }
+        return BusinessDeveloperSettings(unlockAll: $store.debugUnlockAll)
+        #else
+        return BusinessDeveloperSettings()
+        #endif
+    }
 
-            Section {
-                LanguagePickerView()
-                ThemePickerView(mode: $theme.mode)
-            }
-
-            Section {
-                LabeledContent(loc("settings_version")) {
-                    Text(versionText)
-                        .foregroundStyle(.secondary)
-                }
-                Button {
-                    if let url = AppConfig.privacyURL(localeIdentifier: localization.locale.identifier) {
-                        openURL(url)
-                    }
-                } label: {
-                    Label(loc("settings_privacy"), systemImage: "hand.raised")
-                }
-                Button {
-                    sendFeedback()
-                } label: {
-                    Label(loc("settings_feedback"), systemImage: "envelope")
-                }
-                Button {
-                    requestReview()
-                    if let url = AppConfig.writeReviewURL {
-                        openURL(url)
-                    }
-                } label: {
-                    Label(loc("settings_rate"), systemImage: "star.bubble")
-                }
-            } header: {
-                Text(loc("settings_section_about"))
-            } footer: {
-                Text(loc("settings_rate_footer"))
-            }
-
-            Section {
-                Button {
-                    exportLogs()
-                } label: {
-                    HStack {
-                        Label(loc("settings_export_logs"), systemImage: "square.and.arrow.up")
-                        Spacer()
-                        if isExporting {
-                            ProgressView()
-                                .controlSize(.small)
-                        }
-                    }
-                }
-                .disabled(isExporting)
-            } footer: {
-                Text(loc("settings_export_logs_footer"))
-            }
-        }
-        .navigationTitle(loc("settings_title"))
-        .onAppear { store.startIfNeeded() }
-        .sheet(isPresented: $showPaywall) {
-            PaywallView()
-                .environment(store)
-                .environment(localization)
-                .environment(theme)
-        }
-        .alert(loc("settings_export_logs_failed"), isPresented: Binding(
-            get: { exportError != nil },
-            set: { if !$0 { exportError = nil } }
-        )) {
-            Button(loc("common_ok"), role: .cancel) {}
-        } message: {
-            Text(exportError ?? "")
-        }
+    private func restore() async {
+        guard !isRestoring else { return }
+        isRestoring = true
+        defer { isRestoring = false }
+        do { try await store.restore() }
+        catch { restoreError = error.localizedDescription }
     }
 
     private var versionText: String {

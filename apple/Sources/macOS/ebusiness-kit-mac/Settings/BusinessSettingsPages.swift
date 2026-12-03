@@ -9,12 +9,14 @@ public struct BusinessGeneralSettings<Language: Hashable & Identifiable>: View {
     @Binding private var language: Language
     @Binding private var appearance: ThemeMode
     @Binding private var textSize: BusinessTextSize
-    @Environment(\.eControlTheme) private var theme
     private let languages: [Language]
     private let languageTitle: Text
     private let appearanceTitle: Text
     private let languageName: (Language) -> Text
     private let appearanceName: (ThemeMode) -> Text
+    private let sizeTitle: Text
+    private let sizeName: (BusinessTextSize) -> Text
+    private let additionalRows: () -> AnyView
 
     /// 使用默认语言、外观及字号能力，设置改动立即通知应用。
     public init(preferences: BusinessPreferences) where Language == AppLanguage {
@@ -53,7 +55,10 @@ public struct BusinessGeneralSettings<Language: Hashable & Identifiable>: View {
         languageTitle: Text,
         appearanceTitle: Text,
         languageName: @escaping (Language) -> Text,
-        appearanceName: @escaping (ThemeMode) -> Text
+        appearanceName: @escaping (ThemeMode) -> Text,
+        sizeTitle: Text? = nil,
+        sizeName: ((BusinessTextSize) -> Text)? = nil,
+        @ViewBuilder additionalRows: @escaping () -> some View = { EmptyView() }
     ) {
         self.languages = languages
         _language = language
@@ -63,36 +68,35 @@ public struct BusinessGeneralSettings<Language: Hashable & Identifiable>: View {
         self.appearanceTitle = appearanceTitle
         self.languageName = languageName
         self.appearanceName = appearanceName
+        self.sizeTitle = sizeTitle ?? settingsText("Text Size")
+        self.sizeName = sizeName ?? { $0.title }
+        self.additionalRows = { AnyView(additionalRows()) }
     }
 
     public var body: some View {
-        let textSizeTitle = Text("Text Size", tableName: "Settings", bundle: .module)
-        ECard {
-            VStack(spacing: theme.spacing.formRow) {
-                ESettingsRow(languageTitle) {
-                    EPicker(languageTitle, selection: $language, selectedLabel: languageName, maxLabelWidth: 100) {
-                        ForEach(languages) { candidate in
-                            languageName(candidate).tag(candidate)
-                        }
-                    }
-                }
-                Divider()
-                ESettingsRow(appearanceTitle) {
-                    EPicker(appearanceTitle, selection: $appearance, selectedLabel: appearanceName) {
-                        ForEach(ThemeMode.allCases) { mode in
-                            appearanceName(mode).tag(mode)
-                        }
-                    }
-                }
-                Divider()
-                ESettingsRow(textSizeTitle) {
-                    EPicker(textSizeTitle, selection: $textSize, selectedLabel: { $0.title }) {
-                        ForEach(BusinessTextSize.allCases) { size in
-                            size.title.tag(size)
-                        }
+        BusinessSettingsGroup {
+            BusinessMenuRow(systemImage: "globe", title: languageTitle) {
+                EPicker(languageTitle, selection: $language, selectedLabel: languageName, maxLabelWidth: 100) {
+                    ForEach(languages) { candidate in
+                        languageName(candidate).tag(candidate)
                     }
                 }
             }
+            BusinessMenuRow(systemImage: "circle.lefthalf.filled", title: appearanceTitle) {
+                EPicker(appearanceTitle, selection: $appearance, selectedLabel: appearanceName) {
+                    ForEach(ThemeMode.allCases) { mode in
+                        appearanceName(mode).tag(mode)
+                    }
+                }
+            }
+            BusinessMenuRow(systemImage: "textformat.size", title: sizeTitle) {
+                EPicker(sizeTitle, selection: $textSize, selectedLabel: sizeName) {
+                    ForEach(BusinessTextSize.allCases) { size in
+                        sizeName(size).tag(size)
+                    }
+                }
+            }
+            additionalRows()
         }
     }
 
@@ -115,28 +119,37 @@ public struct BusinessAboutSettings: View {
     private let bundle: Bundle
     private let privacyURL: URL?
     private let supportURL: URL?
+    private let versionTitle: Text
+    private let rating: BusinessSettingsAction?
 
     /// 隐私和支持链接按宿主实际配置显示。
     public init(bundle: Bundle = .main, privacyURL: URL? = nil, supportURL: URL? = nil) {
         self.bundle = bundle
         self.privacyURL = privacyURL
         self.supportURL = supportURL
+        versionTitle = settingsText("Version")
+        rating = nil
+    }
+
+    /// 标准关于页展示应用版本和商店评分；隐私政策由帮助与反馈页展示。
+    public init(bundle: Bundle = .main, versionTitle: Text? = nil, rating: BusinessSettingsAction) {
+        self.bundle = bundle
+        self.versionTitle = versionTitle ?? settingsText("Version")
+        self.rating = rating
+        privacyURL = nil
+        supportURL = nil
     }
 
     public var body: some View {
-        ECard {
-            ELabelValue(
-                Text("Version", tableName: "Settings", bundle: .module),
-                value: Text(verbatim: version)
-            )
+        BusinessSettingsGroup {
+            BusinessInfoRow(systemImage: "info.circle.fill", title: versionTitle, value: Text(verbatim: version))
+            if let rating { rating.row("star.bubble.fill") }
             if let privacyURL {
-                Divider()
                 Link(destination: privacyURL) {
                     Text("Privacy Policy", tableName: "Settings", bundle: .module)
                 }
             }
             if let supportURL {
-                Divider()
                 Link(destination: supportURL) {
                     Text("Support", tableName: "Settings", bundle: .module)
                 }

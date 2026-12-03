@@ -17,3 +17,9 @@
 "This purchase is waiting for approval." = "This purchase is waiting for approval.";
 "There are no eligible purchases to restore." = "There are no eligible purchases to restore.";
 "Access has not been confirmed for this purchase." = "Access has not been confirmed for this purchase.";
+"Subscription details" = "Subscription details";
+"Manage subscription" = "Manage subscription";
+"%@ / month" = "%@ / month";
+"%@ / year" = "%@ / year";
+"%@ · Auto-renews. Cancel anytime." = "%@ · Auto-renews. Cancel anytime.";
+"Included" = "Included";

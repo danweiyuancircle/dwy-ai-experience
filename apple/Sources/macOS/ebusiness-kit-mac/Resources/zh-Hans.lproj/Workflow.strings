@@ -46,3 +46,4 @@
 "sync.conflicts" = "冲突";
 "sync.lastSuccess" = "最近成功同步";
 "sync.now" = "立即同步";
+"shortcuts.unsupported" = "请选择可用于应用命令、并包含 Command、Option 或 Control 的快捷键。";

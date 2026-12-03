@@ -53,5 +53,24 @@ final class BusinessSettingsTests: XCTestCase {
         XCTAssertEqual(host.fittingSize.width, 400, accuracy: 1)
         XCTAssertEqual(host.fittingSize.height, 470, accuracy: 1)
     }
+
+    func testStandardSectionsKeepProductOptionsAndGateDeveloperAccessByBuild() {
+        let product = BusinessSettingsSection(id: "plugin", title: Text("Plugin"), systemImage: "shippingbox") {
+            Text("Version")
+        }
+        #if DEBUG
+        let developer = BusinessDeveloperSettings(unlockAll: .constant(false)) { Text("Inspect") }
+        #else
+        let developer = BusinessDeveloperSettings()
+        #endif
+        let settings = BusinessStandardSettings(customSections: [product], general: { Text("General") },
+            shortcuts: { Text("Keys") }, unlock: { Text("Purchase") }, developer: developer,
+            help: { Text("Help") }, about: { Text("Version") })
+        var expected = ["general", "plugin", "hotkeys", "unlock"]
+        #if DEBUG
+        expected.append("developer")
+        #endif
+        XCTAssertEqual(settings.sections.map(\.id), expected + ["helpFeedback", "about"])
+    }
 }
 #endif
