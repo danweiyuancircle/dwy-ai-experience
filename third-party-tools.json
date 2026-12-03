@@ -26,6 +26,14 @@
       "note": "用小而稳定的接口隐藏模块内部复杂度"
     },
     {
+      "id": "ub-mode",
+      "kind": "skill",
+      "source": "unclebob/ub-mode",
+      "skill": "ub-mode",
+      "url": "https://github.com/unclebob/ub-mode#installation",
+      "note": "用测试驱动开发、根因修复和质量检查组织代码改动，配套检查工具需另装"
+    },
+    {
       "id": "openai-developer-docs",
       "kind": "codex-mcp",
       "source": "https://developers.openai.com/mcp",
