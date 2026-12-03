@@ -49,6 +49,27 @@ def test_daily_keeps_values_and_safe_comparison_without_source_noise():
     assert "MRR" not in rendered and "@everyone" not in rendered
 
 
+def test_acquisition_totals_share_daily_rows_and_explain_only_requested_gaps():
+    from dwy_apple_notify.analytics.formatting import _daily_metrics
+
+    source = "App Store Discovery and Engagement Standard"
+    current = daily(first_downloads=3, redownloads=4, impressions=AnalyticsValue(
+        status="available", source=source, value=12,
+    ))
+    previous = daily(date(2026, 10, 18), first_downloads=2, redownloads=0,
+                     impressions=AnalyticsValue(status="available", source=source, value=10))
+    end, prior = current.report_date, current.report_date - timedelta(days=1)
+    totals = {"first_downloads": (end, 70), "redownloads": None,
+              "impressions": (prior, 100), "page_views": (end, 0)}
+    assert _daily_metrics(current, previous, totals, end=end) == [
+        "首次下载：3（累计 70 次，较上周同日 +50.0%）", "重新下载：4（较上周同日 +4 次）",
+        "曝光次数：12（累计至 2026-10-24 100 次，较上周同日 +20.0%）", "产品页访问次数：累计 0 次",
+        "累计数据：待 Apple 历史报表（重新下载）",
+    ]
+    assert _daily_metrics(None, acquisition=dict.fromkeys(totals)) == ["累计数据：待 Apple 历史报表"]
+    assert _daily_metrics(None) == []
+
+
 def test_weekly_sums_only_complete_flows_and_uses_endpoint_stocks():
     start = date(2026, 10, 19)
     days = [
@@ -130,7 +151,19 @@ def test_deterministic_utf16_parts_keep_full_lines_and_dimension_coverage():
     assert all(len(part.encode("utf-16-le")) <= 4000 for part in parts)
     rendered = "\n".join(parts)
     assert "可见部分，不代表全量覆盖" not in rendered and "UNKNOWN" in rendered
-    assert rendered.count("2026-10-25") == 1 and "USD" in rendered and "下载地区 Top 3" in rendered
+    assert rendered.count("2026-10-25") == 1 and "USD" in rendered and "下载地区 Top 5" in rendered
+
+
+def test_regional_rankings_show_five_and_sources_show_three():
+    counts = {"US": 9, "CA": 7, "CN": 8, "JP": 6, "DE": 4, "GB": 4, "UNKNOWN": 1}
+    snap = daily().model_copy(update={"breakdowns": {
+        "download_territories": counts, "proceeds_territories": counts,
+        "download_sources": {"Search": 9, "Browse": 8, "App": 7, "Web": 6},
+    }})
+    lines = text([snap]).splitlines()
+    assert "下载地区 Top 5：US 9；CN 8；CA 7；JP 6；DE 4" in lines
+    assert "收益地区 Top 5：US 9；CN 8；CA 7；JP 6；DE 4" in lines
+    assert "获客来源 Top 3：Search 9；Browse 8；App 7" in lines
 
 
 def test_weekly_official_event_counts_are_additive_but_unique_totals_are_not():
@@ -192,13 +225,13 @@ def test_daily_omits_missing_metrics_and_empty_dimensions_but_keeps_real_zero():
     ).model_copy(update={"breakdowns": {"download_territories": {}, "download_sources": {}}})
     rendered = text([snapshot])
     assert "首次下载：0" in rendered and "销售额：USD 0.00" in rendered
-    assert "有效订阅（含试用）：54" in rendered and "自动续费开启：0" in rendered
+    assert "有效订阅（含试用）" not in rendered and "自动续费开启：0" in rendered
     assert "自动续费关闭：54" in rendered
     assert "待发布" not in rendered and "来源：" not in rendered
     for label in ("付费开始", "免费试用存量", "续订", "试用开始", "商店转化率"):
         assert f"{label}：" not in rendered
-    for label in ("下载地区", "收益地区（USD）", "获客来源"):
-        assert f"{label} Top 3" not in rendered
+    for label in ("下载地区", "收益地区", "获客来源"):
+        assert f"{label} Top" not in rendered
 
 
 def test_daily_paid_metrics_precede_acquisition_and_compare_only_the_same_basis():
@@ -210,11 +243,26 @@ def test_daily_paid_metrics_precede_acquisition_and_compare_only_the_same_basis(
                   page_views=AnalyticsValue(value=1, status="available", source="Other"))
     lines = text([current], week_comparison=[prior]).splitlines()[3:]
     assert lines == [
-        "当前有效付费订阅：28 份（月付 23，年付 5）", "有效订阅（含试用）：35", "销售额：USD 100.00",
+        "当前有效付费订阅：28 份（月付 23，年付 5）", "销售额：USD 100.00",
+        "下载至付费转化率：[查看 Apple 后台](<https://appstoreconnect.apple.com/apps/123/appstore>)",
         "首次下载：3（较上周同日 +50.0%）", "重新下载：4（较上周同日 +4 次）", "曝光：7", "产品页访问：1",
     ]
     legacy = daily(paid_subscriptions=20, paid_offer_subscriptions=8)
-    assert text([legacy]).splitlines()[-1] == "当前有效付费订阅：28 份"
+    assert "当前有效付费订阅：28 份" in text([legacy]).splitlines()
+
+
+@pytest.mark.parametrize("section_only", [False, True])
+def test_daily_apple_link_needs_report_values_but_no_history_config(section_only):
+    app_id = "6777080682"
+    snapshot = daily(first_downloads=0).model_copy(update={"app_id": app_id})
+    lines = text([snapshot], section_only=section_only).splitlines()
+    assert lines[-2:] == [
+        "下载至付费转化率：[查看 Apple 后台](<https://appstoreconnect.apple.com/apps/6777080682/appstore>)",
+        "首次下载：0",
+    ]
+    assert all("待 Apple" not in line for line in lines)
+    empty = text([daily().model_copy(update={"app_id": app_id})], section_only=section_only)
+    assert "本期暂无可展示的数据。" in empty and "查看 Apple 后台" not in empty
 
 
 @pytest.mark.parametrize("period", ["daily", "weekly"])

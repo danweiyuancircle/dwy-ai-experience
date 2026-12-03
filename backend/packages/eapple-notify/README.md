@@ -5,7 +5,7 @@ Apple 通知集成：购买通知验签与文案、App Store Connect 审核事�
 ## 按需安装
 
 ```bash
-pip install 'dwy-apple-notify[iap,asc,reviews,analytics,ratings]==0.8.0'
+pip install 'dwy-apple-notify[iap,asc,reviews,analytics,ratings]==0.9.0'
 ```
 
 `iap` 安装 Apple Server SDK；`asc`、`reviews`、`analytics` 分别安装现有 ASC HTTP/JWT/加密依赖。只使用审核、评论或报表时不需要 Apple Server SDK，也不需要 Resend。
@@ -46,15 +46,18 @@ ADBox
 累计买断：171 笔
 累计付费订阅：89 人（月付 70，年付 19）
 当前有效付费订阅：28 份（月付 23，年付 5）
-累计首次下载：5000 次
-首次下载：42（较上周同日 +5.0%）
+首次下载：42（累计 5000 次，较上周同日 +5.0%）
 ```
 
-非空的下载地区、收益地区和获客来源 Top 3 各占一行。评分注明采集日期，每个地区各占一行。超过消息长度时分段保留各应用数据。经营周报、月报和收入报表沿用同一行汇总 Apple 累计的格式。
+下载地区和收益地区各展示 Top 5，获客来源展示 Top 3，每个非空榜单各占一行。评分注明采集日期，每个地区各占一行。超过消息长度时分段保留各应用数据。经营周报、月报和收入报表沿用同一行汇总 Apple 累计的格式。
+
+「下载至付费转化率」链接打开对应应用的 App Store Connect 页面。在 Analytics → Monetization → Cohorts → Cohort Analysis 中选择 Download to Paid 和 Rates，按下载日期群组及 D1、D7 等观察窗口查看 Apple 的官方百分比。[Apple 群组分析说明](https://developer.apple.com/help/app-store-connect-analytics/monetization/cohorts/)
 
 历史付费订阅包括已到期的订阅者，每个 Apple 订阅者标识按最近一次实际付费的标准套餐周期归类。当前有效付费按统计日仍在付费期内的订阅份数统计，包含付费优惠。两个指标均在周期可完整核对时显示月付、年付及实际存在的其他周期。日报中的首次下载、曝光、产品页访问与上周同日同口径数值比较，重新下载显示次数差。
 
-累计首次下载读取 App Store Downloads Standard 的 UTC 事件日，从应用上架至报告期末。宿主需迁移 `build_analytics_tables` 定义的下载历史表，并通过 App Store Connect API 为应用请求一次 `ONE_TIME_SNAPSHOT` 以取得已过保留期的历史。采集器继续读取 `ONGOING` 实例，持久保存 Apple 实例的按日汇总以接续累计。完整历史可核验后才展示该项。
+首次下载和重新下载取自 App Downloads Standard。曝光和产品页访问取自 App Store Discovery and Engagement Standard 的事件次数。四项历史累计均按 UTC 事件日从应用上架统计至报告期末。宿主需迁移 `build_analytics_tables` 定义的历史表，并通过 App Store Connect API 为应用请求一次 `ONE_TIME_SNAPSHOT`，以取得已过保留期的数据。采集器继续读取 `ONGOING` 实例，按报表归档 Apple 的按日汇总。完整历史可核验后才展示相应累计值。
+
+Apple 下载报表通常在两天内定稿，曝光和产品页访问报表通常在三天内定稿。累计覆盖早于经营统计日时，通知标明该指标实际累计到哪一天。
 
 在账号的 `AppleAnalyticsConfig.vendor_number` 填入 App Store Connect 的 Vendor Number，并为需要官方销售统计的应用设置 `AnalyticsApp.sales_history`：
 
@@ -88,7 +91,7 @@ app = AnalyticsApp(
 
 设置 `AppleAnalyticsConfig.revenue_reports_enabled: true` 可在同一通知目标接收完整收入周报和自然月报。按 UTC 周一至周日及自然月统计，分别从 Apple 周五及次月 5 日发布的购买报表读取退款前销售额、客户退款额和开发者预估净收益（USD）。报告按应用及合计展示可比较的上期变化；Apple 缺少金额时最多等待两个额外统计日，随后标记缺项。预估净收益采用 Apple 已计入退款、税费和佣金的口径。
 
-默认北京时间 `Asia/Shanghai` 每天 08:30，内部固定查询统计时区日期的前两天，例如 30 日查询 28 日、31 日查询 29 日。Apple 报表生成存在延迟，因此不暴露 `lag_days` 配置。周一附加截至前两天的连续七天周报。日报和周报展示有值的指标与地区、来源 Top 3，保留真实零值。快照保留原始可用性状态，历史日报按既有投递计划处理。
+默认北京时间 `Asia/Shanghai` 每天 08:30，内部固定查询统计时区日期的前两天，例如 30 日查询 28 日、31 日查询 29 日。Apple 报表生成存在延迟，因此不暴露 `lag_days` 配置。周一附加截至前两天的连续七天周报。日报和周报展示有值的指标与地区 Top 5、来源 Top 3，保留真实零值。快照保留原始可用性状态，历史日报按既有投递计划处理。
 
 有效订阅包含有效付费计划、付费优惠和免费试用。周报另列账单异常。开启和关闭自动续费的数量来自同一批有效订阅的 `Auto-Renew Status`，仅在这些订阅的续费状态齐全时展示。周报取期末快照。
 

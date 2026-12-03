@@ -1,11 +1,13 @@
-"""App Downloads Standard 的已定稿事件日。归档只保存 Apple 日期、首次下载数及覆盖证明。"""
+"""Apple Downloads 和 Discovery Standard 的事件日、累计及来源覆盖证明。"""
 
 import asyncio
 from collections import defaultdict
 from datetime import UTC, date, datetime, timedelta
 from hashlib import sha256
 
-from .metrics import DOWNLOADS, aggregate_reports
+from dwyeapi.logger import get_logger
+
+from .metrics import DISCOVERY, DOWNLOADS, aggregate_reports
 from .models import AnalyticsCollectionError
 
 _DAY = timedelta(days=1)
@@ -31,7 +33,7 @@ def _snapshot_key(request, members):
     return f"snapshot:{request}:{manifest}"
 
 
-def _total(records, start, end):
+def _total(records, start, end, final):
     covered, sources = set(), []
     members = defaultdict(set)
     for key in records:
@@ -45,29 +47,47 @@ def _total(records, start, end):
             continue
         if snapshot or key.startswith("window:"):
             first = start if snapshot else max(start, min(counts))
-            last = min(end, processing - _FINAL)
+            last = min(end, processing - final)
             covered.update(first + i * _DAY for i in range((last - first).days + 1))
         else:
             sources.append((processing, counts))
-            # An instance carrying yesterday's regular batch also covers the final partition for P-2.
+            # An instance carrying yesterday's regular batch also covers the source-specific final partition.
             if key not in snapshot_instances and processing - _DAY in counts:
-                covered.add(processing - _FINAL)
+                covered.add(processing - final)
     days = _latest(sources)
     total = 0
+    through = None
     for offset in range((end - start).days + 1):
         day = start + offset * _DAY
         latest = days.get(day)
-        if day not in covered and (latest is None or latest[0] < day + _FINAL):
-            return None
+        if day not in covered and (latest is None or latest[0] < day + final):
+            break
         if latest is not None:
             if latest[1] is None:
-                return None
+                break
             total += latest[1]
-    return total
+        through = day
+    return (through, total) if through else None
+
+
+_METRICS = {DOWNLOADS: ("first_downloads", "redownloads"), DISCOVERY: ("impressions", "page_views")}
+_PREFIX = {"first_downloads": "", "redownloads": "redownloads|", "impressions": "impressions|",
+           "page_views": "page_views|"}
+
+
+def _view(records, metric, evidence):
+    prefix = _PREFIX[metric]
+    view = {}
+    for key, row in records.items():
+        namespace, _, name = key.rpartition("|")
+        source = evidence if name.startswith(("member:", "pending:")) else prefix
+        if namespace == source.removesuffix("|"):
+            view[name] = row
+    return view
 
 
 class DownloadHistory:
-    """单个 Apple 客户端的历史采集器。宿主可绑定 AnalyticsStore 跨进程保存已消费的实例。"""
+    """采集 Apple Standard 历史事件。绑定 AnalyticsStore 后，已读实例跨进程和 Apple 保留期保存。"""
 
     def __init__(self, client):
         self.client = client
@@ -75,17 +95,17 @@ class DownloadHistory:
         self._records = {}
         self._locks = defaultdict(asyncio.Lock)
 
-    async def _read(self, app_id, instance_id, processing):
+    async def _read(self, app_id, instance_id, processing, source, metrics):
         segments = await self.client._list(
             f"/v1/analyticsReportInstances/{instance_id}/segments", "analyticsReportSegments",
         )
         if not segments:
             return None
-        counts = defaultdict(int)
+        counts = {metric: defaultdict(int) for metric in metrics}
         for segment in segments:
             raw = await self.client._download(segment["attributes"].get("url"))
             grouped = defaultdict(list)
-            for row in self.client._rows(raw, DOWNLOADS):
+            for row in self.client._rows(raw, source):
                 try:
                     day = date.fromisoformat(row["Date"])
                 except ValueError:
@@ -94,116 +114,177 @@ class DownloadHistory:
                     raise AnalyticsCollectionError("analytics_invalid_report")
                 grouped[day].append(row)
             for day, rows in grouped.items():
-                value = aggregate_reports(app_id, day, {DOWNLOADS: rows}).metrics["first_downloads"]
-                if value.value is None:
-                    raise AnalyticsCollectionError("analytics_invalid_report")
-                counts[day] += int(value.value)
-        return dict(counts)
+                values = aggregate_reports(app_id, day, {source: rows}).metrics
+                for metric in metrics:
+                    value = values[metric].value
+                    if value is None:
+                        raise AnalyticsCollectionError("analytics_invalid_report")
+                    counts[metric][day] += int(value)
+        return counts
 
-    async def total(self, issuer, app_id, start, end):
-        """计算指定 UTC 日期闭区间；缺少连续覆盖或包含尚未定稿的数据时返回 None。"""
-        if start < _HISTORY_START or start > end:
-            return None
-        async with self._locks[app_id]:
-            records = (await self.store.load_download_history(issuer, app_id) if self.store is not None
-                       else self._records.setdefault(app_id, {}))
-            today = datetime.fromtimestamp(self.client._clock(), UTC).date()
-
-            async def save(key, processing, snapshot, counts):
-                if self.store is not None:
-                    await self.store.save_download_instance(issuer, app_id, key, processing, snapshot, counts)
-                records[key] = processing, snapshot, counts
-
-            requests = await self.client._list(
-                f"/v1/apps/{app_id}/analyticsReportRequests", "analyticsReportRequests",
+    async def _directory(self, app_id, sources):
+        directory = {source: [] for source in sources}
+        requests = await self.client._list(
+            f"/v1/apps/{app_id}/analyticsReportRequests", "analyticsReportRequests",
+        )
+        for request in requests:
+            if request["attributes"].get("accessType") not in ("ONE_TIME_SNAPSHOT", "ONGOING"):
+                continue
+            request_id = self.client._id(request)
+            reports = await self.client._list(
+                f"/v1/analyticsReportRequests/{request_id}/reports", "analyticsReports",
             )
-            for request in requests:
-                request_id = self.client._id(request)
-                kind = request["attributes"].get("accessType")
-                if kind not in ("ONE_TIME_SNAPSHOT", "ONGOING"):
-                    continue
-                reports = await self.client._list(
-                    f"/v1/analyticsReportRequests/{request_id}/reports", "analyticsReports",
+            for source in sources:
+                ids = [self.client._id(r) for r in reports if r["attributes"].get("name") == source]
+                if ids:
+                    directory[source].append((request_id, request["attributes"], ids))
+        return directory
+
+    async def _instances(self, report_ids):
+        instances = {}
+        for report_id in report_ids:
+            entries = await self.client._list(
+                f"/v1/analyticsReports/{report_id}/instances", "analyticsReportInstances",
+                "&filter[granularity]=DAILY",
+            )
+            for entry in entries:
+                attrs = entry["attributes"]
+                if attrs.get("granularity") != "DAILY":
+                    raise AnalyticsCollectionError("analytics_invalid_response")
+                try:
+                    processing = date.fromisoformat(attrs["processingDate"])
+                except (KeyError, TypeError, ValueError):
+                    raise AnalyticsCollectionError("analytics_invalid_response") from None
+                instances[self.client._id(entry)] = processing
+        return instances
+
+    async def _sync(self, app_id, start, end, source, metrics, directory, records, persist, batch_size):
+        evidence = "discovery|" if source == DISCOVERY else ""
+        views = {metric: _view(records, metric, evidence) for metric in metrics}
+        final = 3 * _DAY if source == DISCOVERY else _FINAL
+        today = datetime.fromtimestamp(self.client._clock(), UTC).date()
+        unavailable = set()
+
+        async def save(metric, key, processing, snapshot, counts):
+            prefix = evidence if metric is None else _PREFIX[metric]
+            if prefix + key in records:
+                return
+            row = processing, snapshot, dict(counts)
+            await persist(prefix + key, processing, snapshot, row[2])
+            for view in (views.values() if metric is None else [views[metric]]):
+                view[key] = row
+
+        for request_id, attrs, report_ids in directory:
+            instances = await self._instances(report_ids)
+            snapshot = attrs["accessType"] == "ONE_TIME_SNAPSHOT"
+            request_scope = sha256(request_id.encode()).hexdigest()[:32]
+            member_prefix = f"member:{request_scope}:"
+            pending = "pending:" + request_scope
+            if snapshot:
+                if not instances:
+                    await save(None, pending, today, False, {})
+                for key in instances:
+                    await save(None, member_prefix + key, today, False, {})
+
+            async def consume(key, processing):
+                missing = [metric for metric, view in views.items() if key not in view]
+                counts = await self._read(app_id, key, processing, source, missing)
+                if counts is not None:
+                    for metric in missing:
+                        await save(metric, key, processing, False, counts[metric])
+
+            unseen = [(k, p) for k, p in instances.items() if any(k not in view for view in views.values())]
+            for index in range(0, len(unseen), batch_size):
+                results = await asyncio.gather(
+                    *(consume(*item) for item in unseen[index:index + batch_size]), return_exceptions=True,
                 )
-                instances = {}
-                has_report = False
-                for report in reports:
-                    if report["attributes"].get("name") != DOWNLOADS:
-                        continue
-                    has_report = True
-                    entries = await self.client._list(
-                        f"/v1/analyticsReports/{self.client._id(report)}/instances",
-                        "analyticsReportInstances", "&filter[granularity]=DAILY",
-                    )
-                    for entry in entries:
-                        attrs = entry["attributes"]
-                        if attrs.get("granularity") != "DAILY":
-                            raise AnalyticsCollectionError("analytics_invalid_response")
-                        try:
-                            processing = date.fromisoformat(attrs["processingDate"])
-                        except (KeyError, TypeError, ValueError):
-                            raise AnalyticsCollectionError("analytics_invalid_response") from None
-                        instances[self.client._id(entry)] = processing
+                for item, result in zip(unseen[index:index + batch_size], results, strict=True):
+                    if isinstance(result, AnalyticsCollectionError) and len(metrics) > 1:
+                        get_logger(__name__).warning(
+                            "Apple acquisition unavailable app=%s source=%s reason=%s",
+                            app_id, source, result.code,
+                        )
+                        unavailable.update(m for m, view in views.items() if item[0] not in view)
+                    elif isinstance(result, BaseException):
+                        raise result
 
-                # Remember every snapshot member before downloading: a pending segment may expire on Apple.
-                # A manifest assembled only from the remaining instances cannot prove historical zeros.
-                # Apple resource IDs may be 128 characters; keep composite archive keys below 255.
-                request_scope = sha256(request_id.encode()).hexdigest()[:32]
-                member_prefix = f"member:{request_scope}:"
-                pending = "pending:" + request_scope
-                if kind == "ONE_TIME_SNAPSHOT":
-                    if has_report and not instances and pending not in records:
-                        # 只有在首批生成前观察过清单，才能排除到期删除的旧实例。
-                        await save(pending, today, False, {})
-                    for key in instances:
-                        member = member_prefix + key
-                        if member not in records:
-                            await save(member, today, False, {})
-
-                async def consume(key, processing):
-                    counts = await self._read(app_id, key, processing)
-                    if counts is not None:
-                        await save(key, processing, False, counts)
-
-                unseen = [(key, processing) for key, processing in instances.items() if key not in records]
-                for index in range(0, len(unseen), 4):
-                    results = await asyncio.gather(
-                        *(consume(*item) for item in unseen[index:index + 4]), return_exceptions=True,
-                    )
-                    for result in results:
-                        if isinstance(result, BaseException):
-                            raise result
-
-                if any(key not in records for key in instances):
-                    # Apple 尚未发布 segment。不得把这个响应记作零或提交为完整历史。
-                    if kind == "ONGOING":
-                        return None
-                    continue
+            for metric, view in views.items():
                 if not instances:
                     continue
-                if kind == "ONGOING":
-                    if request["attributes"].get("stoppedDueToInactivity") is not False:
+                if not instances.keys() <= view.keys():
+                    if not snapshot:
+                        unavailable.add(metric)
+                    continue
+                if not snapshot:
+                    if attrs.get("stoppedDueToInactivity") is not False:
                         continue
                     prefix = f"window:{request_id}:"
-                    anchors = [min(counts) for k, (_, _, counts) in records.items() if k.startswith(prefix)]
+                    anchors = [min(counts) for k, (_, _, counts) in view.items() if k.startswith(prefix)]
                     first = max(today - 34 * _DAY, min([*anchors, *instances.values()]))
                     processing = max(instances.values())
-                    marker = prefix + processing.isoformat()
-                    if first <= processing - _FINAL and marker not in records:
-                        # Only the live retained window after this request started is fully enumerable.
-                        await save(marker, processing, False, {first: 0})
+                    if first <= processing - final:
+                        await save(metric, prefix + processing.isoformat(), processing, False, {first: 0})
                     continue
-
-                members = {k.removeprefix(member_prefix): seen for k, (seen, _, _) in records.items()
+                members = {k.removeprefix(member_prefix): seen for k, (seen, _, _) in view.items()
                            if k.startswith(member_prefix)}
                 marker = _snapshot_key(request_scope, members)
-                if marker in records or not members.keys() <= records.keys():
+                if marker in view or not members.keys() <= view.keys():
                     continue
-                # Apple has no ready flag and generation may take 1–2 days. Explicit event-day evidence is
-                # usable at once. A sparse absence needs the same fully read manifest beyond that window.
-                pending_since = records[pending][0] if pending in records else None
+                # A sparse absence needs the fully consumed manifest and a pre-generation observation.
+                pending_since = view[pending][0] if pending in view else None
                 if (pending_since is not None and today - pending_since < 35 * _DAY
-                        and min(records[k][0] for k in members) >= pending_since
+                        and min(view[k][0] for k in members) >= pending_since
                         and today - max(members.values()) > _FINAL):
-                    await save(marker, max(records[k][0] for k in members), True, {})
-            return _total(records, start, end)
+                    await save(metric, marker, max(view[k][0] for k in members), True, {})
+        return {metric: total for metric, view in views.items()
+                if metric not in unavailable and (total := _total(view, start, end, final)) is not None}
+
+    async def _collect(self, issuer, app_id, start, end, sources, deadline):
+        if start < _HISTORY_START or start > end:
+            return {}
+        async with asyncio.timeout_at(deadline) as timer, self._locks[app_id]:
+            records = (await self.store.load_download_history(issuer, app_id) if self.store is not None
+                       else self._records.setdefault(app_id, {}))
+            # 0.8 reads every non-marker in the real app scope as first downloads.
+            companion = app_id + "/acquisition"
+            if self.store is not None and DISCOVERY in sources:
+                records.update(await self.store.load_download_history(issuer, companion))
+            directory = await self._directory(app_id, sources)
+            # Reserve capacity for each source so a slow batch cannot starve the other report.
+            batch_size = 4 // len(sources)
+
+            async def persist(key, processing, snapshot, counts):
+                if self.store is not None:
+                    scope = companion if "|" in key else app_id
+                    await self.store.save_download_instance(issuer, scope, key, processing, snapshot, counts)
+                records[key] = processing, snapshot, counts
+
+            async def collect_source(source):
+                try:
+                    async with asyncio.timeout_at(deadline):
+                        return await self._sync(
+                            app_id, start, end, source, sources[source], directory[source],
+                            records, persist, batch_size,
+                        )
+                except (AnalyticsCollectionError, TimeoutError) as error:
+                    if len(sources) == 1:
+                        raise
+                    reason = error.code if isinstance(error, AnalyticsCollectionError) else "timeout"
+                    get_logger(__name__).warning("Apple acquisition unavailable app=%s source=%s reason=%s",
+                                                 app_id, source, reason)
+                    return {}
+
+            # Directory/lock share a deadline; once reports are independent, keep any completed source.
+            timer.reschedule(None)
+            results = await asyncio.gather(*(collect_source(source) for source in sources))
+            return {key: value for result in results for key, value in result.items()}
+
+    async def as_of(self, issuer, app_id, start, end, *, deadline=None):
+        """返回各指标自上架以来连续覆盖的最后 UTC 日期与累计，日期不晚于 end。"""
+        return await self._collect(issuer, app_id, start, end, _METRICS, deadline)
+
+    async def total(self, issuer, app_id, start, end):
+        """旧入口仅读取 Downloads；缺少连续覆盖或尚未定稿时返回 None。"""
+        totals = await self._collect(issuer, app_id, start, end, {DOWNLOADS: ("first_downloads",)}, None)
+        result = totals.get("first_downloads")
+        return result[1] if result and result[0] == end else None

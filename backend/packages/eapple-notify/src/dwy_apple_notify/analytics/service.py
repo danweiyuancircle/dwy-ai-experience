@@ -13,11 +13,13 @@ from dwyeapi.logger import get_logger
 from pydantic import ValidationError
 
 from .formatting import (
+    _DAILY_ACQUISITION,
     _AppHistory,
     _bounded,
     _daily_report_parts,
     _DailyApp,
     _paid_lines,
+    _pending_acquisition,
     apple_business_digest_content,
     combined_report_content,
     with_paid_user_summary,
@@ -66,17 +68,31 @@ class AnalyticsMonitor:
                         )
                         return default
 
-                history = _AppHistory(AppleSalesTotals())
+                acquisition_source = getattr(self.client, "collect_acquisition_totals_as_of", None)
+                first_source = getattr(self.client, "collect_first_downloads_total", None)
+                requested = tuple(_DAILY_ACQUISITION) if acquisition_source is not None else ()
+                if not requested and first_source is not None:
+                    requested = ("first_downloads",)
+                missing = dict.fromkeys(requested)
+
+                async def acquisition():
+                    if acquisition_source is not None:
+                        values = await fetch(acquisition_source, {}, "acquisition")
+                        return {key: values.get(key) for key in requested}
+                    if first_source is not None:
+                        count = await fetch(first_source, None, "downloads")
+                        return {"first_downloads": (end, count) if count is not None else None}
+                    return None
+
+                history = _AppHistory(AppleSalesTotals(), missing)
                 try:
                     async with asyncio.timeout_at(until) as queue_budget, self._sales_gate:
                         queue_budget.reschedule(None)
                         sales_source = getattr(self.client, "collect_sales_totals", None)
-                        downloads_source = getattr(self.client, "collect_first_downloads_total", None)
-                        sales, downloads = await asyncio.gather(
-                            fetch(sales_source, AppleSalesTotals(), "sales"),
-                            fetch(downloads_source, None, "downloads"),
+                        sales, totals = await asyncio.gather(
+                            fetch(sales_source, AppleSalesTotals(), "sales"), acquisition(),
                         )
-                        history = _AppHistory(sales, downloads)
+                        history = _AppHistory(sales, totals)
                 except TimeoutError:
                     get_logger(__name__).warning(
                         "Apple history queue timed out app_id=%s end=%s", app_id, end,
@@ -119,8 +135,14 @@ class AnalyticsMonitor:
     @staticmethod
     def _period_history_lines(app, history, end):
         lines = _paid_lines(history.paid, end, daily=False)
-        if history.first_downloads is not None:
-            lines.append(f"累计首次下载（截至 {end}，UTC）：{history.first_downloads} 次")
+        if history.acquisition:
+            for key, label in _DAILY_ACQUISITION.items():
+                total = history.acquisition.get(key)
+                if total is not None:
+                    through, count = total
+                    lines.append(f"累计{label}（截至 {through}，UTC）：{count} 次")
+            if pending := _pending_acquisition(history.acquisition):
+                lines.append(pending)
         return [f"{_bounded(app.name, 128)}｜{line}" for line in lines]
 
     async def run_once(self) -> int:

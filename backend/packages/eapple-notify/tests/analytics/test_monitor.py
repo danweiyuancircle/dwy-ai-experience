@@ -125,11 +125,32 @@ async def test_single_scheduled_daily_matches_preview_one_line_per_value():
     assert parts[0].splitlines() == [
         "**【Apple 经营日报】**", "统计日：2026-10-25（经营 UTC，销售累计 PT）", "ADBox",
         "累计买断：171 笔", "累计付费订阅：89 人",
+        "下载至付费转化率：[查看 Apple 后台](<https://appstoreconnect.apple.com/apps/123/appstore>)",
     ]
     store.load.return_value = [AppleBusinessSnapshot(app_id="123", report_date=target, metrics={})]
     worker.ratings = AsyncMock(return_value="")
     now = datetime.fromtimestamp(store.clock(), ZoneInfo("Asia/Shanghai"))
     assert await worker.business_report_parts(now, now, target, "daily", worker.config.apps) == parts
+
+
+async def test_legacy_acquisition_requests_only_first_downloads_and_skips_unconfigured_apps():
+    worker, store, client = monitor("2026-10-27T08:30:00")
+    target = date(2026, 10, 25)
+    apps = {"123": AnalyticsApp(name="已配置", sales_history=SalesHistoryConfig(
+        start_date=target, buyout_product_ids=(),
+    )), "456": AnalyticsApp(name="未配置")}
+    client.collect_first_downloads_total = AsyncMock(side_effect=[None, 0])
+    worker.ratings = AsyncMock(return_value="")
+    now = datetime.fromtimestamp(store.clock(), ZoneInfo("Asia/Shanghai"))
+    part, = await worker.business_report_parts(now + timedelta(minutes=16), now, target, "daily", apps)
+    assert part.count("累计数据：待 Apple 历史报表（首次下载）") == 1
+    assert "未配置\n本期暂无可展示的数据。" in part
+    assert "查看 Apple 后台" not in part
+    part, = await worker.business_report_parts(now + timedelta(minutes=16), now, target, "daily", apps)
+    assert "首次下载：累计 0 次" in part and "待 Apple" not in part
+    assert "/apps/123/appstore" in part and "/apps/456/appstore" not in part
+    calls = client.collect_first_downloads_total.await_args_list
+    assert all(args.args[:2] == ("123", target) for args in calls)
 
 
 async def test_daily_pages_keep_identically_named_apps_scores_and_later_apps():
@@ -152,7 +173,10 @@ async def test_daily_pages_keep_identically_named_apps_scores_and_later_apps():
         assert len(part.encode("utf-16-le")) <= 4000 and len(part.splitlines()) > 2
         assert part.splitlines()[:2] == header
     lines = [line for part in parts for line in part.splitlines()[2:] if line]
-    assert "".join(lines) == (
+    links = [line for line in lines if line.startswith("下载至付费转化率：")]
+    assert links == [f"下载至付费转化率：[查看 Apple 后台](<https://appstoreconnect.apple.com/apps/{k}/appstore>)"
+                     for k in apps]
+    assert "".join(line for line in lines if line not in links) == (
         "同名（123）累计买断：123 笔评分（采集 2026-10-26）CN：" + extra + "US：5 分"
         "同名（456）累计买断：456 笔第三款累计买断：789 笔"
     )

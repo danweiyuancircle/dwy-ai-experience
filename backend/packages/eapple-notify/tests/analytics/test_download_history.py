@@ -1,5 +1,6 @@
 """累计首次下载只能使用完整的 Apple Standard 事件日批次。"""
 
+import asyncio
 from datetime import UTC, date, datetime, timedelta
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
@@ -31,12 +32,14 @@ def report(*rows):
 class Archive:
     def __init__(self):
         self.data = {}
+        self.acquisition = {}
 
     async def load_download_history(self, issuer, app):
-        return dict(self.data)
+        return dict(self.acquisition if app.endswith("/acquisition") else self.data)
 
     async def save_download_instance(self, issuer, app, key, processed, snapshot, counts):
-        self.data.setdefault(key, (processed, snapshot, counts))
+        records = self.acquisition if app.endswith("/acquisition") else self.data
+        records.setdefault(key, (processed, snapshot, counts))
 
 
 def configure(client, requests, instances, segments):
@@ -237,3 +240,145 @@ async def test_first_observation_of_truncated_old_snapshot_cannot_prove_historic
         c._clock = lambda day=day: datetime.fromisoformat(day).replace(tzinfo=UTC).timestamp()
         assert await reader.total("issuer", "123", D("2026-11-25"), D("2026-12-03")) is None
         assert await reader.total("issuer", "123", D("2026-12-03"), D("2026-12-03")) == 3
+
+
+def acquisition_reports(c, instances, files):
+    async def listing(path, resource, query=""):
+        key = path.split("/")[-2]
+        if resource == "analyticsReportRequests":
+            return [item("s", accessType="ONE_TIME_SNAPSHOT", stoppedDueToInactivity=False)]
+        if resource == "analyticsReports":
+            return [item("d", name="App Downloads Standard"),
+                    item("e", name="App Store Discovery and Engagement Standard")]
+        if resource == "analyticsReportInstances":
+            assert query == "&filter[granularity]=DAILY"
+            return [item(identity, granularity="DAILY", processingDate=p) for identity, p in instances[key]]
+        return [item(key, url=key)]
+    c._list.side_effect = listing
+    c._download.side_effect = lambda key: files[key]
+
+
+def engagement(*rows):
+    return ("Date\tApp Apple Identifier\tEvent\tPage Type\tCounts\tUnique Counts\n" +
+            "".join(f"{day}\t123\t{event}\t{page}\t{count}\t999\n"
+                    for day, event, page, count in rows)).encode()
+
+
+async def test_acquisition_shares_two_files_and_replaces_all_metrics_by_event_day():
+    c, store = api(), Archive()
+    reader = DownloadHistory(c)
+    reader.store = store
+    day = D("2026-11-30")
+    reports = {"d": [("d1", "2026-12-02")], "e": [("e1", "2026-12-03")]}
+    files = {"d1": report(("2026-11-30", "First-time download", 7), ("2026-11-30", "Redownload", 4)),
+             "e1": engagement(("2026-11-30", "Impression", "Store", 20),
+                              ("2026-11-30", "Page view", "Product page", 5),
+                              ("2026-11-30", "Page view", "Editorial page", 13))}
+    acquisition_reports(c, reports, files)
+    assert await reader.as_of("issuer", "123", day, day) == {
+        "first_downloads": (day, 7), "redownloads": (day, 4),
+        "impressions": (day, 20), "page_views": (day, 5)}
+    assert c._download.await_count == 2
+    assert all("|" not in key for key in store.data)
+    assert "redownloads|d1" in store.acquisition
+    assert sum(call.args[1] == "analyticsReports" for call in c._list.await_args_list) == 1
+    reports["e"].append(("fix", "2026-12-04"))
+    c._clock = lambda: datetime(2026, 12, 6, tzinfo=UTC).timestamp()
+    files["fix"] = engagement(("2026-11-30", "Impression", "Store", 15))
+    after = DownloadHistory(c)
+    after.store = store
+    assert await after.as_of("issuer", "123", day, day) == {
+        "first_downloads": (day, 7), "redownloads": (day, 4),
+        "impressions": (day, 15), "page_views": (day, 0)}
+    assert c._download.await_count == 3
+
+
+async def test_old_download_archive_is_not_evidence_for_other_counts():
+    from hashlib import sha256
+
+    c, store = api(), Archive()
+    scope = sha256(b"s").hexdigest()[:32]
+    store.data = {"d1": (D("2026-12-02"), False, {D("2026-11-30"): 9}),
+                  "pending:" + scope: (D("2026-11-26"), False, {}),
+                  "member:" + scope + ":d1": (D("2026-11-27"), False, {})}
+    reader = DownloadHistory(c)
+    reader.store = store
+    files = {"d1": report(("2026-11-30", "First-time download", 9), ("2026-11-30", "Redownload", 2))}
+    reports = {"d": [], "e": [("e1", "2026-12-03")]}
+    files["e1"] = engagement(("2026-11-30", "Impression", "Store", 11))
+    acquisition_reports(c, reports, files)
+    end = D("2026-11-30")
+    assert await reader.as_of("issuer", "123", end, end) == {
+        "first_downloads": (end, 9), "impressions": (end, 11), "page_views": (end, 0)}
+    reports["d"].append(("d1", "2026-12-02"))
+    assert await reader.as_of("issuer", "123", D("2026-11-29"), end) == {
+        "first_downloads": (end, 9), "redownloads": (end, 2)}
+    assert c._download.await_count == 2
+
+
+async def test_end_date_differs_between_download_and_discovery_and_stops_at_first_gap():
+    c = api()
+    reader = DownloadHistory(c)
+    first, end = D("2026-11-29"), D("2026-11-30")
+    reports = {"d": [("d1", "2026-12-02")], "e": [("e1", "2026-12-02")]}
+    files = {"d1": report(("2026-11-29", "Redownload", 1), ("2026-11-30", "First-time download", 2)),
+             "e1": engagement(("2026-11-29", "Impression", "Store", 3),
+                              ("2026-11-30", "Page view", "Product page", 20))}
+    acquisition_reports(c, reports, files)
+    assert await reader.as_of("issuer", "123", first, end) == {
+        "first_downloads": (end, 2), "redownloads": (end, 1),
+        "impressions": (first, 3), "page_views": (first, 0)}
+    assert await reader.as_of("issuer", "123", first - timedelta(days=1), end) == {}
+
+
+@pytest.mark.parametrize("failure", ["malformed", "deadline"])
+async def test_slow_or_invalid_downloads_keep_independent_discovery(failure):
+    c = api()
+    reader = DownloadHistory(c)
+    day = D("2026-11-30")
+    reports = {"d": [(f"d{i}", "2026-12-03") for i in range(4)], "e": [("e1", "2026-12-03")]}
+    acquisition_reports(c, reports, {})
+
+    async def fetch(key):
+        if key == "e1":
+            return engagement(("2026-11-30", "Impression", "Store", 7))
+        if failure == "deadline":
+            await asyncio.Event().wait()
+        return b"bad-header"
+
+    c._download.side_effect = fetch
+    limit = asyncio.get_running_loop().time() + 0.1 if failure == "deadline" else None
+    assert await reader.as_of("issuer", "123", day, day, deadline=limit) == {
+        "impressions": (day, 7), "page_views": (day, 0)}
+
+
+async def test_discovery_pending_separate_from_old_download_members_after_restart():
+    from hashlib import sha256
+
+    c, store = api(), Archive()
+    reader = DownloadHistory(c)
+    reader.store = store
+    scope = sha256(b"s").hexdigest()[:32]
+    old = D("2026-11-24")
+    store.data = {"pending:" + scope: (old, False, {}),
+                  "member:" + scope + ":expired": (old, False, {}),
+                  "expired": (D("2026-11-27"), False, {old: 5})}
+    now = datetime(2026, 11, 27, tzinfo=UTC)
+    c._clock = lambda: now.timestamp()
+    reports = {"d": [], "e": []}
+    files = {}
+    acquisition_reports(c, reports, files)
+    end = D("2026-11-30")
+    assert await reader.as_of("issuer", "123", old, end) == {"first_downloads": (old, 5)}
+    assert store.acquisition == {"discovery|pending:" + scope: (now.date(), False, {})}
+    now = datetime(2026, 12, 4, tzinfo=UTC)
+    for source in reports:
+        reports[source].append((source, "2026-12-04"))
+    files.update(d=report(("2026-12-01", "Redownload", 1)), e=engagement(("2026-12-01", "Tap", "Store", 3)))
+    await reader.as_of("issuer", "123", old, end)
+    now += timedelta(days=3)
+    reader = DownloadHistory(c)
+    reader.store = store
+    assert await reader.as_of("issuer", "123", old, end) == {
+        "first_downloads": (end, 5), "impressions": (end, 0), "page_views": (end, 0)}
+    assert (await reader.total("issuer", "123", old, end)) == 5

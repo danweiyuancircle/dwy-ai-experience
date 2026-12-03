@@ -219,11 +219,16 @@ async def test_sales_history_shared_by_daily_weekly_monthly_and_refreshed_in_pre
         RuntimeError("private"),
         AppleSalesTotals(buyout_units=1, paid_subscribers=8),
     ])
-    downloads = AsyncMock(side_effect=[100, 77, 0, RuntimeError("private downloads")])
+    downloads = AsyncMock(side_effect=[
+        {"first_downloads": (end, 100), "redownloads": (end, 20),
+         "impressions": (date(2026, 11, 6), 900), "page_views": (end, 56)},
+        {"first_downloads": (month_end, 77), "redownloads": (date(2026, 10, 30), 19)},
+        {"first_downloads": (end, 0)}, RuntimeError("private downloads"),
+    ])
     legacy = AsyncMock()
     worker = AnalyticsMonitor(
         config, store, SimpleNamespace(collect=collect, collect_revenue=collect, collect_sales_totals=sales,
-                                       collect_first_downloads_total=downloads),
+                                       collect_acquisition_totals_as_of=downloads),
         ratings=AsyncMock(return_value="评分"), paid_users=legacy,
     )
     assert await worker.run_once() == 1
@@ -233,20 +238,27 @@ async def test_sales_history_shared_by_daily_weekly_monthly_and_refreshed_in_pre
     assert daily[:5] == ["**【Apple 经营日报】**", "统计日：2026-11-07（经营 UTC，销售累计 PT）", "工具",
                          "累计买断：0 笔", "累计付费订阅：7 人（月付 0，年付 7）"]
     assert daily.count("工具") == 1
-    assert daily.index("累计首次下载：100 次") > daily.index("退款金额：USD 5.00")
+    conversion = "下载至付费转化率：[查看 Apple 后台](<https://appstoreconnect.apple.com/apps/123/appstore>)"
+    assert daily.index("退款金额：USD 5.00") < daily.index(conversion) < daily.index("首次下载：累计 100 次")
+    assert "曝光次数：累计至 2026-11-06 900 次" in daily and "产品页访问次数：累计 56 次" in daily
+    assert "重新下载：累计 20 次" in daily and all("待 Apple" not in line for line in daily)
     weekly_line = "工具｜Apple 销售累计（截至 2026-11-07，太平洋时间）：买断 0 笔，付费订阅 7 人"
     assert weekly_line + "（月付 0，年付 7）" in messages["analytics.weekly"]
     assert "累计首次下载（截至 2026-11-07，UTC）：100 次" in messages["analytics.weekly"]
+    assert "累计曝光次数（截至 2026-11-06，UTC）：900 次" in messages["analytics.weekly"]
     monthly = messages["analytics.revenue_monthly"]
     assert "工具｜Apple 销售累计（截至 2026-10-31，太平洋时间）：买断 9 笔" in monthly
     assert "付费订阅" not in monthly
     assert "累计首次下载（截至 2026-10-31，UTC）：77 次" in monthly
+    assert "累计重新下载（截至 2026-10-30，UTC）：19 次" in monthly
+    assert "累计数据：待 Apple 历史报表（曝光次数、产品页访问次数）" in monthly
     missing = await worker.business_report_parts(now, now, end, "daily", config.apps)
     assert "累计买断：" not in missing[0] and "累计付费订阅：" not in missing[0]
-    assert "累计首次下载：0 次" in missing[0]
+    assert "首次下载：累计 0 次" in missing[0]
+    assert "累计数据：待 Apple 历史报表（重新下载、曝光次数、产品页访问次数）" in missing[0]
     preview = await worker.business_report_parts(now, now, end, "daily", config.apps)
     assert "工具\n累计买断：1 笔\n累计付费订阅：8 人" in preview[0]
-    assert "累计首次下载：" not in preview[0]
+    assert "首次下载：累计" not in preview[0] and "累计数据：待 Apple 历史报表" in preview[0]
     assert downloads.await_args_list == sales.await_args_list
     legacy.assert_not_awaited()
     assert sales.await_count == 4 and len(await rows(storage, "deliveries")) == 3

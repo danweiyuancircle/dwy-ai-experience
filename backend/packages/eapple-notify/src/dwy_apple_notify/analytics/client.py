@@ -85,6 +85,23 @@ class AppleAnalyticsClient:
         """在采集开始前绑定宿主的 Apple 下载归档；实例到期后仍可应用新修正。"""
         self._download_history.store = store
 
+    async def collect_acquisition_totals_as_of(
+        self, app_id: str, end: date, *, deadline: float | None = None,
+    ) -> dict[str, tuple[date, int]]:
+        """返回各项上架累计及其实际 UTC 截止日期。deadline 为事件循环的单调时钟。"""
+        self._app(app_id)
+        history = self._config.apps[app_id].sales_history
+        if history is None:
+            return {}
+        try:
+            return await self._download_history.as_of(
+                self._config.issuer_id, app_id, history.start_date, end, deadline=deadline,
+            )
+        except (AnalyticsCollectionError, TimeoutError) as error:
+            reason = error.code if isinstance(error, AnalyticsCollectionError) else "timeout"
+            get_logger(__name__).warning("Apple acquisition unavailable app=%s reason=%s", app_id, reason)
+            return {}
+
     async def collect_first_downloads_total(
         self, app_id: str, end: date, *, deadline: float | None = None,
     ) -> int | None:
