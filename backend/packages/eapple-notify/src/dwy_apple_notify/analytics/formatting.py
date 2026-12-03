@@ -1,9 +1,11 @@
 """中文经营摘要；不将缺失、去重人数或订阅存量当作可累计流量。"""
 
+from collections import Counter
 from datetime import timedelta
 from decimal import Decimal
 
-from .models import AnalyticsValue
+from .._text import split_content
+from .models import AnalyticsValue, AppleSalesTotals
 
 _LABELS = {
     "first_downloads": "首次下载",
@@ -38,6 +40,14 @@ _STOCKS = {
 }
 _NONADDITIVE = {"impressions", "page_views", "store_conversion_rate"}
 _DISCOVERY_COUNTS = "App Store Discovery and Engagement Standard"
+_DAILY_LABELS = {
+    "first_downloads": "首次下载", "redownloads": "重新下载",
+    "impressions": "曝光", "page_views": "产品页访问",
+    "sales_usd": "销售额", "proceeds_usd": "预计收益", "refunds_usd": "退款金额",
+    "active_subscriptions": "有效订阅（含试用）", "auto_renewing_subscriptions": "自动续费开启",
+    "non_renewing_subscriptions": "自动续费关闭", "paid_starts": "付费开始", "renewals": "续订",
+    "voluntary_churn": "主动流失",
+}
 _DIMENSIONS = {
     "download_territories": "下载地区",
     "proceeds_territories": "收益地区（USD）",
@@ -112,9 +122,9 @@ def _event_counts(snapshots, key):
     )
 
 
-def _metric(snapshots, key, weekly):
+def _weekly_metric(snapshots, key):
     values = [snap.metrics.get(key, AnalyticsValue()) for snap in snapshots]
-    if not weekly or key in _STOCKS:
+    if key in _STOCKS:
         return values[-1]
     if key in _NONADDITIVE and not _event_counts(snapshots, key):
         return AnalyticsValue(source=values[-1].source)
@@ -134,15 +144,80 @@ def _number(value, key):
     return f"{value.value:f}" + ("%" if key == "store_conversion_rate" else "")
 
 
-def _change(current, previous, *, stock=False, label="变化"):
+def _paid_lines(counts, end, *, daily):
+    if isinstance(counts, AppleSalesTotals):
+        fields = (("买断", counts.buyout_units, "笔"), ("付费订阅", counts.paid_subscribers, "人"))
+        if daily:
+            return [f"累计{label}：{n} {unit}" for label, n, unit in fields if n is not None]
+        detail = "，".join(f"{label} {n} {unit}" for label, n, unit in fields if n is not None)
+        return [f"Apple 销售累计（截至 {end}，太平洋时间）：{detail or '暂无可用数据'}"]
+    lines = []
+    if counts is not None and counts.current is not None:
+        buyout, subscription = counts.current
+        lines.append(f"期末付费用户（已记录 Apple 账号）：{buyout + subscription}"
+                     f"（买断 {buyout}，仅订阅 {subscription}）")
+    if counts is not None and counts.cumulative is not None:
+        detail = "，".join(
+            f"{label} {n}" for label, n in zip(("买断", "订阅"), counts.cumulative, strict=True)
+            if n is not None
+        )
+        if detail:
+            lines.append(f"累计付费用户（已记录 Apple 账号）：{detail}")
+    return lines
+
+
+def _daily_metrics(snapshot):
+    lines = []
+    for key, label in _DAILY_LABELS.items():
+        value = snapshot.metrics.get(key)
+        if value is None or not _available(value) or (key.endswith("_usd") and value.currency != "USD"):
+            continue
+        if key in ("impressions", "page_views") and value.source == _DISCOVERY_COUNTS:
+            label += "次数"
+        lines.append(f"{label}：{_number(value, key)}")
+    return lines + _rankings([snapshot])
+
+
+def _daily_report_parts(end, rows):
+    """以 App ID 关联累计与经营数据。按应用和整行分页，单个超长外部评分行无损续页。"""
+    labels = [_bounded(name, 256) for _, name, _, _, _ in rows]
+    duplicates = Counter(labels)
+    basis = "经营 UTC，Apple 累计 PT" if any(isinstance(r[4], AppleSalesTotals) for r in rows) else "经营 UTC"
+    header = f"**【Apple 经营日报】**\n统计日：{end}（{basis}）"
+    pages = [header]
+    budget = 2000 - len(header.encode("utf-16-le")) // 2 - 1
+    for (app_id, _, snapshot, rating, counts), label in zip(rows, labels, strict=True):
+        name = f"{label}（{app_id}）" if duplicates[label] > 1 else label
+        lines = _paid_lines(counts, end, daily=True)
+        if snapshot is not None:
+            lines.extend(_daily_metrics(snapshot))
+        lines.extend(rating.replace("@", "＠").splitlines())
+        block = "\n".join([name, *(lines or ["本期暂无可展示的数据。"])])
+        separator = "\n" if pages[-1] == header else "\n\n"
+        if len((pages[-1] + separator + block).encode("utf-16-le")) <= 4000:
+            pages[-1] += separator + block
+            continue
+        if pages[-1] != header:
+            pages.append(header)
+        for line in block.splitlines():
+            for part in split_content(line, budget) or [""]:
+                candidate = pages[-1] + "\n" + part
+                if len(candidate.encode("utf-16-le")) > 4000:
+                    pages.append(header + "\n" + part)
+                else:
+                    pages[-1] = candidate
+    return pages
+
+
+def _change(current, previous, *, stock):
     if not _same_basis([current, previous]):
         return ""
     delta = current.value - previous.value
     if stock:
         return f"；较期初 {delta:+f}"
     if previous.value == 0:
-        return f"；{label}：基期为 0，百分比不适用"
-    return f"；{label} {delta / abs(previous.value) * 100:+.1f}%"
+        return "；变化：基期为 0，百分比不适用"
+    return f"；变化 {delta / abs(previous.value) * 100:+.1f}%"
 
 
 def apple_business_digest_content(
@@ -159,42 +234,64 @@ def apple_business_digest_content(
         raise ValueError("Analytics digest requires a complete contiguous period")
     if len({s.app_id for s in snapshots + previous + previous_week}) != 1:
         raise ValueError("Analytics digest cannot combine applications")
+    if not weekly:
+        snap = snapshots[0]
+        if section_only:
+            return _daily_metrics(snap) or ["本期暂无可展示的数据。"]
+        return _daily_report_parts(snap.report_date, [(snap.app_id, app_name, snap, "", None)])
     start, end = snapshots[0].report_date, snapshots[-1].report_date
-    prior_length = 7 if weekly else 1
-    comparable = _complete(previous, prior_length) and previous[-1].report_date == start - timedelta(days=1)
     endpoint = bool(previous) and previous[-1].report_date == start - timedelta(days=1)
-    week_comparable = (
-        not weekly and _complete(previous_week, 1) and previous_week[0].report_date == end - timedelta(days=7)
-    )
-    title = f"**【Apple 经营{'周报' if weekly else '日报'}】**"
+    comparable = _complete(previous, 7) and endpoint
     header_lines = [
-        title,
+        "**【Apple 经营周报】**",
         "应用：" + _bounded(app_name, 128),
-        f"统计日：{start.isoformat()}" + (f" 至 {end.isoformat()}（连续七天）" if weekly else ""),
+        f"统计日：{start} 至 {end}（连续七天）",
     ]
     lines = []
-    comparison_used = week_comparison_used = money_present = False
+    comparison_used = money_present = False
     for key, label in _LABELS.items():
-        value = _metric(snapshots, key, weekly)
+        value = _weekly_metric(snapshots, key)
         if not _available(value) or (key.endswith("_usd") and value.currency != "USD"):
             continue
         rendered = _number(value, key)
         money_present |= key.endswith("_usd")
         if _event_counts(snapshots, key):
             rendered += "（事件次数，非独立设备）"
-        if weekly and key in _STOCKS:
+        if key in _STOCKS:
             rendered += "（期末快照）"
-        if comparable or (weekly and key in _STOCKS and endpoint):
-            change = _change(value, _metric(previous, key, weekly), stock=weekly and key in _STOCKS)
+        if comparable or (key in _STOCKS and endpoint):
+            change = _change(value, _weekly_metric(previous, key), stock=key in _STOCKS)
             rendered += change
             comparison_used |= bool(change)
-        if week_comparable:
-            change = _change(value, _metric(previous_week, key, False), label="较上周同日")
-            rendered += change
-            week_comparison_used |= bool(change)
         lines.append(f"{label}：{rendered}")
+    lines.extend(_rankings(snapshots))
+    if not lines:
+        lines.append("本期暂无可展示的数据。")
+    if money_present:
+        header_lines.append("金额：Apple 报表 USD 估算，非最终到账。")
+    if comparison_used:
+        lines.insert(0, f"比较期间：{previous[0].report_date} 至 {previous[-1].report_date}")
+    if section_only:
+        return [line for line in lines if not line.startswith("比较期间：")]
+    header = "\n".join(header_lines)
+    budget = 2000 - len(header.encode("utf-16-le")) // 2 - 1
+    parts, current = [], header
+    for line in lines:
+        line = _bounded(line, budget)
+        candidate = current + "\n" + line
+        if len(candidate.encode("utf-16-le")) // 2 > 2000:
+            parts.append(current)
+            current = header + "\n" + line
+        else:
+            current = candidate
+    parts.append(current)
+    return parts
+
+
+def _rankings(snapshots):
+    lines = []
     for key, label in _DIMENSIONS.items():
-        prefix = label + " Top 3（可见部分，不代表全量覆盖）："
+        prefix = label + " Top 3："
         dimensions = [snap.breakdowns.get(key) for snap in snapshots]
         if any(d is None for d in dimensions):
             continue
@@ -214,29 +311,4 @@ def apple_business_digest_content(
             prefix
             + "；".join(f"{_bounded(name, 64)} {totals[name]:f}" for name in top)
         )
-    if not lines:
-        lines.append("本期暂无可展示的数据。")
-    if money_present:
-        header_lines.append("金额：Apple 报表 USD 估算，非最终到账。")
-    if comparison_used:
-        lines.insert(0, f"比较期间：{previous[0].report_date} 至 {previous[-1].report_date}")
-    if week_comparison_used:
-        lines.insert(0, f"上周同日：{previous_week[0].report_date}")
-    if section_only:
-        # 一条报表空间不足时优先保留现有指标，周期和应用名由外层展示。
-        return [line for line in lines if not line.startswith(("比较期间：", "上周同日："))]
-    # 每段自带应用、统计日及币种，单段重试或晚到也可独立阅读。
-    header = "\n".join(header_lines)
-    budget = 2000 - len(header.encode("utf-16-le")) // 2 - 1
-    parts, current = [], header
-    for line in lines:
-        line = _bounded(line, budget)
-        candidate = current + "\n" + line
-        if len(candidate.encode("utf-16-le")) // 2 > 2000:
-            parts.append(current)
-            current = header + "\n" + line
-        else:
-            current = candidate
-    if current:
-        parts.append(current)
-    return parts
+    return lines

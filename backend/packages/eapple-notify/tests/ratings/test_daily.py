@@ -88,8 +88,9 @@ async def test_collect_only_persists_rating_without_queue_and_reads_exact_period
     assert await runtime.monitor.run_once() == 0
     assert await rows(storage, tables.deliveries) == []
     current = await summary(runtime.monitor.store, config, "123", "daily", now.date(), now)
-    assert "CN 4.70分/12条（暂无对比）" in current
-    assert "US 4.70分/12条（暂无对比）" in current
+    assert current.splitlines() == [
+        f"评分（采集 {now.date()}）", "CN：4.70 分（12 条）", "US：4.70 分（12 条）",
+    ]
     monthly = await summary(runtime.monitor.store, config, "123", "monthly", date(2026, 10, 31), now)
     assert "暂不可用" in monthly
     clock.value += 86400
@@ -97,7 +98,9 @@ async def test_collect_only_persists_rating_without_queue_and_reads_exact_period
     assert await runtime.monitor.run_once() == 1
     next_day = datetime.fromtimestamp(clock.value, UTC)
     changed = await summary(runtime.monitor.store, config, "123", "daily", next_day.date(), next_day)
-    assert "-1条/+0.10分" in changed
+    assert changed.splitlines() == [
+        f"评分（采集 {next_day.date()}）", "CN：4.80 分（11 条）", "US：4.80 分（11 条）",
+    ]
 
 
 async def test_failed_item_is_finalized_once_without_destroying_history(storage):

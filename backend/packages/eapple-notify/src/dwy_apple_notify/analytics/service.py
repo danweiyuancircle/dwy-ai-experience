@@ -14,11 +14,13 @@ from pydantic import ValidationError
 
 from .formatting import (
     _bounded,
+    _daily_report_parts,
+    _paid_lines,
     apple_business_digest_content,
     combined_report_content,
     with_paid_user_summary,
 )
-from .models import AnalyticsApp, AnalyticsCollectionError, AnalyticsValue, PaidUserSummary
+from .models import AnalyticsApp, AnalyticsCollectionError, AnalyticsValue, AppleSalesTotals, PaidUserSummary
 from .revenue import revenue_amounts, revenue_content, revenue_periods
 from .storage import BUSINESS_SCOPE, REVENUE_SCOPE, WEEKLY_SCOPE
 
@@ -39,9 +41,8 @@ class AnalyticsMonitor:
         self.paid_users = paid_users
         self._sales_gate = asyncio.Semaphore(2)
 
-    async def _paid_user_summary(self, apps, end, sales_cache=None, deadline=None):
+    async def _paid_users_by_app(self, apps, end, sales_cache=None, deadline=None):
         async def read(app_id, app):
-            name = _bounded(app.name, 128)
             if app.sales_history is not None:
                 key = (app_id, end)
                 if sales_cache is not None and key in sales_cache:
@@ -50,27 +51,21 @@ class AnalyticsMonitor:
                 until = asyncio.get_running_loop().time() + 120
                 if deadline is not None:
                     until = min(until, deadline - 5)
-                detail = []
                 try:
                     async with asyncio.timeout_at(until) as queue_budget, self._sales_gate:
                         # 取得名额后由各分类分别处理同一截止时间，保留已完成的指标。
                         queue_budget.reschedule(None)
                         sales = await self.client.collect_sales_totals(app_id, end, deadline=until)
-                    if sales.buyout_units is not None:
-                        detail.append(f"买断 {sales.buyout_units} 笔")
-                    if sales.paid_subscribers is not None:
-                        detail.append(f"付费订阅 {sales.paid_subscribers} 人")
                 except Exception:
                     get_logger(__name__).warning(
                         "Apple sales history unavailable app_id=%s end=%s", app_id, end,
                     )
-                values = "，".join(detail) or "暂无可用数据"
-                line = f"{name}｜Apple 销售累计（截至 {end}，太平洋时间）：{values}"
+                    sales = AppleSalesTotals()
                 if sales_cache is not None:
-                    sales_cache[key] = [line]
-                return [line]
+                    sales_cache[key] = sales
+                return sales
             if self.paid_users is None:
-                return []
+                return None
             try:
                 # 宿主统计独立限时，避免占满 Apple 采集的租约或阻塞其它应用。
                 async with asyncio.timeout(5):
@@ -79,35 +74,27 @@ class AnalyticsMonitor:
                 get_logger(__name__).warning(
                     "Apple analytics paid user source failed app_id=%s end=%s", app_id, end,
                 )
-                return []
+                return None
             if counts is None:
-                return []
+                return None
             try:
-                summary = counts if isinstance(counts, PaidUserSummary) else PaidUserSummary(current=counts)
+                return counts if isinstance(counts, PaidUserSummary) else PaidUserSummary(current=counts)
             except ValidationError:
                 get_logger(__name__).warning(
                     "Apple analytics invalid paid user counts app_id=%s end=%s", app_id, end,
                 )
-                return []
-            lines = []
-            if summary.current is not None:
-                buyout, subscription = summary.current
-                lines.append(
-                    f"{name}｜期末付费用户（已记录 Apple 账号）：{buyout + subscription}"
-                    f"（买断 {buyout}，仅订阅 {subscription}）"
-                )
-            if summary.cumulative is not None:
-                detail = "，".join(
-                    f"{label} {count}"
-                    for label, count in zip(("买断", "订阅"), summary.cumulative, strict=True)
-                    if count is not None
-                )
-                if detail:
-                    lines.append(f"{name}｜累计付费用户（已记录 Apple 账号）：{detail}")
-            return lines
+                return None
 
-        groups = await asyncio.gather(*(read(app_id, app) for app_id, app in apps.items()))
-        return [line for group in groups for line in group]
+        values = await asyncio.gather(*(read(app_id, app) for app_id, app in apps.items()))
+        return dict(zip(apps, values, strict=True))
+
+    async def _paid_user_summary(self, apps, end, sales_cache=None, deadline=None):
+        values = await self._paid_users_by_app(apps, end, sales_cache, deadline)
+        return [
+            f"{_bounded(app.name, 128)}｜{line}"
+            for app_id, app in apps.items()
+            for line in _paid_lines(values[app_id], end, daily=False)
+        ]
 
     async def run_once(self) -> int:
         """发送边界后运行现有经营报表及显式启用的收入报表。"""
@@ -166,47 +153,27 @@ class AnalyticsMonitor:
                                 )
                             snapshot = snapshot.model_copy(update={"metrics": metrics})
                         snapshots.append(snapshot)
-                    historical = await self.store.load(
-                        config.issuer_id, app_id, start - timedelta(days=7), start - timedelta(days=1)
-                    )
-                    # 重查后的前一天优先于旧版本；更早一周只使用已持久化历史。
-                    daily_previous = [snapshots[-2]]
-                    messages = [
-                        (
-                            "daily",
-                            target,
-                            target,
-                            apple_business_digest_content(
-                                application.name,
-                                [snapshots[-1]],
-                                comparison=daily_previous,
-                                week_comparison=[
-                                    snap
-                                    for snap in historical
-                                    if snap.report_date == target - timedelta(days=7)
-                                ],
-                            ),
-                        )
-                    ] if self.ratings is None and application.daily_report_enabled else []
-                    if self.ratings is None and now.weekday() == 0:
-                        messages.append(
-                            (
-                                "weekly",
-                                start,
-                                target,
-                                apple_business_digest_content(
-                                    application.name, snapshots, period="weekly", comparison=historical
-                                ),
-                            )
-                        )
-                    if messages:
-                        summary = await self._paid_user_summary(
+                    messages = []
+                    daily = self.ratings is None and application.daily_report_enabled
+                    weekly = self.ratings is None and now.weekday() == 0
+                    if daily or weekly:
+                        counts = (await self._paid_users_by_app(
                             {app_id: application}, target, sales_cache, budget.when(),
-                        )
-                        messages = [
-                            (period, begin, end, with_paid_user_summary(parts, summary, header_lines=3))
-                            for period, begin, end, parts in messages
-                        ]
+                        ))[app_id]
+                        if daily:
+                            rows = [(app_id, application.name, snapshots[-1], "", counts)]
+                            messages.append(("daily", target, target, _daily_report_parts(target, rows)))
+                        if weekly:
+                            historical = await self.store.load(
+                                config.issuer_id, app_id, start - timedelta(days=7), start - timedelta(days=1)
+                            )
+                            parts = apple_business_digest_content(
+                                application.name, snapshots, period="weekly", comparison=historical,
+                            )
+                            summary = [f"{_bounded(application.name, 128)}｜{line}"
+                                       for line in _paid_lines(counts, target, daily=False)]
+                            parts = with_paid_user_summary(parts, summary, header_lines=3)
+                            messages.append(("weekly", start, target, parts))
                     completed += int(
                         await self.store.complete(
                             config.issuer_id,
@@ -284,34 +251,38 @@ class AnalyticsMonitor:
         if self.ratings is None:
             raise ValueError("Combined analytics reports require a ratings source")
         issuer = self.config.issuer_id
-        days, title = (7, "周报") if period == "weekly" else (1, "日报")
+        days = 7 if period == "weekly" else 1
         start = target - timedelta(days=days - 1)
         rows = []
+        daily_rows = []
+        history_start = target if days == 1 else target - timedelta(days=13)
         for app_id, app in apps.items():
-            historical = await self.store.load(issuer, app_id, target - timedelta(days=13), target)
+            historical = await self.store.load(issuer, app_id, history_start, target)
             snapshots = [item for item in historical if item.report_date >= start]
             if len(snapshots) < days and now < boundary + timedelta(minutes=15):
                 return None
             rating = await self.ratings(app_id, period, target, now)
             if rating is None:
                 return None
+            if days == 1:
+                daily_rows.append((app_id, app.name, snapshots[0] if snapshots else None, rating))
+                continue
             business = "经营数据暂不可用"
             if len(snapshots) == days:
                 previous_start = start - timedelta(days=days)
                 previous = [
                     item for item in historical if previous_start <= item.report_date < start
                 ]
-                week_comparison = [
-                    item for item in historical if item.report_date == target - timedelta(days=7)
-                ]
                 lines = apple_business_digest_content(
-                    app.name, snapshots, period=period, comparison=previous,
-                    week_comparison=week_comparison if days == 1 else (), section_only=True,
+                    app.name, snapshots, period="weekly", comparison=previous, section_only=True,
                 )
                 business = " · ".join(lines)
             rows.append((app.name, business, rating))
-        dates = f"{target}" if days == 1 else f"{start} 至 {target}"
-        header = f"**【Apple 经营{title}】**\n经营数据：{dates}（UTC）"
+        if days == 1:
+            values = await self._paid_users_by_app(apps, target, _sales_cache, _deadline)
+            return _daily_report_parts(target, [(*row, values[row[0]]) for row in daily_rows])
+        dates = f"{start} 至 {target}"
+        header = f"**【Apple 经营周报】**\n经营数据：{dates}（UTC）"
         summary = await self._paid_user_summary(apps, target, _sales_cache, _deadline)
         parts = [combined_report_content(header, rows)]
         return with_paid_user_summary(parts, summary, header_lines=2)

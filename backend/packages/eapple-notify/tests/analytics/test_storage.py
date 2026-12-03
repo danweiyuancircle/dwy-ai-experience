@@ -156,8 +156,9 @@ async def test_combined_reports_wait_and_send_one_row_per_period(storage):
     assert "评分 456 2026-11-07" in by_event["analytics.weekly"]
     for period, end_day in (("daily", 7), ("weekly", 7), ("revenue_monthly", 31)):
         body = by_event["analytics." + period]
-        assert f"工具｜期末付费用户（已记录 Apple 账号）：{end_day + 2}（买断 {end_day}，仅订阅 2）" in body
-        assert f"工具｜累计付费用户（已记录 Apple 账号）：买断 {end_day + 5}，订阅 0" in body
+        prefix = "" if period == "daily" else "工具｜"
+        assert f"{prefix}期末付费用户（已记录 Apple 账号）：{end_day + 2}（买断 {end_day}，仅订阅 2）" in body
+        assert f"{prefix}累计付费用户（已记录 Apple 账号）：买断 {end_day + 5}，订阅 0" in body
         second_app = "阅读｜期末付费用户（已记录 Apple 账号）：0（买断 0，仅订阅 0）"
         assert (second_app in body) == (period != "daily")
         assert body.index("期末付费用户") < body.index("销售额")
@@ -209,15 +210,19 @@ async def test_sales_history_shared_by_daily_weekly_monthly_and_refreshed_in_pre
     assert await worker.run_once() == 1
     messages = {row["event_type"]: row["payload"]["content"] for row in await rows(storage, "deliveries")}
     assert sales.await_args_list == [call("123", end, deadline=ANY), call("123", month_end, deadline=ANY)]
-    for period in ("daily", "weekly"):
-        line = "工具｜Apple 销售累计（截至 2026-11-07，太平洋时间）：买断 0 笔，付费订阅 7 人"
-        assert line in messages["analytics." + period]
+    daily = messages["analytics.daily"].splitlines()
+    assert daily[:5] == ["**【Apple 经营日报】**", "统计日：2026-11-07（经营 UTC，Apple 累计 PT）", "工具",
+                         "累计买断：0 笔", "累计付费订阅：7 人"]
+    assert daily.count("工具") == 1
+    weekly_line = "工具｜Apple 销售累计（截至 2026-11-07，太平洋时间）：买断 0 笔，付费订阅 7 人"
+    assert weekly_line in messages["analytics.weekly"]
     monthly = messages["analytics.revenue_monthly"]
     assert "工具｜Apple 销售累计（截至 2026-10-31，太平洋时间）：买断 9 笔" in monthly
     assert "付费订阅" not in monthly
-    for expected in ("暂无可用数据", "买断 1 笔，付费订阅 8 人"):
-        preview = await worker.business_report_parts(now, now, end, "daily", config.apps)
-        assert f"Apple 销售累计（截至 {end}，太平洋时间）：{expected}" in preview[0]
+    missing = await worker.business_report_parts(now, now, end, "daily", config.apps)
+    assert "累计买断：" not in missing[0] and "累计付费订阅：" not in missing[0]
+    preview = await worker.business_report_parts(now, now, end, "daily", config.apps)
+    assert "工具\n累计买断：1 笔\n累计付费订阅：8 人" in preview[0]
     legacy.assert_not_awaited()
     assert sales.await_count == 4 and len(await rows(storage, "deliveries")) == 3
 

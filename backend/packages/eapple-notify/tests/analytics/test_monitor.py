@@ -64,10 +64,11 @@ async def test_daily_and_weekly_show_only_known_cumulative_categories(counts, de
     worker, store, _ = monitor()
     worker.paid_users = AsyncMock(return_value=PaidUserSummary(cumulative=counts))
     await worker.run_once()
-    for _, _, _, parts in store.complete.call_args.kwargs["messages"]:
+    for period, _, _, parts in store.complete.call_args.kwargs["messages"]:
         assert "期末付费用户" not in parts[0]
         rows = [line for line in parts[0].splitlines() if "累计付费用户" in line]
-        assert rows == ([f"工具｜累计付费用户（已记录 Apple 账号）：{detail}"] if detail else [])
+        prefix = "工具｜" if period == "weekly" else ""
+        assert rows == ([f"{prefix}累计付费用户（已记录 Apple 账号）：{detail}"] if detail else [])
 
 
 async def test_official_sales_deadline_preserves_partial_result_and_limits_queue():
@@ -107,6 +108,54 @@ async def test_official_sales_deadline_preserves_partial_result_and_limits_queue
     with pytest.raises(asyncio.CancelledError):
         await task
     assert cache == {}
+
+
+async def test_single_scheduled_daily_matches_preview_one_line_per_value():
+    worker, store, client = monitor("2026-10-27T08:30:00")
+    target = date(2026, 10, 25)
+    app = AnalyticsApp(name="ADBox", sales_history=SalesHistoryConfig(
+        start_date=target, buyout_product_ids=("lifetime",), subscription_start_date=target,
+    ))
+    worker.config.apps = {"123": app}
+    client.collect_sales_totals = AsyncMock(
+        return_value=AppleSalesTotals(buyout_units=171, paid_subscribers=89),
+    )
+    assert await worker.run_once() == 1
+    parts = store.complete.call_args.kwargs["messages"][0][3]
+    assert parts[0].splitlines() == [
+        "**【Apple 经营日报】**", "统计日：2026-10-25（经营 UTC，Apple 累计 PT）", "ADBox",
+        "累计买断：171 笔", "累计付费订阅：89 人",
+    ]
+    store.load.return_value = [AppleBusinessSnapshot(app_id="123", report_date=target, metrics={})]
+    worker.ratings = AsyncMock(return_value="")
+    now = datetime.fromtimestamp(store.clock(), ZoneInfo("Asia/Shanghai"))
+    assert await worker.business_report_parts(now, now, target, "daily", worker.config.apps) == parts
+
+
+async def test_daily_pages_keep_identically_named_apps_scores_and_later_apps():
+    worker, store, client = monitor()
+    target = date(2026, 10, 24)
+    app = AnalyticsApp(name="同名", sales_history=SalesHistoryConfig(
+        start_date=target, buyout_product_ids=("lifetime",),
+    ))
+    apps = {"123": app, "456": app, "789": app.model_copy(update={"name": "第三款"})}
+    async def collect(app_id, end, *, deadline):
+        return AppleSalesTotals(buyout_units=int(app_id))
+
+    client.collect_sales_totals = collect
+    extra = "😀" * 2200
+    worker.ratings = AsyncMock(side_effect=[f"评分（采集 2026-10-26）\nCN：{extra}\nUS：5 分", "", ""])
+    now = datetime.fromtimestamp(store.clock(), ZoneInfo("Asia/Shanghai"))
+    parts = await worker.business_report_parts(now + timedelta(minutes=20), now, target, "daily", apps)
+    header = ["**【Apple 经营日报】**", "统计日：2026-10-24（经营 UTC，Apple 累计 PT）"]
+    for part in parts:
+        assert len(part.encode("utf-16-le")) <= 4000 and len(part.splitlines()) > 2
+        assert part.splitlines()[:2] == header
+    lines = [line for part in parts for line in part.splitlines()[2:] if line]
+    assert "".join(lines) == (
+        "同名（123）累计买断：123 笔评分（采集 2026-10-26）CN：" + extra + "US：5 分"
+        "同名（456）累计买断：456 笔第三款累计买断：789 笔"
+    )
 
 
 async def test_boundary_two_days_ago_seven_day_refresh_and_monday_weekly_without_history_flood():
@@ -155,7 +204,7 @@ async def test_historical_comparison_feedback_and_non_monday_daily_only():
     assert len(messages) == 1 and messages[0][0] == "daily"
     assert "UTC" in "\n".join(messages[0][3])
     assert len(feedback.await_args_list) == 7
-    assert store.load.await_count >= 1
+    store.load.assert_not_awaited()
 
 
 @pytest.mark.parametrize("failure", [RuntimeError("secret"), asyncio.CancelledError()])
@@ -235,7 +284,7 @@ async def test_optional_feedback_failure_does_not_block_core_analytics():
     assert all(s.metrics["review_count"].status == "unavailable" for s in snapshots)
 
 
-async def test_daily_week_comparison_reads_persisted_history_without_extra_requests():
+async def test_daily_omits_comparison_and_needs_no_history_read():
     from dwy_apple_notify.analytics.models import AnalyticsValue
 
     worker, store, client = monitor("2026-10-27T08:30:00")
@@ -258,7 +307,8 @@ async def test_daily_week_comparison_reads_persisted_history_without_extra_reque
     assert await worker.run_once() == 1
     assert client.collect.await_count == 7
     rendered = "\n".join(store.complete.call_args.kwargs["messages"][0][3])
-    assert "较上周同日 +50.0%" in rendered
+    assert "首次下载：3" in rendered and "较上周同日" not in rendered
+    store.load.assert_not_awaited()
 
 
 @pytest.mark.parametrize("daily_report_enabled", [True, False])

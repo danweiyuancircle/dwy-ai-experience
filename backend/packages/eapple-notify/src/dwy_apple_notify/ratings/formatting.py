@@ -5,6 +5,8 @@ from datetime import date, datetime, timedelta
 from decimal import Decimal
 from zoneinfo import ZoneInfo
 
+from .._text import split_content as split_content
+
 
 def comparison_dates(day: date) -> dict[str, date]:
     """日/周取精确日期；月取上月同日并按当月天数截断。"""
@@ -43,11 +45,16 @@ async def rating_report_summary(
         # 给独立采集的租约重试留出时间，同时在经营报表时区换日前结束等待。
         if local_now < due + timedelta(minutes=15) and (now.hour, now.minute) < (23, 55):
             return None
-    baseline = day - timedelta(days=1 if daily else 7)
+    if daily:
+        lines = [
+            f"{territory.upper()}：{value.average:.2f} 分（{value.count} 条）"
+            for territory in config.territories if (value := current.get(territory)) is not None
+        ]
+        return "\n".join([f"评分（采集 {day}）", *lines]) if lines else ""
+    baseline = day - timedelta(days=7)
     if period == "monthly":
         baseline = day.replace(day=1) - timedelta(days=1)
     previous = await store.load(config.timezone, app_id, baseline) if current else {}
-    date_label = "采集" if daily else "期末"
     parts = []
     for territory in config.territories:
         name, value = territory.upper(), current.get(territory)
@@ -59,7 +66,7 @@ async def rating_report_summary(
         if prior is not None:
             change = f"{value.count - prior.count:+d}条/{_average_change(value.average, prior.average)}分"
         parts.append(f"{name} {value.average:.2f}分/{value.count}条（{change}）")
-    return " · ".join([*parts, f"评分（{date_label} {day}）"])
+    return " · ".join([*parts, f"评分（期末 {day}）"])
 
 
 def digest_content(
@@ -102,17 +109,3 @@ def digest_content(
         "均分变化为累计均分之差，不能识别每次仅打星评分。"
     )
     return "\n".join(parts)
-
-
-def split_content(content: str) -> list[str]:
-    """无损分段，按 Discord 的 2000 UTF-16 单位限制保留完整日报。"""
-    chunks, start, units = [], 0, 0
-    for index, character in enumerate(content):
-        size = 2 if ord(character) > 0xFFFF else 1
-        if units + size > 2000:
-            chunks.append(content[start:index])
-            start, units = index, 0
-        units += size
-    if start < len(content):
-        chunks.append(content[start:])
-    return chunks

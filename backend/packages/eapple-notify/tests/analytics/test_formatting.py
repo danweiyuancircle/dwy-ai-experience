@@ -45,7 +45,7 @@ def test_daily_keeps_values_and_safe_comparison_without_source_noise():
     assert "2026-10-25" in rendered and "USD -1.25" in rendered
     assert "续订：" not in rendered and "待发布" not in rendered
     assert "不可用" not in rendered and "来源：" not in rendered
-    assert "+50.0%" in rendered and "基期为 0" in rendered
+    assert "+50.0%" not in rendered and "基期" not in rendered
     assert "MRR" not in rendered and "@everyone" not in rendered
 
 
@@ -127,9 +127,10 @@ def test_deterministic_utf16_parts_keep_full_lines_and_dimension_coverage():
         previous.model_copy(update={"report_date": date(2026, 10, 18)})]}
     parts = apple_business_digest_content("😀" * 2000, [snap], **comparisons)
     assert parts == apple_business_digest_content("😀" * 2000, [snap], **comparisons)
-    assert len(parts) > 1 and all(len(part.encode("utf-16-le")) // 2 <= 2000 for part in parts)
-    assert "可见部分" in "\n".join(parts) and "UNKNOWN" in "\n".join(parts)
-    assert all("2026-10-25" in part and "USD" in part for part in parts)
+    assert all(len(part.encode("utf-16-le")) <= 4000 for part in parts)
+    rendered = "\n".join(parts)
+    assert "可见部分，不代表全量覆盖" not in rendered and "UNKNOWN" in rendered
+    assert rendered.count("2026-10-25") == 1 and "USD" in rendered and "下载地区 Top 3" in rendered
 
 
 def test_weekly_official_event_counts_are_additive_but_unique_totals_are_not():
@@ -172,7 +173,7 @@ def test_daily_week_comparison_uses_prior_same_day_and_never_fills_missing_histo
     current = daily(first_downloads=3)
     previous_week = daily(date(2026, 10, 18), first_downloads=2)
     rendered = text([current], week_comparison=[previous_week])
-    assert "较上周同日 +50.0%" in rendered and "2026-10-18" in rendered
+    assert "较上周同日" not in rendered and "2026-10-18" not in rendered
     assert "上周同日" not in text([current])
     assert "+50.0%" not in text([current], week_comparison=[daily(date(2026, 10, 17), first_downloads=2)])
 
@@ -191,9 +192,8 @@ def test_daily_omits_missing_metrics_and_empty_dimensions_but_keeps_real_zero():
     ).model_copy(update={"breakdowns": {"download_territories": {}, "download_sources": {}}})
     rendered = text([snapshot])
     assert "首次下载：0" in rendered and "销售额：USD 0.00" in rendered
-    assert "有效订阅（含试用）：54" in rendered and "其中开启自动续费：0" in rendered
-    assert "其中关闭自动续费：54" in rendered
-    assert "USD 估算" in rendered
+    assert "有效订阅（含试用）：54" in rendered and "自动续费开启：0" in rendered
+    assert "自动续费关闭：54" in rendered
     assert "待发布" not in rendered and "来源：" not in rendered
     for label in ("付费开始", "免费试用存量", "续订", "试用开始", "商店转化率"):
         assert f"{label}：" not in rendered
@@ -233,4 +233,4 @@ def test_comparison_headers_only_appear_for_rendered_same_basis_changes():
     previous = daily(date(2026, 10, 24), first_downloads=AnalyticsValue(
         value=1, status="available", source="Other"))
     assert "比较期间" not in text([current], comparison=[previous])
-    assert "比较期间" in text([current], comparison=[daily(date(2026, 10, 24), first_downloads=1)])
+    assert "比较期间" not in text([current], comparison=[daily(date(2026, 10, 24), first_downloads=1)])

@@ -5,7 +5,7 @@ Apple 通知集成：购买通知验签与文案、App Store Connect 审核事�
 ## 按需安装
 
 ```bash
-pip install 'dwy-apple-notify[iap,asc,reviews,analytics,ratings]==0.7.0'
+pip install 'dwy-apple-notify[iap,asc,reviews,analytics,ratings]==0.7.1'
 ```
 
 `iap` 安装 Apple Server SDK；`asc`、`reviews`、`analytics` 分别安装现有 ASC HTTP/JWT/加密依赖。只使用审核、评论或报表时不需要 Apple Server SDK，也不需要 Resend。
@@ -37,7 +37,20 @@ pip install 'dwy-apple-notify[iap,asc,reviews,analytics,ratings]==0.7.0'
 
 ## 经营统计日期
 
-经营日报、周报、月报和收入报表可直接显示 Apple Sales and Trends 销售累计，例如「Apple 销售累计（截至 2026-11-30，太平洋时间）：买断 12 笔，付费订阅 5 人」。在账号的 `AppleAnalyticsConfig.vendor_number` 填入 App Store Connect 的 Vendor Number，并为需要官方销售统计的应用设置 `AnalyticsApp.sales_history`：
+经营日报按应用逐行展示，每段标题写明 UTC 经营日期和太平洋时间（PT）的 Apple 累计截止日。以下为同一应用的日报节选。
+
+```text
+**【Apple 经营日报】**
+统计日：2026-12-01（经营 UTC，Apple 累计 PT）
+ADBox
+累计买断：171 笔
+累计付费订阅：89 人
+首次下载：42
+```
+
+非空的下载地区、收益地区和获客来源 Top 3 各占一行。评分注明采集日期，每个地区各占一行。超过消息长度时分段保留各应用数据。经营周报、月报和收入报表沿用同一行汇总 Apple 累计的格式。
+
+在账号的 `AppleAnalyticsConfig.vendor_number` 填入 App Store Connect 的 Vendor Number，并为需要官方销售统计的应用设置 `AnalyticsApp.sales_history`：
 
 ```python
 from datetime import date
@@ -54,9 +67,9 @@ app = AnalyticsApp(
 )
 ```
 
-`start_date` 填写应用开始销售的太平洋日期，`subscription_start_date` 填写订阅开始销售的太平洋日期。买断按配置的商品 SKU 汇总付费销售笔数；无买断时传空元组。付费订阅人数按应用内付费订阅者标识去重；未配置订阅起点时省略此项。历史报表不足时省略受影响的指标，全部缺失时显示「暂无可用数据」，已确认的零值照常显示。同轮相同应用和期末只采集一次，再次预览会重新向 Apple 读取。
+`start_date` 填写应用开始销售的太平洋日期，`subscription_start_date` 填写订阅开始销售的太平洋日期。买断按配置的商品 SKU 汇总付费销售笔数；无买断时传空元组。付费订阅人数按应用内付费订阅者标识去重；未配置订阅起点时省略此项。历史报表不足时省略受影响的指标，日报省略缺项，其他报表在两项都缺失时显示「暂无可用数据」，已确认的零值照常显示。同轮相同应用和期末只采集一次，再次预览会重新向 Apple 读取。
 
-`install_analytics_monitor(..., paid_users=...)` 可接入宿主记录的 Apple 账号统计。异步回调 `paid_users(app_id: str, end: date)` 按应用和 UTC 统计期末（含当日）返回 `dwy_apple_notify.analytics.PaidUserSummary`。经营日报、周报、月报及独立收入周报和月报均在顶部逐应用展示。
+`install_analytics_monitor(..., paid_users=...)` 可接入宿主记录的 Apple 账号统计。异步回调 `paid_users(app_id: str, end: date)` 按应用和 UTC 统计期末（含当日）返回 `dwy_apple_notify.analytics.PaidUserSummary`。日报列在对应应用下，周报、月报及独立收入周报和月报在顶部逐应用展示。
 
 - `current=(买断, 仅订阅)` 表示期末仍持有权益的账号数。宿主按账号去重，两类互斥，报告展示总数和明细。旧回调返回的二元组沿用此口径。
 - `cumulative=(买断, 订阅)` 表示截至期末，宿主曾记录的两类付费账号数。每类分别去重，同一账号可同时计入两类，报告分项展示。例如 `PaidUserSummary(cumulative=(0, None))` 只显示累计买断 0 人。
@@ -71,7 +84,7 @@ app = AnalyticsApp(
 
 默认北京时间 `Asia/Shanghai` 每天 08:30，内部固定查询统计时区日期的前两天，例如 30 日查询 28 日、31 日查询 29 日。Apple 报表生成存在延迟，因此不暴露 `lag_days` 配置。周一附加截至前两天的连续七天周报。日报和周报展示有值的指标与地区、来源 Top 3，保留真实零值。快照保留原始可用性状态，历史日报按既有投递计划处理。
 
-有效订阅包含有效付费计划、付费优惠和免费试用。账单异常单列。开启和关闭自动续费的数量来自同一批有效订阅的 `Auto-Renew Status`，仅在这些订阅的续费状态齐全时展示。周报取期末快照。
+有效订阅包含有效付费计划、付费优惠和免费试用。周报另列账单异常。开启和关闭自动续费的数量来自同一批有效订阅的 `Auto-Renew Status`，仅在这些订阅的续费状态齐全时展示。周报取期末快照。
 
 ## 名称与头像
 
