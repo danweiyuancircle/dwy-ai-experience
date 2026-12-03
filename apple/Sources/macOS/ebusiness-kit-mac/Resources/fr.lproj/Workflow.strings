@@ -1,0 +1,15 @@
+"common.cancel" = "Annuler";
+"shortcuts.empty" = "Aucun raccourci à configurer";
+"shortcuts.application" = "Dans cette app";
+"shortcuts.global" = "Dans tout le système";
+"shortcuts.globalUnavailable" = "Impossible d’enregistrer des raccourcis pour tout le système.";
+"shortcuts.clear" = "Effacer";
+"shortcuts.reset" = "Réinitialiser";
+"shortcuts.resetAll" = "Réinitialiser tous les raccourcis";
+"shortcuts.resetTitle" = "Rétablir les raccourcis clavier par défaut ?";
+"shortcuts.unsupported" = "Choisissez un raccourci utilisable dans l’app avec Commande, Option ou Contrôle.";
+"shortcuts.reserved" = "Ce raccourci est réservé.";
+"shortcuts.conflict %@" = "Ce raccourci est déjà attribué à « %@ ».";
+"shortcuts.unreadable" = "Impossible de lire les raccourcis enregistrés. Réinitialisez-les tous pour rétablir les valeurs par défaut.";
+"shortcuts.configurationFailed" = "Impossible de configurer ce raccourci.";
+"shortcuts.registrationFailed" = "Impossible d’enregistrer ce raccourci.";

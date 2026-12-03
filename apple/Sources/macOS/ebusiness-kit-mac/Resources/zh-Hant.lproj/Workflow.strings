@@ -1,0 +1,15 @@
+"common.cancel" = "取消";
+"shortcuts.empty" = "沒有可設定的快速鍵";
+"shortcuts.application" = "在此 App 中";
+"shortcuts.global" = "全系統";
+"shortcuts.globalUnavailable" = "無法註冊全系統快速鍵。";
+"shortcuts.clear" = "清除";
+"shortcuts.reset" = "重設";
+"shortcuts.resetAll" = "重設所有快速鍵";
+"shortcuts.resetTitle" = "要回復預設的鍵盤快速鍵嗎？";
+"shortcuts.unsupported" = "請選擇可用於 App 指令且包含 Command、Option 或 Control 的快速鍵。";
+"shortcuts.reserved" = "這個快速鍵已保留。";
+"shortcuts.conflict %@" = "這個快速鍵已指派給「%@」。";
+"shortcuts.unreadable" = "無法讀取已儲存的快速鍵。請重設所有快速鍵以回復預設值。";
+"shortcuts.configurationFailed" = "無法設定這個快速鍵。";
+"shortcuts.registrationFailed" = "無法註冊這個快速鍵。";

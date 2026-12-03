@@ -1,0 +1,15 @@
+"common.cancel" = "취소";
+"shortcuts.empty" = "설정할 단축키가 없습니다";
+"shortcuts.application" = "이 앱에서";
+"shortcuts.global" = "시스템 전체";
+"shortcuts.globalUnavailable" = "시스템 전체 단축키를 등록할 수 없습니다.";
+"shortcuts.clear" = "지우기";
+"shortcuts.reset" = "재설정";
+"shortcuts.resetAll" = "모든 단축키 재설정";
+"shortcuts.resetTitle" = "키보드 단축키를 기본값으로 복원할까요?";
+"shortcuts.unsupported" = "Command, Option 또는 Control 키를 포함하고 앱 명령에 사용할 수 있는 단축키를 선택하세요.";
+"shortcuts.reserved" = "예약된 단축키입니다.";
+"shortcuts.conflict %@" = "이 단축키는 이미 ‘%@’에 지정되어 있습니다.";
+"shortcuts.unreadable" = "저장된 단축키를 읽을 수 없습니다. 모든 단축키를 재설정하여 기본값을 복원하세요.";
+"shortcuts.configurationFailed" = "이 단축키를 설정할 수 없습니다.";
+"shortcuts.registrationFailed" = "이 단축키를 등록할 수 없습니다.";

@@ -1,0 +1,15 @@
+"common.cancel" = "Cancelar";
+"shortcuts.empty" = "No hay funciones rápidas que configurar";
+"shortcuts.application" = "En esta app";
+"shortcuts.global" = "En todo el sistema";
+"shortcuts.globalUnavailable" = "No se pueden registrar funciones rápidas para todo el sistema.";
+"shortcuts.clear" = "Borrar";
+"shortcuts.reset" = "Restablecer";
+"shortcuts.resetAll" = "Restablecer todas las funciones rápidas";
+"shortcuts.resetTitle" = "¿Restablecer las funciones rápidas predeterminadas?";
+"shortcuts.unsupported" = "Elige una función rápida para la app que incluya Comando, Opción o Control.";
+"shortcuts.reserved" = "Esta función rápida está reservada.";
+"shortcuts.conflict %@" = "Esta función rápida ya está asignada a «%@».";
+"shortcuts.unreadable" = "No se han podido leer las funciones rápidas guardadas. Restablécelas todas para recuperar los valores predeterminados.";
+"shortcuts.configurationFailed" = "No se puede configurar esta función rápida.";
+"shortcuts.registrationFailed" = "No se ha podido registrar esta función rápida.";

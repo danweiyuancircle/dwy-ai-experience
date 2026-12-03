@@ -1,0 +1,15 @@
+"common.cancel" = "キャンセル";
+"shortcuts.empty" = "設定できるショートカットがありません";
+"shortcuts.application" = "このアプリ内";
+"shortcuts.global" = "システム全体";
+"shortcuts.globalUnavailable" = "システム全体のショートカットを登録できません。";
+"shortcuts.clear" = "消去";
+"shortcuts.reset" = "リセット";
+"shortcuts.resetAll" = "すべてのショートカットをリセット";
+"shortcuts.resetTitle" = "キーボードショートカットをデフォルトに戻しますか？";
+"shortcuts.unsupported" = "Command、Option、Control のいずれかを含む、アプリのコマンドに使用できるショートカットを選んでください。";
+"shortcuts.reserved" = "このショートカットは予約されています。";
+"shortcuts.conflict %@" = "このショートカットはすでに「%@」に割り当てられています。";
+"shortcuts.unreadable" = "保存したショートカットを読み込めませんでした。すべてのショートカットをリセットしてデフォルトに戻してください。";
+"shortcuts.configurationFailed" = "このショートカットは設定できません。";
+"shortcuts.registrationFailed" = "このショートカットを登録できませんでした。";

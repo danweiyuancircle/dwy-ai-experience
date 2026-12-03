@@ -1,0 +1,15 @@
+"common.cancel" = "Abbrechen";
+"shortcuts.empty" = "Keine Kurzbefehle zum Konfigurieren";
+"shortcuts.application" = "In dieser App";
+"shortcuts.global" = "Systemweit";
+"shortcuts.globalUnavailable" = "Systemweite Kurzbefehle können nicht registriert werden.";
+"shortcuts.clear" = "Löschen";
+"shortcuts.reset" = "Zurücksetzen";
+"shortcuts.resetAll" = "Alle Kurzbefehle zurücksetzen";
+"shortcuts.resetTitle" = "Standardkurzbefehle wiederherstellen?";
+"shortcuts.unsupported" = "Wähle einen Kurzbefehl für die App mit Befehls-, Wahl- oder Control-Taste.";
+"shortcuts.reserved" = "Dieser Kurzbefehl ist reserviert.";
+"shortcuts.conflict %@" = "Dieser Kurzbefehl ist bereits „%@“ zugewiesen.";
+"shortcuts.unreadable" = "Die gespeicherten Kurzbefehle konnten nicht gelesen werden. Setze alle Kurzbefehle zurück, um die Standardbelegung wiederherzustellen.";
+"shortcuts.configurationFailed" = "Dieser Kurzbefehl kann nicht konfiguriert werden.";
+"shortcuts.registrationFailed" = "Dieser Kurzbefehl konnte nicht registriert werden.";

@@ -237,7 +237,7 @@ private struct MacPaywallContent<Summary: View, Details: View>: View {
         .buttonStyle(.plain)
         .accessibilityAddTraits(selected ? .isSelected : [])
         .accessibilityIdentifier("paywall.plan.\(plan.id)")
-        .disabled(owned || snapshot.prices[plan.id] == nil || isCompletingTransaction)
+        .disabled(!snapshot.canPurchase(plan.id) || isCompletingTransaction)
     }
 
     private func cardTheme(selected: Bool) -> EControlTheme {
