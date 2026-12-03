@@ -23,8 +23,8 @@ class UIComponentBoundaryTests(unittest.TestCase):
 
     def test_ui_product_is_linked(self):
         project = (ROOT / "project.yml").read_text()
-        self.assertIn("product: DesignKitIOS", project)
-        self.assertNotIn("product: DesignKitMac", project)
+        self.assertIn("product: EIOSUI", project)
+        self.assertNotIn("product: EMacUI", project)
 
     def test_package_versions_match(self):
         manifest_path, = (ROOT.parent / "packages").glob("*Core/Package.swift")
@@ -42,7 +42,7 @@ class UIComponentBoundaryTests(unittest.TestCase):
 
     def test_ios_sources_do_not_import_mac_ui(self):
         violations = [str(path) for path, source in ui_sources()
-                      if re.search(r"\bimport\s+(?:AppKit|DesignKitMac|MacUI)\b", source)]
+                      if re.search(r"\bimport\s+(?:AppKit|EMacUI|EMacCore|MacUI)\b", source)]
         self.assertEqual(violations, [], "iOS 壳禁止依赖 Mac UI")
 
     def test_material_adaptation_stays_in_base_components(self):

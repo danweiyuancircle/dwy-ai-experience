@@ -153,6 +153,6 @@ jobs:
         run: |
           ios_sdk_path="$(xcrun --sdk iphonesimulator --show-sdk-path)"
           # 清单在 macOS 宿主求值时包含 Mac 展示程序；只编译 iOS 公开库及其依赖。
-          for target in SyncCore CoreKit LogKit L10nKit CacheKit DesignCore DesignKitIOS PurchaseCore AuthCore AuthUI AuthGoogleIOS AuthAppleIOS PermissionCore PermissionIOS PermissionUI PermissionCameraIOS PermissionPhotoLibraryIOS PermissionMicrophoneIOS PermissionContactsIOS PermissionSpeechIOS PermissionMotionIOS PermissionMediaLibraryIOS PermissionBluetoothIOS PermissionTrackingIOS PermissionSiriIOS PermissionNotificationIOS PermissionCalendarIOS PermissionRemindersIOS PermissionHealthIOS PermissionFaceIDIOS PermissionLocationIOS; do
+          for target in ESharedCore EIOSCore EIOSUI ESync ESocialSignInGoogle EIOSPlayground EIOSPermissionCamera EIOSPermissionPhotoLibrary EIOSPermissionMicrophone EIOSPermissionContacts EIOSPermissionSpeech EIOSPermissionMotion EIOSPermissionMediaLibrary EIOSPermissionBluetooth EIOSPermissionTracking EIOSPermissionSiri EIOSPermissionCalendar EIOSPermissionReminders EIOSPermissionHealth EIOSPermissionFaceID EIOSPermissionLocation; do
             swift build --target "$target" --triple arm64-apple-ios18.0-simulator --sdk "$ios_sdk_path" --scratch-path .build-ios
           done

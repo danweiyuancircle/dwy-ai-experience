@@ -39,13 +39,13 @@ ProductCore 是产品包名，默认逻辑 target 为 BizFoundation。Feature �
 ## 依赖与生命周期
 
 ```text
-① App → 本端② Features / BusinessUI → ③ BizFoundation → ④ 非 UI products
+① App → 本端② Features / BusinessUI → ③ BizFoundation → ④ ESharedCore
 ① App → 本端③ Platform → ③业务协议
-①② → 本端④ DesignKit
-可选② ProductUI → ③业务值 / ④ DesignCore 与对应平台 UI
+①② → 本端④ EMacUI / EIOSUI（再导出本端 Core 与 ESharedCore）
+可选② ProductUI → ③业务值 / ④ 对应平台 UI
 ```
 
-- 共享 BizFoundation 不依赖 SwiftUI/UIKit/AppKit、DesignKit/DesignCore、StoreKit/PurchaseCore、App 或具体 Platform 实现；按业务需求使用非 UI 基础产品。
+- 共享 BizFoundation 不依赖 SwiftUI/UIKit/AppKit、EMacUI/EIOSUI、EMacCore/EIOSCore、StoreKit、App 或具体 Platform 实现；两端共享能力只用 `ESharedCore`，可选 `ESync`。
 - App 创建平台实现并通过业务协议注入。平台业务适配可使用实际所需系统框架，不放 UI 页面或跨端共同规则；任务、会话、权限与资源释放保留明确 owner。MainActor 与并发契约按 API 决定，不凭目录推断线程安全。
 - Platform 不独立建 target 时加入本端 App sources；需要隔离时由本端 Package.swift 定义 target、相对依赖产品核心，通过 product 引入，不能漏编译或重复编译。
 - Feature 不引用其他 Feature 内部页面、ViewModel 或状态，跨域由 App 编排或③协议连接。共享规则有真实需求才上提，不把两端 Store、导航、窗口与连接状态塞入 AppShared。

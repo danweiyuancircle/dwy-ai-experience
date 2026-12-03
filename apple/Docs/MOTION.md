@@ -1,10 +1,10 @@
 # 原生 SwiftUI 动效
 
-动效入口属于 `DesignCore`，支持 iOS 18+、macOS 26+，不需要第三方动画库。消费方链接 `DesignCore` 后 `import DesignCore` 即可使用。
+动效入口属于 `EMacUI / EIOSUI`，支持 iOS 18+、macOS 26+，不需要第三方动画库。消费方链接 `EMacUI / EIOSUI` 后 `import EMacUI / EIOSUI` 即可使用。
 
 ```swift
 import SwiftUI
-import DesignCore
+import EMacUI / EIOSUI
 
 struct FeedbackExample: View {
     @State private var completed = false
@@ -40,6 +40,6 @@ struct FeedbackExample: View {
 
 完整双平台示例位于 `apple/Examples/Motion`。根目录执行 `swift run MotionGallery` 可运行 Mac 示例；iOS 示例生成方式见该目录 README。测试执行 `swift test --filter MotionTests`，覆盖预设、减少动态效果策略及原有按压 API 兼容。
 
-ADBox 首批接入 Mac 设备卡悬停、Mac 提示条和 iOS 发现结果角标。RightFlow 的共享 macOS UI 接入独立使用 `DesignKitMac`，不需要将业务菜单实现移到基础库。
+ADBox 首批接入 Mac 设备卡悬停、Mac 提示条和 iOS 发现结果角标。RightFlow 的共享 macOS UI 接入独立使用 `EMacUI`，不需要将业务菜单实现移到基础库。
 
 本轮 API 尚未发布。消费方本地 workspace 通过名为 `dwy-ai-experience` 的符号链接覆盖同名远程包；正式版本声明和锁文件保持原状。正式分发前需发布包含这些 API 的共享版本，再更新消费方依赖，不能重打旧标签。

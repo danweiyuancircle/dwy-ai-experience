@@ -1,11 +1,9 @@
 import AppKit
-import AuthCore
-import BusinessKitMac
+import ESharedCore
+import EMacUI
 import Carbon.HIToolbox
-import DesignKitMac
-import LogKit
 import SwiftUI
-import SyncCore
+import ESync
 
 @main
 struct MacBusinessGallery: App {
@@ -186,8 +184,8 @@ private struct BusinessGalleryHome: View {
                 ],
                 features: [MacPaywallFeature(title: "Export files", free: "Limited", paid: "Included")]
             ),
-            store: MacPaywallStore(
-                snapshot: { MacPaywallSnapshot(prices: ["annual": "$9.99", "monthly": "$0.99", "lifetime": "$14.99"],
+            store: EPurchaseStore(
+                snapshot: { EPurchaseSnapshot(prices: ["annual": "$9.99", "monthly": "$0.99", "lifetime": "$14.99"],
                                               purchasedProductIDs: purchasedProducts) },
                 load: {},
                 purchase: { product in

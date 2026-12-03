@@ -1,6 +1,6 @@
 # macOS 平台对话框与窗口
 
-`DesignKitMac` 提供 `EAlert`、`EFileDialog`、`EToolWindow` 和 `ESettingsWindowChrome`。系统适配在 `apple/Sources/macOS/edesign-kit/EPlatformDialogs.swift` 与 `apple/Sources/macOS/edesign-kit/EWindows.swift` 集中维护。
+`EMacUI` 提供 `EAlert`、`EFileDialog`、`EToolWindow` 和 `ESettingsWindowChrome`。系统适配在 `apple/Sources/macOS/edesign-kit/EPlatformDialogs.swift` 与 `apple/Sources/macOS/edesign-kit/EWindows.swift` 集中维护。
 
 ## 对话框
 
@@ -32,4 +32,4 @@ SwiftUI 错误弹框使用 `.modifier(EErrorAlert(title:message:dismissTitle:))`
 
 ## 开发预览
 
-`DesignKitMacPlayground` 的独立 `EPlatformHostPreview()` 可实际打开无写入副作用的确认框、目录选择器与独立工具窗。也可作为 `EPlayground(projectTitle:)` 的宿主示例内容使用。通用组合的八个展示入口已纳入基础组件目录，并提供中英说明及可复制、已编译的示例。
+`EMacPlayground` 的独立 `EPlatformHostPreview()` 可实际打开无写入副作用的确认框、目录选择器与独立工具窗。也可作为 `EPlayground(projectTitle:)` 的宿主示例内容使用。通用组合的八个展示入口已纳入基础组件目录，并提供中英说明及可复制、已编译的示例。

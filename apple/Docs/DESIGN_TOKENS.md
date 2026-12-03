@@ -4,7 +4,7 @@
 
 ## 1. 基本原则
 
-全局表示“同一平台内有唯一、完整的默认设计来源”，不表示 iOS 与 Mac 使用相同数字。两端独立维护默认值与实现，共用可理解的语义名称和既有 DesignCore 能力。
+全局表示“同一平台内有唯一、完整的默认设计来源”，不表示 iOS 与 Mac 使用相同数字。两端独立维护默认值与实现，共用可理解的语义名称和既有 EMacUI / EIOSUI 能力。
 
 采用三层：原始值 → 语义角色 → 组件规则。页面和业务组件使用语义/组件层；原始值集中在定义处，不能散落各页。
 
@@ -96,7 +96,7 @@ macOS 的命中范围和原生可见底板分别验收。系统可根据版本�
 - 自绘区域的选择/布局变化只在对应平台规范允许时动画，尊重减少动态效果；后台保活页命中、tab 切换等已有稳定性约束优先于装饰动画。
 - 简短非关键成功 toast 默认显示 2 秒，消息替换取消旧计时；读屏开启时提供合适公告，焦点/交互落在提示内容时不强行计时移除。重要错误和需要用户选择的状态不走该计时策略。
 - 需要长时间阅读或用户操作的 notice 使用可关闭持久呈现。禁止把全局 toast 时间当作业务请求超时。
-- 动画曲线优先复用 DesignCore 已有角色；新参数只有在真实动态验收后加入，系统拥有的过渡不在 token 中仿制一遍。
+- 动画曲线优先复用 EMacUI / EIOSUI 已有角色；新参数只有在真实动态验收后加入，系统拥有的过渡不在 token 中仿制一遍。
 
 ## 5. 组件级规则示例
 
@@ -129,7 +129,7 @@ macOS 的命中范围和原生可见底板分别验收。系统可根据版本�
 
 - `apple/Sources/Foundation/DesignKit/Palette.swift`：品牌色与通用语义分离；旧 gold 等名称先在 ADBox 薄适配中映射，避免一次性修改所有页面。
 - `apple/Sources/Foundation/DesignKit/ControlTokens.swift`：冻结表混有桌面规格，按平台用途重新归类。既有产品行为需验证后再调整，不能整体搬入公共层。
-- `apple/Sources/Foundation/DesignKit/ButtonStyles.swift` 与 MacPressStyle：按使用场景归并反馈策略，已有 DesignCore Motion/ScalePressButtonStyle 先核对，避免重复样式。
+- `apple/Sources/Foundation/DesignKit/ButtonStyles.swift` 与 MacPressStyle：按使用场景归并反馈策略，已有 EMacUI / EIOSUI Motion/ScalePressButtonStyle 先核对，避免重复样式。
 - 旧页面只允许通过临时桥接访问新主题，不长期保留第二套颜色/材质/尺寸来源。迁移完成后删除被替代的定义并更新测试。
 
 ## 8. 维护与校验

@@ -42,21 +42,7 @@ targets:
       - package: BizFoundation
         product: BizFoundation
       - package: AppleAppKit
-        product: CoreKit
-      - package: AppleAppKit
-        product: L10nKit
-      - package: AppleAppKit
-        product: DesignCore
-      - package: AppleAppKit
-        product: DesignKitMac
-      - package: AppleAppKit
-        product: BusinessKitMac
-      - package: AppleAppKit
-        product: LogKit
-      - package: AppleAppKit
-        product: CacheKit
-      - package: AppleAppKit
-        product: PurchaseCore
+        product: EMacUI
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: __BUNDLE_ID__

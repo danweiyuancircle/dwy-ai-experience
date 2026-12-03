@@ -1,7 +1,5 @@
 import SwiftUI
-import L10nKit
-import PurchaseCore
-import DesignKitIOS
+import EIOSUI
 
 // MARK: - ② 买断墙
 // 标题 + 说明 + 价格。文案按产品改 xcstrings。Mac 上跑 iPhone App 须显式注入 LifetimeStore。

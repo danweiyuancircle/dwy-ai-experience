@@ -1,6 +1,6 @@
-# DesignKitMac 独立展示
+# EMacUI 独立展示
 
-最低 macOS 26、Apple Silicon；通过可选公开产品 `DesignKitMacPlayground` 展示 `DesignKitMac`，不引用 ADBox。由根 `Package.swift` 的 `MacControlsGallery` executable target 构建。
+最低 macOS 26、Apple Silicon；通过可选公开产品 `EMacPlayground` 展示 `EMacUI`，不引用 ADBox。由根 `Package.swift` 的 `MacControlsGallery` executable target 构建。
 
 默认入口装配 `EPlayground()`。目录支持检索、状态预览、局部明暗/语言/字号覆盖，并提供双语用法和可复制 Swift。图标示例展示独立的系统符号，图标操作示例展示与菜单、图文按钮的同行组合。局部覆盖不写应用偏好。维护入口与同源校验见 `apple/Sources/macOS/edesign-kit-mac-playground/README.md`。
 

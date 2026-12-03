@@ -25,6 +25,58 @@ Apple App Kit（统一公开仓库中的 Apple 产品）版本记录。
 
 ---
 
+## 0.19.0 - 2026-12-03
+
+- 产品合并：30 多个产品收拢为 `ESharedCore`、`EMacCore`、`EIOSCore`、`EMacUI`、`EIOSUI`，以及可选的 `ESync`、`ESocialSignInGoogle`、按需的 `EIOSPermission<Name>` 和两个 Playground。App 只需链接本端 UI 产品，一行 `import EMacUI` / `import EIOSUI` 就能拿到本端 Core 与 `ESharedCore`。
+- 两端交互不同的能力按平台分开维护，不在同一接口内部用 `#if` 判断。`EPasteboard` 拆到 `EMacCore` / `EIOSCore`，`EFileDialog` 移到 `EMacCore`。
+- 两端共用的纯逻辑移入 `ESharedCore`：
+  - Apple 登录 `AppleSignInProvider` 原先只有 iOS 可用，现在两端都能用。
+  - 购买状态机 `EPurchaseFlow`（Mac 付费弹框所用）与 `EPurchaseStore` 放在这里，界面仍由各端自己实现。
+  - 同步状态 `SyncState` / `SyncPhase`，以及登录流程模型。
+- Google 登录两端合并为 `ESocialSignInGoogle` 的 `EGoogleSignInProvider`。展示锚点类型 `EGooglePresentationAnchor` 在 iOS 上是 `UIViewController`，在 macOS 上是 `NSWindow`。iOS 登录页的 Google 按钮改用系统按钮和本地化文案，不再依赖 GoogleSignInSwift。
+- `BusinessSyncView` 改为接收状态流 `init(states:onSynchronize:)`，`EMacUI` 不再连带 GRDB。只有用到同步的应用才链接 `ESync`。
+- 新项目模板固定使用 0.19.0：
+  - App 只链接 `EMacUI` / `EIOSUI`，BizFoundation 只依赖 `ESharedCore`。
+  - 架构检查改为按新模块判断跨端和 UI 依赖。
+- Skill 同步检查已对照 0.18.0。以下文件改用新产品结构，并补了旧名对照表：
+  - `dwy-cli/templates/ai-tools/skills/Apple/dwy-apple-appkit/SKILL.md`
+  - `dwy-cli/templates/ai-tools/skills/Apple/dwy-macos-development/SKILL.md` 及 `references/design-system.md`
+  - `dwy-cli/templates/ai-tools/skills/Apple/dwy-ios-development/SKILL.md` 及 `references/design-system.md`
+  - `dwy-cli/templates/ai-tools/skills/Apple/dwy-apple-architecture/references/layering.md`
+  - `dwy-cli/templates/ai-tools/skills/Python/dwy-python-appkit/references/auth/v0/0.2.0.md`（原生 Apple 登录的接入产品）
+
+### 迁移对照
+
+| 0.18.x 产品 | 0.19.0 |
+|----|----|
+| CoreKit、L10nKit、LogKit、CacheKit、PurchaseCore、AuthCore、PermissionCore、AuthAppleIOS | `ESharedCore` |
+| DesignCore | 内部 target，经 `EMacUI` / `EIOSUI` 再导出 |
+| PermissionMac | `EMacCore` |
+| PermissionIOS | `EIOSCore` |
+| Permission\<Name\>IOS | `EIOSPermission<Name>` |
+| DesignKitMac、BusinessKitMac、PermissionUI（Mac） | `EMacUI` |
+| DesignKitIOS、AuthUI、PermissionUI（iOS） | `EIOSUI` |
+| SyncCore | `ESync` |
+| AuthGoogleIOS、AuthGoogleMac | `ESocialSignInGoogle` |
+| DesignKitMacPlayground、DesignKitIOSPlayground | `EMacPlayground`、`EIOSPlayground` |
+
+| 0.18.x 类型 / 入口 | 0.19.0 |
+|----|----|
+| `MacPaywallStore`、`MacPaywallSnapshot` | `EPurchaseStore`、`EPurchaseSnapshot` |
+| `GoogleSignInProvider`（iOS）、`MacGoogleSignInProvider` | `EGoogleSignInProvider(configuration:presentationAnchor:)` |
+| `BusinessSyncView(coordinator:)` | `BusinessSyncView(states: { await coordinator.states() }, onSynchronize:)` |
+
+### 兼容性
+
+| 项 | 结论 |
+|----|------|
+| 相对 0.18.0 能否不改 App 继续编 | 不能。产品名全部变化，App 须按上表改 Package / project.yml 的产品和 `import`，并改上述类型名。 |
+| 不升会怎样 | 0.18.0 继续可用。无法使用单行 import、macOS Apple 登录、两端统一的 Google 登录。 |
+| 破坏面 | 旧产品与旧类型名直接移除，不保留兼容别名。第三方源码内部 target（PermissionFlow、PermissionsKit、SystemSettingsKit）保留上游名。最低系统仍为 macOS 26、iOS 18。 |
+| 持久化键变化 | 无。Keychain、UserDefaults 和缓存目录的键不变（文件为纯移动）。日志 metadata 的 `source` 由 `LogKit` 改为 `ESharedCore`，按该值过滤日志的工具需同步修改。 |
+
+---
+
 ## 0.18.0 - 2026-12-03
 
 - iOS 与 macOS 的 `EButton`、`EIconAction` 可直接传 `async` 动作：按钮代管忙碌态，原位转圈、忽略连点，动作返回后恢复，离开界面时发出取消。原 `isBusy` 保留给多入口共享状态的页面。`BusinessSyncView` 与邮件登录弹层已改用该入口，删去手写的忙碌状态。

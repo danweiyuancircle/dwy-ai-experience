@@ -23,9 +23,7 @@ targets:
         MARKETING_VERSION: "1.0"
     dependencies:
       - package: AppleAppKit
-        product: AuthCore
-      - package: AppleAppKit
-        product: AuthUI
+        product: EIOSUI
   EmailPasswordAuthExampleUITests:
     type: bundle.ui-testing
     platform: iOS

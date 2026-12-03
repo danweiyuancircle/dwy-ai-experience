@@ -4,7 +4,7 @@
 
 ## 目标
 
-在现有 DesignCore 中补齐可直接调用的动效能力，让 iOS 与 macOS 项目复用统一的动效节奏、减少动态效果处理和转场规则。实现使用原生 SwiftUI，保持当前 iOS 18、macOS 26 平台下限，不新增运行时依赖。
+在现有 EMacUI / EIOSUI 中补齐可直接调用的动效能力，让 iOS 与 macOS 项目复用统一的动效节奏、减少动态效果处理和转场规则。实现使用原生 SwiftUI，保持当前 iOS 18、macOS 26 平台下限，不新增运行时依赖。
 
 RightFlow 的侧栏品牌单独处理：只保留真实应用 Logo，48 pt，水平居中；不把应用品牌布局封装进通用动效模块。
 
@@ -12,12 +12,12 @@ RightFlow 的侧栏品牌单独处理：只保留真实应用 Logo，48 pt，水
 
 - `apple/Sources/Shared/edesign-core/Motion.swift` 已导出 `Motion.spring`、`press`、`snappy`、`soft`、`page`、`overlay`，以及 `ScalePressButtonStyle` 和 `.scalePress()`。
 - 按压样式已读取系统的减少动态效果设置，开启时保留透明度反馈、取消缩放。
-- `DesignKitIOS` 和 `DesignKitMac` 已依赖 `DesignCore`。共享层不含 UIKit、AppKit；具体平台组件分别维护。
-- RightFlow 已通过 AppleAppKit 版本依赖使用 DesignCore，但当前菜单配置与预览主要直接更新状态，尚未使用统一的显式动效入口。
+- `EIOSUI` 和 `EMacUI` 已依赖 `EMacUI / EIOSUI`。共享层不含 UIKit、AppKit；具体平台组件分别维护。
+- RightFlow 已通过 AppleAppKit 版本依赖使用 EMacUI / EIOSUI，但当前菜单配置与预览主要直接更新状态，尚未使用统一的显式动效入口。
 
 ## 建议落点
 
-继续扩展 `DesignCore`，不再创建一个独立 MotionKit 包。保留现有 Motion 静态属性与 `.scalePress()`，避免破坏现有调用方。
+继续扩展 `EMacUI / EIOSUI`，不再创建一个独立 MotionKit 包。保留现有 Motion 静态属性与 `.scalePress()`，避免破坏现有调用方。
 
 第一批封装三类稳定、已有真实使用场景的能力；以下 API 已实现：
 

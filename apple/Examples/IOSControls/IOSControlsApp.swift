@@ -1,5 +1,5 @@
 import SwiftUI
-import DesignKitIOS
+import EIOSUI
 
 /// 独立公开产品消费示例，不依赖 ADBox、MacUI 或业务服务。
 @main

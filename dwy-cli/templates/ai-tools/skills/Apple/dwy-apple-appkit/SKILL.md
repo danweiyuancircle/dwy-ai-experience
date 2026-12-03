@@ -5,7 +5,7 @@ description: 使用或排查 AppleAppKit SwiftPM 自有基础库时使用，按�
 
 # AppleAppKit 自有基础库
 
-macOS 弹窗显式关闭入口使用 DesignKitMac 的 `ESheetCloseButton`（0.14.1 起）。与标题同行，保留 Esc、扩大的点击区域和本地化辅助功能名称。按锁定版本使用组件提供的外观，页面不补画圆盘或边线。通用浮动操作使用 `EIconAction`。
+macOS 弹窗显式关闭入口使用 `EMacUI` 的 `ESheetCloseButton`（0.14.1 起）。与标题同行，保留 Esc、扩大的点击区域和本地化辅助功能名称。按锁定版本使用组件提供的外观，页面不补画圆盘或边线。通用浮动操作使用 `EIconAction`。
 
 ## 维护 AppleAppKit 版本时
 
@@ -13,39 +13,66 @@ macOS 弹窗显式关闭入口使用 DesignKitMac 的 `ESheetCloseButton`（0.14
 
 ## 在应用项目中使用
 
-- AppleAppKit 0.17.0 起，macOS 标准设置使用 `BusinessKitMac` 的 `BusinessStandardSettings` 和 `.businessSettingsSheet`。项目提供命令、权益、帮助与反馈数据；独有页和 Debug 扩展通过公开入口插入。Debug 一键解锁只绑定本地测试权益。付费弹框使用 `MacPaywallConfiguration` 的真实商品和 `MacPaywallStore` 的实时快照。完整接入见 `apple/Docs/Mac-Business-Kit.md` 与 Mac 项目模板。
+- AppleAppKit 0.17.0 起，macOS 标准设置使用 `EMacUI`（0.18.x 及更早为 `BusinessKitMac`）的 `BusinessStandardSettings` 和 `.businessSettingsSheet`。项目提供命令、权益、帮助与反馈数据；独有页和 Debug 扩展通过公开入口插入。Debug 一键解锁只绑定本地测试权益。付费弹框使用 `MacPaywallConfiguration` 的真实商品和 `EPurchaseStore`（0.18.x 及更早为 `MacPaywallStore`）的实时快照。完整接入见 `apple/Docs/Mac-Business-Kit.md` 与 Mac 项目模板。
 
-AppleAppKit 0.16.0 起，双端可直接使用 `EIcon(systemName:)` 和带 `systemImage` 的动作、图文按钮和图标菜单。在 scene 根注入 `EControlTheme`，控件外观及菜单反馈沿用系统。Mac 的内容区尺寸档使用 `actionControlSize`；新 iOS 展示产品为 `DesignKitIOSPlayground`。
+AppleAppKit 0.16.0 起，双端可直接使用 `EIcon(systemName:)` 和带 `systemImage` 的动作、图文按钮和图标菜单。在 scene 根注入 `EControlTheme`，控件外观及菜单反馈沿用系统。Mac 的内容区尺寸档使用 `actionControlSize`；iOS 展示产品为 `EIOSPlayground`（0.16.0–0.18.x 名为 `DesignKitIOSPlayground`）。
 
 项目内部仍为 App①、Features②、BizFoundation③、Foundation④四层，产品 BusinessUI 属于②，平台业务适配属于③；AppleAppKit 的通用产品对应④。单端、双端的统一目录与生成入口见 `dwy-apple-architecture`，不因增加包而增加层级，也不在消费项目建立空 Foundation 层锚点。
 
-权限能力先检查所选 tag 是否包含 `PermissionCore`、`PermissionIOS`、按需 `Permission*IOS`、`PermissionMac` 与 `PermissionUI`，再查该 tag 的 `apple/Docs/Permissions.md`。普通互联网、本地网络、所选文件和完整磁盘访问的机制不同，不套用统一授权 Bool；limited、restricted、provisional 和 unknown 必须保留。用途声明、entitlements、签名和业务恢复归宿主；设置跳转成功不代表授权成功。权限 UI 按需链接，不把全部权限框架默认引入应用。
+权限能力先确认所选 tag 的产品（0.19.0 起为 `ESharedCore` 状态、`EMacCore` / `EIOSCore` 申请与引导、按需 `EIOSPermission*`、`EMacUI` / `EIOSUI` 说明 UI；0.9.0–0.18.x 为 Permission* 旧名），再查该 tag 的 `apple/Docs/Permissions.md`。普通互联网、本地网络、所选文件和完整磁盘访问的机制不同，不套用统一授权 Bool；limited、restricted、provisional 和 unknown 必须保留。用途声明、entitlements、签名和业务恢复归宿主；设置跳转成功不代表授权成功。iOS 隐私权限按项链接 `EIOSPermission*`，不把全部权限框架默认引入应用。
 
 先查项目 Package.resolved、实际 checkout 和已使用的产品；版本范围不是锁定版本。源码及示例只在与项目锁定版本一致时作为依据。
 
 **项目接入 AppleAppKit 产品后，新增和修改的代码必须直接复用实际版本中满足需求的公开能力。** 适用于 UI 组件、同步、权限、认证、购买、日志和缓存等。禁止手写、复制、另接入第三方等价实现或再套同功能包装。只有核实能力缺失或接口确实无法满足需求时，才补具体缺口，优先组合已有能力。开发和评审时检查本次涉及的页面、业务组件及模块。
 
-- SyncCore：同步；CoreKit、LogKit、L10nKit、CacheKit：基础功能、日志、本地化与缓存。
-- DesignCore、DesignKitIOS、DesignKitMac：跨平台及平台界面能力。
-- AppleAppKit 0.12.0 起，`DesignKitMac` 的 `EControlTheme.standard` 默认使用冷静蓝、明暗灰阶及 13 pt 正文。应用可复制标准主题并按窗口或页面用 `.eControlTheme(_:)` 覆盖，字号统一用 `ETypography(bodySize:)` 派生。
-- AppleAppKit 0.13.0 起，macOS 可选产品 `BusinessKitMac` 提供设置、购买、帮助反馈、导出分享、快捷键、评分、账号及同步展示。可使用 `BusinessPreferences` 装配默认偏好，并按应用实际需求配置页面和服务。接入契约见对应版本的 `apple/Docs/Mac-Business-Kit.md`。
-- `PurchaseCore` 0.13.0 起可用 `StoreKitPurchaseStore` 管理已配置的买断和自动续订商品。继续使用买断接口时保留 `LifetimeStore`，应用按自身商品权益决定功能放行。正式业务消费前执行 StoreKit 沙盒验收。
-- DesignKitMac 0.10.0 起提供 `ePreventsSidebarCollapse`，用于 SwiftUI 原生分栏的侧栏内容。
+### 产品结构（0.19.0 起）
+
+应用按平台只链接一个 UI 产品，再按需加可选产品。UI 产品会再导出本端 Core 和 `ESharedCore`，一行 `import` 就能拿到全部基础能力。
+
+| 产品 | 内容 | 谁链接 |
+| --- | --- | --- |
+| `ESharedCore` | 基础类型、日志、本地化、缓存、购买（`EPurchaseStore`）、认证核心与 Apple 登录、权限状态、`ESharedFile`、`EActionTask`、`SyncState` | 两端共享的纯逻辑包（如 BizFoundation） |
+| `EMacCore` / `EIOSCore` | 本端系统能力：权限申请与设置引导、`EPasteboard`；Mac 另有 `EFileDialog`、全局快捷键 | 本端不含 UI 的层 |
+| `EMacUI` / `EIOSUI` | 本端基础组件 + 业务组件（Mac 设置/购买/同步展示，iOS 登录流程/主题/语言选择）、权限说明 UI | App 与 Features |
+| `ESync` | GRDB 离线同步（可选） | 需要同步的应用 |
+| `ESocialSignInGoogle` | Google 登录，两端共用同一个 `EGoogleSignInProvider`（可选）。后续第三方登录按 `ESocialSignIn<Provider>` 单独成包 | 需要 Google 登录的应用；提供第三方登录时必须同时提供 Apple 登录（App Store 审核 4.8） |
+| `EIOSPermission<Name>` | iOS 单项隐私权限（Camera、PhotoLibrary、Location 等 15 项） | 只链接用到的项；链接后 Info.plist 必须有对应用途说明，否则审核拒绝 |
+| `EMacPlayground` / `EIOSPlayground` | 组件展示 | 开发工具 |
+
+两端交互不同的能力按平台拆成两份，不在同一接口内部用 `#if` 切换。只有系统类型不同时才共用，例如 Google 登录的 `EGooglePresentationAnchor`（iOS 是 `UIViewController`，macOS 是 `NSWindow`）。
+
+项目锁定 0.19.0 之前的版本时仍用旧名，对应关系：
+
+| 旧产品（0.18.x 及更早） | 0.19.0 起 |
+| --- | --- |
+| CoreKit、L10nKit、LogKit、CacheKit、PurchaseCore、AuthCore、PermissionCore、AuthAppleIOS | `ESharedCore` |
+| DesignCore | 内部 target，经 `EMacUI` / `EIOSUI` 再导出 |
+| PermissionMac | `EMacCore` |
+| PermissionIOS | `EIOSCore` |
+| Permission*IOS | `EIOSPermission*` |
+| DesignKitMac、BusinessKitMac、PermissionUI（Mac） | `EMacUI` |
+| DesignKitIOS、AuthUI、PermissionUI（iOS） | `EIOSUI` |
+| SyncCore | `ESync` |
+| AuthGoogleIOS、AuthGoogleMac | `ESocialSignInGoogle` |
+| DesignKitMacPlayground、DesignKitIOSPlayground | `EMacPlayground`、`EIOSPlayground` |
+
+类型改名：`MacPaywallStore` / `MacPaywallSnapshot` → `EPurchaseStore` / `EPurchaseSnapshot`；`GoogleSignInProvider` / `MacGoogleSignInProvider` → `EGoogleSignInProvider(configuration:presentationAnchor:)`；`BusinessSyncView(coordinator:)` → `BusinessSyncView(states:onSynchronize:)`。
+
+### 各版本能力说明
+
+- Mac UI 产品 0.10.0 起提供 `ePreventsSidebarCollapse`，用于 SwiftUI 原生分栏的侧栏内容。
 - AppleAppKit 0.15.0 移除 macOS 的 `EToolPanel`。确认使用 `EAlert`；可缩放工具窗使用 `EToolWindow`。依赖面板行为的工具由宿主管理原生 `NSPanel`、内容、关闭策略与任务生命周期。
 - `eWindowOverlay` 仅存在于 0.10.0 / 0.10.1，0.11.0 已移除。模态弹框改用 SwiftUI `.sheet` / `.alert` / `.confirmationDialog` 或 AppKit sheet，文件选择用 `EFileDialog`。迁移时删除宿主为页内弹框补的菜单禁用和事件监听阻断，按 sheet 重新验收键盘与焦点。
-- AuthCore、AuthUI、AuthGoogleIOS、AuthAppleIOS、AuthGoogleMac：认证核心与平台接入。
-- PurchaseCore：购买能力。
-- PermissionCore、PermissionIOS、按需 Permission*IOS、PermissionMac、PermissionUI：从 0.9.0 起提供权限状态、申请、设置引导与可选说明 UI；旧标签不具备这些产品。
 
-从 0.9.0 起，DesignKitIOS 的 EAlert、EConfirm、EErrorAlert 是公开 ViewModifier，通过 .modifier(EAlert(...)) 等方式挂载到当前 scene 的稳定视图。标题、说明和按钮使用宿主 Text；确认仅发送用户意图，取消不执行业务操作；列表业务目标在打开时固定。EErrorAlert 接收 Binding<String?>，消息按原文显示，关闭清空，不自动重试。完整示例见 apple/Docs/IOS_DESIGN_SYSTEM.md 与 apple/Examples/IOSControls/。
+从 0.9.0 起，iOS UI 产品（0.19.0 起为 `EIOSUI`）的 EAlert、EConfirm、EErrorAlert 是公开 ViewModifier，通过 .modifier(EAlert(...)) 等方式挂载到当前 scene 的稳定视图。标题、说明和按钮使用宿主 Text；确认仅发送用户意图，取消不执行业务操作；列表业务目标在打开时固定。EErrorAlert 接收 Binding<String?>，消息按原文显示，关闭清空，不自动重试。完整示例见 apple/Docs/IOS_DESIGN_SYSTEM.md 与 apple/Examples/IOSControls/。
 
-团队新 iOS 项目通过 `DesignKitIOS` 统一消费 UI 基础件；默认模板入口为 `apple/scripts/new-app.sh --platform ios`。控件主题在 App/独立 scene 根装配，系统版本和通用材质差异留组件内部。原生导航、菜单项、toolbar/alert 与认证品牌控件按平台契约保留。具体边界见 `dwy-ios-development/references/design-system.md`，产品使用与示例查对应版本的 `apple/Docs/UI_FOUNDATION_IMPLEMENTATION.md`、`apple/Examples/IOSControls/`。
+团队新 iOS 项目通过 `EIOSUI` 统一消费 UI 基础件；默认模板入口为 `apple/scripts/new-app.sh --platform ios`。控件主题在 App/独立 scene 根装配，系统版本和通用材质差异留组件内部。原生导航、菜单项、toolbar/alert 与认证品牌控件按平台契约保留。具体边界见 `dwy-ios-development/references/design-system.md`，产品使用与示例查对应版本的 `apple/Docs/UI_FOUNDATION_IMPLEMENTATION.md`、`apple/Examples/IOSControls/`。
 
 iOS/macOS 接入方对已有且满足需求的共享组件必须直接使用，禁止逐个再套同功能包装或复制实现。有业务语义、产品样式或交互组合需求时，在项目 UI 层的 `BusinessUI/`（或既有同职责目录）封装业务基础组件，优先组合共享组件；不存在或不足以支撑业务效果的部分允许用 SwiftUI/UIKit/AppKit 自行实现，并收敛到对应业务组件中，不散写到页面。不必等到多个调用方才封装，也不提前创建无需求的包装。`BizFoundation` 保持纯逻辑，不放 UI；业务服务和任务所有权通过值、Binding 与回调保持原有归属。通用缺口按真实复用收益与改动成本判断是否回流共享库，不强制每次先补库；自行实现部分的系统适配、交互和可访问性由项目负责验证。
 
 按目标平台查 Package.swift、对应公开声明和 apple/README.md，再核对初始化、生命周期、系统版本与错误处理。找不到确切版本时查对应语义化 Git tag；不可用时说明缺口，不以默认分支替代。使用新产品或新增依赖遵守项目选择和授权，不擅自安装。
 
-已采用 `DesignKitMac` 的项目，通用控件、页面组合、文本样式与平台 UI 入口**必须**使用基础库公开 API，不得在页面里手写同类实现。通用颜色、字号、间距和圆角读取共享主题，不在产品维护第二套默认样式。共享组件的系统版本适配留在基础组件内部；能力缺口按上述业务组件与回流规则处理。原生 `NSAlert`、文件选择器和工具窗口可作为组件内部实现，业务不再分散配置展示细节；文件授权、危险操作、任务取消、权益和持久化仍属于业务。不要机械包装 HStack/VStack 等布局原语，也不要将产品导航和品牌几何搬成全体默认值。
+已采用 `EMacUI`（旧名 `DesignKitMac`）的项目，通用控件、页面组合、文本样式与平台 UI 入口**必须**使用基础库公开 API，不得在页面里手写同类实现。通用颜色、字号、间距和圆角读取共享主题，不在产品维护第二套默认样式。共享组件的系统版本适配留在基础组件内部；能力缺口按上述业务组件与回流规则处理。原生 `NSAlert`、文件选择器和工具窗口可作为组件内部实现，业务不再分散配置展示细节；文件授权、危险操作、任务取消、权益和持久化仍属于业务。不要机械包装 HStack/VStack 等布局原语，也不要将产品导航和品牌几何搬成全体默认值。
 
 业务页面禁止出现以下写法，须改用对应共享入口（评审与自检按此清单逐项核对）：
 
@@ -62,7 +89,7 @@ iOS/macOS 接入方对已有且满足需求的共享组件必须直接使用，�
 
 共享库没有对应入口时，不在页面里临时手写：先在 `BusinessUI/` 封装业务组件，通用缺口按回流规则补进基础库。系统原生控件仅限基础库没有对应物的 AppKit 宿主（如 `NSToolbar`、`NSTableView`、`NSPanel` 窗口外壳）。相关组件以所选版本的 `apple/Docs/Mac-Shared-Compositions.md` 与 `apple/Docs/Mac-Platform-Dialogs.md` 为准。
 
-查到对应版本源码后：同步查 `apple/Docs/SYNC_CORE.md` 与 `apple/Examples/OfflineSync/`；Apple 登录、Google 登录和邮箱密码分别查 `apple/Docs/APPLE_AUTH.md`、`apple/Docs/GOOGLE_AUTH.md`、`apple/Docs/EMAIL_PASSWORD_AUTH.md` 与相应示例。具体文件是否存在以所选 tag 为准。
+查到对应版本源码后：同步（`ESync`）查 `apple/Docs/SYNC_CORE.md` 与 `apple/Examples/OfflineSync/`；Apple 登录、Google 登录和邮箱密码分别查 `apple/Docs/APPLE_AUTH.md`、`apple/Docs/GOOGLE_AUTH.md`、`apple/Docs/EMAIL_PASSWORD_AUTH.md` 与相应示例。具体文件是否存在以所选 tag 为准。
 
 ### 反馈组件选型
 

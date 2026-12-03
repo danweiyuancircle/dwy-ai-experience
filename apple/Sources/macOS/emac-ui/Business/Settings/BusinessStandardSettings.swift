@@ -1,0 +1,183 @@
+#if os(macOS)
+import SwiftUI
+
+func settingsText(_ key: LocalizedStringKey) -> Text {
+    Text(key, tableName: "Settings", bundle: .module)
+}
+
+/// 共享设置的固定分类。使用稳定 ID 保持侧栏选择与自动化标识。
+public enum BusinessSettingsCategory: String, CaseIterable {
+    case general, hotkeys, unlock, developer, helpFeedback, about
+
+    var label: (LocalizedStringKey, String) {
+        switch self {
+        case .general: ("General", "slider.horizontal.3")
+        case .hotkeys: ("Shortcuts", "command")
+        case .unlock: ("Unlock", "star.fill")
+        case .developer: ("Developer Options", "hammer.fill")
+        case .helpFeedback: ("Help and Feedback", "questionmark.bubble")
+        case .about: ("About", "info.circle.fill")
+        }
+    }
+}
+
+/// 标准分类、顺序及图标由库提供。额外业务分类插在通用之后。
+@MainActor
+public struct BusinessStandardSettings {
+    let sections: [BusinessSettingsSection]
+
+    /// 使用库内默认偏好和快捷键存储的应用可直接装配整张设置表单。
+    public init(
+        preferences: BusinessPreferences, shortcuts: BusinessShortcutStore,
+        unlock: BusinessUnlockSettings, developer: BusinessDeveloperSettings,
+        help: BusinessHelpSettings<some View, some View>, about: BusinessAboutSettings,
+        customSections: [BusinessSettingsSection] = []
+    ) {
+        self.init(customSections: customSections, general: { BusinessGeneralSettings(preferences: preferences) },
+                  shortcuts: { BusinessShortcutsView(store: shortcuts) }, unlock: { unlock },
+                  developer: developer, help: { help }, about: { about })
+    }
+
+    public init(
+        customSections: [BusinessSettingsSection] = [],
+        title: (BusinessSettingsCategory) -> Text? = { _ in nil },
+        @ViewBuilder general: @escaping () -> some View,
+        @ViewBuilder shortcuts: @escaping () -> some View,
+        @ViewBuilder unlock: @escaping () -> some View,
+        developer: BusinessDeveloperSettings,
+        @ViewBuilder help: @escaping () -> some View,
+        @ViewBuilder about: @escaping () -> some View
+    ) {
+        func section<Content: View>(_ category: BusinessSettingsCategory,
+                                    @ViewBuilder content: @escaping () -> Content) -> BusinessSettingsSection {
+            let (label, icon) = category.label
+            return BusinessSettingsSection(id: category.rawValue, title: title(category) ?? settingsText(label),
+                                           systemImage: icon, content: content)
+        }
+        var result = [section(.general, content: general)] + customSections
+        result.append(section(.hotkeys, content: shortcuts))
+        result.append(section(.unlock, content: unlock))
+        #if DEBUG
+        result.append(section(.developer) { developer })
+        #endif
+        result.append(section(.helpFeedback, content: help))
+        result.append(section(.about, content: about))
+        sections = result
+    }
+}
+
+/// Debug 必须由宿主提供本地测试权益的绑定。Release 不编译解锁控件及回调。
+public struct BusinessDeveloperSettings: View {
+    #if DEBUG
+    @Environment(\.eControlTheme) private var theme
+    private let unlockAll: Binding<Bool>
+    private let title: Text
+    private let detail: Text
+    private let extra: () -> AnyView
+
+    /// 宿主只改变调试态，不得写入真实购买权益。附加选项显示在同一页。
+    public init(unlockAll: Binding<Bool>, title: Text? = nil, detail: Text? = nil,
+                @ViewBuilder additionalOptions: @escaping () -> some View = { EmptyView() }) {
+        self.unlockAll = unlockAll
+        self.title = title ?? settingsText("Unlock all features")
+        self.detail = detail ?? settingsText("Enable all features for local testing.")
+        extra = { AnyView(additionalOptions()) }
+    }
+
+    public var body: some View {
+        VStack(alignment: .leading, spacing: theme.spacing.section) {
+            BusinessSettingsGroup {
+                BusinessToggleRow(systemImage: "lock.open.fill", title: title, detail: detail, isOn: unlockAll)
+            }
+            extra()
+        }
+    }
+    #else
+    public init() {}
+    public var body: some View { EmptyView() }
+    #endif
+}
+
+/// 宿主提供已本地化的文字与动作；标准页决定行样式、图标与顺序。
+public struct BusinessSettingsAction {
+    let title: Text
+    let detail: Text?
+    let perform: () -> Void
+
+    public init(_ title: Text, detail: Text? = nil, perform: @escaping () -> Void) {
+        self.title = title
+        self.detail = detail
+        self.perform = perform
+    }
+
+    @MainActor func row(_ image: String) -> some View {
+        BusinessNavRow(systemImage: image, title: title, detail: detail, action: perform)
+    }
+}
+
+/// 根据真实权益选择可购买行或已购状态。可选的订阅管理和买断升级由宿主按商品目录提供。
+public struct BusinessUnlockSettings: View {
+    private let title: Text
+    private let status: Text
+    private let openUpgrade: (() -> Void)?
+    private let manageSubscription: BusinessSettingsAction?
+    private let lifetimeUpgrade: BusinessSettingsAction?
+    private let restore: BusinessSettingsAction
+
+    public init(title: Text? = nil, status: Text, openUpgrade: (() -> Void)?,
+                manageSubscription: BusinessSettingsAction? = nil, lifetimeUpgrade: BusinessSettingsAction? = nil,
+                restore: BusinessSettingsAction) {
+        self.title = title ?? settingsText("Unlock")
+        self.status = status
+        self.openUpgrade = openUpgrade
+        self.manageSubscription = manageSubscription
+        self.lifetimeUpgrade = lifetimeUpgrade
+        self.restore = restore
+    }
+
+    public var body: some View {
+        BusinessSettingsGroup {
+            if let openUpgrade {
+                BusinessNavRow(systemImage: "star.fill", title: title, detail: status, action: openUpgrade)
+            } else {
+                BusinessInfoRow(systemImage: "star.fill", title: title, value: status)
+            }
+            if let manageSubscription { manageSubscription.row("calendar") }
+            if let lifetimeUpgrade { lifetimeUpgrade.row("star.circle") }
+            restore.row("arrow.clockwise")
+        }
+    }
+}
+
+/// 帮助、项目文档、联系反馈及隐私的统一位置。可选弹出内容始终锚定反馈行。
+public struct BusinessHelpSettings<Extra: View, Feedback: View>: View {
+    private let help: BusinessSettingsAction?
+    private let feedback: BusinessSettingsAction
+    private let privacy: BusinessSettingsAction
+    private let extra: Extra
+    private let feedbackOptions: () -> Feedback
+    @Binding private var showFeedback: Bool
+
+    public init(help: BusinessSettingsAction? = nil, feedback: BusinessSettingsAction, privacy: BusinessSettingsAction,
+                showFeedback: Binding<Bool> = .constant(false),
+                @ViewBuilder additionalRows: () -> Extra = { EmptyView() },
+                @ViewBuilder feedbackOptions: @escaping () -> Feedback = { EmptyView() }) {
+        self.help = help
+        self.feedback = feedback
+        self.privacy = privacy
+        _showFeedback = showFeedback
+        extra = additionalRows()
+        self.feedbackOptions = feedbackOptions
+    }
+
+    public var body: some View {
+        BusinessSettingsGroup {
+            if let help { help.row("questionmark.circle").accessibilityIdentifier("help.open") }
+            extra
+            feedback.row("ellipsis.message.fill").accessibilityIdentifier("feedback.open")
+                .popover(isPresented: $showFeedback, content: feedbackOptions)
+            privacy.row("hand.raised.fill")
+        }
+    }
+}
+#endif

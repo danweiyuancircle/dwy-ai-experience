@@ -26,7 +26,7 @@ targets:
         TARGETED_DEVICE_FAMILY: '1,2'
     dependencies:
       - package: AppleAppKit
-        product: DesignKitIOS
+        product: EIOSUI
   IOSPlayground:
     type: application
     platform: iOS
@@ -41,12 +41,12 @@ targets:
         TARGETED_DEVICE_FAMILY: '1,2'
     dependencies:
       - package: AppleAppKit
-        product: DesignKitIOSPlayground
+        product: EIOSPlayground
   IOSControlsTests:
     type: bundle.unit-test
     platform: iOS
     sources:
-      - path: ../../Tests/DesignKitIOSTests
+      - path: ../../Tests/EIOSUITests
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.dwy.examples.ios-controls.tests
@@ -54,7 +54,7 @@ targets:
     dependencies:
       - target: IOSControls
       - package: AppleAppKit
-        product: DesignKitIOS
+        product: EIOSUI
   IOSControlsUITests:
     type: bundle.ui-testing
     platform: iOS

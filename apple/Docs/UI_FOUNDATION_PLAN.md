@@ -42,13 +42,13 @@
 
 ```mermaid
 flowchart TD
-    APP[产品：品牌、页面、数据与流程] --> IOS[DesignKitIOS：iOS 控件与组合]
-    APP --> MAC[DesignKitMac：Mac 控件与组合]
+    APP[产品：品牌、页面、数据与流程] --> IOS[EIOSUI：iOS 控件与组合]
+    APP --> MAC[EMacUI：Mac 控件与组合]
     APP --> DOMAIN[按需选择的业务 UI / 领域模块]
     DOMAIN --> IOS
     DOMAIN --> MAC
-    DOMAIN --> EXIST[现有 AuthCore / PurchaseCore 等能力]
-    IOS --> CORE[DesignCore：已有共通语义与主题能力]
+    DOMAIN --> EXIST[现有 ESharedCore 等能力]
+    IOS --> CORE[EMacUI / EIOSUI：已有共通语义与主题能力]
     MAC --> CORE
     IOS --> UI[SwiftUI / UIKit]
     MAC --> AK[SwiftUI / AppKit]
@@ -58,11 +58,11 @@ flowchart TD
 
 ### 基础层：tokens 与主题
 
-两端各有一套默认值与类型化环境，统一颜色语义、排版角色、间距、尺寸、圆角、分隔、图标、动效与材质策略。共享概念和已存在的 DesignCore 能力，避免强行共享所有具体数值。
+两端各有一套默认值与类型化环境，统一颜色语义、排版角色、间距、尺寸、圆角、分隔、图标、动效与材质策略。共享概念和已存在的 EMacUI / EIOSUI 能力，避免强行共享所有具体数值。
 
 ### 平台控件层
 
-DesignKitIOS 与 DesignKitMac 各自提供基础控件，在平台内部集中维护样式和交互。同平台使用者不再逐页修材质；两端相同概念尽量采用相近参数含义。
+EIOSUI 与 EMacUI 各自提供基础控件，在平台内部集中维护样式和交互。同平台使用者不再逐页修材质；两端相同概念尽量采用相近参数含义。
 
 ### 通用组合层
 
@@ -117,12 +117,12 @@ DesignKitIOS 与 DesignKitMac 各自提供基础控件，在平台内部集中�
 |---|---|---|---|
 | `ios/Sources/Foundation/DesignKit/BlockingProgressOverlay.swift`、`ios/Mac/Chrome/MacBusyOverlay.swift` | 任务阶段、进度、结果、取消动作的展示组合 | 安装/录制/抓包状态机、任务所有权与取消实现 | 优先抽通用任务展示，归平台组合层；状态和回调显式输入 |
 | `ios/Mac/Features/Session/MacDeviceStatusButton.swift` | 状态摘要按钮、详情行与恢复动作的布局 | proxy/display 检测、设备归属、恢复命令与权限 | 先抽通用 StatusSummary 呈现；设备检测仍留 ADBox/专用领域模块 |
-| `ios/Mac/Features/Home/MacDeviceCard.swift`、iOS 设备列表 | 带状态、地址、辅助动作的设备摘要展示 | DiscoveredDevice、扫描、连接、删除档案、身份核验 | 有设备类产品复用方向时抽平台 DeviceUI；不把设备模型放进 DesignCore |
-| `ios/Mac/Features/Logs/MacLogTableView.swift` | 虚拟化日志展示、复制、多选、跟随尾部 | Logcat 数据源、AppModel 通知、过滤历史与设备流 | 高价值第二批候选；保留大数据和滚动锚点特性，区别于已有 LogKit 日志写入能力 |
-| `ios/Mac/Features/Global/MacPaywallView.swift`、iOS PaywallView | 商品选项、权益对比、购买/恢复状态和法律入口的展示 | ADBox SKU、限额、价格推断、权益判断与购买后续动作 | 可做可选平台付费展示，复用 PurchaseCore；真实商品/验签结果由既有购买链路提供 |
+| `ios/Mac/Features/Home/MacDeviceCard.swift`、iOS 设备列表 | 带状态、地址、辅助动作的设备摘要展示 | DiscoveredDevice、扫描、连接、删除档案、身份核验 | 有设备类产品复用方向时抽平台 DeviceUI；不把设备模型放进 EMacUI / EIOSUI |
+| `ios/Mac/Features/Logs/MacLogTableView.swift` | 虚拟化日志展示、复制、多选、跟随尾部 | Logcat 数据源、AppModel 通知、过滤历史与设备流 | 高价值第二批候选；保留大数据和滚动锚点特性，区别于已有 ESharedCore 日志写入能力 |
+| `ios/Mac/Features/Global/MacPaywallView.swift`、iOS PaywallView | 商品选项、权益对比、购买/恢复状态和法律入口的展示 | ADBox SKU、限额、价格推断、权益判断与购买后续动作 | 可做可选平台付费展示，复用 ESharedCore；真实商品/验签结果由既有购买链路提供 |
 | 两端设置/反馈页面 | 设置分组、关于行、反馈入口的 UI 组合 | 产品邮箱、隐私地址、诊断内容采集与用户发送 | 通用组合优先；产品配置显式注入，组件不自动上传或发信 |
 | 文件页与签名工具 | 通用文件摘要/输出结果/操作进度展示 | security-scoped 访问、Keystore、ADB、Java 与外部工具执行 | 先复用基础组合；完整工具流程若抽取，应进入专用业务/平台模块 |
-| 认证页面 | 现有认证 UI 的输入/状态展示复用 | Token、账户隔离、provider 生命周期和后台同步 | 先复用已有 AuthCore/AuthUI 与平台适配，不新造重复认证框架 |
+| 认证页面 | 现有认证 UI 的输入/状态展示复用 | Token、账户隔离、provider 生命周期和后台同步 | 先复用已有 ESharedCore/EIOSUI 与平台适配，不新造重复认证框架 |
 
 设备卡片和日志表当前分别依赖 ADBox 的设备模型、缓冲类型及 AppModel；付费墙直接依赖 Store、限额目录和购买后续动作。它们不是改成 public 就能复用，必须先界定数据契约并保留原有业务保障。
 
@@ -176,7 +176,7 @@ DesignKitIOS 与 DesignKitMac 各自提供基础控件，在平台内部集中�
 - iPhone 小屏、iPad 选择呈现、Mac 窄窗/活动状态/独立窗口；检查菜单锚点、键盘避让、滚动裁剪和首次点击。
 - 宿主释放、任务取消、重复点击、失败后恢复、多设备/账户隔离等按实际影响验证。
 - 日志组件沿用现有 5 万行数据规模验证滚动、复制、锚点和更新，不把新数组复制成本带进逐行渲染；性能结论须有实测。
-- 付费 UI 验证取消、失败、pending、恢复和已验签交付，不改变 PurchaseCore/应用权益语义来迁就 UI。
+- 付费 UI 验证取消、失败、pending、恢复和已验签交付，不改变 ESharedCore/应用权益语义来迁就 UI。
 
 ### 复用效果
 
@@ -195,7 +195,7 @@ DesignKitIOS 与 DesignKitMac 各自提供基础控件，在平台内部集中�
 
 ## 12. 当前与下一步
 
-首批两端主题、按钮、选择、输入、表单、内容和反馈组件已实现。Mac 建议下拉改用原生 NSComboBox；独立示例分别只消费 DesignKitIOS / DesignKitMac。根包与模板统一 iOS 18、macOS 26，Mac CI 仅 arm64。ADBox 尚未接入新版本。
+首批两端主题、按钮、选择、输入、表单、内容和反馈组件已实现。Mac 建议下拉改用原生 NSComboBox；独立示例分别只消费 EIOSUI / EMacUI。根包与模板统一 iOS 18、macOS 26，Mac CI 仅 arm64。ADBox 尚未接入新版本。
 
 阶段 A 文档与 B/C 首批实现同步维护。具体接口与验证见 `apple/Docs/UI_FOUNDATION_IMPLEMENTATION.md`；尚未覆盖的导航/呈现组合不冒充已实现。目标系统行为、ADBox 迁移、发布版本与模板接入仍须各自验收。正式 Debug 替换遵守各项目备份、签名、唯一安装与目标系统验收规则。
 

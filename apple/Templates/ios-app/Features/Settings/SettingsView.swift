@@ -1,10 +1,6 @@
 import SwiftUI
 import StoreKit
-import DesignCore
-import DesignKitIOS
-import L10nKit
-import LogKit
-import PurchaseCore
+import EIOSUI
 import BizFoundation
 
 // MARK: - ② Features / Settings

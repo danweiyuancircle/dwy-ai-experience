@@ -1,6 +1,5 @@
 import SwiftUI
-import AuthCore
-import AuthUI
+import EIOSUI
 
 /// 示例宿主：替换 AppConfig.authBaseURL 后即可接入真实应用后端。
 @main

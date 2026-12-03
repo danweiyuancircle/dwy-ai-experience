@@ -44,7 +44,7 @@ MyApp/
 
 ## 生成
 
-以下命令从统一仓库根目录执行。`--platform ios|macos|apple` 分别生成 iOS、macOS、双端形态，统一精确依赖正式版本 `0.18.0`。Mac 模板从 `BusinessKitMac` 接入标准设置和购买弹框。生成工程前须确认该标签可访问。模板不含凭据。
+以下命令从统一仓库根目录执行。`--platform ios|macos|apple` 分别生成 iOS、macOS、双端形态，统一精确依赖正式版本 `0.19.0`。各端 App 只链接本端 UI 产品（`EIOSUI` / `EMacUI`），共享业务核心只依赖 `ESharedCore`。Mac 模板从 `EMacUI` 接入标准设置和购买弹框。生成工程前须确认该标签可访问。模板不含凭据。
 
 使用现有 Python 3、Swift 6 与 XcodeGen。生成时通过 Swift 前端校验类型名，追加平台通过 SwiftPM 读取已有清单；SDK 编译与运行需要完整 Xcode。工具链未被全局选中时可按命令设置 DEVELOPER_DIR，不要求修改机器的全局选择。
 
@@ -72,16 +72,16 @@ iOS App 根注入 `EControlTheme`，已有基础组件满足需求时直接用�
 ## 骨架仓（④ 实现）
 
 ```
-apple/Sources/Shared/       CoreKit LogKit L10nKit CacheKit DesignCore PurchaseCore AuthCore
-apple/Sources/iOS/          DesignKitIOS AuthGoogleIOS AuthAppleIOS AuthUI
-apple/Sources/macOS/        DesignKitMac BusinessKitMac
+apple/Sources/Shared/       eshared-core（ESharedCore） edesign-core（内部 EDesignCore） esync（ESync） esocial-signin-google（ESocialSignInGoogle）
+apple/Sources/iOS/          eios-core eios-ui eios-permission-* eios-playground
+apple/Sources/macOS/        emac-core emac-ui emac-playground
 apple/Tests/               通用模块、认证与模板生成回归
 apple/Templates/common       共享业务核心、项目规则、文档和检查器
 apple/Templates/ios-app|macos-app  平台壳与业务 UI 目录
 apple/scripts/new-app.sh
 ```
 
-所有 iOS/macOS 实现与配套文件统一在 `apple/`；认证代码不再分散在 `modules/auth/`。仓库根 `Package.swift` / `Package.resolved` 保留为远程 SwiftPM 的包入口与依赖锁文件，所有 target 均指向 `apple/`，产品名和调用方式不变。
+所有 iOS/macOS 实现与配套文件统一在 `apple/`；认证代码不再分散在 `modules/auth/`。仓库根 `Package.swift` / `Package.resolved` 保留为远程 SwiftPM 的包入口与依赖锁文件，所有 target 均指向 `apple/`。产品划分见下方“产品”一节。
 
 iOS 与 macOS 分别维护设计规范及平台组件，双端抽取方案见 [apple/Docs/DESIGN_SYSTEMS.md](Docs/DESIGN_SYSTEMS.md)、[apple/Docs/IOS_DESIGN_SYSTEM.md](Docs/IOS_DESIGN_SYSTEM.md) 和 [apple/Docs/MACOS_DESIGN_SYSTEM.md](Docs/MACOS_DESIGN_SYSTEM.md)。根清单与 iOS 模板均支持 iOS 18+。
 
@@ -89,20 +89,34 @@ iOS 与 macOS 分别维护设计规范及平台组件，双端抽取方案见 [a
 
 第二版方案已补齐 Skill 对照细则和 [首批组件规格](Docs/COMPONENT_SPECIFICATIONS.md)，默认值、状态与事件可作为实施基线。文档复审不代替组件实现、目标系统或消费工程验收。
 
-macOS 26 原型已加入 `DesignKitMac`，包括按钮、菜单、选择、输入与表单。接入及限制见 [apple/Docs/MAC_CONTROLS.md](Docs/MAC_CONTROLS.md)，独立展示源代码位于 `apple/Examples/MacControls/`。原型未发布、ADBox 尚未迁移；窗口边缘下拉、完整辅助功能和 macOS 26 实机验收仍是发布门槛。
+macOS 26 控件位于 `EMacUI`，包括按钮、菜单、选择、输入与表单。接入及限制见 [apple/Docs/MAC_CONTROLS.md](Docs/MAC_CONTROLS.md)，独立展示源代码位于 `apple/Examples/MacControls/`。原型未发布、ADBox 尚未迁移；窗口边缘下拉、完整辅助功能和 macOS 26 实机验收仍是发布门槛。
 
-`BusinessKitMac` 在共享控件上提供可组合的设置、购买、帮助、导出、快捷键、评分、账号与同步 UI。使用 `swift run MacBusinessGallery` 查看接入示例。详见 [macOS 业务 UI 接入指南](Docs/Mac-Business-Kit.md)。
+`EMacUI` 在共享控件上提供可组合的设置、购买、帮助、导出、快捷键、评分、账号与同步 UI。使用 `swift run MacBusinessGallery` 查看接入示例。详见 [macOS 业务 UI 接入指南](Docs/Mac-Business-Kit.md)。
 
-邮箱密码登录注册组件选择 `AuthCore` 和 `AuthUI`。接入说明见 `apple/Docs/EMAIL_PASSWORD_AUTH.md`，可运行示例见 `apple/Examples/EmailPasswordAuth/`。
+邮箱密码登录注册组件在 `EIOSUI`（会话与状态机在 `ESharedCore`）。接入说明见 `apple/Docs/EMAIL_PASSWORD_AUTH.md`，可运行示例见 `apple/Examples/EmailPasswordAuth/`。
 
-原生 Apple 登录选择 `AuthCore` 和 `AuthAppleIOS`。官方按钮、宿主窗口与会话取消说明见 `apple/Docs/APPLE_AUTH.md`。
+原生 Apple 登录在 `ESharedCore`，两端共用。Google 登录链接可选的 `ESocialSignInGoogle`。官方按钮、宿主窗口与会话取消说明见 `apple/Docs/APPLE_AUTH.md`。
+
+## 产品（0.19.0 起）
+
+| 产品 | 内容 | 谁链接 |
+| --- | --- | --- |
+| `ESharedCore` | 基础类型、日志、本地化、缓存、购买、认证核心与 Apple 登录、权限状态、`ESharedFile`、`EActionTask` | 两端共享的纯逻辑包 |
+| `EMacCore` / `EIOSCore` | 本端系统能力：权限申请与设置引导、剪贴板；Mac 另有文件对话框、全局快捷键 | 本端不含 UI 的层 |
+| `EMacUI` / `EIOSUI` | 本端基础组件与业务组件；再导出本端 Core 与 `ESharedCore` | App 与 Features，一行 import |
+| `ESync` | GRDB 离线同步 | 可选 |
+| `ESocialSignInGoogle` | Google 登录，两端同一接口 | 可选；同时须提供 Apple 登录 |
+| `EIOSPermission<Name>` | iOS 单项隐私权限 | 按需；Info.plist 须写对应用途说明 |
+| `EMacPlayground` / `EIOSPlayground` | 组件展示 | 开发工具 |
+
+旧产品名到新产品的对应关系见 [CHANGELOG.md](CHANGELOG.md) 的 0.19.0 条目。
 
 远程：https://github.com/danweiyuancircle/dwy-ai-experience.git
 
 业务 App 对**跨仓库基础库只用已发布精确版本**，禁止引用本机源码路径；本产品内部包使用相对 path：
 
 ```swift
-.package(url: "https://github.com/danweiyuancircle/dwy-ai-experience.git", exact: "0.18.0")
+.package(url: "https://github.com/danweiyuancircle/dwy-ai-experience.git", exact: "0.19.0")
 // product 的 package 名是仓库名 dwy-ai-experience
 ```
 
@@ -112,7 +126,7 @@ macOS 26 原型已加入 `DesignKitMac`，包括按钮、菜单、选择、输�
 
 改骨架：改本仓 → 先写 CHANGELOG 兼容性四行 → 打 **同号 tag** → 各 App 自己决定是否 bump。0.x 升 minor 视为可破坏。外部基础库不用 `branch: main` 或 `.package(path:)`；各直接消费者的声明与已有锁文件须一致，不为减少声明增加转发层。
 
-业务仓禁止再复制 CoreKit / L10nKit / LogKit。本地若还要自己的日志门面，模块名不能叫 `LogKit`。
+业务仓禁止再复制 `ESharedCore` 的日志、本地化与基础能力。本地模块名不要以 `E` + 平台/Shared 前缀命名，避免与基础库冲突。
 
 ## 版本与发版
 

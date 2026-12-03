@@ -4,8 +4,8 @@
 
 ## 模块与信任边界
 
-- `AuthCore`：后端 HTTP、可信用户、内存 access token、Keychain refresh token、设备 UUID、会话状态机。支持 iOS 17 / macOS 15 及以上，不依赖 UIKit 或 Google SDK。
-- `AuthGoogleIOS`：官方 GoogleSignIn-iOS 9.1.0 的 iOS 呈现与 URL 回调适配。macOS 不提供此适配类型。
+- `ESharedCore`：后端 HTTP、可信用户、内存 access token、Keychain refresh token、设备 UUID、会话状态机。支持 iOS 17 / macOS 15 及以上，不依赖 UIKit 或 Google SDK。
+- `ESocialSignInGoogle`：官方 GoogleSignIn-iOS 9.1.0 的 iOS 呈现与 URL 回调适配。macOS 不提供此适配类型。
 - 宿主 App：AppConfig、登录按钮与页面、当前 scene 的 presenting UIViewController、Info.plist URL scheme、账户路由、错误提示与本地化。
 - 后端：验证 Google ID token 的签名、issuer、audience、有效期，建立应用账户，签发并撤销 opaque 应用令牌。客户端不从 SDK profile 判断授权或用户身份。
 
@@ -16,8 +16,8 @@ Google Cloud 中为每个 iOS bundle ID 建立 iOS OAuth client；另建 web OAu
 宿主的 AppConfig 保存本应用 backendURL（结尾 `/adbox` 或 `/rightflow`）、iOS client ID、server/web client ID。注册 `GoogleSignInConfiguration.reversedURLScheme` 为 `CFBundleURLTypes` 中的 `CFBundleURLSchemes`。每个进程只组合一个 Google provider；官方 SDK 的 sharedInstance 是进程级状态。
 
 ```swift
-import AuthCore
-import AuthGoogleIOS
+import ESharedCore
+import ESocialSignInGoogle
 
 // 本段位于宿主 @MainActor 组合根；所有值来自宿主 AppConfig。
 let googleConfiguration = try GoogleSignInConfiguration(
@@ -117,13 +117,13 @@ generation 防止迟到登录/刷新重新写入；在途请求不主动取消�
 
 先通过环境变量 `DEVELOPER_DIR` 指向已安装 Xcode 的 Developer 目录；iOS 编译前设置 `IOS_SIMULATOR_SDK="$(xcrun --sdk iphonesimulator --show-sdk-path)"`。
 
-测试命令：`swift test --filter AuthCoreTests`。用例清单位于 `apple/Tests/AuthCoreTests/TEST_CASES.md`。
+测试命令：`swift test --filter ESharedCoreTests`。用例清单位于 `apple/Tests/ESharedCoreTests/TEST_CASES.md`。
 
-2026-10-21 迁移目标验证：统一仓库根目录完整 `swift test` **43 项通过、0 失败**，包含 `AuthCoreTests` **18 项**；使用真实 Xcode iPhoneSimulator SDK、`arm64-apple-ios17.0-simulator` 在独立 `.build-ios` 目录编译 `AuthGoogleIOS`（包含官方 SDK 与传递依赖）通过。迁移证据见 `docs/archive/migration-reports/apple.md`。复现目标编译：
+2026-10-21 迁移目标验证：统一仓库根目录完整 `swift test` **43 项通过、0 失败**，包含 `ESharedCoreTests` **18 项**；使用真实 Xcode iPhoneSimulator SDK、`arm64-apple-ios17.0-simulator` 在独立 `.build-ios` 目录编译 `ESocialSignInGoogle`（包含官方 SDK 与传递依赖）通过。迁移证据见 `docs/archive/migration-reports/apple.md`。复现目标编译：
 
 ```bash
 swift build \
-  --target AuthGoogleIOS \
+  --target ESocialSignInGoogle \
   --scratch-path .build-ios \
   --triple arm64-apple-ios17.0-simulator \
   --sdk "$IOS_SIMULATOR_SDK"

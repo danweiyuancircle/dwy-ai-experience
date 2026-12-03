@@ -16,17 +16,17 @@ BusinessUI 属于②，产品专属 Platform 属于③，均不新增第五层�
 ```text
 ① App → 本端② Features / BusinessUI → ③ BizFoundation → ④ 非 UI products
 ① App → 本端③ Platform → ③业务协议
-①② → ④ DesignKitIOS / DesignKitMac
+①② → ④ EIOSUI / EMacUI（各自再导出 EIOSCore / EMacCore 与 ESharedCore）
 可选②产品 UI 包 → ③业务值 / ④对应平台 UI
 ```
 
-共享 BizFoundation 不依赖 SwiftUI/UIKit/AppKit、DesignKit/DesignCore、StoreKit/PurchaseCore、App 或本端 Platform。App 持有会话、注入平台实现并明确异步任务取消与资源释放；共享核心保留业务协议，不引入具体实现。MainActor 与平台生命周期按 API 契约处理。
+共享 BizFoundation 不依赖 SwiftUI/UIKit/AppKit、EMacUI/EIOSUI、EMacCore/EIOSCore、StoreKit、App 或本端 Platform。App 持有会话、注入平台实现并明确异步任务取消与资源释放；共享核心保留业务协议，不引入具体实现。MainActor 与平台生命周期按 API 契约处理。
 
 Feature 按业务域内聚，不直接访问另一 Feature 的内部页面、ViewModel 或状态；跨域由 App 编排。页面状态留②，应用窗口、导航与 Store 留本端，不把两端壳状态混入 AppShared。
 
 ## UI 直接复用与业务定制
 
-- 基础组件已有且满足需求时直接使用，不套同功能包装或复制实现；iOS 使用 DesignKitIOS，macOS 使用 DesignKitMac。
+- 基础组件已有且满足需求时直接使用，不套同功能包装或复制实现；iOS 使用 EIOSUI，macOS 使用 EMacUI。
 - 业务语义、产品样式或交互组合进入本端 BusinessUI，优先组合共享组件。基础能力不足时允许自行实现所缺部分，UI 收敛在业务组件内，不散写到页面，也不放入共享业务逻辑包。
 - 通过值、Binding 与动作回调连接业务，不隐式读取 App 单例或替页面启动任务；权限、权益、持久化、任务和窗口所有权保留原业务/装配层归属。
 - 真正双端共同消费且契约稳定时再提为产品 UI 包，不强求触控、键鼠、导航与窗口共用。是否回流通用基础库按真实收益与成本决定，不强制先补库。

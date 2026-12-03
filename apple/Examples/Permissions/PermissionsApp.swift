@@ -1,14 +1,10 @@
 import SwiftUI
 import UniformTypeIdentifiers
-import PermissionCore
-import PermissionUI
 #if os(iOS)
-import PermissionIOS
-import PermissionCameraIOS
-import DesignKitIOS
+import EIOSUI
+import EIOSPermissionCamera
 #else
-import PermissionMac
-import DesignKitMac
+import EMacUI
 #endif
 
 /// 仓库开发示例；所有请求只在按钮点击后开始，不修改或重置既有系统授权。

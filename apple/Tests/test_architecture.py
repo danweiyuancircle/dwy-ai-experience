@@ -26,7 +26,7 @@ class ArchitectureTests(unittest.TestCase):
 import PackageDescription
 let package = Package(name: "DemoCore", products: [.library(name: "BizFoundation", targets: ["BizFoundation"])], dependencies: [
     .package(url: "URL", exact: "0.8.0")
-], targets: [.target(name: "BizFoundation", dependencies: [.product(name: "CoreKit", package: "dwy-ai-experience")])])
+], targets: [.target(name: "BizFoundation", dependencies: [.product(name: "ESharedCore", package: "dwy-ai-experience")])])
 '''.replace("URL", URL)
         self.write("packages/DemoCore/Package.swift", self.manifest)
         self.write("packages/DemoCore/Sources/BizFoundation/Rule.swift", "import Foundation\n")
@@ -88,8 +88,17 @@ targets:
         self.assert_rejected("BizFoundation")
 
     def test_core_manifest_cannot_depend_on_ui(self):
-        (self.core / "Package.swift").write_text(self.manifest.replace('name: "CoreKit"', 'name: "DesignKitIOS"'))
-        self.assert_rejected("DesignKitIOS")
+        (self.core / "Package.swift").write_text(self.manifest.replace('name: "ESharedCore"', 'name: "EIOSUI"'))
+        self.assert_rejected("EIOSUI")
+
+    def test_core_manifest_cannot_depend_on_platform_core(self):
+        (self.core / "Package.swift").write_text(self.manifest.replace('name: "ESharedCore"', 'name: "EMacCore"'))
+        self.assert_rejected("EMacCore")
+
+    def test_app_cannot_link_other_platform_core_product(self):
+        spec = self.root / "ios/project.yml"
+        spec.write_text(spec.read_text().replace("dependencies:\n", "dependencies:\n      - package: AppleAppKit\n        product: EMacCore\n"))
+        self.assert_rejected("EMacCore")
 
     def test_project_cannot_compile_other_platform_sources(self):
         self.platform("macos")
@@ -104,8 +113,8 @@ targets:
 
     def test_app_cannot_link_other_platform_ui_product(self):
         spec = self.root / "ios/project.yml"
-        spec.write_text(spec.read_text().replace("dependencies:\n", "dependencies:\n      - package: AppleAppKit\n        product: DesignKitMac\n"))
-        self.assert_rejected("DesignKitMac")
+        spec.write_text(spec.read_text().replace("dependencies:\n", "dependencies:\n      - package: AppleAppKit\n        product: EMacUI\n"))
+        self.assert_rejected("EMacUI")
 
     def test_app_cannot_reference_other_platform_package(self):
         self.platform("macos")

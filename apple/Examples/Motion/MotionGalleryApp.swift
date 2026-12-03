@@ -1,11 +1,15 @@
 import SwiftUI
-import DesignCore
+#if os(iOS)
+import EIOSUI
+#else
+import EMacUI
+#endif
 
 /// 两端共用的原生动效示例；只修改本地展示状态，不访问设备、账户或用户数据。
 @main
 struct MotionGalleryApp: App {
     var body: some Scene {
-        WindowGroup("DesignCore Motion") {
+        WindowGroup("EMotion") {
             MotionExample().frame(minWidth: 320, minHeight: 420)
         }
     }

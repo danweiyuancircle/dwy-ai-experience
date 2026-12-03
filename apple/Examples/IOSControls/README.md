@@ -1,6 +1,6 @@
 # iOS 基础组件展示
 
-最低 iOS 18。应用仅消费 `DesignKitIOS` 公开产品，不依赖 ADBox 或 Mac UI。
+最低 iOS 18。应用仅消费 `EIOSUI` 公开产品，不依赖 ADBox 或 Mac UI。
 
 在仓库根运行：
 
@@ -9,7 +9,7 @@ DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodegen generate --spe
 DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodebuild -project apple/Examples/IOSControls/IOSControls.xcodeproj -scheme IOSControls -destination 'platform=iOS Simulator,name=YOUR_EXISTING_SIMULATOR' test
 ```
 
-将 `YOUR_EXISTING_SIMULATOR` 替换为已有 iOS 18 或更新版本模拟器名称。`IOSControlsTests` 包含 `apple/Tests/DesignKitIOSTests`；macOS 的 `swift test` 不代表这些 UIKit 测试已执行。
+将 `YOUR_EXISTING_SIMULATOR` 替换为已有 iOS 18 或更新版本模拟器名称。`IOSControlsTests` 包含 `apple/Tests/EIOSUITests`；macOS 的 `swift test` 不代表这些 UIKit 测试已执行。
 
 展示包含主题、按钮所有层级/角色/忙碌/禁用、菜单、Optional 单选、禁用与动态候选、分段、开关、普通/密码/搜索输入、字段错误、表单动作区、卡片、设置行、标签值、内容状态、状态 badge、持续/短暂提示、定量/不定量进度及取消阶段。数据均保存在展示视图的内存状态中，不调用业务服务。更改系统语言可查看中英文资源。
 
@@ -31,7 +31,7 @@ DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodebuild -project app
 
 ## 组件 Playground
 
-同一工程的 `IOSPlayground` target（scheme `IOSPlayground`，入口 `apple/Examples/IOSControls/PlaygroundApp/IOSPlaygroundApp.swift`）承载 `DesignKitIOSPlayground` 产品：组件目录、详情预览、示例状态切换与重置、能力与约束说明、可复制 Swift 示例、主题与令牌页。不含在 `IOSControls` 的 UITest 目标内，不改变其界面层级。
+同一工程的 `IOSPlayground` target（scheme `IOSPlayground`，入口 `apple/Examples/IOSControls/PlaygroundApp/IOSPlaygroundApp.swift`）承载 `EIOSPlayground` 产品：组件目录、详情预览、示例状态切换与重置、能力与约束说明、可复制 Swift 示例、主题与令牌页。不含在 `IOSControls` 的 UITest 目标内，不改变其界面层级。
 
 ```sh
 DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodegen generate --spec apple/Examples/IOSControls/project.yml

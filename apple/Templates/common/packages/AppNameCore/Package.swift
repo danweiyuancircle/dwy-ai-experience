@@ -25,10 +25,7 @@ let package = Package(
         .target(
             name: "BizFoundation",
             dependencies: [
-                .product(name: "CoreKit", package: "__PACKAGE_ID__"),
-                .product(name: "L10nKit", package: "__PACKAGE_ID__"),
-                .product(name: "LogKit", package: "__PACKAGE_ID__"),
-                .product(name: "CacheKit", package: "__PACKAGE_ID__"),
+                .product(name: "ESharedCore", package: "__PACKAGE_ID__"),
             ],
             path: "Sources/BizFoundation",
             exclude: ["README.md"]

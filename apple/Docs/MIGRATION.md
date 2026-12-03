@@ -4,8 +4,8 @@ AppleAppKit 已合入开发套件仓库 `dwy-shared`，统一 Git 来源为 `htt
 
 ## 当前目录
 
-- `apple/Sources/Shared/`：跨平台基础能力与 AuthCore。
-- `apple/Sources/iOS/`：iOS UI 基建与 AuthGoogleIOS。
+- `apple/Sources/Shared/`：跨平台基础能力与 ESharedCore。
+- `apple/Sources/iOS/`：iOS UI 基建与 ESocialSignInGoogle。
 - `apple/Sources/macOS/`：macOS UI 基建。
 - `apple/Tests/`：框架、认证与模板生成测试。
 - `apple/Templates/`、`apple/scripts/`、`apple/Docs/`：模板、生成器和接入文档。
@@ -40,7 +40,7 @@ swift build --force-resolved-versions --triple arm64-apple-ios17.0-simulator --s
 | --- | --- |
 | 原统一仓库文件迁移 | 92 个文件均在新位置，未遗漏；另承接旧框架迁移说明。 |
 | SwiftPM 包清单 | 10 个 product、16 个 target，所有 target 路径均位于 `apple/`。 |
-| 完整 Swift 单测 | 43 项通过、0 失败，其中 AuthCoreTests 18 项。 |
+| 完整 Swift 单测 | 43 项通过、0 失败，其中 ESharedCoreTests 18 项。 |
 | 真实模板生成 | iOS、macOS、仓库根覆盖参数共 3 项通过。 |
 | iOS 全产品编译 | 使用真实 iPhoneSimulator SDK 与 `arm64-apple-ios17.0-simulator`，exit 0。 |
 | 依赖锁定 | `Package.resolved` 未改动；复验使用 `--force-resolved-versions`。 |

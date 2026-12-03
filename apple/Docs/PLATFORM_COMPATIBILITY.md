@@ -4,21 +4,21 @@
 
 0.15.0 移除 macOS 工具面板封装。既有面板调用方按场景迁移到 `EAlert`、`EToolWindow` 或原生 `NSPanel`。最低系统版本保持一致。
 
-0.13.0 提供 macOS 26 起的 `BusinessKitMac` 可选产品，多商品购买核心支持 iOS 18 和 macOS 26。验证覆盖 SwiftPM 回归、macOS 26 目标编译、iOS 18 Simulator SDK 的购买核心编译，以及本机示例窗口里的设置、帮助与模拟购买。实际付费、外部登录和系统热键注册由消费项目验收。
+0.13.0 提供 macOS 26 起的 `EMacUI` 可选产品，多商品购买核心支持 iOS 18 和 macOS 26。验证覆盖 SwiftPM 回归、macOS 26 目标编译、iOS 18 Simulator SDK 的购买核心编译，以及本机示例窗口里的设置、帮助与模拟购买。实际付费、外部登录和系统热键注册由消费项目验收。
 
-0.12.0 更新 DesignKitMac 默认配色与字号。在 macOS 27.2.1 和 Xcode 27.2 验证四套配色的对比度、共享卡片的明暗与自定义渲染、AppKit 编辑器字号和新项目模板。真实业务应用的桌面交互与 VoiceOver 仍需按宿主验收。
+0.12.0 更新 EMacUI 默认配色与字号。在 macOS 27.2.1 和 Xcode 27.2 验证四套配色的对比度、共享卡片的明暗与自定义渲染、AppKit 编辑器字号和新项目模板。真实业务应用的桌面交互与 VoiceOver 仍需按宿主验收。
 
-0.11.0 移除 DesignKitMac `eWindowOverlay`，模态弹框改用系统 sheet / alert。在 macOS 27.2.1 / Xcode 27.2 执行 SwiftPM 全量测试与模板回归；Playground sheet 演示的前台交互、macOS 26 桌面及 VoiceOver 未验收，云端结果以同版本 Actions 为准。
+0.11.0 移除 EMacUI `eWindowOverlay`，模态弹框改用系统 sheet / alert。在 macOS 27.2.1 / Xcode 27.2 执行 SwiftPM 全量测试与模板回归；Playground sheet 演示的前台交互、macOS 26 桌面及 VoiceOver 未验收，云端结果以同版本 Actions 为准。
 
 0.10.1 在 macOS 27.2.1 / Xcode 27.2 验证透明模态承载：定向测试覆盖透明像素、鼠标拦截、焦点和 Tab、文本编辑、多行 Return、SwiftUI 面板及底页快捷键、层级和窗口关闭清理。演示窗口确认无整页灰色蒙层、普通输入、底页点击阻断与关闭操作；前台 Command 快捷键验收受自动化工具失焦限制，不作为 GUI 已通过项。macOS 26 前台、VoiceOver、真实输入法组合及外部文件拖放未验收；云端构建与测试以同版本 Actions 结果为准。
 
 0.10.0 在 macOS 27.2.1 / Xcode 27.2 通过 SwiftPM 全量测试和 Playground 双语资源同源检查。新增测试覆盖弹框尺寸和侧栏项定位。应用宿主中的弹框视觉、键盘及焦点行为需在目标系统验收。
 
-0.9.0 发布前本机 macOS 27.2.1 / Xcode 27.2 执行 SwiftPM 全量 269 项 XCTest、34 项模板与架构工具回归通过，DesignKitIOS 在真实 iOS Simulator SDK、iOS 18 部署目标下编译通过。版本与资源同源校验通过。CI 配置新增 macOS 26 / Xcode 26.0.1 和 macOS 27 / Xcode 27.2 ARM64 双环境；云端结果以对应 Actions run 为准。本记录不声明权限系统弹框、真实外设、VoiceOver 或 macOS 26 桌面交互已验收。
+0.9.0 发布前本机 macOS 27.2.1 / Xcode 27.2 执行 SwiftPM 全量 269 项 XCTest、34 项模板与架构工具回归通过，EIOSUI 在真实 iOS Simulator SDK、iOS 18 部署目标下编译通过。版本与资源同源校验通过。CI 配置新增 macOS 26 / Xcode 26.0.1 和 macOS 27 / Xcode 27.2 ARM64 双环境；云端结果以对应 Actions run 为准。本记录不声明权限系统弹框、真实外设、VoiceOver 或 macOS 26 桌面交互已验收。
 
 ## 统一版本与最低支持
 
-远程 SwiftPM 入口是仓库根 `Package.swift`，产品源码统一位于 `apple/Sources/`。共享基础模块、DesignKitIOS、DesignKitMac、认证、购买、同步和可选 Playground 使用同一仓库 tag/revision，不分别发布或混用两个版本。同一消费工程的 SwiftPM 与 Xcode 依赖声明及锁文件须一致；运行时支持还取决于实际选择的产品及其系统能力。
+远程 SwiftPM 入口是仓库根 `Package.swift`，产品源码统一位于 `apple/Sources/`。共享基础模块、EIOSUI、EMacUI、认证、购买、同步和可选 Playground 使用同一仓库 tag/revision，不分别发布或混用两个版本。同一消费工程的 SwiftPM 与 Xcode 依赖声明及锁文件须一致；运行时支持还取决于实际选择的产品及其系统能力。
 
 | 平台 | 自 0.8.0-beta.1 起的最低支持 | 边界 |
 |---|---|---|
@@ -54,7 +54,7 @@ CI 的 iOS 编译使用真实 iPhone simulator SDK，目标 triple 为 `arm64-ap
 
 ### iOS 组件工程历史模拟器记录
 
-以下只针对 `apple/Examples/IOSControls/` 及相关 DesignKitIOS 测试，不覆盖认证、购买、同步或消费 App 的完整业务。来源：`apple/Docs/UI_FOUNDATION_IMPLEMENTATION.md`。
+以下只针对 `apple/Examples/IOSControls/` 及相关 EIOSUI 测试，不覆盖认证、购买、同步或消费 App 的完整业务。来源：`apple/Docs/UI_FOUNDATION_IMPLEMENTATION.md`。
 
 | 实际模拟器 runtime | 记录与所属阶段 | 限制 |
 |---|---|---|
@@ -78,7 +78,7 @@ EMenu / EPicker 的可选图标显示适配以 `0.8.0-beta.4` 为基线，版本
 |---|---|
 | 改动范围 | EMenu 在原生 Menu 整体默认应用 `.titleAndIcon`，保留 Label 的图文；纯 Text 不制造图标，调用方可在 label 闭包内用 `.iconOnly` 覆盖。EPicker 仅 menu 分支采用该策略，segmented 保持原行为；公开签名未变 |
 | SDK 编译 | Xcode 27.2（27B52）、macOS SDK 27.2；MacControlsGallery 构建与签名验证通过。本轮未触发新的 CI，不能借历史 CI 宣称本次源码已通过 macOS 26 runner |
-| 自动化测试 | 最终实现于本机 macOS 27.2.1 arm64 通过 DesignKitMac 19 项、Playground 7 项，共 26 项定向测试；不是本次全库测试。22 份 fixture 与 44 份双语文档同源检查通过 |
+| 自动化测试 | 最终实现于本机 macOS 27.2.1 arm64 通过 EMacUI 19 项、Playground 7 项，共 26 项定向测试；不是本次全库测试。22 份 fixture 与 44 份双语文档同源检查通过 |
 | macOS 27.2.1 前台交互 | 候选实现曾确认普通 SF 图标菜单显示、纯 Text 菜单的 AX 内容及执行计数从 0 到 1；最终调整为 Menu 整体策略后，分组、子菜单和 Picker 的完整 GUI 复核尚未完成。CUA 打开 nativeMenu 后返回 `timeoutReached`，重开后仍无法获取窗口；不能把候选局部证据或 AX identifier 当作最终图标截图与全部交互通过 |
 | macOS 26 兼容 | 本项运行未验；本机 27 构建、测试与候选交互均不能替代最低系统现场验收 |
 | iOS / iPadOS | 无本轮源码行为改动，也无本轮新增运行测试；保持平台分离，不把 Mac 结果解释为 iOS 已适配 |

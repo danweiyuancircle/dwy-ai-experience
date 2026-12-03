@@ -1,9 +1,6 @@
 import AppKit
-import BusinessKitMac
+import EMacUI
 import BizFoundation
-import L10nKit
-import LogKit
-import PurchaseCore
 import StoreKit
 import SwiftUI
 

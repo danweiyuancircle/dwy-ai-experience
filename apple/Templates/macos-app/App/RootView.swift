@@ -1,11 +1,6 @@
 import SwiftUI
-import BusinessKitMac
-import PurchaseCore
+import EMacUI
 import StoreKit
-import DesignCore
-import DesignKitMac
-import L10nKit
-import LogKit
 
 // MARK: - ① App 层 · 根路由
 
@@ -64,7 +59,7 @@ struct RootView: View {
             }
         }
         .macPaywall(isPresented: $showPaywall, configuration: PaywallConfiguration.make(locale: localization.locale),
-                    store: MacPaywallStore(lifetimeStore: store))
+                    store: EPurchaseStore(lifetimeStore: store))
         .onAppear {
             AppLog.logger(category: "ui").info("RootView appear")
             ReviewPrompt.recordLaunch(requestReview: requestReview)

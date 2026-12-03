@@ -1,6 +1,5 @@
-import BusinessKitMac
+import EMacUI
 import BizFoundation
-import L10nKit
 import SwiftUI
 
 /// 模板的 StoreKit 目录只配置了买断；增加订阅时传入对应的真实商品和计费周期。

@@ -6,7 +6,7 @@
 
 | 范围 | iOS 18+ | macOS 26+ Apple Silicon |
 |---|---|---|
-| 产品 | DesignKitIOS | DesignKitMac |
+| 产品 | EIOSUI | EMacUI |
 | 源码 | `apple/Sources/iOS/edesign-kit/` | `apple/Sources/macOS/edesign-kit/` |
 | 主题 | EControlTheme、EAccentColors | EControlTheme、ESemanticColors、ETypography、ESpacing |
 | 操作 | EButton、EIconAction、EMenu、EActionGroup | EButton、EIconAction、EMenu、EActionGroup |
@@ -16,11 +16,11 @@
 | 反馈 | ENotice、ENoticeCenter、ENoticeHost、EToast、EInlineNotice、EProgressValue、ETaskProgress | ENotice、EToastMessage、EToast、EProgressFraction、ETaskProgress |
 | 独立示例 | `apple/Examples/IOSControls/` | `apple/Examples/MacControls/` |
 
-两端只共享已有 DesignCore 语义，不互相依赖；不引用 ADBox。未新增运行时依赖。已有 ThemeManager 与持久化键保持原样，控件主题只承载值，业务服务和任务不进入 Environment 默认值。
+两端只共享已有 EMacUI / EIOSUI 语义，不互相依赖；不引用 ADBox。未新增运行时依赖。已有 ThemeManager 与持久化键保持原样，控件主题只承载值，业务服务和任务不进入 Environment 默认值。
 
 ### E 前缀命名
 
-首批未发布 API 统一使用 E 前缀，主题修饰器使用 `eControlTheme` / `eControlPlacement`。平台由所导入的模块区分：iOS 导入 DesignKitIOS，Mac 导入 DesignKitMac；同名 EButton 仍是两端各自实现，不表示已经共享了控件源码。跨平台应用按平台选择 import，需要同时导入时使用模块限定名，例如 `DesignKitMac.EButton`。
+首批未发布 API 统一使用 E 前缀，主题修饰器使用 `eControlTheme` / `eControlPlacement`。平台由所导入的模块区分：iOS 导入 EIOSUI，Mac 导入 EMacUI；同名 EButton 仍是两端各自实现，不表示已经共享了控件源码。跨平台应用按平台选择 import，需要同时导入时使用模块限定名，例如 `EMacUI.EButton`。
 
 这次直接替换未发布的旧前缀，不保留旧名称别名。组件源文件、示例、测试及本文档同步采用新名称；产品名、target、平台目录和既有 ThemeManager 不改名。
 
@@ -42,7 +42,7 @@ iOS 完整入口见 `apple/Examples/IOSControls/IOSControlsApp.swift`；包含�
 
 ```sh
 # 仓库根：Mac 定向与完整回归
-DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer swift test --filter DesignKitMacTests
+DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer swift test --filter EMacUITests
 DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer swift test
 DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer swift run MacControlsGallery
 python3 -m unittest discover -s apple/Tests -p 'test_*.py'
@@ -60,7 +60,7 @@ DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodegen generate
 |---|---|
 | 根 SwiftPM 完整测试 | 本机 macOS 27.2.1：216 项通过，其中 Mac 组件 14 项；iOS 条件测试在 Mac 不计入覆盖 |
 | Mac 组件定向测试 | 14 项通过：默认主题/四种外观对比、长文案/字号、进度边界、原生 Combo 配置与回调/候选/组合文本、提示生命周期与 locale/bundle |
-| iOS 独立工程 | Swift 6 包编译和签名测试构建通过，只链接 DesignKitIOS；未以独立 typecheck 替代工程构建 |
+| iOS 独立工程 | Swift 6 包编译和签名测试构建通过，只链接 EIOSUI；未以独立 typecheck 替代工程构建 |
 | iOS 18.6 | 12 项单元测试、3 项 XCUITest 通过 |
 | iOS 26.5 | 同一组 12+3 项通过 |
 | iOS 27.0 | 同一组 12+3 项通过 |
@@ -100,8 +100,8 @@ DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodegen generate
 
 新增公开字段壳 EFieldShell、支持原文和提示级别的 EToastMessage，以及 EComboBox 的可选双向焦点绑定与原生语义字号。EToastTitle 明确区分本地化资源和用户原文；直接读取旧 title 属性的消费者须适配枚举。
 
-可选产品 DesignKitMacPlayground 单向依赖 DesignKitMac，覆盖全部 22 个可视组件；每项含直接编译的 fixture、双语约束说明与可复制源码。脚本检查源码和复制资源逐字一致，目录使用稳定 ID 和辅助功能标识。统一预览设置位于窗口顶部，切换组件保留；详情默认显示预览与用途摘要，完整说明和代码折叠。预览通过独立 NSHostingView 局部覆盖环境，不修改 ThemeManager、NSApp.appearance 或用户偏好。接入与维护见 `apple/Sources/macOS/edesign-kit-mac-playground/README.md`。
+可选产品 EMacPlayground 单向依赖 EMacUI，覆盖全部 22 个可视组件；每项含直接编译的 fixture、双语约束说明与可复制源码。脚本检查源码和复制资源逐字一致，目录使用稳定 ID 和辅助功能标识。统一预览设置位于窗口顶部，切换组件保留；详情默认显示预览与用途摘要，完整说明和代码折叠。预览通过独立 NSHostingView 局部覆盖环境，不修改 ThemeManager、NSApp.appearance 或用户偏好。接入与维护见 `apple/Sources/macOS/edesign-kit-mac-playground/README.md`。
 
 本机完整 SwiftPM 227 项通过；实际窗口验证了统一外观设置在切换组件后保留，深色只改变预览子树，具体操作与结果的辅助功能标识不再被祖先覆盖。基础库现场下拉验收仍有 CUA 超时边界，不宣称完整鼠标/IME/VoiceOver 矩阵通过。
 
-ADBox 在自己的 MacUI 模块组合 Pro 动作、代理表单等项目展示；权益、设备操作、持久化与任务归属留在应用。开发工程单独链接 Playground 产品，正式基准工程不链接；iOS 的可选 `DesignKitIOSPlayground` 同理（见 `apple/Sources/iOS/edesign-kit-ios-playground/README.md`）。应用集成验证及数据保护证据由 ADBox 项目记录，基础库测试不代表业务页面已验收。
+ADBox 在自己的 MacUI 模块组合 Pro 动作、代理表单等项目展示；权益、设备操作、持久化与任务归属留在应用。开发工程单独链接 Playground 产品，正式基准工程不链接；iOS 的可选 `EIOSPlayground` 同理（见 `apple/Sources/iOS/edesign-kit-ios-playground/README.md`）。应用集成验证及数据保护证据由 ADBox 项目记录，基础库测试不代表业务页面已验收。

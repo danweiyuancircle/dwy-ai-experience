@@ -1,6 +1,6 @@
-# SyncCore：iOS/macOS 本地优先同步
+# ESync：iOS/macOS 本地优先同步
 
-支持 iOS 17+、macOS 15+。通过根 SwiftPM 包的 `SyncCore` 产品使用，内部使用 GRDB 7.11.1。公开 API 不暴露 GRDB，不依赖 UI 框架或特定认证 SDK。
+支持 iOS 17+、macOS 15+。通过根 SwiftPM 包的 `ESync` 产品使用，内部使用 GRDB 7.11.1。公开 API 不暴露 GRDB，不依赖 UI 框架或特定认证 SDK。
 
 ## 应用接入合同
 
@@ -11,7 +11,7 @@
 5. 在登录完成、进入前台、网络恢复时调用 `start()`；它也观察后续本地待上传修改。需要开启观察并等待本轮结果时，使用 `try await startAndSynchronize()`，不要串联 `start()` 与 `synchronize()`，否则快速失败时可能另起自动轮次。`changes()` 仍发布所有存储提交，协调器只消费其中递增的 `localChangeSequence`，pull、回执和冲突对账不会自行开启下一轮。仅手动刷新已运行的协调器可 `try await synchronize()`。需要获取结果的调用直接收到错误，自动触发按 `SyncRetryPolicy` 执行有限退避重试。
 6. 在退出、切号或释放账号界面前调用 `pause()`，再卸载对应 Store。暂停后用 `start()` 恢复；不要复用旧账号协调器访问新账号库。
 
-在线服务器必须注册对应 kind 的封闭 payload schema。客户端注册新类型不会自动扩展服务端业务能力。各应用在自己的服务端包定义模型、固定 ID 和类型生命周期；SyncCore 不含平台名或产品配置。
+在线服务器必须注册对应 kind 的封闭 payload schema。客户端注册新类型不会自动扩展服务端业务能力。各应用在自己的服务端包定义模型、固定 ID 和类型生命周期；ESync 不含平台名或产品配置。
 
 ## 数据与同步语义
 
@@ -56,7 +56,7 @@
 
 ## 通用生命周期
 
-应用根层持有 `@MainActor SyncLifecycleDriver`，通过 `onForeground`/`onBackground` 注入当前账号的启动与有界收尾动作；场景入口调用 `await driver.foreground()` 和 `await driver.background()`，业务页面无需接触同步。driver 在现有 SyncCore 内使用系统 Network 监听网络，首次可用或不可用到可用仅在前台调用 `onForeground`，后台网络恢复不会重启同步。释放 driver 时取消监听。`monitorNetwork: false` 与 `connectivityChanged(isAvailable:)` 可用于宿主自管网络或确定性测试，无须新 package 或依赖。
+应用根层持有 `@MainActor SyncLifecycleDriver`，通过 `onForeground`/`onBackground` 注入当前账号的启动与有界收尾动作；场景入口调用 `await driver.foreground()` 和 `await driver.background()`，业务页面无需接触同步。driver 在现有 ESync 内使用系统 Network 监听网络，首次可用或不可用到可用仅在前台调用 `onForeground`，后台网络恢复不会重启同步。释放 driver 时取消监听。`monitorNetwork: false` 与 `connectivityChanged(isAvailable:)` 可用于宿主自管网络或确定性测试，无须新 package 或依赖。
 
 框架不保证应用挂起后仍在后台同步，也不提供服务器实时推送；宿主在前台/网络恢复时触发即可继续。
 
@@ -68,7 +68,7 @@
 - 旧 UserDefaults 导入由各应用适配：先保留原始 Data，区分不存在与损坏，完整解码、校验后导入并记收据，不能长期双写。
 - Token 过期时已挂载账号库仍能编辑；显式退出后卸载账号库，展示独立游客空间。重新认证同账号后再挂载旧库。
 - deviceID 变化时普通同步暂停。调用 `recoverDeviceIdentity()` 先拉取，再隔离旧冻结操作为需要显式处理的恢复冲突；不使用新设备身份重放旧 operationID。调用前后宿主必须保证当前认证身份稳定。
-- SQLite 不保存 access/refresh token，也不实现端到端加密。认证密钥继续交给现有 Keychain/AuthCore。宿主负责应用沙盒、Data Protection 与备份政策。
+- SQLite 不保存 access/refresh token，也不实现端到端加密。认证密钥继续交给现有 Keychain/ESharedCore。宿主负责应用沙盒、Data Protection 与备份政策。
 
 ## 范围与验收边界
 

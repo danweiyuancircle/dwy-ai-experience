@@ -13,7 +13,7 @@ targets:
       - path: MotionGalleryApp.swift
     dependencies:
       - package: AppleAppKit
-        product: DesignCore
+        product: EIOSUI
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.dwy.motion-gallery

@@ -1,10 +1,5 @@
 import SwiftUI
-import BusinessKitMac
-import DesignCore
-import DesignKitMac
-import L10nKit
-import LogKit
-import PurchaseCore
+import EMacUI
 import BizFoundation
 
 // MARK: - ① App 层

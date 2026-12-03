@@ -10,7 +10,18 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 APPKIT = "https://github.com/danweiyuancircle/dwy-ai-experience"
-UI_MODULES = {"SwiftUI", "UIKit", "AppKit", "StoreKit", "PurchaseCore", "DesignCore"}
+UI_MODULES = {"SwiftUI", "UIKit", "AppKit", "StoreKit", "EDesignCore"}
+# AppleAppKit 按平台拆分的模块；ESharedCore、ESync、ESocialSignIn* 两端共用，不在此列。
+MAC_MODULES = {"AppKit", "EMacCore", "EMacUI", "EMacPlayground", "MacUI"}
+IOS_MODULES = {"UIKit", "EIOSCore", "EIOSUI", "EIOSPlayground", "IOSUI"}
+
+
+def mac_only(module):
+    return module in MAC_MODULES
+
+
+def ios_only(module):
+    return module in IOS_MODULES or module.startswith("EIOSPermission")
 
 
 def run_json(arguments):
@@ -175,7 +186,7 @@ def check(root):
                 compiled_by_package.setdefault(file, []).append((path, name, target["type"]))
 
     def forbidden(module):
-        return module in UI_MODULES or module.startswith("DesignKit") or module.endswith("UI") or module in app_modules
+        return module in UI_MODULES or module.endswith("UI") or mac_only(module) or ios_only(module) or module in app_modules
 
     for file, owners in compiled_by_package.items():
         if len(owners) > 1:
@@ -202,9 +213,9 @@ def check(root):
                     owner = target_modules.get(module)
                     if is_core and (forbidden(module) or owner in ("ios", "macos")):
                         report(file, f"{name}（③ BizFoundation）禁止 import {module}")
-                    if platform == "ios" and (module in {"AppKit", "DesignKitMac", "MacUI"} or owner == "macos"):
+                    if platform == "ios" and (mac_only(module) or owner == "macos"):
                         report(file, f"iOS 禁止 import {module}")
-                    if platform == "macos" and (module in {"UIKit", "DesignKitIOS", "IOSUI"} or owner == "ios"):
+                    if platform == "macos" and (ios_only(module) or owner == "ios"):
                         report(file, f"macOS 禁止 import {module}")
 
     for platform, project in projects.items():
@@ -242,9 +253,9 @@ def check(root):
             for dependency in target.get("dependencies", []):
                 module = dependency.get("product", dependency.get("target", dependency.get("package", "")))
                 owner = target_modules.get(module)
-                if platform == "ios" and (module in {"DesignKitMac", "MacUI", "AuthGoogleMac", "PermissionMac"} or owner == "macos"):
+                if platform == "ios" and (mac_only(module) or owner == "macos"):
                     report(spec, f"iOS 禁止链接另一平台 product {module}")
-                if platform == "macos" and (module in {"DesignKitIOS", "IOSUI", "AuthGoogleIOS", "AuthAppleIOS", "PermissionIOS"} or owner == "ios"):
+                if platform == "macos" and (ios_only(module) or owner == "ios"):
                     report(spec, f"macOS 禁止链接另一平台 product {module}")
             for entry in target.get("sources", []):
                 value = {"path": entry} if isinstance(entry, str) else entry
@@ -264,9 +275,9 @@ def check(root):
                     app_files.add(file)
                     for module in imports(file):
                         owner = target_modules.get(module)
-                        if platform == "ios" and (module in {"AppKit", "DesignKitMac", "MacUI"} or owner == "macos"):
+                        if platform == "ios" and (mac_only(module) or owner == "macos"):
                             report(file, f"iOS 禁止 import {module}")
-                        if platform == "macos" and (module in {"UIKit", "DesignKitIOS", "IOSUI"} or owner == "ios"):
+                        if platform == "macos" and (ios_only(module) or owner == "ios"):
                             report(file, f"macOS 禁止 import {module}")
         for directory in ("App", "Features", "BusinessUI"):
             for file in (spec.parent / directory).rglob("*.swift"):

@@ -1,6 +1,6 @@
 import AppKit
 import SwiftUI
-import DesignKitMacPlayground
+import EMacPlayground
 
 /// 独立宿主只拥有窗口与激活；目录、说明和可运行示例与嵌入产品共用。
 @main

@@ -9,7 +9,7 @@
 - ③ BizFoundation：`packages/__APP_NAME__Core/Sources/BizFoundation` 保存 UI 无关的业务规则、模型、协议与共享服务；本端产品平台适配按需放 ios/Platform 或 macos/Platform。
 - ④ Foundation：AppleAppKit 的实际通用产品，不复制源码，不建立空层锚点。产品平台包不是第五层。
 
-共享核心不得依赖 SwiftUI/UIKit/AppKit、App、DesignKit 或具体平台实现。App 创建平台实现并按协议注入；不把两端 Store、窗口与路由混进共享核心。Feature 不直接访问另一 Feature 内部页面或状态。
+共享核心不得依赖 SwiftUI/UIKit/AppKit、App、EMacUI/EIOSUI、EMacCore/EIOSCore 或具体平台实现。App 创建平台实现并按协议注入；不把两端 Store、窗口与路由混进共享核心。Feature 不直接访问另一 Feature 内部页面或状态。
 
 ## 工程与依赖
 

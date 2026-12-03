@@ -1,19 +1,19 @@
 # macOS 可选 Google 账号
 
-宿主链接 `AuthCore`、`AuthGoogleMac`，不在启动时调用交互式 `signIn()`。Google SDK 只提供 ID token，后端交换结果中的用户 UUID 才是应用账号身份。
+宿主链接 `ESharedCore`、`ESocialSignInGoogle`，不在启动时调用交互式 `signIn()`。Google SDK 只提供 ID token，后端交换结果中的用户 UUID 才是应用账号身份。
 
 ```swift
 import AppKit
-import AuthCore
-import AuthGoogleMac
+import ESharedCore
+import ESocialSignInGoogle
 
 /// namespace 使用宿主应用独立标识；window 必须是用户发起登录的窗口。
 @MainActor
 func makeSession(window: NSWindow, backendURL: URL, namespace: String,
                  clientID: String, serverClientID: String) throws
-    -> (AuthSessionStore, MacGoogleSignInProvider) {
+    -> (AuthSessionStore, EGoogleSignInProvider) {
     let configuration = try MacGoogleSignInConfiguration(clientID: clientID, serverClientID: serverClientID)
-    let provider = MacGoogleSignInProvider(configuration: configuration, presentingWindow: { [weak window] in window })
+    let provider = EGoogleSignInProvider(configuration: configuration, presentingWindow: { [weak window] in window })
     let session = AuthSessionStore(
         backend: try AppCloudAuthClient(baseURL: backendURL),
         provider: provider,

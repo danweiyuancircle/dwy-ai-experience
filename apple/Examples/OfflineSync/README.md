@@ -4,7 +4,7 @@
 
 ```swift
 import Foundation
-import SyncCore
+import ESync
 
 /// 购物项只保存业务字段，UUID 与同步元数据由框架独立管理。
 struct ShoppingItem: Codable, Sendable {

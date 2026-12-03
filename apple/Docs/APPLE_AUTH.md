@@ -1,6 +1,6 @@
 # 原生 Apple 登录
 
-SwiftPM 产品：`AuthCore` 与 `AuthAppleIOS`。原生适配最低 iOS 17，不引入第三方 SDK。Apple 能力通过独立 `AppleAuthBackend` 协议声明，现有 `AuthBackend`、Google 与邮箱调用保持兼容。
+SwiftPM 产品：`ESharedCore` 与 `ESharedCore`。原生适配最低 iOS 17，不引入第三方 SDK。Apple 能力通过独立 `AppleAuthBackend` 协议声明，现有 `AuthBackend`、Google 与邮箱调用保持兼容。
 
 ## 固定版本安装
 
@@ -9,8 +9,8 @@ SwiftPM 产品：`AuthCore` 与 `AuthAppleIOS`。原生适配最低 iOS 17，不
 ```swift
 .package(url: "https://github.com/danweiyuancircle/dwy-ai-experience.git", exact: "0.6.0")
 // 宿主 target.dependencies:
-.product(name: "AuthCore", package: "dwy-ai-experience"),
-.product(name: "AuthAppleIOS", package: "dwy-ai-experience")
+.product(name: "ESharedCore", package: "dwy-ai-experience"),
+.product(name: "ESharedCore", package: "dwy-ai-experience")
 ```
 
 后端安装和装配见 [Apple 后端接入](../../docs/apple-auth-integration.md)。共享 SDK 不读取某个产品的配置；后端 URL、namespace、当前窗口全部由宿主提供。
@@ -20,7 +20,7 @@ SwiftPM 产品：`AuthCore` 与 `AuthAppleIOS`。原生适配最低 iOS 17，不
 宿主为每个应用保留独立 Bundle ID、Sign in with Apple capability、签名、后端应用配置和 Keychain namespace。先使用对应应用的完整服务 URL 创建会话：
 
 ```swift
-import AuthCore
+import ESharedCore
 import Foundation
 
 @MainActor
@@ -47,8 +47,8 @@ Keychain 只保存本应用 refresh token。Apple identity token 和 authorizati
 
 ```swift
 import AuthenticationServices
-import AuthAppleIOS
-import AuthCore
+import ESharedCore
+import ESharedCore
 import UIKit
 
 @MainActor

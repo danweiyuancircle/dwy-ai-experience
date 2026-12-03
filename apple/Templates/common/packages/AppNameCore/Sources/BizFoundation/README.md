@@ -8,6 +8,6 @@
 
 业务 UI 放在本端 BusinessUI（②）并编入 App target；平台业务实现按需放本端 Platform（③），不放进共享逻辑 target。
 
-依赖 ④：`CoreKit` / `L10nKit` / `LogKit` / `CacheKit`（骨架 product）。
+依赖 ④：`ESharedCore`（两端共享的纯逻辑能力，一次引入）。
 
 扩展示例：`Session/`、`Models/`、`Services/` 子目录。

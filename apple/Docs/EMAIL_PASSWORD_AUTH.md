@@ -1,13 +1,13 @@
 # 邮箱密码认证组件
 
-SwiftPM 产品：`AuthCore`、`AuthUI`。iOS 与 macOS 共用邮箱表单、Google 官方控件与 Apple 登录入口；宿主提供同一账号仓储的业务动作。
+SwiftPM 产品：`ESharedCore`、`EIOSUI`。iOS 与 macOS 共用邮箱表单、Google 官方控件与 Apple 登录入口；宿主提供同一账号仓储的业务动作。
 
 ## 宿主接入
 
 ```swift
 import SwiftUI
-import AuthCore
-import AuthUI
+import ESharedCore
+import EIOSUI
 
 @MainActor
 struct SignInScreen: View {
@@ -52,7 +52,7 @@ func makeAuthSession(baseURL: URL, namespace: String) throws -> AuthSessionStore
 
 邮箱统一去除首尾空白并转小写，不修改 Gmail 点号或 `+tag`。新密码至少15个 Unicode 标量、最多72个 UTF-8 字节；密码不去空格、不截断。登录只要求非空且不超过72字节，以便兼容已有凭据。前后端均校验。
 
-`AuthRegistrationError.installationError` 区分“注册失败”与“注册已完成、凭据安装失败”。调用 AuthCore 自建 UI 的宿主同样需要处理这个分支。
+`AuthRegistrationError.installationError` 区分“注册失败”与“注册已完成、凭据安装失败”。调用 ESharedCore 自建 UI 的宿主同样需要处理这个分支。
 
 ## 服务端与长期登录
 
@@ -68,7 +68,7 @@ func makeAuthSession(baseURL: URL, namespace: String) throws -> AuthSessionStore
 
 短暂网络失败不删除本地 refresh token。服务器已轮换但客户端未收到/未保存返回值时，仍受一次性 refresh 和重放检测约束，不能保证任何弱网中断后都无需重新登录。
 
-本组件不提供业务同步或付费权益判断。`AuthFlowView(actions:configuration:googleSignIn:appleSignIn:onAuthenticated:onCancel:)` 允许宿主注入业务动作。Google 凭据由 `AuthGoogleIOS` / `AuthGoogleMac` 获取；Apple 登录动作调用 `AuthSessionStore.signInWithApple(provider:)`，沿用服务端挑战、原始 nonce 与授权码兑换流程，见 `apple/Docs/APPLE_AUTH.md`。
+本组件不提供业务同步或付费权益判断。`AuthFlowView(actions:configuration:googleSignIn:appleSignIn:onAuthenticated:onCancel:)` 允许宿主注入业务动作。Google 凭据由 `ESocialSignInGoogle` / `ESocialSignInGoogle` 获取；Apple 登录动作调用 `AuthSessionStore.signInWithApple(provider:)`，沿用服务端挑战、原始 nonce 与授权码兑换流程，见 `apple/Docs/APPLE_AUTH.md`。
 
 需要业务准入的宿主给 `AppCloudAuthClient` 注入 `admissionProofProvider`。邮箱注册/登录、Google/外部登录、Apple 专用登录、refresh 和轮换会话的邮箱更新每次重新读取证明并提交 `admission_proof`，上限 131072 字节；失败时不发送身份凭据。发码和密码重置不附带证明。服务端显式配置 `AuthAdmission` 后，在同一业务事务内完成主体、准入绑定和会话签发。未配置此扩展的宿主行为不变。
 

@@ -7,7 +7,7 @@
 ## 平台目标
 
 - iOS / iPadOS 18.0 起；基线回归覆盖 iOS 18 和当前最新支持的大版本。iOS 26 是玻璃首次引入节点，相关组件保留该节点的覆盖；与最新版本相同时去重，其他版本仅在有已知差异时增加。
-- `DesignKitIOS` 只负责平台 UI。业务配置留调用方；公共语义和现有主题枚举沿用 `DesignCore`。
+- `EIOSUI` 只负责平台 UI。业务配置留调用方；公共语义和现有主题枚举沿用 `EMacUI / EIOSUI`。
 - iOS 26 用原生 Liquid Glass；iOS 18 使用标准原生样式或已有可读实色设计。可用性判断集中在库内部，不散落业务页面，不把普通模糊伪称玻璃。
 - iPhone、iPad、安全区、横竖屏、系统键盘、Dynamic Type、VoiceOver、外接键盘与指针都属于验收范围；不以屏幕尺寸推断只有触摸输入。
 
@@ -76,7 +76,7 @@
 
 ## 已实现的系统弹框
 
-`DesignKitIOS` 提供 `EAlert`、`EConfirm`、`EErrorAlert` 三个公开 `ViewModifier`，均使用 SwiftUI 原生 alert，支持 iOS / iPadOS 18+。以 `.modifier(...)` 挂载到当前 scene 内的稳定视图；不需要全局弹框管理器，不查找 key window。
+`EIOSUI` 提供 `EAlert`、`EConfirm`、`EErrorAlert` 三个公开 `ViewModifier`，均使用 SwiftUI 原生 alert，支持 iOS / iPadOS 18+。以 `.modifier(...)` 挂载到当前 scene 内的稳定视图；不需要全局弹框管理器，不查找 key window。
 
 | 组件 | 状态与动作 |
 |---|---|
@@ -86,7 +86,7 @@
 
 ```swift
 import SwiftUI
-import DesignKitIOS
+import EIOSUI
 
 struct DialogExample: View {
     @State private var showInformation = false

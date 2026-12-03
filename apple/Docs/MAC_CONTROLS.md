@@ -1,4 +1,4 @@
-# DesignKitMac 原型接入与状态
+# EMacUI 原型接入与状态
 
 本轮已转为 iOS / macOS 分别设计、抽取的方案。总览见 `apple/Docs/DESIGN_SYSTEMS.md`，Mac 规范见 `apple/Docs/MACOS_DESIGN_SYSTEM.md`。0.8.0-beta.3 包含下述中性玻璃着色修正；锁定旧标签的应用须显式升级后才会生效。
 
@@ -18,11 +18,11 @@ EPicker 仅在 menu 分支使用图文策略，原生 tag、选中勾号、禁�
 
 最低支持及各版本的编译、运行与未验范围统一记录在 `apple/Docs/PLATFORM_COMPATIBILITY.md`。锁定 0.8.0-beta.4 的消费项目须显式升级至 0.8.0-beta.5 才获得此改动。
 
-以下代码可放在已链接当前源码 DesignKitMac 的 Mac target 中；部署最低 macOS 26。独立完整应用位于 `apple/Examples/MacControls/Sources/MacControlsGallery/MacControlsGallery.swift`。
+以下代码可放在已链接当前源码 EMacUI 的 Mac target 中；部署最低 macOS 26。独立完整应用位于 `apple/Examples/MacControls/Sources/MacControlsGallery/MacControlsGallery.swift`。
 
 ```swift
 import SwiftUI
-import DesignKitMac
+import EMacUI
 
 struct ControlsExample: View {
     @State private var name = ""
@@ -56,7 +56,7 @@ struct ControlsExample: View {
 根仓库执行：
 
 ```sh
-DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcrun swift test --filter DesignKitMacTests
+DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcrun swift test --filter EMacUITests
 DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcrun swift run MacControlsGallery
 python3 -m unittest apple/Tests/test_templates.py
 ```

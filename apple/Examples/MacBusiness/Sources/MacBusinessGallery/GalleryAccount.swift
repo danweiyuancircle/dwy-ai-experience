@@ -1,4 +1,4 @@
-import AuthCore
+import ESharedCore
 import Foundation
 
 @MainActor
