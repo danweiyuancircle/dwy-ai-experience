@@ -8,11 +8,14 @@ import { interactiveSelect, scanRules, scanSkills } from '../src/sync.js'
 import { syncAll } from '../src/sync-all.js'
 
 const source = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../templates/ai-tools')
-const expected = ['dwy-python-development', 'dwy-python-architecture', 'dwy-python-fastapi', 'dwy-python-appkit', 'dwy-vue-development', 'dwy-vue-architecture', 'dwy-vue-appkit', 'dwy-apple-appkit', 'dwy-android-development', 'dwy-android-architecture', 'dwy-flutter-development', 'dwy-harmony-development', 'dwy-postgres', 'dwy-redis', 'dwy-alembic']
+const expected = ['dwy-python-development', 'dwy-python-architecture', 'dwy-python-fastapi', 'dwy-python-appkit', 'dwy-vue-development', 'dwy-vue-architecture', 'dwy-vue-appkit', 'dwy-apple-appkit', 'dwy-android-development', 'dwy-android-architecture', 'dwy-flutter-development', 'dwy-harmony-development', 'dwy-harmony-architecture', 'dwy-postgres', 'dwy-redis', 'dwy-alembic']
 
 test('语言与基础库技能可发现，引用资料存在，Python 和 Vue 规则已迁移', async () => {
   const skills = await scanSkills(source)
   assert.equal(skills.some(skill => skill.name === 'dwy-python-api'), false)
+  for (const name of ['dwy-harmony-development', 'dwy-harmony-architecture']) {
+    assert.equal(skills.find(item => item.name === name)?.category, 'HarmonyOS')
+  }
   for (const name of expected) {
     const skill = skills.find(item => item.name === name)
     assert.ok(skill, `缺少 ${name}`)
@@ -76,6 +79,35 @@ test('多条旧托管规则清理后保留项目手写内容和未知规则', as
   assert.match(content, /custom\.md/)
   for (const name of names) assert.ok(!content.includes(`dwy-rule: ${name}`), name)
   await assert.rejects(fs.access(path.join(projectDir, '.agents/skills/dwy-android-development/SKILL.md')))
+})
+
+test('鸿蒙 Skill 移到普通分类后仍可迁移旧 Claude Rules', async t => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'dwy-harmony-rule-migration-'))
+  t.after(() => fs.rm(root, { recursive: true, force: true }))
+  const projectDir = path.join(root, 'project'), homeDir = path.join(root, 'home')
+  const ruleDir = path.join(projectDir, '.claude', 'rules')
+  const stateDir = path.join(projectDir, '.dwy')
+  await fs.mkdir(ruleDir, { recursive: true })
+  await fs.mkdir(stateDir, { recursive: true })
+  const skill = (await scanSkills(source)).find(item => item.name === 'dwy-harmony-development')
+  assert.ok(skill)
+  const managed = ['dwy-arkts-strict.md', 'dwy-arkts-ui-build.md', 'dwy-arkts-ui-design.md']
+  const customized = 'dwy-harmony-pitfalls.md'
+  for (const name of managed) {
+    await fs.copyFile(path.join(skill.sourcePath, 'references', name), path.join(ruleDir, name))
+  }
+  await fs.access(path.join(skill.sourcePath, 'references', customized))
+  const customContent = '# 项目补充的鸿蒙规则\n'
+  await fs.writeFile(path.join(ruleDir, customized), customContent)
+  await fs.writeFile(path.join(stateDir, 'sync-state.json'), JSON.stringify({ version: 1, platforms: {
+    claude: { skills: [], rules: [...managed, customized], hooks: [], commands: [] },
+  } }))
+  await syncAll({ sourceDir: source, projectDir, homeDir, codexHome: path.join(homeDir, '.codex'),
+    scope: 'project', selectedPlatforms: ['claude'], contentTypes: ['skills', 'rules'], confirmed: true,
+    selected: { skills: [{ name: skill.name }], rules: [] } })
+  assert.deepEqual(await fs.readdir(ruleDir), [customized])
+  assert.equal(await fs.readFile(path.join(ruleDir, customized), 'utf8'), customContent)
+  await fs.access(path.join(projectDir, '.claude/skills', skill.name, 'SKILL.md'))
 })
 
 test('Cursor 不支持 Skills，迁移时保留历史 Cursor 规则', async t => {

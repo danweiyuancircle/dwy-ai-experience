@@ -30,7 +30,9 @@ Python 基础库统一选择 `dwy-python-appkit`，覆盖 EAPI、认证、支付
 
 不再单独选择内容类型。Skills 用左右键切分类、上下键移动、Space 勾选、`a` 全选或清空当前分类；Enter 确认当前步骤，Esc 或 Ctrl+C 取消。
 
-`dwy sync --show-hidden` 在选择页显示「隐藏」Tab。DolphinDB、自媒体、产品 0 到 1 和内容创作归入该 Tab。普通同步保留已启用的隐藏 Skill，`dwy refresh` 仍会更新它们。维护模板时，将 Skill 目录移入或移出 `dwy-cli/templates/ai-tools/skills/_hidden/` 即可改变可见性，保持 Skill 目录名即可保留已有安装记录。更新目录只需分发模板。旧 CLI 会把 `_hidden` 显示成普通分类，升级后才支持默认隐藏。
+`dwy sync --show-hidden` 在选择页显示「隐藏」Tab。DolphinDB、自媒体、产品 0 到 1 和内容创作归入该 Tab。HarmonyOS 在普通选择页的 `HarmonyOS` 分类。普通同步保留已启用的隐藏 Skill，`dwy refresh` 仍会更新它们。维护模板时，将 Skill 目录移入或移出 `dwy-cli/templates/ai-tools/skills/_hidden/` 即可改变可见性，保持 Skill 目录名即可保留已有安装记录。更新目录只需分发模板。旧 CLI 会把 `_hidden` 显示成普通分类，升级后才支持默认隐藏。
+
+鸿蒙开发 Skill 的历史 Rules 原文随目录迁移保留原文件名和内容，供 `dwy sync` 比对并清理未修改的 Claude Rules。开发指导以该 Skill 入口链接的资料为准。
 
 「部署」Tab 包含 Docker 工程规范、部署优先、镜像源和部署巡检。
 
