@@ -349,8 +349,8 @@ public struct ETaskProgress<CancelLabel: View>: View {
         VStack(alignment: .leading, spacing: theme.spacing.controlGroup) {
             title.font(theme.typography.body)
             if phase == .running || phase == .cancelling {
-                if let progress { ProgressView(value: progress.fraction).accessibilityLabel(title) }
-                else { ProgressView().accessibilityLabel(title) }
+                if let progress { EProgressView(value: progress.fraction).accessibilityLabel(title) }
+                else { EProgressView().accessibilityLabel(title) }
             }
             if let cancel, phase == .running {
                 EButton(action: cancel) { cancelLabel }

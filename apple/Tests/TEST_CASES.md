@@ -80,6 +80,12 @@ iOS `IOSControlTests` 与 macOS `MacControlHostTests` 的 `testVerticalTextField
 
 macOS `MacControlHostTests.testPublicNativeSelectionAndMenuCompositionBuildInAHost` 同时挂载内联与单选按钮样式，验证可在原生宿主中布局。
 
+macOS `MacControlHostTests.testLabelValueFormRowKeepsNativeSizing` 比较共享键值行和同内容原生表单行的宿主尺寸。`testPublicFieldShellMatchesConvenienceFieldAndSupportsNativeAccessory` 覆盖标准字段和复合字段使用的 `ETextInput`、`ESecureInput`。
+
+macOS `SystemMacTests` 的 `testMixedLocationPanelCanShowHiddenFilesAndTreatPackagesAsDirectories` 验证混合选择及显示规则，`testSavePanelKeepsSuggestedNameAndType` 验证保存名称和类型，`testCancelledDirectorySelectionDoesNotOpenPanel` 验证已取消任务提前结束。
+
+macOS `MacControlHostTests.testFileSharingActionUsesTheProvidedTitleAndSkipsMissingSymbol` 验证系统分享动作保留调用方标题，图标缺失时不产生无效动作。
+
 iOS `IOSControlTests` 另覆盖短暂原文与自定义图标、相同文本替换重启计时、紧凑 Toast 宽高、持续通知单行高度及辅助字号增长。示例 UI 回归 `testFeedbackToastAndCompactPersistentNotice` 验证明暗主题真实截图、短反馈自动消失、持续通知保留、同行操作的 44pt 触控范围及操作后关闭。
 
 `.github/workflows/private-release.yml` 在 macOS 26 runner 执行完整 `swift test`，编译 `arm64-apple-macosx26.0`，并使用真实 iPhoneSimulator SDK 对列出的 iOS 目标执行 `swift build --target "$target" --triple arm64-apple-ios18.0-simulator --sdk "$ios_sdk_path" --scratch-path .build-ios`。iOS 目标清单不包含 Mac 展示 executable；交叉编译不代表目标设备交互通过。

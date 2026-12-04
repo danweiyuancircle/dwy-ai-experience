@@ -4,6 +4,13 @@ import SwiftUI
 public typealias ETextContent = Text
 public typealias EImage = Image
 public typealias ELabel = Label
+public typealias EColor = Color
+public typealias ERectangle = Rectangle
+public typealias ERoundedRectangle = RoundedRectangle
+public typealias ECircle = Circle
+public typealias ECapsule = Capsule
+public typealias ELinearGradient = LinearGradient
+public typealias ERadialGradient = RadialGradient
 
 public typealias EHStack = HStack
 public typealias EVStack = VStack
@@ -19,6 +26,14 @@ public typealias EScrollView = ScrollView
 public typealias EScrollViewReader = ScrollViewReader
 public typealias EList = List
 public typealias ESection = Section
+public typealias EViewThatFits = ViewThatFits
+public typealias EGrid = Grid
+public typealias EGridRow = GridRow
+public typealias EGroup = Group
+public typealias EGroupBox = GroupBox
+public typealias EForEach = ForEach
+public typealias EEmptyView = EmptyView
+public typealias ETimelineView = TimelineView
 
 public typealias ENavigationStack = NavigationStack
 public typealias ENavigationSplitView = NavigationSplitView
@@ -27,6 +42,15 @@ public typealias ETabView = TabView
 
 public typealias EToolbarItem = ToolbarItem
 public typealias EToolbarItemGroup = ToolbarItemGroup
+public typealias EWindowGroup = WindowGroup
+
+#if os(macOS)
+public typealias EWindow = Window
+public typealias EMenuBarExtra = MenuBarExtra
+public typealias ECommandMenu = CommandMenu
+public typealias ECommandGroup = CommandGroup
+public typealias EHSplitView = HSplitView
+#endif
 
 /// 用于透明触发区等依赖系统原始布局的菜单；常规菜单使用本端 EMenu。
 public typealias ESystemMenu = Menu
@@ -40,6 +64,11 @@ public extension View {
         @ToolbarContentBuilder content: () -> Content
     ) -> some View {
         toolbar(content: content)
+    }
+
+    /// 在宿主自带等效入口时移除指定的系统工具栏条目。
+    func eToolbar(removing item: ToolbarDefaultItemKind) -> some View {
+        toolbar(removing: item)
     }
 
     /// 呈现任意原生 sheet 内容，保留系统尺寸和调用方管理的关闭策略。

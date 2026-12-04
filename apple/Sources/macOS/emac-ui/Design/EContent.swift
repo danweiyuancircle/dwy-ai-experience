@@ -69,6 +69,7 @@ public struct ESettingsRow<Control: View>: View {
 public struct ELabelValue: View {
     private let title: Text
     private let value: Text
+    private let presentation: ELabelValuePresentation
 
     public init(_ title: LocalizedStringResource, value: Text) {
         self.init(Text(title), value: value)
@@ -76,12 +77,22 @@ public struct ELabelValue: View {
 
     /// 已解析应用文案或原文通过 Text 保留其本地化语义。
     public init(_ title: Text, value: Text) {
+        self.init(title, value: value, presentation: .standard)
+    }
+
+    public init(_ title: Text, value: Text, presentation: ELabelValuePresentation) {
         self.title = title
         self.value = value
+        self.presentation = presentation
     }
 
     public var body: some View {
-        ESettingsRow(title) { value.textSelection(.enabled) }
+        switch presentation {
+        case .standard:
+            ESettingsRow(title) { value.textSelection(.enabled) }
+        case .formRow:
+            LabeledContent { value } label: { title }
+        }
     }
 }
 

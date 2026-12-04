@@ -31,6 +31,32 @@ final class SystemMacTests: XCTestCase {
         XCTAssertEqual(EFileDialog.result(for: .cancel, panel: files), [])
     }
 
+    func testMixedLocationPanelCanShowHiddenFilesAndTreatPackagesAsDirectories() {
+        let panel = EFileDialog.makePanel(selection: .filesAndDirectories, showsHiddenFiles: true,
+                                          treatsFilePackagesAsDirectories: true)
+        XCTAssertTrue(panel.canChooseFiles)
+        XCTAssertTrue(panel.canChooseDirectories)
+        XCTAssertTrue(panel.showsHiddenFiles)
+        XCTAssertTrue(panel.treatsFilePackagesAsDirectories)
+        XCTAssertFalse(panel.allowsMultipleSelection)
+    }
+
+    func testSavePanelKeepsSuggestedNameAndType() {
+        let panel = EFileDialog.makeSavePanel(suggestedName: "export.zip", allowedContentTypes: [.zip])
+        XCTAssertTrue(panel.canCreateDirectories)
+        XCTAssertEqual(panel.nameFieldStringValue, "export.zip")
+        XCTAssertEqual(panel.allowedContentTypes, [.zip])
+    }
+
+    func testCancelledDirectorySelectionDoesNotOpenPanel() async {
+        let task = Task { @MainActor in
+            await EFileDialog.chooseDirectoryAsync(showsHiddenFiles: true)
+        }
+        task.cancel()
+        let result = await task.value
+        XCTAssertNil(result)
+    }
+
     func testPasteboardCopyReplacesPreviousTypes() {
         let board = NSPasteboard.general
         let saved = board.string(forType: .string)

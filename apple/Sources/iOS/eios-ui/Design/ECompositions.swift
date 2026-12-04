@@ -58,18 +58,40 @@ public struct ELabelValue<Label: View, Value: View>: View {
     @Environment(\.eControlTheme) private var theme
     private let label: Label
     private let value: Value
+    private let presentation: ELabelValuePresentation
 
     public init(@ViewBuilder label: () -> Label, @ViewBuilder value: () -> Value) {
+        self.init(presentation: .standard, label: label, value: value)
+    }
+
+    public init(
+        presentation: ELabelValuePresentation,
+        @ViewBuilder label: () -> Label,
+        @ViewBuilder value: () -> Value
+    ) {
+        self.presentation = presentation
         self.label = label()
         self.value = value()
     }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: theme.spacing.fieldLabel) {
-            label.font(theme.typography.caption).foregroundStyle(.secondary)
-            value.font(theme.typography.body).textSelection(.enabled)
+        switch presentation {
+        case .standard:
+            VStack(alignment: .leading, spacing: theme.spacing.fieldLabel) {
+                label.font(theme.typography.caption).foregroundStyle(.secondary)
+                value.font(theme.typography.body).textSelection(.enabled)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        case .formRow:
+            LabeledContent { value } label: { label }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+public extension ELabelValue where Label == Text, Value == Text {
+    /// 保留调用方提供的本地化标签和原文值。
+    init(_ label: Text, value: Text, presentation: ELabelValuePresentation = .standard) {
+        self.init(presentation: presentation, label: { label }, value: { value })
     }
 }
 
@@ -135,6 +157,7 @@ public struct EStateView<Actions: View>: View {
     private let title: Text
     private let detail: Text?
     private let actions: Actions
+    private let systemImage: String?
 
     public init(
         state: EContentState,
@@ -142,9 +165,20 @@ public struct EStateView<Actions: View>: View {
         detail: Text? = nil,
         @ViewBuilder actions: () -> Actions
     ) {
+        self.init(state: state, title: title, detail: detail, systemImage: nil, actions: actions)
+    }
+
+    public init(
+        state: EContentState,
+        title: Text,
+        detail: Text? = nil,
+        systemImage: String?,
+        @ViewBuilder actions: () -> Actions
+    ) {
         self.state = state
         self.title = title
         self.detail = detail
+        self.systemImage = systemImage
         self.actions = actions()
     }
 
@@ -153,7 +187,7 @@ public struct EStateView<Actions: View>: View {
             if state == .loading {
                 ProgressView().accessibilityHidden(true)
             } else {
-                Image(systemName: symbol).font(.title).foregroundStyle(.secondary).accessibilityHidden(true)
+                Image(systemName: systemImage ?? symbol).font(.title).foregroundStyle(.secondary).accessibilityHidden(true)
             }
             title.font(theme.typography.sectionTitle)
             if let detail { detail.font(theme.typography.secondary).foregroundStyle(.secondary) }

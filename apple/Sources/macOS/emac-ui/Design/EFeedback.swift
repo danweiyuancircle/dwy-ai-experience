@@ -33,9 +33,9 @@ public struct ETaskProgress<Actions: View>: View {
     public var body: some View {
         HStack(spacing: theme.spacing.group) {
             if let fraction {
-                ProgressView(value: fraction.value) { title }
+                EProgressView(title, value: fraction.value)
             } else {
-                ProgressView { title }
+                EProgressView(title)
             }
             actions
         }

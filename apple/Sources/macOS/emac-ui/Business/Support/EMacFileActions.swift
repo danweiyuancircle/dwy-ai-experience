@@ -1,5 +1,6 @@
 #if os(macOS)
 import AppKit
+import EMacCore
 import ESharedCore
 import SwiftUI
 
@@ -183,9 +184,9 @@ private final class MacFileActionPresenter {
                         .present(file.url, relativeTo: anchor)
                 }
             case .save:
-                let panel = NSSavePanel()
-                panel.nameFieldStringValue = file.suggestedName
-                guard await panel.beginSheetModal(for: window) == .OK, let destination = panel.url else { return }
+                guard let destination = await EFileDialog.chooseSaveDestination(
+                    suggestedName: file.suggestedName, attachedTo: window
+                ) else { return }
                 try await Task.detached(priority: .userInitiated) { try file.save(to: destination) }.value
             }
         } catch let error as SupportFileError {
@@ -216,7 +217,7 @@ private struct MacFileActionAnchor: NSViewRepresentable {
 
 @MainActor
 private final class MacFileSharingSession: NSObject, @MainActor NSSharingServicePickerDelegate, @MainActor NSSharingServiceDelegate {
-    private var picker: NSSharingServicePicker?
+    private var picker: EFileSharingPicker?
     private var service: NSSharingService?
     private var onFinish: ((Result<Void, Error>) -> Void)?
     // AppKit 的两个 delegate 都是弱引用。即使视图消失，文件也须保留到服务结束。
@@ -225,11 +226,10 @@ private final class MacFileSharingSession: NSObject, @MainActor NSSharingService
     init(onFinish: @escaping (Result<Void, Error>) -> Void) { self.onFinish = onFinish }
 
     func present(_ url: URL, relativeTo anchor: NSView) {
-        let picker = NSSharingServicePicker(items: [url])
-        picker.delegate = self
+        let picker = EFileSharingPicker(file: url, delegate: self)
         self.picker = picker
         retainedSession = self
-        picker.show(relativeTo: anchor.bounds, of: anchor, preferredEdge: .minY)
+        picker.present(relativeTo: anchor.bounds, of: anchor)
     }
 
     func sharingServicePicker(_ sharingServicePicker: NSSharingServicePicker, delegateFor service: NSSharingService) -> (any NSSharingServiceDelegate)? {

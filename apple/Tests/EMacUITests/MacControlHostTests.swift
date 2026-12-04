@@ -131,9 +131,11 @@ final class MacControlHostTests: XCTestCase {
         // 两层使用相同的原生字段构造，避免 SwiftUI 按便利初始化重载选择不同的标签布局。
         let direct = measure(EFieldShell { TextField(text: .constant("Text")) { title }.textFieldStyle(.plain) })
         let convenience = measure(ETextField(title, text: .constant("Text")))
+        let composite = measure(EFieldShell { ETextInput(title, text: .constant("Text")) })
         XCTAssertEqual(direct.height, convenience.height, accuracy: 0.5)
+        XCTAssertEqual(composite.height, convenience.height, accuracy: 0.5)
         let accessory = HStack {
-            SecureField("Password", text: .constant("secret")).textFieldStyle(.plain)
+            ESecureInput(Text("Password"), text: .constant("secret"))
             Button("Reveal") {}
         }
         let wrapped = measure(EFieldShell { accessory })
@@ -148,6 +150,12 @@ final class MacControlHostTests: XCTestCase {
         let large = measure(ETextField("Name", text: .constant("Text")).font(.system(size: 40)))
         XCTAssertGreaterThanOrEqual(normal.height, 28)
         XCTAssertGreaterThan(large.height, normal.height)
+    }
+
+    func testFileSharingActionUsesTheProvidedTitleAndSkipsMissingSymbol() {
+        let action = EFileSharingPicker.action("Save a copy", systemImage: "square.and.arrow.down") {}
+        XCTAssertEqual(action?.title, "Save a copy")
+        XCTAssertNil(EFileSharingPicker.action("Save a copy", systemImage: "missing.sharing.symbol.fixture") {})
     }
 
     func testVerticalTextFieldGrowsForMultilineContent() {
@@ -249,6 +257,16 @@ final class MacControlHostTests: XCTestCase {
         })
         XCTAssertTrue(size.width.isFinite && size.height.isFinite)
         XCTAssertGreaterThan(size.height, 100)
+    }
+
+    func testLabelValueFormRowKeepsNativeSizing() {
+        let title = Text("Connection")
+        let value = Text("Available")
+        let expected = measure(LabeledContent { value } label: { title }, width: nil)
+        let actual = measure(ELabelValue(title, value: value, presentation: .formRow), width: nil)
+
+        XCTAssertEqual(actual.width, expected.width, accuracy: 1)
+        XCTAssertEqual(actual.height, expected.height, accuracy: 1)
     }
 
     func testMenuPickerMeasuresOnlyTheSelectedLabel() {

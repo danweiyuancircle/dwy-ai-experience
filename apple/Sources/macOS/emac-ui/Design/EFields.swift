@@ -18,6 +18,45 @@ public struct EFieldShell<Content: View>: View {
     }
 }
 
+/// 供组合字段使用的原生编辑器。外壳、焦点和输入校验由宿主提供。
+public struct ETextInput: View {
+    private let title: Text
+    @Binding private var text: String
+    private let axis: Axis
+
+    public init(_ title: Text, text: Binding<String>, axis: Axis = .horizontal) {
+        self.title = title
+        self._text = text
+        self.axis = axis
+    }
+
+    public var body: some View {
+        Group {
+            if axis == .vertical {
+                TextField(text: $text, axis: .vertical) { title }
+            } else {
+                TextField(text: $text) { title }
+            }
+        }
+        .textFieldStyle(.plain)
+    }
+}
+
+/// 供组合字段使用的安全编辑器。调用方配置 AutoFill、焦点和提交行为。
+public struct ESecureInput: View {
+    private let title: Text
+    @Binding private var text: String
+
+    public init(_ title: Text, text: Binding<String>) {
+        self.title = title
+        self._text = text
+    }
+
+    public var body: some View {
+        SecureField(text: $text) { title }.textFieldStyle(.plain)
+    }
+}
+
 /// 原生文本框。垂直输入的行数、焦点和内容校验由调用方管理。
 public struct ETextField: View {
     private let title: Text
@@ -44,16 +83,7 @@ public struct ETextField: View {
     }
 
     public var body: some View {
-        EFieldShell {
-            Group {
-                if axis == .vertical {
-                    TextField(text: $text, axis: .vertical) { title }
-                } else {
-                    TextField(text: $text) { title }
-                }
-            }
-            .textFieldStyle(.plain)
-        }
+        EFieldShell { ETextInput(title, text: $text, axis: axis) }
     }
 }
 
@@ -72,7 +102,7 @@ public struct ESecureField: View {
     }
 
     public var body: some View {
-        EFieldShell { SecureField(text: $text) { title }.textFieldStyle(.plain) }
+        EFieldShell { ESecureInput(title, text: $text) }
     }
 }
 
