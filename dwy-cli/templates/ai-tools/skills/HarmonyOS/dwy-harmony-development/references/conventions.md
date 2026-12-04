@@ -18,7 +18,7 @@
 /**
  * 订单详情。
  *
- * 由 router_map 的 OrderBuilder 挂到 entry 的唯一 Navigation。
+ * 由所属模块的 OrderBuilder 注册到宿主 Navigation。
  * 页面退出后不再写界面状态。
  */
 @ComponentV2
@@ -50,3 +50,5 @@ export struct OrderPage {
 ## 命名
 
 导出类型用 `UpperCamelCase`，文件名与主要导出类型一致。功能目录按业务域，不按全局 `pages/` 以外的类型横切。路由名表示页面职责，不写 `ets/` 前缀。
+
+按四层规范新建 Feature 时，目录使用 `features/<业务域>`，模块名使用小写业务域名，多个单词以下划线分隔。例如订单功能使用 `features/orders` 和模块名 `orders`。模块目录名、根构建配置、`module.json5` 和 `oh-package.json5` 的模块名保持一致。
