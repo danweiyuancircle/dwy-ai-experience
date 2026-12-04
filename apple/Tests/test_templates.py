@@ -1,12 +1,14 @@
 """通过真实生成物验证单端、双端四层结构及安全追加平台。"""
 import os
 import plistlib
+import runpy
 import subprocess
 import tempfile
 import unittest
 from pathlib import Path
 
 APPLE_ROOT = Path(__file__).resolve().parents[1]
+TEMPLATE_VERSION = runpy.run_path(str(APPLE_ROOT / "scripts/new_app.py"))["PACKAGE_VERSION"]
 
 
 class TemplateSmokeTests(unittest.TestCase):
@@ -32,7 +34,7 @@ class TemplateSmokeTests(unittest.TestCase):
             self.assertTrue((core / "Package.swift").is_file())
             manifest = (core / "Package.swift").read_text()
             self.assertIn("https://github.com/danweiyuancircle/dwy-ai-experience.git", manifest)
-            self.assertIn('exact: "0.22.0"', manifest)
+            self.assertIn(f'exact: "{TEMPLATE_VERSION}"', manifest)
             self.assertTrue((core / "Sources/BizFoundation/AppConfig.swift").is_file())
             self.assertTrue((core / "Tests/BizFoundationTests/BizFoundationTests.swift").is_file())
             self.assertTrue((output / "scripts/check-architecture.py").is_file())
@@ -46,7 +48,7 @@ class TemplateSmokeTests(unittest.TestCase):
                 project = (root / "project.yml").read_text()
                 self.assertIn("path: ../packages/MigrationAppCore", project)
                 self.assertIn("product: BizFoundation", project)
-                self.assertIn("exactVersion: 0.22.0", project)
+                self.assertIn(f"exactVersion: {TEMPLATE_VERSION}", project)
                 self.assertIn("- path: BusinessUI", project)
                 self.assertTrue((root / "BusinessUI/README.md").is_file())
                 self.assertFalse((root / "BizFoundation").exists())
@@ -100,9 +102,9 @@ class TemplateSmokeTests(unittest.TestCase):
                 output = Path(folder) / "MigrationApp"
                 manifest = output / "packages/MigrationAppCore/Package.swift"
                 self.assertTrue(manifest.is_file())
-                manifest.write_text(manifest.read_text().replace('exact: "0.22.0"', 'exact: "0.21.0"'))
+                manifest.write_text(manifest.read_text().replace(f'exact: "{TEMPLATE_VERSION}"', 'exact: "0.21.0"'))
                 project = output / first / "project.yml"
-                project.write_text(project.read_text().replace("exactVersion: 0.22.0", "exactVersion: 0.21.0"))
+                project.write_text(project.read_text().replace(f"exactVersion: {TEMPLATE_VERSION}", "exactVersion: 0.21.0"))
                 marker = output / first / "App/Keep.swift"
                 marker.write_text("// existing project work\n")
                 before = {p.relative_to(output): p.read_bytes() for p in output.rglob("*") if p.is_file()}
@@ -154,7 +156,7 @@ class TemplateSmokeTests(unittest.TestCase):
             self.assertEqual(self.generate(folder, "ios").returncode, 0)
             output = Path(folder) / "MigrationApp"
             project = output / "ios/project.yml"
-            project.write_text(project.read_text().replace("exactVersion: 0.22.0", "exactVersion: 0.21.0"))
+            project.write_text(project.read_text().replace(f"exactVersion: {TEMPLATE_VERSION}", "exactVersion: 0.21.0"))
             result = self.generate(folder, "macos", "--add-platform", bundle="com.example.migration.macos")
             self.assertNotEqual(result.returncode, 0)
             self.assertFalse((output / "macos").exists())
