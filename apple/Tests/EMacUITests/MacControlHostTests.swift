@@ -6,6 +6,27 @@ import EMacUI
 
 @MainActor
 final class MacControlHostTests: XCTestCase {
+    func testAppKitMenuCopiesInheritedItemsAndPreservesNativeAction() {
+        let original = NSMenu()
+        let action = #selector(NSView.removeFromSuperview)
+        original.addItem(withTitle: "Inherited", action: nil, keyEquivalent: "")
+        let target = NSView()
+
+        let menu = EAppKitMenu.make([
+            .init("Remove", action: action, keyEquivalent: "k", systemImage: "xmark")
+        ], target: target, appendingTo: original)
+
+        XCTAssertEqual(original.items.map(\.title), ["Inherited"])
+        XCTAssertEqual(menu.items.count, 3)
+        XCTAssertEqual(menu.items.first?.title, "Inherited")
+        XCTAssertEqual(menu.items.dropFirst().first?.isSeparatorItem, true)
+        XCTAssertEqual(menu.items.last?.title, "Remove")
+        XCTAssertEqual(menu.items.last?.action, action)
+        XCTAssertEqual(menu.items.last?.keyEquivalent, "k")
+        XCTAssertTrue(menu.items.last?.target as? NSView === target)
+        XCTAssertNotNil(menu.items.last?.image)
+    }
+
     func testContentActionsFollowNativeControlSizeAndGroupSpacing() throws {
         _ = NSApplication.shared
         func render(_ theme: EControlTheme, scheme: ColorScheme = .light, size: ControlSize = .regular) throws -> [CGRect] {
