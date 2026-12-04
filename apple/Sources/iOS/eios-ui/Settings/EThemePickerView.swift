@@ -3,13 +3,13 @@ import SwiftUI
 import ESharedCore
 
 /// 设置页外观行：本页 `Picker(.menu)`，不要 `NavigationLink` 再开一页。
-/// 根视图配合：`.preferredColorScheme(theme.preferredColorScheme)` + 平台 `ThemeManager`。
+/// 根视图配合：`.preferredColorScheme(theme.preferredColorScheme)` + 平台 `EThemeManager`。
 ///
 /// ```swift
-/// @Bindable var theme = ThemeManager.shared
-/// ThemePickerView(mode: $theme.mode)
+/// @Bindable var theme = EThemeManager.shared
+/// EThemePickerView(mode: $theme.mode)
 /// ```
-public struct ThemePickerView: View {
+public struct EThemePickerView: View {
     @Binding private var mode: ThemeMode
 
     public init(mode: Binding<ThemeMode>) {

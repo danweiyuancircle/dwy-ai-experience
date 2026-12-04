@@ -8,22 +8,24 @@ import EMacUI
 final class MacControlHostTests: XCTestCase {
     func testContentActionsFollowNativeControlSizeAndGroupSpacing() throws {
         _ = NSApplication.shared
-        func render(_ theme: EControlTheme) throws -> [CGRect] {
+        func render(_ theme: EControlTheme, scheme: ColorScheme = .light, size: ControlSize = .regular) throws -> [CGRect] {
             let row = EActionGroup {
                 EIconAction("Record", systemImage: "record.circle") {}
                 EMenu("Options", systemImage: "slider.horizontal.3") { Button("Option") {} }
+                EMenu(Text("Screenshot"), systemImage: "camera", primaryAction: {}) { Button("Copy frame") {} }
                 EButton("Stop", systemImage: "stop.fill") {}
             }
             .eControlTheme(theme)
+            .controlSize(size)
             .environment(\.controlActiveState, .active)
-            .environment(\.colorScheme, .light)
+            .environment(\.colorScheme, scheme)
             .fixedSize()
             .padding(10)
-            .background(Color.white)
+            .background(scheme == .dark ? Color.black : Color.white)
             let host = NSHostingView(rootView: row)
             let window = NSWindow(contentRect: NSRect(origin: .zero, size: host.fittingSize),
                                   styleMask: [.borderless], backing: .buffered, defer: false)
-            window.appearance = NSAppearance(named: .aqua)
+            window.appearance = NSAppearance(named: scheme == .dark ? .darkAqua : .aqua)
             window.contentView = host
             window.displayIfNeeded()
             host.layoutSubtreeIfNeeded()
@@ -35,7 +37,10 @@ final class MacControlHostTests: XCTestCase {
             for x in 0..<rep.pixelsWide {
                 let ys = (0..<rep.pixelsHigh).filter { y in
                     guard let color = rep.colorAt(x: x, y: y)?.usingColorSpace(.sRGB) else { return false }
-                    return color.alphaComponent > 0.95 && min(color.redComponent, color.greenComponent, color.blueComponent) < 0.985
+                    let differsFromBackground = scheme == .dark
+                        ? max(color.redComponent, color.greenComponent, color.blueComponent) > 0.015
+                        : min(color.redComponent, color.greenComponent, color.blueComponent) < 0.985
+                    return color.alphaComponent > 0.95 && differsFromBackground
                 }
                 if let first = ys.first, let last = ys.last {
                     current = current.union(CGRect(x: CGFloat(x) / scale, y: CGFloat(first) / scale,
@@ -45,6 +50,17 @@ final class MacControlHostTests: XCTestCase {
                     current = .null
                 }
             }
+            for menu in bounds.dropFirst().prefix(2) {
+                let pixels = (Int(menu.minX * scale)..<Int(menu.maxX * scale)).flatMap { x in
+                    (0..<rep.pixelsHigh).compactMap { rep.colorAt(x: x, y: $0)?.usingColorSpace(.sRGB) }
+                }
+                let tintedPixels = pixels.filter { color in
+                    let range = max(color.redComponent, color.greenComponent, color.blueComponent)
+                        - min(color.redComponent, color.greenComponent, color.blueComponent)
+                    return color.alphaComponent > 0.95 && range > 0.12
+                }
+                XCTAssertTrue(tintedPixels.isEmpty, "Ordinary menu triggers should not inherit the theme tint")
+            }
             return bounds
         }
         var large = EControlTheme.standard
@@ -52,9 +68,16 @@ final class MacControlHostTests: XCTestCase {
         large.spacing.controlGroup = 16
         let standardSurfaces = try render(.standard)
         let largeSurfaces = try render(large)
-        for surfaces in [standardSurfaces, largeSurfaces] {
-            guard surfaces.count == 3 else { return XCTFail("Expected three distinct native action surfaces") }
+        let smallSurfaces = try render(.standard, size: .small)
+        var dark = EControlTheme.standard
+        dark.accent = .pink
+        for (surfaces, width) in [(smallSurfaces, 56.0), (standardSurfaces, 64.0), (largeSurfaces, 72.0),
+                                  (try render(dark, scheme: .dark), 64.0)] {
+            guard surfaces.count == 4 else { return XCTFail("Expected four distinct native action surfaces") }
             let menu = try XCTUnwrap(surfaces.dropFirst().first)
+            XCTAssertEqual(menu.height, surfaces[2].height, accuracy: 1)
+            XCTAssertEqual(menu.width, width, accuracy: 1)
+            XCTAssertEqual(surfaces[2].width, width, accuracy: 1)
             for rect in surfaces {
                 XCTAssertEqual(rect.midY, menu.midY, accuracy: 1)
             }
@@ -67,6 +90,15 @@ final class MacControlHostTests: XCTestCase {
         }
         XCTAssertGreaterThan(largeSurfaces[2].minX - largeSurfaces[1].maxX,
                              standardSurfaces[2].minX - standardSurfaces[1].maxX)
+    }
+
+    func testBusySystemImageButtonKeepsItsIntrinsicSize() {
+        let refresh = LocalizedStringResource("Refresh")
+        let idle = measure(EButton(refresh, systemImage: "arrow.clockwise", action: {}), width: nil)
+        let busy = measure(EButton(refresh, systemImage: "arrow.clockwise", isBusy: true, action: {}), width: nil)
+        XCTAssertGreaterThan(idle.width, 0)
+        XCTAssertEqual(busy.width, idle.width, accuracy: 0.5)
+        XCTAssertEqual(busy.height, idle.height, accuracy: 0.5)
     }
 
     func testToastIsCompactForShortFeedbackAndWrapsLongMessages() {
@@ -188,6 +220,9 @@ final class MacControlHostTests: XCTestCase {
             EMenu { Button("Text option") {} } label: {
                 Label("Icon trigger", systemImage: "ellipsis.circle").labelStyle(.titleAndIcon)
             }
+            EMenu { Button("Alternative") {} } label: {
+                Text("Custom split trigger")
+            } primaryAction: {}
             ESwitch("Enabled", isOn: .constant(true))
             EActionGroup {
                 EButton("Save", emphasis: .primary) {}

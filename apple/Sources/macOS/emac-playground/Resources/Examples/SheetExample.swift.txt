@@ -1,0 +1,125 @@
+#if os(macOS)
+import SwiftUI
+import EMacUI
+
+/// 两个无外部副作用的原生模态示例，关闭和提交由宿主控制。
+struct SheetExample: View {
+    private let bundle: Bundle
+    @State private var draft: NameDraft?
+    @State private var showsSettings = false
+    @State private var name = ""
+    @State private var showDetails = true
+    @State private var lastSettingsAction: (section: EBusinessSettingsCategory, title: Text)?
+    #if DEBUG
+    @State private var unlocksForPreview = false
+    #endif
+
+    init(bundle: Bundle = .main) {
+        self.bundle = bundle
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: ESpace.row) {
+            EActionGroup {
+                EButton(resource("Show sheet")) {
+                    draft = NameDraft(name)
+                }
+                .accessibilityIdentifier("playground.designkit.mac.sheet.show-form")
+                EButton(resource("Show business settings")) {
+                    lastSettingsAction = nil
+                    showsSettings = true
+                }
+                    .accessibilityIdentifier("playground.designkit.mac.sheet.show-settings")
+            }
+            if !name.isEmpty {
+                Text(verbatim: name).accessibilityIdentifier("playground.designkit.mac.sheet.saved-name")
+            }
+        }
+        .eSheet(item: $draft) { draft in
+            @Bindable var draft = draft
+            ESheet(title: Text("Edit name", bundle: bundle)) {
+                EField(Text("Name", bundle: bundle)) {
+                    ETextField(Text("Name", bundle: bundle), text: $draft.name)
+                        .accessibilityIdentifier("playground.designkit.mac.sheet.name")
+                }
+            } footer: {
+                EActionGroup {
+                    EButton(resource("Cancel"), role: .cancel) { self.draft = nil }
+                        .keyboardShortcut(.cancelAction)
+                        .accessibilityIdentifier("playground.designkit.mac.sheet.cancel")
+                    EButton(resource("Save"), emphasis: .primary) {
+                        name = draft.name
+                        self.draft = nil
+                    }
+                    .keyboardShortcut(.defaultAction)
+                    .accessibilityIdentifier("playground.designkit.mac.sheet.save")
+                }
+                .frame(maxWidth: .infinity, alignment: .trailing)
+            }
+            .frame(width: 400, height: 240)
+        }
+        .eBusinessSettingsSheet(isPresented: $showsSettings, standard: standardSettings)
+    }
+
+    private var standardSettings: EBusinessStandardSettings {
+        #if DEBUG
+        let developer = EBusinessDeveloperSettings(unlockAll: $unlocksForPreview)
+        #else
+        let developer = EBusinessDeveloperSettings()
+        #endif
+        return EBusinessStandardSettings(
+            general: {
+                EBusinessSettingsGroup {
+                    EBusinessToggleRow(systemImage: "list.bullet", title: Text("Show details", bundle: bundle),
+                                      isOn: $showDetails)
+                }
+            },
+            shortcuts: {
+                EBusinessSettingsGroup {
+                    EBusinessInfoRow(systemImage: "command", title: Text("Example shortcut", bundle: bundle),
+                                    value: Text(verbatim: "⇧⌘K"))
+                }
+            },
+            unlock: {
+                EBusinessUnlockSettings(status: Text("Preview only", bundle: bundle), openUpgrade: nil,
+                                       restore: previewAction("Restore Purchases", in: .unlock))
+                actionResult(in: .unlock)
+            },
+            developer: developer,
+            help: {
+                EBusinessHelpSettings(
+                    help: previewAction("Help", in: .helpFeedback),
+                    feedback: previewAction("Feedback", in: .helpFeedback),
+                    privacy: previewAction("Privacy Policy", in: .helpFeedback)
+                )
+                actionResult(in: .helpFeedback)
+            },
+            about: {
+                EBusinessAboutSettings(rating: previewAction("Rate this app", in: .about))
+                actionResult(in: .about)
+            }
+        )
+    }
+
+    private func previewAction(_ title: String.LocalizationValue, in section: EBusinessSettingsCategory) -> EBusinessSettingsAction {
+        let label = Text(resource(title))
+        return EBusinessSettingsAction(label) { lastSettingsAction = (section, label) }
+    }
+
+    @ViewBuilder private func actionResult(in section: EBusinessSettingsCategory) -> some View {
+        if let lastSettingsAction, lastSettingsAction.section == section {
+            ELabelValue(lastSettingsAction.title, value: Text("Preview only", bundle: bundle))
+        }
+    }
+
+    private func resource(_ value: String.LocalizationValue) -> LocalizedStringResource {
+        LocalizedStringResource(value, bundle: .atURL(bundle.bundleURL))
+    }
+}
+
+@Observable private final class NameDraft: Identifiable {
+    var name: String
+
+    init(_ name: String) { self.name = name }
+}
+#endif

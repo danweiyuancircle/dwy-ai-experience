@@ -49,7 +49,7 @@ private struct BusinessSettingsRowLayout<Trailing: View>: View {
 
 /// 设置分组卡片。行之间自动加缩进分隔线，条件行不显示时不会留下多余分隔线。
 /// 必须放进 `ECard` 之外的设置页内容中使用，卡片由本类型自带。
-public struct BusinessSettingsGroup<Content: View>: View {
+public struct EBusinessSettingsGroup<Content: View>: View {
     @Environment(\.eControlTheme) private var theme
     private let content: Content
 
@@ -75,7 +75,7 @@ public struct BusinessSettingsGroup<Content: View>: View {
 }
 
 /// 只读信息行，右侧显示值，值可选中复制。
-public struct BusinessInfoRow: View {
+public struct EBusinessInfoRow: View {
     private let systemImage: String
     private let title: Text
     private let value: Text
@@ -97,7 +97,7 @@ public struct BusinessInfoRow: View {
 }
 
 /// 开关行。强制 `ESwitch` 的 switch 样式，避免 macOS 默认复选框；说明文案可选。
-public struct BusinessToggleRow: View {
+public struct EBusinessToggleRow: View {
     private let systemImage: String
     private let title: Text
     private let detail: Text?
@@ -120,7 +120,7 @@ public struct BusinessToggleRow: View {
 }
 
 /// 菜单行。`menu` 内放原生菜单控件（如 `EPicker`）；行本身不可点击。
-public struct BusinessMenuRow<Menu: View>: View {
+public struct EBusinessMenuRow<Menu: View>: View {
     private let systemImage: String
     private let title: Text
     private let menu: Menu
@@ -141,7 +141,7 @@ public struct BusinessMenuRow<Menu: View>: View {
 }
 
 /// 可点行，右侧显示 chevron，用于打开 sheet 或二级页面。
-public struct BusinessNavRow: View {
+public struct EBusinessNavRow: View {
     private let systemImage: String
     private let title: Text
     private let detail: Text?

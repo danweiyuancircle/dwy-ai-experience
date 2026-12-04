@@ -6,6 +6,7 @@ public enum EPlaygroundComponent: String, CaseIterable, Identifiable, Sendable {
     case button = "button"
     case icon = "icon"
     case iconAction = "icon-action"
+    case sheet = "sheet"
     case sheetCloseButton = "sheet-close-button"
     case copyAction = "copy-action"
     case shareButton = "share-button"
@@ -48,6 +49,7 @@ public enum EPlaygroundComponent: String, CaseIterable, Identifiable, Sendable {
         case .button: "EButton"
         case .iconAction: "EIconAction"
         case .icon: "EIcon"
+        case .sheet: "ESheet"
         case .sheetCloseButton: "ESheetCloseButton"
         case .copyAction: "ECopyAction"
         case .shareButton: "EShareButton"
@@ -88,6 +90,7 @@ public enum EPlaygroundComponent: String, CaseIterable, Identifiable, Sendable {
         case .button: "ButtonExample"
         case .iconAction: "IconActionExample"
         case .icon: "IconExample"
+        case .sheet: "SheetExample"
         case .sheetCloseButton: "SheetCloseButtonExample"
         case .copyAction: "CopyActionExample"
         case .shareButton: "ShareButtonExample"
@@ -125,7 +128,7 @@ public enum EPlaygroundComponent: String, CaseIterable, Identifiable, Sendable {
 
     var category: EPlaygroundCategory {
         switch self {
-        case .button, .iconAction, .sheetCloseButton, .copyAction, .shareButton, .menu, .actionGroup: .actions
+        case .button, .iconAction, .sheet, .sheetCloseButton, .copyAction, .shareButton, .menu, .actionGroup: .actions
         case .picker, .switchControl, .checkbox: .selection
         case .textField, .secureField, .searchField, .comboBox, .field, .fieldShell: .input
         case .card, .settingsRow, .labelValue, .text, .icon: .content

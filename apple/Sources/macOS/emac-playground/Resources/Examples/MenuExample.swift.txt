@@ -14,6 +14,15 @@ struct MenuExample: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
+            EActionGroup {
+                EMenu(resource("Actions"), systemImage: "slider.horizontal.3") {
+                    Button(resource("Run action")) { count += 1 }
+                }.accessibilityIdentifier("playground.designkit.mac.menu.icon-trigger")
+                EMenu(resource("Run action"), systemImage: "camera", primaryAction: { count += 1 }) {
+                    Button(resource("Save")) { count += 2 }
+                }.accessibilityIdentifier("playground.designkit.mac.menu.split-trigger")
+            }
+            .controlSize(.small)
             EMenu(resource("Text-only menu")) {
                 Button { count += 1 } label: { Text("Run action", bundle: bundle) }
                 Button {} label: { Text("Disabled action", bundle: bundle) }.disabled(true)

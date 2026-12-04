@@ -90,7 +90,7 @@
 1. 公开接口独立展示：`apple/Examples/MacControls/Sources/MacControlsGallery/MacControlsGallery.swift`，只 import EMacUI，不引用 ADBox。
 2. 组件测试：`apple/Tests/EMacUITests/`，覆盖下拉候选/导航/输入法、长文本布局、主题尺寸及原生选择/菜单组合。
 3. 真实窗口：明暗、活动/非活动、各种控件状态、窄窗、大字号、多窗口、键盘、VoiceOver 和辅助功能；动态布局保留中间帧证据。
-4. 基础库版本发布后，ADBox 的 Mac wrapper 接入已发布固定版本；保留锁标、快捷键作用域、数据备份与任务生命周期。Mac 不导出 iOS ThemeManager。
+4. 基础库版本发布后，ADBox 的 Mac wrapper 接入已发布固定版本；保留锁标、快捷键作用域、数据备份与任务生命周期。Mac 不导出 iOS EThemeManager。
 5. 逐页替换分散实现，再删除被替代的自绘外观；必要业务组合继续留在 ADBox。完成后统计剩余手写外观及其保留理由，而不是追求把所有 Button 语句归零。
 
 官方依据：

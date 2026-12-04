@@ -21,7 +21,7 @@ Trigger an explicit action with native primary, secondary, plain, destructive, b
 ## Capabilities
 - Emphasis — primary, secondary or plain; the style follows the control placement (content, toolbar, floating glass).
 - Role — ButtonRole.destructive switches the tint to the danger color.
-- Busy — isBusy shows a small spinner and disables only this button.
+- Busy — shows a small spinner and disables this button. For a systemImage button, the spinner replaces the icon and keeps the button size stable.
 - Async action — pass an async closure and the button spins, ignores repeated clicks and recovers when the action returns.
 - Custom label — a ViewBuilder label accepts SF Symbols or images; icon-only labels need an accessibility name.
 
@@ -46,7 +46,7 @@ Package: 0.11.0
 ## 能力
 - 强调度 — primary、secondary 或 plain，样式随控件层级（内容、工具栏、浮动玻璃）变化。
 - 角色 — ButtonRole.destructive 将着色切换为危险色。
-- 忙碌 — isBusy 显示小型进度并仅禁用当前按钮。
+- 忙碌 — 显示小型进度并仅禁用当前按钮。使用 systemImage 的按钮在原图标位置转圈，保持按钮尺寸。
 - 异步动作 — 传入 async 闭包时按钮自动转圈、忽略连点，动作返回后恢复。
 - 自定义标签 — ViewBuilder 标签可放 SF Symbol 或图片，仅图标时必须提供可访问名称。
 
@@ -84,7 +84,7 @@ struct ButtonExample: View {
             EButton(resource("Destructive action"), role: .destructive) { count += 1 }
             EButton(resource("Disabled action"), action: {}).disabled(true)
             // 异步动作：按钮自己转圈、忽略连点，结束后恢复。把自己的刷新方法放在闭包里。
-            EButton(resource("Refresh"), systemImage: "arrow.clockwise") {
+            EButton(resource("Refresh"), systemImage: "arrow.clockwise", isBusy: isBusy) {
                 try? await Task.sleep(for: .seconds(1))
                 refreshes += 1
             }
@@ -245,6 +245,180 @@ struct IconExample: View {
 #endif
 ```
 
+## designkit.mac.sheet
+
+Source: `apple/Sources/macOS/emac-playground/Fixtures/SheetExample.swift`
+
+# ESheet
+
+ID: designkit.mac.sheet
+Module: EMacUI
+Platform: macOS 26.0+
+Package: 0.11.0
+
+## Purpose
+Present a short task or custom settings in the current window’s native sheet.
+
+## Capabilities
+- Native presentation — eSheet accepts a Boolean or item binding and fits the presentation to its content.
+- Shared layout — ESheet keeps the title and footer outside the scrollable body.
+- Standard business settings — eBusinessSettingsSheet uses the same presentation and title bar. The preview uses EBusinessStandardSettings, including Help and Feedback and About.
+
+## Parameters, state and constraints
+Keep edits in a draft when Cancel needs to discard them. Set an appropriate frame for a scrollable sheet, as the example does. Use the system keyboard shortcuts for the footer's Cancel and Save actions. Use EAlert for short confirmations and EToolWindow for tools that can remain open while work continues.
+
+## Validation status and known limits
+The preview uses local state. Foreground keyboard, cancel and settings selection should be checked in a native window.
+
+# ESheet
+
+ID: designkit.mac.sheet
+Module: EMacUI
+Platform: macOS 26.0+
+Package: 0.11.0
+
+## 用途
+在当前窗口用原生 Sheet 承载短任务或自定义设置。
+
+## 能力
+- 原生呈现 — eSheet 接收布尔值或条目绑定，随内容决定弹窗尺寸。
+- 统一布局 — ESheet 将标题和底部操作留在滚动正文之外。
+- 标准业务设置 — eBusinessSettingsSheet 复用同一呈现和标题栏。示例装配 EBusinessStandardSettings，包含「帮助与反馈」和「关于」。
+
+## 参数、状态与约束
+需要取消编辑时，先把修改留在草稿里。带滚动正文的弹窗可参照示例给出适合内容的尺寸。取消和保存按钮绑定系统键盘快捷键。简短确认用 EAlert，需要与主窗口并行操作的工具用 EToolWindow。
+
+## 验证状态与已知限制
+示例只写入本地视图状态。在原生窗口检验键盘、取消和设置分类切换。
+
+```swift
+#if os(macOS)
+import SwiftUI
+import EMacUI
+
+/// 两个无外部副作用的原生模态示例，关闭和提交由宿主控制。
+struct SheetExample: View {
+    private let bundle: Bundle
+    @State private var draft: NameDraft?
+    @State private var showsSettings = false
+    @State private var name = ""
+    @State private var showDetails = true
+    @State private var lastSettingsAction: (section: EBusinessSettingsCategory, title: Text)?
+    #if DEBUG
+    @State private var unlocksForPreview = false
+    #endif
+
+    init(bundle: Bundle = .main) {
+        self.bundle = bundle
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: ESpace.row) {
+            EActionGroup {
+                EButton(resource("Show sheet")) {
+                    draft = NameDraft(name)
+                }
+                .accessibilityIdentifier("playground.designkit.mac.sheet.show-form")
+                EButton(resource("Show business settings")) {
+                    lastSettingsAction = nil
+                    showsSettings = true
+                }
+                    .accessibilityIdentifier("playground.designkit.mac.sheet.show-settings")
+            }
+            if !name.isEmpty {
+                Text(verbatim: name).accessibilityIdentifier("playground.designkit.mac.sheet.saved-name")
+            }
+        }
+        .eSheet(item: $draft) { draft in
+            @Bindable var draft = draft
+            ESheet(title: Text("Edit name", bundle: bundle)) {
+                EField(Text("Name", bundle: bundle)) {
+                    ETextField(Text("Name", bundle: bundle), text: $draft.name)
+                        .accessibilityIdentifier("playground.designkit.mac.sheet.name")
+                }
+            } footer: {
+                EActionGroup {
+                    EButton(resource("Cancel"), role: .cancel) { self.draft = nil }
+                        .keyboardShortcut(.cancelAction)
+                        .accessibilityIdentifier("playground.designkit.mac.sheet.cancel")
+                    EButton(resource("Save"), emphasis: .primary) {
+                        name = draft.name
+                        self.draft = nil
+                    }
+                    .keyboardShortcut(.defaultAction)
+                    .accessibilityIdentifier("playground.designkit.mac.sheet.save")
+                }
+                .frame(maxWidth: .infinity, alignment: .trailing)
+            }
+            .frame(width: 400, height: 240)
+        }
+        .eBusinessSettingsSheet(isPresented: $showsSettings, standard: standardSettings)
+    }
+
+    private var standardSettings: EBusinessStandardSettings {
+        #if DEBUG
+        let developer = EBusinessDeveloperSettings(unlockAll: $unlocksForPreview)
+        #else
+        let developer = EBusinessDeveloperSettings()
+        #endif
+        return EBusinessStandardSettings(
+            general: {
+                EBusinessSettingsGroup {
+                    EBusinessToggleRow(systemImage: "list.bullet", title: Text("Show details", bundle: bundle),
+                                      isOn: $showDetails)
+                }
+            },
+            shortcuts: {
+                EBusinessSettingsGroup {
+                    EBusinessInfoRow(systemImage: "command", title: Text("Example shortcut", bundle: bundle),
+                                    value: Text(verbatim: "⇧⌘K"))
+                }
+            },
+            unlock: {
+                EBusinessUnlockSettings(status: Text("Preview only", bundle: bundle), openUpgrade: nil,
+                                       restore: previewAction("Restore Purchases", in: .unlock))
+                actionResult(in: .unlock)
+            },
+            developer: developer,
+            help: {
+                EBusinessHelpSettings(
+                    help: previewAction("Help", in: .helpFeedback),
+                    feedback: previewAction("Feedback", in: .helpFeedback),
+                    privacy: previewAction("Privacy Policy", in: .helpFeedback)
+                )
+                actionResult(in: .helpFeedback)
+            },
+            about: {
+                EBusinessAboutSettings(rating: previewAction("Rate this app", in: .about))
+                actionResult(in: .about)
+            }
+        )
+    }
+
+    private func previewAction(_ title: String.LocalizationValue, in section: EBusinessSettingsCategory) -> EBusinessSettingsAction {
+        let label = Text(resource(title))
+        return EBusinessSettingsAction(label) { lastSettingsAction = (section, label) }
+    }
+
+    @ViewBuilder private func actionResult(in section: EBusinessSettingsCategory) -> some View {
+        if let lastSettingsAction, lastSettingsAction.section == section {
+            ELabelValue(lastSettingsAction.title, value: Text("Preview only", bundle: bundle))
+        }
+    }
+
+    private func resource(_ value: String.LocalizationValue) -> LocalizedStringResource {
+        LocalizedStringResource(value, bundle: .atURL(bundle.bundleURL))
+    }
+}
+
+@Observable private final class NameDraft: Identifiable {
+    var name: String
+
+    init(_ name: String) { self.name = name }
+}
+#endif
+```
+
 ## designkit.mac.sheet-close-button
 
 Source: `apple/Sources/macOS/emac-playground/Fixtures/SheetCloseButtonExample.swift`
@@ -389,7 +563,7 @@ Open the system share menu for a link, file or generated content.
 - Lazy content — ESharedFile generates the file only after the user picks a target; a failure cancels the share.
 
 ## Parameters, state and constraints
-Pass a localized title and a URL or ESharedFile. Use EMacUI MacFileActions for a separate Save As entry.
+Pass a localized title and a URL or ESharedFile. Use EMacUI EMacFileActions for a separate Save As entry.
 
 # EShareButton
 
@@ -407,7 +581,7 @@ API 起始版本：AppleAppKit 0.18.0
 - 延迟内容 — ESharedFile 在用户选择目标后才生成文件，生成失败则终止分享。
 
 ## 参数、状态与约束
-传入本地化标题和 URL 或 ESharedFile。需要单独的“保存到…”入口时用 EMacUI 的 MacFileActions。
+传入本地化标题和 URL 或 ESharedFile。需要单独的“保存到…”入口时用 EMacUI 的 EMacFileActions。
 
 ```swift
 #if os(macOS)
@@ -452,13 +626,14 @@ Present actions, grouped items and native toggle semantics.
 - Native menu — items, state marks and keyboard behavior are rendered by the system.
 - Custom trigger — a ViewBuilder label supports icons or images; icon-only triggers need an accessibility label.
 - Localized title — a LocalizedStringResource title builds a text trigger.
+- Split menu — primaryAction runs from the main region; the menu indicator opens alternatives.
 
 ## Parameters, state and constraints
 Opening or cancelling a menu must not execute actions. Do not nest a Button inside the trigger label or use this as a replacement for Picker.
 
 Icons are optional and owned by the caller: use a native Button with a Label and SF Symbol for an icon, or Text for a text-only item. EMenu applies titleAndIcon to the native Menu as its default label strategy so supplied Label icons, including grouped and submenu items, remain visible on macOS 27; it does not invent icons for Text. Trigger labels follow the caller's Label or Text and can use a more local labelStyle override, such as iconOnly. Trigger and item labels remain independent: a text trigger can open icon items, and an icon-and-text trigger can open text items. Native selection marks, Toggle state, submenu arrows, disabled items and destructive roles stay with the system.
 
-The fixture offers three triggers: text-only, icon items with a text trigger, and mixed grouped content with an icon-and-text trigger. The mixed menu also includes Toggle, a submenu, disabled and destructive actions. Stable trigger IDs end in menu.text-only, menu.with-icons and menu.trigger; actions update only the visible local count or Boolean Binding.
+In the content area, the systemImage initializer gives ordinary and split icon menus a neutral native appearance and equal trigger widths at the same control size. The preview puts both beside each other. Its other menus show a text trigger, icon items, grouped content, Toggle, a submenu, disabled and destructive actions. Actions update the visible local count or Boolean Binding.
 
 The fixture owns only local @State and resets on component changes or reset. Its bundle parameter defaults to .main; the catalog explicitly injects its own resource bundle. Copy into an app or resource-bearing SwiftPM consumer. Preview settings live in one window-level popover and persist while switching components, affecting only the preview subtree. System information and full documentation/code start collapsed.
 
@@ -479,13 +654,14 @@ Package: 0.11.0
 - 原生菜单 — 菜单项、状态标记和键盘行为由系统渲染。
 - 自定义触发器 — ViewBuilder 标签支持图标或图片，仅图标时需提供可访问标签。
 - 本地化标题 — LocalizedStringResource 标题生成文字触发器。
+- 分段菜单 — 主区执行 primaryAction，菜单指示器打开其他选项。
 
 ## 参数、状态与约束
 打开或取消菜单不执行动作。触发标签内不嵌套 Button，不把动作菜单替代 Picker。
 
 图标由调用方按需提供：带图标的原生 Button 使用 Label 与 SF Symbol，纯文字项使用 Text。EMenu 在原生 Menu 上应用 titleAndIcon 作为默认标签策略，使 macOS 27 中调用方提供的 Label 图标（含分组和子菜单条目）保持显示；不会给 Text 凭空补图标。触发器按调用方的 Label 或 Text 展示，也可用更局部的 labelStyle（如 iconOnly）覆盖。触发器和条目标签互相独立：纯文字触发器可以打开图文条目，图文触发器也可以打开纯文字条目。系统勾选、Toggle 状态、子菜单箭头、禁用与危险角色均保留原生行为。
 
-示例有三个触发器：纯文字菜单、纯文字触发但选项带图标的菜单，以及图文触发的分组混合菜单。混合菜单还包含 Toggle、子菜单、禁用和危险操作。稳定触发 ID 分别以 menu.text-only、menu.with-icons、menu.trigger 结尾；动作只更新可见局部计数或布尔 Binding。
+在内容区，使用 systemImage 初始化的普通图标菜单与分段图标菜单共用中性原生外观，同一尺寸档下的触发器等宽。示例并排展示两种触发器，其余菜单展示纯文字触发器、带图标选项、分组、Toggle、子菜单、禁用和危险操作。动作更新可见的本地计数或布尔绑定。
 
 示例只持局部 @State，切换组件或重置后恢复。bundle 参数默认 .main；目录显式注入所属资源 bundle，可复制到应用或带资源的 SwiftPM 消费方。预览设置集中在 Playground 顶部弹出层，当前窗口切换组件时保留，仅作用预览子树；系统信息与完整说明/代码默认折叠。
 
@@ -509,6 +685,15 @@ struct MenuExample: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
+            EActionGroup {
+                EMenu(resource("Actions"), systemImage: "slider.horizontal.3") {
+                    Button(resource("Run action")) { count += 1 }
+                }.accessibilityIdentifier("playground.designkit.mac.menu.icon-trigger")
+                EMenu(resource("Run action"), systemImage: "camera", primaryAction: { count += 1 }) {
+                    Button(resource("Save")) { count += 2 }
+                }.accessibilityIdentifier("playground.designkit.mac.menu.split-trigger")
+            }
+            .controlSize(.small)
             EMenu(resource("Text-only menu")) {
                 Button { count += 1 } label: { Text("Run action", bundle: bundle) }
                 Button {} label: { Text("Disabled action", bundle: bundle) }.disabled(true)

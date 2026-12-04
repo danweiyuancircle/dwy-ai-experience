@@ -3,7 +3,7 @@ import Foundation
 import ESharedCore
 
 /// 弹框的商品展示文案。ID 必须对应真实商品，价格由购买服务提供。
-public struct MacPaywallPlan: Identifiable {
+public struct EMacPaywallPlan: Identifiable {
     /// 控制续订说明和本地化计费周期；未指定时保持宿主原有的自定义方案展示。
     public enum Billing { case monthly, annual, lifetime }
 
@@ -36,7 +36,7 @@ public struct MacPaywallPlan: Identifiable {
 }
 
 /// 一条权益对比。缺省列表示该档未提供此权益。
-public struct MacPaywallFeature {
+public struct EMacPaywallFeature {
     public let title: String
     public let free: String?
     public let paid: String?
@@ -49,11 +49,11 @@ public struct MacPaywallFeature {
 }
 
 /// 每个弹框独立的展示配置。调用方传入当前语言的文本和协议链接。
-public struct MacPaywallConfiguration {
+public struct EMacPaywallConfiguration {
     public let title: String
     public let subtitle: String?
-    public let plans: [MacPaywallPlan]
-    public let features: [MacPaywallFeature]
+    public let plans: [EMacPaywallPlan]
+    public let features: [EMacPaywallFeature]
     public let termsURL: URL?
     public let privacyURL: URL?
     public let restoreProductIDs: Set<String>
@@ -66,8 +66,8 @@ public struct MacPaywallConfiguration {
     public init(
         title: String,
         subtitle: String? = nil,
-        plans: [MacPaywallPlan],
-        features: [MacPaywallFeature] = [],
+        plans: [EMacPaywallPlan],
+        features: [EMacPaywallFeature] = [],
         termsURL: URL? = nil,
         privacyURL: URL? = nil,
         restoreProductIDs: Set<String>? = nil,
@@ -94,9 +94,9 @@ public struct MacPaywallConfiguration {
     }
 }
 
-extension MacPaywallConfiguration {
+extension EMacPaywallConfiguration {
     /// 缺少推荐商品价格时优先展示可购方案；全未加载时仍可展示预选方案和重试状态。
-    func selectedPlan(id: String?, snapshot: EPurchaseSnapshot) -> MacPaywallPlan? {
+    func selectedPlan(id: String?, snapshot: EPurchaseSnapshot) -> EMacPaywallPlan? {
         let available = plans.filter { snapshot.canPurchase($0.id) }
         return available.first { $0.id == id } ?? available.first(where: \.isRecommended) ?? available.first
             ?? plans.first { snapshot.purchasedProductIDs.contains($0.id) } ?? plans.first(where: \.isRecommended) ?? plans.first

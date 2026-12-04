@@ -9,15 +9,31 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 PACKAGE_URL = "https://github.com/danweiyuancircle/dwy-ai-experience.git"
-PACKAGE_VERSION = "0.21.0"
+PACKAGE_VERSION = "0.22.0"
+PREFIXED_UI_VERSION = (0, 22, 0)
+LEGACY_UI_TYPES = (
+    "BusinessAboutSettings", "BusinessDeveloperSettings", "BusinessHelpSettings", "BusinessNavRow",
+    "BusinessPreferences", "BusinessSettingsAction", "BusinessSettingsPanel", "BusinessStandardSettings",
+    "BusinessUnlockSettings", "LanguagePickerView", "MacPaywallConfiguration", "MacPaywallPlan",
+    "ThemeManager", "ThemePickerView",
+)
+LEGACY_UI_NAMES = {f"E{name}": name for name in LEGACY_UI_TYPES}
+LEGACY_UI_NAMES.update({
+    "eBusinessPreferences": "businessPreferences",
+    "eBusinessSettingsSheet": "businessSettingsSheet",
+    "eMacPaywall": "macPaywall",
+})
+LEGACY_UI_PATTERN = re.compile(r"\b(?:" + "|".join(LEGACY_UI_NAMES) + r")\b")
 
 
-def render_tree(source, destination, replacements):
+def render_tree(source, destination, replacements, *, legacy_ui=False):
     """模板只含文本；先复制到临时目录，按占位符替换内容和 AppName 文件名。"""
     shutil.copytree(source, destination)
     for path in destination.rglob("*"):
         if path.is_file():
             text = path.read_text()
+            if legacy_ui and path.suffix in (".swift", ".md"):
+                text = LEGACY_UI_PATTERN.sub(lambda match: LEGACY_UI_NAMES[match[0]], text)
             for key, value in replacements.items():
                 text = text.replace(key, value)
             path.write_text(text)
@@ -111,6 +127,9 @@ def main():
     elif destination.exists() or destination.is_symlink():
         parser.error(f"destination already exists: {destination}")
 
+    # 追加平台沿用既有版本。旧 tag 没有公开的 E 前缀业务 UI API。
+    core_version = tuple(map(int, re.split(r"[-+]", version, maxsplit=1)[0].split(".")))
+    legacy_ui = core_version < PREFIXED_UI_VERSION
     replacements = {
         "__APP_NAME__": args.name,
         "__BUNDLE_ID__": args.bundle_id,
@@ -130,7 +149,7 @@ def main():
             platform_replacements = dict(replacements)
             if args.platform == "apple":
                 platform_replacements["__BUNDLE_ID__"] += f".{platform}"
-            render_tree(templates / f"{platform}-app", staged / platform, platform_replacements)
+            render_tree(templates / f"{platform}-app", staged / platform, platform_replacements, legacy_ui=legacy_ui)
         if args.add_platform:
             shutil.copytree(staged / args.platform, destination / args.platform)
         else:

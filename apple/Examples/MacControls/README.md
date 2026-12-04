@@ -4,6 +4,8 @@
 
 默认入口装配 `EPlayground()`。目录支持检索、状态预览、局部明暗/语言/字号覆盖，并提供双语用法和可复制 Swift。图标示例展示独立的系统符号，图标操作示例展示与菜单、图文按钮的同行组合。局部覆盖不写应用偏好。维护入口与同源校验见 `apple/Sources/macOS/edesign-kit-mac-playground/README.md`。
 
+通过 `swift run MacControlsGallery --page designkit.mac.sheet` 可直接打开 Sheet 示例。普通表单提供键盘保存与取消，业务设置展示标准侧栏分类及「帮助与反馈」「关于」。
+
 通过 `swift run MacControlsGallery --platform-host-preview` 直接打开平台对话框示例。打开 sheet 后，验证输入框焦点、Return 触发 Done、Escape 触发 Cancel；点击底页或按 Command-B 不得增加底页计数，关闭后应恢复。此示例不执行文件修改。
 
 可本地化文字传 `LocalizedStringResource`；原文传 `Text(verbatim:)`，组合框动态原文标题使用 `EComboBox(verbatim:text:suggestions:onEditingEnded:onCommit:)`。资源属于消费项目时在资源上明确 bundle；库不读取 ADBox 本地化单例。

@@ -8,7 +8,7 @@ func workflowText(_ key: LocalizedStringKey) -> Text {
 
 /// 一行原生快捷键录入配置。绑定由宿主读取与保存，可保留物理键码、账号及云端写入事务。
 @MainActor
-public struct BusinessShortcutSetting: Identifiable {
+public struct EBusinessShortcutSetting: Identifiable {
     public let id: String
     fileprivate let title: Text
     fileprivate let systemImage: String
@@ -26,12 +26,12 @@ public struct BusinessShortcutSetting: Identifiable {
 }
 
 /// 按业务使用场景定义分组。组及组内动作须分别使用稳定且唯一的标识。
-public struct BusinessShortcutGroup: Identifiable {
+public struct EBusinessShortcutGroup: Identifiable {
     public let id: String
     fileprivate let title: Text
-    fileprivate let settings: [BusinessShortcutSetting]
+    fileprivate let settings: [EBusinessShortcutSetting]
 
-    public init(id: String, title: Text, settings: [BusinessShortcutSetting]) {
+    public init(id: String, title: Text, settings: [EBusinessShortcutSetting]) {
         self.id = id
         self.title = title
         self.settings = settings
@@ -39,10 +39,10 @@ public struct BusinessShortcutGroup: Identifiable {
 }
 
 /// 快捷键设置页内容，标题和滚动由设置面板负责。录入器统一处理聚焦、取消、清除及系统冲突。
-public struct BusinessShortcutsView: View {
+public struct EBusinessShortcutsView: View {
     private enum Source {
         case store(BusinessShortcutStore)
-        case groups([BusinessShortcutGroup], () -> Void)
+        case groups([EBusinessShortcutGroup], () -> Void)
     }
 
     private let source: Source
@@ -59,7 +59,7 @@ public struct BusinessShortcutsView: View {
     }
 
     /// 项目有既有存储或执行路由时传入绑定，清空会写入 nil；恢复默认由宿主作为一次操作提交。
-    public init(groups: [BusinessShortcutGroup], resetTitle: Text? = nil, resetAll: @escaping () -> Void) {
+    public init(groups: [EBusinessShortcutGroup], resetTitle: Text? = nil, resetAll: @escaping () -> Void) {
         self.source = .groups(groups, resetAll)
         self.resetTitle = resetTitle ?? workflowText("shortcuts.resetAll")
     }
@@ -111,8 +111,8 @@ public struct BusinessShortcutsView: View {
     }
 
     private var resetRow: some View {
-        BusinessSettingsGroup {
-            BusinessNavRow(systemImage: "arrow.counterclockwise", title: resetTitle) { confirmingReset = true }
+        EBusinessSettingsGroup {
+            EBusinessNavRow(systemImage: "arrow.counterclockwise", title: resetTitle) { confirmingReset = true }
         }
     }
 
@@ -121,12 +121,12 @@ public struct BusinessShortcutsView: View {
             title.font(theme.typography.secondary.weight(.semibold))
                 .foregroundStyle(theme.colors.secondaryText)
                 .accessibilityAddTraits(.isHeader)
-            BusinessSettingsGroup(content: rows)
+            EBusinessSettingsGroup(content: rows)
         }
     }
 
-    private func row(_ setting: BusinessShortcutSetting) -> some View {
-        BusinessMenuRow(systemImage: setting.systemImage, title: setting.title) {
+    private func row(_ setting: EBusinessShortcutSetting) -> some View {
+        EBusinessMenuRow(systemImage: setting.systemImage, title: setting.title) {
             KeyboardShortcuts.Recorder(shortcut: setting.shortcut)
                 .shortcutValidation(setting.validate)
                 .fixedSize()
@@ -147,7 +147,7 @@ public struct BusinessShortcutsView: View {
         )
         let unavailable = action.scope == .global && !store.canRegisterGlobalShortcuts
         return VStack(alignment: .leading, spacing: theme.spacing.inline) {
-            row(BusinessShortcutSetting(id: action.id, title: Text(verbatim: action.title), systemImage: action.systemImage,
+            row(EBusinessShortcutSetting(id: action.id, title: Text(verbatim: action.title), systemImage: action.systemImage,
                                         shortcut: binding) { candidate in
                 guard let shortcut = BusinessShortcut(recording: candidate) else {
                     return .disallow(reason: localized("shortcuts.unsupported"))

@@ -133,7 +133,7 @@
 
 - **现象**：设置页切「浅色/深色/跟随系统」，`.preferredColorScheme` 由 `@AppStorage("themeMode")` 驱动，改后界面不变，杀进程重启才生效。换 sheet→push、枚举存值改存 `String` rawValue、调整视图层级都**无效**——全是猜，方向错。
 - **根因**：SwiftUI 框架级已知问题——`.preferredColorScheme` 由 `@AppStorage` 驱动时不即时刷新，尤其 `.system` 档对应的 `nil` 不触发更新（iOS 17/18 多人复现）。与「枚举 vs String 的 KVO」无关，换存储类型治不了本。
-- **正确做法**：别用 `@AppStorage` 驱动 `.preferredColorScheme`。改用单一 `@MainActor @Observable` 单例（如 `ThemeManager.shared`，持久化自己写 UserDefaults），`@State private var theme = ThemeManager.shared` 在根视图持有，`.preferredColorScheme(theme.mode.colorScheme)` 读它；`@Observable` 属性变化可靠驱动重算，绕开框架 bug。这正是同项目语言切换 `LocalizationManager.shared` 已验证的免重启 pattern——设置类全局开关一律照此办，别走 `@AppStorage` + `App` struct。范例：`Sources/Foundation/DesignKit/ThemeManager.swift` + `TVRemote/App/RootView.swift`。仍命中 nil 不刷新时，system 档读 `@Environment(\.colorScheme)` 当前值兜底代替 nil。
+- **正确做法**：别用 `@AppStorage` 驱动 `.preferredColorScheme`。改用单一 `@MainActor @Observable` 单例（如 `EThemeManager.shared`，持久化自己写 UserDefaults），`@State private var theme = EThemeManager.shared` 在根视图持有，`.preferredColorScheme(theme.mode.colorScheme)` 读它；`@Observable` 属性变化可靠驱动重算，绕开框架 bug。这正是同项目语言切换 `LocalizationManager.shared` 已验证的免重启 pattern——设置类全局开关一律照此办，别走 `@AppStorage` + `App` struct。范例：`Sources/Foundation/DesignKit/EThemeManager.swift` + `TVRemote/App/RootView.swift`。仍命中 nil 不刷新时，system 档读 `@Environment(\.colorScheme)` 当前值兜底代替 nil。
 - **适用**：iOS 17+ SwiftUI，运行时切换 `.preferredColorScheme` 需即时生效。推广：任何「设置改后须即时全局生效」的状态，优先 `@Observable` 单例 + `@State` 持有，而非 `@AppStorage` 跨视图/跨 App-struct 同步。
 
 ### 隐藏系统导航栏后边缘滑动返回手势失灵

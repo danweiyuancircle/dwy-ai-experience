@@ -38,7 +38,7 @@ public struct ECopyAction: View {
 }
 
 /// 系统分享菜单。直接使用 ShareLink，隔空投送、邮件和已安装的分享扩展由系统提供。
-/// 内容需要延迟生成时传 ESharedFile；保存到本机用 EMacUI 的 MacFileActions。
+/// 内容需要延迟生成时传 ESharedFile；保存到本机用 EMacUI 的 EMacFileActions。
 public struct EShareButton<Item: Transferable>: View {
     @Environment(\.eControlTheme) private var theme
     private let title: LocalizedStringResource

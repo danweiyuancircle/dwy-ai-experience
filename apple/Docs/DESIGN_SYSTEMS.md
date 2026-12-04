@@ -50,7 +50,7 @@ flowchart TD
 
 ADBox 的 `ios/Sources/Foundation/DesignKit/KitExports.swift` 当前无条件导出 `EIOSUI`；`ios/Package.swift` 的本地 DesignKit 以及 `ios/project.yml` 的 Mac 目标也引用它。后续迁移必须按平台条件依赖并分别导出对应 UI 产品。
 
-两端 `ThemeManager` 是不同实现：iOS 同步 UIWindow 外观，Mac 同步 NSApplication/NSWindow 外观。切换依赖时保留用户设置键及默认主题，核对 Mac 根壳手动外观同步，不可只换 import；不要同时导入两个同名 ThemeManager 再依靠隐式名称解析。
+两端 `EThemeManager` 是不同实现：iOS 同步 UIWindow 外观，Mac 同步 NSApplication/NSWindow 外观。切换依赖时保留用户设置键及默认主题，核对 Mac 根壳手动外观同步，不可只换 import；不要同时导入两个同名 EThemeManager 再依靠隐式名称解析。
 
 ## 公开接口原则
 

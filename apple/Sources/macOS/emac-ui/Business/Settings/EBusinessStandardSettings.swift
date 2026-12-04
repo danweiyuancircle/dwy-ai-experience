@@ -6,7 +6,7 @@ func settingsText(_ key: LocalizedStringKey) -> Text {
 }
 
 /// 共享设置的固定分类。使用稳定 ID 保持侧栏选择与自动化标识。
-public enum BusinessSettingsCategory: String, CaseIterable {
+public enum EBusinessSettingsCategory: String, CaseIterable {
     case general, hotkeys, unlock, developer, helpFeedback, about
 
     var label: (LocalizedStringKey, String) {
@@ -23,35 +23,35 @@ public enum BusinessSettingsCategory: String, CaseIterable {
 
 /// 标准分类、顺序及图标由库提供。额外业务分类插在通用之后。
 @MainActor
-public struct BusinessStandardSettings {
-    let sections: [BusinessSettingsSection]
+public struct EBusinessStandardSettings {
+    let sections: [EBusinessSettingsSection]
 
     /// 使用库内默认偏好和快捷键存储的应用可直接装配整张设置表单。
     public init(
-        preferences: BusinessPreferences, shortcuts: BusinessShortcutStore,
-        unlock: BusinessUnlockSettings, developer: BusinessDeveloperSettings,
-        help: BusinessHelpSettings<some View, some View>, about: BusinessAboutSettings,
-        customSections: [BusinessSettingsSection] = []
+        preferences: EBusinessPreferences, shortcuts: BusinessShortcutStore,
+        unlock: EBusinessUnlockSettings, developer: EBusinessDeveloperSettings,
+        help: EBusinessHelpSettings<some View, some View>, about: EBusinessAboutSettings,
+        customSections: [EBusinessSettingsSection] = []
     ) {
-        self.init(customSections: customSections, general: { BusinessGeneralSettings(preferences: preferences) },
-                  shortcuts: { BusinessShortcutsView(store: shortcuts) }, unlock: { unlock },
+        self.init(customSections: customSections, general: { EBusinessGeneralSettings(preferences: preferences) },
+                  shortcuts: { EBusinessShortcutsView(store: shortcuts) }, unlock: { unlock },
                   developer: developer, help: { help }, about: { about })
     }
 
     public init(
-        customSections: [BusinessSettingsSection] = [],
-        title: (BusinessSettingsCategory) -> Text? = { _ in nil },
+        customSections: [EBusinessSettingsSection] = [],
+        title: (EBusinessSettingsCategory) -> Text? = { _ in nil },
         @ViewBuilder general: @escaping () -> some View,
         @ViewBuilder shortcuts: @escaping () -> some View,
         @ViewBuilder unlock: @escaping () -> some View,
-        developer: BusinessDeveloperSettings,
+        developer: EBusinessDeveloperSettings,
         @ViewBuilder help: @escaping () -> some View,
         @ViewBuilder about: @escaping () -> some View
     ) {
-        func section<Content: View>(_ category: BusinessSettingsCategory,
-                                    @ViewBuilder content: @escaping () -> Content) -> BusinessSettingsSection {
+        func section<Content: View>(_ category: EBusinessSettingsCategory,
+                                    @ViewBuilder content: @escaping () -> Content) -> EBusinessSettingsSection {
             let (label, icon) = category.label
-            return BusinessSettingsSection(id: category.rawValue, title: title(category) ?? settingsText(label),
+            return EBusinessSettingsSection(id: category.rawValue, title: title(category) ?? settingsText(label),
                                            systemImage: icon, content: content)
         }
         var result = [section(.general, content: general)] + customSections
@@ -67,7 +67,7 @@ public struct BusinessStandardSettings {
 }
 
 /// Debug 必须由宿主提供本地测试权益的绑定。Release 不编译解锁控件及回调。
-public struct BusinessDeveloperSettings: View {
+public struct EBusinessDeveloperSettings: View {
     #if DEBUG
     @Environment(\.eControlTheme) private var theme
     private let unlockAll: Binding<Bool>
@@ -86,8 +86,8 @@ public struct BusinessDeveloperSettings: View {
 
     public var body: some View {
         VStack(alignment: .leading, spacing: theme.spacing.section) {
-            BusinessSettingsGroup {
-                BusinessToggleRow(systemImage: "lock.open.fill", title: title, detail: detail, isOn: unlockAll)
+            EBusinessSettingsGroup {
+                EBusinessToggleRow(systemImage: "lock.open.fill", title: title, detail: detail, isOn: unlockAll)
             }
             extra()
         }
@@ -99,7 +99,7 @@ public struct BusinessDeveloperSettings: View {
 }
 
 /// 宿主提供已本地化的文字与动作；标准页决定行样式、图标与顺序。
-public struct BusinessSettingsAction {
+public struct EBusinessSettingsAction {
     let title: Text
     let detail: Text?
     let perform: () -> Void
@@ -111,22 +111,22 @@ public struct BusinessSettingsAction {
     }
 
     @MainActor func row(_ image: String) -> some View {
-        BusinessNavRow(systemImage: image, title: title, detail: detail, action: perform)
+        EBusinessNavRow(systemImage: image, title: title, detail: detail, action: perform)
     }
 }
 
 /// 根据真实权益选择可购买行或已购状态。可选的订阅管理和买断升级由宿主按商品目录提供。
-public struct BusinessUnlockSettings: View {
+public struct EBusinessUnlockSettings: View {
     private let title: Text
     private let status: Text
     private let openUpgrade: (() -> Void)?
-    private let manageSubscription: BusinessSettingsAction?
-    private let lifetimeUpgrade: BusinessSettingsAction?
-    private let restore: BusinessSettingsAction
+    private let manageSubscription: EBusinessSettingsAction?
+    private let lifetimeUpgrade: EBusinessSettingsAction?
+    private let restore: EBusinessSettingsAction
 
     public init(title: Text? = nil, status: Text, openUpgrade: (() -> Void)?,
-                manageSubscription: BusinessSettingsAction? = nil, lifetimeUpgrade: BusinessSettingsAction? = nil,
-                restore: BusinessSettingsAction) {
+                manageSubscription: EBusinessSettingsAction? = nil, lifetimeUpgrade: EBusinessSettingsAction? = nil,
+                restore: EBusinessSettingsAction) {
         self.title = title ?? settingsText("Unlock")
         self.status = status
         self.openUpgrade = openUpgrade
@@ -136,11 +136,11 @@ public struct BusinessUnlockSettings: View {
     }
 
     public var body: some View {
-        BusinessSettingsGroup {
+        EBusinessSettingsGroup {
             if let openUpgrade {
-                BusinessNavRow(systemImage: "star.fill", title: title, detail: status, action: openUpgrade)
+                EBusinessNavRow(systemImage: "star.fill", title: title, detail: status, action: openUpgrade)
             } else {
-                BusinessInfoRow(systemImage: "star.fill", title: title, value: status)
+                EBusinessInfoRow(systemImage: "star.fill", title: title, value: status)
             }
             if let manageSubscription { manageSubscription.row("calendar") }
             if let lifetimeUpgrade { lifetimeUpgrade.row("star.circle") }
@@ -150,15 +150,15 @@ public struct BusinessUnlockSettings: View {
 }
 
 /// 帮助、项目文档、联系反馈及隐私的统一位置。可选弹出内容始终锚定反馈行。
-public struct BusinessHelpSettings<Extra: View, Feedback: View>: View {
-    private let help: BusinessSettingsAction?
-    private let feedback: BusinessSettingsAction
-    private let privacy: BusinessSettingsAction
+public struct EBusinessHelpSettings<Extra: View, Feedback: View>: View {
+    private let help: EBusinessSettingsAction?
+    private let feedback: EBusinessSettingsAction
+    private let privacy: EBusinessSettingsAction
     private let extra: Extra
     private let feedbackOptions: () -> Feedback
     @Binding private var showFeedback: Bool
 
-    public init(help: BusinessSettingsAction? = nil, feedback: BusinessSettingsAction, privacy: BusinessSettingsAction,
+    public init(help: EBusinessSettingsAction? = nil, feedback: EBusinessSettingsAction, privacy: EBusinessSettingsAction,
                 showFeedback: Binding<Bool> = .constant(false),
                 @ViewBuilder additionalRows: () -> Extra = { EmptyView() },
                 @ViewBuilder feedbackOptions: @escaping () -> Feedback = { EmptyView() }) {
@@ -171,7 +171,7 @@ public struct BusinessHelpSettings<Extra: View, Feedback: View>: View {
     }
 
     public var body: some View {
-        BusinessSettingsGroup {
+        EBusinessSettingsGroup {
             if let help { help.row("questionmark.circle").accessibilityIdentifier("help.open") }
             extra
             feedback.row("ellipsis.message.fill").accessibilityIdentifier("feedback.open")

@@ -2,7 +2,7 @@
 import SwiftUI
 import EIOSUI
 
-/// 把预览选项只应用到子树；不调用 ThemeManager，不写用户偏好。
+/// 把预览选项只应用到子树；不调用 EThemeManager，不写用户偏好。
 /// 系统弹框（alert）由 UIKit 承载，不跟随子树明暗覆盖，需要验证深色弹框时请切换系统外观。
 struct IOSPreviewArea<Content: View>: View {
     let options: IOSPreviewOptions

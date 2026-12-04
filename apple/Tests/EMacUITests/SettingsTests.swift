@@ -15,36 +15,36 @@ final class BusinessSettingsTests: XCTestCase {
         var base = EControlTheme.standard
         base.colors.accent = .purple
         base.typography = ETypography(bodySize: 14)
-        let preferences = BusinessPreferences(defaults: defaults)
+        let preferences = EBusinessPreferences(defaults: defaults)
         XCTAssertEqual(preferences.controlTheme(from: base).typography.nativeBodySize, 14)
         preferences.textSize = .large
 
-        let restored = BusinessPreferences(defaults: defaults)
+        let restored = EBusinessPreferences(defaults: defaults)
         XCTAssertEqual(restored.textSize, .large)
         XCTAssertEqual(restored.controlTheme(from: base).typography.nativeBodySize, 16)
         XCTAssertEqual(restored.controlTheme(from: base).colors.accent, .purple)
     }
 
     func testSettingsPanelHostsAppSectionsAndHandlesMissingSelection() {
-        let general = BusinessSettingsSection(id: "general", title: Text("General"), systemImage: "gearshape") {
+        let general = EBusinessSettingsSection(id: "general", title: Text("General"), systemImage: "gearshape") {
             ECard { Text("App-specific content") }
         }
-        let tools = BusinessSettingsSection(id: "tools", title: Text("Tools"), systemImage: "wrench") {
+        let tools = EBusinessSettingsSection(id: "tools", title: Text("Tools"), systemImage: "wrench") {
             Text("Other options")
         }
-        XCTAssertEqual(BusinessSettingsPanel.selectedSection(in: [general, tools], id: "tools")?.id, "tools")
-        XCTAssertEqual(BusinessSettingsPanel.selectedSection(in: [general, tools], id: "removed")?.id, "general")
-        XCTAssertNil(BusinessSettingsPanel.selectedSection(in: [], id: nil))
+        XCTAssertEqual(EBusinessSettingsPanel.selectedSection(in: [general, tools], id: "tools")?.id, "tools")
+        XCTAssertEqual(EBusinessSettingsPanel.selectedSection(in: [general, tools], id: "removed")?.id, "general")
+        XCTAssertNil(EBusinessSettingsPanel.selectedSection(in: [], id: nil))
 
         _ = NSApplication.shared
-        let host = NSHostingView(rootView: BusinessSettingsPanel(sections: [general, tools], onClose: {}))
+        let host = NSHostingView(rootView: EBusinessSettingsPanel(sections: [general, tools], onClose: {}))
         XCTAssertGreaterThanOrEqual(host.fittingSize.width, 540)
         XCTAssertGreaterThanOrEqual(host.fittingSize.height, 360)
     }
 
     func testBusinessSheetKeepsItsActionsOutsideScrollableContent() {
         _ = NSApplication.shared
-        let view = MacBusinessSheet(title: Text("Options"), onClose: {}) {
+        let view = ESheet(title: Text("Options"), onClose: {}) {
             Text(String(repeating: "Long content. ", count: 100)).frame(width: 260)
         } footer: {
             Button("Save") {}
@@ -55,15 +55,15 @@ final class BusinessSettingsTests: XCTestCase {
     }
 
     func testStandardSectionsKeepProductOptionsAndGateDeveloperAccessByBuild() {
-        let product = BusinessSettingsSection(id: "plugin", title: Text("Plugin"), systemImage: "shippingbox") {
+        let product = EBusinessSettingsSection(id: "plugin", title: Text("Plugin"), systemImage: "shippingbox") {
             Text("Version")
         }
         #if DEBUG
-        let developer = BusinessDeveloperSettings(unlockAll: .constant(false)) { Text("Inspect") }
+        let developer = EBusinessDeveloperSettings(unlockAll: .constant(false)) { Text("Inspect") }
         #else
-        let developer = BusinessDeveloperSettings()
+        let developer = EBusinessDeveloperSettings()
         #endif
-        let settings = BusinessStandardSettings(customSections: [product], general: { Text("General") },
+        let settings = EBusinessStandardSettings(customSections: [product], general: { Text("General") },
             shortcuts: { Text("Keys") }, unlock: { Text("Purchase") }, developer: developer,
             help: { Text("Help") }, about: { Text("Version") })
         var expected = ["general", "plugin", "hotkeys", "unlock"]

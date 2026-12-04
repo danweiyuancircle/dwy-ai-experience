@@ -3,7 +3,7 @@ import SwiftUI
 import ESharedCore
 
 /// 宿主提供品牌标题和法律链接；主题颜色沿用 SwiftUI 的 tint。
-public struct AuthUIConfiguration: Sendable {
+public struct EAuthUIConfiguration: Sendable {
     public let appName: String
     public let termsURL: URL?
     public let privacyPolicyURL: URL?
@@ -18,12 +18,12 @@ public struct AuthUIConfiguration: Sendable {
 /// 完整的邮箱登录、验证码注册和密码重置流程。宿主在完成回调中关闭页面。
 /// 注册/登录只通过传入会话管理器安装凭据；退出视图会失效未完成的认证操作。
 @MainActor
-public struct AuthFlowView: View {
+public struct EAuthFlowView: View {
     @State private var model: AuthFlowModel
     @State private var showsPassword = false
     @Environment(\.locale) private var locale
     @FocusState private var focusedField: Field?
-    private let configuration: AuthUIConfiguration
+    private let configuration: EAuthUIConfiguration
     private let onAuthenticated: (AuthUser) -> Void
     private let onCancel: (() -> Void)?
     private let googleSignIn: (@MainActor () async throws -> AuthUser)?
@@ -34,7 +34,7 @@ public struct AuthFlowView: View {
 
     public init(
         session: AuthSessionStore,
-        configuration: AuthUIConfiguration,
+        configuration: EAuthUIConfiguration,
         onAuthenticated: @escaping (AuthUser) -> Void,
         onCancel: (() -> Void)? = nil
     ) {
@@ -44,7 +44,7 @@ public struct AuthFlowView: View {
     /// 各应用复用同一表单，业务准入和生命周期动作由宿主提供。
     public init(
         actions: AuthFlowActions,
-        configuration: AuthUIConfiguration,
+        configuration: EAuthUIConfiguration,
         googleSignIn: (@MainActor () async throws -> AuthUser)? = nil,
         appleSignIn: (@MainActor () async throws -> AuthUser)? = nil,
         onAuthenticated: @escaping (AuthUser) -> Void,

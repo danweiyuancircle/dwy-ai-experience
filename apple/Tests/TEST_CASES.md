@@ -93,7 +93,7 @@ iOS `IOSControlTests` 另覆盖短暂原文与自定义图标、相同文本替�
 
 `swift test --filter EMacUITests` 覆盖设置分类和 AppKit 宿主布局、字号持久化与主题覆盖、购买待批准和取消、恢复后单次回调、过期弹框结果隔离、帮助链接与分享文件边界、日志初始化与临时文件清理、快捷键冲突与注册失败保留原设置、评分冷却和同步状态。使用 `swift run MacBusinessGallery` 预览全部接入点。
 
-`BusinessSettingsRowsTests` 验证信息、开关、菜单、导航四种设置行铺满给定宽度且高度合理，`BusinessSettingsGroup` 只在行与行之间加分隔线，条件行不显示时不留下多余分隔线。
+`BusinessSettingsRowsTests` 验证信息、开关、菜单、导航四种设置行铺满给定宽度且高度合理，`EBusinessSettingsGroup` 只在行与行之间加分隔线，条件行不显示时不留下多余分隔线。
 
 `StoreKitPurchaseEntitlementTests` 检查买断、续订到期、宽限期、撤销和升级的权益判断。真实商品和账号的端到端验证由消费 App 在沙盒及目标系统完成。
 
@@ -154,4 +154,5 @@ Playground 目录新增 page-header、settings-page、item-row、sidebar-item、
 ## 0.20.0 按钮图标
 
 - iOS 的 `testSymbolsShareSquareSlotsAndButtonGeometry` 检查五种符号的图标区域、渲染边界和按钮几何。
+- iOS 的 `testBusySystemImageButtonKeepsItsSize` 检查图文按钮显示进度时的宽度与高度保持稳定。
 - Mac 的 `testIconActionsUseTheSameButtonAndGlyphSlots` 和 `testSymbolInkFitsTheSameSquareWithoutStretching` 分别检查按钮尺寸，以及内容区、标题栏中图标的实际可见边界和居中。

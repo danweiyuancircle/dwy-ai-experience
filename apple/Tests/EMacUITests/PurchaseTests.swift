@@ -8,10 +8,10 @@ final class PurchaseTests: XCTestCase {
     private let productID = "demo.annual"
 
     func testAnnualMonthlyAndLifetimeUseVerifiedAvailabilityAndSelection() {
-        let config = MacPaywallConfiguration(title: "Plans", plans: [
-            MacPaywallPlan(id: "annual", title: "Annual", isRecommended: true, billing: .annual),
-            MacPaywallPlan(id: "monthly", title: "Monthly", billing: .monthly),
-            MacPaywallPlan(id: "lifetime", title: "Lifetime", billing: .lifetime)
+        let config = EMacPaywallConfiguration(title: "Plans", plans: [
+            EMacPaywallPlan(id: "annual", title: "Annual", isRecommended: true, billing: .annual),
+            EMacPaywallPlan(id: "monthly", title: "Monthly", billing: .monthly),
+            EMacPaywallPlan(id: "lifetime", title: "Lifetime", billing: .lifetime)
         ])
         let all = EPurchaseSnapshot(prices: ["annual": "$10", "monthly": "$1", "lifetime": "$20"])
         XCTAssertEqual(config.selectedPlan(id: nil, snapshot: all)?.id, "annual")

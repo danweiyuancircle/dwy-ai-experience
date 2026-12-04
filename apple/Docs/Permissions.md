@@ -9,7 +9,7 @@
 - 按需选择 `EIOSPermissionCamera`、`EIOSPermissionPhotoLibrary`、`EIOSPermissionMicrophone`、`EIOSPermissionContacts`、`EIOSPermissionSpeech`、`EIOSPermissionMotion`、`EIOSPermissionMediaLibrary`、`EIOSPermissionBluetooth`、`EIOSPermissionTracking`、`EIOSPermissionSiri`。
 - 通知权限内置于 `EIOSCore`（无需额外框架用途说明）。独立范围接口：`EIOSPermissionCalendar`、`EIOSPermissionReminders`、`EIOSPermissionLocation`、`EIOSPermissionHealth`、`EIOSPermissionFaceID`。
 - `EMacCore`：MacPermissions 的状态、原生申请与 PermissionFlow 设置引导。
-- `EMacUI / EIOSUI`：PermissionExplanation；复用两端 DesignKit，基础请求逻辑不依赖它。
+- `EMacUI / EIOSUI`：EPermissionExplanation；复用两端 DesignKit，基础请求逻辑不依赖它。
 
 例如相机产品在 Xcode 中只选 EIOSPermissionCamera、EIOSCore、ESharedCore；应用使用的每个 SwiftPM product 都须在宿主 target 明确依赖。不要直接依赖第三方内部 target。
 
@@ -109,7 +109,7 @@ func readSelectedFile(_ url: URL) throws -> Data {
 
 ## 说明 UI 与许可
 
-PermissionExplanation 接收宿主已本地化的标题、说明、设置按钮、重试按钮及 async 动作；不会自动请求权限或替宿主控制重连。动作绑定 SwiftUI task 生命周期，页面消失时取消；宿主动作也须遵守取消语义，不能再启动脱离页面的后台业务。openSettings 动作需处理跳转失败，retry 动作需重新检查真实权限。组件依赖现有 DesignKit 根装配规则。
+EPermissionExplanation 接收宿主已本地化的标题、说明、设置按钮、重试按钮及 async 动作；不会自动请求权限或替宿主控制重连。动作绑定 SwiftUI task 生命周期，页面消失时取消；宿主动作也须遵守取消语义，不能再启动脱离页面的后台业务。openSettings 动作需处理跳转失败，retry 动作需重新检查真实权限。组件依赖现有 DesignKit 根装配规则。
 
 通过 PermissionAttributions.text() 获取随包附带的 MIT 声明，并纳入应用开源许可说明。上游来源、补丁和未采用实现见 apple/Docs/Permissions-Upstream-Audit.md。
 

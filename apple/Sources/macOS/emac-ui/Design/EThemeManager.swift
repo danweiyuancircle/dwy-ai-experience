@@ -19,8 +19,8 @@ import AppKit
 /// 当前系统黑白，并监听 `AppleInterfaceThemeChangedNotification` 再解析。
 @MainActor
 @Observable
-public final class ThemeManager {
-    public static let shared = ThemeManager()
+public final class EThemeManager {
+    public static let shared = EThemeManager()
 
     private static let modeKey = "appearance.themeMode"
     private static let systemThemeChanged = Notification.Name("AppleInterfaceThemeChangedNotification")

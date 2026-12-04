@@ -35,6 +35,7 @@ struct IOSPlaygroundFixture: View {
         case .alert: AlertExample()
         case .confirm: ConfirmExample()
         case .errorAlert: ErrorAlertExample()
+        case .sheet: SheetExample()
         }
     }
 }

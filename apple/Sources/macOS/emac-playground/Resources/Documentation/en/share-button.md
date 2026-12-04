@@ -14,4 +14,4 @@ Open the system share menu for a link, file or generated content.
 - Lazy content — ESharedFile generates the file only after the user picks a target; a failure cancels the share.
 
 ## Parameters, state and constraints
-Pass a localized title and a URL or ESharedFile. Use EMacUI MacFileActions for a separate Save As entry.
+Pass a localized title and a URL or ESharedFile. Use EMacUI EMacFileActions for a separate Save As entry.

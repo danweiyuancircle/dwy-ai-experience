@@ -20,7 +20,8 @@ extension IOSPlaygroundComponent {
                 capabilities: [
                     t("Emphasis: primary, secondary, tertiary.", "层级：primary、secondary、tertiary。"),
                     t("Native ButtonRole such as destructive uses the danger color.", "原生 ButtonRole（如 destructive）使用危险色。"),
-                    t("isBusy shows a progress indicator and blocks repeat taps.", "isBusy 显示进度并阻止重复点击。"),
+                    t("isBusy blocks repeat taps and shows progress in place of a system image.",
+                      "isBusy 阻止重复点击，图文按钮在原图标位置显示进度。"),
                     t("An async action runs once per tap: the button spins, ignores repeats and recovers when it returns.",
                       "传入 async 动作时按钮代管忙碌：转圈、忽略连点，返回后恢复。"),
                     t("Fills the width inside EActionGroup; 44 pt minimum height.", "在 EActionGroup 中铺满宽度；最小高度 44 pt。"),
@@ -331,6 +332,17 @@ extension IOSPlaygroundComponent {
                 constraints: [
                     t("Capture the business target when opening so a selection change cannot redirect the confirm.",
                       "打开时固定业务目标，避免选择变化后确认到另一对象。"),
+                ])
+        case .sheet:
+            IOSPlaygroundDocumentation(
+                summary: t("A native sheet with a shared title bar and dismiss action.", "带统一标题栏与关闭按钮的系统 Sheet。"),
+                capabilities: [
+                    t("Defaults to full height and accepts native detents for browsing.", "默认全高，可传原生高度档位用于浏览。"),
+                    t("Optional toolbar actions can refresh content or save a form.", "可在工具栏添加刷新、保存等操作。"),
+                    t("Saving can disable both the close button and swipe dismissal.", "保存期间可同时禁用关闭按钮和下拉关闭。"),
+                ],
+                constraints: [
+                    t("Present it with SwiftUI sheet and let the caller own the data and save result.", "通过 SwiftUI sheet 呈现，数据和保存结果由调用方管理。"),
                 ])
         case .errorAlert:
             IOSPlaygroundDocumentation(

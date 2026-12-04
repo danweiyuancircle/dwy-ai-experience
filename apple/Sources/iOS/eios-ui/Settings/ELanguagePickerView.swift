@@ -4,7 +4,7 @@ import ESharedCore
 
 /// 设置页语言行：本页 `Picker(.menu)`，不要 `NavigationLink` 再开一页。
 /// 切完语言返回时父页往往不重绘；嵌在当前 `List` 里才能当场换文案。
-public struct LanguagePickerView: View {
+public struct ELanguagePickerView: View {
     @State private var localization = LocalizationManager.shared
 
     public init() {}

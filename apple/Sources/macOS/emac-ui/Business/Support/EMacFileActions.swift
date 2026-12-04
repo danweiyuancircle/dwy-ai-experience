@@ -4,21 +4,21 @@ import ESharedCore
 import SwiftUI
 
 /// 供系统分享或保存的文件。应用保有现有文件及沙盒访问的生命周期。
-public enum MacFileExportSource: Sendable {
+public enum EMacFileExportSource: Sendable {
     case file(URL)
     /// 内存生成的图片、归档或文档应提供对应的文件扩展名。
     case data(Data)
 }
 
 /// 在原生分享菜单和系统保存框中导出同一份文件内容。
-public struct MacFileActions: View {
+public struct EMacFileActions: View {
     @Environment(\.eControlTheme) private var theme
     @Environment(\.locale) private var locale
     @State private var presenter = MacFileActionPresenter()
     private let prepare: @MainActor () async throws -> PreparedSupportFile
 
     /// 每次操作时才读取文件或生成数据。现有文件须保持可读，直到原生操作结束。
-    public init(fileName: String, load: @escaping @MainActor () async throws -> MacFileExportSource) {
+    public init(fileName: String, load: @escaping @MainActor () async throws -> EMacFileExportSource) {
         prepare = {
             let source = try await load()
             return try await Task.detached(priority: .userInitiated) {
@@ -93,7 +93,7 @@ struct PreparedSupportFile: Sendable {
     let suggestedName: String
     private let ownedDirectory: URL?
 
-    static func prepare(_ source: MacFileExportSource, fileName: String) throws -> Self {
+    static func prepare(_ source: EMacFileExportSource, fileName: String) throws -> Self {
         try validate(fileName: fileName)
         switch source {
         case .file(let url):

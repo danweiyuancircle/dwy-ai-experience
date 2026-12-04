@@ -15,6 +15,13 @@ macOS 纯图标操作由同一层设置按钮边长与符号边长。同一行�
 
 从 0.21.0 起，按宿主选择材质：系统工具栏里的纯图标操作使用 `EToolbarIconItem`，由系统提供材质和点击区域；浮动操作区用 `EActionGroup` 配合 `.eControlPlacement(.floating)`；表单、列表和普通卡片沿用内容主题。每个独立 scene 注入一次主题。
 
+## 双端组件命名与平台分工
+
+- 从 0.22.0 起，`EMacUI` 和 `EIOSUI` 公开 UI 类型统一用大写 `E` 前缀，视图修饰器用小写 `e` 前缀。标准业务设置使用 `EBusinessStandardSettings` 和 `.eBusinessSettingsSheet`，外观管理使用 `EThemeManager`。已锁定 0.21.0 的项目继续按旧 tag 查证名称。
+- 从 0.22.0 起，双端原生 Sheet 内容可使用 `ESheet`。macOS `.eSheet` 继承宿主语言和主题，由系统管理焦点与输入隔离；iOS 在原生 `.sheet` 内容闭包中使用本端 `ESheet`。标准业务设置继续用 `.eBusinessSettingsSheet`。
+- `EMacUI` 和 `EIOSUI` 中用途相同的公开组件使用同一名称，例如 `EButton`、`ETextField`。新增组件前先查另一端已有入口，共同参数优先对齐名称与含义。平台独有的组件和参数按本端用途命名。
+- 样式、尺寸、材质、输入方式与可访问性由各自平台产品维护，并按 `dwy-macos-development`、`dwy-ios-development` 的设计规范验收。涉及单端特性的调整在对应模块完成。
+
 ## 维护 AppleAppKit 版本时
 
 仅在维护 AppleAppKit 源码仓库时适用：更新版本、Changelog 或创建/发布语义化 tag 前，对照上一发布 tag 检查本 Skill 与平台引用资料是否仍准确，覆盖公开产品/API、初始化/生命周期、权限配置、最低系统/工具链、废弃迁移及示例路径。需要同步的内容必须进入新 tag；无需更新时在该版本 Changelog 中记录“Skill 同步检查：无需更新”及具体依据。该检查不授权更新消费者依赖、推送/发布或修改全局 Skills。

@@ -4,7 +4,7 @@ import EDesignCore
 import SwiftUI
 
 /// 应用可以把所选字号档保存到本机或自己的同步存储。
-public enum BusinessTextSize: String, CaseIterable, Identifiable, Sendable {
+public enum EBusinessTextSize: String, CaseIterable, Identifiable, Sendable {
     case standard
     case large
     case extraLarge
@@ -35,14 +35,14 @@ public enum BusinessTextSize: String, CaseIterable, Identifiable, Sendable {
 
 /// 默认的通用设置。应用跨窗口共用一个实例，语言和外观沿用已有管理器。
 @MainActor @Observable
-public final class BusinessPreferences {
+public final class EBusinessPreferences {
     public let localization = LocalizationManager.shared
-    public let appearance = ThemeManager.shared
+    public let appearance = EThemeManager.shared
     private let defaults: UserDefaults
     private let textSizeKey: String
 
-    /// 字号档写入后立即影响使用 `businessPreferences(_:theme:)` 的视图。
-    public var textSize: BusinessTextSize {
+    /// 字号档写入后立即影响使用 `eBusinessPreferences(_:theme:)` 的视图。
+    public var textSize: EBusinessTextSize {
         didSet { defaults.set(textSize.rawValue, forKey: textSizeKey) }
     }
 
@@ -53,7 +53,7 @@ public final class BusinessPreferences {
     ) {
         self.defaults = defaults
         self.textSizeKey = textSizeKey
-        textSize = defaults.string(forKey: textSizeKey).flatMap(BusinessTextSize.init(rawValue:)) ?? .standard
+        textSize = defaults.string(forKey: textSizeKey).flatMap(EBusinessTextSize.init(rawValue:)) ?? .standard
     }
 
     /// 获取应用当前字号对应的共享主题。
@@ -65,7 +65,7 @@ public final class BusinessPreferences {
 public extension View {
     /// 在每个独立 Scene 或 AppKit 宿主根节点注入同一个偏好实例和应用主题。
     @MainActor
-    func businessPreferences(_ preferences: BusinessPreferences, theme: EControlTheme = .standard) -> some View {
+    func eBusinessPreferences(_ preferences: EBusinessPreferences, theme: EControlTheme = .standard) -> some View {
         let resolvedTheme = preferences.controlTheme(from: theme)
         return environment(\.locale, preferences.localization.locale)
             .environment(preferences.localization)

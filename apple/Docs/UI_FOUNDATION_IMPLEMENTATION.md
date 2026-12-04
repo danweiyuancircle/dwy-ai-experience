@@ -16,9 +16,17 @@
 | 反馈 | ENotice、ENoticeCenter、ENoticeHost、EToast、EInlineNotice、EProgressValue、ETaskProgress | ENotice、EToastMessage、EToast、EProgressFraction、ETaskProgress |
 | 独立示例 | `apple/Examples/IOSControls/` | `apple/Examples/MacControls/` |
 
-两端只共享已有 EMacUI / EIOSUI 语义，不互相依赖；不引用 ADBox。未新增运行时依赖。已有 ThemeManager 与持久化键保持原样，控件主题只承载值，业务服务和任务不进入 Environment 默认值。
+两端共享 EMacUI / EIOSUI 的组件语义，各自实现。外观偏好由 `EThemeManager` 管理，沿用已有持久化键。控件主题只承载值，业务服务和任务由宿主注入。
 
 ### E 前缀命名
+
+当前公开的 `EMacUI`、`EIOSUI` 类型统一使用大写 `E` 前缀，视图修饰器使用小写 `e` 前缀。业务设置、帮助反馈、关于、权限说明、登录页面和外观选择也遵循同一规则。命名调整沿用原组件实现和持久化键。
+
+已有调用方升级到包含本次更名的版本后，把旧组件和配置类型加 `E`，例如 `BusinessStandardSettings` 改为 `EBusinessStandardSettings`，`ThemeManager` 改为 `EThemeManager`。把 `businessSettingsSheet`、`businessPreferences`、`macPaywall` 分别改为 `eBusinessSettingsSheet`、`eBusinessPreferences`、`eMacPaywall`。原 `MacBusinessSheet` 直接使用 `ESheet`。
+
+新工程模板使用 0.22.0 的 API。已有项目增补平台时，生成器保留现有依赖版本，并为 0.22.0 之前的依赖使用旧 UI 名称。
+
+以下记录对应首批控件的历史调整。
 
 首批未发布 API 统一使用 E 前缀，主题修饰器使用 `eControlTheme` / `eControlPlacement`。平台由所导入的模块区分：iOS 导入 EIOSUI，Mac 导入 EMacUI；同名 EButton 仍是两端各自实现，不表示已经共享了控件源码。跨平台应用按平台选择 import，需要同时导入时使用模块限定名，例如 `EMacUI.EButton`。
 
@@ -100,7 +108,7 @@ DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodegen generate
 
 新增公开字段壳 EFieldShell、支持原文和提示级别的 EToastMessage，以及 EComboBox 的可选双向焦点绑定与原生语义字号。EToastTitle 明确区分本地化资源和用户原文；直接读取旧 title 属性的消费者须适配枚举。
 
-可选产品 EMacPlayground 单向依赖 EMacUI，覆盖全部 22 个可视组件；每项含直接编译的 fixture、双语约束说明与可复制源码。脚本检查源码和复制资源逐字一致，目录使用稳定 ID 和辅助功能标识。统一预览设置位于窗口顶部，切换组件保留；详情默认显示预览与用途摘要，完整说明和代码折叠。预览通过独立 NSHostingView 局部覆盖环境，不修改 ThemeManager、NSApp.appearance 或用户偏好。接入与维护见 `apple/Sources/macOS/edesign-kit-mac-playground/README.md`。
+可选产品 EMacPlayground 单向依赖 EMacUI。目录覆盖 Design 层的可视组件，业务设置可在 ESheet 示例中打开。每项含直接编译的 fixture、双语约束说明与可复制源码。脚本检查源码和复制资源逐字一致，目录使用稳定 ID 和辅助功能标识。统一预览设置位于窗口顶部，切换组件保留。预览通过独立 NSHostingView 局部覆盖环境，宿主偏好由 `EThemeManager` 管理。接入与维护见 `apple/Sources/macOS/emac-playground/README.md`。
 
 本机完整 SwiftPM 227 项通过；实际窗口验证了统一外观设置在切换组件后保留，深色只改变预览子树，具体操作与结果的辅助功能标识不再被祖先覆盖。基础库现场下拉验收仍有 CUA 超时边界，不宣称完整鼠标/IME/VoiceOver 矩阵通过。
 

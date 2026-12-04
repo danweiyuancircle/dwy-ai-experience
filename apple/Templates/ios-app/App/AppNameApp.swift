@@ -8,7 +8,7 @@ import BizFoundation
 @main
 struct __APP_NAME__App: App {
     @State private var localization = LocalizationManager.shared
-    @State private var theme = ThemeManager.shared
+    @State private var theme = EThemeManager.shared
     @State private var store = LifetimeStore(productID: AppConfig.unlockProductID)
 
     init() {

@@ -3,7 +3,7 @@ import SwiftUI
 import AppKit
 import EMacUI
 
-/// 仅局部预览值；不写入 ThemeManager、LocalizationManager 或 UserDefaults。
+/// 仅局部预览值；不写入 EThemeManager、LocalizationManager 或 UserDefaults。
 struct EPreviewOptions: Equatable {
     var appearance = 0
     var language = 0

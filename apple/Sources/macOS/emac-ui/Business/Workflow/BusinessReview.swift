@@ -5,7 +5,7 @@ import SwiftUI
 
 /// 按业务成功事件累计评分机会。宿主只在用户实际完成一项操作后调用。
 @MainActor
-public final class BusinessReviewPrompter {
+public final class EBusinessReviewPrompter {
     private let defaults: UserDefaults
     private let storageKey: String
     private let threshold: Int
@@ -45,7 +45,7 @@ public final class BusinessReviewPrompter {
 }
 
 /// 手动打开宿主提供的商店评价链接，与自动提示的计数和冷却独立。
-public struct BusinessReviewRow: View {
+public struct EBusinessReviewRow: View {
     private let url: URL
 
     public init(url: URL) { self.url = url }

@@ -3,7 +3,7 @@ import SwiftUI
 import UIKit
 import EIOSUI
 
-/// 可嵌入的 iOS 组件目录。宿主拥有窗口与 scene；本视图不修改 ThemeManager 或用户偏好。
+/// 可嵌入的 iOS 组件目录。宿主拥有窗口与 scene；本视图不修改 EThemeManager 或用户偏好。
 /// 自带 NavigationSplitView：iPhone 折叠为单栏导航，iPad 横屏双栏。不要再嵌到另一个 NavigationStack 里。
 public struct IOSPlayground: View {
     @Environment(\.locale) private var locale

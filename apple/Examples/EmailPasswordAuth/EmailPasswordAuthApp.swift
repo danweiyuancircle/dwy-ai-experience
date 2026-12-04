@@ -52,9 +52,9 @@ struct EmailPasswordAuthApp: App {
                 }
             }
             .sheet(isPresented: $showsAuth) {
-                AuthFlowView(
+                EAuthFlowView(
                     session: session,
-                    configuration: AuthUIConfiguration(appName: "AuthUI Example"),
+                    configuration: EAuthUIConfiguration(appName: "AuthUI Example"),
                     onAuthenticated: { _ in showsAuth = false },
                     onCancel: { showsAuth = false }
                 )

@@ -12,7 +12,7 @@
 | 通用基础能力与 UI | AppleAppKit 公开产品 |
 
 - iOS/iPadOS 最低18，project.yml 与共享包平台声明按真实消费者设置。业务核心通过相对 package product 引入，不能将其或 macos 源码加入本端 sources。
-- App/Features 直接使用满足需求的 EIOSUI，不逐个包装共享控件。根 scene 装配 EControlTheme，用户外观偏好归 ThemeManager。
+- App/Features 直接使用满足需求的 EIOSUI，不逐个包装共享控件。根 scene 装配 EControlTheme，用户外观偏好归 EThemeManager。
 - BusinessUI 只承载业务语义、产品样式或交互组合，优先组合共享组件；缺口允许用 SwiftUI/UIKit 自行实现并内聚，不散写页面，不放入共享逻辑包，也不强制先补基础库。
 - 平台业务实现不独立建包时显式加入 ios/project.yml 的 sources；建包时由 ios/Package.swift 定义 target，只通过 product 引入。App 创建平台实现并按协议注入，生命周期与任务取消归清晰 owner。
 - iOS18与26的通用控件和材质差异归基础组件；项目用 eControlPlacement 表达浮动/内容层级，不复制页面玻璃分支。原生导航、toolbar/alert、菜单项和认证品牌控件保留平台契约。

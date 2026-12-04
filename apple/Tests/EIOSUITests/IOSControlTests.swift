@@ -141,6 +141,19 @@ final class IOSControlTests: XCTestCase {
             .sizeThatFits(in: CGSize(width: 180, height: 200)).height, 44)
     }
 
+    func testBusySystemImageButtonKeepsItsSize() {
+        func measure(isBusy: Bool) -> CGSize {
+            let button = EButton("Refresh", systemImage: "arrow.clockwise", isBusy: isBusy) {}
+            return UIHostingController(rootView: button)
+                .sizeThatFits(in: CGSize(width: 320, height: 200))
+        }
+
+        let idle = measure(isBusy: false)
+        let busy = measure(isBusy: true)
+        XCTAssertEqual(busy.width, idle.width, accuracy: 0.5)
+        XCTAssertEqual(busy.height, idle.height, accuracy: 0.5)
+    }
+
     func testAsyncActionsCompileBesideSyncOverloads() {
         // 同名重载不能让既有同步调用产生歧义，异步闭包也不需要显式标注。
         _ = EButton("Save") {}

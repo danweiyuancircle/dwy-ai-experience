@@ -25,6 +25,25 @@ Apple App Kit（统一公开仓库中的 Apple 产品）版本记录。
 
 ---
 
+## 0.22.0 - 2026-12-04
+
+- 统一 `EMacUI` 和 `EIOSUI` 的公开类型与视图修饰器命名，例如 `EBusinessStandardSettings`、`EThemeManager`、`EPermissionExplanation` 和 `.eBusinessSettingsSheet`。样例和迁移说明同步到新名称。
+- macOS 的 `EMenu` 支持原生主操作与下拉的分段交互。同一尺寸档的内容区图标菜单默认等宽、使用中性色。双端图文按钮在原图标位置显示进度，刷新时保持布局宽度。
+- 双端新增 `ESheet` 内容壳。macOS 的 `.eSheet` 复用原生窗口模态，继承语言和主题，标准设置复用同一呈现和标题栏。Playground 可查看常用表单、帮助与反馈及关于设置页。
+- macOS 补充系统窗口工具栏背景的显示入口。新项目模板精确依赖 0.22.0，已有项目增补平台时保留原依赖并使用相应命名。
+- Skill 同步检查：对照 0.21.0 更新 `dwy-cli/templates/ai-tools/skills/Apple/dwy-apple-appkit/SKILL.md` 以及 iOS、macOS 的 `references/design-system.md`，同步命名、Sheet 接入及原生控件规则。
+
+### 兼容性
+
+| 项 | 结论 |
+|----|------|
+| 相对 0.21.0 能否不改 App 继续编 | 使用旧公开名称的 App 升级后需要按迁移说明改名。现有 0.21.0 pin 仍可继续使用。 |
+| 不升会怎样 | 继续使用旧命名、菜单样式和按钮忙碌布局，新 Sheet 和分段菜单封装不可用。 |
+| 破坏面 | 两端部分公开 UI 类型和视图修饰器改名。macOS 内容区图标菜单的默认颜色及尺寸变化，图文按钮忙碌态占用原图标位置。最低系统要求不变。 |
+| 持久化键变化 | 无。 |
+
+---
+
 ## 0.21.0 - 2026-12-04
 
 - iOS 和 macOS 新增系统工具栏组件 `EToolbarIconItem`，由宿主提供材质，支持本地化操作名称、提示和禁用状态。

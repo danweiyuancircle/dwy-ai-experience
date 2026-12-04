@@ -119,7 +119,7 @@ EIOSUI 与 EMacUI 各自提供基础控件，在平台内部集中维护样式�
 | `ios/Mac/Features/Session/MacDeviceStatusButton.swift` | 状态摘要按钮、详情行与恢复动作的布局 | proxy/display 检测、设备归属、恢复命令与权限 | 先抽通用 StatusSummary 呈现；设备检测仍留 ADBox/专用领域模块 |
 | `ios/Mac/Features/Home/MacDeviceCard.swift`、iOS 设备列表 | 带状态、地址、辅助动作的设备摘要展示 | DiscoveredDevice、扫描、连接、删除档案、身份核验 | 有设备类产品复用方向时抽平台 DeviceUI；不把设备模型放进 EMacUI / EIOSUI |
 | `ios/Mac/Features/Logs/MacLogTableView.swift` | 虚拟化日志展示、复制、多选、跟随尾部 | Logcat 数据源、AppModel 通知、过滤历史与设备流 | 高价值第二批候选；保留大数据和滚动锚点特性，区别于已有 ESharedCore 日志写入能力 |
-| `ios/Mac/Features/Global/MacPaywallView.swift`、iOS PaywallView | 商品选项、权益对比、购买/恢复状态和法律入口的展示 | ADBox SKU、限额、价格推断、权益判断与购买后续动作 | 可做可选平台付费展示，复用 ESharedCore；真实商品/验签结果由既有购买链路提供 |
+| `ios/Mac/Features/Global/EMacPaywallView.swift`、iOS PaywallView | 商品选项、权益对比、购买/恢复状态和法律入口的展示 | ADBox SKU、限额、价格推断、权益判断与购买后续动作 | 可做可选平台付费展示，复用 ESharedCore；真实商品/验签结果由既有购买链路提供 |
 | 两端设置/反馈页面 | 设置分组、关于行、反馈入口的 UI 组合 | 产品邮箱、隐私地址、诊断内容采集与用户发送 | 通用组合优先；产品配置显式注入，组件不自动上传或发信 |
 | 文件页与签名工具 | 通用文件摘要/输出结果/操作进度展示 | security-scoped 访问、Keystore、ADB、Java 与外部工具执行 | 先复用基础组合；完整工具流程若抽取，应进入专用业务/平台模块 |
 | 认证页面 | 现有认证 UI 的输入/状态展示复用 | Token、账户隔离、provider 生命周期和后台同步 | 先复用已有 ESharedCore/EIOSUI 与平台适配，不新造重复认证框架 |

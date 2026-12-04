@@ -14,4 +14,4 @@ API 起始版本：AppleAppKit 0.18.0
 - 延迟内容 — ESharedFile 在用户选择目标后才生成文件，生成失败则终止分享。
 
 ## 参数、状态与约束
-传入本地化标题和 URL 或 ESharedFile。需要单独的“保存到…”入口时用 EMacUI 的 MacFileActions。
+传入本地化标题和 URL 或 ESharedFile。需要单独的“保存到…”入口时用 EMacUI 的 EMacFileActions。

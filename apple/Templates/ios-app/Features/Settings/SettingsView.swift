@@ -7,7 +7,7 @@ import BizFoundation
 // 语言 / 外观本页下拉，不进子页。有付费必须挂 DEBUG 解锁。
 
 struct SettingsView: View {
-    @Environment(ThemeManager.self) private var theme
+    @Environment(EThemeManager.self) private var theme
     @Environment(LocalizationManager.self) private var localization
     @Environment(LifetimeStore.self) private var store
     @Environment(\.requestReview) private var requestReview
@@ -50,8 +50,8 @@ struct SettingsView: View {
             }
 
             Section {
-                LanguagePickerView()
-                ThemePickerView(mode: $theme.mode)
+                ELanguagePickerView()
+                EThemePickerView(mode: $theme.mode)
             }
 
             Section {

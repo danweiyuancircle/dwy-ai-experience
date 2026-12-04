@@ -14,8 +14,8 @@ import UIKit
 /// `UIWindow.overrideUserInterfaceStyle`，覆盖 alert / sheet / 键盘等 UIKit 弹层。
 @MainActor
 @Observable
-public final class ThemeManager {
-    public static let shared = ThemeManager()
+public final class EThemeManager {
+    public static let shared = EThemeManager()
 
     private static let key = "appearance.themeMode"
 

@@ -40,7 +40,7 @@ struct RootView: View {
             .background(controlTheme.colors.background)
             .navigationTitle(loc("home_title"))
         }
-        .businessSettingsSheet(isPresented: $showSettings, onDismiss: {
+        .eBusinessSettingsSheet(isPresented: $showSettings, onDismiss: {
             if openPaywallAfterSettings {
                 openPaywallAfterSettings = false
                 showPaywall = true
@@ -58,7 +58,7 @@ struct RootView: View {
                 }
             }
         }
-        .macPaywall(isPresented: $showPaywall, configuration: PaywallConfiguration.make(locale: localization.locale),
+        .eMacPaywall(isPresented: $showPaywall, configuration: PaywallConfiguration.make(locale: localization.locale),
                     store: EPurchaseStore(lifetimeStore: store))
         .onAppear {
             AppLog.logger(category: "ui").info("RootView appear")

@@ -12,7 +12,7 @@ import EIOSUIPlayground
 WindowGroup { IOSPlayground() }
 ```
 
-`IOSPlayground` 自带 `NavigationSplitView`，不要嵌入另一个 `NavigationStack`。预览设置（外观、大字号、备用品牌色、浮动材质）只作用于预览子树，不写 `ThemeManager` 或用户偏好。可运行入口见 `apple/Examples/IOSControls/README.md` 的 `IOSPlayground` scheme。
+`IOSPlayground` 自带 `NavigationSplitView`，不要嵌入另一个 `NavigationStack`。预览设置（外观、大字号、备用品牌色、浮动材质）只作用于预览子树，不写 `EThemeManager` 或用户偏好。可运行入口见 `apple/Examples/IOSControls/README.md` 的 `IOSPlayground` scheme。
 
 ## 与 macOS 版的关系
 

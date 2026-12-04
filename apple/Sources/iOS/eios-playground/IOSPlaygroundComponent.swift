@@ -45,6 +45,7 @@ public enum IOSPlaygroundComponent: String, CaseIterable, Identifiable, Sendable
     case alert = "alert"
     case confirm = "confirm"
     case errorAlert = "error-alert"
+    case sheet = "sheet"
 
     public var id: String { "designkit.ios." + rawValue }
     public var module: String { "EIOSUI" }
@@ -79,6 +80,7 @@ public enum IOSPlaygroundComponent: String, CaseIterable, Identifiable, Sendable
         case .alert: "EAlert"
         case .confirm: "EConfirm"
         case .errorAlert: "EErrorAlert"
+        case .sheet: "ESheet"
         }
     }
 
@@ -92,7 +94,7 @@ public enum IOSPlaygroundComponent: String, CaseIterable, Identifiable, Sendable
         case .textField, .secureField, .searchField, .fieldShell, .field, .form: .input
         case .icon, .card, .settingsRow, .labelValue, .statusBadge, .stateView: .content
         case .noticeHost, .toast, .inlineNotice, .taskProgress: .feedback
-        case .alert, .confirm, .errorAlert: .dialogs
+        case .alert, .confirm, .errorAlert, .sheet: .dialogs
         }
     }
 
@@ -174,7 +176,7 @@ public enum IOSPlaygroundDestination: Hashable, Sendable {
     }
 }
 
-/// 仅局部预览值；不写 ThemeManager、LocalizationManager 或 UserDefaults。
+/// 仅局部预览值；不写 EThemeManager、LocalizationManager 或 UserDefaults。
 public struct IOSPreviewOptions: Equatable, Sendable {
     public enum Appearance: String, CaseIterable, Identifiable, Sendable {
         case system

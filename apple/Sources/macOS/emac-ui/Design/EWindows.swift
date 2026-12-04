@@ -2,6 +2,13 @@
 import AppKit
 import SwiftUI
 
+public extension View {
+    /// 在目标窗口的根内容上设置标题栏背景。传 `false` 只隐藏系统背景，保留窗口按钮与工具栏操作。
+    func eWindowToolbarBackground(isVisible: Bool) -> some View {
+        toolbarBackgroundVisibility(isVisible ? .automatic : .hidden, for: .windowToolbar)
+    }
+}
+
 /// 用同一窗口标识连接 SwiftUI、Window 菜单和 Dock 重开。每个应用自行决定新建哪个场景。
 @MainActor
 public struct EMainWindow {

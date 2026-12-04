@@ -95,6 +95,15 @@
 "Selection" = "选择";
 "Show success" = "显示成功提示";
 "Show sheet" = "打开弹窗";
+"Show business settings" = "打开业务设置";
+"Edit name" = "编辑名称";
+"Show details" = "显示详情";
+"Preview only" = "仅用于预览";
+"Example shortcut" = "示例快捷键";
+"Restore Purchases" = "恢复购买";
+"Help" = "使用帮助";
+"Privacy Policy" = "隐私政策";
+"Rate this app" = "给应用评分";
 "Submit count: %lld" = "提交次数：%lld";
 "Succeeded" = "成功";
 "Suggestions" = "建议";

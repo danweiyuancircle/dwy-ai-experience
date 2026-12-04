@@ -46,20 +46,19 @@ public struct EPlatformHostPreview: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .padding()
-        .sheet(isPresented: $showsSheet) {
-            VStack(alignment: .leading, spacing: ESpace.row) {
-                Text("Sheet").font(.headline)
+        .eSheet(isPresented: $showsSheet) {
+            ESheet(title: Text("Sheet")) {
                 EField("Name") { ETextField("Name", text: $sheetText) }
-                HStack {
-                    Spacer()
-                    EButton("Cancel") { showsSheet = false }
+            } footer: {
+                EActionGroup {
+                    EButton("Cancel", role: .cancel) { showsSheet = false }
                         .keyboardShortcut(.cancelAction)
-                    EButton("Done") { showsSheet = false }
+                    EButton("Done", emphasis: .primary) { showsSheet = false }
                         .keyboardShortcut(.defaultAction)
                 }
+                .frame(maxWidth: .infinity, alignment: .trailing)
             }
-            .padding()
-            .frame(width: 360)
+            .frame(width: 400, height: 240)
         }
         .onDisappear { window?.close(); window = nil }
     }

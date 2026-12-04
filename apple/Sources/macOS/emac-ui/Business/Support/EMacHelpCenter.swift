@@ -4,7 +4,7 @@ import SwiftUI
 import WebKit
 
 /// 应用提供的 FAQ 或文档入口。ID 在同一帮助中心中须唯一。
-public struct MacHelpTopic: Identifiable {
+public struct EMacHelpTopic: Identifiable {
     public let id: String
     let title: Text
     let summary: Text?
@@ -20,7 +20,7 @@ public struct MacHelpTopic: Identifiable {
 }
 
 /// 应用指定的反馈渠道。ID 在同一帮助中心中须唯一。
-public struct MacFeedbackContact: Identifiable {
+public struct EMacFeedbackContact: Identifiable {
     /// 用户可以打开网页或邮件客户端，也可以复制群号等联系信息。
     public enum Action {
         case open(URL)
@@ -56,18 +56,18 @@ public struct MacFeedbackContact: Identifiable {
 }
 
 /// 应用内帮助与反馈，可以放在设置分类或原生 sheet 中。
-public struct MacHelpCenter: View {
+public struct EMacHelpCenter: View {
     @Environment(\.eControlTheme) private var theme
     private let title: Text
-    private let topics: [MacHelpTopic]
-    private let contacts: [MacFeedbackContact]
+    private let topics: [EMacHelpTopic]
+    private let contacts: [EMacFeedbackContact]
     private let onClose: (() -> Void)?
 
     /// 在独立 sheet 中传入宿主关闭动作，即可显示关闭按钮并支持 Escape。
     public init(
         title: Text,
-        topics: [MacHelpTopic] = [],
-        contacts: [MacFeedbackContact] = [],
+        topics: [EMacHelpTopic] = [],
+        contacts: [EMacFeedbackContact] = [],
         onClose: (() -> Void)? = nil
     ) {
         self.title = title
@@ -79,7 +79,7 @@ public struct MacHelpCenter: View {
     public var body: some View {
         VStack(spacing: 0) {
             if let onClose {
-                MacBusinessSheetHeader(title: title, onClose: onClose)
+                EMacBusinessSheetHeader(title: title, onClose: onClose)
                 Divider()
             }
             navigationContent
@@ -116,7 +116,7 @@ public struct MacHelpCenter: View {
                 }
                 if !contacts.isEmpty {
                     supportText("Contact and feedback").font(theme.typography.sectionTitle)
-                    ECard { MacFeedbackContacts(contacts: contacts) }
+                    ECard { EMacFeedbackContacts(contacts: contacts) }
                 }
             }
         }
@@ -124,17 +124,17 @@ public struct MacHelpCenter: View {
 }
 
 /// 仅呈现联系项，适用于现有帮助、设置分类和原生 popover。
-public struct MacFeedbackContacts: View {
+public struct EMacFeedbackContacts: View {
     @Environment(\.eControlTheme) private var theme
     @Environment(\.openURL) private var openURL
     @State private var copiedContact: String?
     @State private var copyFailedContact: String?
     @State private var openFailed = false
-    private let contacts: [MacFeedbackContact]
+    private let contacts: [EMacFeedbackContact]
     private let onOpen: (() -> Void)?
 
     /// `onOpen` 在系统接受链接后调用，复制操作保留在当前界面。
-    public init(contacts: [MacFeedbackContact], onOpen: (() -> Void)? = nil) {
+    public init(contacts: [EMacFeedbackContact], onOpen: (() -> Void)? = nil) {
         self.contacts = contacts
         self.onOpen = onOpen
     }
@@ -182,7 +182,7 @@ public struct MacFeedbackContacts: View {
         }
     }
 
-    private func perform(_ contact: MacFeedbackContact) {
+    private func perform(_ contact: EMacFeedbackContact) {
         copiedContact = nil
         copyFailedContact = nil
         switch contact.action {
@@ -205,7 +205,7 @@ public struct MacFeedbackContacts: View {
         }
     }
 
-    private func contactIcon(_ action: MacFeedbackContact.Action) -> String {
+    private func contactIcon(_ action: EMacFeedbackContact.Action) -> String {
         switch action {
         case .open: "arrow.up.right.square"
         case .copy: "document.on.document"

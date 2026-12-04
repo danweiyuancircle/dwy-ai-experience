@@ -8,7 +8,7 @@ struct IOSControlsApp: App {
 }
 
 private struct IOSControlsShowcase: View {
-    @State private var theme = ThemeManager.shared
+    @State private var theme = EThemeManager.shared
     @State private var useAlternateBrand = false
     @State private var noticeCenter = ENoticeCenter(dismissAfter: .milliseconds(1200))
     @State private var name = ""

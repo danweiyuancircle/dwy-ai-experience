@@ -3,7 +3,7 @@ import SwiftUI
 import ESharedCore
 
 /// 显示同步进度、待处理数量及最近成功时间，可由宿主显式同步。
-public struct BusinessSyncView: View {
+public struct EBusinessSyncView: View {
     private let states: (@Sendable () async -> AsyncStream<SyncState>)?
     private let suppliedState: SyncState?
     private let onSynchronize: (@MainActor () async throws -> Void)?

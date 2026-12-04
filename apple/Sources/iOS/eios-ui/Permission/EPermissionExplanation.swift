@@ -1,8 +1,8 @@
-#if os(macOS)
+#if os(iOS)
 import SwiftUI
 
 /// 拒绝后的说明组合；文案、设置跳转和业务恢复均由宿主提供，不自动索取权限。
-public struct PermissionExplanation: View {
+public struct EPermissionExplanation: View {
     private let title: String
     private let message: String
     private let settingsTitle: String

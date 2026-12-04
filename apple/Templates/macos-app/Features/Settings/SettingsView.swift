@@ -8,7 +8,7 @@ import SwiftUI
 struct SettingsView: View {
     let shortcuts: BusinessShortcutStore
     let openPaywall: () -> Void
-    @Environment(BusinessPreferences.self) private var preferences
+    @Environment(EBusinessPreferences.self) private var preferences
     @Environment(LocalizationManager.self) private var localization
     @Environment(LifetimeStore.self) private var store
     @Environment(\.requestReview) private var requestReview
@@ -20,33 +20,33 @@ struct SettingsView: View {
     @State private var isRestoring = false
 
     var body: some View {
-        let config = BusinessStandardSettings(
+        let config = EBusinessStandardSettings(
             preferences: preferences,
             shortcuts: shortcuts,
-            unlock: BusinessUnlockSettings(
+            unlock: EBusinessUnlockSettings(
                 status: Text(verbatim: loc(store.isPurchased ? "settings_unlock_owned" : "settings_unlock_hint")),
                 openUpgrade: store.isPurchased ? nil : openPaywall,
-                restore: BusinessSettingsAction(Text(verbatim: loc("store_restore"))) {
+                restore: EBusinessSettingsAction(Text(verbatim: loc("store_restore"))) {
                     Task { await restore() }
                 }
             ),
             developer: developer,
-            help: BusinessHelpSettings(
-                feedback: BusinessSettingsAction(Text(verbatim: loc("settings_feedback")), perform: sendFeedback),
-                privacy: BusinessSettingsAction(Text(verbatim: loc("settings_privacy"))) {
+            help: EBusinessHelpSettings(
+                feedback: EBusinessSettingsAction(Text(verbatim: loc("settings_feedback")), perform: sendFeedback),
+                privacy: EBusinessSettingsAction(Text(verbatim: loc("settings_privacy"))) {
                     if let url = AppConfig.privacyURL(localeIdentifier: localization.locale.identifier) { openURL(url) }
                 },
                 additionalRows: {
-                    BusinessNavRow(systemImage: "square.and.arrow.up", title: Text(verbatim: loc("settings_export_logs")),
+                    EBusinessNavRow(systemImage: "square.and.arrow.up", title: Text(verbatim: loc("settings_export_logs")),
                                    action: exportLogs)
                         .disabled(isExporting)
                 }
             ),
-            about: BusinessAboutSettings(rating: BusinessSettingsAction(Text(verbatim: loc("settings_rate"))) {
+            about: EBusinessAboutSettings(rating: EBusinessSettingsAction(Text(verbatim: loc("settings_rate"))) {
                 if let url = AppConfig.writeReviewURL { openURL(url) } else { requestReview() }
             })
         )
-        BusinessSettingsPanel(standard: config, onClose: { dismiss() })
+        EBusinessSettingsPanel(standard: config, onClose: { dismiss() })
             .onAppear { store.startIfNeeded() }
             .alert(loc(exportError == nil ? "store_err_title" : "settings_export_logs_failed"),
                    isPresented: Binding(get: { exportError != nil || restoreError != nil }, set: { shown in
@@ -56,12 +56,12 @@ struct SettingsView: View {
             } message: { Text(verbatim: exportError ?? restoreError ?? "") }
     }
 
-    private var developer: BusinessDeveloperSettings {
+    private var developer: EBusinessDeveloperSettings {
         #if DEBUG
         @Bindable var store = store
-        return BusinessDeveloperSettings(unlockAll: $store.debugUnlockAll)
+        return EBusinessDeveloperSettings(unlockAll: $store.debugUnlockAll)
         #else
-        return BusinessDeveloperSettings()
+        return EBusinessDeveloperSettings()
         #endif
     }
 

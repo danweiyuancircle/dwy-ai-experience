@@ -9,7 +9,7 @@ import ESync
 struct MacBusinessGallery: App {
     fileprivate static let mainWindow = EMainWindow(id: "business")
     @NSApplicationDelegateAdaptor(GalleryDockDelegate.self) private var dockDelegate
-    @State private var preferences = BusinessPreferences()
+    @State private var preferences = EBusinessPreferences()
     @State private var shortcuts = Result { try makeGalleryShortcuts() }
     @State private var account = makeGalleryAccount()
     @State private var globalHotkey: MacGlobalHotkey?
@@ -24,7 +24,7 @@ struct MacBusinessGallery: App {
         Window("Mac Business Kit", id: Self.mainWindow.identifier.rawValue) {
             BusinessGalleryHome(preferences: preferences, shortcuts: shortcuts, account: account,
                                 globalHotkey: $globalHotkey, installOpenAction: dockDelegate.installOpenAction)
-                .businessPreferences(preferences)
+                .eBusinessPreferences(preferences)
                 .background { Self.mainWindow.marker }
                 .onAppear {
                     NSApp.setActivationPolicy(.regular)
@@ -36,7 +36,7 @@ struct MacBusinessGallery: App {
 
         Settings {
             gallerySettings(preferences: preferences, shortcuts: shortcuts, account: account)
-                .businessPreferences(preferences)
+                .eBusinessPreferences(preferences)
                 .background { ESettingsWindowChrome().frame(width: 0, height: 0) }
         }
     }
@@ -75,7 +75,7 @@ private struct GalleryWindowCommands: Commands {
 
 private struct BusinessGalleryHome: View {
     @Environment(\.openWindow) private var openWindow
-    let preferences: BusinessPreferences
+    let preferences: EBusinessPreferences
     let shortcuts: Result<BusinessShortcutStore, any Error>
     let account: AuthSessionStore
     @Binding var globalHotkey: MacGlobalHotkey?
@@ -88,7 +88,7 @@ private struct BusinessGalleryHome: View {
     @State private var purchasedProducts: Set<String> = []
     @State private var purchaseMessage: Text?
     @State private var note = ""
-    @State private var review = BusinessReviewPrompter(storageKey: "demo.review", minimumSuccessfulEvents: 3, cooldown: 60)
+    @State private var review = EBusinessReviewPrompter(storageKey: "demo.review", minimumSuccessfulEvents: 3, cooldown: 60)
     @State private var reviewMessage: Text?
 
     var body: some View {
@@ -111,11 +111,11 @@ private struct BusinessGalleryHome: View {
                 }
                 Divider()
                 ESettingsRow(Text("File Actions")) {
-                    MacFileActions(fileName: "example.txt") { .data(Data("Example export\n".utf8)) }
+                    EMacFileActions(fileName: "example.txt") { .data(Data("Example export\n".utf8)) }
                 }
                 Divider()
                 ESettingsRow(Text("Diagnostics")) {
-                    MacFileActions.logs(fileNamePrefix: "MacBusinessGallery")
+                    EMacFileActions.logs(fileNamePrefix: "MacBusinessGallery")
                 }
                 Divider()
                 ESettingsRow(Text("Form Sheet and Shortcut")) {
@@ -145,21 +145,21 @@ private struct BusinessGalleryHome: View {
                             onClose: { showSettings = false })
         }
         .sheet(isPresented: $showHelp) {
-            MacHelpCenter(
+            EMacHelpCenter(
                 title: Text("Gallery Help"),
                 topics: [
-                    MacHelpTopic(id: "privacy", title: Text("What does this example store?"),
+                    EMacHelpTopic(id: "privacy", title: Text("What does this example store?"),
                                  summary: Text("Appearance and shortcut settings are saved locally. Account and purchases are simulated.")),
                 ],
                 contacts: [
-                    MacFeedbackContact(id: "reference", title: Text("Copy Example Reference"), action: .copy("gallery-example")),
+                    EMacFeedbackContact(id: "reference", title: Text("Copy Example Reference"), action: .copy("gallery-example")),
                 ],
                 onClose: { showHelp = false }
             )
             .frame(minWidth: 480, minHeight: 420)
         }
         .sheet(isPresented: $showForm) {
-            MacBusinessSheet(title: Text("Example Form"), onClose: { showForm = false }) {
+            ESheet(title: Text("Example Form"), onClose: { showForm = false }) {
                 ECard {
                     ESettingsRow(Text("Note")) { ETextField(Text("Note"), text: $note) }
                 }
@@ -172,17 +172,17 @@ private struct BusinessGalleryHome: View {
             }
             .frame(width: 460, height: 320)
         }
-        .macPaywall(
+        .eMacPaywall(
             isPresented: $showPaywall,
-            configuration: MacPaywallConfiguration(
+            configuration: EMacPaywallConfiguration(
                 title: "Unlock the Preview",
                 subtitle: "This is a local simulation. No payment will be made.",
                 plans: [
-                    MacPaywallPlan(id: "annual", title: "Annual", detail: "Simulated subscription", isRecommended: true, billing: .annual),
-                    MacPaywallPlan(id: "monthly", title: "Monthly", detail: "Simulated subscription", billing: .monthly),
-                    MacPaywallPlan(id: "lifetime", title: "Lifetime", detail: "Simulated one-time purchase", billing: .lifetime),
+                    EMacPaywallPlan(id: "annual", title: "Annual", detail: "Simulated subscription", isRecommended: true, billing: .annual),
+                    EMacPaywallPlan(id: "monthly", title: "Monthly", detail: "Simulated subscription", billing: .monthly),
+                    EMacPaywallPlan(id: "lifetime", title: "Lifetime", detail: "Simulated one-time purchase", billing: .lifetime),
                 ],
-                features: [MacPaywallFeature(title: "Export files", free: "Limited", paid: "Included")]
+                features: [EMacPaywallFeature(title: "Export files", free: "Limited", paid: "Included")]
             ),
             store: EPurchaseStore(
                 snapshot: { EPurchaseSnapshot(prices: ["annual": "$9.99", "monthly": "$0.99", "lifetime": "$14.99"],
@@ -219,28 +219,28 @@ private struct BusinessGalleryHome: View {
 
 @MainActor
 private func gallerySettings(
-    preferences: BusinessPreferences,
+    preferences: EBusinessPreferences,
     shortcuts: Result<BusinessShortcutStore, any Error>,
     account: AuthSessionStore,
     onClose: (() -> Void)? = nil
 ) -> some View {
-    BusinessSettingsPanel(sections: [
-        BusinessSettingsSection(id: "general", title: Text("General"), systemImage: "slider.horizontal.3") {
-            BusinessGeneralSettings(preferences: preferences)
+    EBusinessSettingsPanel(sections: [
+        EBusinessSettingsSection(id: "general", title: Text("General"), systemImage: "slider.horizontal.3") {
+            EBusinessGeneralSettings(preferences: preferences)
         },
-        BusinessSettingsSection(id: "shortcuts", title: Text("Shortcuts"), systemImage: "command") {
+        EBusinessSettingsSection(id: "shortcuts", title: Text("Shortcuts"), systemImage: "command") {
             switch shortcuts {
-            case .success(let store): BusinessShortcutsView(store: store)
+            case .success(let store): EBusinessShortcutsView(store: store)
             case .failure: EContentState(.failure, title: Text("Shortcuts could not be initialized")) { EmptyView() }
             }
         },
-        BusinessSettingsSection(id: "account", title: Text("Account and Sync"), systemImage: "person.crop.circle") {
-            BusinessAccountView(session: account, signIn: { try await account.signIn() })
-            BusinessSyncView(state: SyncState(phase: .localOnly, pendingCount: 0, conflictCount: 0,
+        EBusinessSettingsSection(id: "account", title: Text("Account and Sync"), systemImage: "person.crop.circle") {
+            EBusinessAccountView(session: account, signIn: { try await account.signIn() })
+            EBusinessSyncView(state: SyncState(phase: .localOnly, pendingCount: 0, conflictCount: 0,
                                               lastSuccessfulSync: nil, errorCode: nil))
         },
-        BusinessSettingsSection(id: "about", title: Text("About"), systemImage: "info.circle") {
-            BusinessAboutSettings()
+        EBusinessSettingsSection(id: "about", title: Text("About"), systemImage: "info.circle") {
+            EBusinessAboutSettings()
         },
     ], onClose: onClose)
 }

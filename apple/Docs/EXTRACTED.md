@@ -16,8 +16,8 @@
 | EMacUI / EIOSUI / ThemeMode、Motion | Focus | 共享层 |
 | EMacUI / EIOSUI / LanguagePicker、ThemePicker | 新建（范式来自两边设置页） | **本页下拉**，不是整页 List |
 | ESharedCore / LifetimeStore | EasyJPG / EasyFit / EasyZip / TVRemote | 终身买断 + DEBUG 解锁；试用 / 限额留 App |
-| EIOSUI / ThemeManager | TVRemote | 独立 iOS 树 |
-| EMacUI / ThemeManager | Focus | 独立 macOS 树 |
+| EIOSUI / EThemeManager | TVRemote | 独立 iOS 树 |
+| EMacUI / EThemeManager | Focus | 独立 macOS 树 |
 | ESharedCore / DiskCache | TVRemote | 原样迁入 |
 
 **有意未进骨架（业务或平台过重）**

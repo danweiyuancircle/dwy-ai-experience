@@ -2,7 +2,7 @@ import SwiftUI
 import ESharedCore
 
 /// 外观主题档位。持久化用 `rawValue`。
-/// 黑 / 白 / 跟随系统。平台侧 `ThemeManager` 负责落到 UIKit / AppKit。
+/// 黑 / 白 / 跟随系统。平台侧 `EThemeManager` 负责落到 UIKit / AppKit。
 public enum ThemeMode: String, CaseIterable, Identifiable, Sendable {
     case system
     case light

@@ -6,25 +6,27 @@
 
 ## 接入顺序
 
+以下名称自 0.22.0 起适用，默认生成模板使用同版 API。0.21.0 及更早版本使用旧名称，升级时见 `apple/Docs/UI_FOUNDATION_IMPLEMENTATION.md` 的命名迁移说明。
+
 macOS 弹窗的显式关闭入口使用 `ESheetCloseButton`，与标题同行。宿主提供本地化名称和关闭回调。组件保留 Esc 和扩大的点击区域，可见圆盘使用当前系统的按钮外观。普通浮动工具按钮使用 `EIconAction`。
 
-1. macOS target 链接 `EMacUI`，使用一个 `BusinessPreferences` 实例。在主窗口、SwiftUI `Settings` 场景以及独立 AppKit 宿主根视图注入 `.businessPreferences(preferences, theme:)`。已有自定义配色可以传入应用的 `EControlTheme`。
-2. 从 0.17.0 起，使用 `.businessSettingsSheet(isPresented:standard:)` 打开主窗口所属的原生弹框。普通项目给 `BusinessStandardSettings` 传 preferences、shortcuts、解锁状态与操作、开发者选项、帮助反馈和关于配置。模板中的实际调用见 `apple/Templates/macos-app/Features/Settings/SettingsView.swift`。分类顺序、标题、圆角图标、行对齐、字号以及关闭行为由库维护。额外业务分类使用 `customSections`，已有特殊存储或反馈流程可使用内容构造入口。
-3. 购买入口通过 `.macPaywall(isPresented:configuration:store:onUnlocked:)` 挂到所属窗口。用 `MacPaywallConfiguration` 配置标题、方案、权益和法律链接，从 StoreKit 商品取得实际价格。
-4. 各商品的 `MacPaywallPlan.billing` 对应 `.monthly`、`.annual` 或 `.lifetime`，只传入实际经营的档位。每个商品的价格、可购买状态、恢复结果和有效权益由同一购买服务提供。新项目模板以一个实际配置的买断商品为例，三档示例见 MacBusinessGallery。宿主应在设置弹框关闭后再展示付费弹框。
-5. Debug 构造 `BusinessDeveloperSettings(unlockAll:)`，提供只影响本机调试的权益绑定，其他开发选项通过其内容闭包追加。Release 使用 `BusinessDeveloperSettings()`。把隐私链接放进帮助与反馈页，关于页提供版本和评分。账号、同步和独有工具按业务需要作为扩展。
+1. macOS target 链接 `EMacUI`，使用一个 `EBusinessPreferences` 实例。在主窗口、SwiftUI `Settings` 场景以及独立 AppKit 宿主根视图注入 `.eBusinessPreferences(preferences, theme:)`。已有自定义配色可以传入应用的 `EControlTheme`。
+2. 使用 `.eBusinessSettingsSheet(isPresented:standard:)` 打开主窗口所属的原生弹框。普通项目给 `EBusinessStandardSettings` 传 preferences、shortcuts、解锁状态与操作、开发者选项、帮助反馈和关于配置。分类顺序、标题、圆角图标、行对齐、字号以及关闭行为由库维护。额外业务分类使用 `customSections`，已有特殊存储或反馈流程可使用内容构造入口。
+3. 购买入口通过 `.eMacPaywall(isPresented:configuration:store:onUnlocked:)` 挂到所属窗口。用 `EMacPaywallConfiguration` 配置标题、方案、权益和法律链接，从 StoreKit 商品取得实际价格。
+4. 各商品的 `EMacPaywallPlan.billing` 对应 `.monthly`、`.annual` 或 `.lifetime`，只传入实际经营的档位。每个商品的价格、可购买状态、恢复结果和有效权益由同一购买服务提供。新项目模板以一个实际配置的买断商品为例，三档示例见 MacBusinessGallery。宿主应在设置弹框关闭后再展示付费弹框。
+5. Debug 构造 `EBusinessDeveloperSettings(unlockAll:)`，提供只影响本机调试的权益绑定，其他开发选项通过其内容闭包追加。Release 使用 `EBusinessDeveloperSettings()`。把隐私链接放进帮助与反馈页，关于页提供版本和评分。账号、同步和独有工具按业务需要作为扩展。
 
-快捷键页支持两种接入。使用 `BusinessShortcutStore` 时，宿主声明命令并在对应菜单、按钮或后台回调执行它。已有物理键码或账号范围存储的项目使用 `BusinessShortcutsView` 的分组绑定入口，把改键和显式清除写回原存储；全局监听时机由宿主决定。两种方式共用原生录制器，无需新增系统监听权限。
+快捷键页支持两种接入。使用 `BusinessShortcutStore` 时，宿主声明命令并在对应菜单、按钮或后台回调执行它。已有物理键码或账号范围存储的项目使用 `EBusinessShortcutsView` 的分组绑定入口，把改键和显式清除写回原存储；全局监听时机由宿主决定。两种方式共用原生录制器，无需新增系统监听权限。
 
 | 能力 | 共享入口 | 应用提供 |
 | --- | --- | --- |
-| 语言、外观、字号 | `BusinessPreferences`、`BusinessGeneralSettings` | 支持语言、主题，或绑定既有偏好存储 |
+| 语言、外观、字号 | `EBusinessPreferences`、`EBusinessGeneralSettings` | 支持语言、主题，或绑定既有偏好存储 |
 | 购买、恢复与解锁 | `EPurchaseStore` 配 `LifetimeStore`、`StoreKitPurchaseStore` 或自有服务 | 商品 ID、推荐方案、权益要求和解锁后的操作 |
-| 帮助与反馈 | `MacHelpCenter` | FAQ、文档链接、邮件或复制联系信息。作为 sheet 展示时传入 `onClose` |
-| 文件保存、分享及日志 | `MacFileActions`、`MacFileActions.logs(fileNamePrefix:)` | 文件、生成数据，或日志文件名前缀。启用日志导出前初始化 App 自己的 ESharedCore 目录。已存在的文件由 App 持有访问权直到操作结束 |
-| 快捷键 | `BusinessShortcutsView`、`BusinessShortcutStore` | 动作与默认组合。全局热键交给 App 提供的注册器，应用内动作使用得到的 `KeyboardShortcut` |
-| 评分 | `BusinessReviewRow`、`BusinessReviewPrompter` | App Store 评分地址、触发事件、次数和冷却时间 |
-| 登录与同步状态 | `BusinessAccountView`、`BusinessSyncView` | `AuthSessionStore`、登录入口以及 `SyncCoordinator` 或既有状态快照 |
+| 帮助与反馈 | `EMacHelpCenter` | FAQ、文档链接、邮件或复制联系信息。作为 sheet 展示时传入 `onClose` |
+| 文件保存、分享及日志 | `EMacFileActions`、`EMacFileActions.logs(fileNamePrefix:)` | 文件、生成数据，或日志文件名前缀。启用日志导出前初始化 App 自己的 ESharedCore 目录。已存在的文件由 App 持有访问权直到操作结束 |
+| 快捷键 | `EBusinessShortcutsView`、`BusinessShortcutStore` | 动作与默认组合。全局热键交给 App 提供的注册器，应用内动作使用得到的 `KeyboardShortcut` |
+| 评分 | `EBusinessReviewRow`、`EBusinessReviewPrompter` | App Store 评分地址、触发事件、次数和冷却时间 |
+| 登录与同步状态 | `EBusinessAccountView`、`EBusinessSyncView` | `AuthSessionStore`、登录入口以及 `SyncCoordinator` 或既有状态快照 |
 
 ## 应用自定义
 
@@ -32,7 +34,7 @@ macOS 弹窗的显式关闭入口使用 `ESheetCloseButton`，与标题同行。
 
 `BusinessShortcutStore` 的全局设置仍通过 `applyGlobal` 接入。其设置按字符保存，`MacGlobalHotkey` 接收物理键码，宿主应采用与其录入方式一致的转换。只需要固定组合时可直接使用 `MacGlobalHotkey`。`MacBusinessGallery` 提供显式启停示例，并用热键调前主窗。
 
-使用云端偏好的应用可以用 `BusinessGeneralSettings(languages:language:appearance:textSize:)` 接回自己的写入流程，并把生效的字号和语言注入各自窗口。登录、注销、同步开始和停止沿用应用的生命周期管理。
+使用云端偏好的应用可以用 `EBusinessGeneralSettings(languages:language:appearance:textSize:)` 接回自己的写入流程，并把生效的字号和语言注入各自窗口。登录、注销、同步开始和停止沿用应用的生命周期管理。
 
 从已受限的操作打开购买时，在 `onUnlocked` 接收变更后的权益。业务操作等所属弹框关闭再继续，应用可根据返回的商品与自己的权益规则决定是否执行。
 

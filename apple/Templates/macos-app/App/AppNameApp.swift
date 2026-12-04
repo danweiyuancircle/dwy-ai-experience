@@ -8,7 +8,7 @@ import BizFoundation
 @main
 struct __APP_NAME__App: App {
     @State private var store = LifetimeStore(productID: AppConfig.unlockProductID)
-    @State private var preferences = BusinessPreferences()
+    @State private var preferences = EBusinessPreferences()
 
     init() {
         // 本地日志：单文件上限 + 归档份数 = 循环写，不无限涨盘。
@@ -29,7 +29,7 @@ struct __APP_NAME__App: App {
             RootView()
                 .environment(store)
                 .environment(preferences)
-                .businessPreferences(preferences)
+                .eBusinessPreferences(preferences)
         }
         .defaultSize(width: 420, height: 560)
     }

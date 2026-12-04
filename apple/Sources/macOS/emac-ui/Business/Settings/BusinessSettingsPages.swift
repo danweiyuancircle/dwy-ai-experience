@@ -4,21 +4,21 @@ import EDesignCore
 import SwiftUI
 
 /// 通用设置页内容。默认本机保存，也可绑定应用的云端设置入口。
-public struct BusinessGeneralSettings<Language: Hashable & Identifiable>: View {
+public struct EBusinessGeneralSettings<Language: Hashable & Identifiable>: View {
     @Binding private var language: Language
     @Binding private var appearance: ThemeMode
-    @Binding private var textSize: BusinessTextSize
+    @Binding private var textSize: EBusinessTextSize
     private let languages: [Language]
     private let languageTitle: Text
     private let appearanceTitle: Text
     private let languageName: (Language) -> Text
     private let appearanceName: (ThemeMode) -> Text
     private let sizeTitle: Text
-    private let sizeName: (BusinessTextSize) -> Text
+    private let sizeName: (EBusinessTextSize) -> Text
     private let additionalRows: () -> AnyView
 
     /// 使用默认语言、外观及字号能力，设置改动立即通知应用。
-    public init(preferences: BusinessPreferences) where Language == AppLanguage {
+    public init(preferences: EBusinessPreferences) where Language == AppLanguage {
         @Bindable var localization = preferences.localization
         @Bindable var theme = preferences.appearance
         @Bindable var preferences = preferences
@@ -31,7 +31,7 @@ public struct BusinessGeneralSettings<Language: Hashable & Identifiable>: View {
         languages: [AppLanguage],
         language: Binding<AppLanguage>,
         appearance: Binding<ThemeMode>,
-        textSize: Binding<BusinessTextSize>
+        textSize: Binding<EBusinessTextSize>
     ) where Language == AppLanguage {
         self.init(
             languages: languages,
@@ -50,13 +50,13 @@ public struct BusinessGeneralSettings<Language: Hashable & Identifiable>: View {
         languages: [Language],
         language: Binding<Language>,
         appearance: Binding<ThemeMode>,
-        textSize: Binding<BusinessTextSize>,
+        textSize: Binding<EBusinessTextSize>,
         languageTitle: Text,
         appearanceTitle: Text,
         languageName: @escaping (Language) -> Text,
         appearanceName: @escaping (ThemeMode) -> Text,
         sizeTitle: Text? = nil,
-        sizeName: ((BusinessTextSize) -> Text)? = nil,
+        sizeName: ((EBusinessTextSize) -> Text)? = nil,
         @ViewBuilder additionalRows: @escaping () -> some View = { EmptyView() }
     ) {
         self.languages = languages
@@ -73,24 +73,24 @@ public struct BusinessGeneralSettings<Language: Hashable & Identifiable>: View {
     }
 
     public var body: some View {
-        BusinessSettingsGroup {
-            BusinessMenuRow(systemImage: "globe", title: languageTitle) {
+        EBusinessSettingsGroup {
+            EBusinessMenuRow(systemImage: "globe", title: languageTitle) {
                 EPicker(languageTitle, selection: $language, selectedLabel: languageName, maxLabelWidth: 100) {
                     ForEach(languages) { candidate in
                         languageName(candidate).tag(candidate)
                     }
                 }
             }
-            BusinessMenuRow(systemImage: "circle.lefthalf.filled", title: appearanceTitle) {
+            EBusinessMenuRow(systemImage: "circle.lefthalf.filled", title: appearanceTitle) {
                 EPicker(appearanceTitle, selection: $appearance, selectedLabel: appearanceName) {
                     ForEach(ThemeMode.allCases) { mode in
                         appearanceName(mode).tag(mode)
                     }
                 }
             }
-            BusinessMenuRow(systemImage: "textformat.size", title: sizeTitle) {
+            EBusinessMenuRow(systemImage: "textformat.size", title: sizeTitle) {
                 EPicker(sizeTitle, selection: $textSize, selectedLabel: sizeName) {
-                    ForEach(BusinessTextSize.allCases) { size in
+                    ForEach(EBusinessTextSize.allCases) { size in
                         sizeName(size).tag(size)
                     }
                 }
@@ -114,12 +114,12 @@ public struct BusinessGeneralSettings<Language: Hashable & Identifiable>: View {
 }
 
 /// 关于页面组合。版本信息来自宿主，产品链接由应用配置。
-public struct BusinessAboutSettings: View {
+public struct EBusinessAboutSettings: View {
     private let bundle: Bundle
     private let privacyURL: URL?
     private let supportURL: URL?
     private let versionTitle: Text
-    private let rating: BusinessSettingsAction?
+    private let rating: EBusinessSettingsAction?
 
     /// 隐私和支持链接按宿主实际配置显示。
     public init(bundle: Bundle = .main, privacyURL: URL? = nil, supportURL: URL? = nil) {
@@ -131,7 +131,7 @@ public struct BusinessAboutSettings: View {
     }
 
     /// 标准关于页展示应用版本和商店评分；隐私政策由帮助与反馈页展示。
-    public init(bundle: Bundle = .main, versionTitle: Text? = nil, rating: BusinessSettingsAction) {
+    public init(bundle: Bundle = .main, versionTitle: Text? = nil, rating: EBusinessSettingsAction) {
         self.bundle = bundle
         self.versionTitle = versionTitle ?? settingsText("Version")
         self.rating = rating
@@ -140,8 +140,8 @@ public struct BusinessAboutSettings: View {
     }
 
     public var body: some View {
-        BusinessSettingsGroup {
-            BusinessInfoRow(systemImage: "info.circle.fill", title: versionTitle, value: Text(verbatim: version))
+        EBusinessSettingsGroup {
+            EBusinessInfoRow(systemImage: "info.circle.fill", title: versionTitle, value: Text(verbatim: version))
             if let rating { rating.row("star.bubble.fill") }
             if let privacyURL {
                 Link(destination: privacyURL) {

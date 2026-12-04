@@ -41,7 +41,7 @@ private struct PermissionsDemo: View {
                     }
                 } label: { Text("申请相机 / Request camera") }
                 EButton { pickingFile = true } label: { Text("选择文件 / Choose file") }
-                PermissionExplanation(
+                EPermissionExplanation(
                     title: "权限不可用 / Permission unavailable",
                     message: "拒绝后可打开设置，返回后重新检查。打开设置本身不代表允许。",
                     settingsTitle: "打开设置 / Open Settings", retryTitle: "重新检查 / Refresh",

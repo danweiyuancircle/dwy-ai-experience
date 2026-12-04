@@ -4,9 +4,9 @@ import SwiftUI
 public extension View {
     /// 呈现原生付费 sheet。获得权益后，系统关闭 sheet 才回报有效商品，便于接续原操作。
     @MainActor
-    func macPaywall(
+    func eMacPaywall(
         isPresented: Binding<Bool>,
-        configuration: MacPaywallConfiguration,
+        configuration: EMacPaywallConfiguration,
         store: EPurchaseStore,
         onUnlocked: @escaping @MainActor (Set<String>) -> Void = { _ in }
     ) -> some View {
@@ -17,8 +17,8 @@ public extension View {
 }
 
 /// 供宿主已有设置页或原生模态窗口嵌入的购买内容，共用完整购买和恢复流程。
-public struct MacPaywallView<Summary: View, Details: View>: View {
-    private let configuration: MacPaywallConfiguration
+public struct EMacPaywallView<Summary: View, Details: View>: View {
+    private let configuration: EMacPaywallConfiguration
     private let store: EPurchaseStore
     private let scrollsContent: Bool
     private let onUnlocked: @MainActor (Set<String>) -> Void
@@ -29,7 +29,7 @@ public struct MacPaywallView<Summary: View, Details: View>: View {
 
     /// 滚动布局固定购买按钮。嵌入模式直接回报权益，窗口收起及收起后的操作由宿主管理。
     public init(
-        configuration: MacPaywallConfiguration,
+        configuration: EMacPaywallConfiguration,
         store: EPurchaseStore,
         scrollsContent: Bool,
         onClose: (() -> Void)? = nil,
@@ -57,9 +57,9 @@ public struct MacPaywallView<Summary: View, Details: View>: View {
     }
 }
 
-public extension MacPaywallView where Summary == EmptyView, Details == EmptyView {
+public extension EMacPaywallView where Summary == EmptyView, Details == EmptyView {
     /// 标准付费页只需方案、权益和商店，嵌入时由宿主管理关闭与购买后的路由。
-    init(configuration: MacPaywallConfiguration, store: EPurchaseStore, onClose: @escaping () -> Void,
+    init(configuration: EMacPaywallConfiguration, store: EPurchaseStore, onClose: @escaping () -> Void,
          onUnlocked: @escaping @MainActor (Set<String>) -> Void = { _ in }) {
         self.init(configuration: configuration, store: store, scrollsContent: true, onClose: onClose,
                   onUnlocked: onUnlocked, summary: { EmptyView() }, details: { EmptyView() })
@@ -68,7 +68,7 @@ public extension MacPaywallView where Summary == EmptyView, Details == EmptyView
 
 private struct MacPaywallPresentation: ViewModifier {
     @Binding var isPresented: Bool
-    let configuration: MacPaywallConfiguration
+    let configuration: EMacPaywallConfiguration
     let store: EPurchaseStore
     let onUnlocked: @MainActor (Set<String>) -> Void
     @State private var flow = EPurchaseFlow()
@@ -95,7 +95,7 @@ private struct MacPaywallContent<Summary: View, Details: View>: View {
     @State private var showsSubscriptionDetails = false
     @State private var selectedProductID: String?
     @State private var session: Int?
-    let configuration: MacPaywallConfiguration
+    let configuration: EMacPaywallConfiguration
     let store: EPurchaseStore
     let flow: EPurchaseFlow
     let scrollsContent: Bool
@@ -109,7 +109,7 @@ private struct MacPaywallContent<Summary: View, Details: View>: View {
         let plan = configuration.selectedPlan(id: selectedProductID, snapshot: snapshot)
         VStack(spacing: 0) {
             if let close {
-                MacBusinessSheetHeader(title: Text(verbatim: configuration.title), onClose: close)
+                EMacBusinessSheetHeader(title: Text(verbatim: configuration.title), onClose: close)
             }
             if scrollsContent {
                 ScrollView { purchaseContent(plan: plan, snapshot: snapshot) }
@@ -140,7 +140,7 @@ private struct MacPaywallContent<Summary: View, Details: View>: View {
         return snapshot.purchasedProductIDs.contains(id)
     }
 
-    private func purchaseContent(plan: MacPaywallPlan?, snapshot: EPurchaseSnapshot) -> some View {
+    private func purchaseContent(plan: EMacPaywallPlan?, snapshot: EPurchaseSnapshot) -> some View {
         VStack(spacing: theme.spacing.section) {
             if let subtitle = configuration.subtitle {
                 Text(verbatim: subtitle).font(theme.typography.secondary).foregroundStyle(theme.colors.secondaryText)
@@ -197,7 +197,7 @@ private struct MacPaywallContent<Summary: View, Details: View>: View {
         .padding(theme.spacing.pageInset)
     }
 
-    private func planRow(_ plan: MacPaywallPlan, selected: Bool, snapshot: EPurchaseSnapshot) -> some View {
+    private func planRow(_ plan: EMacPaywallPlan, selected: Bool, snapshot: EPurchaseSnapshot) -> some View {
         let owned = snapshot.purchasedProductIDs.contains(plan.id)
         return Button {
             selectedProductID = plan.id
@@ -245,7 +245,7 @@ private struct MacPaywallContent<Summary: View, Details: View>: View {
         return value
     }
 
-    private func planTitle(_ plan: MacPaywallPlan) -> some View {
+    private func planTitle(_ plan: EMacPaywallPlan) -> some View {
         HStack(spacing: theme.spacing.inline) {
             Text(verbatim: plan.title).font(theme.typography.sectionTitle)
             if plan.isRecommended {
@@ -257,7 +257,7 @@ private struct MacPaywallContent<Summary: View, Details: View>: View {
         }
     }
 
-    private func priceText(_ plan: MacPaywallPlan, snapshot: EPurchaseSnapshot) -> Text {
+    private func priceText(_ plan: EMacPaywallPlan, snapshot: EPurchaseSnapshot) -> Text {
         if snapshot.purchasedProductIDs.contains(plan.id) {
             return Text("Purchased", tableName: "Purchase", bundle: .module)
         }
@@ -357,7 +357,7 @@ private struct MacPaywallContent<Summary: View, Details: View>: View {
         .disabled(flow.operation != .idle || configuration.restoreProductIDs.isEmpty)
     }
 
-    private func footer(_ plan: MacPaywallPlan?, snapshot: EPurchaseSnapshot) -> some View {
+    private func footer(_ plan: EMacPaywallPlan?, snapshot: EPurchaseSnapshot) -> some View {
         VStack(spacing: theme.spacing.controlGroup) {
             notice
             if !configuration.plans.isEmpty {

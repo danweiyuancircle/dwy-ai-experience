@@ -15,9 +15,9 @@ struct SignInScreen: View {
     let onSuccess: (AuthUser) -> Void
 
     var body: some View {
-        AuthFlowView(
+        EAuthFlowView(
             session: session,
-            configuration: AuthUIConfiguration(appName: "My App"),
+            configuration: EAuthUIConfiguration(appName: "My App"),
             onAuthenticated: onSuccess
         )
     }
@@ -38,7 +38,7 @@ func makeAuthSession(baseURL: URL, namespace: String) throws -> AuthSessionStore
 
 生产后端必须 HTTPS。namespace 使用应用自己的稳定标识；相同服务器不同产品必须保留不同 URL 前缀。不要跨 App 共用会话，不保存密码。
 
-宿主负责关闭页面、配置 `.tint` 和 `.environment(\.locale, ...)`。组件自带中英文资源，不要求每个宿主复制认证页面文案。`AuthUIConfiguration` 可注入服务协议与隐私政策 URL。
+宿主负责关闭页面、配置 `.tint` 和 `.environment(\.locale, ...)`。组件自带中英文资源，不要求每个宿主复制认证页面文案。`EAuthUIConfiguration` 可注入服务协议与隐私政策 URL。
 
 冷启动显式 `try await session.restore()`；进入前台或受保护业务请求前执行 `try await session.refreshIfNeeded()`。无已登录会话且无恢复凭据时，不应启动反复刷新或弹网络错误。参考 `apple/Examples/EmailPasswordAuth/EmailPasswordAuthApp.swift` 的启动与页面呈现顺序。
 
@@ -68,7 +68,7 @@ func makeAuthSession(baseURL: URL, namespace: String) throws -> AuthSessionStore
 
 短暂网络失败不删除本地 refresh token。服务器已轮换但客户端未收到/未保存返回值时，仍受一次性 refresh 和重放检测约束，不能保证任何弱网中断后都无需重新登录。
 
-本组件不提供业务同步或付费权益判断。`AuthFlowView(actions:configuration:googleSignIn:appleSignIn:onAuthenticated:onCancel:)` 允许宿主注入业务动作。Google 凭据由 `ESocialSignInGoogle` / `ESocialSignInGoogle` 获取；Apple 登录动作调用 `AuthSessionStore.signInWithApple(provider:)`，沿用服务端挑战、原始 nonce 与授权码兑换流程，见 `apple/Docs/APPLE_AUTH.md`。
+本组件不提供业务同步或付费权益判断。`EAuthFlowView(actions:configuration:googleSignIn:appleSignIn:onAuthenticated:onCancel:)` 允许宿主注入业务动作。Google 凭据由 `ESocialSignInGoogle` / `ESocialSignInGoogle` 获取；Apple 登录动作调用 `AuthSessionStore.signInWithApple(provider:)`，沿用服务端挑战、原始 nonce 与授权码兑换流程，见 `apple/Docs/APPLE_AUTH.md`。
 
 需要业务准入的宿主给 `AppCloudAuthClient` 注入 `admissionProofProvider`。邮箱注册/登录、Google/外部登录、Apple 专用登录、refresh 和轮换会话的邮箱更新每次重新读取证明并提交 `admission_proof`，上限 131072 字节；失败时不发送身份凭据。发码和密码重置不附带证明。服务端显式配置 `AuthAdmission` 后，在同一业务事务内完成主体、准入绑定和会话签发。未配置此扩展的宿主行为不变。
 

@@ -3,7 +3,7 @@ import ESharedCore
 import SwiftUI
 
 /// 通过宿主的 ESharedCore 认证会话显示账号状态。默认提供邮件登录，可接入宿主的登录或账号管理流程。
-public struct BusinessAccountView: View {
+public struct EBusinessAccountView: View {
     private let session: AuthSessionStore
     private let signIn: (@MainActor () async throws -> Void)?
     private let signOut: @MainActor () async throws -> Void

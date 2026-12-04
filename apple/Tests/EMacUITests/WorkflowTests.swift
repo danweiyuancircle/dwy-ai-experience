@@ -108,11 +108,11 @@ struct WorkflowTests {
     func reviewThresholdAndCooldownSurviveRecreation() throws {
         try withDefaults { defaults in
             let now = Date(timeIntervalSince1970: 10_000)
-            let first = BusinessReviewPrompter(storageKey: "review", defaults: defaults, minimumSuccessfulEvents: 2, cooldown: 100)
+            let first = EBusinessReviewPrompter(storageKey: "review", defaults: defaults, minimumSuccessfulEvents: 2, cooldown: 100)
             #expect(!first.recordSuccessfulEvent(now: now))
             #expect(first.recordSuccessfulEvent(now: now))
 
-            let reopened = BusinessReviewPrompter(storageKey: "review", defaults: defaults, minimumSuccessfulEvents: 2, cooldown: 100)
+            let reopened = EBusinessReviewPrompter(storageKey: "review", defaults: defaults, minimumSuccessfulEvents: 2, cooldown: 100)
             #expect(!reopened.recordSuccessfulEvent(now: now.addingTimeInterval(10)))
             #expect(!reopened.recordSuccessfulEvent(now: now.addingTimeInterval(99)))
             #expect(reopened.recordSuccessfulEvent(now: now.addingTimeInterval(100)))
@@ -124,8 +124,8 @@ struct WorkflowTests {
     func syncActionExcludesUnavailableAndAlreadyRunningPhases() {
         let available: [SyncPhase] = [.idle, .failed, .waitingForRetry]
         let unavailable: [SyncPhase] = [.localOnly, .syncing, .paused, .requiresAuthentication, .identityChanged]
-        #expect(available.allSatisfy { BusinessSyncView.presentation(for: $0).canSynchronize })
-        #expect(unavailable.allSatisfy { !BusinessSyncView.presentation(for: $0).canSynchronize })
+        #expect(available.allSatisfy { EBusinessSyncView.presentation(for: $0).canSynchronize })
+        #expect(unavailable.allSatisfy { !EBusinessSyncView.presentation(for: $0).canSynchronize })
     }
 
     private func withDefaults(_ action: (UserDefaults) throws -> Void) throws {

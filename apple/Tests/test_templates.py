@@ -32,7 +32,7 @@ class TemplateSmokeTests(unittest.TestCase):
             self.assertTrue((core / "Package.swift").is_file())
             manifest = (core / "Package.swift").read_text()
             self.assertIn("https://github.com/danweiyuancircle/dwy-ai-experience.git", manifest)
-            self.assertIn('exact: "0.21.0"', manifest)
+            self.assertIn('exact: "0.22.0"', manifest)
             self.assertTrue((core / "Sources/BizFoundation/AppConfig.swift").is_file())
             self.assertTrue((core / "Tests/BizFoundationTests/BizFoundationTests.swift").is_file())
             self.assertTrue((output / "scripts/check-architecture.py").is_file())
@@ -46,7 +46,7 @@ class TemplateSmokeTests(unittest.TestCase):
                 project = (root / "project.yml").read_text()
                 self.assertIn("path: ../packages/MigrationAppCore", project)
                 self.assertIn("product: BizFoundation", project)
-                self.assertIn("exactVersion: 0.21.0", project)
+                self.assertIn("exactVersion: 0.22.0", project)
                 self.assertIn("- path: BusinessUI", project)
                 self.assertTrue((root / "BusinessUI/README.md").is_file())
                 self.assertFalse((root / "BizFoundation").exists())
@@ -62,17 +62,19 @@ class TemplateSmokeTests(unittest.TestCase):
                     self.assertIn("@Environment(\\.eControlTheme)", home)
                     self.assertIn(".background(controlTheme.colors.background)", home)
                     self.assertIn(".font(controlTheme.typography.pageTitle)", home)
-                    self.assertIn(".businessPreferences(preferences)", (root / "App/MigrationAppApp.swift").read_text())
+                    self.assertIn(".eBusinessPreferences(preferences)", (root / "App/MigrationAppApp.swift").read_text())
+                    self.assertIn("EBusinessStandardSettings(", (root / "Features/Settings/SettingsView.swift").read_text())
                     with (root / "App/Info.plist").open("rb") as stream:
                         self.assertEqual(plistlib.load(stream)["LSMinimumSystemVersion"], "26.0")
                 else:
                     self.assertIn('IPHONEOS_DEPLOYMENT_TARGET: "18.0"', project)
                     settings = (root / "Features/Settings/SettingsView.swift").read_text()
+                    self.assertIn("ELanguagePickerView()", settings)
                     self.assertIn("EButton(", settings)
                     self.assertIn("ESwitch(", settings)
                     boundary = self.run_boundary(root)
                     self.assertEqual(boundary.returncode, 0, boundary.stderr)
-                self.assertIn(".businessPreferences(" if current == "macos" else ".eControlTheme(", (root / "App/MigrationAppApp.swift").read_text())
+                self.assertIn(".eBusinessPreferences(" if current == "macos" else ".eControlTheme(", (root / "App/MigrationAppApp.swift").read_text())
             for path in output.rglob("*"):
                 if path.is_file():
                     self.assertNotRegex(path.read_text(), r"__(?:APP_NAME|BUNDLE_ID|TEAM_ID|PACKAGE_URL|PACKAGE_VERSION|PACKAGE_ID)__", str(path))
@@ -98,9 +100,9 @@ class TemplateSmokeTests(unittest.TestCase):
                 output = Path(folder) / "MigrationApp"
                 manifest = output / "packages/MigrationAppCore/Package.swift"
                 self.assertTrue(manifest.is_file())
-                manifest.write_text(manifest.read_text().replace('exact: "0.21.0"', 'exact: "0.8.0-beta.6"'))
+                manifest.write_text(manifest.read_text().replace('exact: "0.22.0"', 'exact: "0.21.0"'))
                 project = output / first / "project.yml"
-                project.write_text(project.read_text().replace("exactVersion: 0.21.0", "exactVersion: 0.8.0-beta.6"))
+                project.write_text(project.read_text().replace("exactVersion: 0.22.0", "exactVersion: 0.21.0"))
                 marker = output / first / "App/Keep.swift"
                 marker.write_text("// existing project work\n")
                 before = {p.relative_to(output): p.read_bytes() for p in output.rglob("*") if p.is_file()}
@@ -108,7 +110,14 @@ class TemplateSmokeTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 0, result.stderr)
                 for path, data in before.items():
                     self.assertEqual((output / path).read_bytes(), data, str(path))
-                self.assertIn("exactVersion: 0.8.0-beta.6", (output / added / "project.yml").read_text())
+                self.assertIn("exactVersion: 0.21.0", (output / added / "project.yml").read_text())
+                settings = (output / added / "Features/Settings/SettingsView.swift").read_text()
+                if added == "macos":
+                    self.assertIn("BusinessStandardSettings(", settings)
+                    self.assertNotIn("EBusinessStandardSettings(", settings)
+                else:
+                    self.assertIn("LanguagePickerView()", settings)
+                    self.assertNotIn("ELanguagePickerView()", settings)
                 repeated = self.generate(folder, added, "--add-platform", bundle=f"com.example.migration.{added}")
                 self.assertNotEqual(repeated.returncode, 0)
 
@@ -145,7 +154,7 @@ class TemplateSmokeTests(unittest.TestCase):
             self.assertEqual(self.generate(folder, "ios").returncode, 0)
             output = Path(folder) / "MigrationApp"
             project = output / "ios/project.yml"
-            project.write_text(project.read_text().replace("exactVersion: 0.21.0", "exactVersion: 0.8.0-beta.6"))
+            project.write_text(project.read_text().replace("exactVersion: 0.22.0", "exactVersion: 0.21.0"))
             result = self.generate(folder, "macos", "--add-platform", bundle="com.example.migration.macos")
             self.assertNotEqual(result.returncode, 0)
             self.assertFalse((output / "macos").exists())

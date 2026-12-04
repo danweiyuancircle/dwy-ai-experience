@@ -11,7 +11,7 @@ Trigger an explicit action with native primary, secondary, plain, destructive, b
 ## Capabilities
 - Emphasis — primary, secondary or plain; the style follows the control placement (content, toolbar, floating glass).
 - Role — ButtonRole.destructive switches the tint to the danger color.
-- Busy — isBusy shows a small spinner and disables only this button.
+- Busy — shows a small spinner and disables this button. For a systemImage button, the spinner replaces the icon and keeps the button size stable.
 - Async action — pass an async closure and the button spins, ignores repeated clicks and recovers when the action returns.
 - Custom label — a ViewBuilder label accepts SF Symbols or images; icon-only labels need an accessibility name.
 
