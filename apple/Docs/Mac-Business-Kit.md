@@ -22,7 +22,7 @@ macOS 弹窗的显式关闭入口使用 `ESheetCloseButton`，与标题同行。
 | --- | --- | --- |
 | 语言、外观、字号 | `EBusinessPreferences`、`EBusinessGeneralSettings` | 支持语言、主题，或绑定既有偏好存储 |
 | 购买、恢复与解锁 | `EPurchaseStore` 配 `LifetimeStore`、`StoreKitPurchaseStore` 或自有服务 | 商品 ID、推荐方案、权益要求和解锁后的操作 |
-| 帮助与反馈 | `EMacHelpCenter` | FAQ、文档链接、邮件或复制联系信息。作为 sheet 展示时传入 `onClose` |
+| 帮助与反馈 | `EMacHelpCenter` | 在应用内显示 FAQ，文档链接交给系统浏览器。支持打开邮件及复制联系信息。作为 sheet 展示时传入 `onClose` |
 | 文件保存、分享及日志 | `EMacFileActions`、`EMacFileActions.logs(fileNamePrefix:)` | 文件、生成数据，或日志文件名前缀。启用日志导出前初始化 App 自己的 ESharedCore 目录。已存在的文件由 App 持有访问权直到操作结束 |
 | 快捷键 | `EBusinessShortcutsView`、`BusinessShortcutStore` | 动作与默认组合。全局热键交给 App 提供的注册器，应用内动作使用得到的 `KeyboardShortcut` |
 | 评分 | `EBusinessReviewRow`、`EBusinessReviewPrompter` | App Store 评分地址、触发事件、次数和冷却时间 |

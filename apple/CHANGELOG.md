@@ -25,6 +25,23 @@ Apple App Kit（统一公开仓库中的 Apple 产品）版本记录。
 
 ---
 
+## 0.26.0 - 2026-12-05
+
+- macOS 帮助中心的网页文档改由系统浏览器打开，并移除内置 WebKit 阅读视图及相关资源。FAQ 仍可直接在帮助中心展开。
+- 新应用模板精确依赖 0.26.0。
+- Skill 同步检查：更新 `dwy-cli/templates/ai-tools/skills/Apple/dwy-apple-appkit/SKILL.md` 的帮助链接行为，并同步 `apple/Docs/Mac-Business-Kit.md`。
+
+### 兼容性
+
+| 项 | 结论 |
+|----|------|
+| 相对 0.25.0 能否不改 App 继续编 | 可以，`EMacHelpTopic` 和 `EMacHelpCenter` 的公开签名保留。 |
+| 不升会怎样 | 帮助中心文档仍在应用内阅读，`EMacUI` 仍包含 WebKit 阅读器。 |
+| 破坏面 | 点击帮助文档时交由系统浏览器。 |
+| 持久化键变化 | 无。 |
+
+---
+
 ## 0.25.0 - 2026-12-05
 
 - macOS 新增 `EAppKitMenu`，统一构造带系统图标、快捷键和 AppKit 动作目标的原生菜单。支持复制既有系统菜单并追加操作。

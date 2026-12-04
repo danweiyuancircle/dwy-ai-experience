@@ -8,11 +8,11 @@ final class SupportTests: XCTestCase {
         let web = try XCTUnwrap(URL(string: "https://example.com/help"))
         let email = try XCTUnwrap(URL(string: "mailto:help@example.com"))
         let script = try XCTUnwrap(URL(string: "javascript:example()"))
-        XCTAssertTrue(SupportLink.canRead(web))
+        XCTAssertTrue(SupportLink.canOpenDocument(web))
         XCTAssertTrue(SupportLink.canOpen(email))
-        XCTAssertFalse(SupportLink.canRead(email))
+        XCTAssertFalse(SupportLink.canOpenDocument(email))
         XCTAssertFalse(SupportLink.canOpen(script))
-        XCTAssertFalse(SupportLink.canRead(URL(fileURLWithPath: "/example")))
+        XCTAssertFalse(SupportLink.canOpenDocument(URL(fileURLWithPath: "/example")))
     }
 
     func testExportRejectsNamesThatCanEscapeItsTemporaryDirectory() {

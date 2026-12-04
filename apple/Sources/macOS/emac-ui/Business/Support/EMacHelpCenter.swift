@@ -1,7 +1,6 @@
 #if os(macOS)
 import AppKit
 import SwiftUI
-import WebKit
 
 /// 应用提供的 FAQ 或文档入口。ID 在同一帮助中心中须唯一。
 public struct EMacHelpTopic: Identifiable {
@@ -10,7 +9,7 @@ public struct EMacHelpTopic: Identifiable {
     let summary: Text?
     let documentURL: URL?
 
-    /// 文档使用 HTTP 或 HTTPS，FAQ 正文在应用内直接显示。
+    /// HTTP 或 HTTPS 文档由系统打开，FAQ 正文在应用内直接显示。
     public init(id: String, title: Text, summary: Text? = nil, documentURL: URL? = nil) {
         self.id = id
         self.title = title
@@ -82,42 +81,38 @@ public struct EMacHelpCenter: View {
                 EMacBusinessSheetHeader(title: title, onClose: onClose)
                 Divider()
             }
-            navigationContent
+            content
         }
         .background(theme.colors.background)
     }
 
-    private var navigationContent: some View {
-        NavigationStack {
-            ESettingsPage(maxContentWidth: 680) {
-                if onClose == nil { EPageHeader(title: title) }
-                if !topics.isEmpty {
-                    supportText("Help and documents").font(theme.typography.sectionTitle)
-                    ECard {
-                        VStack(alignment: .leading, spacing: theme.spacing.group) {
-                            ForEach(topics) { topic in
-                                if let url = topic.documentURL {
-                                    NavigationLink {
-                                        MacSupportDocument(title: topic.title, url: url)
-                                    } label: {
-                                        Label { topic.title } icon: { Image(systemName: "doc.text") }
-                                    }
-                                    if let summary = topic.summary {
-                                        summary.font(theme.typography.secondary).foregroundStyle(theme.colors.secondaryText)
-                                    }
-                                } else if let summary = topic.summary {
-                                    DisclosureGroup { summary.padding(.top, theme.spacing.inline) } label: { topic.title }
-                                } else {
-                                    topic.title
+    private var content: some View {
+        ESettingsPage(maxContentWidth: 680) {
+            if onClose == nil { EPageHeader(title: title) }
+            if !topics.isEmpty {
+                supportText("Help and documents").font(theme.typography.sectionTitle)
+                ECard {
+                    VStack(alignment: .leading, spacing: theme.spacing.group) {
+                        ForEach(topics) { topic in
+                            if let url = topic.documentURL, SupportLink.canOpenDocument(url) {
+                                ELink(destination: url) {
+                                    ELabel { topic.title } icon: { EIcon(systemName: "doc.text") }
                                 }
+                                if let summary = topic.summary {
+                                    summary.font(theme.typography.secondary).foregroundStyle(theme.colors.secondaryText)
+                                }
+                            } else if let summary = topic.summary {
+                                EDisclosureGroup { summary.padding(.top, theme.spacing.inline) } label: { topic.title }
+                            } else {
+                                topic.title
                             }
                         }
                     }
                 }
-                if !contacts.isEmpty {
-                    supportText("Contact and feedback").font(theme.typography.sectionTitle)
-                    ECard { EMacFeedbackContacts(contacts: contacts) }
-                }
+            }
+            if !contacts.isEmpty {
+                supportText("Contact and feedback").font(theme.typography.sectionTitle)
+                ECard { EMacFeedbackContacts(contacts: contacts) }
             }
         }
     }
@@ -214,130 +209,13 @@ public struct EMacFeedbackContacts: View {
 }
 
 enum SupportLink {
-    static func canRead(_ url: URL) -> Bool {
+    static func canOpenDocument(_ url: URL) -> Bool {
         guard let scheme = url.scheme?.lowercased(), ["https", "http"].contains(scheme) else { return false }
         return url.host?.isEmpty == false
     }
 
     static func canOpen(_ url: URL) -> Bool {
-        canRead(url) || (url.scheme?.lowercased() == "mailto" && !url.path.isEmpty)
-    }
-}
-
-private struct MacSupportDocument: View {
-    @State private var reader = MacSupportDocumentReader()
-    private let title: Text
-    private let url: URL
-
-    init(title: Text, url: URL) {
-        self.title = title
-        self.url = url
-    }
-
-    var body: some View {
-        MacSupportWebView(webView: reader.webView)
-            .opacity(reader.status == .ready ? 1 : 0)
-            .accessibilityHidden(reader.status != .ready)
-            .overlay {
-                switch reader.status {
-                case .loading:
-                    ProgressView { supportText("Loading document") }
-                case .failed:
-                    VStack(spacing: 12) {
-                        Label { supportText("Unable to load document") } icon: { Image(systemName: "wifi.exclamationmark") }
-                        EButton { reader.load(url) } label: { supportText("Retry") }
-                    }
-                case .ready:
-                    EmptyView()
-                }
-            }
-            .navigationTitle(title)
-            .task(id: url) { reader.load(url) }
-    }
-}
-
-private struct MacSupportWebView: NSViewRepresentable {
-    let webView: WKWebView
-
-    func makeNSView(context: Context) -> WKWebView { webView }
-    func updateNSView(_ nsView: WKWebView, context: Context) {}
-}
-
-@MainActor
-@Observable
-private final class MacSupportDocumentReader: NSObject, WKNavigationDelegate {
-    enum Status { case loading, ready, failed }
-
-    let webView: WKWebView
-    private(set) var status = Status.loading
-    private var documentURL: URL?
-    private var currentNavigation: WKNavigation?
-
-    override init() {
-        let configuration = WKWebViewConfiguration()
-        configuration.websiteDataStore = .nonPersistent()
-        webView = WKWebView(frame: .zero, configuration: configuration)
-        super.init()
-        webView.navigationDelegate = self
-        webView.allowsBackForwardNavigationGestures = true
-    }
-
-    func load(_ url: URL) {
-        documentURL = url
-        guard SupportLink.canRead(url) else {
-            status = .failed
-            return
-        }
-        status = .loading
-        currentNavigation = webView.load(URLRequest(url: url))
-        if currentNavigation == nil { status = .failed }
-    }
-
-    func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
-        currentNavigation = navigation
-        status = .loading
-    }
-
-    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
-        if currentNavigation === navigation { status = .ready }
-    }
-
-    func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
-        if currentNavigation === navigation { status = .failed }
-    }
-
-    func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
-        if currentNavigation === navigation { status = .failed }
-    }
-
-    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
-        status = .failed
-    }
-
-    func webView(_ webView: WKWebView, decidePolicyFor navigationResponse: WKNavigationResponse) async -> WKNavigationResponsePolicy {
-        if navigationResponse.isForMainFrame,
-           let response = navigationResponse.response as? HTTPURLResponse,
-           response.statusCode >= 400 {
-            status = .failed
-            return .cancel
-        }
-        return .allow
-    }
-
-    func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction) async -> WKNavigationActionPolicy {
-        guard let url = action.request.url else { return .cancel }
-        if action.navigationType == .linkActivated,
-           (url.host != documentURL?.host || url.scheme?.lowercased() == "mailto"),
-           SupportLink.canOpen(url) {
-            NSWorkspace.shared.open(url)
-            return .cancel
-        }
-        guard SupportLink.canRead(url) else { return .cancel }
-        if action.targetFrame == nil {
-            if action.navigationType == .linkActivated { webView.load(action.request) }
-            return .cancel
-        }
-        return .allow
+        canOpenDocument(url) || (url.scheme?.lowercased() == "mailto" && !url.path.isEmpty)
     }
 }
 
