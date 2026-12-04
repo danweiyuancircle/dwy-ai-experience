@@ -68,12 +68,17 @@ Mac 模板固定消费当前版本的 `EMacUI`。设置回归覆盖标准分类�
 | 用例 | 边界 |
 | --- | --- |
 | `EMacCoreTests.SystemMacTests.testFileDialogConfigurationPreservesDirectoryAndFileRestrictions` | `EFileDialog` 保留目录与文件类型限制（从 UI 包移入 EMacCore） |
+| `EMacCoreTests.SystemMacTests.testFileDialogMultipleSelectionKeepsFileRestrictionsAndCancelsWithNoURLs` | 多选仍只允许指定类型文件，取消返回空数组 |
 | `EMacCoreTests.SystemMacTests.testPasteboardCopyReplacesPreviousTypes` | `EPasteboard.copy` 替换剪贴板旧类型 |
 | `EIOSUITests.AuthStringsTests.testLocalizedComponentCopyIsAvailableInBothLanguages` | 登录组件中英文案（含新增 “通过 Google 继续”）均可取到 |
 | `ESocialSignInGoogleTests.testConfigurationRejectsMissingOrForeignIdentifiers` | Client ID 为空、过长、含空白或非 Google 后缀时拒绝；反向 URL scheme 正确 |
 | `ESocialSignInGoogleTests.testProviderRequiresPresentationAnchorAndIgnoresForeignCallbacks` | 没有展示锚点时抛 `invalidConfiguration`，不唤起系统界面；外部 URL 不被当作回调处理 |
 
 ## 平台编译回归
+
+iOS `IOSControlTests` 与 macOS `MacControlHostTests` 的 `testVerticalTextFieldGrowsForMultilineContent` 验证垂直输入在默认主题下可随多行文本增高。
+
+macOS `MacControlHostTests.testPublicNativeSelectionAndMenuCompositionBuildInAHost` 同时挂载内联与单选按钮样式，验证可在原生宿主中布局。
 
 iOS `IOSControlTests` 另覆盖短暂原文与自定义图标、相同文本替换重启计时、紧凑 Toast 宽高、持续通知单行高度及辅助字号增长。示例 UI 回归 `testFeedbackToastAndCompactPersistentNotice` 验证明暗主题真实截图、短反馈自动消失、持续通知保留、同行操作的 44pt 触控范围及操作后关闭。
 

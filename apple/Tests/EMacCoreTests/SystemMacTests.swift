@@ -16,8 +16,19 @@ final class SystemMacTests: XCTestCase {
         let files = EFileDialog.makePanel(selection: .files, allowedContentTypes: [.image])
         XCTAssertTrue(files.canChooseFiles)
         XCTAssertFalse(files.canChooseDirectories)
+        XCTAssertFalse(files.allowsMultipleSelection)
         XCTAssertEqual(files.allowedContentTypes, [.image])
-        XCTAssertNil(EFileDialog.result(for: .cancel, panel: files))
+        XCTAssertEqual(EFileDialog.result(for: .cancel, panel: files), [])
+    }
+
+    func testFileDialogMultipleSelectionKeepsFileRestrictionsAndCancelsWithNoURLs() {
+        let files = EFileDialog.makePanel(selection: .files, allowedContentTypes: [.image],
+                                          allowsMultipleSelection: true)
+        XCTAssertTrue(files.canChooseFiles)
+        XCTAssertFalse(files.canChooseDirectories)
+        XCTAssertTrue(files.allowsMultipleSelection)
+        XCTAssertEqual(files.allowedContentTypes, [.image])
+        XCTAssertEqual(EFileDialog.result(for: .cancel, panel: files), [])
     }
 
     func testPasteboardCopyReplacesPreviousTypes() {

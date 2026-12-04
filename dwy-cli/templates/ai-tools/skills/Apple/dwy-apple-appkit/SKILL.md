@@ -40,6 +40,17 @@ AppleAppKit 0.16.0 起，双端可直接使用 `EIcon(systemName:)` 和带 `syst
 
 **项目接入 AppleAppKit 产品后，新增和修改的代码必须直接复用实际版本中满足需求的公开能力。** 适用于 UI 组件、同步、权限、认证、购买、日志和缓存等。禁止手写、复制、另接入第三方等价实现或再套同功能包装。只有核实能力缺失或接口确实无法满足需求时，才补具体缺口，优先组合已有能力。开发和评审时检查本次涉及的页面、业务组件及模块。
 
+### 页面 UI 的组件入口
+
+应用页面通过 `E` 组件和 `e` 修饰器构建 UI。要求覆盖文本、图片、布局容器、导航、列表、标签页、工具栏、菜单、弹窗和文件选择等系统 UI，也覆盖按钮、输入、选择和反馈等交互控件。
+
+1. 当前锁定版本有满足需求的 `E` 入口时，直接使用。
+2. 缺少所需组合时，先用现有 `E` 组件组合成新的 `E` 组件。可跨产品复用的能力补入 AppleAppKit，绑定产品交互的组件放在项目 UI 层。
+3. 现有 `E` 组件确实无法实现所需能力时，在 `E` 组件内部薄封装对应的 SwiftUI、UIKit 或 AppKit 原生 API。保留导航、焦点、输入、选择、取消和辅助功能等系统契约，页面仍调用 `E` 入口。
+4. 仅当锁定版本确实未覆盖、当前任务也无法完成封装时，才在最小范围保留原生调用，记录缺口、调用文件与验证范围。评审核对调用点、实际复用关系和原生行为，组件前缀只是识别入口的约定。
+
+锁定版本已提供系统入口时，文案和图片用 `ETextContent`、`EImage`，布局、导航、列表和标签页使用对应 `E` 容器，工具栏和原生 sheet 的承载可通过 `.eToolbar`、`.eSystemSheet` 接入；需要统一 sheet 内容时用 `ESheet`。macOS 有语义样式的文本继续使用 `EText`。
+
 ### 产品结构（0.19.0 起）
 
 应用按平台只链接一个 UI 产品，再按需加可选产品。UI 产品会再导出本端 Core 和 `ESharedCore`，一行 `import` 就能拿到全部基础能力。
@@ -81,13 +92,13 @@ AppleAppKit 0.16.0 起，双端可直接使用 `EIcon(systemName:)` 和带 `syst
 
 从 0.9.0 起，iOS UI 产品（0.19.0 起为 `EIOSUI`）的 EAlert、EConfirm、EErrorAlert 是公开 ViewModifier，通过 .modifier(EAlert(...)) 等方式挂载到当前 scene 的稳定视图。标题、说明和按钮使用宿主 Text；确认仅发送用户意图，取消不执行业务操作；列表业务目标在打开时固定。EErrorAlert 接收 Binding<String?>，消息按原文显示，关闭清空，不自动重试。完整示例见 apple/Docs/IOS_DESIGN_SYSTEM.md 与 apple/Examples/IOSControls/。
 
-团队新 iOS 项目通过 `EIOSUI` 统一消费 UI 基础件；默认模板入口为 `apple/scripts/new-app.sh --platform ios`。控件主题在 App/独立 scene 根装配，系统版本和通用材质差异留组件内部。原生导航、菜单项、toolbar/alert 与认证品牌控件按平台契约保留。具体边界见 `dwy-ios-development/references/design-system.md`，产品使用与示例查对应版本的 `apple/Docs/UI_FOUNDATION_IMPLEMENTATION.md`、`apple/Examples/IOSControls/`。
+团队新 iOS 项目通过 `EIOSUI` 统一消费 UI 基础件；默认模板入口为 `apple/scripts/new-app.sh --platform ios`。控件主题在 App/独立 scene 根装配，系统版本和通用材质差异留组件内部。导航、菜单、工具栏、提示和认证品牌控件经对应组件入口接入，底层保留平台契约。具体边界见 `dwy-ios-development/references/design-system.md`，产品使用与示例查对应版本的 `apple/Docs/UI_FOUNDATION_IMPLEMENTATION.md`、`apple/Examples/IOSControls/`。
 
-iOS/macOS 接入方对已有且满足需求的共享组件必须直接使用，禁止逐个再套同功能包装或复制实现。有业务语义、产品样式或交互组合需求时，在项目 UI 层的 `BusinessUI/`（或既有同职责目录）封装业务基础组件，优先组合共享组件；不存在或不足以支撑业务效果的部分允许用 SwiftUI/UIKit/AppKit 自行实现，并收敛到对应业务组件中，不散写到页面。不必等到多个调用方才封装，也不提前创建无需求的包装。`BizFoundation` 保持纯逻辑，不放 UI；业务服务和任务所有权通过值、Binding 与回调保持原有归属。通用缺口按真实复用收益与改动成本判断是否回流共享库，不强制每次先补库；自行实现部分的系统适配、交互和可访问性由项目负责验证。
+项目业务 UI 在 `BusinessUI/`（或既有同职责目录）按上述顺序组合或封装。`BizFoundation` 保持纯逻辑。业务服务和任务所有权通过值、Binding 与回调保持原有归属；自行封装的系统适配、交互和可访问性由项目负责验证。
 
 按目标平台查 Package.swift、对应公开声明和 apple/README.md，再核对初始化、生命周期、系统版本与错误处理。找不到确切版本时查对应语义化 Git tag；不可用时说明缺口，不以默认分支替代。使用新产品或新增依赖遵守项目选择和授权，不擅自安装。
 
-已采用 `EMacUI`（旧名 `DesignKitMac`）的项目，通用控件、页面组合、文本样式与平台 UI 入口**必须**使用基础库公开 API，不得在页面里手写同类实现。通用颜色、字号、间距和圆角读取共享主题，不在产品维护第二套默认样式。共享组件的系统版本适配留在基础组件内部；能力缺口按上述业务组件与回流规则处理。原生 `NSAlert`、文件选择器和工具窗口可作为组件内部实现，业务不再分散配置展示细节；文件授权、危险操作、任务取消、权益和持久化仍属于业务。不要机械包装 HStack/VStack 等布局原语，也不要将产品导航和品牌几何搬成全体默认值。
+已采用 `EMacUI`（旧名 `DesignKitMac`）的项目，通用颜色、字号、间距和圆角读取共享主题。共享组件的系统版本适配留在基础组件内部；原生 `NSAlert`、文件选择器和工具窗口可作为组件内部实现，文件授权、危险操作、任务取消、权益和持久化仍属于业务。布局入口保留原生布局协商语义，产品导航和品牌几何继续由产品提供。
 
 业务页面禁止出现以下写法，须改用对应共享入口（评审与自检按此清单逐项核对）：
 
@@ -102,7 +113,7 @@ iOS/macOS 接入方对已有且满足需求的共享组件必须直接使用，�
 | `NSAlert`，以及 `.alert` 中手写错误文案 | `EAlert`、`EErrorAlert` |
 | 手写 Toast 与持续提示条 | `EToast`、`ENotice` |
 
-共享库没有对应入口时，不在页面里临时手写：先在 `BusinessUI/` 封装业务组件，通用缺口按回流规则补进基础库。系统原生控件仅限基础库没有对应物的 AppKit 宿主（如 `NSToolbar`、`NSTableView`、`NSPanel` 窗口外壳）。相关组件以所选版本的 `apple/Docs/Mac-Shared-Compositions.md` 与 `apple/Docs/Mac-Platform-Dialogs.md` 为准。
+不支持的 AppKit 宿主能力（如特定 `NSToolbar`、`NSTableView` 或 `NSPanel` 配置）按页面 UI 的缺口规则封装。相关组件以所选版本的 `apple/Docs/Mac-Shared-Compositions.md` 与 `apple/Docs/Mac-Platform-Dialogs.md` 为准。
 
 查到对应版本源码后：同步（`ESync`）查 `apple/Docs/SYNC_CORE.md` 与 `apple/Examples/OfflineSync/`；Apple 登录、Google 登录和邮箱密码分别查 `apple/Docs/APPLE_AUTH.md`、`apple/Docs/GOOGLE_AUTH.md`、`apple/Docs/EMAIL_PASSWORD_AUTH.md` 与相应示例。具体文件是否存在以所选 tag 为准。
 

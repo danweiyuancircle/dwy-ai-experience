@@ -1,0 +1,166 @@
+import SwiftUI
+
+// 这些入口保留 SwiftUI 的具体类型和系统交互，调用方可继续使用原生布局、修饰器和导航路径。
+public typealias ETextContent = Text
+public typealias EImage = Image
+public typealias ELabel = Label
+
+public typealias EHStack = HStack
+public typealias EVStack = VStack
+public typealias EZStack = ZStack
+public typealias ELazyHStack = LazyHStack
+public typealias ELazyVStack = LazyVStack
+public typealias ELazyHGrid = LazyHGrid
+public typealias ELazyVGrid = LazyVGrid
+public typealias EGeometryReader = GeometryReader
+public typealias ESpacer = Spacer
+public typealias EDivider = Divider
+public typealias EScrollView = ScrollView
+public typealias EScrollViewReader = ScrollViewReader
+public typealias EList = List
+public typealias ESection = Section
+
+public typealias ENavigationStack = NavigationStack
+public typealias ENavigationSplitView = NavigationSplitView
+public typealias ENavigationLink = NavigationLink
+public typealias ETabView = TabView
+
+public typealias EToolbarItem = ToolbarItem
+public typealias EToolbarItemGroup = ToolbarItemGroup
+
+/// 用于透明触发区等依赖系统原始布局的菜单；常规菜单使用本端 EMenu。
+public typealias ESystemMenu = Menu
+
+/// 系统菜单项、命令、原生提示框及自定义 ButtonStyle 的按钮入口。标准内容操作使用 EButton。
+public typealias ESystemButton = Button
+
+public extension View {
+    /// 交给窗口或导航栏呈现。工具栏条目的位置和可用性由宿主管理。
+    func eToolbar<Content: ToolbarContent>(
+        @ToolbarContentBuilder content: () -> Content
+    ) -> some View {
+        toolbar(content: content)
+    }
+
+    /// 呈现任意原生 sheet 内容，保留系统尺寸和调用方管理的关闭策略。
+    func eSystemSheet<Content: View>(
+        isPresented: Binding<Bool>,
+        onDismiss: (() -> Void)? = nil,
+        @ViewBuilder content: @escaping () -> Content
+    ) -> some View {
+        sheet(isPresented: isPresented, onDismiss: onDismiss, content: content)
+    }
+
+    /// 以模型身份呈现原生 sheet。编辑目标和呈现状态由调用方持有。
+    func eSystemSheet<Item: Identifiable, Content: View>(
+        item: Binding<Item?>,
+        onDismiss: (() -> Void)? = nil,
+        @ViewBuilder content: @escaping (Item) -> Content
+    ) -> some View {
+        sheet(item: item, onDismiss: onDismiss, content: content)
+    }
+
+    /// 当平台的 EAlert 或 EConfirm 无法表达原生输入或动作组合时，保留系统呈现。
+    func eSystemAlert<Title: StringProtocol, Actions: View, Message: View>(
+        _ title: Title,
+        isPresented: Binding<Bool>,
+        @ViewBuilder actions: () -> Actions,
+        @ViewBuilder message: () -> Message = { EmptyView() }
+    ) -> some View {
+        alert(title, isPresented: isPresented, actions: actions, message: message)
+    }
+
+    /// 保留 SwiftUI 对字符串字面量的本地化查找。
+    func eSystemAlert<Actions: View, Message: View>(
+        _ title: LocalizedStringKey,
+        isPresented: Binding<Bool>,
+        @ViewBuilder actions: () -> Actions,
+        @ViewBuilder message: () -> Message = { EmptyView() }
+    ) -> some View {
+        alert(title, isPresented: isPresented, actions: actions, message: message)
+    }
+
+    /// 使用发起时的模型值生成操作，选中行变化时仍对应原始目标。
+    func eSystemAlert<Title: StringProtocol, Data, Actions: View, Message: View>(
+        _ title: Title,
+        isPresented: Binding<Bool>,
+        presenting data: Data?,
+        @ViewBuilder actions: (Data) -> Actions,
+        @ViewBuilder message: (Data) -> Message
+    ) -> some View {
+        alert(title, isPresented: isPresented, presenting: data, actions: actions, message: message)
+    }
+
+    /// 使用本地化标题，并保留发起时的数据。
+    func eSystemAlert<Data, Actions: View, Message: View>(
+        _ title: LocalizedStringKey,
+        isPresented: Binding<Bool>,
+        presenting data: Data?,
+        @ViewBuilder actions: (Data) -> Actions,
+        @ViewBuilder message: (Data) -> Message
+    ) -> some View {
+        alert(title, isPresented: isPresented, presenting: data, actions: actions, message: message)
+    }
+
+    /// 由系统选择呈现方式的动作确认，取消和危险角色由调用方声明。
+    func eConfirmationDialog<Title: StringProtocol, Actions: View, Message: View>(
+        _ title: Title,
+        isPresented: Binding<Bool>,
+        titleVisibility: Visibility = .automatic,
+        @ViewBuilder actions: () -> Actions,
+        @ViewBuilder message: () -> Message = { EmptyView() }
+    ) -> some View {
+        confirmationDialog(title, isPresented: isPresented, titleVisibility: titleVisibility,
+                           actions: actions, message: message)
+    }
+
+    /// 保留调用方 Text 的本地化资源和格式。
+    func eConfirmationDialog<Actions: View, Message: View>(
+        _ title: Text,
+        isPresented: Binding<Bool>,
+        titleVisibility: Visibility = .automatic,
+        @ViewBuilder actions: () -> Actions,
+        @ViewBuilder message: () -> Message = { EmptyView() }
+    ) -> some View {
+        confirmationDialog(title, isPresented: isPresented, titleVisibility: titleVisibility,
+                           actions: actions, message: message)
+    }
+
+    /// 保留 SwiftUI 对字符串字面量的本地化查找。
+    func eConfirmationDialog<Actions: View, Message: View>(
+        _ title: LocalizedStringKey,
+        isPresented: Binding<Bool>,
+        titleVisibility: Visibility = .automatic,
+        @ViewBuilder actions: () -> Actions,
+        @ViewBuilder message: () -> Message = { EmptyView() }
+    ) -> some View {
+        confirmationDialog(title, isPresented: isPresented, titleVisibility: titleVisibility,
+                           actions: actions, message: message)
+    }
+
+    /// 使用发起时的模型值生成原生确认菜单。
+    func eConfirmationDialog<Title: StringProtocol, Data, Actions: View, Message: View>(
+        _ title: Title,
+        isPresented: Binding<Bool>,
+        titleVisibility: Visibility = .automatic,
+        presenting data: Data?,
+        @ViewBuilder actions: (Data) -> Actions,
+        @ViewBuilder message: (Data) -> Message
+    ) -> some View {
+        confirmationDialog(title, isPresented: isPresented, titleVisibility: titleVisibility,
+                           presenting: data, actions: actions, message: message)
+    }
+
+    /// 使用本地化确认标题，并保留发起时的数据。
+    func eConfirmationDialog<Data, Actions: View, Message: View>(
+        _ title: LocalizedStringKey,
+        isPresented: Binding<Bool>,
+        titleVisibility: Visibility = .automatic,
+        presenting data: Data?,
+        @ViewBuilder actions: (Data) -> Actions,
+        @ViewBuilder message: (Data) -> Message
+    ) -> some View {
+        confirmationDialog(title, isPresented: isPresented, titleVisibility: titleVisibility,
+                           presenting: data, actions: actions, message: message)
+    }
+}

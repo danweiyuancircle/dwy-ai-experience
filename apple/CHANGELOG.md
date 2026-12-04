@@ -25,6 +25,25 @@ Apple App Kit（统一公开仓库中的 Apple 产品）版本记录。
 
 ---
 
+## 0.23.0 - 2026-12-04
+
+- 双端通过 `E` 入口使用系统文本、图片、布局、列表、导航和工具栏。原生 sheet、提示框和确认菜单保留系统呈现与调用方的状态绑定。
+- 双端 `ETextField` 新增 `axis: .vertical`，复用标准字段外观和原生多行输入。macOS `EFileDialog.chooseFiles` 支持多选及文件类型过滤，取消返回空数组。
+- macOS `EPicker` 支持系统内联和单选按钮呈现。
+- 新项目模板精确依赖 0.23.0。
+- Skill 同步检查：更新 `dwy-cli/templates/ai-tools/skills/Apple/dwy-apple-appkit/SKILL.md` 和双平台 `references/design-system.md`。页面直接使用可用的 `E` 组件，缺少组合时先复用现有 `E`，确有行为缺口时在组件内部封装原生能力。
+
+### 兼容性
+
+| 项 | 结论 |
+|----|------|
+| 相对 0.22.0 能否不改 App 继续编 | 旧控件调用继续可用。穷举 `EPickerPresentation` 的调用方需处理新增值。 |
+| 不升会怎样 | 新系统视图入口、原生呈现修饰器、多行字段和 Mac 文件多选不可用。 |
+| 破坏面 | `EPickerPresentation` 新增两种呈现。无公开入口移除，最低系统要求不变。 |
+| 持久化键变化 | 无。 |
+
+---
+
 ## 0.22.0 - 2026-12-04
 
 - 统一 `EMacUI` 和 `EIOSUI` 的公开类型与视图修饰器命名，例如 `EBusinessStandardSettings`、`EThemeManager`、`EPermissionExplanation` 和 `.eBusinessSettingsSheet`。样例和迁移说明同步到新名称。

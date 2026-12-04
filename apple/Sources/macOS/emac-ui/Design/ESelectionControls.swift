@@ -115,6 +115,8 @@ public struct EMenu<Label: View, Content: View>: View {
 public enum EPickerPresentation: Sendable {
     case menu
     case segmented
+    case inline
+    case radioGroup
 }
 
 /// 原生单选控件。每个选项的 tag 类型须与 Selection 一致；选择与保存由业务负责。
@@ -179,6 +181,8 @@ public struct EPicker<Selection: Hashable, Content: View>: View {
             switch presentation {
             case .menu: picker.pickerStyle(.menu).labelStyle(.titleAndIcon)
             case .segmented: picker.pickerStyle(.segmented)
+            case .inline: picker.pickerStyle(.inline)
+            case .radioGroup: picker.pickerStyle(.radioGroup)
             }
         }
     }

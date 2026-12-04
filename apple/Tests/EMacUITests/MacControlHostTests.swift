@@ -150,6 +150,14 @@ final class MacControlHostTests: XCTestCase {
         XCTAssertGreaterThan(large.height, normal.height)
     }
 
+    func testVerticalTextFieldGrowsForMultilineContent() {
+        let value = Binding.constant("First line\nSecond line\nThird line")
+        let single = measure(ETextField("Command", text: value), width: 220)
+        let multiple = measure(ETextField("Command", text: value, axis: .vertical)
+            .lineLimit(1...4), width: 220)
+        XCTAssertGreaterThan(multiple.height, single.height)
+    }
+
     func testNativeComboFontUsesTheInjectedTypographySize() throws {
         _ = NSApplication.shared
         var theme = EControlTheme()
@@ -201,6 +209,14 @@ final class MacControlHostTests: XCTestCase {
                 Text("Second").tag(Choice.second as Choice?)
             }
             EPicker("Segments", selection: .constant(Choice.first), presentation: .segmented) {
+                Text("First").tag(Choice.first)
+                Text("Second").tag(Choice.second)
+            }
+            EPicker("Inline", selection: .constant(Choice.first), presentation: .inline) {
+                Text("First").tag(Choice.first)
+                Text("Second").tag(Choice.second)
+            }
+            EPicker("Radio group", selection: .constant(Choice.first), presentation: .radioGroup) {
                 Text("First").tag(Choice.first)
                 Text("Second").tag(Choice.second)
             }

@@ -30,25 +30,38 @@ public struct EFieldShell<Content: View>: View {
     }
 }
 
-/// 单行原生文本框；不 trim、截断、保存历史或替业务校验。
+/// 原生文本框。垂直输入的行数、焦点和内容校验由调用方管理。
 public struct ETextField: View {
     @Environment(\.eControlTheme) private var theme
     @Binding private var text: String
     private let title: Text
     private let prompt: Text?
     private let isInvalid: Bool
+    private let axis: Axis
 
     public init(_ title: Text, text: Binding<String>, prompt: Text? = nil, isInvalid: Bool = false) {
+        self.init(title, text: text, prompt: prompt, isInvalid: isInvalid, axis: .horizontal)
+    }
+
+    public init(_ title: Text, text: Binding<String>, prompt: Text? = nil,
+                isInvalid: Bool = false, axis: Axis) {
         self.title = title
         _text = text
         self.prompt = prompt
         self.isInvalid = isInvalid
+        self.axis = axis
     }
 
     public var body: some View {
         EFieldShell(isInvalid: isInvalid) {
-            TextField(text: $text, prompt: prompt) { title }
-                .frame(minHeight: theme.size.field)
+            Group {
+                if axis == .vertical {
+                    TextField(text: $text, prompt: prompt, axis: .vertical) { title }
+                } else {
+                    TextField(text: $text, prompt: prompt) { title }
+                }
+            }
+            .frame(minHeight: theme.size.field)
         }
     }
 }

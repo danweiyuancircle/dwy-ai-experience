@@ -18,23 +18,42 @@ public struct EFieldShell<Content: View>: View {
     }
 }
 
-/// 单行原生输入，不转换、截断或持久化业务输入；焦点和 onSubmit 仍由宿主控制。
+/// 原生文本框。垂直输入的行数、焦点和内容校验由调用方管理。
 public struct ETextField: View {
     private let title: Text
     @Binding private var text: String
+    private let axis: Axis
 
     public init(_ title: LocalizedStringResource, text: Binding<String>) {
         self.init(Text(title), text: text)
     }
 
+    public init(_ title: LocalizedStringResource, text: Binding<String>, axis: Axis) {
+        self.init(Text(title), text: text, axis: axis)
+    }
+
     /// Text 保留调用方的 bundle、插值及 verbatim 语义。
     public init(_ title: Text, text: Binding<String>) {
+        self.init(title, text: text, axis: .horizontal)
+    }
+
+    public init(_ title: Text, text: Binding<String>, axis: Axis) {
         self.title = title
         self._text = text
+        self.axis = axis
     }
 
     public var body: some View {
-        EFieldShell { TextField(text: $text) { title }.textFieldStyle(.plain) }
+        EFieldShell {
+            Group {
+                if axis == .vertical {
+                    TextField(text: $text, axis: .vertical) { title }
+                } else {
+                    TextField(text: $text) { title }
+                }
+            }
+            .textFieldStyle(.plain)
+        }
     }
 }
 

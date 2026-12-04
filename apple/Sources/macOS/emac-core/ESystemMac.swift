@@ -20,6 +20,7 @@ public enum EFileDialog {
     public static func chooseDirectory(title: String? = nil, directory: URL? = nil,
                                        message: String? = nil, prompt: String? = nil) -> URL? {
         choose(selection: .directories, title: title, directory: directory, message: message, prompt: prompt)
+            .first
     }
 
     /// 单选文件并保留类型限制；空类型数组使用系统默认的任意文件选择。
@@ -27,23 +28,33 @@ public enum EFileDialog {
                                   prompt: String? = nil, allowedContentTypes: [UTType] = []) -> URL? {
         choose(selection: .files, title: title, directory: directory, message: message, prompt: prompt,
                allowedContentTypes: allowedContentTypes)
+            .first
+    }
+
+    /// 多选文件并保留类型限制，取消返回空数组；选择后调用方接管系统隐式授权。
+    public static func chooseFiles(title: String? = nil, directory: URL? = nil, message: String? = nil,
+                                   prompt: String? = nil, allowedContentTypes: [UTType] = []) -> [URL] {
+        choose(selection: .files, title: title, directory: directory, message: message, prompt: prompt,
+               allowedContentTypes: allowedContentTypes, allowsMultipleSelection: true)
     }
 
     private static func choose(selection: Selection, title: String?, directory: URL?, message: String?,
-                               prompt: String?, allowedContentTypes: [UTType] = []) -> URL? {
+                               prompt: String?, allowedContentTypes: [UTType] = [],
+                               allowsMultipleSelection: Bool = false) -> [URL] {
         let panel = makePanel(selection: selection, title: title, directory: directory, message: message,
-                              prompt: prompt, allowedContentTypes: allowedContentTypes)
+                              prompt: prompt, allowedContentTypes: allowedContentTypes,
+                              allowsMultipleSelection: allowsMultipleSelection)
         NSApp.activate(ignoringOtherApps: true)
         return result(for: panel.runModal(), panel: panel)
     }
 
     static func makePanel(selection: Selection, title: String? = nil, directory: URL? = nil,
                           message: String? = nil, prompt: String? = nil,
-                          allowedContentTypes: [UTType] = []) -> NSOpenPanel {
+                          allowedContentTypes: [UTType] = [], allowsMultipleSelection: Bool = false) -> NSOpenPanel {
         let panel = NSOpenPanel()
         panel.canChooseFiles = selection == .files
         panel.canChooseDirectories = selection == .directories
-        panel.allowsMultipleSelection = false
+        panel.allowsMultipleSelection = allowsMultipleSelection
         panel.directoryURL = directory
         if let title { panel.title = title }
         if let message { panel.message = message }
@@ -52,8 +63,8 @@ public enum EFileDialog {
         return panel
     }
 
-    static func result(for response: NSApplication.ModalResponse, panel: NSOpenPanel) -> URL? {
-        response == .OK ? panel.url : nil
+    static func result(for response: NSApplication.ModalResponse, panel: NSOpenPanel) -> [URL] {
+        response == .OK ? panel.urls : []
     }
 }
 #endif

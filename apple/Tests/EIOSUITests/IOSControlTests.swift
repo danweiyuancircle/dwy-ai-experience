@@ -334,6 +334,17 @@ final class IOSControlTests: XCTestCase {
         }
     }
 
+    func testVerticalTextFieldGrowsForMultilineContent() {
+        let value = Binding.constant("First line\nSecond line\nThird line")
+        let proposal = CGSize(width: 220, height: 500)
+        let single = UIHostingController(rootView: ETextField(Text("Command"), text: value))
+            .sizeThatFits(in: proposal)
+        let multiple = UIHostingController(rootView: ETextField(Text("Command"), text: value, axis: .vertical)
+            .lineLimit(1...4))
+            .sizeThatFits(in: proposal)
+        XCTAssertGreaterThan(multiple.height, single.height)
+    }
+
     private func measuredForm(width: CGFloat, typeSize: DynamicTypeSize) -> CGSize {
         let view = VStack {
             EField(error: Text("A long validation error remains readable and does not discard the current value.")) {
