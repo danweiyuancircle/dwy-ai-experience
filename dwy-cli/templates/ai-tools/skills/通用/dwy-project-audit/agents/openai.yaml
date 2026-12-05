@@ -1,0 +1,6 @@
+interface:
+  display_name: "项目架构审计"
+  short_description: "检查项目架构约束、可用性与复用，交付可实施的重构方案"
+  default_prompt: "使用 $dwy-project-audit 对当前项目执行只读架构审计，给出证据、重构落点、迁移顺序和验收方法。"
+policy:
+  allow_implicit_invocation: false
