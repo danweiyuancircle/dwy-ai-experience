@@ -42,6 +42,28 @@ final class IOSControlTests: XCTestCase {
         XCTAssertEqual(custom.accentPair(scheme: .light, contrast: .standard).accent, .purple)
     }
 
+    func testMenuItemUsesDangerBeforeWarningAndInheritsTintByDefault() {
+        let theme = EControlTheme.standard
+        let danger = EMenuItem(Text("Delete"), systemImage: "trash", role: .destructive, tone: .warning) {}
+        let warning = EMenuItem(Text("Warn"), systemImage: "exclamationmark.triangle", tone: .warning) {}
+        let ordinary = EMenuItem(Text("Edit"), systemImage: "pencil") {}
+
+        XCTAssertEqual(danger.tint(in: theme), theme.colors.danger)
+        XCTAssertEqual(warning.tint(in: theme), theme.colors.warning)
+        XCTAssertNil(ordinary.tint(in: theme))
+    }
+
+    func testSwipeActionUsesDangerBeforeWarningAndKeepsDefaultAppearanceForOrdinaryActions() {
+        let theme = EControlTheme.standard
+        let danger = ESwipeAction(role: .destructive, tone: .warning, action: {}) { Text("Delete") }
+        let warning = ESwipeAction(tone: .warning, action: {}) { Text("Warn") }
+        let ordinary = ESwipeAction(action: {}) { Text("Edit") }
+
+        XCTAssertEqual(danger.tint(in: theme), theme.colors.danger)
+        XCTAssertEqual(warning.tint(in: theme), theme.colors.warning)
+        XCTAssertNil(ordinary.tint(in: theme))
+    }
+
     func testMixedActionsFollowThemeHeightAndKeepMinimumTouchSize() {
         func measure<V: View>(_ view: V, theme: EControlTheme) -> CGSize {
             UIHostingController(rootView: view.eControlTheme(theme))

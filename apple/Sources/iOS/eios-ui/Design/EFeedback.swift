@@ -324,10 +324,16 @@ public enum ETaskPhase: Sendable {
 
 /// 原生进度与可取消任务展示。nil 表示不定量，不启动任务、不超时、不隐式重试。
 public struct ETaskProgress<CancelLabel: View>: View {
+    fileprivate enum Layout {
+        case inline
+        case centered
+    }
+
     @Environment(\.eControlTheme) private var theme
     private let title: Text
     private let phase: ETaskPhase
     private let progress: EProgressValue?
+    private let layout: Layout
     private let cancel: (() -> Void)?
     private let cancelLabel: CancelLabel
 
@@ -338,31 +344,85 @@ public struct ETaskProgress<CancelLabel: View>: View {
         cancel: (() -> Void)?,
         @ViewBuilder cancelLabel: () -> CancelLabel
     ) {
+        self.init(title: title, phase: phase, progress: progress, layout: .inline, cancel: cancel, cancelLabel: cancelLabel)
+    }
+
+    fileprivate init(
+        title: Text,
+        phase: ETaskPhase,
+        progress: EProgressValue?,
+        layout: Layout,
+        cancel: (() -> Void)?,
+        @ViewBuilder cancelLabel: () -> CancelLabel
+    ) {
         self.title = title
         self.phase = phase
         self.progress = progress
+        self.layout = layout
         self.cancel = cancel
         self.cancelLabel = cancelLabel()
     }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: theme.spacing.controlGroup) {
-            title.font(theme.typography.body)
-            if phase == .running || phase == .cancelling {
-                if let progress { EProgressView(value: progress.fraction).accessibilityLabel(title) }
-                else { EProgressView().accessibilityLabel(title) }
+        VStack(alignment: layout == .centered ? .center : .leading, spacing: theme.spacing.controlGroup) {
+            if layout == .centered {
+                indicator
+                title.font(theme.typography.body).multilineTextAlignment(.center)
+            } else {
+                title.font(theme.typography.body)
+                indicator
             }
             if let cancel, phase == .running {
                 EButton(action: cancel) { cancelLabel }
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, alignment: layout == .centered ? .center : .leading)
+    }
+
+    @ViewBuilder private var indicator: some View {
+        if phase == .running || phase == .cancelling {
+            if let progress {
+                EProgressView(value: progress.fraction)
+                    .frame(maxWidth: layout == .centered ? 240 : .infinity)
+                    .accessibilityLabel(title)
+            } else {
+                EProgressView().accessibilityLabel(title)
+            }
+        }
     }
 }
 
 public extension ETaskProgress where CancelLabel == EmptyView {
     init(title: Text, phase: ETaskPhase, progress: EProgressValue? = nil) {
         self.init(title: title, phase: phase, progress: progress, cancel: nil) { EmptyView() }
+    }
+}
+
+/// 覆盖正在执行阻断式操作的页面。等待与取消的任务生命周期由调用方持有。
+public struct EBlockingProgressOverlay<CancelLabel: View>: View {
+    @Environment(\.eControlTheme) private var theme
+    private let progressView: ETaskProgress<CancelLabel>
+
+    /// 放在宿主内容的 overlay 上。进度用 0...1 表示；缺少有效进度时显示转圈。
+    public init(title: Text, progress: Double? = nil, cancel: (() -> Void)? = nil,
+                @ViewBuilder cancelLabel: () -> CancelLabel) {
+        progressView = ETaskProgress(title: title, phase: .running,
+                                     progress: progress.flatMap { try? EProgressValue(fraction: $0) },
+                                     layout: .centered, cancel: cancel, cancelLabel: cancelLabel)
+    }
+
+    public var body: some View {
+        ZStack {
+            theme.colors.background.opacity(0.82).ignoresSafeArea()
+            progressView.padding(theme.spacing.cardInset)
+        }
+    }
+}
+
+public extension EBlockingProgressOverlay where CancelLabel == EmptyView {
+    /// 适用于不可取消的阻断式任务。
+    init(title: Text, progress: Double? = nil) {
+        self.init(title: title, progress: progress) { EmptyView() }
     }
 }
 

@@ -24,6 +24,8 @@ public enum IOSPlaygroundComponent: String, CaseIterable, Identifiable, Sendable
     case copyAction = "copy-action"
     case shareButton = "share-button"
     case menu = "menu"
+    case menuItem = "menu-item"
+    case swipeAction = "swipe-action"
     case actionGroup = "action-group"
     case picker = "picker"
     case switchControl = "switch"
@@ -42,6 +44,8 @@ public enum IOSPlaygroundComponent: String, CaseIterable, Identifiable, Sendable
     case toast = "toast"
     case inlineNotice = "inline-notice"
     case taskProgress = "task-progress"
+    case blockingProgressOverlay = "blocking-progress-overlay"
+    case videoPlayer = "video-player"
     case alert = "alert"
     case confirm = "confirm"
     case errorAlert = "error-alert"
@@ -59,6 +63,8 @@ public enum IOSPlaygroundComponent: String, CaseIterable, Identifiable, Sendable
         case .copyAction: "ECopyAction"
         case .shareButton: "EShareButton"
         case .menu: "EMenu"
+        case .menuItem: "EMenuItem"
+        case .swipeAction: "ESwipeAction"
         case .actionGroup: "EActionGroup"
         case .picker: "EPicker"
         case .switchControl: "ESwitch"
@@ -77,6 +83,8 @@ public enum IOSPlaygroundComponent: String, CaseIterable, Identifiable, Sendable
         case .toast: "EToast"
         case .inlineNotice: "EInlineNotice"
         case .taskProgress: "ETaskProgress"
+        case .blockingProgressOverlay: "EBlockingProgressOverlay"
+        case .videoPlayer: "EVideoPlayer"
         case .alert: "EAlert"
         case .confirm: "EConfirm"
         case .errorAlert: "EErrorAlert"
@@ -89,11 +97,11 @@ public enum IOSPlaygroundComponent: String, CaseIterable, Identifiable, Sendable
 
     public var category: IOSPlaygroundCategory {
         switch self {
-        case .button, .iconAction, .copyAction, .shareButton, .menu, .actionGroup: .actions
+        case .button, .iconAction, .copyAction, .shareButton, .menu, .menuItem, .swipeAction, .actionGroup: .actions
         case .picker, .switchControl: .selection
         case .textField, .secureField, .searchField, .fieldShell, .field, .form: .input
-        case .icon, .card, .settingsRow, .labelValue, .statusBadge, .stateView: .content
-        case .noticeHost, .toast, .inlineNotice, .taskProgress: .feedback
+        case .icon, .card, .settingsRow, .labelValue, .statusBadge, .stateView, .videoPlayer: .content
+        case .noticeHost, .toast, .inlineNotice, .taskProgress, .blockingProgressOverlay: .feedback
         case .alert, .confirm, .errorAlert, .sheet: .dialogs
         }
     }

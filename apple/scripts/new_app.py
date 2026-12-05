@@ -9,7 +9,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 PACKAGE_URL = "https://github.com/danweiyuancircle/dwy-ai-experience.git"
-PACKAGE_VERSION = "0.26.0"
+PACKAGE_VERSION = "0.27.0"
 PREFIXED_UI_VERSION = (0, 22, 0)
 LEGACY_UI_TYPES = (
     "BusinessAboutSettings", "BusinessDeveloperSettings", "BusinessHelpSettings", "BusinessNavRow",

@@ -9,11 +9,11 @@
 | 产品 | EIOSUI | EMacUI |
 | 源码 | `apple/Sources/iOS/edesign-kit/` | `apple/Sources/macOS/edesign-kit/` |
 | 主题 | EControlTheme、EAccentColors | EControlTheme、ESemanticColors、ETypography、ESpacing |
-| 操作 | EButton、EIconAction、EMenu、EActionGroup | EButton、EIconAction、EMenu、EActionGroup |
+| 操作 | EButton、EIconAction、EMenu、EMenuItem、EActionGroup、EToolbarIconItem | EButton、EIconAction、EMenu、EActionGroup |
 | 选择 | EPicker（menu/segmented）、ESwitch | EPicker（menu/segmented）、ESwitch、ECheckbox |
 | 输入 | ETextField、ESecureField、ESearchField、EField、EForm | ETextField、ESecureField、ESearchField、EField、EForm、EComboBox |
 | 内容 | ECard、ESettingsRow、ELabelValue、EStatusBadge、EStateView | ECard、ESettingsRow、ELabelValue、EStatusBadge、EContentState |
-| 反馈 | ENotice、ENoticeCenter、ENoticeHost、EToast、EInlineNotice、EProgressValue、ETaskProgress | ENotice、EToastMessage、EToast、EProgressFraction、ETaskProgress |
+| 反馈 | ENotice、ENoticeCenter、ENoticeHost、EToast、EInlineNotice、EProgressValue、ETaskProgress、EBlockingProgressOverlay | ENotice、EToastMessage、EToast、EProgressFraction、ETaskProgress |
 | 独立示例 | `apple/Examples/IOSControls/` | `apple/Examples/MacControls/` |
 
 两端共享 EMacUI / EIOSUI 的组件语义，各自实现。外观偏好由 `EThemeManager` 管理，沿用已有持久化键。控件主题只承载值，业务服务和任务由宿主注入。

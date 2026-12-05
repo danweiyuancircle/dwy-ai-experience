@@ -25,6 +25,24 @@ Apple App Kit（统一公开仓库中的 Apple 产品）版本记录。
 
 ---
 
+## 0.27.0 - 2026-12-05
+
+- iOS 原生工具栏关闭项统一使用 `EToolbarIconItem.close`，默认沿用宿主主题强调色；`ESheet` 内置接入。
+- `EMenuItem` 按语义显示常规、警告和危险操作，危险角色使用主题红色图标及系统危险项样式。
+- `ESwipeAction` 让滑动删除使用主题危险色，危险角色优先于可选的状态色。
+- 增加 iOS `EBlockingProgressOverlay`，统一居中展示转圈或进度条及可选的取消按钮。`ETaskProgress` 的行内布局仍为默认。
+- iOS Playground 可预览阻断进度、菜单项和滑动操作，并补齐现有视频播放器示例。新应用模板精确依赖 0.27.0。
+- Skill 同步检查：更新 `dwy-cli/templates/ai-tools/skills/Apple/dwy-apple-appkit/SKILL.md` 和 `apple/Docs/UI_FOUNDATION_IMPLEMENTATION.md`。
+
+### 兼容性
+
+| 项 | 结论 |
+|----|------|
+| 相对 0.26.0 能否不改 App 继续编 | 可以，原有调用形式和默认行内布局继续可用。 |
+| 不升会怎样 | 工具栏关闭项、带状态的菜单项和阻断式等待仍需由调用方组合。 |
+| 破坏面 | 无装配迁移要求。`ESheet` 的关闭项沿用统一的原生工具栏默认外观。 |
+| 持久化键变化 | 无。 |
+
 ## 0.26.0 - 2026-12-05
 
 - macOS 帮助中心的网页文档改由系统浏览器打开，并移除内置 WebKit 阅读视图及相关资源。FAQ 仍可直接在帮助中心展开。

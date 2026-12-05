@@ -273,6 +273,43 @@ public extension EButton where Label == SwiftUI.Label<Text, EIcon> {
     }
 }
 
+/// 原生图文菜单项。默认继承宿主强调色，危险操作使用主题危险色。
+public struct EMenuItem: View {
+    @Environment(\.eControlTheme) private var theme
+    private let title: Text
+    private let systemImage: String
+    private let role: ButtonRole?
+    private let tone: EStatusTone?
+    private let action: () -> Void
+
+    /// tone 用于额外的状态提示，省略时沿用菜单样式。危险角色优先于状态色。
+    public init(_ title: Text, systemImage: String, role: ButtonRole? = nil,
+                tone: EStatusTone? = nil, action: @escaping () -> Void) {
+        self.title = title
+        self.systemImage = systemImage
+        self.role = role
+        self.tone = tone
+        self.action = action
+    }
+
+    public var body: some View {
+        let item = Button(role: role, action: action) {
+            Label { title } icon: { Image(systemName: systemImage) }
+        }
+        if let color = tint(in: theme) {
+            item.foregroundStyle(color).tint(color)
+        } else {
+            item
+        }
+    }
+
+    func tint(in theme: EControlTheme) -> Color? {
+        if role == .destructive { return theme.colors.danger }
+        guard let tone, tone != .neutral else { return nil }
+        return tone.color(in: theme)
+    }
+}
+
 /// 动作菜单保留原生菜单项角色、分组和禁用语义；label 内不要嵌套 Button。
 public struct EMenu<Label: View, Content: View>: View {
     @Environment(\.eControlTheme) private var theme

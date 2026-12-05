@@ -92,6 +92,24 @@ extension IOSPlaygroundComponent {
                     t("Do not nest a Button inside the label; use EPicker for selection instead of actions.",
                       "label 内不要嵌套 Button；选择用 EPicker，不要用菜单。"),
                 ])
+        case .menuItem:
+            IOSPlaygroundDocumentation(
+                summary: t("Native menu item with theme colors.", "沿用主题色的原生菜单项。"),
+                capabilities: [
+                    t("Ordinary items inherit the menu accent.", "常规菜单项继承菜单强调色。"),
+                    t("A warning tone uses the warning color.", "警告状态使用主题警告色。"),
+                    t("Destructive roles use danger color and native semantics.", "危险角色使用主题危险色及原生语义。"),
+                ],
+                constraints: [t("Provide a localized title and the action to perform.", "提供本地化标题和所需动作。")])
+        case .swipeAction:
+            IOSPlaygroundDocumentation(
+                summary: t("Native swipe action for a list row.", "列表行的原生滑动操作。"),
+                capabilities: [
+                    t("Used inside a swipeActions closure.", "在 swipeActions 闭包中使用。"),
+                    t("Status tones use the current theme.", "状态色来自当前主题。"),
+                    t("A destructive role takes precedence over a status tone.", "危险角色优先于状态色。"),
+                ],
+                constraints: [t("The row controls the edge, full swipe and confirmation.", "滑动方向、整滑触发及确认流程由所在行控制。")])
         case .actionGroup:
             IOSPlaygroundDocumentation(
                 summary: t("Vertical action area whose buttons fill the available width.", "纵向动作区，其中按钮铺满可用宽度。"),
@@ -258,6 +276,15 @@ extension IOSPlaygroundComponent {
                     t("Retry actions are supplied by the caller; nothing retries automatically.",
                       "重试操作由调用方提供，不自动重试。"),
                 ])
+        case .videoPlayer:
+            IOSPlaygroundDocumentation(
+                summary: t("Native video playback view.", "原生视频播放视图。"),
+                capabilities: [
+                    t("Uses system playback controls.", "使用系统播放控件。"),
+                    t("Accepts a player owned by the caller.", "接收调用方持有的播放器。"),
+                    t("Can display an empty player before media is available.", "媒体就绪前可以显示空播放器。"),
+                ],
+                constraints: [t("The preview loads no media. The host manages playback and audio.", "示例不加载媒体。播放和音频由宿主管理。")])
         case .noticeHost:
             IOSPlaygroundDocumentation(
                 summary: t("Non-modal notice host driven by an ENoticeCenter.", "由 ENoticeCenter 驱动的非模态提示宿主。"),
@@ -309,6 +336,15 @@ extension IOSPlaygroundComponent {
                     t("The component never starts or cancels work; a cancel request is not a cancelled result.",
                       "组件不启动或取消任务；取消请求不等于已取消。"),
                 ])
+        case .blockingProgressOverlay:
+            IOSPlaygroundDocumentation(
+                summary: t("Centered progress for operations that temporarily block the page.", "用于临时阻断页面的居中进度。"),
+                capabilities: [
+                    t("Shows a spinner when no valid fraction is available.", "没有有效进度时显示转圈。"),
+                    t("A fraction from zero to one renders a centered progress bar.", "零到一的进度值显示居中的进度条。"),
+                    t("The cancel button appears when a callback is provided.", "提供取消回调时显示取消按钮。"),
+                ],
+                constraints: [t("The host owns task execution and dismissal.", "任务执行和遮罩收起由宿主管理。")])
         case .alert:
             IOSPlaygroundDocumentation(
                 summary: t("Single-button native alert mounted with .modifier.", "用 .modifier 挂载的单按钮原生提示框。"),

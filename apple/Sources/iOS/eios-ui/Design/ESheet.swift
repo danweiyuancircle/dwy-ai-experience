@@ -1,4 +1,5 @@
 #if os(iOS)
+import EDesignCore
 import SwiftUI
 
 /// 原生 Sheet 的导航外壳。放在 `.sheet` 内容闭包内，由发起页持有呈现状态和关闭后的任务。
@@ -36,13 +37,7 @@ public struct ESheet<Content: View, Actions: View>: View {
                 .navigationTitle(title)
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
-                    ToolbarItem(placement: .cancellationAction) {
-                        Button(role: .cancel) { dismiss() } label: {
-                            Label { dismissTitle } icon: { Image(systemName: "xmark") }
-                                .labelStyle(.iconOnly)
-                        }
-                        .disabled(isDismissDisabled)
-                    }
+                    EToolbarIconItem.close(dismissTitle, isEnabled: !isDismissDisabled) { dismiss() }
                     ToolbarItemGroup(placement: .primaryAction) { actions }
                 }
         }

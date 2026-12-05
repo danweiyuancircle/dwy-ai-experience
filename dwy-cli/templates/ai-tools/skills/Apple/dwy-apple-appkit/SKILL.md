@@ -15,6 +15,8 @@ macOS 纯图标操作由同一层设置按钮边长与符号边长。同一行�
 
 从 0.21.0 起，按宿主选择材质：系统工具栏里的纯图标操作使用 `EToolbarIconItem`，由系统提供材质和点击区域；浮动操作区用 `EActionGroup` 配合 `.eControlPlacement(.floating)`；表单、列表和普通卡片沿用内容主题。每个独立 scene 注入一次主题。
 
+从 0.27.0 起，iOS 原生工具栏的关闭操作使用 `EToolbarIconItem.close`，继承 scene 的主题强调色。原生菜单用 `EMenuItem`，滑动操作用 `ESwipeAction`。普通菜单项沿用强调色，状态异常传 `tone: .warning`，删除等危险操作传 `role: .destructive` 使用危险色。调用方提供本地化文案和动作，无需设置颜色。需要阻断页面操作时用 `EBlockingProgressOverlay`，内置居中的转圈或进度条，可选取消回调。行内进度继续用 `ETaskProgress`。
+
 ## 双端组件命名与平台分工
 
 - 从 0.22.0 起，`EMacUI` 和 `EIOSUI` 公开 UI 类型统一用大写 `E` 前缀，视图修饰器用小写 `e` 前缀。标准业务设置使用 `EBusinessStandardSettings` 和 `.eBusinessSettingsSheet`，外观管理使用 `EThemeManager`。已锁定 0.21.0 的项目继续按旧 tag 查证名称。
