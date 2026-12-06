@@ -5,6 +5,8 @@ description: 使用或排查 DWY 自有 Vue 基础包，包括 EUI、EKIT、后�
 
 # Vue 自有基础包
 
+使用 EUI 的项目只通过 E 前缀组件组合页面。按安装版本核实公开入口；旧包导出无 E 前缀时，使用导入别名（如 `import { PagedTable as EPagedTable } from '@dwydev/admin-kit/components'`），模板用 `<EPagedTable>`。不要为改名新增包装组件。
+
 ## 先确认实际依赖
 
 先读 [版本与源码定位](references/version-resolution.md)，从消费项目定位每个包的真实解析目录、锁定来源、版本和公开导出。依赖范围不等于安装版本，workspace/link/patch 也不等于同名版本的发布产物；多个包分别核对。

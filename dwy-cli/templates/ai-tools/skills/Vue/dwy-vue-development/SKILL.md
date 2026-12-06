@@ -5,6 +5,8 @@ description: 开发、修改、测试或排查 Vue 应用、组件及组合式�
 
 # Vue 开发
 
+所有自有 Vue UI 组件（基础控件、业务组件和页面组件）统一使用 `E` + PascalCase，文件名、公开组件名和模板标签一致。页面模板用 E 组件组合界面；已有组件能表达的结构、文字和交互直接复用。缺少能力时，在合适层级实现有明确用途的 E 组件，把语义 HTML、键盘交互和无障碍属性封装在组件内部。Vue 的 `template`、`slot`、路由出口等框架机制按原名使用。
+
 先确认 Vue、TypeScript、构建工具及项目已有依赖。优先复用项目现有组件和工具。涉及模块边界时使用可用的 dwy-vue-architecture。
 
 - [Vue 规范](references/dwy-vue-core.md)：组件、路由、样式及配置。

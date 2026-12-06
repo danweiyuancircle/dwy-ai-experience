@@ -81,8 +81,8 @@ onMounted(() => { /* ... */ })
 
 | 类型 | 风格 | 示例 |
 |------|------|------|
-| 组件文件 | `PascalCase.vue` | `UserProfile.vue` |
-| 页面组件 | `PascalCase` + View 后缀 | `DashboardView.vue` |
+| 组件文件 | `E` + `PascalCase.vue` | `EUserProfile.vue` |
+| 页面组件 | `E` + `PascalCase` + View 后缀 | `EDashboardView.vue` |
 | 组合式函数 | `use` + PascalCase | `useDictionary.ts` |
 | Store 文件 | `camelCase.ts` | `auth.ts`、`menu.ts` |
 | 类型文件 | `camelCase.ts` | `user.ts` |
@@ -160,7 +160,7 @@ const router = createRouter({
     {
       path: '/dashboard',
       name: 'Dashboard',
-      component: () => import('@/features/dashboard/views/DashboardView.vue'),
+      component: () => import('@/features/dashboard/views/EDashboardView.vue'),
       meta: { requiresAuth: true },
     },
   ],
@@ -249,17 +249,17 @@ export function createUser(data: UserCreate) {
 
 ```vue
 <!-- v-if / v-for 不在同元素，v-for 必须带 :key -->
-<div v-for="item in activeList" :key="item.id">{{ item.name }}</div>
+<ETypography v-for="item in activeList" :key="item.id">{{ item.name }}</ETypography>
 
 <!-- 事件：方法引用 / 传参用箭头函数 -->
-<button @click="handleSubmit">提交</button>
-<button @click="() => handleDelete(item.id)">删除</button>
+<EButton @click="handleSubmit">提交</EButton>
+<EButton @click="() => handleDelete(item.id)">删除</EButton>
 
 <!-- 组件 PascalCase -->
-<UserCard :user="user" @click="handleSelect" />
+<EUserCard :user="user" @click="handleSelect" />
 
 <!-- 双向绑定优先 v-model -->
-<MyInput v-model="form.name" placeholder="请输入" />
+<EInput v-model="form.name" placeholder="请输入" />
 ```
 
 **禁止**：
@@ -283,7 +283,7 @@ export function createUser(data: UserCreate) {
 
 ```vue
 <!-- 正例 -->
-<div class="flex items-center gap-4 p-6 rounded-lg bg-card">
+<ECard title="账户信息" />
 
 <!-- 反例 -->
 <div style="display: flex; padding: 24px;">
@@ -299,10 +299,10 @@ export function createUser(data: UserCreate) {
 
 ```vue
 <!-- mobile-first -->
-<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+<ECard class="w-full md:max-w-lg" title="账户信息" />
 
-<!-- 暗色用 dark: 前缀 -->
-<div class="bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100">
+<!-- 语义色随主题切换 -->
+<ETypography variant="muted">最近更新时间</ETypography>
 ```
 
 ---
@@ -464,8 +464,8 @@ const user = ref({ name: '张三' })
 
 ```vue
 <!-- MOCK BEGIN: 无接口时的占位，接 CMS 后删除 -->
-<div>占位标题</div>
-<div>占位副标题</div>
+<ETypography variant="h2">占位标题</ETypography>
+<ETypography variant="muted">占位副标题</ETypography>
 <!-- MOCK END -->
 ```
 

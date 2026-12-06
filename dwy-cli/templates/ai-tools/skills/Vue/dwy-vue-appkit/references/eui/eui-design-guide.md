@@ -58,24 +58,18 @@ neutral（默认）| blue | green | rose | orange | violet | slate
 
 ### 页面结构
 
-```vue
-<!-- 标准中后台页面 -->
-<div class="flex flex-col gap-6 p-6">
-  <!-- 页头：标题 + 操作 -->
-  <div class="flex items-center justify-between">
-    <div>
-      <h1 class="text-2xl font-semibold">页面标题</h1>
-      <p class="text-sm text-muted-foreground">页面描述</p>
-    </div>
-    <div class="flex gap-2">
-      <EButton variant="outline">次要操作</EButton>
-      <EButton>主操作</EButton>
-    </div>
-  </div>
+后台页头和列表分别复用 Admin Kit 的页头与分页表。下例展示旧版公开导出在页面中的用法。
 
-  <!-- 内容区 -->
-  <div>...</div>
-</div>
+```vue
+<script setup lang="ts">
+import { AdminPageHeader as EAdminPageHeader } from '@dwydev/admin-kit'
+import { PagedTable as EPagedTable } from '@dwydev/admin-kit/components'
+</script>
+
+<template>
+  <EAdminPageHeader title="用户管理" />
+  <EPagedTable :columns="[{ key: 'name', title: '姓名' }]" :data="[]" />
+</template>
 ```
 
 ### 间距规则
@@ -106,7 +100,9 @@ neutral（默认）| blue | green | rose | orange | violet | slate
 
 ### 优先级
 
-使用 EUI 组件的优先级：**EUI 组件 > 组合组件 > 原生 HTML**
+所有自有 Vue UI 组件（基础控件、业务组件和页面组件）统一使用 `E` + PascalCase，文件名、公开组件名和模板标签一致。页面模板用 E 组件组合界面；已有组件能表达的结构、文字和交互直接复用。缺少能力时，在合适层级实现有明确用途的 E 组件，把语义 HTML、键盘交互和无障碍属性封装在组件内部。Vue 的 `template`、`slot`、路由出口等框架机制按原名使用。
+
+已有公开导出保持兼容，消费方可以导入为 E 前缀别名。新增组件直接使用 E 前缀导出。`EText`、`EPage` 是命名示例，使用前核对目标包是否已导出。
 
 | 需求 | 使用 | 不使用 |
 |------|------|--------|
@@ -131,44 +127,39 @@ neutral（默认）| blue | green | rose | orange | violet | slate
     <EInput v-model="model.name" placeholder="请输入" />
   </EFormItem>
   <EFormItem>
-    <div class="flex justify-end gap-2">
-      <EButton variant="outline" @click="handleReset">重置</EButton>
-      <EButton @click="handleSubmit">提交</EButton>
-    </div>
+    <EButton variant="outline" @click="handleReset">重置</EButton>
+    <EButton @click="handleSubmit">提交</EButton>
   </EFormItem>
 </EForm>
 ```
 
 ### 表格页
 
-管理系统优先组合 `@dwydev/admin-kit/components` 的 `PagedTable`、`RecordSearch` 和 `StatusBadge`。查询控件放 `#toolbar`，页面操作放 `#actions`。将已提交的筛选条件传成 `filtered`，查询失败使用 `RequestFeedback` 提供重试。下例适用于仅依赖 EUI 的页面。
+管理系统优先组合 `@dwydev/admin-kit/components` 的 `PagedTable`、`RecordSearch` 和 `StatusBadge`（在模板中分别使用 `EPagedTable`、`ERecordSearch` 和 `EStatusBadge`）。查询控件放 `#toolbar`，页面操作放 `#actions`。将已提交的筛选条件传成 `filtered`，查询失败使用 `RequestFeedback` 提供重试。下例适用于仅依赖 EUI 的页面。
 
 ```vue
-<!-- 直接使用 EUI 的列表页 -->
-<div class="flex flex-col gap-6 p-6">
-  <!-- 筛选栏 -->
-  <EForm inline :model="filters">
-    <EFormItem label="关键词">
-      <EInput v-model="filters.keyword" placeholder="搜索..." />
-    </EFormItem>
-    <EFormItem>
-      <EButton @click="search">搜索</EButton>
-    </EFormItem>
-  </EForm>
+<!-- 筛选栏 -->
+<EForm inline :model="filters">
+  <EFormItem label="关键词">
+    <EInput v-model="filters.keyword" placeholder="搜索..." />
+  </EFormItem>
+  <EFormItem>
+    <EButton @click="search">搜索</EButton>
+  </EFormItem>
+</EForm>
 
-  <!-- 表格 -->
-  <ETable :data="list" :columns="columns" :loading="loading" />
+<!-- 表格 -->
+<ETable :data="list" :columns="columns" :loading="loading" />
 
-  <!-- 分页 -->
-  <EPagination
-    v-model="page"
-    :total="total"
-    v-model:pageSize="pageSize"
-    :page-sizes="[10, 20, 50, 100]"
-    show-size-changer
-    show-total
-  />
-</div>
+<!-- 分页 -->
+<EPagination
+  v-model="page"
+  :total="total"
+  v-model:pageSize="pageSize"
+  :page-sizes="[10, 20, 50, 100]"
+  show-size-changer
+  show-total
+/>
 ```
 
 ### 弹窗
@@ -241,17 +232,9 @@ neutral（默认）| blue | green | rose | orange | violet | slate
 ## 九、卡片/面板规范
 
 ```vue
-<!-- 标准卡片 -->
-<div class="rounded-lg border bg-card p-6">
-  <h3 class="text-base font-medium mb-4">卡片标题</h3>
-  <!-- 内容 -->
-</div>
-
-<!-- 统计卡片 -->
-<div class="rounded-lg border bg-card p-4">
-  <p class="text-sm text-muted-foreground">指标名称</p>
-  <p class="text-2xl font-semibold mt-1">1,234</p>
-</div>
+<ECard title="订单摘要">
+  <EStatistic title="已完成订单" :value="1234" />
+</ECard>
 ```
 
 - 卡片用 `rounded-lg border bg-card`，不加阴影
@@ -265,6 +248,7 @@ AI 生成页面代码后，逐条验证：
 
 | # | 检查项 |
 |---|--------|
+| 0 | 新建或修改的业务模板使用 E 前缀 UI 组件；组件文件、导出和模板命名一致，历史导出用别名接入 |
 | 1 | 颜色只用语义 token（bg-primary/text-foreground 等），不写死色值 |
 | 2 | 图标只用 lucide-vue-next，无 emoji |
 | 3 | 表单必须用 EForm，表单控件用 EUI 组件，禁止原生 `<form>` 和原生 HTML 控件 |
