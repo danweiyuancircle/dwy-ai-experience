@@ -10,7 +10,7 @@ from dwy_webhooks.config import ResendWebhookConfig, WebhookConfig
 from dwy_webhooks.errors import WebhookDeliveryError
 from dwy_webhooks.events import WebhookEvent
 from dwy_webhooks.fastapi import _sink
-from dwy_webhooks.sinks import MemoryReceiptStore, NotificationRelay
+from dwy_webhooks.sinks import EMemoryReceiptStore, ENotificationRelay
 
 SECRET = "whsec_dGVzdC1zaWduaW5nLWtleS0zMi1ieXRlcw=="
 
@@ -23,9 +23,9 @@ def test_source_notifications_override_defaults_without_sharing_targets():
     config = WebhookConfig(
         notifications={"targets": {"default": "wecombot://default-key"}}, resend=source,
     )
-    relay = _sink(source, config, None, MemoryReceiptStore())
+    relay = _sink(source, config, None, EMemoryReceiptStore())
     assert relay.notifier.targets == ("mail",)
-    other = _sink(ResendWebhookConfig(secret=SECRET), config, None, MemoryReceiptStore())
+    other = _sink(ResendWebhookConfig(secret=SECRET), config, None, EMemoryReceiptStore())
     assert other.notifier.targets == ("default",)
 
 
@@ -34,7 +34,7 @@ def test_source_can_select_legacy_discord_over_new_global_defaults():
         secret=SECRET, discord_webhook_url="https://discord.com/api/webhooks/123456/legacy-token",
     )
     relay = _sink(source, WebhookConfig(notifications={"targets": {"ops": "wecombot://key"}}),
-                  None, MemoryReceiptStore())
+                  None, EMemoryReceiptStore())
     assert relay.notifier.targets == ("discord",)
 
 
@@ -57,7 +57,7 @@ async def test_relay_only_retries_failed_targets_and_isolates_event_scope():
         ),))
 
     notifier = SimpleNamespace(targets=("dev", "ops"), target_fingerprint=lambda name: name, send=send)
-    relay = NotificationRelay(notifier, MemoryReceiptStore())
+    relay = ENotificationRelay(notifier, EMemoryReceiptStore())
     event = WebhookEvent("resend", "app-a", "same-id", "email.sent", "message")
     with pytest.raises(WebhookDeliveryError):
         await relay(event)
@@ -84,6 +84,6 @@ def test_resend_and_apple_can_choose_different_channels():
             "notifications": {"targets": {"purchase-wecom": "wecombot://purchase-key"}},
         },
     )
-    receipts = MemoryReceiptStore()
+    receipts = EMemoryReceiptStore()
     assert _sink(config.resend, config, None, receipts).notifier.targets == ("mail-discord",)
     assert _sink(config.apple_notifications, config, None, receipts).notifier.targets == ("purchase-wecom",)

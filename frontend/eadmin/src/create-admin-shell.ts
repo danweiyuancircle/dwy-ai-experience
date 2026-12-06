@@ -103,7 +103,7 @@ export function collectRoutes(
  * Args:
  *   options (CreateAdminShellOptions): 标题 / logo / modules 等。示例见类型注释。
  * Returns:
- *   CreateAdminShellResult: menuItems、routes、shellProps、AdminShell 组件。
+ *   CreateAdminShellResult: menuItems、routes、shellProps、EAdminShell 组件。
  */
 export function createAdminShell(options: CreateAdminShellOptions): CreateAdminShellResult {
   const modules = options.modules.map((m) => defineAdminModule(m))

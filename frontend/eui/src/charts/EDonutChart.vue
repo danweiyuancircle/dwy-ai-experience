@@ -5,7 +5,7 @@ import VisSingleContainer from '@unovis/vue/containers/single-container'
 import { usePreferredReducedMotion } from '@vueuse/core'
 import { computed } from 'vue'
 import { useConfigProvider } from '@/composables/useConfigProvider'
-import ChartFrame from './ChartFrame.vue'
+import EChartFrame from './EChartFrame.vue'
 import { useChartColors } from './colors'
 import type { EDonutChartItem, EDonutChartProps } from './types'
 
@@ -41,7 +41,7 @@ const tooltips = {
 </script>
 
 <template>
-  <ChartFrame
+  <EChartFrame
     :label="label"
     :height="height"
     :loading="loading"
@@ -63,5 +63,5 @@ const tooltips = {
         </li>
       </ul>
     </template>
-  </ChartFrame>
+  </EChartFrame>
 </template>

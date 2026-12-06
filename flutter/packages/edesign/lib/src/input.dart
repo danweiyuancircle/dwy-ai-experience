@@ -4,8 +4,8 @@ import 'theme.dart';
 
 /// A controlled form input. The caller owns and disposes controller/focusNode;
 /// validation and localized labels are supplied by the consuming feature.
-class DwyTextField extends StatefulWidget {
-  const DwyTextField({
+class ETextField extends StatefulWidget {
+  const ETextField({
     required this.controller,
     this.label,
     this.hintText,
@@ -53,14 +53,14 @@ class DwyTextField extends StatefulWidget {
   final AutovalidateMode autovalidateMode;
 
   @override
-  State<DwyTextField> createState() => _DwyTextFieldState();
+  State<ETextField> createState() => _ETextFieldState();
 }
 
-class _DwyTextFieldState extends State<DwyTextField> {
+class _ETextFieldState extends State<ETextField> {
   late String _initialText = widget.controller.text;
 
   @override
-  void didUpdateWidget(DwyTextField oldWidget) {
+  void didUpdateWidget(ETextField oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.controller != oldWidget.controller) {
       _initialText = widget.controller.text;
@@ -73,7 +73,7 @@ class _DwyTextFieldState extends State<DwyTextField> {
     final secondary = CupertinoColors.secondaryLabel.resolveFrom(context);
     final errorColor = CupertinoColors.systemRed.resolveFrom(context);
     final caption = theme.textTheme.textStyle.copyWith(fontSize: 13);
-    final radius = DwyTheme.tokensOf(context).controlRadius;
+    final radius = ETheme.tokensOf(context).controlRadius;
     return FormField<String>(
       key: ObjectKey(widget.controller),
       initialValue: _initialText,
@@ -186,8 +186,8 @@ class _DwyTextFieldState extends State<DwyTextField> {
 }
 
 /// Search input with an explicit localized clear action; it does not fetch data.
-class DwySearchField extends StatelessWidget {
-  const DwySearchField({
+class ESearchField extends StatelessWidget {
+  const ESearchField({
     required this.controller,
     required this.hintText,
     required this.clearLabel,
@@ -213,7 +213,7 @@ class DwySearchField extends StatelessWidget {
       semanticLabel: clearLabel,
     ),
     borderRadius: BorderRadius.circular(
-      DwyTheme.tokensOf(context).controlRadius,
+      ETheme.tokensOf(context).controlRadius,
     ),
     onChanged: onChanged,
     onSubmitted: onSubmitted,

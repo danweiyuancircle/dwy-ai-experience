@@ -2,6 +2,8 @@
 
 # dwy-email-notify
 
+从 0.2.0 起，通知路由使用 dwy-notify 0.4.0 提供的 ENotificationRelay。旧版项目按锁定版本使用对应名称。
+
 邮件平台事件和通知，核实供应商配置、Webhook 验证与宿主处理。
 
 ## 查找与使用

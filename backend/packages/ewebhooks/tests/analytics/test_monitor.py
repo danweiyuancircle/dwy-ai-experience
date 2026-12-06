@@ -9,7 +9,7 @@ from zoneinfo import ZoneInfo
 import pytest
 
 from dwy_webhooks.analytics.models import AppleBusinessSnapshot
-from dwy_webhooks.analytics.service import AnalyticsMonitor
+from dwy_webhooks.analytics.service import EAnalyticsMonitor
 
 
 def monitor(day="2026-10-26T08:30:00"):
@@ -36,7 +36,7 @@ def monitor(day="2026-10-26T08:30:00"):
         send_minute=30,
         retention_days=400,
     )
-    return AnalyticsMonitor(config, store, client), store, client
+    return EAnalyticsMonitor(config, store, client), store, client
 
 
 async def test_boundary_two_days_ago_seven_day_refresh_and_monday_weekly_without_history_flood():
@@ -150,7 +150,7 @@ async def test_real_store_restart_refreshes_corrections_without_historical_send_
     from dwyeapi.database import create_async_engine_factory, create_session_factory
     from sqlalchemy import MetaData, select
 
-    from dwy_webhooks.analytics.storage import AnalyticsStore, build_analytics_tables
+    from dwy_webhooks.analytics.storage import EAnalyticsStore, build_analytics_tables
 
     engine = create_async_engine_factory(f"sqlite+aiosqlite:///{tmp_path / 'real.db'}")
     metadata, clock = (
@@ -162,11 +162,11 @@ async def test_real_store_restart_refreshes_corrections_without_historical_send_
         await connection.run_sync(metadata.create_all)
     sessions = create_session_factory(engine)
     worker, fake_store, client = monitor()
-    worker.store = AnalyticsStore(sessions, tables, clock=lambda: clock[0])
+    worker.store = EAnalyticsStore(sessions, tables, clock=lambda: clock[0])
     try:
         assert await worker.run_once() == 1
         count = client.collect.await_count
-        worker.store = AnalyticsStore(sessions, tables, clock=lambda: clock[0])
+        worker.store = EAnalyticsStore(sessions, tables, clock=lambda: clock[0])
         assert await worker.run_once() == 0
         assert client.collect.await_count == count
         clock[0] += 86400

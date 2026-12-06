@@ -25,7 +25,7 @@ from .events import NotificationEvent
 from .models import NotificationAppearance
 
 if TYPE_CHECKING:
-    from dwy_notify import Notifier
+    from dwy_notify import ENotifier
 
 
 def _bounded_text(value: str, maximum: int, code: str) -> None:
@@ -58,12 +58,12 @@ def build_delivery_table(metadata: MetaData, name: str = "webhook_deliveries", *
     )
 
 
-class SQLAlchemyDeliveryQueue:
+class ESQLAlchemyDeliveryQueue:
     """每个来源拥有独立账本；发送在事务外，完成更新必须持有本轮租约。"""
 
     def __init__(self, sessions, table: Table,
                  sender: Callable[[str], Awaitable[str | None]] | None = None, *,
-                 notifier: "Notifier | None" = None,
+                 notifier: "ENotifier | None" = None,
                  source: str, policy: DeliveryPolicy | None = None,
                  appearance: NotificationAppearance | None = None,
                  allowed_scopes: Collection[str] | None = None,

@@ -1,6 +1,6 @@
 # dwy-wechatpay-notify
 
-独立微信支付来源包（0.1.1）：复用 `wechatpayv3[async]==2.0.4` 的公开 `callback(headers, body)` 验签解密，把付款和退款结果转成 `dwy_notify.events.NotificationEvent`。不依赖宿主支付模块，不实现 RSA/AES、业务账本、权益变更或群消息发送。
+独立微信支付来源包（0.2.0）：复用 `wechatpayv3[async]==2.0.4` 的公开 `callback(headers, body)` 验签解密，把付款和退款结果转成 `dwy_notify.events.NotificationEvent`。不依赖宿主支付模块，不实现 RSA/AES、业务账本、权益变更或群消息发送。
 
 本包采用 [MIT License](LICENSE)。微信支付 SDK `wechatpayv3==2.0.4` 同样采用 MIT，具体版权声明以各发行包为准。
 
@@ -11,7 +11,7 @@
 ```python
 from dwy_wechatpay_notify import (
     PaymentNotificationContext,
-    WechatPayNotificationVerifier,
+    EWechatPayNotificationVerifier,
     WechatPayNotifyConfig,
     wechatpay_notification_event,
 )
@@ -20,7 +20,7 @@ from dwy_wechatpay_notify import (
 async def handle_callback(headers, raw_body, sdk_client, payment_service, durable_sink):
     """由宿主传入已打开的 SDK 客户端、原始 bytes 和持久接收器。"""
     config = WechatPayNotifyConfig(mchid="1900000001", appid="wx123", scope="shop-production")
-    verified = await WechatPayNotificationVerifier(config, callback=sdk_client.callback).verify(headers, raw_body)
+    verified = await EWechatPayNotificationVerifier(config, callback=sdk_client.callback).verify(headers, raw_body)
     # 宿主核对本地订单/金额并完成业务提交；持久 outbox 应与业务事务一起写入。
     confirmed = await payment_service.apply_verified_notification(verified)
     event = wechatpay_notification_event(
@@ -41,7 +41,7 @@ async def handle_callback(headers, raw_body, sdk_client, payment_service, durabl
 
 ```python
 from dwy_wechatpay_notify import (
-    WechatPayNotificationVerifier,
+    EWechatPayNotificationVerifier,
     WechatPayNotifyConfig,
     install_wechatpay_notifications,
 )
@@ -53,7 +53,7 @@ def configure_callbacks(app, sdk_client, durable_sink):
     install_wechatpay_notifications(
         app,
         config,
-        verifier=WechatPayNotificationVerifier(config, callback=sdk_client.callback),
+        verifier=EWechatPayNotificationVerifier(config, callback=sdk_client.callback),
         sink=durable_sink,
     )
 ```

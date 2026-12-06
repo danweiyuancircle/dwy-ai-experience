@@ -3,8 +3,8 @@ import 'package:dwy_design/dwy_design.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Widget _app(Widget home) => CupertinoApp(
-  theme: DwyTheme.create(),
-  builder: (context, child) => DwyGlass.wrap(child: child!),
+  theme: ETheme.create(),
+  builder: (context, child) => EGlass.wrap(child: child!),
   home: home,
 );
 
@@ -15,7 +15,7 @@ void main() {
     var taps = 0;
     await tester.pumpWidget(
       _app(
-        DwyScaffold(
+        EScaffold(
           title: const Text('Title'),
           trailing: DwyBarAction(
             icon: CupertinoIcons.add,
@@ -38,7 +38,7 @@ void main() {
     double? bodyTop;
     await tester.pumpWidget(
       _app(
-        DwyScaffold(
+        EScaffold(
           title: const Text('Title'),
           body: Builder(
             builder: (context) {
@@ -56,7 +56,7 @@ void main() {
     double? bodyTop;
     await tester.pumpWidget(
       _app(
-        DwyScaffold(
+        EScaffold(
           body: Builder(
             builder: (context) {
               bodyTop = MediaQuery.paddingOf(context).top;

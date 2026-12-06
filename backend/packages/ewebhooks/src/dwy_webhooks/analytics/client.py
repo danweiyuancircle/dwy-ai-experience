@@ -36,7 +36,7 @@ _REQUIRED = {
 }
 
 
-class AppleAnalyticsClient:
+class EAppleAnalyticsClient:
     """Injected HTTP resources remain host-owned; collect never requests report creation."""
 
     def __init__(

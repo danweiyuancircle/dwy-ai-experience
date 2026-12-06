@@ -27,7 +27,7 @@
 import 'package:dwy_permission/dwy_permission.dart';
 
 Future<void> enableCamera() async {
-  final permissions = DwyPermissions();
+  final permissions = EPermissions();
   var access = await permissions.status(DwyPermissionKind.camera);
   if (!access.canUse && access.canAskAgain) {
     access = await permissions.request(DwyPermissionKind.camera);

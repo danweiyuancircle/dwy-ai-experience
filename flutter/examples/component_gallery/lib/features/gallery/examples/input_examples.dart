@@ -30,7 +30,7 @@ class _TextFieldExampleState extends State<TextFieldExample> {
       children: [
         Form(
           key: _form,
-          child: DwyTextField(
+          child: ETextField(
             controller: _name,
             label: '名称',
             hintText: '输入一个名称',
@@ -44,7 +44,7 @@ class _TextFieldExampleState extends State<TextFieldExample> {
         const SizedBox(height: 16),
         Align(
           alignment: Alignment.centerLeft,
-          child: DwyButton(
+          child: EButton(
             label: '验证输入',
             onPressed: disabled
                 ? null
@@ -91,7 +91,7 @@ class _SearchFieldExampleState extends State<SearchFieldExample> {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      DwySearchField(
+      ESearchField(
         controller: _search,
         hintText: '搜索示例组件',
         clearLabel: '清除搜索',

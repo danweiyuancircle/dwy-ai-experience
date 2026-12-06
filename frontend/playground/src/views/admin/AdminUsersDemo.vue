@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { EButton, EConfirmDialog } from '@dwydev/eui'
-import { PagedTable, RecordSearch, StatusBadge } from '@dwydev/admin-kit/components'
+import { EPageTable, ERecordSearch, EStatusBadge } from '@dwydev/admin-kit/components'
 
 const users = ref([
   { id: 1, name: '林晨', role: '管理员', active: true },
@@ -22,19 +22,19 @@ const action = computed(() => selected.value?.active ? '停用' : '启用')
 </script>
 
 <template>
-  <PagedTable :columns="columns" :data="rows" :filtered="Boolean(query)" :fill="false">
+  <EPageTable :columns="columns" :data="rows" :filtered="Boolean(query)" :fill="false">
     <template #toolbar>
-      <RecordSearch v-model="keyword" placeholder="按姓名查询" :maxlength="32" @search="query = keyword.trim()" />
+      <ERecordSearch v-model="keyword" placeholder="按姓名查询" :maxlength="32" @search="query = keyword.trim()" />
     </template>
     <template #cell-active="{ row }">
-      <StatusBadge :tone="row.active ? 'active' : 'stopped'" :label="row.active ? '已启用' : '已停用'" />
+      <EStatusBadge :tone="row.active ? 'active' : 'stopped'" :label="row.active ? '已启用' : '已停用'" />
     </template>
     <template #cell-action="{ row }">
       <EButton size="sm" variant="ghost" :aria-label="(row.active ? '停用' : '启用') + row.name" @click.stop="selected = row">
         {{ row.active ? '停用' : '启用' }}
       </EButton>
     </template>
-  </PagedTable>
+  </EPageTable>
   <EConfirmDialog
     v-if="selected"
     :open="true"

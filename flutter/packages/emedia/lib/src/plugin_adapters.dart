@@ -10,7 +10,7 @@ import 'adapters.dart';
 import 'models.dart';
 
 // Keeps native album handles/filter options inside one service instance.
-class PhotoManagerAdapter implements DwyPhotoLibraryAdapter {
+class EPhotoManagerAdapter implements DwyPhotoLibraryAdapter {
   final Map<(DwyMediaKind, String), AssetPathEntity> _albums = {};
 
   PermissionRequestOption _option(DwyMediaKind kind) => PermissionRequestOption(
@@ -114,7 +114,7 @@ class PhotoManagerAdapter implements DwyPhotoLibraryAdapter {
   };
 }
 
-class ImagePickerAdapter implements DwySystemMediaPickerAdapter {
+class EImagePickerAdapter implements DwySystemMediaPickerAdapter {
   final ImagePicker _picker = ImagePicker();
 
   @override

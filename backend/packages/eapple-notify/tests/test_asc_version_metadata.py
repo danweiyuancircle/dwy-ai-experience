@@ -76,7 +76,7 @@ async def post_event(lookup=None, *, api=None, raw=None, headers=None):
 
 @pytest.mark.parametrize("platform,label", [("MAC_OS", "macOS"), ("IOS", "iOS"), ("VISION_OS", "visionOS")])
 async def test_review_notice_uses_exact_version_metadata_and_original_state(api_config, platform, label):
-    from dwy_apple_notify.providers.asc_versions import AppStoreVersionClient
+    from dwy_apple_notify.providers.asc_versions import EAppStoreVersionClient
 
     calls = []
 
@@ -85,7 +85,7 @@ async def test_review_notice_uses_exact_version_metadata_and_original_state(api_
         return httpx.Response(200, json=version_payload(platform))
 
     async with httpx.AsyncClient(transport=httpx.MockTransport(receive)) as http:
-        response, events = await post_event(AppStoreVersionClient(api_config, client=http))
+        response, events = await post_event(EAppStoreVersionClient(api_config, client=http))
         assert not http.is_closed
     assert response.status_code == 200
     assert len(calls) == 1
@@ -134,7 +134,7 @@ async def test_without_api_credentials_marks_missing_metadata_without_guessing()
 @pytest.mark.parametrize("mode", ["http", "redirect", "network", "json", "wrong_app", "wrong_version",
                                   "missing_version", "invalid_platform", "too_large"])
 async def test_lookup_failure_is_safe_retryable_and_never_acknowledged(api_config, mode):
-    from dwy_apple_notify.providers.asc_versions import AppStoreVersionClient
+    from dwy_apple_notify.providers.asc_versions import EAppStoreVersionClient
 
     calls = []
 
@@ -162,7 +162,7 @@ async def test_lookup_failure_is_safe_retryable_and_never_acknowledged(api_confi
         return httpx.Response(200, json=payload)
 
     async with httpx.AsyncClient(transport=httpx.MockTransport(receive), follow_redirects=True) as http:
-        response, events = await post_event(AppStoreVersionClient(api_config, client=http))
+        response, events = await post_event(EAppStoreVersionClient(api_config, client=http))
     assert response.status_code == 502
     assert len(calls) == 1 and not events
     assert "private-api-details" not in response.text

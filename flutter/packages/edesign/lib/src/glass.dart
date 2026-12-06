@@ -4,7 +4,7 @@ import 'package:liquid_glass_widgets/liquid_glass_widgets.dart' as glass;
 /// Entry points for the glass material. The backing package stays internal to
 /// dwy_design so it can be replaced by an official implementation without
 /// touching callers.
-abstract final class DwyGlass {
+abstract final class EGlass {
   /// Preloads shaders. Call once in main() before runApp, otherwise the first
   /// glass frames render placeholders.
   static Future<void> initialize() => glass.LiquidGlassWidgets.initialize();
@@ -13,7 +13,7 @@ abstract final class DwyGlass {
   ///
   /// The backing package reads the SDK Cupertino theme while this workspace
   /// uses package:cupertino_ui, so the compatibility bridge is required for
-  /// DwyTheme brightness to reach glass widgets. The bridge is deprecated
+  /// ETheme brightness to reach glass widgets. The bridge is deprecated
   /// upstream; remove it together with the backing package.
   static Widget wrap({required Widget child}) =>
       // ignore: deprecated_member_use
@@ -22,7 +22,7 @@ abstract final class DwyGlass {
       );
 }
 
-/// Icon action shown in a [DwyScaffold] bar as a round glass button.
+/// Icon action shown in a [EScaffold] bar as a round glass button.
 @immutable
 class DwyBarAction {
   const DwyBarAction({
@@ -44,9 +44,9 @@ class DwyBarAction {
 /// The scaffold does not pad the body itself: it only raises
 /// MediaQuery.padding.top to include the bar, so scroll views must read that
 /// value as their top padding (ListView does this automatically, a
-/// SingleChildScrollView does not). Requires DwyGlass.wrap above it.
-class DwyScaffold extends StatelessWidget {
-  const DwyScaffold({
+/// SingleChildScrollView does not). Requires EGlass.wrap above it.
+class EScaffold extends StatelessWidget {
+  const EScaffold({
     required this.body,
     this.title,
     this.leading,

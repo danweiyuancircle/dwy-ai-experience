@@ -162,7 +162,7 @@ def test_application_config_rejects_names_that_cannot_be_formatted(name):
 
 async def test_shared_sender_receives_portable_content_and_username_override(capture_notification_http):
     """真实 Discord HTTP JSON 可独立使用，既不导入 App Cloud，也不需要其数据库。"""
-    from dwy_notify import NotificationAppearance, NotificationConfig, Notifier
+    from dwy_notify import ENotifier, NotificationAppearance, NotificationConfig
 
     from dwy_apple_notify.apple import apple_notification_content
 
@@ -176,7 +176,7 @@ async def test_shared_sender_receives_portable_content_and_username_override(cap
     capture_notification_http(receive)
     content = apple_notification_content(notification("CONSUMPTION_REQUEST",
                                         consumption_request_reason="UNINTENDED_PURCHASE"), app_name="Example")
-    notifier = Notifier(NotificationConfig(
+    notifier = ENotifier(NotificationConfig(
         targets={"team": "https://discord.com/api/webhooks/123456789/test-token"},
         appearance=NotificationAppearance(username="Team Apple"),
     ))

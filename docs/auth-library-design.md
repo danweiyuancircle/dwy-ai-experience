@@ -49,7 +49,7 @@ ADBox 继续可选登录、离线使用；认证服务负责联网认证，客�
 
 以下为本轮源码实现接口；尚未发布，安装与验收记录见认证包 README。
 
-应用创建一个 `AuthRuntime` 实例，显式注入：
+应用创建一个 `EAuthRuntime` 实例，显式注入：
 
 - 可信 `app_id`、启用的认证方式及 Provider 配置。
 - SQLAlchemy 异步 session 工厂和认证表映射。
@@ -62,7 +62,7 @@ ADBox 继续可选登录、离线使用；认证服务负责联网认证，客�
 
 | 接口 | 契约 |
 |---|---|
-| `AuthRuntime` | 每个应用独立的认证服务实例；不使用模块级全局配置 |
+| `EAuthRuntime` | 每个应用独立的认证服务实例；不使用模块级全局配置 |
 | `install_runtime_auth(app, runtime, profile_loader=...)` | 返回 AuthBinding；统一类型化请求、错误与输入上限，未启用方式由运行时拒绝 |
 | `AuthBinding.require_principal` | 验证凭据、应用归属、会话和主体状态，返回最小身份；失败返回 401 |
 | `AuthBinding.optional_principal` | 无凭据时返回 None；存在但无效的凭据返回 401，不能静默降为游客 |

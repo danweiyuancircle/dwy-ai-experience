@@ -74,7 +74,7 @@ void main() {
 
   test('maps Google credentials from an authenticated account', () async {
     platform.user = user();
-    final provider = GoogleSignInProvider();
+    final provider = EGoogleSignInProvider();
     final identity = await provider.signIn();
     expect(identity.provider, 'google');
     expect(identity.identityToken, 'google-jwt');
@@ -93,7 +93,7 @@ void main() {
       description: 'canceled',
     );
     await expectLater(
-      GoogleSignInProvider().signIn(),
+      EGoogleSignInProvider().signIn(),
       throwsA(
         isA<DwySignInException>().having(
           (error) => error.code,
@@ -108,7 +108,7 @@ void main() {
     platform.user = user();
     platform.idToken = null;
     await expectLater(
-      GoogleSignInProvider().signIn(),
+      EGoogleSignInProvider().signIn(),
       throwsA(
         isA<DwySignInException>().having(
           (error) => error.code,
@@ -126,7 +126,7 @@ void main() {
       description: 'offline',
     );
     await expectLater(
-      GoogleSignInProvider().signIn(),
+      EGoogleSignInProvider().signIn(),
       throwsA(
         isA<DwySignInException>().having(
           (error) => error.code,

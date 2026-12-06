@@ -8,15 +8,15 @@ from .models import (
     VerifiedRefundNotification,
     WechatPayNotifyConfig,
 )
-from .verifier import WechatPayNotificationVerifier, WechatPayVerificationError
+from .verifier import EWechatPayNotificationVerifier, WechatPayVerificationError
 
-__version__ = "0.1.1"
+__version__ = "0.2.0"
 __all__ = [
     "ConfirmedWechatPayResult",
     "PaymentNotificationContext",
     "VerifiedPaymentNotification",
     "VerifiedRefundNotification",
-    "WechatPayNotificationVerifier",
+    "EWechatPayNotificationVerifier",
     "WechatPayNotifyConfig",
     "WechatPayVerificationError",
     "install_wechatpay_notifications",

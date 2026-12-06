@@ -17,7 +17,7 @@ export interface AdminAuthOptions {
 }
 
 /** 登录组件不持有路由或全局会话；宿主传入会话的 login 方法并处理成功事件。 */
-export interface AdminLoginProps {
+export interface EAdminLoginProps {
   /** 宿主管理员会话的 login 方法；不得传入 Google 用户认证实现。 */
   auth: Pick<AdminAuthApi, 'login'>
   /** 宿主品牌纯文本，不接受 HTML。 */

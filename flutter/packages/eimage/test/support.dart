@@ -28,13 +28,13 @@ Future<Uint8List> imageBytes({int width = 200, int height = 100}) async {
 final class TestCache {
   TestCache._(this.directory, this.cache);
   final io.Directory directory;
-  final DwyImageCache cache;
+  final EImageCache cache;
 
   static Future<TestCache> create(String namespace) async {
     final directory = await io.Directory.systemTemp.createTemp(
       'dwy-image-test-',
     );
-    final cache = DwyImageCache.custom(
+    final cache = EImageCache.custom(
       namespace: namespace,
       repository: JsonCacheInfoRepository(path: '${directory.path}/index.json'),
       fileSystem: _TestFiles(directory.path),

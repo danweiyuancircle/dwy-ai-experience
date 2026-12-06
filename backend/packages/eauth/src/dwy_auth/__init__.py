@@ -11,13 +11,13 @@ from .contracts import (
     VerifiedIdentity,
 )
 from .email_auth import (
-    EapiEmailCodeSender,
+    EEmailCodeSender,
     EmailAuthConfig,
     EmailCodeChallenge,
     EmailCodeSender,
     SessionPolicy,
 )
-from .google import OfficialGoogleVerifier
+from .google import EOfficialGoogleVerifier
 from .models import (
     AccountDeletion,
     AuthError,
@@ -30,15 +30,15 @@ from .models import (
     TokenResponse,
     UserProfile,
 )
-from .session_backend import JWTSessionBackend
+from .session_backend import EJWTSessionBackend
 from .session_storage import SessionTables, register_session_tables
 from .storage import AuthTables, build_auth_tables
 
 # 兼容旧消费者的显式导入；import dwy_auth 不隐式加载 EAPI/FastAPI。
 _LAZY_EXPORTS = {
-    "AuthService": (".service", "AuthService"),
+    "EAuthService": (".service", "EAuthService"),
     "install_auth_routes": (".http", "install_auth_routes"),
-    "AuthRuntime": (".runtime", "AuthRuntime"),
+    "EAuthRuntime": (".runtime", "EAuthRuntime"),
     "RuntimeTables": (".runtime_storage", "RuntimeTables"),
     "build_runtime_tables": (".runtime_storage", "build_runtime_tables"),
     "SubjectAdapter": (".subjects", "SubjectAdapter"),
@@ -46,7 +46,7 @@ _LAZY_EXPORTS = {
     "SubjectRegistration": (".subjects", "SubjectRegistration"),
     "ExternalIdentity": (".providers", "ExternalIdentity"),
     "ExternalIdentityProvider": (".providers", "ExternalIdentityProvider"),
-    "GoogleIdentityProvider": (".providers", "GoogleIdentityProvider"),
+    "EGoogleIdentityProvider": (".providers", "EGoogleIdentityProvider"),
 }
 
 
@@ -66,11 +66,11 @@ __all__ = [
     "AuthPrincipal",
     "LoginIdentity",
     "EmailSubjectAdapter",
-    "AuthRuntime",
+    "EAuthRuntime",
     "ExternalIdentity",
     "ExternalIdentityProvider",
-    "GoogleIdentityProvider",
-    "JWTSessionBackend",
+    "EGoogleIdentityProvider",
+    "EJWTSessionBackend",
     "RuntimeTables",
     "SessionBackend",
     "SessionTables",
@@ -83,11 +83,11 @@ __all__ = [
     "AccountDeletion",
     "AuthError",
     "EmailAuthConfig",
-    "EapiEmailCodeSender",
+    "EEmailCodeSender",
     "EmailCodeSender",
     "EmailCodeChallenge",
     "SessionPolicy",
-    "AuthService",
+    "EAuthService",
     "AuthTables",
     "DevicePage",
     "DeviceQuery",
@@ -95,7 +95,7 @@ __all__ = [
     "GoogleConfig",
     "GoogleIdentity",
     "GoogleVerifier",
-    "OfficialGoogleVerifier",
+    "EOfficialGoogleVerifier",
     "TokenResponse",
     "UserProfile",
     "build_auth_tables",

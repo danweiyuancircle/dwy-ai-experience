@@ -19,7 +19,7 @@ class AdminSession:
     expires_at: float
 
 
-class AdminAuth:
+class EAdminAuth:
     """最小单管理员认证；重启撤销全部会话，部署应使用单宿主 worker。"""
 
     def __init__(self, settings: AdminAuthConfig):

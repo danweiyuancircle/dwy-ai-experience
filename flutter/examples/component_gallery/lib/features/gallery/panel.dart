@@ -16,7 +16,7 @@ class GalleryPanel extends StatelessWidget {
         context,
       ),
       borderRadius: BorderRadius.circular(
-        DwyTheme.tokensOf(context).groupRadius,
+        ETheme.tokensOf(context).groupRadius,
       ),
     ),
     child: Padding(

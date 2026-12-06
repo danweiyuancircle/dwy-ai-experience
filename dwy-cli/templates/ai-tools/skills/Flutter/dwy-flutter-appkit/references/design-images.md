@@ -5,8 +5,8 @@
 ## dwy_design
 
 - 查对应源码的 `flutter/docs/design-system.md`、`flutter/packages/edesign/lib/dwy_design.dart` 和 `flutter/examples/component_gallery/`；该包的接入说明在设计系统文档，不依赖一个未必存在的包 README。
-- 应用根从 `dwy_design` 导入 `CupertinoApp` 和 `DwyTheme.create`。浅深色默认跟随系统，品牌色与字体按应用装配，令牌有项目级配置时通过 `DwyTheme.withTokens` 放在根 `builder`。核对实际依赖版本的 API。
-- 共用按钮、表单输入、设置项、状态、确认与 Sheet **必须**使用 DWY 入口，应用层不得手写等价 UI。页面需要玻璃导航栏时用 `DwyScaffold`，并在 `main()` 调 `DwyGlass.initialize()`、根 `builder` 用 `DwyGlass.wrap`，细节见设计系统文档“玻璃效果（可选）”。导航栏、Tab、日期滚轮等使用 `dwy_design` 导出的官方控件，保留原 API，继承同一套主题。应用依赖 `dwy_design`，由共享库管理所导出控件的上游版本。业务交互留在项目 Feature 或应用共享 UI，数据、控制器、焦点和导航由消费方负责。
+- 应用根从 `dwy_design` 导入 `CupertinoApp` 和 `ETheme.create`。浅深色默认跟随系统，品牌色与字体按应用装配，令牌有项目级配置时通过 `ETheme.withTokens` 放在根 `builder`。核对实际依赖版本的 API。
+- 共用按钮、表单输入、设置项、状态、确认与 Sheet **必须**使用 DWY 入口，应用层不得手写等价 UI。页面需要玻璃导航栏时用 `EScaffold`，并在 `main()` 调 `EGlass.initialize()`、根 `builder` 用 `EGlass.wrap`，细节见设计系统文档“玻璃效果（可选）”。导航栏、Tab、日期滚轮等使用 `dwy_design` 导出的官方控件，保留原 API，继承同一套主题。应用依赖 `dwy_design`，由共享库管理所导出控件的上游版本。业务交互留在项目 Feature 或应用共享 UI，数据、控制器、焦点和导航由消费方负责。
 
 ## dwy_image
 

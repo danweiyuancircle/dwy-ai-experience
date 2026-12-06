@@ -4,11 +4,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   late _MemoryPreferences backend;
-  late DwyPreferences preferences;
+  late EPreferences preferences;
 
   setUp(() {
     backend = _MemoryPreferences();
-    preferences = DwyPreferences(product: 'example', preferences: backend);
+    preferences = EPreferences(product: 'example', preferences: backend);
   });
 
   test('typed keys round trip and missing values stay absent', () async {
@@ -39,12 +39,12 @@ void main() {
   test(
     'clear only removes keys belonging to exact product and scope',
     () async {
-      final other = DwyPreferences(
+      final other = EPreferences(
         product: 'example',
         scope: 'other',
         preferences: backend,
       );
-      final product = DwyPreferences(
+      final product = EPreferences(
         product: 'example-other',
         preferences: backend,
       );
@@ -72,12 +72,12 @@ void main() {
   test(
     'scope separators do not collide and wrong stored types are rejected',
     () async {
-      final first = DwyPreferences(
+      final first = EPreferences(
         product: 'a.b',
         scope: 'c',
         preferences: backend,
       );
-      final second = DwyPreferences(
+      final second = EPreferences(
         product: 'a',
         scope: 'b.c',
         preferences: backend,
@@ -98,7 +98,7 @@ void main() {
     'backend failures propagate and invalid keys fail before a write',
     () async {
       expect(
-        () => DwyPreferences(product: '', preferences: backend),
+        () => EPreferences(product: '', preferences: backend),
         throwsArgumentError,
       );
       expect(() => DwyPreferenceKey.string(''), throwsArgumentError);

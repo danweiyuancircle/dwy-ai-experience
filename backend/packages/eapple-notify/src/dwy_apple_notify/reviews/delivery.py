@@ -1,9 +1,9 @@
 """评论来源独有的过期投递边界；通用队列继续负责租约和退避。"""
 
-from dwy_notify.sqlalchemy import SQLAlchemyDeliveryQueue
+from dwy_notify.sqlalchemy import ESQLAlchemyDeliveryQueue
 
 
-class ReviewDeliveryQueue(SQLAlchemyDeliveryQueue):
+class ReviewDeliveryQueue(ESQLAlchemyDeliveryQueue):
     """已过评论保留期的消息不再发送，周期清理前也不能继续重试。"""
 
     def __init__(self, sessions, table, sender=None, *, retention_days: int, **options):

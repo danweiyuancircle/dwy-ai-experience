@@ -8,7 +8,7 @@ from sqlalchemy import update
 from test_delivery import event, read
 from test_delivery import storage as storage
 
-from dwy_webhooks.delivery import DeliveryPolicy, SQLAlchemyDeliveryQueue
+from dwy_webhooks.delivery import DeliveryPolicy, ESQLAlchemyDeliveryQueue
 from dwy_webhooks.reviews.delivery import ReviewDeliveryQueue
 
 
@@ -32,7 +32,7 @@ class FakeNotifier:
 
 
 def queue(storage, notifier, *, now=100, **options):
-    return SQLAlchemyDeliveryQueue(*storage, notifier=notifier, source="app_store_connect",
+    return ESQLAlchemyDeliveryQueue(*storage, notifier=notifier, source="app_store_connect",
                                    clock=lambda: now, **options)
 
 
@@ -166,7 +166,7 @@ def test_queue_requires_exactly_one_delivery_implementation(storage):
     with pytest.raises(ValueError, match="exactly one"):
         queue(storage, None)
     with pytest.raises(ValueError, match="exactly one"):
-        SQLAlchemyDeliveryQueue(*storage, lambda content: None, notifier=object(), source="app_store_connect")
+        ESQLAlchemyDeliveryQueue(*storage, lambda content: None, notifier=object(), source="app_store_connect")
 
 
 async def test_each_target_renews_parent_lease_before_network(storage):

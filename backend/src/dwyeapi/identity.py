@@ -50,7 +50,7 @@ class IdentityNotConfiguredError(AuthenticationError):
         self.message = "身份验证尚未配置"
 
 
-class DenyIdentityVerifier:
+class EDenyIdentityVerifier:
     """安全默认值:任何凭据都不能换取匿名或调试身份。"""
 
     async def verify(self, token: str) -> Principal:

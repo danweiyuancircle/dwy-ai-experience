@@ -1,10 +1,10 @@
 """App Store 评论采集公共入口；主动拉取与接收 Webhook 分开安装。"""
 
 from .models import AppleReview, AppleReviewsConfig, ReviewApp
-from .storage import ReviewStore, ReviewTables, build_review_tables
+from .storage import EReviewStore, ReviewTables, build_review_tables
 
 __all__ = [
-    "AppleReview", "AppleReviewsConfig", "ReviewApp", "ReviewStore", "ReviewTables",
+    "AppleReview", "AppleReviewsConfig", "ReviewApp", "EReviewStore", "ReviewTables",
     "build_review_tables", "install_review_monitor",
 ]
 

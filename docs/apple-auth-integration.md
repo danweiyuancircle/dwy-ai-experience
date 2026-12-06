@@ -13,7 +13,7 @@ python3.11 -m venv .venv
 
 | 注入项 | 所属及用途 |
 | --- | --- |
-| `AuthRuntime.app_id` | 后端逻辑应用标识，不能由客户端任意选择；挑战、身份、会话、通知和队列按此隔离 |
+| `EAuthRuntime.app_id` | 后端逻辑应用标识，不能由客户端任意选择；挑战、身份、会话、通知和队列按此隔离 |
 | `AppleSignInConfig.client_id` | 该应用的 Apple audience；原生 iOS 使用自己的 Bundle ID |
 | `team_id` / `key_id` / `private_key` | Apple Developer 中为该应用正确关联的登录 Key；只能配置在服务端 |
 | `token_encryption_key` | 服务端持久化加密密钥，稳定保存并备份；重启时不能重新生成 |
@@ -23,13 +23,13 @@ python3.11 -m venv .venv
 
 同一进程可以托管多应用，但每个应用要有独立 runtime、Apple 配置与路由绑定。一个 runtime 只接受一个精确 Apple audience，不能把所有 Bundle ID 放进一个宽松白名单。同一 Apple 用户在不同应用中不按 email 自动合并；共享实现不等于跨应用共享账号或会话。
 
-## 接入现有 AuthRuntime
+## 接入现有 EAuthRuntime
 
 以下变量均由宿主已有的应用工厂提供。`runtime` 已注册本应用的业务主体、数据库会话和 SessionBackend；`profile_loader` 返回本应用资料。
 
 ```python
-from dwy_auth.apple import AppleGateway, AppleSignInConfig
-from dwy_auth.apple_auth import AppleAuthService
+from dwy_auth.apple import EAppleGateway, AppleSignInConfig
+from dwy_auth.apple_auth import EAppleAuthService
 from dwy_auth.apple_storage import build_apple_tables
 from dwyeapi.auth import install_runtime_auth
 from dwyeapi.auth_apple import install_apple_auth
@@ -43,8 +43,8 @@ config = AppleSignInConfig(
     private_key=apple_private_key,
     token_encryption_key=apple_token_encryption_key,
 )
-apple = AppleAuthService(
-    runtime, apple_tables, AppleGateway(config),
+apple = EAppleAuthService(
+    runtime, apple_tables, EAppleGateway(config),
     revoke_sessions=revoke_apple_sessions,
 )
 runtime.providers["apple"] = apple
@@ -52,7 +52,7 @@ binding = install_runtime_auth(app, runtime, profile_loader=profile_loader)
 install_apple_auth(app, apple, binding=binding, profile_loader=profile_loader)
 ```
 
-`revoke_apple_sessions(db, subject)` 必须在传入事务中撤销本应用、该 subject 的 Apple 会话及其刷新能力，不能提交或另开连接。使用默认 `JWTSessionBackend` 时，更新宿主 `SessionTables.sessions`，筛选 `app_id == runtime.app_id`、`subject == subject`、`method == "apple"` 后设置 `revoked_at`。其它会话实现需提供相同撤销语义；不能只删除本地登录按钮状态。
+`revoke_apple_sessions(db, subject)` 必须在传入事务中撤销本应用、该 subject 的 Apple 会话及其刷新能力，不能提交或另开连接。使用默认 `EJWTSessionBackend` 时，更新宿主 `SessionTables.sessions`，筛选 `app_id == runtime.app_id`、`subject == subject`、`method == "apple"` 后设置 `revoked_at`。其它会话实现需提供相同撤销语义；不能只删除本地登录按钮状态。
 
 1. 将 `apple_tables` 的四张表加入宿主 Alembic metadata，生成并执行宿主迁移；库不自动建表。已有 runtime 的迁移历史继续使用。
 2. 保留 `external` 方法组；只在 Apple 配置完整时装配 provider 和路由。通用 `authenticate("apple", credential=...)` 被拒绝，必须使用挑战和授权码的专用流程。

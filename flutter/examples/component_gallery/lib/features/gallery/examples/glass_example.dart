@@ -17,7 +17,7 @@ class GlassExample extends StatelessWidget {
       const SizedBox(height: 16),
       Align(
         alignment: Alignment.centerLeft,
-        child: DwyButton(
+        child: EButton(
           label: '打开玻璃导航栏示例',
           icon: CupertinoIcons.sparkles,
           onPressed: () => Navigator.of(context).push<void>(
@@ -40,7 +40,7 @@ class _GlassDemoPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final primary = GallerySettingsScope.of(context).primary;
     final base = CupertinoColors.systemGroupedBackground.resolveFrom(context);
-    return DwyScaffold(
+    return EScaffold(
       title: const Text('玻璃导航栏示例'),
       leading: DwyBarAction(
         icon: CupertinoIcons.chevron_back,
@@ -96,7 +96,7 @@ class _GlassDemoPage extends StatelessWidget {
                 : 0.6,
           ).toColor(),
           borderRadius: BorderRadius.circular(
-            DwyTheme.tokensOf(context).groupRadius,
+            ETheme.tokensOf(context).groupRadius,
           ),
         ),
         child: SizedBox(

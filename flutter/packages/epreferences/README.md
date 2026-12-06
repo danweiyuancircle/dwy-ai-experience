@@ -6,7 +6,7 @@ Foundation 层的可选设置存储。基于 `SharedPreferencesAsync`，不维�
 import 'package:dwy_preferences/dwy_preferences.dart';
 
 final language = DwyPreferenceKey.string('language');
-final settings = DwyPreferences(product: 'example-app');
+final settings = EPreferences(product: 'example-app');
 
 Future<void> configure() async {
   await settings.write(language, 'zh');

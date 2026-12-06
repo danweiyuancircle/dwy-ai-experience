@@ -9,7 +9,7 @@ from dwyeapi.database import create_async_engine_factory, create_session_factory
 from sqlalchemy import MetaData, event, select
 
 from dwy_webhooks.analytics.models import AnalyticsValue, AppleBusinessSnapshot
-from dwy_webhooks.analytics.storage import AnalyticsStore, build_analytics_tables
+from dwy_webhooks.analytics.storage import EAnalyticsStore, build_analytics_tables
 
 
 @pytest.fixture
@@ -62,11 +62,11 @@ def test_table_definitions_are_injected_and_names_bounded():
 
 
 async def test_snapshot_roundtrip_account_isolation_and_restart_dedup(storage):
-    store = AnalyticsStore(*storage[:2], clock=lambda: 1000)
+    store = EAnalyticsStore(*storage[:2], clock=lambda: 1000)
     token = await store.claim("issuer", "123", date(2026, 10, 25))
     assert await finish(store, token)
     assert (
-        await AnalyticsStore(*storage[:2], clock=lambda: 1001).claim("issuer", "123", date(2026, 10, 25))
+        await EAnalyticsStore(*storage[:2], clock=lambda: 1001).claim("issuer", "123", date(2026, 10, 25))
         is None
     )
     loaded = await store.load("issuer", "123", date(2026, 10, 25), date(2026, 10, 25))
@@ -80,7 +80,7 @@ async def test_snapshot_roundtrip_account_isolation_and_restart_dedup(storage):
 
 async def test_takeover_fences_complete_release_and_corrected_versions_replace(storage):
     clock = [1000]
-    store = AnalyticsStore(*storage[:2], clock=lambda: clock[0])
+    store = EAnalyticsStore(*storage[:2], clock=lambda: clock[0])
     old = await store.claim("issuer", "123", date(2026, 10, 25), lease_seconds=10)
     assert await store.claim("issuer", "123", date(2026, 10, 25)) is None
     clock[0] += 10
@@ -112,7 +112,7 @@ async def test_takeover_fences_complete_release_and_corrected_versions_replace(s
 
 
 async def test_outbox_failure_rolls_back_snapshot_and_schedule(storage):
-    store = AnalyticsStore(*storage[:2], clock=lambda: 1000)
+    store = EAnalyticsStore(*storage[:2], clock=lambda: 1000)
     token = await store.claim("issuer", "123", date(2026, 10, 25))
 
     def reject(connection, cursor, statement, parameters, context, executemany):
@@ -130,7 +130,7 @@ async def test_outbox_failure_rolls_back_snapshot_and_schedule(storage):
 
 
 async def test_concurrent_workers_claim_once_and_cleanup_is_account_scoped(storage):
-    store = AnalyticsStore(*storage[:2], clock=lambda: 1000)
+    store = EAnalyticsStore(*storage[:2], clock=lambda: 1000)
     claims = await asyncio.gather(*(store.claim("issuer", "123", date(2026, 10, 25)) for _ in range(5)))
     assert sum(token is not None for token in claims) == 1
     assert await finish(store, next(token for token in claims if token))
@@ -143,9 +143,9 @@ async def test_concurrent_workers_claim_once_and_cleanup_is_account_scoped(stora
 
 
 async def test_queue_orders_deterministic_message_parts(storage):
-    from dwy_webhooks.delivery import SQLAlchemyDeliveryQueue
+    from dwy_webhooks.delivery import ESQLAlchemyDeliveryQueue
 
-    store = AnalyticsStore(*storage[:2], clock=lambda: 1000)
+    store = EAnalyticsStore(*storage[:2], clock=lambda: 1000)
     token = await store.claim("issuer", "123", date(2026, 10, 25))
     assert await store.complete(
         "issuer",
@@ -162,7 +162,7 @@ async def test_queue_orders_deterministic_message_parts(storage):
         received.append(content)
         return "message-1"
 
-    queue = SQLAlchemyDeliveryQueue(
+    queue = ESQLAlchemyDeliveryQueue(
         storage[0], storage[1].deliveries, sender, source="app_store_analytics", clock=lambda: 1000
     )
     assert await queue.process_pending() == 3
@@ -171,7 +171,7 @@ async def test_queue_orders_deterministic_message_parts(storage):
 
 async def test_failure_alert_is_fenced_deduplicated_and_does_not_block_success(storage):
     clock = [1000]
-    store = AnalyticsStore(*storage[:2], clock=lambda: clock[0])
+    store = EAnalyticsStore(*storage[:2], clock=lambda: clock[0])
     day = date(2026, 10, 25)
     token = await store.claim("issuer", "123", day)
     assert await store.fail("issuer", "123", token, day, app_name="工具")
@@ -198,7 +198,7 @@ async def test_failure_alert_is_fenced_deduplicated_and_does_not_block_success(s
 
 
 async def test_failure_outbox_error_keeps_owned_lease_and_does_not_advance_schedule(storage):
-    store = AnalyticsStore(*storage[:2], clock=lambda: 1000)
+    store = EAnalyticsStore(*storage[:2], clock=lambda: 1000)
     day = date(2026, 10, 25)
     token = await store.claim("issuer", "123", day)
 

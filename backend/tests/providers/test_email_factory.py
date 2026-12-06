@@ -44,14 +44,14 @@ class TestResendBuiltin:
             make_email_provider(settings)
 
     def test_resend_with_api_key_constructs(self):
-        from dwyeapi.providers.email.resend import ResendEmailProvider
+        from dwyeapi.providers.email.resend import EResendEmailProvider
 
         settings = EmailSettings(
             provider="resend",
             resend=ResendConfig(api_key="re_test", from_email="a@b.com"),
         )
         provider = make_email_provider(settings)
-        assert isinstance(provider, ResendEmailProvider)
+        assert isinstance(provider, EResendEmailProvider)
 
     def test_resend_forwards_domain_policy(self):
         """工厂必须把白名单开关和 extra_allow 传进 provider,不能只靠基类默认值。"""
@@ -80,7 +80,7 @@ class TestResendBuiltin:
 
     def test_cleared_registry_reseeds_resend(self):
         """测试清空注册表后,再次 make 仍能懒加载内置 resend。"""
-        from dwyeapi.providers.email.resend import ResendEmailProvider
+        from dwyeapi.providers.email.resend import EResendEmailProvider
 
         _PROVIDER_REGISTRY.clear()
         settings = EmailSettings(
@@ -88,7 +88,7 @@ class TestResendBuiltin:
             resend=ResendConfig(api_key="re_test", from_email="a@b.com"),
         )
         provider = make_email_provider(settings)
-        assert isinstance(provider, ResendEmailProvider)
+        assert isinstance(provider, EResendEmailProvider)
 
 
 class TestCustomRegistration:

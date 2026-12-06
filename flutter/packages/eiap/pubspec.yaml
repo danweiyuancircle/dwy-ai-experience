@@ -1,6 +1,6 @@
 name: dwy_iap
 description: Store-agnostic in-app purchase flow for DWY apps; in_app_purchase is the first adapter.
-version: 0.1.0
+version: 0.2.0
 publish_to: none
 environment:
   sdk: '>=3.14.0 <4.0.0'

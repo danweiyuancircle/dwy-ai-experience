@@ -36,7 +36,7 @@ resolve: {
 ## 快速接入（壳组件模式，适合营销 + 控制台共存）
 
 ```ts
-import { createAdminShell, defineAdminModule, asMenuIcon, AdminShell } from '@dwydev/admin-kit'
+import { createAdminShell, defineAdminModule, asMenuIcon, EAdminShell } from '@dwydev/admin-kit'
 import { LayoutDashboard } from 'lucide-vue-next'
 
 export const appShell = createAdminShell({
@@ -67,14 +67,14 @@ export const appShell = createAdminShell({
 
 // router: [...publicRoutes, ...appShell.routes]
 // layout:
-// <AdminShell v-bind="appShell.shellProps">
+// <EAdminShell v-bind="appShell.shellProps">
 //   <template #header-extra>…用户菜单…</template>
-// </AdminShell>
+// </EAdminShell>
 ```
 
 ## 纯后台父子路由
 
-首版以**扁平绝对 path + 宿主渲染 AdminShell** 为主（与 quant-cloud 一致）。  
+首版以**扁平绝对 path + 宿主渲染 EAdminShell** 为主（与 quant-cloud 一致）。
 `path: '/'` + `children` 形态可在后续版本用 `createAdminShellRoute` 增强。
 
 ## 导出
@@ -82,8 +82,8 @@ export const appShell = createAdminShell({
 | API | 说明 |
 |-----|------|
 | `createAdminShell` / `defineAdminModule` | 菜单 + 路由装配 |
-| `AdminShell` | 布局组件 |
-| `AdminPageHero` / `AdminBreadcrumb` / `AdminPageHeader` | 页头与面包屑 |
+| `EAdminShell` | 布局组件 |
+| `EAdminPageHero` / `EAdminBreadcrumb` / `EAdminPageHeader` | 页头与面包屑 |
 | `asMenuIcon` / `useAdminActiveKey` / `useAdminBreadcrumb` | 工具 |
 
 ## meta 约定
@@ -105,12 +105,12 @@ export const appShell = createAdminShell({
 0.3 保留原根入口，新增以下显式子路径。EUI peer 下限为已修复标签关联与键盘输入操作的 2.7.2。
 
 ```ts
-import { PagedTable, RecordSearch, RequestFeedback, ConfigFieldControl } from '@dwydev/admin-kit/components'
+import { EPageTable, ERecordSearch, ERequestFeedback, EConfigFieldControl } from '@dwydev/admin-kit/components'
 import { usePagedList } from '@dwydev/admin-kit/composables'
 import { STATUS_TONE } from '@dwydev/admin-kit/status/tone'
 ```
 
-`components` 还提供总览/统计卡、记录详情/代码/省略/日期展示、状态徽章、筛选器、图表容器及确认执行。`OverviewCard` 与 `WindowToggle` 旧名保持兼容；图表容器不引入 Plotly。密码字段和产品领域页面不在本包内。
+`components` 还提供总览/统计卡、记录详情/代码/省略/日期展示、状态徽章、筛选器、图表容器及确认执行。图表容器不引入 Plotly。密码字段和产品领域页面不在本包内。
 
 加载样式并让 Tailwind 扫描实际安装的构建产物：
 
@@ -125,13 +125,13 @@ import { STATUS_TONE } from '@dwydev/admin-kit/status/tone'
 
 ### 分页状态
 
-`RecordSearch` 的 `label` 提供持久、视觉隐藏的输入标签；省略时沿用 `placeholder`。输入法合成回车不提交。用户手动删空或点击清空按钮时会先更新 `modelValue`，再各发一次 `clear` 与 `search`；`clear` 只用于通知，宿主统一在 `search` 中请求，避免重复加载。外部直接清空 `modelValue` 不触发搜索。
+`ERecordSearch` 的 `label` 提供持久、视觉隐藏的输入标签；省略时沿用 `placeholder`。输入法合成回车不提交。用户手动删空或点击清空按钮时会先更新 `modelValue`，再各发一次 `clear` 与 `search`；`clear` 只用于通知，宿主统一在 `search` 中请求，避免重复加载。外部直接清空 `modelValue` 不触发搜索。
 
-`PagedTable` 的 `filtered` 表示本次查询已应用筛选。零条记录时组件自动给出调整条件的提示，已有 `#empty` 可覆盖默认展示。
+`EPageTable` 的 `filtered` 表示本次查询已应用筛选。零条记录时组件自动给出调整条件的提示，已有 `#empty` 可覆盖默认展示。
 
-`PagedTable` 在实际横向溢出时显示滑动提示，并使滚动区可键盘聚焦。需要常驻的行操作列直接使用既有列属性 `{ key: 'actions', title: '操作', width: 80, fixed: 'right' }`；仅固定较窄的操作列，避免占满窄屏。列定义及 `#cell-*` 插槽仍原样转交 EUI。
+`EPageTable` 在实际横向溢出时显示滑动提示，并使滚动区可键盘聚焦。需要常驻的行操作列直接使用既有列属性 `{ key: 'actions', title: '操作', width: 80, fixed: 'right' }`；仅固定较窄的操作列，避免占满窄屏。列定义及 `#cell-*` 插槽仍原样转交 EUI。
 
-`RecordEllipsis` 仅在文本实际截断时开启全文提示与键盘停靠，完整文本与占位符不增加 Tab 次数。
+`ERecordEllipsis` 仅在文本实际截断时开启全文提示与键盘停靠，完整文本与占位符不增加 Tab 次数。
 
 ```ts
 const list = usePagedList({

@@ -9,7 +9,7 @@ from dwyeapi.exceptions import AuthenticationError, register_exception_handlers
 from fastapi import FastAPI
 from sqlalchemy import select
 
-from dwy_auth import AuthError, AuthService, install_auth_routes
+from dwy_auth import AuthError, EAuthService, install_auth_routes
 
 # 跨模块复用真实数据库fixture，避免复制会话环境。
 environment = test_auth.environment
@@ -36,7 +36,7 @@ async def test_device_listing_and_revoke_are_scoped_to_current_owner(environment
     same_device = await service.login("a", device)
     another = await service.login("a", other_device)
     stranger = await service.login("b", device)
-    foreign_app = AuthService("rightflow", sessions, tables, verifier)
+    foreign_app = EAuthService("rightflow", sessions, tables, verifier)
     foreign = await foreign_app.login("a", device)
     principal = await service.verify(first.access_token)
     page = await service.list_devices(principal, limit=1)
@@ -123,7 +123,7 @@ async def test_account_cleanup_failure_rolls_back_without_false_completion(envir
 
 async def test_account_deletion_preserves_other_application(environment):
     service, tables, sessions, verifier = environment
-    foreign = AuthService("rightflow", sessions, tables, verifier)
+    foreign = EAuthService("rightflow", sessions, tables, verifier)
     old = await service.login("a", uuid4())
     other = await foreign.login("a", uuid4())
     await service.delete_account(await service.verify(old.access_token))
@@ -134,7 +134,7 @@ async def test_account_deletion_preserves_other_application(environment):
 async def test_account_guard_rejects_deleted_account_and_wrong_app(environment):
     service, tables, sessions, verifier = environment
     old = await service.login("a", uuid4())
-    other_app = AuthService("rightflow", sessions, tables, verifier)
+    other_app = EAuthService("rightflow", sessions, tables, verifier)
     async with sessions() as db, db.begin():
         await service.require_active_account(db, str(old.user.id))
         with pytest.raises(AuthError):
@@ -220,7 +220,7 @@ async def test_google_only_schema_preserves_login_refresh_and_account_deletion(t
     async with engine.begin() as connection:
         await connection.run_sync(metadata.create_all)
     sessions = async_sessionmaker(engine)
-    service = AuthService("quadrant", sessions, tables, test_auth.VerifiedGoogle())
+    service = EAuthService("quadrant", sessions, tables, test_auth.VerifiedGoogle())
     try:
         first = await service.login("a", uuid4())
         rotated = await service.refresh(first.refresh_token)

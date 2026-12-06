@@ -13,7 +13,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from .models import NotificationAppearance
 
 if TYPE_CHECKING:
-    from .notifier import Notifier
+    from .notifier import ENotifier
 
 
 class NotificationDeliveryError(AppError):
@@ -58,7 +58,7 @@ def delivery_failure(
 
 
 async def deliver_notifications(
-    notifier: Notifier, payload: dict, *, policy: DeliveryPolicy, clock: Callable[[], float],
+    notifier: ENotifier, payload: dict, *, policy: DeliveryPolicy, clock: Callable[[], float],
     checkpoint: Callable[..., Awaitable[bool]],
     appearance: NotificationAppearance | None = None,
 ) -> dict:

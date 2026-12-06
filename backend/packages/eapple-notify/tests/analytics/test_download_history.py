@@ -7,16 +7,16 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from dwy_apple_notify.analytics.client import AppleAnalyticsClient
-from dwy_apple_notify.analytics.download_history import DownloadHistory
+from dwy_apple_notify.analytics.client import EAppleAnalyticsClient
+from dwy_apple_notify.analytics.download_history import EDownloadHistory
 from dwy_apple_notify.analytics.models import AnalyticsCollectionError
 
 D = date.fromisoformat
 
 
 def api():
-    return SimpleNamespace(_list=AsyncMock(), _id=AppleAnalyticsClient._id,
-                           _rows=AppleAnalyticsClient._rows, _download=AsyncMock(),
+    return SimpleNamespace(_list=AsyncMock(), _id=EAppleAnalyticsClient._id,
+                           _rows=EAppleAnalyticsClient._rows, _download=AsyncMock(),
                            _clock=lambda: datetime(2026, 12, 3, tzinfo=UTC).timestamp())
 
 
@@ -67,7 +67,7 @@ async def pending(reader, client, observed="2026-11-29"):
 
 async def test_snapshot_zero_days_all_segments_later_ongoing_correction_and_restart():
     c, store = api(), Archive()
-    archive = DownloadHistory(c)
+    archive = EDownloadHistory(c)
     archive.store = store
     await pending(archive, c)
     configure(c, [("s", "ONE_TIME_SNAPSHOT"), ("o", "ONGOING")],
@@ -86,7 +86,7 @@ async def test_snapshot_zero_days_all_segments_later_ongoing_correction_and_rest
     assert await archive.total("issuer", "123", D("2026-11-26"), D("2026-12-01")) is None
     configure(c, [("o", "ONGOING")], {"o": [("next", "2026-12-02")]}, {"next": ["d"]})
     data["d"] = report(("2026-11-30", "Manual update", 4))
-    restarted = DownloadHistory(c)
+    restarted = EDownloadHistory(c)
     restarted.store = store
     assert await restarted.total("issuer", "123", D("2026-11-26"), D("2026-12-01")) == 8
     assert await restarted.total("issuer", "123", D("2026-11-28"), D("2026-11-30")) == 0
@@ -95,7 +95,7 @@ async def test_snapshot_zero_days_all_segments_later_ongoing_correction_and_rest
 
 async def test_unfinished_snapshot_resumes_without_committing_gap_or_duplicate_segments():
     c, store = api(), Archive()
-    reader = DownloadHistory(c)
+    reader = EDownloadHistory(c)
     reader.store = store
     await pending(reader, c)
     instances = {"s": [("one", "2026-12-01"), ("two", "2026-12-02")]}
@@ -121,12 +121,12 @@ async def test_invalid_or_incomplete_batch_never_becomes_zero(value):
         raw = report(("2026-11-29", "Future type" if value == "unknown event" else "Redownload", 1))
         c._download.return_value = raw.replace(b"123", b"456") if value == "wrong app" else raw
     with pytest.raises(AnalyticsCollectionError):
-        await DownloadHistory(c).total("issuer", "123", D("2026-11-28"), D("2026-11-29"))
+        await EDownloadHistory(c).total("issuer", "123", D("2026-11-28"), D("2026-11-29"))
 
 
 async def test_multi_date_snapshot_does_not_supersede_newer_ongoing_correction():
     c = api()
-    reader = DownloadHistory(c)
+    reader = EDownloadHistory(c)
     await pending(reader, c)
     configure(c, [("s", "ONE_TIME_SNAPSHOT"), ("o", "ONGOING")],
               {"s": [("early", "2026-12-01"), ("late", "2026-12-05")],
@@ -142,7 +142,7 @@ async def test_multi_date_snapshot_does_not_supersede_newer_ongoing_correction()
 
 async def test_thirty_days_of_sparse_ongoing_after_a_snapshot_remain_complete():
     c, store = api(), Archive()
-    reader = DownloadHistory(c)
+    reader = EDownloadHistory(c)
     reader.store = store
     anchor = D("2026-11-01")
     records = {"s": [("base", "2026-11-03")], "o": [("initial", "2026-11-03")]}
@@ -162,7 +162,7 @@ async def test_thirty_days_of_sparse_ongoing_after_a_snapshot_remain_complete():
         assert await reader.total("issuer", "123", anchor, anchor + timedelta(days=n)) == (5 if n == 0 else 7)
     # The first (D+1) value survives a full sweep with no replacement, including across process restarts.
     configure(c, [], {}, {})
-    restarted = DownloadHistory(c)
+    restarted = EDownloadHistory(c)
     restarted.store = store
     assert await restarted.total("issuer", "123", anchor, D("2026-12-01")) == 7
 
@@ -171,7 +171,7 @@ async def test_new_request_one_day_preliminary_does_not_establish_earlier_unobse
     c = api()
     configure(c, [("o", "ONGOING")], {"o": [("only", "2026-12-03")]}, {"only": ["a"]})
     c._download.return_value = report(("2026-12-02", "Redownload", 1))
-    reader = DownloadHistory(c)
+    reader = EDownloadHistory(c)
     assert await reader.total("issuer", "123", D("2026-12-01"), D("2026-12-01")) == 0
     assert await reader.total("issuer", "123", D("2026-11-30"), D("2026-12-01")) is None
 
@@ -182,7 +182,7 @@ async def test_expired_unread_snapshot_member_never_becomes_a_zero_history():
     chunks = {"early": [], "late": ["data"]}
     configure(c, [("s", "ONE_TIME_SNAPSHOT")], records, chunks)
     c._download.return_value = report(("2026-11-29", "First-time download", 2))
-    reader = DownloadHistory(c)
+    reader = EDownloadHistory(c)
     assert await reader.total("issuer", "123", D("2026-11-01"), D("2026-11-29")) is None
     records["s"].pop(0)
     c._clock = lambda: datetime(2026, 12, 10, tzinfo=UTC).timestamp()
@@ -191,7 +191,7 @@ async def test_expired_unread_snapshot_member_never_becomes_a_zero_history():
 
 async def test_late_snapshot_member_invalidates_old_coverage_even_if_its_segment_is_pending():
     c, store = api(), Archive()
-    reader = DownloadHistory(c)
+    reader = EDownloadHistory(c)
     reader.store = store
     await pending(reader, c)
     records = {"s": [("first", "2026-12-02")]}
@@ -216,7 +216,7 @@ async def test_late_snapshot_member_invalidates_old_coverage_even_if_its_segment
 
 async def test_ongoing_sweep_after_retention_gap_does_not_invent_missing_days():
     c = api()
-    reader = DownloadHistory(c)
+    reader = EDownloadHistory(c)
     c._clock = lambda: datetime(2026, 10, 3, tzinfo=UTC).timestamp()
     instances = {"o": [("first", "2026-10-01"), ("early", "2026-10-03")]}
     chunks = {"first": ["a"], "early": ["b"], "late": ["c"]}
@@ -233,7 +233,7 @@ async def test_ongoing_sweep_after_retention_gap_does_not_invent_missing_days():
 
 async def test_first_observation_of_truncated_old_snapshot_cannot_prove_historical_zeros():
     c = api()
-    reader = DownloadHistory(c)
+    reader = EDownloadHistory(c)
     configure(c, [("s", "ONE_TIME_SNAPSHOT")], {"s": [("last", "2026-12-05")]}, {"last": ["a"]})
     c._download.return_value = report(("2026-12-03", "First-time download", 3))
     for day in ("2027-01-05", "2027-01-08"):
@@ -266,7 +266,7 @@ def engagement(*rows):
 
 async def test_acquisition_shares_two_files_and_replaces_all_metrics_by_event_day():
     c, store = api(), Archive()
-    reader = DownloadHistory(c)
+    reader = EDownloadHistory(c)
     reader.store = store
     day = D("2026-11-30")
     reports = {"d": [("d1", "2026-12-02")], "e": [("e1", "2026-12-03")]}
@@ -285,7 +285,7 @@ async def test_acquisition_shares_two_files_and_replaces_all_metrics_by_event_da
     reports["e"].append(("fix", "2026-12-04"))
     c._clock = lambda: datetime(2026, 12, 6, tzinfo=UTC).timestamp()
     files["fix"] = engagement(("2026-11-30", "Impression", "Store", 15))
-    after = DownloadHistory(c)
+    after = EDownloadHistory(c)
     after.store = store
     assert await after.as_of("issuer", "123", day, day) == {
         "first_downloads": (day, 7), "redownloads": (day, 4),
@@ -301,7 +301,7 @@ async def test_old_download_archive_is_not_evidence_for_other_counts():
     store.data = {"d1": (D("2026-12-02"), False, {D("2026-11-30"): 9}),
                   "pending:" + scope: (D("2026-11-26"), False, {}),
                   "member:" + scope + ":d1": (D("2026-11-27"), False, {})}
-    reader = DownloadHistory(c)
+    reader = EDownloadHistory(c)
     reader.store = store
     files = {"d1": report(("2026-11-30", "First-time download", 9), ("2026-11-30", "Redownload", 2))}
     reports = {"d": [], "e": [("e1", "2026-12-03")]}
@@ -318,7 +318,7 @@ async def test_old_download_archive_is_not_evidence_for_other_counts():
 
 async def test_end_date_differs_between_download_and_discovery_and_stops_at_first_gap():
     c = api()
-    reader = DownloadHistory(c)
+    reader = EDownloadHistory(c)
     first, end = D("2026-11-29"), D("2026-11-30")
     reports = {"d": [("d1", "2026-12-02")], "e": [("e1", "2026-12-02")]}
     files = {"d1": report(("2026-11-29", "Redownload", 1), ("2026-11-30", "First-time download", 2)),
@@ -334,7 +334,7 @@ async def test_end_date_differs_between_download_and_discovery_and_stops_at_firs
 @pytest.mark.parametrize("failure", ["malformed", "deadline"])
 async def test_slow_or_invalid_downloads_keep_independent_discovery(failure):
     c = api()
-    reader = DownloadHistory(c)
+    reader = EDownloadHistory(c)
     day = D("2026-11-30")
     reports = {"d": [(f"d{i}", "2026-12-03") for i in range(4)], "e": [("e1", "2026-12-03")]}
     acquisition_reports(c, reports, {})
@@ -356,7 +356,7 @@ async def test_discovery_pending_separate_from_old_download_members_after_restar
     from hashlib import sha256
 
     c, store = api(), Archive()
-    reader = DownloadHistory(c)
+    reader = EDownloadHistory(c)
     reader.store = store
     scope = sha256(b"s").hexdigest()[:32]
     old = D("2026-11-24")
@@ -377,7 +377,7 @@ async def test_discovery_pending_separate_from_old_download_members_after_restar
     files.update(d=report(("2026-12-01", "Redownload", 1)), e=engagement(("2026-12-01", "Tap", "Store", 3)))
     await reader.as_of("issuer", "123", old, end)
     now += timedelta(days=3)
-    reader = DownloadHistory(c)
+    reader = EDownloadHistory(c)
     reader.store = store
     assert await reader.as_of("issuer", "123", old, end) == {
         "first_downloads": (end, 5), "impressions": (end, 0), "page_views": (end, 0)}

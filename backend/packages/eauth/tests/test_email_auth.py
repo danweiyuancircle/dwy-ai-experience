@@ -11,7 +11,7 @@ from sqlalchemy import MetaData, func, select
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from test_auth import VerifiedGoogle
 
-from dwy_auth import AuthError, AuthService, build_auth_tables, install_auth_routes
+from dwy_auth import AuthError, EAuthService, build_auth_tables, install_auth_routes
 
 PASSWORD = "correct horse battery staple"
 
@@ -38,7 +38,7 @@ async def email_environment(tmp_path):
         await connection.run_sync(tables.users.metadata.create_all)
     sessions = async_sessionmaker(engine, expire_on_commit=False)
     mailbox = Mailbox()
-    service = AuthService(
+    service = EAuthService(
         "adbox",
         sessions,
         tables,
@@ -147,7 +147,7 @@ async def test_scoping_failure_attempts_and_delivery_failure(email_environment):
     service, tables, sessions, mailbox = email_environment
     challenge = await service.send_email_code("person@example.com", "register")
     code = mailbox.messages[-1][1]
-    foreign = AuthService(
+    foreign = EAuthService(
         "rightflow",
         sessions,
         tables,
@@ -306,7 +306,7 @@ async def test_atomic_send_budget_and_login_limits(email_environment):
 async def test_eapi_sender_uses_transport_without_redis_or_internal_code_store():
     from dwyeapi.providers.email.base import EmailProviderBase
 
-    from dwy_auth import EapiEmailCodeSender
+    from dwy_auth import EEmailCodeSender
 
     class Provider(EmailProviderBase):
         async def _send(self, target, code, *, language="en"):
@@ -317,7 +317,7 @@ async def test_eapi_sender_uses_transport_without_redis_or_internal_code_store()
             raise AssertionError("SQL-backed authentication must not use Redis")
 
     provider = Provider(require_common_domain=False)
-    assert await EapiEmailCodeSender(provider).send("person@example.com", "123456", "register", language="zh")
+    assert await EEmailCodeSender(provider).send("person@example.com", "123456", "register", language="zh")
     assert provider.delivered == ("person@example.com", "123456", "zh")
 
 
@@ -338,7 +338,7 @@ async def test_migration_upgrades_populated_google_schema_without_changing_ids(t
     async with engine.begin() as connection:
         await connection.run_sync(legacy.create_all)
     sessions = async_sessionmaker(engine, expire_on_commit=False)
-    service = AuthService(
+    service = EAuthService(
         "adbox",
         sessions,
         tables,

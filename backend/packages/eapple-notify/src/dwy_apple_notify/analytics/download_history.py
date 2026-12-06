@@ -86,8 +86,8 @@ def _view(records, metric, evidence):
     return view
 
 
-class DownloadHistory:
-    """采集 Apple Standard 历史事件。绑定 AnalyticsStore 后，已读实例跨进程和 Apple 保留期保存。"""
+class EDownloadHistory:
+    """采集 Apple Standard 历史事件。绑定 EAnalyticsStore 后，已读实例跨进程和 Apple 保留期保存。"""
 
     def __init__(self, client):
         self.client = client

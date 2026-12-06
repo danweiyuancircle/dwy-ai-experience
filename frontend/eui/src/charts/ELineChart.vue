@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import CartesianChart from './CartesianChart.vue'
+import ECartesianChart from './ECartesianChart.vue'
 import type { ECartesianChartProps } from './types'
 
 const props = defineProps<ECartesianChartProps>()
 </script>
 
 <template>
-  <CartesianChart v-bind="props" kind="line" />
+  <ECartesianChart v-bind="props" kind="line" />
 </template>

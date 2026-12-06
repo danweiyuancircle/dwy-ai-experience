@@ -119,7 +119,7 @@ async def test_real_sdk_verifies_payment_and_refund_without_appid(key, event):
     async with client(key) as sdk:
         verified = (
             await api()
-            .WechatPayNotificationVerifier(config(), callback=sdk.callback)
+            .EWechatPayNotificationVerifier(config(), callback=sdk.callback)
             .verify(*envelope(key, event=event))
         )
     notice = api().wechatpay_notification_event(verified, scope="shop")
@@ -183,7 +183,7 @@ async def test_untrusted_callback_rejected_without_sensitive_error(key, mutation
         headers["Wechatpay-Signature"] = "WECHATPAY/SIGNTEST/secret"
     async with client(key) as sdk:
         with pytest.raises(api().WechatPayVerificationError) as error:
-            await api().WechatPayNotificationVerifier(config(), callback=sdk.callback).verify(headers, body)
+            await api().EWechatPayNotificationVerifier(config(), callback=sdk.callback).verify(headers, body)
     assert "secret" not in str(error.value) and "PRIVATE" not in str(error.value)
 
 
@@ -191,14 +191,14 @@ async def test_untrusted_callback_rejected_without_sensitive_error(key, mutation
 async def test_sdk_none_and_exception_are_safe():
     for callback in (lambda h, b: None, lambda h, b: (_ for _ in ()).throw(ValueError("PRIVATE"))):
         with pytest.raises(api().WechatPayVerificationError, match="verification failed"):
-            await api().WechatPayNotificationVerifier(config(), callback=callback).verify({}, b"{}")
+            await api().EWechatPayNotificationVerifier(config(), callback=callback).verify({}, b"{}")
 
 
 @pytest.mark.asyncio
 async def test_confirmed_and_callback_share_business_key_without_fabricated_official_id(key):
     async with client(key) as sdk:
         verified = (
-            await api().WechatPayNotificationVerifier(config(), callback=sdk.callback).verify(*envelope(key))
+            await api().EWechatPayNotificationVerifier(config(), callback=sdk.callback).verify(*envelope(key))
         )
     confirmed = api().ConfirmedWechatPayResult(
         event_type="TRANSACTION.SUCCESS",
@@ -368,7 +368,7 @@ async def test_installer_acknowledges_duplicates_but_retries_sink_failure_and_li
         api().install_wechatpay_notifications(
             app,
             config(),
-            verifier=api().WechatPayNotificationVerifier(config(), callback=callback),
+            verifier=api().EWechatPayNotificationVerifier(config(), callback=callback),
             sink=sink,
         )
         async with httpx.AsyncClient(
@@ -453,7 +453,7 @@ async def test_verifier_rejects_oversize_before_callback():
     with pytest.raises(api().WechatPayVerificationError):
         await (
             api()
-            .WechatPayNotificationVerifier(config(max_body_bytes=4), callback=callback)
+            .EWechatPayNotificationVerifier(config(max_body_bytes=4), callback=callback)
             .verify({}, b"12345")
         )
 
@@ -466,7 +466,7 @@ async def test_verifier_bounds_signature_header_before_sdk():
     with pytest.raises(api().WechatPayVerificationError):
         await (
             api()
-            .WechatPayNotificationVerifier(config(), callback=callback)
+            .EWechatPayNotificationVerifier(config(), callback=callback)
             .verify({"Wechatpay-Signature": "x" * 4097}, b"{}")
         )
 
@@ -474,7 +474,7 @@ async def test_verifier_bounds_signature_header_before_sdk():
 def test_installer_preserves_lifecycle_and_refuses_conflicting_routes():
     app = FastAPI()
     lifespan = app.router.lifespan_context
-    verifier = api().WechatPayNotificationVerifier(config(), callback=lambda h, b: None)
+    verifier = api().EWechatPayNotificationVerifier(config(), callback=lambda h, b: None)
 
     async def sink(event):
         return True

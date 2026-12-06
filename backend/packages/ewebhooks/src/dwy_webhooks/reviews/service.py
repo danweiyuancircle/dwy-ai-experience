@@ -5,7 +5,7 @@ import asyncio
 from dwyeapi.logger import get_logger
 
 
-class ReviewMonitor:
+class EReviewMonitor:
     """只编排完整采集与原子提交；与 Discord 投递消费者独立执行。"""
 
     def __init__(self, config, store, client):

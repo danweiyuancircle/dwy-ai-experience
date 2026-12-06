@@ -7,9 +7,9 @@ from typing import Annotated, Literal
 from uuid import UUID
 
 from dwy_auth.contracts import AuthPrincipal, SessionTokens
-from dwy_auth.email_auth import EapiEmailCodeSender, EmailAuthConfig, resolve_email_language
+from dwy_auth.email_auth import EEmailCodeSender, EmailAuthConfig, resolve_email_language
 from dwy_auth.models import AuthError
-from dwy_auth.runtime import AuthRuntime
+from dwy_auth.runtime import EAuthRuntime
 from fastapi import APIRouter, Depends, FastAPI, Header, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
@@ -20,7 +20,7 @@ from dwyeapi.response import ApiResponse
 
 __all__ = [
     "AuthBinding",
-    "EapiEmailCodeSender",
+    "EEmailCodeSender",
     "EmailAuthConfig",
     "create_principal_dependency",
     "install_runtime_auth",
@@ -161,7 +161,7 @@ class _Refresh(_AdmissionRequest):
     refresh_token: str = Field(min_length=1, max_length=8192, repr=False)
 
 
-class AuthRequestLimitMiddleware:
+class EAuthRequestLimitMiddleware:
     """认证请求按实际接收字节限长, 避免模型校验前解析无界 JSON; 业务接口不受影响。"""
 
     def __init__(self, app: ASGIApp, *, prefix: str, maximum: int = 163840):
@@ -214,7 +214,7 @@ class AuthRequestLimitMiddleware:
 class AuthBinding:
     """宿主自行选择哪些接口使用身份依赖; 此对象不授予任何业务权限。"""
 
-    runtime: AuthRuntime
+    runtime: EAuthRuntime
     require_principal: Callable[..., Awaitable[AuthPrincipal]]
     optional_principal: Callable[..., Awaitable[AuthPrincipal | None]]
 
@@ -234,7 +234,7 @@ async def _token_payload(tokens: SessionTokens, profile_loader) -> ApiResponse:
 
 
 async def _reauthenticate(
-    runtime: AuthRuntime,
+    runtime: EAuthRuntime,
     body: _Reauthentication,
     purpose: str,
     request: Request,
@@ -265,7 +265,7 @@ async def _reauthenticate(
 
 
 def create_principal_dependency(
-    runtime: AuthRuntime, *, optional: bool = False, authorization_limit: int = 8192
+    runtime: EAuthRuntime, *, optional: bool = False, authorization_limit: int = 8192
 ) -> Callable[..., Awaitable[AuthPrincipal | None]]:
     """缺失凭据可选匿名; 重复、无效或跨应用凭据始终拒绝, 避免静默降级。"""
     if not 1 <= authorization_limit <= 16384:
@@ -298,7 +298,7 @@ def create_principal_dependency(
 
 def install_runtime_auth(
     app: FastAPI,
-    runtime: AuthRuntime,
+    runtime: EAuthRuntime,
     *,
     profile_loader: Callable[[AuthPrincipal], Awaitable[BaseModel | dict[str, object]]],
     prefix: str = "/api/v1/auth",
@@ -307,7 +307,7 @@ def install_runtime_auth(
     """装配邮箱/第三方认证与可替换会话; 应用资料通过宿主回调返回, 数据库迁移另行执行。"""
     if not prefix.startswith("/") or prefix.endswith("/") or len(prefix) > 128:
         raise ValueError("Invalid authentication route prefix")
-    app.add_middleware(AuthRequestLimitMiddleware, prefix=prefix)
+    app.add_middleware(EAuthRequestLimitMiddleware, prefix=prefix)
     require = create_principal_dependency(runtime, authorization_limit=authorization_limit)
     optional = create_principal_dependency(runtime, optional=True, authorization_limit=authorization_limit)
     principal_dependency = Annotated[AuthPrincipal, Depends(require)]

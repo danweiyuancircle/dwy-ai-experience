@@ -6,8 +6,8 @@ from pydantic import ValidationError
 
 from dwy_apple_notify.ratings import (
     AppleRating,
-    AppleRatingClient,
     AppleRatingsConfig,
+    EAppleRatingClient,
     RatingApp,
     RatingCollectionError,
 )
@@ -74,7 +74,7 @@ async def test_lookup_uses_all_version_fields_and_configured_scope():
         )
 
     async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as http:
-        client = AppleRatingClient(config(), client=http)
+        client = EAppleRatingClient(config(), client=http)
         assert await client.get_rating("123", "cn") == AppleRating(count=3, average=4.6666666667)
         assert str(requests[0].url) == "https://itunes.apple.com/lookup?id=123&country=cn"
         with pytest.raises(RatingCollectionError, match="rating_unknown_scope"):
@@ -103,7 +103,7 @@ async def test_lookup_invalid_payload_never_returns_zero(payload):
         )
     ) as http:
         with pytest.raises(RatingCollectionError, match="rating_invalid_response"):
-            await AppleRatingClient(config(), client=http).get_rating("123", "cn")
+            await EAppleRatingClient(config(), client=http).get_rating("123", "cn")
 
 
 @pytest.mark.parametrize("status", [301, 404, 429, 500])
@@ -116,7 +116,7 @@ async def test_lookup_http_failures_are_safe_and_not_retried(status):
 
     async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as http:
         with pytest.raises(RatingCollectionError, match="rating_http_error"):
-            await AppleRatingClient(config(), client=http).get_rating("123", "cn")
+            await EAppleRatingClient(config(), client=http).get_rating("123", "cn")
     assert len(calls) == 1
 
 
@@ -131,7 +131,7 @@ async def test_lookup_timeout_malformed_and_oversized_response():
     ]:
         async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as http:
             with pytest.raises(RatingCollectionError, match=code):
-                await AppleRatingClient(config(), client=http).get_rating("123", "cn")
+                await EAppleRatingClient(config(), client=http).get_rating("123", "cn")
 
 
 async def test_lookup_deeply_nested_json_is_an_invalid_response():
@@ -140,4 +140,4 @@ async def test_lookup_deeply_nested_json_is_an_invalid_response():
         transport=httpx.MockTransport(lambda request: httpx.Response(200, content=content)),
     ) as http:
         with pytest.raises(RatingCollectionError, match="rating_invalid_response"):
-            await AppleRatingClient(config(), client=http).get_rating("123", "cn")
+            await EAppleRatingClient(config(), client=http).get_rating("123", "cn")

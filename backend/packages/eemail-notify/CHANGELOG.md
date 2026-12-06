@@ -1,5 +1,9 @@
 # dwy-email-notify
 
+## 0.2.0 - 2026-12-06
+
+- 依赖 dwy-notify 0.4.0 和 dwyeapi 0.13.0，邮件通知路由使用新版 ENotificationRelay。
+
 ## 0.1.2 - 2026-11-10
 
 - 邮件 Webhook 默认头像与 Apple 通知统一引用共享图标目录的固定公开提交，不改变验签、消息内容、去重及自定义展示。

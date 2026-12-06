@@ -12,10 +12,10 @@ import 'models.dart';
 /// 完成语义的平台约束：`completePurchase` 必须持有插件原始 `PurchaseDetails`
 /// （iOS 要用原交易 finish），因此本 adapter 维护主订阅并缓存未完成的原始
 /// 交易；业务层看到的 `DwyPurchase` 只是映射快照，不含平台对象。
-class InAppPurchaseAdapter implements DwyBillingAdapter {
+class EInAppPurchaseAdapter implements DwyBillingAdapter {
   /// [platform] 供测试注入 Fake；生产构造访问门面单例，由它完成
   /// 各商店平台实现（pigeon 注册发生在 instance getter）后再取平台实例。
-  InAppPurchaseAdapter([InAppPurchasePlatform? platform])
+  EInAppPurchaseAdapter([InAppPurchasePlatform? platform])
     : _platform = platform ?? _connectDefault() {
     // 主订阅在构造时建立：商店实现是广播流，晚订阅会漏掉本会话已发生的事件；
     // 无监听者时向广播控制器 add 是空操作，常驻订阅没有额外开销。

@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 import dwy_notify
 import requests
-from dwy_notify import NotificationAppearance, NotificationConfig, Notifier
+from dwy_notify import NotificationAppearance, NotificationConfig, ENotifier
 
 import dwy_webhooks
 from dwy_webhooks.appearance import notification_appearance
@@ -31,7 +31,7 @@ async def main():
         response._content = b'{"id": "123456789012345679"}'
         return response
 
-    notifier = Notifier(NotificationConfig(targets={"ops": "discord://123456789/wheel-test-token"}))
+    notifier = ENotifier(NotificationConfig(targets={"ops": "discord://123456789/wheel-test-token"}))
     with patch("dwy_notify._transport.post", post):
         try:
             await notifier.send("缺少名称")
@@ -57,7 +57,7 @@ async def main():
         assert result.success
         assert seen[-1]["username"] == "自定义" and "avatar_url" not in seen[-1]
         url = "https://discord.com/api/webhooks/123456789/wheel-test-token"
-        old = Notifier(legacy_discord_config(url))
+        old = ENotifier(legacy_discord_config(url))
         upgraded = configured_notifier(NotificationSettings(discord_webhook_url=url))
         assert old.target_fingerprint("discord") == upgraded.target_fingerprint("discord")
         assert (await upgraded.send("旧配置", default_appearance=notification_appearance("resend"))).success

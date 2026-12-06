@@ -6,7 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_asyn
 
 from dwyeapi.database import Base
 from dwyeapi.tasks.model import Task, TaskStatus
-from dwyeapi.tasks.registry import TaskRegistry
+from dwyeapi.tasks.registry import ETaskRegistry
 from dwyeapi.tasks.schema import TaskCreate, TaskResponse
 from dwyeapi.tasks.service import (
     append_task_log,
@@ -365,7 +365,7 @@ class TestTaskRegistry:
 
     def test_register_and_get(self):
         """Registered function should be retrievable."""
-        reg = TaskRegistry()
+        reg = ETaskRegistry()
 
         @reg.register("my_task")
         async def my_task(ctx, params):
@@ -375,12 +375,12 @@ class TestTaskRegistry:
 
     def test_get_unregistered_returns_none(self):
         """Unregistered task type should return None."""
-        reg = TaskRegistry()
+        reg = ETaskRegistry()
         assert reg.get("nonexistent") is None
 
     def test_list_types(self):
         """Should list all registered types sorted."""
-        reg = TaskRegistry()
+        reg = ETaskRegistry()
 
         @reg.register("beta")
         async def beta(ctx, params):
@@ -394,7 +394,7 @@ class TestTaskRegistry:
 
     def test_has(self):
         """has() should return True for registered types."""
-        reg = TaskRegistry()
+        reg = ETaskRegistry()
 
         @reg.register("exists")
         async def exists(ctx, params):
@@ -405,7 +405,7 @@ class TestTaskRegistry:
 
     def test_duplicate_registration_raises(self):
         """Registering the same task_type twice should raise ValueError."""
-        reg = TaskRegistry()
+        reg = ETaskRegistry()
 
         @reg.register("dup")
         async def first(ctx, params):

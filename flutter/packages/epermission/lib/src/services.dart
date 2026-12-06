@@ -6,12 +6,12 @@ import 'plugin_adapters.dart';
 
 /// 无界面的权限门面。只在调用方明确调用 [request] 时才可能弹系统框。
 ///
-/// 默认走 [PermissionHandlerAdapter]（`permission_handler` 13.0.2）。
-/// 测试用 [DwyPermissions.withAdapter] 注入 Fake，不触盖平台插件。
-class DwyPermissions {
-  DwyPermissions() : _adapter = const PermissionHandlerAdapter();
+/// 默认走 [EPermissionHandlerAdapter]（`permission_handler` 13.0.2）。
+/// 测试用 [EPermissions.withAdapter] 注入 Fake，不触盖平台插件。
+class EPermissions {
+  EPermissions() : _adapter = const EPermissionHandlerAdapter();
 
-  DwyPermissions.withAdapter(this._adapter);
+  EPermissions.withAdapter(this._adapter);
 
   final DwyPermissionAdapter _adapter;
 

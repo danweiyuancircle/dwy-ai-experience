@@ -8,7 +8,7 @@ import 'package:dwy_log/dwy_log.dart';
 
 Future<void> main() async {
   final directory = await Directory.systemTemp.createTemp('my-app-diagnostics-');
-  final log = await DwyLogger.open(DwyLogConfig(
+  final log = await ELogger.open(DwyLogConfig(
     directory: directory,
   ));
   try {
@@ -33,7 +33,7 @@ Future<void> main() async {
 - 默认保留 7 天，过期归档在打开、轮转、显式 flush 和导出时清理。
 - `flush()` 等待此前队列并刷新同一个文件句柄，不关闭重开 backend。写入、轮转或清理失败向当前调用者传出；会话随后拒绝新操作并以 `DwyLogUnavailable.cause` 保留根因，`close()` 仍尝试释放文件。
 - 导出创建新的快照子目录，不覆盖文件、不自动分享。宿主负责分享与清理；通过实际路径解析拒绝日志目录内部、`..` 和符号链接别名。
-- `DwyLogFileOperations` 是文件操作注入点，默认使用 Dart 文件 API；替代实现必须在 Future 完成前结束自己持有的工作。
+- `ELogFileOperations` 是文件操作注入点，默认使用 Dart 文件 API；替代实现必须在 Future 完成前结束自己持有的工作。
 
 ## 文件输出边界
 

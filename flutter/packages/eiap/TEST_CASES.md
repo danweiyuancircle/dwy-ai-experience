@@ -1,7 +1,7 @@
 # dwy_iap 测试用例
 
 对应 `test/billing_test.dart`（门面契约，Fake adapter）与
-`test/plugin_adapter_test.dart`（`InAppPurchaseAdapter` 映射与缓存，平台 Fake）；
+`test/plugin_adapter_test.dart`（`EInAppPurchaseAdapter` 映射与缓存，平台 Fake）；
 真实商店弹窗、恢复时序由业务 App 真机验收覆盖，不在本包测试范围。
 
 ## 门面（billing_test.dart）

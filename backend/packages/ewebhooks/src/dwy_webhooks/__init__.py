@@ -7,15 +7,15 @@ from .fastapi import WebhookRuntime, WebhookSinks, install_webhooks
 from .validation import validate_discord_webhook_url
 
 __all__ = [
-    "DiscordWebhookSender", "WebhookConfig", "WebhookDeliveryError", "WebhookEvent",
+    "EDiscordWebhookSender", "WebhookConfig", "WebhookDeliveryError", "WebhookEvent",
     "WebhookRuntime", "WebhookSinks", "install_webhooks", "validate_discord_webhook_url",
 ]
 
 
 def __getattr__(name: str):
     """核心导入不强制安装 Discord SDK；只有使用发送能力才加载该 extra。"""
-    if name == "DiscordWebhookSender":
-        from .discord import DiscordWebhookSender
+    if name == "EDiscordWebhookSender":
+        from .discord import EDiscordWebhookSender
 
-        return DiscordWebhookSender
+        return EDiscordWebhookSender
     raise AttributeError(name)

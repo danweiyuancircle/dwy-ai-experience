@@ -5,7 +5,10 @@ description: 使用或排查 DWY 自有 Vue 基础包，包括 EUI、EKIT、后�
 
 # Vue 自有基础包
 
-使用 EUI 的项目只通过 E 前缀组件组合页面。按安装版本核实公开入口；旧包导出无 E 前缀时，使用导入别名（如 `import { PagedTable as EPagedTable } from '@dwydev/admin-kit/components'`），模板用 `<EPagedTable>`。不要为改名新增包装组件。
+**命名审查必检**：`E` 代表 Easy。所有自有 UI 组件使用大写 `E` 加 PascalCase 名称，例如 `EText`、`EPageTable`。新增组件的文件名（去掉 `.vue`）、组件名、公开导出名和模板标签必须一致；出现 `eText`、`PageTable` 等写法时，须修正后才能通过评审。
+自有工具类同样使用大写 `E` 加 PascalCase；直接调用的第三方类保留原名。
+
+使用 EUI 的项目只通过 E 前缀组件组合页面。按安装版本核实公开入口；当前源码直接使用 E 前缀公开导出（如 `import { EPageTable } from '@dwydev/admin-kit/components'`），模板用 `<EPageTable>`。不要为改名新增包装组件。
 
 ## 先确认实际依赖
 

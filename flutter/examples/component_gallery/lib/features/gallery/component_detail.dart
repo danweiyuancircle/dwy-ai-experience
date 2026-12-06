@@ -28,7 +28,7 @@ class _ComponentDetailState extends State<ComponentDetail> {
     final theme = CupertinoTheme.of(context);
     final secondary = CupertinoColors.secondaryLabel.resolveFrom(context);
     return SingleChildScrollView(
-      padding: EdgeInsets.all(DwyTheme.tokensOf(context).pageInset),
+      padding: EdgeInsets.all(ETheme.tokensOf(context).pageInset),
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 920),
@@ -86,7 +86,7 @@ class _ComponentDetailState extends State<ComponentDetail> {
                   _code(context, entry.code),
                   Row(
                     children: [
-                      DwyButton(
+                      EButton(
                         label: '复制示例',
                         variant: DwyButtonVariant.secondary,
                         icon: CupertinoIcons.doc_on_doc,
@@ -126,7 +126,7 @@ class _ComponentDetailState extends State<ComponentDetail> {
           if (value != null) setState(() => _state = value);
         },
       ),
-      DwyButton(
+      EButton(
         label: '重置示例',
         variant: DwyButtonVariant.subtle,
         onPressed: () => setState(() => _resets++),
@@ -154,7 +154,7 @@ class _ComponentDetailState extends State<ComponentDetail> {
     decoration: BoxDecoration(
       color: CupertinoColors.tertiarySystemFill.resolveFrom(context),
       borderRadius: BorderRadius.circular(
-        DwyTheme.tokensOf(context).controlRadius,
+        ETheme.tokensOf(context).controlRadius,
       ),
     ),
     child: SingleChildScrollView(

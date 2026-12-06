@@ -20,11 +20,11 @@ class _ImageExamplesState extends State<ImageExamples> {
   static var _nextOwner = 0;
   final _owner = _nextOwner++;
   final _url = TextEditingController();
-  final _asset = DwyImageSource.asset('assets/sample.png');
-  final _memory = DwyImageSource.memory(galleryImageBytes);
-  final _invalid = DwyImageSource.memory(Uint8List.fromList([0, 1, 2]));
-  final Map<String, DwyImageCache> _caches = {};
-  DwyImageSource? _network;
+  final _asset = EImageSource.asset('assets/sample.png');
+  final _memory = EImageSource.memory(galleryImageBytes);
+  final _invalid = EImageSource.memory(Uint8List.fromList([0, 1, 2]));
+  final Map<String, EImageCache> _caches = {};
+  EImageSource? _network;
   Future<void>? _clearing;
   var _scope = 'a';
   var _decodeSize = 192.0;
@@ -116,7 +116,7 @@ class _ImageExamplesState extends State<ImageExamples> {
         },
       ),
       const SizedBox(height: 16),
-      DwyButton(
+      EButton(
         label: _repaired ? '恢复无效演示数据' : '修复演示数据',
         variant: DwyButtonVariant.secondary,
         onPressed: () => setState(() => _repaired = !_repaired),
@@ -131,7 +131,7 @@ class _ImageExamplesState extends State<ImageExamples> {
       const SizedBox(height: 12),
       const Text('可用 tool/image_fixture.dart 启动本机服务。不要在演示地址中填写凭据或敏感内容。'),
       const SizedBox(height: 12),
-      DwyTextField(
+      ETextField(
         key: const Key('image-url'),
         controller: _url,
         label: '图片 URL',
@@ -159,8 +159,8 @@ class _ImageExamplesState extends State<ImageExamples> {
               });
             },
           ),
-          DwyButton(label: '加载网络图片', onPressed: _busy ? null : _load),
-          DwyButton(
+          EButton(label: '加载网络图片', onPressed: _busy ? null : _load),
+          EButton(
             label: '清理当前 scope',
             variant: DwyButtonVariant.secondary,
             loading: _busy,
@@ -192,7 +192,7 @@ class _ImageExamplesState extends State<ImageExamples> {
 
   Widget _sample(
     String label,
-    DwyImageSource source,
+    EImageSource source,
     double width, {
     bool showErrorDemo = false,
   }) => SizedBox(
@@ -208,10 +208,10 @@ class _ImageExamplesState extends State<ImageExamples> {
   );
 
   Widget _image(
-    DwyImageSource source,
+    EImageSource source,
     double width, {
     bool showErrorDemo = false,
-  }) => DwyImage(
+  }) => EImage(
     source: source,
     width: width,
     height: 160,
@@ -257,10 +257,10 @@ class _ImageExamplesState extends State<ImageExamples> {
     }
     final cache = _caches.putIfAbsent(
       _scope,
-      () => DwyImageCache(namespace: 'component_gallery_${_owner}_$_scope'),
+      () => EImageCache(namespace: 'component_gallery_${_owner}_$_scope'),
     );
     setState(() {
-      _network = DwyImageSource.network(uri, cache: cache);
+      _network = EImageSource.network(uri, cache: cache);
       _status = '使用 Scope ${_scope.toUpperCase()}；加载失败可点击图片内的重试。';
     });
   }

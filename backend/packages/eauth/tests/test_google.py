@@ -4,7 +4,7 @@ import time
 
 import pytest
 
-from dwy_auth import AuthError, GoogleConfig, OfficialGoogleVerifier
+from dwy_auth import AuthError, GoogleConfig, EOfficialGoogleVerifier
 
 CLIENT_ID = "12345-sample.apps.googleusercontent.com"
 
@@ -44,7 +44,7 @@ def signed_token(monkeypatch):
 
 
 async def test_official_signature_verifier_accepts_expected_audience(signed_token):
-    identity = await OfficialGoogleVerifier(GoogleConfig(client_id=CLIENT_ID)).verify(signed_token())
+    identity = await EOfficialGoogleVerifier(GoogleConfig(client_id=CLIENT_ID)).verify(signed_token())
     assert identity.subject == "google-stable-subject"
     assert identity.email == "person@example.com"
 
@@ -62,7 +62,7 @@ async def test_official_signature_verifier_accepts_expected_audience(signed_toke
 )
 async def test_official_verifier_rejects_wrong_claims(signed_token, changes):
     with pytest.raises(AuthError) as error:
-        await OfficialGoogleVerifier(GoogleConfig(client_id=CLIENT_ID)).verify(signed_token(**changes))
+        await EOfficialGoogleVerifier(GoogleConfig(client_id=CLIENT_ID)).verify(signed_token(**changes))
     assert error.value.status_code == 401
 
 
@@ -71,13 +71,13 @@ async def test_official_verifier_rejects_tampered_signature(signed_token):
     header, payload, signature = original.split(".")
     signature = ("A" if signature[0] != "A" else "B") + signature[1:]
     with pytest.raises(AuthError):
-        await OfficialGoogleVerifier(GoogleConfig(client_id=CLIENT_ID)).verify(
+        await EOfficialGoogleVerifier(GoogleConfig(client_id=CLIENT_ID)).verify(
             ".".join([header, payload, signature])
         )
 
 
 async def test_unverified_email_is_not_stored_as_verified_profile(signed_token):
-    identity = await OfficialGoogleVerifier(GoogleConfig(client_id=CLIENT_ID)).verify(
+    identity = await EOfficialGoogleVerifier(GoogleConfig(client_id=CLIENT_ID)).verify(
         signed_token(email_verified=False),
     )
     assert identity.email is None
@@ -92,6 +92,6 @@ async def test_network_failure_is_retryable_sanitized_error(monkeypatch):
 
     monkeypatch.setattr(id_token, "verify_oauth2_token", unavailable)
     with pytest.raises(AuthError) as error:
-        await OfficialGoogleVerifier(GoogleConfig(client_id=CLIENT_ID)).verify("secret-token")
+        await EOfficialGoogleVerifier(GoogleConfig(client_id=CLIENT_ID)).verify("secret-token")
     assert error.value.status_code == 503
     assert "secret" not in str(error.value)

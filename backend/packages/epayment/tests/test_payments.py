@@ -4,7 +4,7 @@ import pytest
 from dwyeapi.exceptions import BusinessError
 from sqlalchemy import func, select
 
-from dwy_payment import NoOpPaymentHook, PaymentConfig, PaymentService
+from dwy_payment import ENoOpPaymentHook, EPaymentService, PaymentConfig
 from dwy_payment.config import WechatPayConfig
 from dwy_payment.errors import PaymentChannelError
 from dwy_payment.events import (
@@ -41,7 +41,7 @@ class Gateway:
 
 
 def service(db, gateway):
-    return PaymentService(db, gateway, NoOpPaymentHook(), PaymentConfig())
+    return EPaymentService(db, gateway, ENoOpPaymentHook(), PaymentConfig())
 
 
 async def test_same_key_reuses_order_and_conflicting_parameters_fail(payment_db):

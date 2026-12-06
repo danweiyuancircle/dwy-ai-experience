@@ -10,7 +10,7 @@ void main() {
     (tester) async {
       await tester.pumpWidget(host());
       await tester.pumpAndSettle();
-      expect(find.byType(DwyImage), findsNWidgets(3));
+      expect(find.byType(EImage), findsNWidgets(3));
       expect(find.text('网络图片尚未加载'), findsOneWidget);
       await tester.ensureVisible(find.text('重试解码'));
       await tester.tap(find.text('重试解码'));
@@ -39,7 +39,7 @@ void main() {
     await tester.tap(find.text('加载网络图片'));
     await tester.pump();
     expect(find.text('请输入不含账户信息和片段的完整 HTTP(S) 图片地址。'), findsOneWidget);
-    expect(find.byType(DwyImage), findsNWidgets(3));
+    expect(find.byType(EImage), findsNWidgets(3));
     await tester.ensureVisible(find.text('清理当前 scope'));
     await tester.tap(find.text('清理当前 scope'));
     await tester.pump();
@@ -61,7 +61,7 @@ void main() {
 }
 
 Widget host({double textScale = 1}) => CupertinoApp(
-  theme: DwyTheme.create(brightness: Brightness.light),
+  theme: ETheme.create(brightness: Brightness.light),
   home: CupertinoPageScaffold(
     child: MediaQuery(
       data: MediaQueryData(textScaler: TextScaler.linear(textScale)),

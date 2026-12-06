@@ -7,8 +7,8 @@ import 'models.dart';
 ///
 /// 宿主必须自己声明 Info.plist 用途文案和 Android 权限，并只打开实际使用的
 /// iOS 权限宏。本类不改宿主工程。Android `compileSdk` 需 37。
-class PermissionHandlerAdapter implements DwyPermissionAdapter {
-  const PermissionHandlerAdapter();
+class EPermissionHandlerAdapter implements DwyPermissionAdapter {
+  const EPermissionHandlerAdapter();
 
   @override
   Future<DwyPermissionStatus> statusOf(DwyPermissionKind kind) async =>

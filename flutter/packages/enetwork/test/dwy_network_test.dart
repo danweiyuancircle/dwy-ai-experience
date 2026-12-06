@@ -9,7 +9,7 @@ import 'package:test/test.dart';
 
 void main() {
   late HttpServer server;
-  late DwyHttpClient client;
+  late EHttpClient client;
   late Directory directory;
   final received = <HttpRequest>[];
 
@@ -54,7 +54,7 @@ void main() {
       }
       await request.response.close();
     });
-    client = DwyHttpClient(
+    client = EHttpClient(
       DwyHttpConfig(baseUrl: Uri.parse('http://127.0.0.1:${server.port}/')),
     );
   });
@@ -96,7 +96,7 @@ void main() {
           ),
         ),
       );
-      final cancellation = DwyRequestCancellation();
+      final cancellation = ERequestCancellation();
       final request = client.request<Object?>(
         'slow',
         decode: (value) => value,
@@ -150,7 +150,7 @@ void main() {
       throwsA(isA<DwyNetworkException>()),
     );
     expect(received.where((request) => request.uri.path == '/fail').length, 1);
-    final short = DwyHttpClient(
+    final short = EHttpClient(
       DwyHttpConfig(
         baseUrl: Uri.parse('http://127.0.0.1:${server.port}/'),
         receiveTimeout: const Duration(milliseconds: 20),
@@ -214,7 +214,7 @@ void main() {
       client.download('fail', parent: directory),
       throwsA(isA<DwyNetworkException>()),
     );
-    final cancellation = DwyRequestCancellation()..cancel();
+    final cancellation = ERequestCancellation()..cancel();
     await expectLater(
       client.download('slow', parent: directory, cancellation: cancellation),
       throwsA(isA<DwyNetworkException>()),
@@ -254,13 +254,13 @@ void main() {
   test(
     'network diagnostics omit request credentials, queries and bodies',
     () async {
-      final logger = await DwyLogger.open(
+      final logger = await ELogger.open(
         DwyLogConfig(
           directory: Directory('${directory.path}/logs'),
           minimumLevel: DwyLogLevel.debug,
         ),
       );
-      final logged = DwyHttpClient(
+      final logged = EHttpClient(
         DwyHttpConfig(
           baseUrl: Uri.parse('http://127.0.0.1:${server.port}/'),
           headers: {'Authorization': 'Bearer header-secret'},
@@ -308,13 +308,13 @@ void main() {
   test(
     'response diagnostics cannot turn an accepted POST into failure',
     () async {
-      final logger = await DwyLogger.open(
+      final logger = await ELogger.open(
         DwyLogConfig(
           directory: Directory('${directory.path}/post-logs'),
           minimumLevel: DwyLogLevel.debug,
         ),
       );
-      final logged = DwyHttpClient(
+      final logged = EHttpClient(
         DwyHttpConfig(baseUrl: Uri.parse('http://127.0.0.1:${server.port}/')),
         logger: logger,
       );
@@ -350,11 +350,11 @@ void main() {
   test(
     'HTTP and cancellation failures survive an unavailable diagnostic sink',
     () async {
-      final logger = await DwyLogger.open(
+      final logger = await ELogger.open(
         DwyLogConfig(directory: Directory('${directory.path}/failed-logs')),
       );
       await logger.close();
-      final logged = DwyHttpClient(
+      final logged = EHttpClient(
         DwyHttpConfig(baseUrl: Uri.parse('http://127.0.0.1:${server.port}/')),
         logger: logger,
       );
@@ -371,7 +371,7 @@ void main() {
             ),
           ),
         );
-        final cancellation = DwyRequestCancellation()..cancel();
+        final cancellation = ERequestCancellation()..cancel();
         await expectLater(
           logged.request<Object?>(
             'slow',

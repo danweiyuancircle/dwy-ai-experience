@@ -4,11 +4,11 @@
 """
 
 from dwy_payment.constants import CHANNEL_WECHAT
-from dwy_payment.gateways.unconfigured import UnconfiguredGateway
+from dwy_payment.gateways.unconfigured import EUnconfiguredGateway
 from dwy_payment.protocols import PaymentGateway
 
 
-class ChannelHub:
+class EChannelHub:
     """已启用渠道的表。缺的名字返回未配置占位,不在这里连外网。"""
 
     def __init__(self, channels: dict[str, PaymentGateway]) -> None:
@@ -54,4 +54,4 @@ class ChannelHub:
         Returns:
             PaymentGateway: 对应实现,或未配置占位。
         """
-        return self._channels.get(channel, UnconfiguredGateway())
+        return self._channels.get(channel, EUnconfiguredGateway())

@@ -5,11 +5,11 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   test('brand and brightness configure the standalone Cupertino theme', () {
     const brand = DwyBrand(primary: Color(0xFF0F766E), fontFamily: 'Example');
-    final CupertinoThemeData light = DwyTheme.create(
+    final CupertinoThemeData light = ETheme.create(
       brightness: Brightness.light,
       brand: brand,
     );
-    final dark = DwyTheme.create(brightness: Brightness.dark, brand: brand);
+    final dark = ETheme.create(brightness: Brightness.dark, brand: brand);
     expect(light.brightness, Brightness.light);
     expect(dark.brightness, Brightness.dark);
     expect(light.primaryColor, brand.primary);
@@ -22,7 +22,7 @@ void main() {
     for (final brightness in Brightness.values) {
       await tester.pumpWidget(
         CupertinoApp(
-          theme: DwyTheme.create(brightness: brightness),
+          theme: ETheme.create(brightness: brightness),
           home: const CupertinoPageScaffold(child: Text('Preview')),
         ),
       );

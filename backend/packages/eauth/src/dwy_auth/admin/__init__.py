@@ -2,11 +2,11 @@
 
 from .config import AdminAuthConfig
 from .http import AdminAuthBinding, install_admin_auth
-from .service import COOKIE_NAME, AdminAuth, AdminSession
+from .service import COOKIE_NAME, AdminSession, EAdminAuth
 
 __all__ = [
     "COOKIE_NAME",
-    "AdminAuth",
+    "EAdminAuth",
     "AdminAuthBinding",
     "AdminAuthConfig",
     "AdminSession",

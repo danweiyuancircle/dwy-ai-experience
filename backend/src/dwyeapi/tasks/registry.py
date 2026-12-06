@@ -9,7 +9,7 @@ from typing import Any
 TaskFunction = Callable[..., Coroutine[Any, Any, Any]]
 
 
-class TaskRegistry:
+class ETaskRegistry:
     """把 task_type 字符串映射到异步函数的单例注册表。
 
     用法::
@@ -79,5 +79,5 @@ class TaskRegistry:
 
 
 # 模块级单例
-registry = TaskRegistry()
+registry = ETaskRegistry()
 register = registry.register

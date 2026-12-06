@@ -1,23 +1,23 @@
-"""ResendEmailProvider:缺 extra 友好报错 + mock SDK 测 _send(不打真实网络)。"""
+"""EResendEmailProvider:缺 extra 友好报错 + mock SDK 测 _send(不打真实网络)。"""
 
 import sys
 from unittest.mock import AsyncMock, patch
 
 import pytest
 
-from dwyeapi.providers.email.resend import ResendEmailProvider
+from dwyeapi.providers.email.resend import EResendEmailProvider
 
 
 class TestResendImportError:
     def test_missing_resend_package_raises_friendly_error(self):
-        """模拟 `resend` 包未安装,构造 ResendEmailProvider 应抛 ImportError 并带安装提示。"""
+        """模拟 `resend` 包未安装,构造 EResendEmailProvider 应抛 ImportError 并带安装提示。"""
         original = sys.modules.pop("resend", None)
         try:
             with (
                 patch.dict(sys.modules, {"resend": None}),
                 pytest.raises(ImportError, match=r"dwyeapi\[email-resend\]"),
             ):
-                ResendEmailProvider(api_key="x", from_email="a@b.com", subject="t")
+                EResendEmailProvider(api_key="x", from_email="a@b.com", subject="t")
         finally:
             if original is not None:
                 sys.modules["resend"] = original
@@ -26,7 +26,7 @@ class TestResendImportError:
 class TestResendSend:
     async def test_send_code_calls_resend_async_api(self, fake_redis):
         """内置 provider 必须真正调 SDK;用 mock 代替网络,断言信封字段。"""
-        provider = ResendEmailProvider(
+        provider = EResendEmailProvider(
             api_key="re_test",
             from_email="from@example.com",
             subject="验证码",
@@ -48,7 +48,7 @@ class TestResendSend:
         """SDK 失败时不写验证码 key,避免用户没收到信却能验码。"""
         from dwyeapi.providers.email.base import CODE_KEY_PREFIX
 
-        provider = ResendEmailProvider(
+        provider = EResendEmailProvider(
             api_key="re_test",
             from_email="from@example.com",
             redis=fake_redis,

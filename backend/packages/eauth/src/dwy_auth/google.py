@@ -7,7 +7,7 @@ from pydantic import ValidationError
 from .models import AuthError, GoogleConfig, GoogleIdentity
 
 
-class OfficialGoogleVerifier:
+class EOfficialGoogleVerifier:
     """只信任指定应用 audience 的 Google 签名，不按邮件地址关联账户。"""
 
     def __init__(self, config: GoogleConfig | None):

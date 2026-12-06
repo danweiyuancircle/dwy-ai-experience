@@ -5,23 +5,23 @@ from contextlib import asynccontextmanager
 from dataclasses import dataclass
 
 from dwy_notify.integration import configured_notifier
-from dwy_notify.sqlalchemy import SQLAlchemyDeliveryQueue
+from dwy_notify.sqlalchemy import ESQLAlchemyDeliveryQueue
 
 from .appearance import DEFAULT_APPEARANCE
-from .client import AppleAnalyticsClient
-from .service import AnalyticsMonitor, PaidUserSource
-from .storage import BUSINESS_SCOPE, REVENUE_SCOPE, WEEKLY_SCOPE, AnalyticsStore
+from .client import EAppleAnalyticsClient
+from .service import EAnalyticsMonitor, PaidUserSource
+from .storage import BUSINESS_SCOPE, REVENUE_SCOPE, WEEKLY_SCOPE, EAnalyticsStore
 
 
 @dataclass(frozen=True)
 class AnalyticsRuntime:
     """公开组件供宿主监控和手动执行；资源仍归宿主所有。"""
 
-    monitor: AnalyticsMonitor
-    queue: SQLAlchemyDeliveryQueue
+    monitor: EAnalyticsMonitor
+    queue: ESQLAlchemyDeliveryQueue
 
 
-class _AnalyticsDeliveryQueue(SQLAlchemyDeliveryQueue):
+class _AnalyticsDeliveryQueue(ESQLAlchemyDeliveryQueue):
     def __init__(self, *args, selected_apps=None, **kwargs):
         super().__init__(*args, **kwargs)
         self.selected_apps = selected_apps
@@ -46,12 +46,12 @@ def install_analytics_monitor(
     if sender is None and notifier is None:
         raise ValueError("Analytics monitor requires notifications, legacy Discord destination or sender")
     owned_client = client is None
-    collector = AppleAnalyticsClient(config) if owned_client else client
-    store = AnalyticsStore(sessions, tables)
+    collector = EAppleAnalyticsClient(config) if owned_client else client
+    store = EAnalyticsStore(sessions, tables)
     bind_history = getattr(collector, "bind_download_history", None)
     if bind_history is not None and tables.download_history is not None:
         bind_history(store)
-    monitor = AnalyticsMonitor(config, store, collector, feedback=feedback, ratings=ratings,
+    monitor = EAnalyticsMonitor(config, store, collector, feedback=feedback, ratings=ratings,
                                selected_apps=selected_apps, targets=targets, paid_users=paid_users)
     scopes = {f"{config.issuer_id}:{app_id}" for app_id in config.apps}
     if ratings is not None:
@@ -59,7 +59,7 @@ def install_analytics_monitor(
     if config.revenue_reports_enabled or ratings is not None:
         scopes.add(f"{config.issuer_id}:{REVENUE_SCOPE}")
     selection = {"selected_apps": selected_apps} if selected_apps is not None else {}
-    queue_type = _AnalyticsDeliveryQueue if selected_apps is not None else SQLAlchemyDeliveryQueue
+    queue_type = _AnalyticsDeliveryQueue if selected_apps is not None else ESQLAlchemyDeliveryQueue
     queue = queue_type(
         sessions, tables.deliveries, sender, notifier=notifier, source="app_store_analytics",
         appearance=DEFAULT_APPEARANCE,

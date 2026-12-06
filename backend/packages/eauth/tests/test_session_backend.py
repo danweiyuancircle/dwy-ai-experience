@@ -31,7 +31,7 @@ async def environment(tmp_path):
     sessions = async_sessionmaker(engine, expire_on_commit=False)
 
     def backend(app_id="adbox", **kwargs):
-        return backend_module.JWTSessionBackend(
+        return backend_module.EJWTSessionBackend(
             app_id, "https://auth.example.test", "native-app", SECRET, sessions, tables, **kwargs
         )
 
@@ -430,7 +430,7 @@ def test_unsafe_signing_configuration_rejected(kwargs):
     )
     config.update(kwargs)
     with pytest.raises(ValueError) as error:
-        backend_module.JWTSessionBackend(**config)
+        backend_module.EJWTSessionBackend(**config)
     assert SECRET not in str(error.value)
 
 
@@ -453,7 +453,7 @@ async def test_postgres_refresh_has_single_winner_and_replay_revokes_winner(roll
             await connection.execute(CreateSchema(schema))
         async with engine.begin() as connection:
             await connection.run_sync(metadata.create_all)
-        backend = backend_module.JWTSessionBackend(
+        backend = backend_module.EJWTSessionBackend(
             "adbox",
             "https://auth.example.test",
             "native-app",

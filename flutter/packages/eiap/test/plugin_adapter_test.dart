@@ -4,7 +4,7 @@ import 'package:dwy_iap/dwy_iap.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:in_app_purchase_platform_interface/in_app_purchase_platform_interface.dart';
 
-/// 记录调用的平台 Fake：验证 InAppPurchaseAdapter 的映射与缓存行为。
+/// 记录调用的平台 Fake：验证 EInAppPurchaseAdapter 的映射与缓存行为。
 class FakePlatform extends InAppPurchasePlatform {
   FakePlatform();
 
@@ -89,7 +89,7 @@ void main() {
       ],
       notFoundIDs: const [],
     );
-    final adapter = InAppPurchaseAdapter(platform);
+    final adapter = EInAppPurchaseAdapter(platform);
     final products = await adapter.products({'pro'});
     expect(products.single.id, 'pro');
     expect(products.single.displayPrice, '\$1.99');
@@ -101,7 +101,7 @@ void main() {
       notFoundIDs: const [],
       error: IAPError(source: 'query', code: 'e', message: 'boom'),
     );
-    final adapter = InAppPurchaseAdapter(platform);
+    final adapter = EInAppPurchaseAdapter(platform);
     await expectLater(
       adapter.products({'pro'}),
       throwsA(
@@ -115,7 +115,7 @@ void main() {
   });
 
   test('buy reports a missing product as product_missing', () async {
-    final adapter = InAppPurchaseAdapter(platform);
+    final adapter = EInAppPurchaseAdapter(platform);
     await expectLater(
       adapter.buy('ghost'),
       throwsA(
@@ -143,7 +143,7 @@ void main() {
       ],
       notFoundIDs: const [],
     );
-    final adapter = InAppPurchaseAdapter(platform);
+    final adapter = EInAppPurchaseAdapter(platform);
     await expectLater(
       adapter.buy('pro'),
       throwsA(
@@ -159,7 +159,7 @@ void main() {
   test(
     'purchase events map status and cache originals for completion',
     () async {
-      final adapter = InAppPurchaseAdapter(platform);
+      final adapter = EInAppPurchaseAdapter(platform);
       final delivered = <DwyPurchase>[];
       final done = adapter.updates.listen(delivered.add);
       platform.incoming.add([
@@ -191,7 +191,7 @@ void main() {
         purchaseId: 't2',
       ),
     ];
-    final adapter = InAppPurchaseAdapter(platform);
+    final adapter = EInAppPurchaseAdapter(platform);
     final restored = await adapter.restore();
     expect(restored.single.status, DwyPurchaseStatus.restored);
   });

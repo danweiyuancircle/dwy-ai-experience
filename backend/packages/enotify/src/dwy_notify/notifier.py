@@ -13,7 +13,7 @@ from ._plugins import create_plugin
 from .models import NotificationAppearance, NotificationConfig, NotificationDelivery, NotificationResult
 
 
-class Notifier:
+class ENotifier:
     """显式配置的异步通知器；不读环境变量、不重试、不记录 URL 或正文。
 
     取消等待会向调用方传播；已开始的同步请求由超时结束，同目标锁直到请求结束才释放。

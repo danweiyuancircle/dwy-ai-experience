@@ -9,7 +9,7 @@ import pytest
 
 from dwy_payment.config import WechatPayConfig
 from dwy_payment.errors import PaymentChannelError
-from dwy_payment.gateways.wechat_native import WechatNativeGateway
+from dwy_payment.gateways.wechat_native import EWechatNativeGateway
 
 
 async def invoke_sdk_failure(monkeypatch, operation, error):
@@ -21,7 +21,7 @@ async def invoke_sdk_failure(monkeypatch, operation, error):
     )
     context = AsyncMock()
     context.__aenter__.return_value = client
-    gateway = WechatNativeGateway(WechatPayConfig())
+    gateway = EWechatNativeGateway(WechatPayConfig())
     monkeypatch.setattr(gateway, "_client", lambda: context)
     arguments = {"order_no": "review123"}
     if operation == "create_native":

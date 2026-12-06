@@ -14,7 +14,7 @@ from dwyeapi.providers.email.config import EmailSettings
 logger = get_logger(__name__)
 
 
-class ResendEmailProvider(EmailProviderBase):
+class EResendEmailProvider(EmailProviderBase):
     """基于 Resend SDK 的 Email Provider。
 
     使用 `resend.Emails.send_async` 原生 async API,底层 httpx 不阻塞事件循环。
@@ -87,7 +87,7 @@ class ResendEmailProvider(EmailProviderBase):
         try:
             import resend
         except ImportError as e:
-            raise ImportError("使用 ResendEmailProvider 需要安装: pip install dwyeapi[email-resend]") from e
+            raise ImportError("使用 EResendEmailProvider 需要安装: pip install dwyeapi[email-resend]") from e
         resend.api_key = api_key
         self._resend = resend
         self._from = f"{brand_name} <{from_email}>" if brand_name else from_email
@@ -112,7 +112,7 @@ class ResendEmailProvider(EmailProviderBase):
             return False
 
 
-def build_resend_provider(settings: EmailSettings) -> ResendEmailProvider:
+def build_resend_provider(settings: EmailSettings) -> EResendEmailProvider:
     """注册表回调:校验 Resend 配置后构造实例。
 
     工厂只按名查表,通道特有校验留在本函数,避免 factory.py 写死 if resend。
@@ -121,7 +121,7 @@ def build_resend_provider(settings: EmailSettings) -> ResendEmailProvider:
         raise ValueError("EMAIL__RESEND__API_KEY 未配置")
     if not settings.resend.from_email:
         raise ValueError("EMAIL__RESEND__FROM_EMAIL 未配置")
-    return ResendEmailProvider(
+    return EResendEmailProvider(
         api_key=settings.resend.api_key,
         from_email=settings.resend.from_email,
         subject=settings.resend.subject,

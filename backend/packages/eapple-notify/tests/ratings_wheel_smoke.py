@@ -16,8 +16,8 @@ from sqlalchemy import MetaData, insert, select
 
 import dwy_apple_notify.ratings as ratings
 from dwy_apple_notify.ratings import (
-    AppleRatingClient,
     AppleRatingsConfig,
+    EAppleRatingClient,
     RatingApp,
     build_rating_tables,
     install_rating_monitor,
@@ -109,7 +109,7 @@ async def main(expected_version: str) -> None:
                             )
                         )
             async with httpx.AsyncClient(transport=httpx.MockTransport(lookup)) as http:
-                collector = AppleRatingClient(config, client=http)
+                collector = EAppleRatingClient(config, client=http)
                 app = FastAPI()
                 runtime = install_rating_monitor(
                     app,

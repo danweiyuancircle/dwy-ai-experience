@@ -65,7 +65,7 @@ final class DwyDownloadCleanupFailure implements Exception {
 }
 
 /// Cancels one request or a caller-owned group without affecting other clients.
-final class DwyRequestCancellation {
+final class ERequestCancellation {
   final dio.CancelToken _token = dio.CancelToken();
 
   bool get isCancelled => _token.isCancelled;
@@ -131,8 +131,8 @@ final class DwyUploadFile {
 
 /// Isolated service client; normal APIs reject cross-origin URLs and redirects.
 /// Close before closing the shared logger; no implicit retry or token refresh.
-final class DwyHttpClient {
-  DwyHttpClient(this.config, {DwyLogger? logger})
+final class EHttpClient {
+  EHttpClient(this.config, {ELogger? logger})
     : _logger = logger?.category('network'),
       _transport = dio.Dio(
         dio.BaseOptions(
@@ -146,7 +146,7 @@ final class DwyHttpClient {
       );
 
   final DwyHttpConfig config;
-  final DwyLogger? _logger;
+  final ELogger? _logger;
   final dio.Dio _transport;
   final Set<Completer<void>> _active = {};
   final StreamController<DwyNetworkDiagnosticFailure> _diagnosticFailures =
@@ -171,7 +171,7 @@ final class DwyHttpClient {
     Object? data,
     Map<String, Object?>? queryParameters,
     Map<String, Object?>? headers,
-    DwyRequestCancellation? cancellation,
+    ERequestCancellation? cancellation,
   }) => _perform(() async {
     final target = _target(path);
     if (!RegExp(r'^[A-Z]+$').hasMatch(method))
@@ -203,7 +203,7 @@ final class DwyHttpClient {
     required T Function(Object? value) decode,
     Map<String, String> fields = const {},
     Map<String, Object?>? headers,
-    DwyRequestCancellation? cancellation,
+    ERequestCancellation? cancellation,
     void Function(int sent, int total)? onProgress,
   }) => _perform(() async {
     final target = _target(path);
@@ -249,7 +249,7 @@ final class DwyHttpClient {
     String path, {
     required Directory parent,
     Map<String, Object?>? headers,
-    DwyRequestCancellation? cancellation,
+    ERequestCancellation? cancellation,
     void Function(int received, int total)? onProgress,
   }) => _perform(() async {
     final target = _target(path);

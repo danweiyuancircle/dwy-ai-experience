@@ -11,7 +11,7 @@ from .models import (
     PaidUserSummary,
     SalesHistoryConfig,
 )
-from .storage import AnalyticsStore, AnalyticsTables, build_analytics_tables
+from .storage import AnalyticsTables, EAnalyticsStore, build_analytics_tables
 
 __all__ = [
     "AnalyticsApp",
@@ -22,12 +22,12 @@ __all__ = [
     "AppleSalesTotals",
     "PaidUserSummary",
     "SalesHistoryConfig",
-    "AnalyticsStore",
+    "EAnalyticsStore",
     "AnalyticsTables",
     "build_analytics_tables",
     "apple_business_digest_content",
-    "AppleAnalyticsClient",
-    "AnalyticsMonitor",
+    "EAppleAnalyticsClient",
+    "EAnalyticsMonitor",
     "AnalyticsRuntime",
     "install_analytics_monitor",
 ]
@@ -35,14 +35,14 @@ __all__ = [
 
 def __getattr__(name: str):
     """仅使用配置和迁移定义时不加载 HTTPX；安装任务才加载网络客户端。"""
-    if name == "AppleAnalyticsClient":
-        from .client import AppleAnalyticsClient
+    if name == "EAppleAnalyticsClient":
+        from .client import EAppleAnalyticsClient
 
-        return AppleAnalyticsClient
-    if name == "AnalyticsMonitor":
-        from .service import AnalyticsMonitor
+        return EAppleAnalyticsClient
+    if name == "EAnalyticsMonitor":
+        from .service import EAnalyticsMonitor
 
-        return AnalyticsMonitor
+        return EAnalyticsMonitor
     if name in ("AnalyticsRuntime", "install_analytics_monitor"):
         from .runtime import AnalyticsRuntime, install_analytics_monitor
 

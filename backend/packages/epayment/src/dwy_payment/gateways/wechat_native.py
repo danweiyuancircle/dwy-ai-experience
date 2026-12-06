@@ -4,9 +4,9 @@ import json
 from datetime import datetime
 
 from dwy_wechatpay_notify import (
+    EWechatPayNotificationVerifier,
     VerifiedPaymentNotification,
     VerifiedRefundNotification,
-    WechatPayNotificationVerifier,
     WechatPayNotifyConfig,
     WechatPayVerificationError,
 )
@@ -68,7 +68,7 @@ def _query_notify(resource: dict) -> ChannelNotify:
     )
 
 
-class WechatNativeGateway:
+class EWechatNativeGateway:
     """普通商户 Native。公钥模式,每次调用单独打开 HTTP 客户端。"""
 
     # 宿主仅对具备最终结果查询/回调能力的真实渠道登记自动退款独立意图。
@@ -251,7 +251,7 @@ class WechatNativeGateway:
         try:
             # 公钥模式callback仅使用构造期密钥，不进入会发HTTP/下载证书的异步上下文。
             client = self._client()
-            verifier = WechatPayNotificationVerifier(
+            verifier = EWechatPayNotificationVerifier(
                 # 路由执行当前max_notify_bytes；此处仅保留PaymentConfig允许的最高硬上限。
                 WechatPayNotifyConfig(mchid=self._cfg.mchid, appid=self._cfg.appid, scope="dwy-payment",
                                       max_body_bytes=1048576),

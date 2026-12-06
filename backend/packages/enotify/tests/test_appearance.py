@@ -8,7 +8,7 @@ import pytest
 import requests
 from pydantic import ValidationError
 
-from dwy_notify import NotificationAppearance, NotificationConfig, Notifier
+from dwy_notify import ENotifier, NotificationAppearance, NotificationConfig
 
 DISCORD = "discord://123456789012345678/offline-appearance-token"
 ICON = "https://example.com/purchase.png"
@@ -29,14 +29,14 @@ def post(monkeypatch):
     {"named": DISCORD.replace("discord://", "discord://URLName@"), "missing": DISCORD},
 ])
 async def test_missing_username_is_rejected_before_any_target_request(post, targets):
-    notifier = Notifier(NotificationConfig(targets=targets))
+    notifier = ENotifier(NotificationConfig(targets=targets))
     with pytest.raises(ValueError, match="missing_username"):
         await notifier.send("消息", title="正文标题不能代替发送者名称")
     post.assert_not_called()
 
 
 async def test_required_username_with_optional_avatar_uses_platform_default_avatar(post):
-    notifier = Notifier(NotificationConfig(
+    notifier = ENotifier(NotificationConfig(
         targets={"ops": DISCORD}, appearance=NotificationAppearance(username="系统通知"),
     ))
     result = await notifier.send("消息")
@@ -46,7 +46,7 @@ async def test_required_username_with_optional_avatar_uses_platform_default_avat
 
 
 async def test_per_field_override_and_explicit_null_avatar_preserve_required_name(post):
-    notifier = Notifier(NotificationConfig(
+    notifier = ENotifier(NotificationConfig(
         targets={"ops": DISCORD}, appearance=NotificationAppearance(username="业务通知"),
     ))
     preset = NotificationAppearance(username="购买通知", avatar_url=ICON)
@@ -60,7 +60,7 @@ async def test_per_field_override_and_explicit_null_avatar_preserve_required_nam
 
 
 async def test_explicit_target_url_is_preserved_below_application_override(post):
-    notifier = Notifier(NotificationConfig(targets={
+    notifier = ENotifier(NotificationConfig(targets={
         "ops": DISCORD.replace("discord://", "discord://URLName@") + "?avatar=no",
     }))
     preset = NotificationAppearance(username="购买通知", avatar_url=ICON)
@@ -74,7 +74,7 @@ async def test_explicit_target_url_is_preserved_below_application_override(post)
 
 @pytest.mark.parametrize("avatar", ["no", "yes"])
 async def test_legacy_implicit_name_does_not_demote_explicit_url_avatar(post, avatar):
-    notifier = Notifier(NotificationConfig(targets={
+    notifier = ENotifier(NotificationConfig(targets={
         "ops": DISCORD.replace("discord://", "discord://LegacyName@") + "?avatar=" + avatar,
     }), url_appearance_is_default=True)
     preset = NotificationAppearance(username="订阅购买", avatar_url=ICON)
@@ -88,7 +88,7 @@ async def test_legacy_implicit_name_does_not_demote_explicit_url_avatar(post, av
 
 
 async def test_explicit_apprise_avatar_is_preserved_below_application_override(post):
-    notifier = Notifier(NotificationConfig(
+    notifier = ENotifier(NotificationConfig(
         targets={"ops": DISCORD + "?avatar=yes"}, appearance=NotificationAppearance(username="系统通知"),
     ))
     await notifier.send("消息", default_appearance=NotificationAppearance(avatar_url=ICON))
@@ -98,7 +98,7 @@ async def test_explicit_apprise_avatar_is_preserved_below_application_override(p
 
 
 async def test_concurrent_messages_do_not_share_appearance_or_change_target_fingerprint(post):
-    notifier = Notifier(NotificationConfig(targets={"ops": DISCORD}))
+    notifier = ENotifier(NotificationConfig(targets={"ops": DISCORD}))
     before = notifier.target_fingerprint("ops")
     await asyncio.gather(*(
         notifier.send(f"消息{i}", appearance=NotificationAppearance(
@@ -130,7 +130,7 @@ def test_appearance_rejects_invalid_external_values(values):
 
 async def test_other_channels_accept_appearance_without_discord_fields(post):
     post.return_value._content = b'{"errcode": 0}'
-    notifier = Notifier(NotificationConfig(targets={"ops": "wecombot://offline-key"}))
+    notifier = ENotifier(NotificationConfig(targets={"ops": "wecombot://offline-key"}))
     assert (await notifier.send("消息", appearance=NotificationAppearance(
         username="名称", avatar_url=ICON,
     ))).success

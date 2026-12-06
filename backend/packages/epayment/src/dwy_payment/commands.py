@@ -4,9 +4,9 @@ from sqlalchemy import select
 
 from dwy_payment.config import PaymentConfig
 from dwy_payment.models import PaymentOrder
-from dwy_payment.protocols import NoOpPaymentHook, PaymentGateway
+from dwy_payment.protocols import ENoOpPaymentHook, PaymentGateway
 from dwy_payment.schemas import PaymentEcho
-from dwy_payment.service import PaymentService
+from dwy_payment.service import EPaymentService
 
 
 async def create_payment(
@@ -21,7 +21,7 @@ async def create_payment(
     if not isinstance(idempotency_key, str) or not idempotency_key:
         raise ValueError("a stable payment idempotency key is required")
     async with session_factory() as db:
-        service = PaymentService(db, gateway, NoOpPaymentHook(), config)
+        service = EPaymentService(db, gateway, ENoOpPaymentHook(), config)
         order = await service._prepare(
             user_id=user_id, amount_fen=amount_fen, description=description,
             channel=channel, idempotency_key=idempotency_key,
@@ -30,7 +30,7 @@ async def create_payment(
         await db.commit()
     async with session_factory() as db:
         await db.scalar(select(PaymentOrder).where(PaymentOrder.order_no == order_no).with_for_update())
-        service = PaymentService(db, gateway, NoOpPaymentHook(), config)
+        service = EPaymentService(db, gateway, ENoOpPaymentHook(), config)
         result = await service.create(
             user_id=user_id, amount_fen=amount_fen, description=description,
             channel=channel, idempotency_key=idempotency_key,

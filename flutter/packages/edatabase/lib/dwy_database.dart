@@ -9,15 +9,15 @@ import 'package:drift/native.dart';
 /// Native platforms only. App assembly chooses the product/account-specific file;
 /// schemas, DAOs and migrations belong to the product. Do not share this handle
 /// across isolates, and stop/await operations before awaiting close on logout/exit.
-final class DwyDatabase<DB extends GeneratedDatabase> {
-  DwyDatabase._(this._database);
+final class EDatabase<DB extends GeneratedDatabase> {
+  EDatabase._(this._database);
 
   final DB _database;
   Future<void>? _closing;
 
   /// Creates the parent directory, opens SQLite off the UI isolate and executes
   /// product migrations before returning. No destructive migration fallback exists.
-  static Future<DwyDatabase<T>> open<T extends GeneratedDatabase>({
+  static Future<EDatabase<T>> open<T extends GeneratedDatabase>({
     required File file,
     required T Function(QueryExecutor executor) create,
   }) async {
@@ -27,7 +27,7 @@ final class DwyDatabase<DB extends GeneratedDatabase> {
     try {
       database = create(executor);
       await database.customSelect('SELECT 1').get();
-      return DwyDatabase._(database);
+      return EDatabase._(database);
     } catch (operation, stack) {
       try {
         if (database == null) {

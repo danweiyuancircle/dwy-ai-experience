@@ -10,7 +10,7 @@ from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import ec
 from pydantic import ValidationError
 
-from dwy_apple_notify.reviews.client import AppleReviewClient
+from dwy_apple_notify.reviews.client import EAppleReviewClient
 from dwy_apple_notify.reviews.models import (
     AppleReview,
     AppleReviewsConfig,
@@ -67,7 +67,7 @@ async def test_authenticated_pages_map_reviews_and_keep_injected_client(config, 
         return httpx.Response(200, json=payload)
 
     async with httpx.AsyncClient(transport=httpx.MockTransport(respond)) as http:
-        client = AppleReviewClient(config, client=http, clock=lambda: 1_800_000_000)
+        client = EAppleReviewClient(config, client=http, clock=lambda: 1_800_000_000)
         reviews = await client.list_reviews(APP_ID)
         await client.aclose()
         assert not http.is_closed
@@ -120,7 +120,7 @@ async def test_malformed_review_never_becomes_empty_success(config, attributes):
         lambda request: httpx.Response(200, json=page(resource(**attributes))),
     )) as http:
         with pytest.raises(ReviewCollectionError) as error:
-            await AppleReviewClient(config, client=http).list_reviews(APP_ID)
+            await EAppleReviewClient(config, client=http).list_reviews(APP_ID)
     assert error.value.code == "review_invalid_response"
     assert "Works well" not in str(error.value)
 
@@ -144,7 +144,7 @@ async def test_untrusted_pagination_is_rejected_before_following(config, next_ur
 
     async with httpx.AsyncClient(transport=httpx.MockTransport(respond), follow_redirects=True) as http:
         with pytest.raises(ReviewCollectionError) as error:
-            await AppleReviewClient(config, client=http).list_reviews(APP_ID)
+            await EAppleReviewClient(config, client=http).list_reviews(APP_ID)
     assert error.value.code == "review_invalid_pagination"
     assert len(requests) == 1
 
@@ -162,7 +162,7 @@ async def test_missing_or_truncated_collection_is_an_error(config, payload):
         lambda request: httpx.Response(200, json=payload),
     )) as http:
         with pytest.raises(ReviewCollectionError):
-            await AppleReviewClient(config, client=http).list_reviews(APP_ID)
+            await EAppleReviewClient(config, client=http).list_reviews(APP_ID)
 
 
 @pytest.mark.asyncio
@@ -184,7 +184,7 @@ async def test_errors_and_redirects_are_sanitized(config, outcome):
 
     async with httpx.AsyncClient(transport=httpx.MockTransport(respond), follow_redirects=True) as http:
         with pytest.raises(ReviewCollectionError) as error:
-            await AppleReviewClient(config, client=http).list_reviews(APP_ID)
+            await EAppleReviewClient(config, client=http).list_reviews(APP_ID)
     assert "sensitive" not in str(error.value)
     assert error.value.__suppress_context__ is True
     assert len(requests) == 1
@@ -197,7 +197,7 @@ async def test_response_byte_limit_applies_without_honest_content_length(config)
         200, content=b" " * (2 * 1024 * 1024 + 1), headers={"content-length": "1"},
     ))) as http:
         with pytest.raises(ReviewCollectionError) as error:
-            await AppleReviewClient(config, client=http).list_reviews(APP_ID)
+            await EAppleReviewClient(config, client=http).list_reviews(APP_ID)
     assert error.value.code == "review_response_too_large"
 
 
@@ -208,7 +208,7 @@ async def test_pagination_cycle_fails_instead_of_returning_partial_data(config):
         200, json=page(resource(), next_url=BASE + "?cursor=loop"),
     ))) as http:
         with pytest.raises(ReviewCollectionError) as error:
-            await AppleReviewClient(config, client=http).list_reviews(APP_ID)
+            await EAppleReviewClient(config, client=http).list_reviews(APP_ID)
     assert error.value.code == "review_invalid_pagination"
 
 
@@ -224,7 +224,7 @@ async def test_page_cap_fails_instead_of_truncating(config):
 
     async with httpx.AsyncClient(transport=httpx.MockTransport(respond)) as http:
         with pytest.raises(ReviewCollectionError) as error:
-            await AppleReviewClient(config, client=http).list_reviews(APP_ID)
+            await EAppleReviewClient(config, client=http).list_reviews(APP_ID)
     assert error.value.code == "review_collection_limit"
     assert len(requests) == 100
 
@@ -236,7 +236,7 @@ async def test_unknown_app_cannot_change_the_request_path(config):
     transport = httpx.MockTransport(lambda request: requests.append(request))
     async with httpx.AsyncClient(transport=transport) as http:
         with pytest.raises(ReviewCollectionError):
-            await AppleReviewClient(config, client=http).list_reviews("../steal")
+            await EAppleReviewClient(config, client=http).list_reviews("../steal")
     assert not requests
 
 
@@ -245,7 +245,7 @@ async def test_invalid_pem_has_safe_error(config):
     """私钥解析错误不泄漏原始 PEM 或底层异常。"""
     bad = config.model_copy(update={"private_key": "sensitive invalid PEM"})
     with pytest.raises(ReviewCollectionError) as error:
-        client = AppleReviewClient(bad)
+        client = EAppleReviewClient(bad)
         try:
             await client.list_reviews(APP_ID)
         finally:
@@ -267,7 +267,7 @@ async def test_owned_client_is_closed_and_does_not_trust_host_proxy_environment(
         return http
 
     monkeypatch.setattr("dwy_apple_notify.reviews.client.httpx.AsyncClient", factory)
-    client = AppleReviewClient(config)
+    client = EAppleReviewClient(config)
     assert await client.list_reviews(APP_ID) == []
     await client.aclose()
     await client.aclose()
@@ -289,7 +289,7 @@ async def test_metadata_and_page_size_cannot_hide_truncation(config, payload):
         lambda request: httpx.Response(200, json=payload),
     )) as http:
         with pytest.raises(ReviewCollectionError):
-            await AppleReviewClient(config, client=http).list_reviews(APP_ID)
+            await EAppleReviewClient(config, client=http).list_reviews(APP_ID)
 
 
 @pytest.mark.asyncio
@@ -303,7 +303,7 @@ async def test_official_final_page_allows_optional_total_and_next(config, count,
     async with httpx.AsyncClient(transport=httpx.MockTransport(
         lambda request: httpx.Response(200, json=payload),
     )) as http:
-        result = await AppleReviewClient(config, client=http).list_reviews(APP_ID)
+        result = await EAppleReviewClient(config, client=http).list_reviews(APP_ID)
     assert len(result) == count
 
 
@@ -322,7 +322,7 @@ async def test_official_uri_reference_next_is_resolved_to_same_origin(config, ne
                               else page(resource("two")))
 
     async with httpx.AsyncClient(transport=httpx.MockTransport(respond)) as http:
-        result = await AppleReviewClient(config, client=http).list_reviews(APP_ID)
+        result = await EAppleReviewClient(config, client=http).list_reviews(APP_ID)
     assert [review.id for review in result] == ["review-1", "two"]
     assert str(requests[1].url) == BASE + "?cursor=2"
 
@@ -335,7 +335,7 @@ async def test_non_p256_private_key_is_rejected(config):
                             serialization.NoEncryption()).decode()
     bad = AppleReviewsConfig(**{**config.model_dump(), "private_key": pem})
     with pytest.raises(ReviewCollectionError) as error:
-        AppleReviewClient(bad)
+        EAppleReviewClient(bad)
     assert error.value.code == "review_invalid_credentials"
 
 
@@ -346,7 +346,7 @@ def test_unsupported_private_key_algorithm_is_sanitized(config, monkeypatch):
 
     monkeypatch.setattr("dwy_apple_notify.reviews.client.serialization.load_pem_private_key", load)
     with pytest.raises(ReviewCollectionError) as error:
-        AppleReviewClient(config)
+        EAppleReviewClient(config)
     assert error.value.code == "review_invalid_credentials"
     assert "sensitive" not in str(error.value)
 
@@ -376,5 +376,5 @@ async def test_invalid_unicode_is_rejected_before_formatting_or_persistence(conf
         lambda request: httpx.Response(200, content=content),
     )) as http:
         with pytest.raises(ReviewCollectionError) as error:
-            await AppleReviewClient(config, client=http).list_reviews(APP_ID)
+            await EAppleReviewClient(config, client=http).list_reviews(APP_ID)
     assert error.value.code == "review_invalid_response"

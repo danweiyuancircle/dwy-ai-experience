@@ -12,7 +12,7 @@ class DwyBrand {
 }
 
 /// Installs the Cupertino defaults and exposes geometry shared by DWY widgets.
-abstract final class DwyTheme {
+abstract final class ETheme {
   /// Pass to CupertinoApp.theme. Omit brightness to follow the system.
   static CupertinoThemeData create({
     Brightness? brightness,
@@ -49,22 +49,22 @@ abstract final class DwyTheme {
 
   /// Place in CupertinoApp.builder to share geometry with pages and overlays.
   static Widget withTokens({
-    required DwyTokens tokens,
+    required ETokens tokens,
     required Widget child,
-  }) => _DwyTokenScope(tokens: tokens, child: child);
+  }) => _ETokenScope(tokens: tokens, child: child);
 
   /// Reads the nearest geometry overrides or the standard DWY dimensions.
-  static DwyTokens tokensOf(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<_DwyTokenScope>()?.tokens ??
-      const DwyTokens();
+  static ETokens tokensOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_ETokenScope>()?.tokens ??
+      const ETokens();
 }
 
-class _DwyTokenScope extends InheritedWidget {
-  const _DwyTokenScope({required this.tokens, required super.child});
+class _ETokenScope extends InheritedWidget {
+  const _ETokenScope({required this.tokens, required super.child});
 
-  final DwyTokens tokens;
+  final ETokens tokens;
 
   @override
-  bool updateShouldNotify(_DwyTokenScope oldWidget) =>
+  bool updateShouldNotify(_ETokenScope oldWidget) =>
       tokens != oldWidget.tokens;
 }

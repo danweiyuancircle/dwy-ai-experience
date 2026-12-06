@@ -4,13 +4,13 @@ import { readFileSync } from 'node:fs'
 import { createSSRApp, effectScope, h } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 import { EConfigProvider } from '@dwydev/eui'
-import { AdminShell, createAdminShell } from '@dwydev/admin-kit'
-import { PagedTable, RequestFeedback, RecordCode } from '@dwydev/admin-kit/components'
+import { EAdminShell, createAdminShell } from '@dwydev/admin-kit'
+import { EPageTable, ERequestFeedback, ERecordCode } from '@dwydev/admin-kit/components'
 import { usePagedList } from '@dwydev/admin-kit/composables'
 import { usePagedList as compatibleList } from '@dwydev/admin-kit/paged-list'
 import { STATUS_TONE } from '@dwydev/admin-kit/status/tone'
 
-assert.equal(typeof AdminShell, 'object')
+assert.equal(typeof EAdminShell, 'object')
 assert.equal(createAdminShell({ title: 'Consumer', modules: [] }).shellProps.title, 'Consumer')
 assert.equal(compatibleList, usePagedList)
 assert.ok(STATUS_TONE)
@@ -32,9 +32,9 @@ assert.equal(typeof list.invalidate, 'function')
 
 const html = await renderToString(createSSRApp({
   render: () => h(EConfigProvider, () => [
-    h(PagedTable, { columns: [{ key: 'name', title: 'Name' }], data: [{ name: 'Consumer row' }], rowKey: 'name' }),
-    h(RequestFeedback, { error: 'unavailable' }),
-    h(RecordCode, { text: 'artifact-record' }),
+    h(EPageTable, { columns: [{ key: 'name', title: 'Name' }], data: [{ name: 'Consumer row' }], rowKey: 'name' }),
+    h(ERequestFeedback, { error: 'unavailable' }),
+    h(ERecordCode, { text: 'artifact-record' }),
   ]),
 }))
 assert.ok(html.includes('Consumer row'))

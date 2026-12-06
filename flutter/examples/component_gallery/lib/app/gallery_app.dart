@@ -22,7 +22,7 @@ class _GalleryAppState extends State<GalleryApp> {
   Widget build(BuildContext context) => CupertinoApp(
     title: 'DWY 组件 Playground',
     debugShowCheckedModeBanner: false,
-    theme: DwyTheme.create(
+    theme: ETheme.create(
       brightness: switch (_mode) {
         GalleryThemeMode.system => null,
         GalleryThemeMode.light => Brightness.light,
@@ -32,9 +32,9 @@ class _GalleryAppState extends State<GalleryApp> {
     ),
     localizationsDelegates: GlobalCupertinoLocalizations.delegates,
     supportedLocales: const [Locale('zh'), Locale('en')],
-    builder: (context, child) => DwyGlass.wrap(
-      child: DwyTheme.withTokens(
-        tokens: DwyTokens(controlRadius: _rounded ? 24 : 12),
+    builder: (context, child) => EGlass.wrap(
+      child: ETheme.withTokens(
+        tokens: ETokens(controlRadius: _rounded ? 24 : 12),
         child: GallerySettingsScope(
           settings: GallerySettings(
             themeMode: _mode,

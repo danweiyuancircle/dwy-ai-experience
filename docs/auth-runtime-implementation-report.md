@@ -5,7 +5,7 @@
 ## 实现范围
 
 - 分支：共享库 `feat/auth-runtime`；应用后端 `feat/adbox-auth`；ADBox 客户端保留 `feat/cloud-auth`，本轮不改 Swift/UI。
-- `AuthRuntime`：邮箱验证注册、邮箱/用户名密码认证、重置/修改密码、第三方身份关联、二次认证、单次限用途证明及账户删除事务。
+- `EAuthRuntime`：邮箱验证注册、邮箱/用户名密码认证、重置/修改密码、第三方身份关联、二次认证、单次限用途证明及账户删除事务。
 - `SubjectAdapter`：应用拥有业务用户和资料；subject 为稳定不透明字符串，ADBox 继续使用既有 UUID。
 - `SessionBackend`：覆盖完整生命周期，可由应用替换；默认 JWT access 加轮换 refresh，撤销立即生效、重放撤销 family，单 family 轮换上限 4096。
 - `dwyeapi[auth]` 聚合现有 email；独立认证核心去除对 EAPI/FastAPI 的反向依赖。邮件发送仍复用现有 Provider 与模板。

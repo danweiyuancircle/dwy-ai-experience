@@ -1,2 +1,2 @@
 /** 表格单号。 */
-export { default as RecordCode } from './RecordCode.vue'
+export { default as ERecordCode } from './ERecordCode.vue'

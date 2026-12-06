@@ -11,7 +11,7 @@ from .formatting import apple_business_digest_content
 from .models import AnalyticsValue
 
 
-class AnalyticsMonitor:
+class EAnalyticsMonitor:
     """只编排采集、同口径比较和原子 outbox，发送重试复用公共队列。"""
 
     def __init__(self, config, store, client, *, feedback=None):

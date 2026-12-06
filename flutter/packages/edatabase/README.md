@@ -4,7 +4,7 @@
 
 共享移动端项目基线为 **iOS 18+、Android 10+（minSdk 29）**。本包不伪造原生 OS 配置；SQLite 原生产物的最低版本与打包兼容性需统一构建验证，升级不得静默抬高基线。
 
-`DwyDatabase.open` 创建宿主指定文件的父目录，使用 Drift 原生后台 isolate，完成产品迁移后才返回 owner。打开失败会等待资源清理；若清理也失败，`DwyDatabaseOpenFailure` 同时保留两项原因，不擦除数据库。没有降级删库重建。
+`EDatabase.open` 创建宿主指定文件的父目录，使用 Drift 原生后台 isolate，完成产品迁移后才返回 owner。打开失败会等待资源清理；若清理也失败，`DwyDatabaseOpenFailure` 同时保留两项原因，不擦除数据库。没有降级删库重建。
 
 宿主传入自己的 `GeneratedDatabase` factory，保留 Drift 的 typed query、DAO、transaction 和 query stream。库不提供万能 CRUD、产品表或隐式数据库单例。
 
@@ -14,7 +14,7 @@ import 'package:dwy_database/dwy_database.dart';
 import 'note_database.dart';
 
 Future<void> runExample(File accountDatabaseFile) async {
-  final owner = await DwyDatabase.open(
+  final owner = await EDatabase.open(
     file: accountDatabaseFile,
     create: (executor) => ExampleNoteDatabase(executor),
   );

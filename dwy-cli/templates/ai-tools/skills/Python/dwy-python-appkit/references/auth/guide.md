@@ -2,6 +2,8 @@
 
 # dwy-auth
 
+从 0.3.0 起，自有封装使用 E 前缀，例如 EAuthService、EAuthRuntime 和 EAdminAuth。旧版项目按锁定版本使用对应名称。
+
 认证主体、邮箱验证码、会话和管理端认证；核实适配器、配置、存储及 HTTP 路由由宿主如何装配。
 
 ## 查找与使用

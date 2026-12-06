@@ -5,6 +5,6 @@ import 'app/gallery_app.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await DwyGlass.initialize();
+  await EGlass.initialize();
   runApp(const GalleryApp());
 }

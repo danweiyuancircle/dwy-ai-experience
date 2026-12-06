@@ -9,7 +9,7 @@ import pytest
 
 from dwy_apple_notify.reviews.delivery import ReviewDeliveryQueue
 from dwy_apple_notify.reviews.formatting import baseline_content, review_content
-from dwy_apple_notify.reviews.service import ReviewMonitor
+from dwy_apple_notify.reviews.service import EReviewMonitor
 
 
 def review(**changes):
@@ -26,7 +26,7 @@ def monitor():
     store = SimpleNamespace(cleanup=AsyncMock(), claim=AsyncMock(return_value="lease"),
                             complete=AsyncMock(return_value=True), release=AsyncMock())
     client = SimpleNamespace(list_reviews=AsyncMock(return_value=[review()]))
-    return ReviewMonitor(config, store, client), store, client
+    return EReviewMonitor(config, store, client), store, client
 
 
 async def test_due_app_syncs_with_configured_policy():

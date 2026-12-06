@@ -52,7 +52,7 @@ void main() {
 
   test('maps Apple credentials with joined display name', () async {
     platform.credential = credential(givenName: 'San', familyName: 'Zhang');
-    final identity = await const AppleSignIn().signIn();
+    final identity = await const EAppleSignIn().signIn();
     expect(identity.provider, 'apple');
     expect(identity.identityToken, 'apple-jwt');
     expect(identity.authorizationCode, 'apple-code');
@@ -63,7 +63,7 @@ void main() {
 
   test('keeps Apple name parts independent when only one is granted', () async {
     platform.credential = credential(givenName: 'San', familyName: null);
-    final identity = await const AppleSignIn().signIn();
+    final identity = await const EAppleSignIn().signIn();
     expect(identity.displayName, 'San');
   });
 
@@ -73,7 +73,7 @@ void main() {
       message: 'User canceled authorization',
     );
     await expectLater(
-      const AppleSignIn().signIn(),
+      const EAppleSignIn().signIn(),
       throwsA(
         isA<DwySignInException>().having(
           (error) => error.code,
@@ -90,7 +90,7 @@ void main() {
       message: 'bad response',
     );
     await expectLater(
-      const AppleSignIn().signIn(),
+      const EAppleSignIn().signIn(),
       throwsA(
         isA<DwySignInException>().having(
           (error) => error.code,
@@ -104,7 +104,7 @@ void main() {
   test('rejects empty identity tokens', () async {
     platform.credential = credential(identityToken: '');
     await expectLater(
-      const AppleSignIn().signIn(),
+      const EAppleSignIn().signIn(),
       throwsA(
         isA<DwySignInException>().having(
           (error) => error.code,

@@ -12,7 +12,7 @@ from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from sqlalchemy.schema import CreateSchema, DropSchema
 from test_auth import VerifiedGoogle
 
-from dwy_auth import AuthError, AuthService, build_auth_tables
+from dwy_auth import AuthError, EAuthService, build_auth_tables
 
 
 @pytest.fixture
@@ -37,7 +37,7 @@ async def environment(tmp_path):
         await connection.run_sync(tables.users.metadata.create_all)
     sessions = async_sessionmaker(engine, expire_on_commit=False)
     verifier = VerifiedGoogle()
-    service = AuthService("adbox", sessions, tables, verifier)
+    service = EAuthService("adbox", sessions, tables, verifier)
     try:
         yield service, tables, sessions, verifier
     finally:
@@ -53,7 +53,7 @@ def digest(token):
 
 async def test_login_quota_counts_revoked_sessions_and_isolates_users_and_apps(environment, monkeypatch):
     service, tables, sessions, verifier = environment
-    monkeypatch.setattr(AuthService, "MAX_UNEXPIRED_SESSIONS", 2, raising=False)
+    monkeypatch.setattr(EAuthService, "MAX_UNEXPIRED_SESSIONS", 2, raising=False)
     first = await service.login("a", uuid4())
     revoked = await service.login("a", uuid4())
     await service.logout(await service.verify(revoked.access_token))
@@ -65,12 +65,12 @@ async def test_login_quota_counts_revoked_sessions_and_isolates_users_and_apps(e
     assert count == 2
     assert (await service.verify(first.access_token)).user_id == first.user.id
     await service.login("b", uuid4())
-    await AuthService("rightflow", sessions, tables, verifier).login("a", uuid4())
+    await EAuthService("rightflow", sessions, tables, verifier).login("a", uuid4())
 
 
 async def test_refresh_quota_preserves_current_credentials_and_replay_detection(environment, monkeypatch):
     service, tables, sessions, _ = environment
-    monkeypatch.setattr(AuthService, "MAX_REFRESH_HISTORY", 2, raising=False)
+    monkeypatch.setattr(EAuthService, "MAX_REFRESH_HISTORY", 2, raising=False)
     original = await service.login("a", uuid4())
     first = await service.refresh(original.refresh_token)
     current = await service.refresh(first.refresh_token)
@@ -101,7 +101,7 @@ async def test_cleanup_at_exact_expiry_preserves_other_account_app_and_live_evid
     await service.refresh(expired.refresh_token)
     other = await service.login("b", uuid4())
     await service.refresh(other.refresh_token)
-    foreign = AuthService("rightflow", sessions, tables, verifier)
+    foreign = EAuthService("rightflow", sessions, tables, verifier)
     foreign_expired = await foreign.login("a", uuid4())
     await foreign.refresh(foreign_expired.refresh_token)
     now[0] += 1
@@ -109,7 +109,7 @@ async def test_cleanup_at_exact_expiry_preserves_other_account_app_and_live_evid
     live_current = await service.refresh(live.refresh_token)
     now[0] += 30 * 86400 - 1
     if operation == "login":
-        monkeypatch.setattr(AuthService, "MAX_UNEXPIRED_SESSIONS", 2, raising=False)
+        monkeypatch.setattr(EAuthService, "MAX_UNEXPIRED_SESSIONS", 2, raising=False)
         await service.login("a", uuid4())
     else:
         await service.refresh(live_current.refresh_token)
@@ -137,7 +137,7 @@ async def test_cleanup_commits_even_when_login_quota_rejects_request(environment
     now[0] += 1
     await service.login("a", uuid4())
     now[0] += 30 * 86400 - 1
-    monkeypatch.setattr(AuthService, "MAX_UNEXPIRED_SESSIONS", 1, raising=False)
+    monkeypatch.setattr(EAuthService, "MAX_UNEXPIRED_SESSIONS", 1, raising=False)
     with pytest.raises(AuthError) as error:
         await service.login("a", uuid4())
     assert error.value.code == "SESSION_QUOTA_EXCEEDED"
@@ -187,7 +187,7 @@ async def test_cleanup_never_removes_unexpired_replay_evidence(environment, monk
 @pytest.mark.skipif(not os.environ.get("APP_CLOUD_TEST_POSTGRES_URL"), reason="requires PostgreSQL")
 async def test_postgres_concurrent_logins_cannot_exceed_account_quota(environment, monkeypatch):
     service, tables, sessions, _ = environment
-    monkeypatch.setattr(AuthService, "MAX_UNEXPIRED_SESSIONS", 2, raising=False)
+    monkeypatch.setattr(EAuthService, "MAX_UNEXPIRED_SESSIONS", 2, raising=False)
     await service.login("a", uuid4())
     results = await asyncio.gather(
         service.login("a", uuid4()), service.login("a", uuid4()), return_exceptions=True

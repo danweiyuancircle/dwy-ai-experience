@@ -5,17 +5,17 @@ from contextlib import asynccontextmanager
 from dataclasses import dataclass
 
 from ..notifications import configured_notifier
-from .client import AppleReviewClient
+from .client import EAppleReviewClient
 from .delivery import ReviewDeliveryQueue
-from .service import ReviewMonitor
-from .storage import ReviewStore
+from .service import EReviewMonitor
+from .storage import EReviewStore
 
 
 @dataclass(frozen=True)
 class ReviewRuntime:
     """公开显式运行组件，便于项目监控或手动执行一次同步。"""
 
-    monitor: ReviewMonitor
+    monitor: EReviewMonitor
     queue: ReviewDeliveryQueue
 
 
@@ -27,9 +27,9 @@ def install_review_monitor(app, config, sessions, tables, *, client=None, sender
     if sender is None and notifier is None:
         raise ValueError("Review monitor requires notifications, legacy Discord destination or sender")
     owned_client = client is None
-    collector = AppleReviewClient(config) if owned_client else client
-    store = ReviewStore(sessions, tables)
-    monitor = ReviewMonitor(config, store, collector)
+    collector = EAppleReviewClient(config) if owned_client else client
+    store = EReviewStore(sessions, tables)
+    monitor = EReviewMonitor(config, store, collector)
     queue = ReviewDeliveryQueue(
         sessions, tables.deliveries, sender, notifier=notifier, retention_days=config.retention_days,
         allowed_scopes=config.apps,

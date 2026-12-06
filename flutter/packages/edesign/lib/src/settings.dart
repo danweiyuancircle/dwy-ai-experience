@@ -4,8 +4,8 @@ import 'theme.dart';
 
 /// A wrapping settings row. For an interactive trailing control such as Switch,
 /// leave onTap null to avoid competing tap handlers and duplicated semantics.
-class DwySettingsTile extends StatelessWidget {
-  const DwySettingsTile({
+class ESettingsTile extends StatelessWidget {
+  const ESettingsTile({
     required this.title,
     this.subtitle,
     this.leading,
@@ -65,8 +65,8 @@ class DwySettingsTile extends StatelessWidget {
 }
 
 /// A neutral grouped surface. Titles and footnotes belong to the consuming app.
-class DwySettingsGroup extends StatelessWidget {
-  const DwySettingsGroup({
+class ESettingsGroup extends StatelessWidget {
+  const ESettingsGroup({
     required this.children,
     this.title,
     this.footnote,
@@ -79,7 +79,7 @@ class DwySettingsGroup extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = DwyTheme.tokensOf(context);
+    final tokens = ETheme.tokensOf(context);
     return CupertinoListSection.insetGrouped(
       header: title == null ? null : Text(title!),
       footer: footnote == null ? null : Text(footnote!),

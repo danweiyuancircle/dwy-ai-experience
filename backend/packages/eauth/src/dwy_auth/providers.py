@@ -37,7 +37,7 @@ class ExternalIdentityProvider(Protocol):
         ...
 
 
-class GoogleIdentityProvider:
+class EGoogleIdentityProvider:
     """复用 Google 官方验证器；Google 的两种有效 issuer 归一为官方规范域。"""
 
     def __init__(self, verifier: GoogleVerifier):

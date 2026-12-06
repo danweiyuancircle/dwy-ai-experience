@@ -20,7 +20,7 @@ class _ConfirmationExampleState extends State<ConfirmationExample> {
     children: [
       Align(
         alignment: Alignment.centerLeft,
-        child: DwyButton(
+        child: EButton(
           label: '打开确认弹窗',
           onPressed: () async {
             final result = await showDwyConfirmation(
@@ -67,7 +67,7 @@ class _SheetExampleState extends State<SheetExample> {
     children: [
       Align(
         alignment: Alignment.centerLeft,
-        child: DwyButton(
+        child: EButton(
           label: '打开底部面板',
           variant: DwyButtonVariant.secondary,
           onPressed: () async {
@@ -79,9 +79,9 @@ class _SheetExampleState extends State<SheetExample> {
                 children: [
                   const Text('内容可滚动，支持安全区域和键盘避让。'),
                   const SizedBox(height: 20),
-                  DwyTextField(controller: _name, label: '试着唤起键盘'),
+                  ETextField(controller: _name, label: '试着唤起键盘'),
                   const SizedBox(height: 20),
-                  DwyButton(
+                  EButton(
                     label: '关闭面板',
                     onPressed: () => Navigator.of(sheetContext).pop('已关闭'),
                   ),

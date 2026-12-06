@@ -15,11 +15,11 @@ Widget galleryImageDarkPreview() => _preview(Brightness.dark);
 
 Widget _preview(Brightness brightness) => CupertinoApp(
   debugShowCheckedModeBanner: false,
-  theme: DwyTheme.create(brightness: brightness),
+  theme: ETheme.create(brightness: brightness),
   home: CupertinoPageScaffold(
     child: Center(
-      child: DwyImage(
-        source: DwyImageSource.memory(galleryImageBytes),
+      child: EImage(
+        source: EImageSource.memory(galleryImageBytes),
         width: 280,
         height: 180,
         borderRadius: BorderRadius.circular(16),

@@ -432,7 +432,7 @@ wheels = [
 
 [[package]]
 name = "dwy-apple-notify"
-version = "0.9.0"
+version = "0.10.0"
 source = { editable = "../backend/packages/eapple-notify" }
 dependencies = [
     { name = "dwy-notify" },
@@ -476,8 +476,8 @@ requires-dist = [
     { name = "cryptography", marker = "extra == 'analytics'", specifier = "==50.0.2" },
     { name = "cryptography", marker = "extra == 'asc'", specifier = "==50.0.2" },
     { name = "cryptography", marker = "extra == 'reviews'", specifier = "==50.0.2" },
-    { name = "dwy-notify", specifier = "==0.3.3" },
-    { name = "dwyeapi", specifier = ">=0.12.1,<0.13" },
+    { name = "dwy-notify", specifier = "==0.4.0" },
+    { name = "dwyeapi", specifier = "==0.13.0" },
     { name = "httpx", marker = "extra == 'analytics'", specifier = "==0.28.1" },
     { name = "httpx", marker = "extra == 'asc'", specifier = "==0.28.1" },
     { name = "httpx", marker = "extra == 'dev'", specifier = "==0.28.1" },
@@ -494,7 +494,7 @@ provides-extras = ["iap", "asc", "reviews", "analytics", "ratings", "dev"]
 
 [[package]]
 name = "dwy-auth"
-version = "0.2.0"
+version = "0.3.0"
 source = { editable = "../backend/packages/eauth" }
 dependencies = [
     { name = "anyio" },
@@ -546,7 +546,7 @@ provides-extras = ["dev"]
 
 [[package]]
 name = "dwy-email-notify"
-version = "0.1.2"
+version = "0.2.0"
 source = { editable = "../backend/packages/eemail-notify" }
 dependencies = [
     { name = "dwy-notify" },
@@ -566,8 +566,8 @@ resend = [
 
 [package.metadata]
 requires-dist = [
-    { name = "dwy-notify", specifier = "==0.3.3" },
-    { name = "dwyeapi", specifier = "==0.12.1" },
+    { name = "dwy-notify", specifier = "==0.4.0" },
+    { name = "dwyeapi", specifier = "==0.13.0" },
     { name = "httpx", marker = "extra == 'dev'", specifier = "==0.28.1" },
     { name = "pytest", marker = "extra == 'dev'", specifier = "==9.0.3" },
     { name = "pytest-asyncio", marker = "extra == 'dev'", specifier = "==1.3.0" },
@@ -578,7 +578,7 @@ provides-extras = ["resend", "dev"]
 
 [[package]]
 name = "dwy-notify"
-version = "0.3.3"
+version = "0.4.0"
 source = { editable = "../backend/packages/enotify" }
 dependencies = [
     { name = "apprise" },
@@ -590,7 +590,7 @@ dependencies = [
 requires-dist = [
     { name = "aiosqlite", marker = "extra == 'dev'", specifier = "==0.22.1" },
     { name = "apprise", specifier = "==2.1.0" },
-    { name = "dwyeapi", specifier = ">=0.12.1,<0.13" },
+    { name = "dwyeapi", specifier = "==0.13.0" },
     { name = "pytest", marker = "extra == 'dev'", specifier = "==9.0.3" },
     { name = "pytest-asyncio", marker = "extra == 'dev'", specifier = "==1.3.0" },
     { name = "requests", specifier = "==2.34.2" },
@@ -601,7 +601,7 @@ provides-extras = ["sqlalchemy", "dev"]
 
 [[package]]
 name = "dwy-payment"
-version = "0.3.0"
+version = "0.4.0"
 source = { editable = "../backend/packages/epayment" }
 dependencies = [
     { name = "dwy-wechatpay-notify" },
@@ -633,8 +633,8 @@ requires-dist = [
     { name = "alembic", marker = "extra == 'migrations'", specifier = "==1.18.4" },
     { name = "alipay-sdk-python", marker = "extra == 'alipay'", specifier = "==3.7.1397" },
     { name = "asyncpg", marker = "extra == 'dev'", specifier = "==0.31.0" },
-    { name = "dwy-wechatpay-notify", specifier = ">=0.1.1,<0.2" },
-    { name = "dwyeapi", specifier = ">=0.12.1,<0.13" },
+    { name = "dwy-wechatpay-notify", specifier = "==0.2.0" },
+    { name = "dwyeapi", specifier = "==0.13.0" },
     { name = "httpx", marker = "extra == 'dev'", specifier = "==0.28.1" },
     { name = "pycryptodome", marker = "extra == 'alipay'", specifier = "==3.24.1" },
     { name = "pydantic", specifier = "==2.13.4" },
@@ -673,7 +673,7 @@ requires-dist = [
 
 [[package]]
 name = "dwy-wechatpay-notify"
-version = "0.1.1"
+version = "0.2.0"
 source = { editable = "../backend/packages/ewechatpay-notify" }
 dependencies = [
     { name = "dwy-notify" },
@@ -688,7 +688,7 @@ fastapi = [
 
 [package.metadata]
 requires-dist = [
-    { name = "dwy-notify", specifier = ">=0.3.1,<0.4" },
+    { name = "dwy-notify", specifier = "==0.4.0" },
     { name = "fastapi", marker = "extra == 'fastapi'", specifier = ">=0.115,<1" },
     { name = "httpx", marker = "extra == 'dev'", specifier = "==0.28.1" },
     { name = "pydantic", specifier = ">=2.10,<3" },
@@ -701,7 +701,7 @@ provides-extras = ["fastapi", "dev"]
 
 [[package]]
 name = "dwyeapi"
-version = "0.12.2"
+version = "0.13.0"
 source = { editable = "../backend" }
 dependencies = [
     { name = "bcrypt" },

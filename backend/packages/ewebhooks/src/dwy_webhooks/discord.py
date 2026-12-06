@@ -1,20 +1,20 @@
 """旧 Discord 入口的兼容层；唯一发送实现位于 dwy-notify。"""
 
-from dwy_notify import Notifier
+from dwy_notify import ENotifier
 
 from .errors import WebhookDeliveryError
 from .notifications import legacy_discord_config
 from .validation import DEFAULT_DISCORD_USERNAME, validate_discord_username, validate_discord_webhook_url
 
 
-class DiscordWebhookSender:
+class EDiscordWebhookSender:
     """保留历史真实消息 ID 契约；新调用方直接使用 dwy-notify。"""
 
     def __init__(self, webhook_url: str, *, username: str = DEFAULT_DISCORD_USERNAME):
         """旧配置仍执行原边界校验，不能转成任意 HTTP 接收方。"""
         url = validate_discord_webhook_url(webhook_url)
         name = validate_discord_username(username)
-        self.notifier = Notifier(legacy_discord_config(url, name))
+        self.notifier = ENotifier(legacy_discord_config(url, name))
 
     async def __call__(self, content: str, *, suppress_embeds: bool = False) -> str:
         """兼容旧签名；新发送策略统一禁用 mention 和链接预览。"""

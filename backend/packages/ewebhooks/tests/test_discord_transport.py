@@ -9,7 +9,7 @@ import httpx
 import pytest
 from requests.exceptions import ConnectionError as RequestsConnectionError
 
-from dwy_webhooks.discord import DiscordWebhookSender
+from dwy_webhooks.discord import EDiscordWebhookSender
 from dwy_webhooks.errors import WebhookDeliveryError
 
 URL = "https://discord.com/api/webhooks/123456789/shared-test-secret"
@@ -40,7 +40,7 @@ async def test_single_request_preserves_safe_payload_and_redacts_credentials(tra
     calls, outcomes = transport
     outcomes.append((200, {"id": "987654321"}))
     caplog.set_level(logging.INFO, logger="httpx")
-    result = await DiscordWebhookSender(URL)("event @everyone", suppress_embeds=True)
+    result = await EDiscordWebhookSender(URL)("event @everyone", suppress_embeds=True)
     assert result == "987654321"
     assert len(calls) == 1
     request = calls[0]
@@ -60,7 +60,7 @@ async def test_http_failures_do_not_follow_redirects_retry_or_leak_secrets(trans
     calls, outcomes = transport
     outcomes.append((status, {"message": URL}, {"Location": "https://evil.example/collect"}))
     with pytest.raises(WebhookDeliveryError) as caught:
-        await DiscordWebhookSender(URL)("event")
+        await EDiscordWebhookSender(URL)("event")
     assert caught.value.permanent is permanent
     assert caught.value.code == "discord_http_error"
     assert URL not in str(caught.value)
@@ -75,7 +75,7 @@ async def test_rate_limit_is_reported_without_sleeping(transport, delay, expecte
     calls, outcomes = transport
     outcomes.append((429, {"retry_after": delay}))
     with pytest.raises(WebhookDeliveryError) as caught:
-        await DiscordWebhookSender(URL)("event")
+        await EDiscordWebhookSender(URL)("event")
     assert caught.value.code == "discord_rate_limited"
     assert caught.value.retry_after == expected
     assert caught.value.permanent is False
@@ -87,7 +87,7 @@ async def test_rate_limit_uses_header_when_body_does_not_provide_delay(transport
     _, outcomes = transport
     outcomes.append((429, b"not-json", {"Retry-After": "7.25"}))
     with pytest.raises(WebhookDeliveryError) as caught:
-        await DiscordWebhookSender(URL)("event")
+        await EDiscordWebhookSender(URL)("event")
     assert caught.value.retry_after == 7.25
 
 
@@ -97,7 +97,7 @@ async def test_success_requires_a_bounded_ascii_message_id(transport, message_id
     _, outcomes = transport
     outcomes.append((200, {"id": message_id}))
     with pytest.raises(WebhookDeliveryError, match="discord_invalid_response"):
-        await DiscordWebhookSender(URL)("event")
+        await EDiscordWebhookSender(URL)("event")
 
 
 async def test_network_error_does_not_chain_the_credential_url(transport):
@@ -105,7 +105,7 @@ async def test_network_error_does_not_chain_the_credential_url(transport):
     _, outcomes = transport
     outcomes.append(RequestsConnectionError(URL))
     with pytest.raises(WebhookDeliveryError) as caught:
-        await DiscordWebhookSender(URL)("event")
+        await EDiscordWebhookSender(URL)("event")
     assert caught.value.code == "discord_network_error"
     assert URL not in str(caught.value)
     assert caught.value.__suppress_context__ is True
@@ -120,7 +120,7 @@ async def test_network_error_does_not_chain_the_credential_url(transport):
 def test_reusable_sender_enforces_the_official_target(url):
     """公共包不能依赖宿主先校验，独立调用也必须禁止任意目标。"""
     with pytest.raises(ValueError):
-        DiscordWebhookSender(url)
+        EDiscordWebhookSender(url)
 
 
 async def test_cancellation_propagates_without_retrying(monkeypatch):
@@ -135,7 +135,7 @@ async def test_cancellation_propagates_without_retrying(monkeypatch):
         raise RequestsConnectionError("cancelled-test")
 
     monkeypatch.setattr("dwy_notify._transport.post", post)
-    task = asyncio.create_task(DiscordWebhookSender(URL)("event"))
+    task = asyncio.create_task(EDiscordWebhookSender(URL)("event"))
     try:
         assert await asyncio.to_thread(started.wait, 1)
         task.cancel()

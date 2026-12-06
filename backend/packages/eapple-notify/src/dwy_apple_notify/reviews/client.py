@@ -18,7 +18,7 @@ _MAX_PAGES = 100
 _PAGE_SIZE = 200
 
 
-class AppleReviewClient:
+class EAppleReviewClient:
     """注入客户端由宿主关闭；自建客户端通过 aclose 释放，不跟随重定向。"""
 
     def __init__(self, config: AppleReviewsConfig, *, client: httpx.AsyncClient | None = None,

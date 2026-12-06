@@ -13,7 +13,7 @@ from cryptography.hazmat.primitives.asymmetric import ec
 import dwy_apple_notify
 from dwy_apple_notify.config import AppStoreConnectAPIConfig
 from dwy_apple_notify.providers.app_store_connect import StatusEvent, message
-from dwy_apple_notify.providers.asc_versions import AppStoreVersionClient
+from dwy_apple_notify.providers.asc_versions import EAppStoreVersionClient
 
 
 async def main(expected_version: str) -> None:
@@ -39,7 +39,7 @@ async def main(expected_version: str) -> None:
         }})
 
     async with httpx.AsyncClient(transport=httpx.MockTransport(receive)) as http:
-        metadata = await AppStoreVersionClient(config, client=http).lookup("123", "version-1")
+        metadata = await EAppStoreVersionClient(config, client=http).lookup("123", "version-1")
         assert not http.is_closed
     event = StatusEvent.model_validate({
         "type": "appStoreVersionAppVersionStateUpdated", "id": "event-1", "version": 1,

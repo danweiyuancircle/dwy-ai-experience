@@ -8,12 +8,12 @@ import pytest
 from fastapi import FastAPI
 from sqlalchemy import MetaData
 
-from dwy_webhooks import DiscordWebhookSender
+from dwy_webhooks import EDiscordWebhookSender
 from dwy_webhooks.config import ResendWebhookConfig, WebhookConfig
 from dwy_webhooks.events import WebhookEvent
 from dwy_webhooks.fastapi import _sink
 from dwy_webhooks.reviews import AppleReviewsConfig, build_review_tables, install_review_monitor
-from dwy_webhooks.sinks import MemoryReceiptStore
+from dwy_webhooks.sinks import EMemoryReceiptStore
 
 URL = "https://discord.com/api/webhooks/123456789/identity-test-token"
 
@@ -36,14 +36,14 @@ def payloads(capture_notification_http):
     ({"username": "团队评分通知"}, "团队评分通知"),
 ])
 async def test_sender_name_is_injected_into_discord_payload(payloads, options, expected):
-    assert await DiscordWebhookSender(URL, **options)("hello") == "123456789"
+    assert await EDiscordWebhookSender(URL, **options)("hello") == "123456789"
     assert payloads[0]["username"] == expected
 
 
 @pytest.mark.parametrize("username", ["", " ", "x" * 81, "name\nsecond", "name\x00", 123])
 def test_invalid_sender_name_is_rejected_without_echoing_input(username):
     with pytest.raises(ValueError, match="Invalid Discord username") as error:
-        DiscordWebhookSender(URL, username=username)
+        EDiscordWebhookSender(URL, username=username)
     assert str(error.value) == "Invalid Discord username"
 
 
@@ -57,7 +57,7 @@ async def test_source_name_overrides_global_name_in_payload(payloads, global_nam
         secret="whsec_dGVzdC1zaWduaW5nLWtleS0zMi1ieXRlcw==", discord_username=source_name,
     )
     config = WebhookConfig(discord_webhook_url=URL, discord_username=global_name, resend=source)
-    relay = _sink(source, config, None, MemoryReceiptStore())
+    relay = _sink(source, config, None, EMemoryReceiptStore())
     await relay(WebhookEvent(source="resend", scope="resend", event_id="event-1", event_type="email.sent",
                              content="Mail sent"))
     assert payloads[0]["username"] == expected

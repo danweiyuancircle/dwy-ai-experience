@@ -10,7 +10,7 @@ import pytest
 
 from dwy_apple_notify.analytics import AppleSalesTotals, PaidUserSummary, SalesHistoryConfig
 from dwy_apple_notify.analytics.models import AnalyticsApp, AnalyticsCollectionError, AppleBusinessSnapshot
-from dwy_apple_notify.analytics.service import AnalyticsMonitor
+from dwy_apple_notify.analytics.service import EAnalyticsMonitor
 
 
 def monitor(day="2026-10-26T08:30:00"):
@@ -38,7 +38,7 @@ def monitor(day="2026-10-26T08:30:00"):
         retention_days=400,
         revenue_reports_enabled=False,
     )
-    return AnalyticsMonitor(config, store, client), store, client
+    return EAnalyticsMonitor(config, store, client), store, client
 
 
 @pytest.mark.parametrize("value", [(3, 2), (0, 0), None, (-1, 2), (True, 0), RuntimeError("private")])
@@ -342,7 +342,7 @@ async def test_real_store_restart_refreshes_corrections_without_historical_send_
     from dwyeapi.database import create_async_engine_factory, create_session_factory
     from sqlalchemy import MetaData, select
 
-    from dwy_apple_notify.analytics.storage import AnalyticsStore, build_analytics_tables
+    from dwy_apple_notify.analytics.storage import EAnalyticsStore, build_analytics_tables
 
     engine = create_async_engine_factory(f"sqlite+aiosqlite:///{tmp_path / 'real.db'}")
     metadata, clock = (
@@ -355,11 +355,11 @@ async def test_real_store_restart_refreshes_corrections_without_historical_send_
     sessions = create_session_factory(engine)
     worker, fake_store, client = monitor()
     worker.config.apps["123"] = AnalyticsApp(name="工具", daily_report_enabled=daily_report_enabled)
-    worker.store = AnalyticsStore(sessions, tables, clock=lambda: clock[0])
+    worker.store = EAnalyticsStore(sessions, tables, clock=lambda: clock[0])
     try:
         assert await worker.run_once() == 1
         count = client.collect.await_count
-        worker.store = AnalyticsStore(sessions, tables, clock=lambda: clock[0])
+        worker.store = EAnalyticsStore(sessions, tables, clock=lambda: clock[0])
         assert await worker.run_once() == 0
         assert client.collect.await_count == count
         clock[0] += 86400

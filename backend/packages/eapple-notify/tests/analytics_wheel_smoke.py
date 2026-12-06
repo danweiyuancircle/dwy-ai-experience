@@ -14,18 +14,18 @@ from unittest.mock import patch
 import requests
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import ec
-from dwy_notify import NotificationConfig, Notifier
-from dwy_notify.sqlalchemy import SQLAlchemyDeliveryQueue
+from dwy_notify import ENotifier, NotificationConfig
+from dwy_notify.sqlalchemy import ESQLAlchemyDeliveryQueue
 from dwyeapi.database import create_async_engine_factory, create_session_factory
 from sqlalchemy import MetaData, select
 
 import dwy_apple_notify.analytics as analytics
 from dwy_apple_notify.analytics import (
-    AnalyticsStore,
     AnalyticsValue,
-    AppleAnalyticsClient,
     AppleAnalyticsConfig,
     AppleBusinessSnapshot,
+    EAnalyticsStore,
+    EAppleAnalyticsClient,
     apple_business_digest_content,
     build_analytics_tables,
 )
@@ -51,7 +51,7 @@ async def main(expected_version: str) -> None:
     )
     assert (config.timezone, config.send_hour, config.send_minute) == ("Asia/Shanghai", 8, 30)
     assert config.apps["1234567890"].daily_report_enabled is False
-    client = AppleAnalyticsClient(config)
+    client = EAppleAnalyticsClient(config)
     await client.aclose()
     rows = {
         "App Store Subscription State Report Standard": (
@@ -63,7 +63,7 @@ async def main(expected_version: str) -> None:
         ),
     }
     subscriptions = aggregate_reports("1234567890", date(2026, 10, 30), {
-        source: AppleAnalyticsClient._rows(raw.encode(), source) for source, raw in rows.items()
+        source: EAppleAnalyticsClient._rows(raw.encode(), source) for source, raw in rows.items()
     })
     assert subscriptions.metrics["paid_subscriptions"].value == 4
     assert subscriptions.metrics["paid_starts"].value == 2
@@ -102,15 +102,15 @@ async def main(expected_version: str) -> None:
             async with engine.begin() as connection:
                 await connection.run_sync(metadata.create_all)
             sessions = create_session_factory(engine)
-            store = AnalyticsStore(sessions, tables, clock=lambda: 1800000000)
+            store = EAnalyticsStore(sessions, tables, clock=lambda: 1800000000)
             token = await store.claim(config.issuer_id, snapshot.app_id, snapshot.report_date)
             assert token is not None
             assert await store.complete(config.issuer_id, snapshot.app_id, token, [snapshot],
                 report_date=snapshot.report_date, messages=[("daily", snapshot.report_date,
                     snapshot.report_date, parts)], next_poll_at=1800086400)
             assert await store.claim(config.issuer_id, snapshot.app_id, snapshot.report_date) is None
-            queue = SQLAlchemyDeliveryQueue(sessions, tables.deliveries,
-                notifier=Notifier(NotificationConfig(targets={"daily": "discord://123456789/wheel-test-token"})),
+            queue = ESQLAlchemyDeliveryQueue(sessions, tables.deliveries,
+                notifier=ENotifier(NotificationConfig(targets={"daily": "discord://123456789/wheel-test-token"})),
                 source="app_store_analytics", appearance=DEFAULT_APPEARANCE, clock=lambda: 1800000000)
             with patch("dwy_notify._transport.post", receive):
                 assert await queue.process_pending() == len(parts)

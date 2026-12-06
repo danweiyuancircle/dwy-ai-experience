@@ -4,10 +4,10 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   late _MemorySecrets backend;
-  late DwySecureStorage secrets;
+  late ESecureStorage secrets;
   setUp(() {
     backend = _MemorySecrets();
-    secrets = DwySecureStorage(
+    secrets = ESecureStorage(
       product: 'example',
       account: 'first',
       storage: backend,
@@ -23,12 +23,12 @@ void main() {
   });
 
   test('clear preserves other accounts, products and native keys', () async {
-    final account = DwySecureStorage(
+    final account = ESecureStorage(
       product: 'example',
       account: 'first-other',
       storage: backend,
     );
-    final product = DwySecureStorage(
+    final product = ESecureStorage(
       product: 'example.other',
       account: 'first',
       storage: backend,
@@ -46,8 +46,8 @@ void main() {
   });
 
   test('scope encoding cannot collide through separators', () async {
-    final a = DwySecureStorage(product: 'a.b', account: 'c', storage: backend);
-    final b = DwySecureStorage(product: 'a', account: 'b.c', storage: backend);
+    final a = ESecureStorage(product: 'a.b', account: 'c', storage: backend);
+    final b = ESecureStorage(product: 'a', account: 'b.c', storage: backend);
     await a.write('same', 'one');
     await b.write('same', 'two');
     expect(await a.read('same'), 'one');
@@ -56,7 +56,7 @@ void main() {
 
   test('invalid names are rejected and platform failures propagate', () async {
     expect(
-      () => DwySecureStorage(product: '', account: 'x', storage: backend),
+      () => ESecureStorage(product: '', account: 'x', storage: backend),
       throwsArgumentError,
     );
     expect(() => secrets.read('bad\nkey'), throwsArgumentError);

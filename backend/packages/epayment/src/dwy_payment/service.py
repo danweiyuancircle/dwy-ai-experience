@@ -52,7 +52,7 @@ def new_order_no() -> str:
     return uuid.uuid4().hex
 
 
-class PaymentService:
+class EPaymentService:
     """渠道流水服务。不认识套餐;成功后的业务动作交给钩子。"""
 
     def __init__(

@@ -59,8 +59,11 @@ for (const name of ['charts', 'motion']) {
 
 for (const { name, relativePath, importPath } of dirs) {
   const dir = join(pkgRoot, 'src', relativePath)
+  const entry = join(dir, 'index.ts')
+  if (!existsSync(entry)) continue
+  const exports = readFileSync(entry, 'utf8')
   const vueFiles = readdirSync(dir)
-    .filter((f) => /^E.+\.vue$/.test(f))
+    .filter((f) => /^E[A-Z].*\.vue$/.test(f) && exports.includes(`'./${f}'`))
     .map((f) => f.replace(/\.vue$/, ''))
     .sort()
   if (vueFiles.length === 0) continue

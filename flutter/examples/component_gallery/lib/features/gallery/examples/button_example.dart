@@ -31,28 +31,28 @@ class _ButtonExampleState extends State<ButtonExample> {
           spacing: 12,
           runSpacing: 12,
           children: [
-            DwyButton(
+            EButton(
               label: '主要操作',
               icon: CupertinoIcons.add,
               loading: widget.state == 'loading',
               onPressed: count,
             ),
-            DwyButton(
+            EButton(
               label: '次要操作',
               variant: DwyButtonVariant.secondary,
               onPressed: count,
             ),
-            DwyButton(
+            EButton(
               label: '文字操作',
               variant: DwyButtonVariant.subtle,
               onPressed: count,
             ),
-            DwyButton(
+            EButton(
               label: '危险操作',
               variant: DwyButtonVariant.danger,
               onPressed: count,
             ),
-            DwyButton(
+            EButton(
               label: '演示异步操作',
               loading: _busy,
               onPressed: disabled ? null : _simulate,

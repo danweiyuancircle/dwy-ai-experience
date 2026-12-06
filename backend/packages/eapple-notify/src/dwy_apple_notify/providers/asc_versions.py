@@ -22,7 +22,7 @@ class AppStoreVersionMetadata(BaseModel):
                                 pattern=r"^[A-Za-z0-9][A-Za-z0-9 ._+\-]*$")
 
 
-class AppStoreVersionClient:
+class EAppStoreVersionClient:
     """使用宿主显式凭据；每次查询自有客户端及时关闭，注入客户端不由库关闭。"""
 
     def __init__(self, config: AppStoreConnectAPIConfig, *, client: httpx.AsyncClient | None = None,

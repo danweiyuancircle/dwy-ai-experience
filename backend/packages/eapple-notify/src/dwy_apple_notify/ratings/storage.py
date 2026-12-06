@@ -75,7 +75,7 @@ def _insert(db, table):
     return factory(table)
 
 
-class RatingStore:
+class ERatingStore:
     """持有当前有效租约才可原子保存当日全部结果与日报；不管理数据库生命周期。"""
 
     def __init__(

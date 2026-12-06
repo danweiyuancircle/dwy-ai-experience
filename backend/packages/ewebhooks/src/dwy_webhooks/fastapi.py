@@ -10,7 +10,7 @@ from fastapi import APIRouter, FastAPI
 from .config import WebhookConfig, WebhookSourceConfig
 from .events import EventSink
 from .notifications import configured_notifier
-from .sinks import MemoryReceiptStore, NotificationRelay, ReceiptStore
+from .sinks import EMemoryReceiptStore, ENotificationRelay, ReceiptStore
 
 
 class _CloseableVerifier(Protocol):
@@ -58,7 +58,7 @@ def _sink(source: WebhookSourceConfig, config: WebhookConfig,
     notifier = configured_notifier(source, config)
     if notifier is None:
         raise ValueError("Webhook source requires notifications, legacy Discord target or a custom sink")
-    return NotificationRelay(notifier, receipts)
+    return ENotificationRelay(notifier, receipts)
 
 
 def install_webhooks(app: FastAPI, config: WebhookConfig, *,
@@ -68,7 +68,7 @@ def install_webhooks(app: FastAPI, config: WebhookConfig, *,
     if hasattr(app.state, "dwy_webhooks"):
         raise ValueError("Webhooks already installed on this application")
     selected = sinks if sinks is not None else WebhookSinks()
-    store = receipts if receipts is not None else MemoryReceiptStore()
+    store = receipts if receipts is not None else EMemoryReceiptStore()
     runtime = WebhookRuntime(store)
     router = APIRouter()
     # 先验证默认接收器，避免配置错误后留下已注册的半套路由。
@@ -87,9 +87,9 @@ def install_webhooks(app: FastAPI, config: WebhookConfig, *,
 
         router.include_router(create_asc_router(config.app_store_connect, asc_sink))
     if config.apple_notifications is not None:
-        from .providers.apple import AppleNotificationVerifier, create_apple_router
+        from .providers.apple import EAppleNotificationVerifier, create_apple_router
 
-        verifiers = {key: AppleNotificationVerifier(application)
+        verifiers = {key: EAppleNotificationVerifier(application)
                      for key, application in config.apple_notifications.apps.items()}
         runtime.verifiers.extend(verifiers.values())
         router.include_router(create_apple_router(config.apple_notifications, apple_sink, verifiers))

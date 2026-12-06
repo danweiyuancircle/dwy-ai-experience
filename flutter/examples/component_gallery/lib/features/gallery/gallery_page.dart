@@ -26,7 +26,7 @@ class _GalleryPageState extends State<GalleryPage> {
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, layout) {
       final wide = layout.maxWidth >= _wideBreakpoint;
-      return DwyScaffold(
+      return EScaffold(
         title: const Text('DWY Playground'),
         background: _glassBackground(context),
         leading: wide

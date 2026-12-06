@@ -1,5 +1,9 @@
 # dwy-apple-notify
 
+## 0.10.0 - 2026-12-06
+
+- 自有封装改用 E 前缀。升级时同步调整导入和调用，例如 EAppleAnalyticsClient 和 EAppleNotificationVerifier。
+
 ## 0.9.0 - 2026-12-03
 
 - 日报在首次下载、重新下载、曝光次数、产品页访问次数旁显示各自的历史累计，按指标核验 Apple 报表覆盖。周报和月报同步展示可确认的累计值。

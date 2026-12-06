@@ -18,8 +18,8 @@ void main() {
     await tester.pumpWidget(
       CupertinoApp(
         home: Center(
-          child: DwyImage(
-            source: DwyImageSource.memory(bytes!),
+          child: EImage(
+            source: EImageSource.memory(bytes!),
             width: 100,
             height: 100,
             semanticLabel: 'Sample picture',
@@ -34,14 +34,14 @@ void main() {
     final image = tester.widget<RawImage>(find.byType(RawImage)).image!;
     expect(image.width / image.height, 2);
     expect(image.width, lessThanOrEqualTo(100));
-    expect(tester.getSize(find.byType(DwyImage)), const Size(100, 100));
+    expect(tester.getSize(find.byType(EImage)), const Size(100, 100));
     expect(find.bySemanticsLabel('Sample picture'), findsOneWidget);
   });
 
   testWidgets(
     'failed image keeps layout and retry remains usable with large text',
     (tester) async {
-      final source = DwyImageSource.memory(Uint8List.fromList([0, 1, 2]));
+      final source = EImageSource.memory(Uint8List.fromList([0, 1, 2]));
       await tester.pumpWidget(
         CupertinoApp(
           builder: (context, child) => MediaQuery(
@@ -50,7 +50,7 @@ void main() {
             child: child!,
           ),
           home: Center(
-            child: DwyImage(
+            child: EImage(
               source: source,
               width: 80,
               height: 80,
@@ -63,7 +63,7 @@ void main() {
         () => Future<void>.delayed(const Duration(milliseconds: 50)),
       );
       await tester.pumpAndSettle();
-      expect(tester.getSize(find.byType(DwyImage)), const Size(80, 80));
+      expect(tester.getSize(find.byType(EImage)), const Size(80, 80));
       expect(find.text('Retry image'), findsOneWidget);
       await tester.tap(find.text('Retry image'));
       await tester.runAsync(
@@ -102,12 +102,12 @@ void main() {
           final second = await TestCache.create('widget_account_b');
           try {
             final uri = Uri.parse('http://127.0.0.1:${server.port}/photo.png');
-            final a = DwyImageSource.network(
+            final a = EImageSource.network(
               uri,
               cache: first.cache,
               headers: const {'x-image-test': 'present'},
             );
-            final b = DwyImageSource.network(
+            final b = EImageSource.network(
               uri,
               cache: second.cache,
               headers: const {'x-image-test': 'present'},

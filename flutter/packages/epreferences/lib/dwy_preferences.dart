@@ -54,8 +54,8 @@ final class DwyPreferenceKey<T extends Object> {
 /// Product-scoped settings using uncached platform reads across isolates/engines.
 /// Initialize Flutter bindings before using the default backend. Clearing a scope
 /// is not transactional; callers must serialize it with writes during account changes.
-final class DwyPreferences {
-  DwyPreferences({
+final class EPreferences {
+  EPreferences({
     required String product,
     String scope = 'app',
     SharedPreferencesAsync? preferences,

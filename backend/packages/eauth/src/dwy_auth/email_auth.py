@@ -57,7 +57,7 @@ class EmailCodeSender(Protocol):
     ) -> bool: ...
 
 
-class EapiEmailCodeSender:
+class EEmailCodeSender:
     """适配EAPI邮件通道，只使用公开传输接口，不调用Redis发码/验码接口。"""
 
     def __init__(self, provider):
@@ -104,7 +104,7 @@ class EmailCodeChallenge(BaseModel):
 
 
 class EmailAuthMixin:
-    """AuthService内部组合；保持Google接口和数据库所有权不变。"""
+    """EAuthService内部组合；保持Google接口和数据库所有权不变。"""
 
     def _require_email(self):
         if self.email_sender is None or self.email_config is None:

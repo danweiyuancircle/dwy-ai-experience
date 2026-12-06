@@ -36,7 +36,7 @@ def _tokens() -> tuple[str, str]:
     return "ac_" + secrets.token_urlsafe(32), "rf_" + secrets.token_urlsafe(48)
 
 
-class AuthService(EmailAuthMixin):
+class EAuthService(EmailAuthMixin):
     # 撤销会话也占用账户预算到 30 天绝对到期，避免反复登录/退出绕过配额。
     MAX_UNEXPIRED_SESSIONS = 100
     # 15 分钟刷新一次的 30 天常规用量为 2880；保留充足重试余量。

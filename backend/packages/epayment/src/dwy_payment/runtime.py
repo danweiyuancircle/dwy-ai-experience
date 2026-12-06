@@ -1,7 +1,7 @@
 """装配层注入的渠道、钩子和配置。业务请求从这里取,不在路由里 new 微信客户端。"""
 
 from dwy_payment.config import PaymentConfig
-from dwy_payment.protocols import NoOpPaymentHook, PaymentGateway, PaymentPaidHook
+from dwy_payment.protocols import ENoOpPaymentHook, PaymentGateway, PaymentPaidHook
 from dwy_payment.refunds.protocols import (
     RefundManualReviewHook,
     RefundResultHook,
@@ -11,7 +11,7 @@ from dwy_payment.refunds.protocols import (
 
 _config: PaymentConfig | None = None
 _gateway: PaymentGateway | None = None
-_hook: PaymentPaidHook = NoOpPaymentHook()
+_hook: PaymentPaidHook = ENoOpPaymentHook()
 _refund_session_factory = None
 _refund_result_hook: RefundResultHook = noop_refund_result
 _refund_manual_review_hook: RefundManualReviewHook = noop_refund_manual_review

@@ -1,6 +1,6 @@
 # DWY Flutter 设计系统
 
-iOS 和 Android 共用官方 Cupertino 控件和 DWY 主题。应用声明品牌色和字体，通过根应用配置系统浅深色。常用间距和圆角集中在 `DwyTokens`，有共用样式或交互约定的组件通过 `dwy_design` 使用。
+iOS 和 Android 共用官方 Cupertino 控件和 DWY 主题。应用声明品牌色和字体，通过根应用配置系统浅深色。常用间距和圆角集中在 `ETokens`，有共用样式或交互约定的组件通过 `dwy_design` 使用。
 
 ## 应用接入
 
@@ -17,20 +17,20 @@ class ExampleApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => CupertinoApp(
-    theme: DwyTheme.create(
+    theme: ETheme.create(
       brand: const DwyBrand(primary: CupertinoColors.systemTeal),
     ),
     localizationsDelegates: GlobalCupertinoLocalizations.delegates,
     supportedLocales: const [Locale('zh'), Locale('en')],
-    builder: (context, child) => DwyTheme.withTokens(
-      tokens: const DwyTokens(pageInset: 24),
+    builder: (context, child) => ETheme.withTokens(
+      tokens: const ETokens(pageInset: 24),
       child: child!,
     ),
     home: CupertinoPageScaffold(
       navigationBar: const CupertinoNavigationBar(middle: Text('设置')),
       child: SafeArea(
         child: Center(
-          child: DwyButton(label: '继续', onPressed: () {}),
+          child: EButton(label: '继续', onPressed: () {}),
         ),
       ),
     ),
@@ -38,16 +38,16 @@ class ExampleApp extends StatelessWidget {
 }
 ```
 
-`DwyTheme.create` 返回独立包的 `CupertinoThemeData`。省略亮度时跟随系统。需要自定义令牌时，在根应用的 `builder` 使用 `DwyTheme.withTokens`，页面和弹层通过 `DwyTheme.tokensOf(context)` 读到同一组令牌。单个按钮可通过 `DwyButton.padding` 覆盖内容内边距。
+`ETheme.create` 返回独立包的 `CupertinoThemeData`。省略亮度时跟随系统。需要自定义令牌时，在根应用的 `builder` 使用 `ETheme.withTokens`，页面和弹层通过 `ETheme.tokensOf(context)` 读到同一组令牌。单个按钮可通过 `EButton.padding` 覆盖内容内边距。
 
 ## 共享组件
 
 | 入口 | 共用约定 |
 |---|---|
-| `DwyButton` | 主、次、文字、危险四种层级，加载时保留标签并禁止重复触发 |
-| `DwyTextField`、`DwySearchField` | Cupertino 风格输入，调用方持有控制器和焦点，提供校验、文案、输入长度上限与自动填充语义 |
-| `DwySettingsGroup`、`DwySettingsTile` | 圆角分组、可换行标题和说明，独立尾部动作与整行点击由调用方配置 |
-| `DwyStatusView` | 空态、加载、错误及调用方提供的重试 |
+| `EButton` | 主、次、文字、危险四种层级，加载时保留标签并禁止重复触发 |
+| `ETextField`、`ESearchField` | Cupertino 风格输入，调用方持有控制器和焦点，提供校验、文案、输入长度上限与自动填充语义 |
+| `ESettingsGroup`、`ESettingsTile` | 圆角分组、可换行标题和说明，独立尾部动作与整行点击由调用方配置 |
+| `EStatusView` | 空态、加载、错误及调用方提供的重试 |
 | `showDwyConfirmation` | 仅确认返回 `true`，其余退出返回 `false` |
 | `showDwySheet<T>` | 底部安全区、键盘避让、滚动与拖拽联动，使用 `Navigator.pop(context, result)` 返回结果 |
 
@@ -55,10 +55,10 @@ class ExampleApp extends StatelessWidget {
 
 玻璃材质由 `liquid_glass_widgets 1.17.5` 提供，只在 `dwy_design` 内部依赖，调用方不直接引用。官方实现可用后在包内替换，调用方代码不变。
 
-- `main()` 中 `await DwyGlass.initialize()`，预加载 shader。
-- `CupertinoApp.builder` 中用 `DwyGlass.wrap(child: ...)` 包住子树。后端库读取 SDK 自带的 Cupertino 主题，本工作区使用 `cupertino_ui`，所以内部加了官方兼容桥；该桥已被上游标记为弃用，随后端库一起移除。
-- 页面用 `DwyScaffold` 替换 `CupertinoPageScaffold` + `CupertinoNavigationBar`。栏按钮用 `DwyBarAction`，必须提供无障碍标签。
-- `DwyScaffold` 让 body 延伸到玻璃栏下方，只抬高 `MediaQuery.padding.top`。`SafeArea`、`ListView` 会自动避开；`SingleChildScrollView` 要自己读这个值。
+- `main()` 中 `await EGlass.initialize()`，预加载 shader。
+- `CupertinoApp.builder` 中用 `EGlass.wrap(child: ...)` 包住子树。后端库读取 SDK 自带的 Cupertino 主题，本工作区使用 `cupertino_ui`，所以内部加了官方兼容桥；该桥已被上游标记为弃用，随后端库一起移除。
+- 页面用 `EScaffold` 替换 `CupertinoPageScaffold` + `CupertinoNavigationBar`。栏按钮用 `DwyBarAction`，必须提供无障碍标签。
+- `EScaffold` 让 body 延伸到玻璃栏下方，只抬高 `MediaQuery.padding.top`。`SafeArea`、`ListView` 会自动避开；`SingleChildScrollView` 要自己读这个值。
 - 纯色背景看不出折射效果，需要传渐变或图片作为 `background`。
 - 其余控件（按钮、输入、设置行）仍是 Cupertino 控件，没有玻璃化。
 

@@ -1,5 +1,7 @@
 # EAPI 接入
 
+从 0.13.0 起，自有封装使用 E 前缀，例如 ELogger、ETaskRegistry 和 EResendEmailProvider。旧版项目按锁定版本使用对应名称。
+
 先按 [版本与源码定位](../version-resolution.md) 确认项目解释器、`dwyeapi` 的发行版本和实际导入源码。实际环境代码优先；editable、path、本地修改或模块遮蔽时，不用同版本 tag 覆盖真实代码。
 
 ## 选择适用资料

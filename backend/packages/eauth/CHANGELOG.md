@@ -1,5 +1,9 @@
 # dwy-auth
 
+## 0.3.0 - 2026-12-06
+
+- 自有封装改用 E 前缀。升级时同步调整导入和调用，例如 EAuthService、EAuthRuntime 和 EAdminAuth。
+
 ## 0.2.0
 
 - 汇总此前已提交的认证准入、登录方式与邮箱管理能力；`RuntimeTables` 增加凭据代次表，邮件挑战增加主体与凭据代次两列，升级宿主必须执行自己的 Alembic 迁移。

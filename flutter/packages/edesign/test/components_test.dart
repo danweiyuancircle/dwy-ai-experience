@@ -8,12 +8,12 @@ void main() {
   ) async {
     await tester.pumpWidget(
       host(
-        DwyTheme.withTokens(
-          tokens: const DwyTokens(controlRadius: 24),
-          child: DwySettingsGroup(
+        ETheme.withTokens(
+          tokens: const ETokens(controlRadius: 24),
+          child: ESettingsGroup(
             children: [
-              const DwySettingsTile(title: 'Setting', subtitle: 'Details'),
-              DwyButton(label: 'Continue', onPressed: () {}),
+              const ESettingsTile(title: 'Setting', subtitle: 'Details'),
+              EButton(label: 'Continue', onPressed: () {}),
             ],
           ),
         ),
@@ -31,14 +31,14 @@ void main() {
     (tester) async {
       var calls = 0;
       await tester.pumpWidget(
-        host(DwyButton(label: 'Save', loading: true, onPressed: () => calls++)),
+        host(EButton(label: 'Save', loading: true, onPressed: () => calls++)),
       );
       await tester.tap(find.text('Save'));
       expect(calls, 0);
       expect(find.byType(CupertinoActivityIndicator), findsOneWidget);
       expect(find.text('Save'), findsOneWidget);
       await tester.pumpWidget(
-        host(DwyButton(label: 'Save', onPressed: () => calls++)),
+        host(EButton(label: 'Save', onPressed: () => calls++)),
       );
       await tester.tap(find.text('Save'));
       expect(calls, 1);
@@ -53,7 +53,7 @@ void main() {
     String? query;
     await tester.pumpWidget(
       host(
-        DwySearchField(
+        ESearchField(
           controller: controller,
           hintText: 'Search',
           clearLabel: 'Clear search',
@@ -79,7 +79,7 @@ void main() {
         host(
           Form(
             key: form,
-            child: DwyTextField(
+            child: ETextField(
               controller: controller,
               label: 'Name',
               autofillHints: const [AutofillHints.name],
@@ -108,7 +108,7 @@ void main() {
     var changed = false;
     await tester.pumpWidget(
       host(
-        DwySettingsTile(
+        ESettingsTile(
           title: 'Disabled setting',
           enabled: false,
           trailing: CupertinoSwitch(
@@ -130,7 +130,7 @@ void main() {
         host(
           Builder(
             builder: (context) {
-              return DwyButton(
+              return EButton(
                 label: 'Open',
                 onPressed: () async {
                   result = await showDwyConfirmation(
@@ -178,7 +178,7 @@ void main() {
       host(
         Builder(
           builder: (context) {
-            return DwyButton(
+            return EButton(
               label: 'Open sheet',
               onPressed: () async {
                 result = await showDwySheet<String>(
@@ -191,7 +191,7 @@ void main() {
                           padding: const EdgeInsets.all(8),
                           child: Text('Row $index'),
                         ),
-                      DwyButton(
+                      EButton(
                         label: 'Choose',
                         onPressed: () =>
                             Navigator.of(sheetContext).pop('chosen'),
@@ -232,10 +232,10 @@ void main() {
           child: SingleChildScrollView(
             child: Column(
               children: [
-                DwySettingsGroup(
+                ESettingsGroup(
                   title: 'Preferences',
                   children: [
-                    DwySettingsTile(
+                    ESettingsTile(
                       title: 'A setting with a deliberately long title',
                       subtitle:
                           'A description that must wrap without clipping.',
@@ -244,11 +244,11 @@ void main() {
                     ),
                   ],
                 ),
-                DwyStatusView(
+                EStatusView(
                   title: 'Nothing to show',
                   message:
                       'Try updating this list or changing the search query.',
-                  action: DwyButton(label: 'Try again', onPressed: () {}),
+                  action: EButton(label: 'Try again', onPressed: () {}),
                 ),
               ],
             ),
@@ -262,6 +262,6 @@ void main() {
 }
 
 Widget host(Widget child) => CupertinoApp(
-  theme: DwyTheme.create(brightness: Brightness.light),
+  theme: ETheme.create(brightness: Brightness.light),
   home: CupertinoPageScaffold(child: SafeArea(child: child)),
 );

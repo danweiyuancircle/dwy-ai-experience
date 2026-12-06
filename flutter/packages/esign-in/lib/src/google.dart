@@ -7,8 +7,8 @@ import 'models.dart';
 ///
 /// `initialize` 的 client 配置（serverClientId 等）由业务 App 按平台
 /// 传入；idToken 需要配置 serverClientId 后才会签发。
-class GoogleSignInProvider implements DwySignInAdapter {
-  GoogleSignInProvider({GoogleSignIn? signIn})
+class EGoogleSignInProvider implements DwySignInAdapter {
+  EGoogleSignInProvider({GoogleSignIn? signIn})
     : _signIn = signIn ?? GoogleSignIn.instance;
 
   final GoogleSignIn _signIn;

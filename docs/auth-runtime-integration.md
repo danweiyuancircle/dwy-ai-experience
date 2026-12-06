@@ -1,6 +1,6 @@
 # 通用认证接入说明
 
-`AuthRuntime` 由应用注入业务主体和会话实现；旧 `AuthService` 兼容入口继续保留，新项目使用运行时 API。Apple 登录接入见 [独立装配说明](apple-auth-integration.md)。
+`EAuthRuntime` 由应用注入业务主体和会话实现；旧 `EAuthService` 兼容入口继续保留，新项目使用运行时 API。Apple 登录接入见 [独立装配说明](apple-auth-integration.md)。
 
 ## 安装与依赖
 
@@ -10,10 +10,10 @@
 
 - `build_runtime_tables(metadata, prefix="auth_runtime_")` 声明认证表；`register_session_tables` 声明默认会话表。宿主通过自己的 Alembic 历史执行迁移，库不自动建表。
 - `SubjectAdapter.create_subject(db, registration)` 创建应用业务账号，返回稳定且最多 255 字符的 subject。`is_active(db, subject)` 检查主体，敏感写入需锁定业务账号行。回调不得提交、关闭或另开事务。
-- `AuthRuntime(app_id, sessions, tables, subjects, session_backend=..., email_sender=..., email_config=..., providers=..., methods=...)` 为每应用独立实例，方法组选项为 `email`、`username`、`external`。
-- `JWTSessionBackend(app_id, issuer, audience, secret, sessions, session_tables)` 默认 access 15 分钟、refresh family 30 天绝对到期；注入至少 32 字节密钥。也可注入完整 `SessionBackend`，覆盖签发、验证、刷新、撤销及同事务主体撤销。
-- `GoogleIdentityProvider(OfficialGoogleVerifier(GoogleConfig(client_id=...)))` 注册为 `providers={"google": ...}`；核心调用 `authenticate("google", credential=id_token)`。当前仅 ID token 校验，不提供浏览器 OAuth 重定向。其他 Provider 实现 `ExternalIdentityProvider.verify` 后注册。
-- 邮件复用 `EapiEmailCodeSender(make_email_provider(settings))` 与现有 `send_verification_code` 模板；认证库管理用途隔离的 challenge。宿主管理邮件 Provider 生命周期。
+- `EAuthRuntime(app_id, sessions, tables, subjects, session_backend=..., email_sender=..., email_config=..., providers=..., methods=...)` 为每应用独立实例，方法组选项为 `email`、`username`、`external`。
+- `EJWTSessionBackend(app_id, issuer, audience, secret, sessions, session_tables)` 默认 access 15 分钟、refresh family 30 天绝对到期；注入至少 32 字节密钥。也可注入完整 `SessionBackend`，覆盖签发、验证、刷新、撤销及同事务主体撤销。
+- `EGoogleIdentityProvider(EOfficialGoogleVerifier(GoogleConfig(client_id=...)))` 注册为 `providers={"google": ...}`；核心调用 `authenticate("google", credential=id_token)`。当前仅 ID token 校验，不提供浏览器 OAuth 重定向。其他 Provider 实现 `ExternalIdentityProvider.verify` 后注册。
+- 邮件复用 `EEmailCodeSender(make_email_provider(settings))` 与现有 `send_verification_code` 模板；认证库管理用途隔离的 challenge。宿主管理邮件 Provider 生命周期。
 - 发码请求使用可选 `Accept-Language`（最长 512 字符）；出现有效且未被 `q=0` 排除的 `zh` / `zh-*` 时发中文，缺省、无效或其他语言发英文。主题、HTML、纯文本统一选择；语言逐次透传，不参与验证码身份与限流键。自定义 sender 的 `send` 和邮件 provider 的 `_send` 需接受 keyword-only `language="en"`；程序调用可指定 `send_email_code(..., language="zh")`。
 - 中文主题继续配置 `resend.subject`，英文主题配置 `resend.subject_en`；英文品牌标语分别配置 `brand_tagline_en` / `brand_slogan_en`，缺省留空，不复用中文宣传文案。设备端应按当前语言显式传头，不依赖服务器的系统语言。
 

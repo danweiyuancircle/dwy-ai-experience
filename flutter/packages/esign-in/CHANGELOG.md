@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.0 - 2026-12-06
+
+- 自有组件和工具类统一使用 E 前缀，调用方须更新类型引用。
+
 ## 0.1.0
 
 - 新增 `DwySignInAdapter` 抽象与统一凭据模型 `DwySocialIdentity`、固定

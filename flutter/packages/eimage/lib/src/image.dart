@@ -2,7 +2,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 
 import 'source.dart';
 
-/// Application-owned loading presentation; dimensions are constrained by DwyImage.
+/// Application-owned loading presentation; dimensions are constrained by EImage.
 typedef DwyImagePlaceholderBuilder = Widget Function(BuildContext context);
 
 /// Shows an external image/cache error. Do not expose raw error text to users;
@@ -16,8 +16,8 @@ typedef DwyImageErrorBuilder = Widget Function(
 /// Fixed-size image with theme-aware loading/error states and scoped retry.
 /// Width and height are logical pixels. Decode size defaults to physical display
 /// pixels; explicitly set a bound when showing a cropped high-resolution image.
-final class DwyImage extends StatefulWidget {
-  const DwyImage({
+final class EImage extends StatefulWidget {
+  const EImage({
     super.key,
     required this.source,
     required this.width,
@@ -38,7 +38,7 @@ final class DwyImage extends StatefulWidget {
        assert(cacheWidth == null || cacheWidth > 0),
        assert(cacheHeight == null || cacheHeight > 0);
 
-  final DwyImageSource source;
+  final EImageSource source;
   final double width;
   final double height;
   final BoxFit fit;
@@ -54,16 +54,16 @@ final class DwyImage extends StatefulWidget {
   final String retryLabel;
 
   @override
-  State<DwyImage> createState() => _DwyImageState();
+  State<EImage> createState() => _EImageState();
 }
 
-final class _DwyImageState extends State<DwyImage> {
+final class _EImageState extends State<EImage> {
   var _revision = 0;
   var _retrying = false;
   Object? _maintenanceError;
 
   @override
-  void didUpdateWidget(DwyImage oldWidget) {
+  void didUpdateWidget(EImage oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.source != widget.source) {
       _revision++;

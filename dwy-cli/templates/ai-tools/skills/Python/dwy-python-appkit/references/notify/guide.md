@@ -2,6 +2,8 @@
 
 # dwy-notify
 
+从 0.4.0 起，自有封装使用 E 前缀，例如 ENotifier 和 ESQLAlchemyDeliveryQueue。旧版项目按锁定版本使用对应名称。
+
 多目标通知配置、字段与发送结果；核实目标配置、失败与实际发送行为。
 
 ## 查找与使用

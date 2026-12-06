@@ -7,7 +7,7 @@ void main() {
     'library reads limited assets without requesting broader access',
     () async {
       final adapter = FakeLibrary()..access = DwyMediaAccess.limited;
-      final library = DwyPhotoLibrary.withAdapter(adapter);
+      final library = EPhotoLibrary.withAdapter(adapter);
       final albums = await library.albums(kind: DwyMediaKind.images);
       final page = await library.assets(albums.single, page: 0, size: 2);
       expect(albums.single.count, 3);
@@ -24,7 +24,7 @@ void main() {
 
   test('denied library does not enumerate or automatically prompt', () async {
     final adapter = FakeLibrary()..access = DwyMediaAccess.denied;
-    final library = DwyPhotoLibrary.withAdapter(adapter);
+    final library = EPhotoLibrary.withAdapter(adapter);
     await expectLater(
       library.albums(kind: DwyMediaKind.images),
       throwsA(
@@ -44,7 +44,7 @@ void main() {
     'paging and thumbnail bounds reject invalid input before plugin work',
     () async {
       final adapter = FakeLibrary();
-      final library = DwyPhotoLibrary.withAdapter(adapter);
+      final library = EPhotoLibrary.withAdapter(adapter);
       final album = (await library.albums(kind: DwyMediaKind.images)).single;
       await expectLater(library.assets(album, page: -1), throwsArgumentError);
       await expectLater(
@@ -66,7 +66,7 @@ void main() {
 
   test('limited manager rechecks state after the system selection', () async {
     final adapter = FakeLibrary()..access = DwyMediaAccess.limited;
-    final library = DwyPhotoLibrary.withAdapter(adapter);
+    final library = EPhotoLibrary.withAdapter(adapter);
     expect(
       await library.manageLimitedAccess(kind: DwyMediaKind.images),
       DwyMediaAccess.authorized,
@@ -77,7 +77,7 @@ void main() {
   test(
     'missing or cloud-unavailable file is an explicit unavailable result',
     () async {
-      final library = DwyPhotoLibrary.withAdapter(FakeLibrary());
+      final library = EPhotoLibrary.withAdapter(FakeLibrary());
       await expectLater(
         library.open(asset(0)),
         throwsA(
@@ -95,7 +95,7 @@ void main() {
     'system picker cancellation stays empty and camera cancellation is null',
     () async {
       final adapter = FakePicker();
-      final picker = DwySystemMediaPicker.withAdapter(adapter);
+      final picker = ESystemMediaPicker.withAdapter(adapter);
       expect(await picker.pickImages(), isEmpty);
       expect(await picker.pickMedia(multiple: true), isEmpty);
       expect(await picker.takePhoto(), isNull);
@@ -105,7 +105,7 @@ void main() {
   test('system picker preserves files and exposes stream instead of permanent path', () async {
     final file = FakeFile();
     final adapter = FakePicker()..files = [file];
-    final picker = DwySystemMediaPicker.withAdapter(adapter);
+    final picker = ESystemMediaPicker.withAdapter(adapter);
     final files = await picker.pickImages(multiple: true);
     expect(files.single, same(file));
     expect(await files.single.openRead().expand((bytes) => bytes).toList(), [
@@ -121,7 +121,7 @@ void main() {
     'Android lost data has an explicit recovery entry and is not a new pick',
     () async {
       final adapter = FakePicker()..lostFiles = [FakeFile()];
-      final picker = DwySystemMediaPicker.withAdapter(adapter);
+      final picker = ESystemMediaPicker.withAdapter(adapter);
       expect(await picker.recoverLostData(), hasLength(1));
       expect(adapter.recoverCount, 1);
       expect(adapter.pickCount, 0);
@@ -134,7 +134,7 @@ void main() {
       message: 'Native details',
     );
     final adapter = FakePicker()..failure = failure;
-    final picker = DwySystemMediaPicker.withAdapter(adapter);
+    final picker = ESystemMediaPicker.withAdapter(adapter);
     await expectLater(
       picker.takePhoto(),
       throwsA(

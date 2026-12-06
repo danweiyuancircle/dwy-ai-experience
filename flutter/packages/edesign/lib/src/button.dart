@@ -7,8 +7,8 @@ enum DwyButtonVariant { primary, secondary, subtle, danger }
 
 /// Keeps its label while loading and prevents duplicate actions. The caller owns
 /// the asynchronous operation and must update loading when it finishes.
-class DwyButton extends StatelessWidget {
-  const DwyButton({
+class EButton extends StatelessWidget {
+  const EButton({
     required this.label,
     required this.onPressed,
     this.variant = DwyButtonVariant.primary,
@@ -30,7 +30,7 @@ class DwyButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = CupertinoTheme.of(context);
-    final tokens = DwyTheme.tokensOf(context);
+    final tokens = ETheme.tokensOf(context);
     final radius = BorderRadius.circular(tokens.controlRadius);
     final minimumSize = Size(48, tokens.controlHeight);
     final action = loading ? null : onPressed;

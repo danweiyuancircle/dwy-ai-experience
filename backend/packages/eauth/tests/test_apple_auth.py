@@ -17,9 +17,9 @@ from dwy_auth.apple import AppleAuthorization, AppleRevocationRequired, AppleSig
 from dwy_auth.contracts import AuthPrincipal
 from dwy_auth.models import AuthError
 from dwy_auth.providers import ExternalIdentity
-from dwy_auth.runtime import AuthRuntime
+from dwy_auth.runtime import EAuthRuntime
 from dwy_auth.runtime_storage import build_runtime_tables
-from dwy_auth.session_backend import JWTSessionBackend
+from dwy_auth.session_backend import EJWTSessionBackend
 from dwy_auth.session_storage import register_session_tables
 
 
@@ -59,7 +59,7 @@ class Gateway:
 
 @pytest.fixture
 async def env(tmp_path):
-    from dwy_auth.apple_auth import AppleAuthService
+    from dwy_auth.apple_auth import EAppleAuthService
     from dwy_auth.apple_storage import build_apple_tables
 
     metadata = MetaData()
@@ -83,8 +83,8 @@ async def env(tmp_path):
         async def is_active(self, db, subject):
             return await db.scalar(select(customers.c.active).where(customers.c.subject == subject))
 
-    backend = JWTSessionBackend("alpha", "test", "test", "x" * 32, sessions, session_tables)
-    runtime = AuthRuntime("alpha", sessions, runtime_tables, Subjects(), session_backend=backend)
+    backend = EJWTSessionBackend("alpha", "test", "test", "x" * 32, sessions, session_tables)
+    runtime = EAuthRuntime("alpha", sessions, runtime_tables, Subjects(), session_backend=backend)
     gateway = Gateway()
 
     async def revoke_sessions(db, subject):
@@ -98,7 +98,7 @@ async def env(tmp_path):
             .values(revoked_at=1)
         )
 
-    service = AppleAuthService(runtime, apple_tables, gateway, revoke_sessions=revoke_sessions)
+    service = EAppleAuthService(runtime, apple_tables, gateway, revoke_sessions=revoke_sessions)
     runtime.providers["apple"] = service
     yield SimpleNamespace(
         service=service,

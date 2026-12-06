@@ -95,7 +95,7 @@ def _fingerprint(review: AppleReview) -> str:
     return hashlib.sha256(json.dumps(content, ensure_ascii=False, separators=(",", ":")).encode()).hexdigest()
 
 
-class ReviewStore:
+class EReviewStore:
     """持久化每应用的调度租约、评论基线和通知；资源生命周期完全由宿主管理。"""
 
     def __init__(self, sessions, tables: ReviewTables, *, clock: Callable[[], float] = time.time):

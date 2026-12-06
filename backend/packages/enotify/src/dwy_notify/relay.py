@@ -7,7 +7,7 @@ from typing import Protocol
 from .events import NotificationEvent
 from .integration import delivery_error
 from .models import NotificationAppearance
-from .notifier import Notifier
+from .notifier import ENotifier
 
 EventKey = tuple[str, str, str]
 
@@ -24,7 +24,7 @@ class ReceiptStore(Protocol):
         ...
 
 
-class MemoryReceiptStore:
+class EMemoryReceiptStore:
     """实例内有界 LRU；重启后上游重投可能再次发送，不承诺持久去重。"""
 
     def __init__(self, capacity: int = 4096):
@@ -49,14 +49,14 @@ class MemoryReceiptStore:
             self._items.popitem(last=False)
 
 
-class NotificationRelay:
+class ENotificationRelay:
     """逐目标确认成功；来源重投只重试尚未确认的目标。"""
 
-    def __init__(self, notifier: Notifier, receipts: ReceiptStore | None = None, *,
+    def __init__(self, notifier: ENotifier, receipts: ReceiptStore | None = None, *,
                  appearance: NotificationAppearance | None = None):
         """默认去重仅在实例内；跨重启持久确认由宿主注入接收账本。"""
         self.notifier, self.appearance = notifier, appearance
-        self.receipts = receipts if receipts is not None else MemoryReceiptStore()
+        self.receipts = receipts if receipts is not None else EMemoryReceiptStore()
         self._lock = asyncio.Lock()
 
     async def __call__(self, event: NotificationEvent) -> bool:

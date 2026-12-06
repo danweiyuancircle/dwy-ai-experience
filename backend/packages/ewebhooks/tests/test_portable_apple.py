@@ -12,7 +12,7 @@ from fastapi import FastAPI
 
 from dwy_webhooks.config import AppleNotificationApp, AppleNotificationsConfig
 from dwy_webhooks.errors import WebhookVerificationError
-from dwy_webhooks.providers.apple import AppleNotificationVerifier, create_apple_router
+from dwy_webhooks.providers.apple import EAppleNotificationVerifier, create_apple_router
 
 
 async def test_injected_certificate_bytes_do_not_read_project_files(monkeypatch):
@@ -34,7 +34,7 @@ async def test_injected_certificate_bytes_do_not_read_project_files(monkeypatch)
         verification_workers=1, enable_online_checks=False,
         root_certificates=(b"externally-injected-certificate",),
     )
-    verifier = AppleNotificationVerifier(config)
+    verifier = EAppleNotificationVerifier(config)
     try:
         verifier._sdk()
         assert captured == [b"externally-injected-certificate"]
@@ -96,7 +96,7 @@ def official_facts(monkeypatch):
 async def test_nested_jws_are_verified_and_only_safe_metadata_is_returned(official_facts):
     """通知、交易、续订分别验签；事件不携带任何原始 JWS。"""
     config, calls, _, _, _ = official_facts
-    verifier = AppleNotificationVerifier(config)
+    verifier = EAppleNotificationVerifier(config)
     try:
         result = await verifier.verify("notification-jws")
     finally:
@@ -118,7 +118,7 @@ async def test_mismatched_renewal_is_rejected_without_leaking_jws(official_facts
     """已经验签的交易与续订仍必须属于相同原始交易。"""
     config, _, _, _, renewal = official_facts
     renewal.originalTransactionId = "another-original"
-    verifier = AppleNotificationVerifier(config)
+    verifier = EAppleNotificationVerifier(config)
     try:
         with pytest.raises(WebhookVerificationError) as caught:
             await verifier.verify("secret-jws")
@@ -147,7 +147,7 @@ async def test_purchase_details_flow_from_verified_sdk_to_portable_router(offici
         events.append(event)
         return True
 
-    verifier = AppleNotificationVerifier(config)
+    verifier = EAppleNotificationVerifier(config)
     app = FastAPI()
     app.include_router(create_apple_router(AppleNotificationsConfig(apps={"other": config}), sink,
                                           {"other": verifier}))
@@ -180,7 +180,7 @@ async def test_invalid_new_sdk_details_are_rejected_without_payload(official_fac
     """新增可选字段仍校验外部边界，异常只暴露稳定错误代码。"""
     config, _, _, transaction, _ = official_facts
     setattr(transaction, field, value)
-    verifier = AppleNotificationVerifier(config)
+    verifier = EAppleNotificationVerifier(config)
     try:
         with pytest.raises(WebhookVerificationError) as error:
             await verifier.verify("private-payload")
@@ -193,7 +193,7 @@ async def test_missing_original_ids_cannot_count_as_a_matching_renewal(official_
     """两个缺失字段不能因为 None 相等就冒充已验证的交易关系。"""
     config, _, _, transaction, renewal = official_facts
     transaction.originalTransactionId = renewal.originalTransactionId = None
-    verifier = AppleNotificationVerifier(config)
+    verifier = EAppleNotificationVerifier(config)
     try:
         with pytest.raises(WebhookVerificationError):
             await verifier.verify("notification-jws")
@@ -214,7 +214,7 @@ async def test_real_official_sdk_rejects_forged_unsigned_payload():
     cert = (x509.CertificateBuilder().subject_name(name).issuer_name(name).public_key(key.public_key())
             .serial_number(1).not_valid_before(now - timedelta(days=1))
             .not_valid_after(now + timedelta(days=1)).sign(key, hashes.SHA256()))
-    verifier = AppleNotificationVerifier(app_config(cert.public_bytes(serialization.Encoding.DER)))
+    verifier = EAppleNotificationVerifier(app_config(cert.public_bytes(serialization.Encoding.DER)))
     try:
         with pytest.raises(WebhookVerificationError) as caught:
             await verifier.verify("eyJhbGciOiJub25lIn0.e30.")
@@ -237,7 +237,7 @@ async def test_online_verification_failure_is_retryable_without_exception_text(o
         raise VerificationException(VerificationStatus.RETRYABLE_VERIFICATION_FAILURE)
 
     monkeypatch.setattr(SignedDataVerifier, "verify_and_decode_notification", unavailable)
-    verifier = AppleNotificationVerifier(official_facts[0])
+    verifier = EAppleNotificationVerifier(official_facts[0])
     try:
         with pytest.raises(WebhookVerificationError) as caught:
             await verifier.verify("private-signed-payload")
@@ -249,7 +249,7 @@ async def test_online_verification_failure_is_retryable_without_exception_text(o
 
 async def test_closed_verifier_cannot_accept_new_work(official_facts):
     """宿主生命周期关闭后不向已关闭的线程池追加工作。"""
-    verifier = AppleNotificationVerifier(official_facts[0])
+    verifier = EAppleNotificationVerifier(official_facts[0])
     await verifier.aclose()
     with pytest.raises(WebhookVerificationError) as caught:
         await verifier.verify("signed")
@@ -259,7 +259,7 @@ async def test_closed_verifier_cannot_accept_new_work(official_facts):
 async def test_portable_router_uses_configuration_brand_scope_and_shared_sink(official_facts):
     """只注册公共 router 即可在其他 FastAPI 工程接收，事件没有 ADBox 依赖。"""
     config = official_facts[0]
-    verifier = AppleNotificationVerifier(config)
+    verifier = EAppleNotificationVerifier(config)
     events = []
 
     async def sink(event):
@@ -291,7 +291,7 @@ async def test_portable_router_uses_configuration_brand_scope_and_shared_sink(of
 async def test_unselected_event_is_verified_but_not_forwarded(official_facts):
     """订阅过滤不能成为绕过验签的确认通道。"""
     config, calls, _, _, _ = official_facts
-    verifier = AppleNotificationVerifier(config)
+    verifier = EAppleNotificationVerifier(config)
 
     async def forbidden(event):
         """未选中的事件不应交给接收目标。"""
@@ -345,7 +345,7 @@ async def test_invalid_nested_signature_cannot_produce_a_verified_event(official
         raise VerificationException(VerificationStatus.VERIFICATION_FAILURE)
 
     monkeypatch.setattr(SignedDataVerifier, method, invalid)
-    verifier = AppleNotificationVerifier(official_facts[0])
+    verifier = EAppleNotificationVerifier(official_facts[0])
     try:
         with pytest.raises(WebhookVerificationError) as caught:
             await verifier.verify("notification-jws")
@@ -371,7 +371,7 @@ async def test_cancelled_waiter_does_not_release_running_crypto_budget(official_
         return notice
 
     monkeypatch.setattr(SignedDataVerifier, "verify_and_decode_notification", blocking)
-    verifier = AppleNotificationVerifier(config)
+    verifier = EAppleNotificationVerifier(config)
     first = asyncio.create_task(verifier.verify("first"))
     try:
         assert await asyncio.to_thread(entered.wait, 1)

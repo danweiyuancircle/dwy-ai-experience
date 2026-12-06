@@ -6,7 +6,7 @@ from dwy_payment.errors import PaymentNotConfiguredError
 from dwy_payment.protocols import ChannelNotify
 
 
-class UnconfiguredGateway:
+class EUnconfiguredGateway:
     """凭证没配齐时的占位渠道。"""
 
     def is_configured(self) -> bool:

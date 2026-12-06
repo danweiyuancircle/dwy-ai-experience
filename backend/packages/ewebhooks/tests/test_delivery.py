@@ -4,7 +4,7 @@ import pytest
 from dwyeapi.database import create_async_engine_factory, create_session_factory
 from sqlalchemy import MetaData, select, update
 
-from dwy_webhooks.delivery import DeliveryPolicy, SQLAlchemyDeliveryQueue, build_delivery_table
+from dwy_webhooks.delivery import DeliveryPolicy, ESQLAlchemyDeliveryQueue, build_delivery_table
 from dwy_webhooks.errors import WebhookDeliveryError
 from dwy_webhooks.events import WebhookEvent
 
@@ -41,7 +41,7 @@ async def test_injected_queue_deduplicates_and_isolates_applications(storage):
         calls.append(content)
         return "123456"
 
-    queue = SQLAlchemyDeliveryQueue(*storage, sender, source="app_store_connect", clock=lambda: 100)
+    queue = ESQLAlchemyDeliveryQueue(*storage, sender, source="app_store_connect", clock=lambda: 100)
     assert await queue(event()) is True
     assert await queue(event()) is False
     assert await queue(event(scope="app-2")) is True
@@ -55,7 +55,7 @@ async def test_retry_after_and_safe_failure_survive_a_new_consumer(storage):
     async def failed(content):
         raise WebhookDeliveryError("discord_rate_limited", retry_after=15.5)
 
-    queue = SQLAlchemyDeliveryQueue(*storage, failed, source="app_store_connect", clock=lambda: 100)
+    queue = ESQLAlchemyDeliveryQueue(*storage, failed, source="app_store_connect", clock=lambda: 100)
     await queue(event())
     assert await queue.process_pending() == 0
     row = (await read(storage))[0]
@@ -64,7 +64,7 @@ async def test_retry_after_and_safe_failure_survive_a_new_consumer(storage):
     async def sent(content):
         return "123456"
 
-    fresh = SQLAlchemyDeliveryQueue(*storage, sent, source="app_store_connect", clock=lambda: 116)
+    fresh = ESQLAlchemyDeliveryQueue(*storage, sent, source="app_store_connect", clock=lambda: 116)
     assert await fresh.process_pending() == 1
     assert (await read(storage))[0]["status"] == "sent"
 
@@ -76,10 +76,10 @@ async def test_app_selection_also_suppresses_previously_queued_messages(storage)
         calls.append(content)
         return "123456"
 
-    old = SQLAlchemyDeliveryQueue(*storage, sender, source="app_store_connect")
+    old = ESQLAlchemyDeliveryQueue(*storage, sender, source="app_store_connect")
     await old(event(scope="selected"))
     await old(event(scope="removed"))
-    queue = SQLAlchemyDeliveryQueue(
+    queue = ESQLAlchemyDeliveryQueue(
         *storage, sender, source="app_store_connect", allowed_scopes={"selected"}
     )
     assert await queue.process_pending() == 1
@@ -95,7 +95,7 @@ async def test_active_lease_is_not_stolen_and_expiry_recovers(storage):
     async def sender(content):
         return "123456"
 
-    queue = SQLAlchemyDeliveryQueue(*storage, sender, source="app_store_connect", clock=lambda: 100)
+    queue = ESQLAlchemyDeliveryQueue(*storage, sender, source="app_store_connect", clock=lambda: 100)
     await queue(event())
     sessions, table = storage
     async with sessions.begin() as session:
@@ -113,7 +113,7 @@ async def test_stale_sender_cannot_complete_a_new_lease(storage):
             await session.execute(update(table).values(lease_token="replacement"))
         return "123456"
 
-    queue = SQLAlchemyDeliveryQueue(*storage, sender, source="app_store_connect", clock=lambda: 100)
+    queue = ESQLAlchemyDeliveryQueue(*storage, sender, source="app_store_connect", clock=lambda: 100)
     await queue(event())
     assert await queue.process_pending() == 0
     row = (await read(storage))[0]
@@ -124,7 +124,7 @@ async def test_permanent_failure_stops_retrying_and_policy_is_injected(storage):
     async def failed(content):
         raise WebhookDeliveryError("discord_http_error", permanent=True)
 
-    queue = SQLAlchemyDeliveryQueue(*storage, failed, source="app_store_connect",
+    queue = ESQLAlchemyDeliveryQueue(*storage, failed, source="app_store_connect",
                                    policy=DeliveryPolicy(max_attempts=2), clock=lambda: 100)
     await queue(event())
     await queue.process_pending()
@@ -136,7 +136,7 @@ async def test_unexpected_sender_failure_is_bounded_and_never_persisted_raw(stor
     async def failed(content):
         raise RuntimeError("https://discord.com/api/webhooks/123/not-a-real-secret")
 
-    queue = SQLAlchemyDeliveryQueue(*storage, failed, source="app_store_connect",
+    queue = ESQLAlchemyDeliveryQueue(*storage, failed, source="app_store_connect",
                                    policy=DeliveryPolicy(max_attempts=1), clock=lambda: 100)
     await queue(event())
     assert await queue.process_pending() == 0
@@ -161,7 +161,7 @@ async def test_sender_success_does_not_require_a_message_id(storage):
     async def sender(content):
         return None
 
-    queue = SQLAlchemyDeliveryQueue(*storage, sender, source="app_store_connect", clock=lambda: 100)
+    queue = ESQLAlchemyDeliveryQueue(*storage, sender, source="app_store_connect", clock=lambda: 100)
     await queue(event())
     assert await queue.process_pending() == 1
     row = (await read(storage))[0]
@@ -173,7 +173,7 @@ async def test_sender_invalid_message_id_fails(storage, message_id):
     async def sender(content):
         return message_id
 
-    queue = SQLAlchemyDeliveryQueue(*storage, sender, source="app_store_connect", clock=lambda: 100)
+    queue = ESQLAlchemyDeliveryQueue(*storage, sender, source="app_store_connect", clock=lambda: 100)
     await queue(event())
     assert await queue.process_pending() == 0
     assert (await read(storage))[0]["error_code"] == "webhook_invalid_response"

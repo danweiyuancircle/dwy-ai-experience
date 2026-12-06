@@ -8,7 +8,7 @@ from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, SecretStr, m
 
 from .delivery import NotificationDeliveryError
 from .models import NotificationConfig, NotificationDelivery
-from .notifier import Notifier
+from .notifier import ENotifier
 
 # 旧配置生成 URL 的历史字节必须保持，避免升级后待发记录的目标指纹变化。
 DEFAULT_DISCORD_USERNAME = "Apple 应用通知"
@@ -83,12 +83,12 @@ def legacy_discord_config(url: str, username: str = DEFAULT_DISCORD_USERNAME) ->
 
 
 def configured_notifier(options: NotificationSettings,
-                        default: NotificationSettings | None = None) -> Notifier | None:
+                        default: NotificationSettings | None = None) -> ENotifier | None:
     """来源层显式选择优先；只有未选择时才继承宿主的全局默认。"""
     if options.notifications is not None:
-        return Notifier(options.notifications)
+        return ENotifier(options.notifications)
     if options.discord_webhook_url is not None:
-        return Notifier(legacy_discord_config(
+        return ENotifier(legacy_discord_config(
             options.discord_webhook_url.get_secret_value(),
             options.discord_username or DEFAULT_DISCORD_USERNAME,
         ), url_appearance_is_default=(
@@ -97,7 +97,7 @@ def configured_notifier(options: NotificationSettings,
     if default is None:
         return None
     if default.notifications is not None:
-        return Notifier(default.notifications)
+        return ENotifier(default.notifications)
     if default.discord_webhook_url is not None:
         # 保留旧 URL 和指纹，仅调整隐式历史默认名的展示优先级。
         source_explicit = (
@@ -105,7 +105,7 @@ def configured_notifier(options: NotificationSettings,
         )
         default_explicit = "discord_username" in default.model_fields_set
         username = options.discord_username if source_explicit else default.discord_username
-        return Notifier(
+        return ENotifier(
             legacy_discord_config(default.discord_webhook_url.get_secret_value(), username),
             url_appearance_is_default=not (source_explicit or default_explicit),
         )

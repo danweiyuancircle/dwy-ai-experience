@@ -32,7 +32,7 @@ void main() {
   });
 
   test('maps plugin statuses and the camera permission', () async {
-    final permissions = DwyPermissions();
+    final permissions = EPermissions();
     final cases = {
       PermissionStatus.denied: DwyPermissionStatus.denied,
       PermissionStatus.granted: DwyPermissionStatus.granted,
@@ -52,7 +52,7 @@ void main() {
 
   test('request uses the plugin request and does not check first', () async {
     platform.next = PermissionStatus.granted;
-    final permissions = DwyPermissions();
+    final permissions = EPermissions();
 
     expect(
       await permissions.request(DwyPermissionKind.notifications),

@@ -9,7 +9,7 @@ const _packageRoots = {
   'dwy_image': '../../packages/eimage',
 };
 
-/// Public Dwy* types and showDwy* entry points reachable from the package barrel.
+/// Public types and dialog entry points reachable from the package barrel.
 Set<String> _exportedSymbols(String package) {
   final root = _packageRoots[package]!;
   final barrel = File('$root/lib/$package.dart').readAsStringSync();
@@ -22,7 +22,7 @@ Set<String> _exportedSymbols(String package) {
     symbols
       ..addAll(
         RegExp(
-          r'^(?:(?:abstract|final|base|sealed|interface) )*(?:class|enum|mixin|typedef) (Dwy\w+)',
+          r'^(?:(?:abstract|final|base|sealed|interface) )*(?:class|enum|mixin|typedef) ([A-Z]\w*)',
           multiLine: true,
         ).allMatches(source).map((match) => match[1]!),
       )
@@ -57,9 +57,9 @@ void main() {
 
   // Guards the regular expressions above: an empty scan would pass vacuously.
   test('export scan sees representative symbols', () {
-    expect(_exportedSymbols('dwy_design'), contains('DwyButton'));
+    expect(_exportedSymbols('dwy_design'), contains('EButton'));
     expect(_exportedSymbols('dwy_design'), contains('showDwySheet'));
-    expect(_exportedSymbols('dwy_image'), contains('DwyImage'));
+    expect(_exportedSymbols('dwy_image'), contains('EImage'));
   });
 
   group('catalog entries', () {

@@ -37,26 +37,26 @@ final class DwyLogConfig {
 
 /// Category-scoped logger sharing one file writer; await [close] during shutdown.
 /// Records are JSON lines. Never place secrets in free-form messages; prefer fields.
-final class DwyLogger {
-  DwyLogger._(this._session, this._category);
+final class ELogger {
+  ELogger._(this._session, this._category);
   final _LogSession _session;
   final String _category;
 
   /// Opens a local-only writer. No upload, Flutter engine or global singleton.
-  static Future<DwyLogger> open(
+  static Future<ELogger> open(
     DwyLogConfig config, {
-    DwyLogFileOperations? fileOperations,
+    ELogFileOperations? fileOperations,
   }) async {
     final session = _LogSession(
       config,
-      fileOperations ?? DwyLogFileOperations(),
+      fileOperations ?? ELogFileOperations(),
     );
     await session.open();
-    return DwyLogger._(session, 'app');
+    return ELogger._(session, 'app');
   }
 
   /// Returns a category handle with the same lifecycle and severity configuration.
-  DwyLogger category(String category) {
+  ELogger category(String category) {
     if (category.trim().isEmpty ||
         category.contains(RegExp(r'[\x00-\x1f\x7f]'))) {
       throw ArgumentError.value(
@@ -65,7 +65,7 @@ final class DwyLogger {
         'Use a nonempty diagnostic category.',
       );
     }
-    return DwyLogger._(_session, category);
+    return ELogger._(_session, category);
   }
 
   /// Writes a diagnostic record; credentials in structured fields are redacted.
@@ -131,7 +131,7 @@ final class DwyLogger {
 
 /// File operations for controlled sinks and deterministic I/O failure tests.
 /// Implementations must finish all owned work before their futures complete.
-class DwyLogFileOperations {
+class ELogFileOperations {
   Future<RandomAccessFile> open(File file) => file.open(mode: FileMode.append);
   Future<void> rename(File source, File destination) async {
     await source.rename(destination.path);
@@ -162,7 +162,7 @@ final class DwyLogCleanupFailure implements Exception {
 final class _LogSession {
   _LogSession(this.config, this.files);
   final DwyLogConfig config;
-  final DwyLogFileOperations files;
+  final ELogFileOperations files;
   final _LineOutput _output = _LineOutput();
   late backend.Logger _logger;
   RandomAccessFile? _writer;

@@ -339,7 +339,7 @@ macOS/Windows/Linux 原生验收在 `.github/workflows/device-fingerprint.yml` �
 | 27 | 追加日志 | logs 包含消息内容 |
 | 28 | 多条日志按序保留 | first 在 second 之前 |
 
-### TaskRegistry（5 个）
+### ETaskRegistry（5 个）
 
 | # | 用例 | 测试要点 |
 |---|------|---------|
@@ -548,7 +548,7 @@ Gmail plus / 点号 / googlemail 折成同一收件箱；其它域名只做大�
 |---|------|---------|
 | 5 | 绑定 module 字段 | `get_logger("user_service")` 日志包含 `user_service` |
 | 6 | 无名调用返回默认 logger | 返回非 None 对象 |
-| 7 | 返回值是 facade 不是 loguru | `type(log)` 为 `dwyeapi.logger.Logger`，模块名不含 `loguru` |
+| 7 | 返回值是 facade 不是 loguru | `type(log)` 为 `dwyeapi.logger.ELogger`，模块名不含 `loguru` |
 | 8 | facade 支持 `%s` 位置参数格式化 | `info("a=%s b=%s", 1, 2)` 写入 `a=1 b=2`，原文不含 `%s` |
 | 9 | facade 无 args 时保留原文 | 消息含 `{}` / `%%` 等字符时不做格式化，原样写入 |
 | 10 | facade 支持 `exc_info=True` 记录堆栈 | 在 except 块中 `error("...", exc_info=True)` 写入 traceback |
@@ -599,7 +599,7 @@ Gmail plus / 点号 / googlemail 折成同一收件箱；其它域名只做大�
 | # | 类 | 用例 | 测试要点 |
 |---|----|------|---------|
 | 1 | TestResendBuiltin | test_resend_requires_api_key | provider=resend 缺 api_key → ValueError |
-| 2 | TestResendBuiltin | test_resend_with_api_key_constructs | 返回 ResendEmailProvider 实例(dev extra 必装 resend) |
+| 2 | TestResendBuiltin | test_resend_with_api_key_constructs | 返回 EResendEmailProvider 实例(dev extra 必装 resend) |
 | 2a | TestResendBuiltin | test_resend_resolves_from_same_registry | 构造后 `resend` 在同一 `_REGISTRY` |
 | 2b | TestResendBuiltin | test_cleared_registry_reseeds_resend | clear 注册表后仍能懒加载 resend |
 | 2c | TestResendBuiltin | test_resend_forwards_domain_policy | extra_allow / 开关从 EmailSettings 传入 provider |

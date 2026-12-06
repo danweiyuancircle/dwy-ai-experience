@@ -1,2 +1,2 @@
 /** 带标题的指标分组。 */
-export { default as MetricSection } from './MetricSection.vue'
+export { default as EMetricSection } from './EMetricSection.vue'

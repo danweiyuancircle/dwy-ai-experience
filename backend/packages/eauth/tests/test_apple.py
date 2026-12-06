@@ -21,7 +21,7 @@ ISSUER = "https://appleid.apple.com"
 
 @pytest.fixture
 def apple():
-    from dwy_auth.apple import AppleGateway, AppleSignInConfig
+    from dwy_auth.apple import EAppleGateway, AppleSignInConfig
 
     signing = rsa.generate_private_key(public_exponent=65537, key_size=2048)
     client_key = ec.generate_private_key(ec.SECP256R1())
@@ -67,7 +67,7 @@ def apple():
         assert url.endswith("/revoke")
         return {}
 
-    return AppleGateway(config, request=request, now=lambda: NOW), token, state, calls, config, client_key
+    return EAppleGateway(config, request=request, now=lambda: NOW), token, state, calls, config, client_key
 
 
 async def test_authorize_verifies_both_tokens_and_signs_client_secret(apple):
@@ -169,7 +169,7 @@ async def test_failed_exchange_compensation_preserves_secret_for_durable_retry(a
 
 
 async def test_cancellation_after_exchange_compensates_obtained_refresh(apple):
-    from dwy_auth.apple import AppleGateway
+    from dwy_auth.apple import EAppleGateway
 
     gateway, token, _, calls, config, _ = apple
     transport = gateway._request
@@ -187,7 +187,7 @@ async def test_cancellation_after_exchange_compensates_obtained_refresh(apple):
             return {"id_token": token(kid="new-key"), "refresh_token": "private-refresh"}
         return await transport(method, url, data)
 
-    gateway = AppleGateway(config, request=request, now=lambda: NOW)
+    gateway = EAppleGateway(config, request=request, now=lambda: NOW)
     pending = asyncio.create_task(gateway.authorize(token(), "code", "challenge-nonce"))
     await asyncio.wait_for(verifying_exchange.wait(), timeout=1)
     pending.cancel()
@@ -258,7 +258,7 @@ async def test_initial_jwks_fetch_is_single_flight(apple):
 
 
 async def test_timeout_and_remote_error_are_sanitized(apple):
-    from dwy_auth.apple import AppleGateway
+    from dwy_auth.apple import EAppleGateway
 
     gateway, token, state, _, config, _ = apple
     state["error"] = "private upstream data"
@@ -270,7 +270,7 @@ async def test_timeout_and_remote_error_are_sanitized(apple):
         raise TimeoutError("private-token")
 
     with pytest.raises(AuthError) as caught:
-        await AppleGateway(config, request=unavailable).authorize(token(), "code", "challenge-nonce")
+        await EAppleGateway(config, request=unavailable).authorize(token(), "code", "challenge-nonce")
     assert caught.value.status_code == 503 and "private" not in str(caught.value)
 
 
@@ -336,7 +336,7 @@ def test_config_rejects_bad_encryption_and_signing_keys_without_echoing_secrets(
 
 
 async def test_default_transport_rejects_redirect_and_oversized_body(apple, monkeypatch):
-    from dwy_auth.apple import AppleGateway
+    from dwy_auth.apple import EAppleGateway
 
     *_, config, _ = apple
     timeouts = []
@@ -366,7 +366,7 @@ async def test_default_transport_rejects_redirect_and_oversized_body(apple, monk
 
     monkeypatch.setattr("urllib.request.build_opener", build_opener)
     with pytest.raises(AuthError):
-        await AppleGateway(config).revoke("private-refresh")
+        await EAppleGateway(config).revoke("private-refresh")
     assert timeouts == [5]
     assert redirects == [None]
 
@@ -376,4 +376,4 @@ async def test_default_transport_rejects_redirect_and_oversized_body(apple, monk
 
     monkeypatch.setattr("urllib.request.build_opener", lambda *args: RedirectOpener())
     with pytest.raises(AuthError):
-        await AppleGateway(config).revoke("private-refresh")
+        await EAppleGateway(config).revoke("private-refresh")

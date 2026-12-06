@@ -5,13 +5,13 @@ from unittest.mock import Mock
 
 import pytest
 import requests
-from dwy_notify import NotificationAppearance, NotificationConfig, Notifier
+from dwy_notify import NotificationAppearance, NotificationConfig, ENotifier
 
 from dwy_webhooks.appearance import notification_appearance
 from dwy_webhooks.delivery import DeliveryPolicy
 from dwy_webhooks.events import WebhookEvent
 from dwy_webhooks.notification_delivery import deliver_notifications
-from dwy_webhooks.sinks import NotificationRelay
+from dwy_webhooks.sinks import ENotificationRelay
 
 DISCORD = "discord://123456789012345678/offline-appearance-token"
 
@@ -36,7 +36,7 @@ def post(monkeypatch):
     ("other", "unknown", "系统通知", "general"),
 ])
 async def test_direct_events_use_module_owned_appearance(post, source, event_type, username, icon):
-    relay = NotificationRelay(Notifier(NotificationConfig(targets={"ops": DISCORD})))
+    relay = ENotificationRelay(ENotifier(NotificationConfig(targets={"ops": DISCORD})))
     assert await relay(WebhookEvent(source, "app", "event", event_type, "正文"))
     payload = post.call_args.kwargs["json"]
     assert payload["username"] == username
@@ -46,7 +46,7 @@ async def test_direct_events_use_module_owned_appearance(post, source, event_typ
 
 
 async def test_application_can_override_name_and_clear_module_avatar(post):
-    relay = NotificationRelay(Notifier(NotificationConfig(
+    relay = ENotificationRelay(ENotifier(NotificationConfig(
         targets={"ops": DISCORD}, appearance={"username": "ADBox", "avatar_url": None},
     )))
     assert await relay(WebhookEvent("apple_notifications", "app", "event", "SUBSCRIBED", "正文"))
@@ -61,7 +61,7 @@ async def test_legacy_destination_keeps_module_name_unless_username_is_explicit(
 ):
     from dwy_webhooks.config import ResendWebhookConfig, WebhookConfig
     from dwy_webhooks.fastapi import _sink
-    from dwy_webhooks.sinks import MemoryReceiptStore
+    from dwy_webhooks.sinks import EMemoryReceiptStore
 
     values = {"discord_webhook_url": "https://discord.com/api/webhooks/123456/offline-token"}
     if username is not None:
@@ -70,7 +70,7 @@ async def test_legacy_destination_keeps_module_name_unless_username_is_explicit(
         secret="whsec_dGVzdC1zaWduaW5nLWtleS0zMi1ieXRlcw==", **({} if global_target else values),
     )
     config = WebhookConfig(**(values if global_target else {}))
-    relay = _sink(source, config, None, MemoryReceiptStore())
+    relay = _sink(source, config, None, EMemoryReceiptStore())
     assert await relay(WebhookEvent("resend", "mail", "event", "email.delivered", "正文"))
     assert post.call_args.kwargs["json"]["username"] == (username or "邮件通知")
 
@@ -80,7 +80,7 @@ async def test_legacy_retry_target_fingerprint_survives_default_name_upgrade(pos
     from dwy_webhooks.notifications import configured_notifier, legacy_discord_config
 
     url = "https://discord.com/api/webhooks/123456/offline-token"
-    old = Notifier(legacy_discord_config(url))
+    old = ENotifier(legacy_discord_config(url))
     new = configured_notifier(ResendWebhookConfig(
         secret="whsec_dGVzdC1zaWduaW5nLWtleS0zMi1ieXRlcw==", discord_webhook_url=url,
     ))
@@ -103,16 +103,16 @@ async def test_legacy_retry_target_fingerprint_survives_default_name_upgrade(pos
 
 @pytest.mark.parametrize("username", [None, "自定义"])
 async def test_legacy_direct_relay_uses_module_defaults_or_explicit_name(post, username):
-    from dwy_webhooks.sinks import DiscordRelay
+    from dwy_webhooks.sinks import EDiscordRelay
 
     options = {} if username is None else {"username": username}
-    relay = DiscordRelay("https://discord.com/api/webhooks/123456/offline-token", **options)
+    relay = EDiscordRelay("https://discord.com/api/webhooks/123456/offline-token", **options)
     assert await relay(WebhookEvent("resend", "mail", "event", "email.delivered", "正文"))
     assert post.call_args.kwargs["json"]["username"] == (username or "邮件通知")
 
 
 async def test_module_appearance_is_persisted_before_send_and_reused_on_retry(post):
-    notifier = Notifier(NotificationConfig(targets={"ops": DISCORD}))
+    notifier = ENotifier(NotificationConfig(targets={"ops": DISCORD}))
     state = {}
 
     async def checkpoint(**values):
@@ -140,7 +140,7 @@ async def test_queue_uses_source_preset_for_legacy_rows(tmp_path, post):
     from dwyeapi.database import create_async_engine_factory, create_session_factory
     from sqlalchemy import MetaData
 
-    from dwy_webhooks.delivery import SQLAlchemyDeliveryQueue, build_delivery_table
+    from dwy_webhooks.delivery import ESQLAlchemyDeliveryQueue, build_delivery_table
 
     engine = create_async_engine_factory(f"sqlite+aiosqlite:///{tmp_path / 'appearance.db'}")
     metadata = MetaData()
@@ -148,9 +148,9 @@ async def test_queue_uses_source_preset_for_legacy_rows(tmp_path, post):
     async with engine.begin() as db:
         await db.run_sync(metadata.create_all)
     try:
-        queue = SQLAlchemyDeliveryQueue(
+        queue = ESQLAlchemyDeliveryQueue(
             create_session_factory(engine), table, source="app_store_connect",
-            notifier=Notifier(NotificationConfig(targets={"ops": DISCORD})),
+            notifier=ENotifier(NotificationConfig(targets={"ops": DISCORD})),
         )
         await queue.enqueue("app", "event", "appStoreVersionAppVersionStateUpdated", "正文")
         assert await queue.process_pending() == 1

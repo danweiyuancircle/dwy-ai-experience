@@ -11,7 +11,7 @@ from dwy_payment.errors import PaymentChannelError, PaymentNotConfiguredError, R
 from dwy_payment.models import PaymentOrder
 from dwy_payment.refunds.models import RefundRecord
 from dwy_payment.refunds.protocols import RefundResultHook
-from dwy_payment.refunds.service import RefundResultService, persist_refund_intent
+from dwy_payment.refunds.service import ERefundResultService, persist_refund_intent
 
 
 async def _record(factory, refund_no: str) -> RefundRecord:
@@ -83,7 +83,7 @@ async def request_refund(
             ):
                 raise ValueError("refund query mismatch")
             async with factory() as db:
-                await RefundResultService(db, result_hook=result_hook).apply(result, queried=True)
+                await ERefundResultService(db, result_hook=result_hook).apply(result, queried=True)
                 await db.commit()
             return await _record(factory, refund_no)
     try:

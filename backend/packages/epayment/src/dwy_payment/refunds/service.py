@@ -118,7 +118,7 @@ async def persist_refund_intent(
         return record, created
 
 
-class RefundResultService:
+class ERefundResultService:
     """结果服务不提交事务；宿主必须将此处更新与sink写入一起commit或rollback。"""
 
     def __init__(self, db: AsyncSession, *, result_hook: RefundResultHook | None = None) -> None:
@@ -295,7 +295,7 @@ async def reconcile_refunds(
         try:
             result = await current_gateway.refund_query(refund_no)
             async with factory() as db:
-                await RefundResultService(db, result_hook=result_hook).apply(result, queried=True)
+                await ERefundResultService(db, result_hook=result_hook).apply(result, queried=True)
                 await db.commit()
         except (PaymentChannelError, PaymentNotConfiguredError, PaymentVerifyError, ValueError):
             logger.warning("wechat refund reconciliation failed record_id=%s", record_id)

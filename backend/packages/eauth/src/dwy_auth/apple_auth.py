@@ -16,7 +16,7 @@ from .apple import AppleRevocationRequired
 from .models import AuthError
 
 
-class AppleAuthService:
+class EAppleAuthService:
     """宿主注入 runtime、独立表和上游；会话撤销回调必须加入传入事务。"""
 
     def __init__(self, runtime, tables, gateway, *, revoke_sessions):

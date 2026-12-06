@@ -31,7 +31,7 @@ from .storage import BUSINESS_SCOPE, REVENUE_SCOPE, WEEKLY_SCOPE
 PaidUserSource = Callable[[str, date], Awaitable[PaidUserSummary | tuple[int, int] | None]]
 
 
-class AnalyticsMonitor:
+class EAnalyticsMonitor:
     """只编排采集、同口径比较和原子 outbox，发送重试复用公共队列。"""
 
     def __init__(

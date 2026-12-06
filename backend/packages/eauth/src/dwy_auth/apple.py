@@ -86,7 +86,7 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
-class AppleGateway:
+class EAppleGateway:
     """仅访问固定 Apple HTTPS 端点；实例应按应用复用以共享公钥缓存与并发预算。"""
 
     def __init__(self, config: AppleSignInConfig, *, request: AppleRequest | None = None, now=None):
@@ -303,7 +303,7 @@ class AppleGateway:
             return json.loads(raw) if raw else {}
         except urllib.error.HTTPError as error:
             if error.code < 500 and error.code != 429:
-                raise AppleGateway._invalid() from None
+                raise EAppleGateway._invalid() from None
             raise AuthError("APPLE_UNAVAILABLE", "Apple 登录服务暂不可用", 503) from None
 
     @staticmethod
@@ -313,13 +313,13 @@ class AppleGateway:
     @staticmethod
     def _text(value, maximum: int) -> None:
         if not isinstance(value, str) or not 1 <= len(value) <= maximum:
-            raise AppleGateway._invalid()
+            raise EAppleGateway._invalid()
 
     @staticmethod
     def _subject(value) -> None:
-        AppleGateway._text(value, 255)
+        EAppleGateway._text(value, 255)
         if not re.fullmatch(r"[^\x00-\x20\x7f]+", value):
-            raise AppleGateway._invalid()
+            raise EAppleGateway._invalid()
 
     @staticmethod
     def _identity(claims: dict, display_name: str | None) -> ExternalIdentity:

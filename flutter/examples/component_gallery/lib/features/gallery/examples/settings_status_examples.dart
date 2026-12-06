@@ -22,11 +22,11 @@ class _SettingsExampleState extends State<SettingsExample> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        DwySettingsGroup(
+        ESettingsGroup(
           title: '设置分组',
           footnote: '整行跳转和独立开关分别处理，不叠加重复点击行为。',
           children: [
-            DwySettingsTile(
+            ESettingsTile(
               title: '通知偏好',
               subtitle: '仅演示本地开关，不申请系统权限。',
               leading: const Icon(CupertinoIcons.bell),
@@ -36,7 +36,7 @@ class _SettingsExampleState extends State<SettingsExample> {
                 onChanged: (value) => setState(() => _notifications = value),
               ),
             ),
-            DwySettingsTile(
+            ESettingsTile(
               title: '同步偏好',
               leading: const Icon(CupertinoIcons.arrow_2_circlepath),
               enabled: enabled,
@@ -45,14 +45,14 @@ class _SettingsExampleState extends State<SettingsExample> {
                 onChanged: (value) => setState(() => _sync = value),
               ),
             ),
-            DwySettingsTile(
+            ESettingsTile(
               title: '可跳转的设置行',
               subtitle: '支持说明文字自动换行和系统大字体。',
               leading: const Icon(CupertinoIcons.info_circle),
               enabled: enabled,
               onTap: () => setState(() => _feedback = '已点击设置行'),
             ),
-            const DwySettingsTile(
+            const ESettingsTile(
               title: '暂不可用',
               leading: Icon(CupertinoIcons.lock),
               enabled: false,
@@ -88,7 +88,7 @@ class _StatusExampleState extends State<StatusExample> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        DwyStatusView(
+        EStatusView(
           kind: kind,
           title: switch (kind) {
             DwyStatusKind.empty => '这里还没有内容',
@@ -99,7 +99,7 @@ class _StatusExampleState extends State<StatusExample> {
               ? '不确定进度使用加载指示，不伪造百分比。'
               : '说明与重试动作由调用方提供。',
           action: kind == DwyStatusKind.error
-              ? DwyButton(
+              ? EButton(
                   label: '重试演示',
                   onPressed: () => setState(() => _retries++),
                 )

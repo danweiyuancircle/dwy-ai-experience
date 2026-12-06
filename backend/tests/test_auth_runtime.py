@@ -111,9 +111,9 @@ async def environment(
     admission=None,
 ):
     from dwy_auth.email_auth import EmailAuthConfig
-    from dwy_auth.runtime import AuthRuntime
+    from dwy_auth.runtime import EAuthRuntime
     from dwy_auth.runtime_storage import build_runtime_tables
-    from dwy_auth.session_backend import JWTSessionBackend
+    from dwy_auth.session_backend import EJWTSessionBackend
     from dwy_auth.session_storage import register_session_tables
 
     from dwyeapi.auth import install_runtime_auth
@@ -160,11 +160,11 @@ async def environment(
     backend = (
         session_backend_factory(app_id)
         if session_backend_factory is not None
-        else JWTSessionBackend(
+        else EJWTSessionBackend(
             app_id, "https://issuer.test", app_id, "integration-test-secret-" * 3, sessions, session_tables
         )
     )
-    runtime = AuthRuntime(
+    runtime = EAuthRuntime(
         app_id,
         sessions,
         auth_tables,
@@ -272,17 +272,17 @@ async def test_request_language_selects_resend_mail_contents(tmp_path, monkeypat
     """真实 HTTP、运行时和通道适配器一起决定主题、HTML 与纯文本语言。"""
     from unittest.mock import AsyncMock
 
-    from dwy_auth.email_auth import EapiEmailCodeSender
+    from dwy_auth.email_auth import EEmailCodeSender
 
-    from dwyeapi.providers.email.resend import ResendEmailProvider
+    from dwyeapi.providers.email.resend import EResendEmailProvider
 
-    provider = ResendEmailProvider(
+    provider = EResendEmailProvider(
         api_key="test-not-used", from_email="sender@example.com", require_common_domain=False
     )
     delivery = AsyncMock(return_value={"id": "language-test"})
     monkeypatch.setattr(provider._resend.Emails, "send_async", delivery)
     async with environment(tmp_path) as (client, _, runtime):
-        runtime.email_sender = EapiEmailCodeSender(provider)
+        runtime.email_sender = EEmailCodeSender(provider)
         response = await client.post(
             "/api/v1/auth/email/code",
             headers={} if header is None else {"Accept-Language": header},
@@ -391,14 +391,14 @@ async def test_failed_delivery_does_not_report_success_and_disabled_google_stays
 
 async def test_registered_google_and_generic_external_login_share_application_subject(tmp_path):
     from dwy_auth import GoogleIdentity
-    from dwy_auth.providers import GoogleIdentityProvider
+    from dwy_auth.providers import EGoogleIdentityProvider
 
     class VerifiedGoogle:
         async def verify(self, token):
             assert token == "verified-google-token"
             return GoogleIdentity(subject="google-account-42", email="person@example.com", display_name="Google")
 
-    async with environment(tmp_path, providers={"google": GoogleIdentityProvider(VerifiedGoogle())}) as (client, _, _):
+    async with environment(tmp_path, providers={"google": EGoogleIdentityProvider(VerifiedGoogle())}) as (client, _, _):
         first = await client.post("/api/v1/auth/google", json={"id_token": "verified-google-token"})
         assert first.status_code == 200
         second = await client.post(
@@ -410,14 +410,14 @@ async def test_registered_google_and_generic_external_login_share_application_su
 
 async def test_username_password_change_and_external_binding_require_current_credentials(tmp_path):
     from dwy_auth import GoogleIdentity
-    from dwy_auth.providers import GoogleIdentityProvider
+    from dwy_auth.providers import EGoogleIdentityProvider
 
     class VerifiedGoogle:
         async def verify(self, token):
             assert token == "verified-google-token"
             return GoogleIdentity(subject="google-account-42", email="person@example.com", display_name="Google")
 
-    async with environment(tmp_path, providers={"google": GoogleIdentityProvider(VerifiedGoogle())}) as (
+    async with environment(tmp_path, providers={"google": EGoogleIdentityProvider(VerifiedGoogle())}) as (
         client,
         mailbox,
         runtime,

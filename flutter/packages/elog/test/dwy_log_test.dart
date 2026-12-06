@@ -7,7 +7,7 @@ import 'package:test/test.dart';
 
 void main() {
   late Directory directory;
-  DwyLogger? log;
+  ELogger? log;
 
   setUp(() async {
     directory = await Directory.systemTemp.createTemp('dwy-log-test-');
@@ -19,7 +19,7 @@ void main() {
   });
 
   test('flush preserves category, fields and hides credentials', () async {
-    log = await DwyLogger.open(DwyLogConfig(directory: directory));
+    log = await ELogger.open(DwyLogConfig(directory: directory));
     await log!
         .category('network')
         .info(
@@ -53,7 +53,7 @@ void main() {
   test(
     'minimum level filters records and close drains the last write',
     () async {
-      log = await DwyLogger.open(
+      log = await ELogger.open(
         DwyLogConfig(directory: directory, minimumLevel: DwyLogLevel.warning),
       );
       await log!.debug('hidden');
@@ -69,7 +69,7 @@ void main() {
   test(
     'recognizes common JSON credential messages and finite number fields',
     () async {
-      log = await DwyLogger.open(DwyLogConfig(directory: directory));
+      log = await ELogger.open(DwyLogConfig(directory: directory));
       await log!.info(
         '{"password":"message-password","accessToken":"message-token"}',
         fields: {'measurement': double.nan},
@@ -87,7 +87,7 @@ void main() {
   test(
     'serialized file output rotates and retains configured archive count',
     () async {
-      log = await DwyLogger.open(
+      log = await ELogger.open(
         DwyLogConfig(
           directory: directory,
           maxFileSizeKB: 1,
@@ -108,7 +108,7 @@ void main() {
   );
 
   test('export creates a snapshot without overwriting user files', () async {
-    log = await DwyLogger.open(DwyLogConfig(directory: directory));
+    log = await ELogger.open(DwyLogConfig(directory: directory));
     await log!.info('before export');
     final destination = await Directory.systemTemp.createTemp(
       'dwy-log-export-',
@@ -142,7 +142,7 @@ void main() {
       await old.setLastModified(
         DateTime.now().subtract(const Duration(days: 10)),
       );
-      log = await DwyLogger.open(
+      log = await ELogger.open(
         DwyLogConfig(directory: directory, retention: const Duration(days: 7)),
       );
       expect(await old.exists(), isFalse);
@@ -152,7 +152,7 @@ void main() {
   test('refuses directories containing unrelated files', () async {
     await File('${directory.path}/important.txt').writeAsString('keep');
     await expectLater(
-      DwyLogger.open(DwyLogConfig(directory: directory)),
+      ELogger.open(DwyLogConfig(directory: directory)),
       throwsArgumentError,
     );
     expect(
@@ -164,7 +164,7 @@ void main() {
   test(
     'redacts mixed-case URL schemes in messages fields and stacks',
     () async {
-      log = await DwyLogger.open(DwyLogConfig(directory: directory));
+      log = await ELogger.open(DwyLogConfig(directory: directory));
       const address =
           'HTTPS://alice:p4ss@example.com/path?signature=signed-value';
       await log!.error(
@@ -186,7 +186,7 @@ void main() {
   test(
     'export rejects dot-segment and symbolic-link aliases of log directory',
     () async {
-      log = await DwyLogger.open(DwyLogConfig(directory: directory));
+      log = await ELogger.open(DwyLogConfig(directory: directory));
       final outside = await Directory.systemTemp.createTemp(
         'dwy-export-alias-',
       );
@@ -219,7 +219,7 @@ void main() {
     'prune failure becomes terminal and close still releases its file',
     () async {
       final operations = _FailingDelete();
-      log = await DwyLogger.open(
+      log = await ELogger.open(
         DwyLogConfig(directory: directory),
         fileOperations: operations,
       );
@@ -254,7 +254,7 @@ void main() {
       '$lifecycle waits for in-flight rotation without reopening after close',
       () async {
         final operations = _BlockingRename();
-        log = await DwyLogger.open(
+        log = await ELogger.open(
           DwyLogConfig(directory: directory, maxFileSizeKB: 1),
           fileOperations: operations,
         );
@@ -309,7 +309,7 @@ void main() {
   }
 }
 
-class _FailingDelete extends DwyLogFileOperations {
+class _FailingDelete extends ELogFileOperations {
   final failure = const FileSystemException(
     'injected archive deletion failure',
   );
@@ -327,7 +327,7 @@ class _FailingDelete extends DwyLogFileOperations {
   }
 }
 
-class _BlockingRename extends DwyLogFileOperations {
+class _BlockingRename extends ELogFileOperations {
   final started = Completer<void>();
   final release = Completer<void>();
   final handles = <RandomAccessFile>[];

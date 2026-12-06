@@ -6,7 +6,7 @@
 import 'package:dwy_network/dwy_network.dart';
 
 Future<void> main() async {
-  final client = DwyHttpClient(DwyHttpConfig(
+  final client = EHttpClient(DwyHttpConfig(
     baseUrl: Uri.parse('https://example.com/api/'),
   ));
   try {
@@ -33,7 +33,7 @@ Future<void> main() async {
 
 ## 取消、传输和生命周期
 
-- `DwyRequestCancellation` 只取消引用该句柄的请求；下载和上传使用 Dio 的真实字节进度，未知 total 可能为 -1，不根据耗时伪造百分比。
+- `ERequestCancellation` 只取消引用该句柄的请求；下载和上传使用 Dio 的真实字节进度，未知 total 可能为 -1，不根据耗时伪造百分比。
 - upload 使用 MultipartFile 流读取文件；宿主必须持有文件访问授权直到 Future 完成。
 - `final file = await client.download('file', parent: downloadDirectory)` 在指定目录下分配独占子目录，返回其中的完整文件，不接受任意共享目标路径。这避免排他预留与 rename 之间的覆盖竞态；并发下载分配不同目录，调用期间宿主不能修改这些私有子目录。
 - HTTP 失败或取消时清理本次子目录，正常返回才把文件所有权交给宿主。使用结束后宿主删除 `file.parent`；产品需要另存为用户路径时，由产品调用系统保存流程。

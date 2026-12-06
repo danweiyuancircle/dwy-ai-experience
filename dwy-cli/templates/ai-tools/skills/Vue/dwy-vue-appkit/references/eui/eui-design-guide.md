@@ -29,7 +29,7 @@
 | 次要按钮 | `bg-secondary text-secondary-foreground` | 次要操作 |
 | 卡片背景 | `bg-card text-card-foreground` | 卡片容器 |
 | 危险/错误 | `text-destructive` / `bg-destructive` | 删除、错误 |
-| 状态提示 | `bg-success text-success-foreground`、`bg-warning text-warning-foreground`、`bg-info text-info-foreground`、`bg-error text-error-foreground` | 基础库内置亮暗配色，身份标签另用 `identity`。后台优先直接用 `StatusBadge`。 |
+| 状态提示 | `bg-success text-success-foreground`、`bg-warning text-warning-foreground`、`bg-info text-info-foreground`、`bg-error text-error-foreground` | 基础库内置亮暗配色，身份标签另用 `identity`。后台优先直接用 `EStatusBadge`。 |
 | 边框 | `border-border` | 统一边框色 |
 | 输入框边框 | `border-input` | 表单控件 |
 | 聚焦环 | `ring-ring` | focus 状态 |
@@ -58,17 +58,17 @@ neutral（默认）| blue | green | rose | orange | violet | slate
 
 ### 页面结构
 
-后台页头和列表分别复用 Admin Kit 的页头与分页表。下例展示旧版公开导出在页面中的用法。
+后台页头和列表分别复用 Admin Kit 的页头与分页表。直接从公开入口导入。
 
 ```vue
 <script setup lang="ts">
-import { AdminPageHeader as EAdminPageHeader } from '@dwydev/admin-kit'
-import { PagedTable as EPagedTable } from '@dwydev/admin-kit/components'
+import { EAdminPageHeader } from '@dwydev/admin-kit'
+import { EPageTable } from '@dwydev/admin-kit/components'
 </script>
 
 <template>
   <EAdminPageHeader title="用户管理" />
-  <EPagedTable :columns="[{ key: 'name', title: '姓名' }]" :data="[]" />
+  <EPageTable :columns="[{ key: 'name', title: '姓名' }]" :data="[]" />
 </template>
 ```
 
@@ -100,9 +100,11 @@ import { PagedTable as EPagedTable } from '@dwydev/admin-kit/components'
 
 ### 优先级
 
+**命名审查必检**：`E` 代表 Easy。所有自有 UI 组件使用大写 `E` 加 PascalCase 名称，例如 `EText`、`EPageTable`。新增组件的文件名（去掉 `.vue`）、组件名、公开导出名和模板标签必须一致；出现 `eText`、`PageTable` 等写法时，须修正后才能通过评审。
+
 所有自有 Vue UI 组件（基础控件、业务组件和页面组件）统一使用 `E` + PascalCase，文件名、公开组件名和模板标签一致。页面模板用 E 组件组合界面；已有组件能表达的结构、文字和交互直接复用。缺少能力时，在合适层级实现有明确用途的 E 组件，把语义 HTML、键盘交互和无障碍属性封装在组件内部。Vue 的 `template`、`slot`、路由出口等框架机制按原名使用。
 
-已有公开导出保持兼容，消费方可以导入为 E 前缀别名。新增组件直接使用 E 前缀导出。`EText`、`EPage` 是命名示例，使用前核对目标包是否已导出。
+组件直接使用 E 前缀导出，消费方使用相同名称。`EText`、`EPage` 是命名示例，使用前核对目标包是否已导出。
 
 | 需求 | 使用 | 不使用 |
 |------|------|--------|
@@ -135,7 +137,7 @@ import { PagedTable as EPagedTable } from '@dwydev/admin-kit/components'
 
 ### 表格页
 
-管理系统优先组合 `@dwydev/admin-kit/components` 的 `PagedTable`、`RecordSearch` 和 `StatusBadge`（在模板中分别使用 `EPagedTable`、`ERecordSearch` 和 `EStatusBadge`）。查询控件放 `#toolbar`，页面操作放 `#actions`。将已提交的筛选条件传成 `filtered`，查询失败使用 `RequestFeedback` 提供重试。下例适用于仅依赖 EUI 的页面。
+管理系统优先组合 `@dwydev/admin-kit/components` 的 `EPageTable`、`ERecordSearch` 和 `EStatusBadge`。查询控件放 `#toolbar`，页面操作放 `#actions`。将已提交的筛选条件传成 `filtered`，查询失败使用 `ERequestFeedback` 提供重试。下例适用于仅依赖 EUI 的页面。
 
 ```vue
 <!-- 筛选栏 -->
@@ -248,7 +250,7 @@ AI 生成页面代码后，逐条验证：
 
 | # | 检查项 |
 |---|--------|
-| 0 | 新建或修改的业务模板使用 E 前缀 UI 组件；组件文件、导出和模板命名一致，历史导出用别名接入 |
+| 0 | 新建或修改的业务模板使用 E 前缀 UI 组件；组件文件、导出和模板命名一致 |
 | 1 | 颜色只用语义 token（bg-primary/text-foreground 等），不写死色值 |
 | 2 | 图标只用 lucide-vue-next，无 emoji |
 | 3 | 表单必须用 EForm，表单控件用 EUI 组件，禁止原生 `<form>` 和原生 HTML 控件 |

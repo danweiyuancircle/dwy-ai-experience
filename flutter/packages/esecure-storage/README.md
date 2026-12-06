@@ -5,7 +5,7 @@ Foundation 层的产品/账号安全存储。使用 `flutter_secure_storage` 的
 ```dart
 import 'package:dwy_secure_storage/dwy_secure_storage.dart';
 
-final secrets = DwySecureStorage(product: 'example-app', account: 'account-id');
+final secrets = ESecureStorage(product: 'example-app', account: 'account-id');
 
 Future<void> rememberSession(String token) async {
   await secrets.write('access-token', token);

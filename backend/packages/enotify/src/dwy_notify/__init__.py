@@ -2,9 +2,9 @@
 
 from .fields import NotificationField, render_notification_fields
 from .models import NotificationAppearance, NotificationConfig, NotificationDelivery, NotificationResult
-from .notifier import Notifier
+from .notifier import ENotifier
 
 __all__ = [
     "NotificationAppearance", "NotificationConfig", "NotificationDelivery", "NotificationField",
-    "NotificationResult", "Notifier", "render_notification_fields",
+    "NotificationResult", "ENotifier", "render_notification_fields",
 ]

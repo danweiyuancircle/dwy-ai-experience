@@ -189,13 +189,13 @@ async def test_refresh_admits_before_rotation_and_denial_keeps_old_token(runtime
     runtime, _, sessions, _, mailbox, _ = runtime_env
     from sqlalchemy import MetaData
 
-    from dwy_auth.session_backend import JWTSessionBackend
+    from dwy_auth.session_backend import EJWTSessionBackend
     from dwy_auth.session_storage import register_session_tables
 
     tables = register_session_tables(MetaData())
     async with sessions.kw["bind"].begin() as connection:
         await connection.run_sync(tables.sessions.metadata.create_all)
-    runtime.session_backend = JWTSessionBackend(
+    runtime.session_backend = EJWTSessionBackend(
         "alpha",
         "https://auth.example.test",
         "native-app",

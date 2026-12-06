@@ -9,7 +9,7 @@ from sqlalchemy import MetaData, select, update
 from dwy_notify.delivery import DeliveryPolicy
 from dwy_notify.delivery import NotificationDeliveryError as WebhookDeliveryError
 from dwy_notify.events import NotificationEvent as WebhookEvent
-from dwy_notify.sqlalchemy import SQLAlchemyDeliveryQueue, build_delivery_table
+from dwy_notify.sqlalchemy import ESQLAlchemyDeliveryQueue, build_delivery_table
 
 
 @pytest.fixture
@@ -44,7 +44,7 @@ async def test_injected_queue_deduplicates_and_isolates_applications(storage):
         calls.append(content)
         return "123456"
 
-    queue = SQLAlchemyDeliveryQueue(*storage, sender, source="app_store_connect", clock=lambda: 100)
+    queue = ESQLAlchemyDeliveryQueue(*storage, sender, source="app_store_connect", clock=lambda: 100)
     assert await queue(event()) is True
     assert await queue(event()) is False
     assert await queue(event(scope="app-2")) is True
@@ -69,13 +69,13 @@ async def test_event_appearance_is_snapshotted_at_enqueue_and_reused_on_retry(st
 
     notifier = SimpleNamespace(targets=("primary",), target_fingerprint=lambda name: name, send=send)
     preset = NotificationAppearance(username="订阅购买", avatar_url="https://example.com/subscription.png")
-    consumer = SQLAlchemyDeliveryQueue(*storage, notifier=notifier, source="app_store_connect",
+    consumer = ESQLAlchemyDeliveryQueue(*storage, notifier=notifier, source="app_store_connect",
                                       clock=lambda: 100)
     incoming = WebhookEvent("app_store_connect", "app", "event", "paid", "content", appearance=preset)
     assert await consumer(incoming)
     assert (await read(storage))[0]["payload"]["appearance"] == preset.model_dump(exclude_unset=True)
     assert await consumer.process_pending() == 0
-    restarted = SQLAlchemyDeliveryQueue(
+    restarted = ESQLAlchemyDeliveryQueue(
         *storage, notifier=notifier, source="app_store_connect", clock=lambda: 1000,
         appearance=NotificationAppearance(username="changed"),
     )
@@ -87,7 +87,7 @@ async def test_relay_uses_event_appearance_over_its_module_default():
     from types import SimpleNamespace
 
     from dwy_notify import NotificationAppearance
-    from dwy_notify.relay import NotificationRelay
+    from dwy_notify.relay import ENotificationRelay
 
     calls = []
     async def send(body, *, targets, default_appearance=None):
@@ -96,7 +96,7 @@ async def test_relay_uses_event_appearance_over_its_module_default():
 
     notifier = SimpleNamespace(targets=("primary",), target_fingerprint=lambda name: name, send=send)
     preset = NotificationAppearance(username="退款通知")
-    relay = NotificationRelay(notifier, appearance=NotificationAppearance(username="内购动态"))
+    relay = ENotificationRelay(notifier, appearance=NotificationAppearance(username="内购动态"))
     incoming = WebhookEvent("apple", "app", "refund", "REFUND", "content", appearance=preset)
     assert await relay(incoming)
     assert calls == [preset]
@@ -106,7 +106,7 @@ async def test_retry_after_and_safe_failure_survive_a_new_consumer(storage):
     async def failed(content):
         raise WebhookDeliveryError("discord_rate_limited", retry_after=15.5)
 
-    queue = SQLAlchemyDeliveryQueue(*storage, failed, source="app_store_connect", clock=lambda: 100)
+    queue = ESQLAlchemyDeliveryQueue(*storage, failed, source="app_store_connect", clock=lambda: 100)
     await queue(event())
     assert await queue.process_pending() == 0
     row = (await read(storage))[0]
@@ -115,7 +115,7 @@ async def test_retry_after_and_safe_failure_survive_a_new_consumer(storage):
     async def sent(content):
         return "123456"
 
-    fresh = SQLAlchemyDeliveryQueue(*storage, sent, source="app_store_connect", clock=lambda: 116)
+    fresh = ESQLAlchemyDeliveryQueue(*storage, sent, source="app_store_connect", clock=lambda: 116)
     assert await fresh.process_pending() == 1
     assert (await read(storage))[0]["status"] == "sent"
 
@@ -127,7 +127,7 @@ async def test_scope_filtered_consumers_leave_other_scope_rows_untouched(storage
         calls.append(content)
         return "123456"
 
-    old = SQLAlchemyDeliveryQueue(*storage, sender, source="app_store_connect")
+    old = ESQLAlchemyDeliveryQueue(*storage, sender, source="app_store_connect")
     await old(event(scope="selected"))
     await old(event(scope="removed"))
     sessions, table = storage
@@ -136,7 +136,7 @@ async def test_scope_filtered_consumers_leave_other_scope_rows_untouched(storage
             status="retry", attempts=3, lease_until=77, lease_token="other-expired-lease",
         ))
     before = {row["app_id"]: row for row in await read(storage)}
-    queue = SQLAlchemyDeliveryQueue(
+    queue = ESQLAlchemyDeliveryQueue(
         *storage, sender, source="app_store_connect", allowed_scopes={"selected"}
     )
     assert await queue.process_pending() == 1
@@ -145,7 +145,7 @@ async def test_scope_filtered_consumers_leave_other_scope_rows_untouched(storage
     assert rows["removed"] == before["removed"]
     assert len(calls) == 1
     assert await queue.process_pending() == 0
-    other = SQLAlchemyDeliveryQueue(
+    other = ESQLAlchemyDeliveryQueue(
         *storage, sender, source="app_store_connect", allowed_scopes={"removed"},
     )
     assert await other.process_pending() == 1
@@ -157,7 +157,7 @@ async def test_empty_scope_selection_claims_nothing(storage):
     async def unexpected(content):
         pytest.fail("empty scope selection must not send")
 
-    queue = SQLAlchemyDeliveryQueue(
+    queue = ESQLAlchemyDeliveryQueue(
         *storage, unexpected, source="app_store_connect", allowed_scopes=set(),
     )
     await queue(event())
@@ -170,7 +170,7 @@ async def test_active_lease_is_not_stolen_and_expiry_recovers(storage):
     async def sender(content):
         return "123456"
 
-    queue = SQLAlchemyDeliveryQueue(*storage, sender, source="app_store_connect", clock=lambda: 100)
+    queue = ESQLAlchemyDeliveryQueue(*storage, sender, source="app_store_connect", clock=lambda: 100)
     await queue(event())
     sessions, table = storage
     async with sessions.begin() as session:
@@ -188,7 +188,7 @@ async def test_stale_sender_cannot_complete_a_new_lease(storage):
             await session.execute(update(table).values(lease_token="replacement"))
         return "123456"
 
-    queue = SQLAlchemyDeliveryQueue(*storage, sender, source="app_store_connect", clock=lambda: 100)
+    queue = ESQLAlchemyDeliveryQueue(*storage, sender, source="app_store_connect", clock=lambda: 100)
     await queue(event())
     assert await queue.process_pending() == 0
     row = (await read(storage))[0]
@@ -199,7 +199,7 @@ async def test_permanent_failure_stops_retrying_and_policy_is_injected(storage):
     async def failed(content):
         raise WebhookDeliveryError("discord_http_error", permanent=True)
 
-    queue = SQLAlchemyDeliveryQueue(*storage, failed, source="app_store_connect",
+    queue = ESQLAlchemyDeliveryQueue(*storage, failed, source="app_store_connect",
                                    policy=DeliveryPolicy(max_attempts=2), clock=lambda: 100)
     await queue(event())
     await queue.process_pending()
@@ -211,7 +211,7 @@ async def test_unexpected_sender_failure_is_bounded_and_never_persisted_raw(stor
     async def failed(content):
         raise RuntimeError("https://discord.com/api/webhooks/123/not-a-real-secret")
 
-    queue = SQLAlchemyDeliveryQueue(*storage, failed, source="app_store_connect",
+    queue = ESQLAlchemyDeliveryQueue(*storage, failed, source="app_store_connect",
                                    policy=DeliveryPolicy(max_attempts=1), clock=lambda: 100)
     await queue(event())
     assert await queue.process_pending() == 0
@@ -236,7 +236,7 @@ async def test_sender_success_does_not_require_a_message_id(storage):
     async def sender(content):
         return None
 
-    queue = SQLAlchemyDeliveryQueue(*storage, sender, source="app_store_connect", clock=lambda: 100)
+    queue = ESQLAlchemyDeliveryQueue(*storage, sender, source="app_store_connect", clock=lambda: 100)
     await queue(event())
     assert await queue.process_pending() == 1
     row = (await read(storage))[0]
@@ -248,14 +248,14 @@ async def test_sender_invalid_message_id_fails(storage, message_id):
     async def sender(content):
         return message_id
 
-    queue = SQLAlchemyDeliveryQueue(*storage, sender, source="app_store_connect", clock=lambda: 100)
+    queue = ESQLAlchemyDeliveryQueue(*storage, sender, source="app_store_connect", clock=lambda: 100)
     await queue(event())
     assert await queue.process_pending() == 0
     assert (await read(storage))[0]["error_code"] == "webhook_invalid_response"
 
 
 async def test_enqueue_in_session_obeys_outer_commit_and_rollback(storage):
-    queue = SQLAlchemyDeliveryQueue(*storage, lambda content: None, source="payments")
+    queue = ESQLAlchemyDeliveryQueue(*storage, lambda content: None, source="payments")
     sessions, table = storage
     async with sessions() as db:
         assert await queue.enqueue_in_session(db, "app", "rollback", "paid", "notice")
@@ -272,7 +272,7 @@ async def test_enqueue_in_session_obeys_outer_commit_and_rollback(storage):
 
 
 async def test_concurrent_enqueue_conflict_keeps_both_outer_sessions_usable(storage):
-    queue = SQLAlchemyDeliveryQueue(*storage, lambda content: None, source="payments")
+    queue = ESQLAlchemyDeliveryQueue(*storage, lambda content: None, source="payments")
     sessions, _ = storage
 
     async def insert(suffix):
@@ -293,7 +293,7 @@ async def test_concurrent_enqueue_conflict_keeps_both_outer_sessions_usable(stor
 ], ids=["empty_scope", "long_scope", "null_scope", "empty_id", "long_id", "numeric_id",
         "empty_type", "long_type", "blank_body", "long_body", "null_body"])
 async def test_enqueue_rejects_invalid_boundary_without_echoing_input(storage, field, value):
-    queue = SQLAlchemyDeliveryQueue(*storage, lambda content: None, source="payments")
+    queue = ESQLAlchemyDeliveryQueue(*storage, lambda content: None, source="payments")
     values = dict(app_id="app", event_id="event", event_type="paid", content="notice")
     values[field] = value
     sessions, _ = storage
@@ -305,7 +305,7 @@ async def test_enqueue_rejects_invalid_boundary_without_echoing_input(storage, f
 
 
 async def test_enqueue_preserves_full_boundary_values_and_custom_scope_limit(storage):
-    queue = SQLAlchemyDeliveryQueue(*storage, lambda content: None, source="payments")
+    queue = ESQLAlchemyDeliveryQueue(*storage, lambda content: None, source="payments")
     assert await queue.enqueue("a" * 128, "e" * 128, "t" * 128, "正" * 65536)
     row = (await read(storage))[0]
     assert row["id"] == "e" * 128 and row["payload"]["content"] == "正" * 65536

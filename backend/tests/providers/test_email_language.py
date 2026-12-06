@@ -7,13 +7,13 @@ from unittest.mock import AsyncMock
 import pytest
 
 from dwyeapi.providers.email import EmailSettings, ResendConfig, make_email_provider
-from dwyeapi.providers.email.resend import ResendEmailProvider
+from dwyeapi.providers.email.resend import EResendEmailProvider
 
 
 @pytest.mark.parametrize("language", [None, "en", "zh"])
 async def test_language_selects_complete_message(language, monkeypatch, fake_redis):
     """漏传语言默认英文;显式中文保留中文主题与两种正文。"""
-    provider = ResendEmailProvider(
+    provider = EResendEmailProvider(
         api_key="re_test",
         from_email="from@example.com",
         brand_name="Example",
@@ -47,7 +47,7 @@ async def test_language_selects_complete_message(language, monkeypatch, fake_red
 
 async def test_concurrent_languages_do_not_change_shared_provider(monkeypatch):
     """同一实例交错发信,各请求自己的语言和验证码保持一致。"""
-    provider = ResendEmailProvider(api_key="re_test", from_email="from@example.com")
+    provider = EResendEmailProvider(api_key="re_test", from_email="from@example.com")
     sent = []
 
     async def deliver(params):
@@ -101,7 +101,7 @@ async def test_factory_forwards_localized_subject_and_brand_copy(monkeypatch):
 
 def test_english_omits_untranslated_tagline_and_slogan():
     """未提供英文品牌宣传文案时直接省略,保留品牌名。"""
-    provider = ResendEmailProvider(
+    provider = EResendEmailProvider(
         api_key="re_test",
         from_email="from@example.com",
         brand_name="Example",
@@ -116,7 +116,7 @@ def test_english_omits_untranslated_tagline_and_slogan():
 @pytest.mark.parametrize("language", ["zh", "en"])
 def test_localized_html_escapes_brand_and_code(language):
     """翻译不得改变模板的动态文案转义约束。"""
-    provider = ResendEmailProvider(
+    provider = EResendEmailProvider(
         api_key="re_test",
         from_email="from@example.com",
         brand_name='<script>"Example"</script>',

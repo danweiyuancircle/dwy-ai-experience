@@ -21,8 +21,8 @@ void main() {
     await temporary.delete(recursive: true);
   });
 
-  Future<DwyDatabase<ExampleNoteDatabase>> open() =>
-      DwyDatabase.open(file: file, create: ExampleNoteDatabase.new);
+  Future<EDatabase<ExampleNoteDatabase>> open() =>
+      EDatabase.open(file: file, create: ExampleNoteDatabase.new);
 
   test('file data survives close and reopening; close is idempotent', () async {
     final first = await open();
@@ -82,7 +82,7 @@ void main() {
   });
 
   test('migration preserves old records and adds default values', () async {
-    final old = await DwyDatabase.open(
+    final old = await EDatabase.open(
       file: file,
       create: (executor) => ExampleNoteDatabase(executor, version: 1),
     );
@@ -106,7 +106,7 @@ void main() {
   test(
     'failed migration closes resources without erasing existing records',
     () async {
-      final old = await DwyDatabase.open(
+      final old = await EDatabase.open(
         file: file,
         create: (executor) => ExampleNoteDatabase(executor, version: 1),
       );
@@ -116,7 +116,7 @@ void main() {
       );
       await old.close();
       await expectLater(
-        DwyDatabase.open(
+        EDatabase.open(
           file: file,
           create: (executor) =>
               ExampleNoteDatabase(executor, failMigration: true),
@@ -129,7 +129,7 @@ void main() {
           ),
         ),
       );
-      final reopened = await DwyDatabase.open(
+      final reopened = await EDatabase.open(
         file: file,
         create: (executor) => ExampleNoteDatabase(executor, version: 1),
       );

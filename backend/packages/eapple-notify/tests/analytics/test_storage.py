@@ -14,8 +14,8 @@ from dwy_apple_notify.analytics import AppleSalesTotals, PaidUserSummary, SalesH
 from dwy_apple_notify.analytics.formatting import combined_report_content
 from dwy_apple_notify.analytics.models import AnalyticsApp, AnalyticsValue, AppleBusinessSnapshot
 from dwy_apple_notify.analytics.runtime import _AnalyticsDeliveryQueue
-from dwy_apple_notify.analytics.service import AnalyticsMonitor
-from dwy_apple_notify.analytics.storage import AnalyticsStore, build_analytics_tables
+from dwy_apple_notify.analytics.service import EAnalyticsMonitor
+from dwy_apple_notify.analytics.storage import EAnalyticsStore, build_analytics_tables
 
 
 @pytest.fixture
@@ -31,13 +31,13 @@ async def storage(tmp_path):
 
 async def test_download_history_is_durable_idempotent_and_scoped(storage):
     sessions, tables, _ = storage
-    store = AnalyticsStore(sessions, tables)
+    store = EAnalyticsStore(sessions, tables)
     day = date(2026, 10, 25)
     await store.save_download_instance("issuer", "123", "snapshot:1", day, True, {day: 7})
     await store.save_download_instance("issuer", "123", "snapshot:1", day, True, {})
     await store.save_download_instance("issuer", "123", "instance2", day, False, {day: 0})
     await store.cleanup("issuer", 7)
-    reloaded = AnalyticsStore(sessions, tables)
+    reloaded = EAnalyticsStore(sessions, tables)
     assert await reloaded.load_download_history("issuer", "123") == {
         "snapshot:1": (day, True, {day: 7}), "instance2": (day, False, {day: 0}),
     }
@@ -84,11 +84,11 @@ def test_table_definitions_are_injected_and_names_bounded():
 
 
 async def test_snapshot_roundtrip_account_isolation_and_restart_dedup(storage):
-    store = AnalyticsStore(*storage[:2], clock=lambda: 1000)
+    store = EAnalyticsStore(*storage[:2], clock=lambda: 1000)
     token = await store.claim("issuer", "123", date(2026, 10, 25))
     assert await finish(store, token)
     assert (
-        await AnalyticsStore(*storage[:2], clock=lambda: 1001).claim("issuer", "123", date(2026, 10, 25))
+        await EAnalyticsStore(*storage[:2], clock=lambda: 1001).claim("issuer", "123", date(2026, 10, 25))
         is None
     )
     loaded = await store.load("issuer", "123", date(2026, 10, 25), date(2026, 10, 25))
@@ -102,7 +102,7 @@ async def test_snapshot_roundtrip_account_isolation_and_restart_dedup(storage):
 
 async def test_combined_reports_wait_and_send_one_row_per_period(storage):
     clock = [datetime(2026, 11, 9, 8, 30, tzinfo=UTC).timestamp()]
-    store = AnalyticsStore(*storage[:2], clock=lambda: clock[0])
+    store = EAnalyticsStore(*storage[:2], clock=lambda: clock[0])
     config = SimpleNamespace(
         issuer_id="issuer", timezone="UTC", send_hour=8, send_minute=30, retention_days=400,
         apps={"123": AnalyticsApp(name="工具"), "456": AnalyticsApp(name="阅读", daily_report_enabled=False)},
@@ -136,7 +136,7 @@ async def test_combined_reports_wait_and_send_one_row_per_period(storage):
             return PaidUserSummary(current=(end.day, 2), cumulative=(end.day + 5, 0))
         return (0, 0)
 
-    worker = AnalyticsMonitor(
+    worker = EAnalyticsMonitor(
         config, store, SimpleNamespace(collect=collect, collect_revenue=collect), paid_users=paid_users,
         ratings=ratings, selected_apps=selected, targets=targets,
     )
@@ -195,7 +195,7 @@ async def test_combined_reports_wait_and_send_one_row_per_period(storage):
 
 async def test_sales_history_shared_by_daily_weekly_monthly_and_refreshed_in_preview(storage):
     now = datetime(2026, 11, 9, 8, 30, tzinfo=UTC)
-    store = AnalyticsStore(*storage[:2], clock=now.timestamp)
+    store = EAnalyticsStore(*storage[:2], clock=now.timestamp)
     app = AnalyticsApp(name="工具", sales_history=SalesHistoryConfig(
         start_date=date(2026, 1, 1), buyout_product_ids=("lifetime",),
         subscription_start_date=date(2026, 1, 1),
@@ -226,7 +226,7 @@ async def test_sales_history_shared_by_daily_weekly_monthly_and_refreshed_in_pre
         {"first_downloads": (end, 0)}, RuntimeError("private downloads"),
     ])
     legacy = AsyncMock()
-    worker = AnalyticsMonitor(
+    worker = EAnalyticsMonitor(
         config, store, SimpleNamespace(collect=collect, collect_revenue=collect, collect_sales_totals=sales,
                                        collect_acquisition_totals_as_of=downloads),
         ratings=AsyncMock(return_value="评分"), paid_users=legacy,
@@ -266,7 +266,7 @@ async def test_sales_history_shared_by_daily_weekly_monthly_and_refreshed_in_pre
 
 async def test_combined_monthly_waits_for_latest_closed_month_without_backfill(storage):
     clock = [datetime(2026, 12, 2, 8, 30, tzinfo=UTC).timestamp()]
-    store = AnalyticsStore(*storage[:2], clock=lambda: clock[0])
+    store = EAnalyticsStore(*storage[:2], clock=lambda: clock[0])
     config = SimpleNamespace(
         issuer_id="issuer", timezone="UTC", apps={"123": AnalyticsApp(name="工具")},
         revenue_reports_enabled=False,
@@ -281,7 +281,7 @@ async def test_combined_monthly_waits_for_latest_closed_month_without_backfill(s
     async def ratings(app_id, period, end, now):
         return f"评分 {end}"
 
-    worker = AnalyticsMonitor(config, store, SimpleNamespace(collect_revenue=collect), ratings=ratings)
+    worker = EAnalyticsMonitor(config, store, SimpleNamespace(collect_revenue=collect), ratings=ratings)
     await worker._run_revenue(date(2026, 12, 2))
     assert await rows(storage, "deliveries") == []
     clock[0] += 3 * 86400
@@ -303,7 +303,7 @@ def test_combined_report_compacts_many_apps_and_keeps_primary_values():
 async def test_revenue_retries_missing_period_and_queues_complete_totals_once(storage):
     day = date(2026, 2, 6)
     clock = [datetime(2026, 2, 6, tzinfo=UTC).timestamp()]
-    store = AnalyticsStore(*storage[:2], clock=lambda: clock[0])
+    store = EAnalyticsStore(*storage[:2], clock=lambda: clock[0])
     config = SimpleNamespace(
         issuer_id="issuer", apps={"123": AnalyticsApp(name="工具"), "456": AnalyticsApp(name="阅读")},
     )
@@ -326,7 +326,7 @@ async def test_revenue_retries_missing_period_and_queues_complete_totals_once(st
             raise RuntimeError("private")
         return PaidUserSummary(current=(1, end.day), cumulative=(None, end.day))
 
-    worker = AnalyticsMonitor(config, store, SimpleNamespace(collect_revenue=collect), paid_users=paid_users)
+    worker = EAnalyticsMonitor(config, store, SimpleNamespace(collect_revenue=collect), paid_users=paid_users)
     await worker._run_revenue(day)
     assert not await rows(storage, "deliveries")
     ready = True
@@ -356,7 +356,7 @@ async def test_revenue_retries_missing_period_and_queues_complete_totals_once(st
 
 async def test_takeover_fences_complete_release_and_corrected_versions_replace(storage):
     clock = [1000]
-    store = AnalyticsStore(*storage[:2], clock=lambda: clock[0])
+    store = EAnalyticsStore(*storage[:2], clock=lambda: clock[0])
     old = await store.claim("issuer", "123", date(2026, 10, 25), lease_seconds=10)
     assert await store.claim("issuer", "123", date(2026, 10, 25)) is None
     clock[0] += 10
@@ -388,7 +388,7 @@ async def test_takeover_fences_complete_release_and_corrected_versions_replace(s
 
 
 async def test_outbox_failure_rolls_back_snapshot_and_schedule(storage):
-    store = AnalyticsStore(*storage[:2], clock=lambda: 1000)
+    store = EAnalyticsStore(*storage[:2], clock=lambda: 1000)
     token = await store.claim("issuer", "123", date(2026, 10, 25))
 
     def reject(connection, cursor, statement, parameters, context, executemany):
@@ -406,7 +406,7 @@ async def test_outbox_failure_rolls_back_snapshot_and_schedule(storage):
 
 
 async def test_concurrent_workers_claim_once_and_cleanup_is_account_scoped(storage):
-    store = AnalyticsStore(*storage[:2], clock=lambda: 1000)
+    store = EAnalyticsStore(*storage[:2], clock=lambda: 1000)
     claims = await asyncio.gather(*(store.claim("issuer", "123", date(2026, 10, 25)) for _ in range(5)))
     assert sum(token is not None for token in claims) == 1
     assert await finish(store, next(token for token in claims if token))
@@ -419,9 +419,9 @@ async def test_concurrent_workers_claim_once_and_cleanup_is_account_scoped(stora
 
 
 async def test_queue_orders_deterministic_message_parts(storage):
-    from dwy_notify.sqlalchemy import SQLAlchemyDeliveryQueue
+    from dwy_notify.sqlalchemy import ESQLAlchemyDeliveryQueue
 
-    store = AnalyticsStore(*storage[:2], clock=lambda: 1000)
+    store = EAnalyticsStore(*storage[:2], clock=lambda: 1000)
     token = await store.claim("issuer", "123", date(2026, 10, 25))
     assert await store.complete(
         "issuer",
@@ -438,7 +438,7 @@ async def test_queue_orders_deterministic_message_parts(storage):
         received.append(content)
         return "message-1"
 
-    queue = SQLAlchemyDeliveryQueue(
+    queue = ESQLAlchemyDeliveryQueue(
         storage[0], storage[1].deliveries, sender, source="app_store_analytics", clock=lambda: 1000
     )
     assert await queue.process_pending() == 3
@@ -447,7 +447,7 @@ async def test_queue_orders_deterministic_message_parts(storage):
 
 async def test_failure_alert_is_fenced_deduplicated_and_does_not_block_success(storage):
     clock = [1000]
-    store = AnalyticsStore(*storage[:2], clock=lambda: clock[0])
+    store = EAnalyticsStore(*storage[:2], clock=lambda: clock[0])
     day = date(2026, 10, 25)
     token = await store.claim("issuer", "123", day)
     assert await store.fail("issuer", "123", token, day, app_name="工具")
@@ -474,7 +474,7 @@ async def test_failure_alert_is_fenced_deduplicated_and_does_not_block_success(s
 
 
 async def test_failure_outbox_error_keeps_owned_lease_and_does_not_advance_schedule(storage):
-    store = AnalyticsStore(*storage[:2], clock=lambda: 1000)
+    store = EAnalyticsStore(*storage[:2], clock=lambda: 1000)
     day = date(2026, 10, 25)
     token = await store.claim("issuer", "123", day)
 

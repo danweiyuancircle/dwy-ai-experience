@@ -1,2 +1,2 @@
 /** 单张指标卡。 */
-export { default as StatCard } from './StatCard.vue'
+export { default as EStatCard } from './EStatCard.vue'

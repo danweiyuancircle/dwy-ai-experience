@@ -45,8 +45,8 @@ npm 发布继续使用 Trusted Publishing；不添加强制 provenance 参数。
 pnpm add @dwydev/eui @dwydev/ekit @dwydev/admin-kit @dwydev/auth-web
 npm install --global create-dwy
 dwy upgrade
-python -m pip install 'dwyeapi[auth,device]==0.12.1' 'dwy-notify==0.2.1'
-python -m pip install 'dwy-apple-notify[iap,asc,reviews,analytics]==0.1.0' 'dwy-email-notify[resend]==0.1.0'
+python -m pip install 'dwyeapi[auth,device]==0.13.0' 'dwy-notify==0.4.0'
+python -m pip install 'dwy-apple-notify[iap,asc,reviews,analytics]==0.10.0' 'dwy-email-notify[resend]==0.2.0'
 ```
 
 `dwy` 默认使用安装包内的 `templates/ai-tools/`，不克隆源码仓库。开发者可显式使用 `DWY_TEMPLATE_SOURCE_DIR` 指向本地模板目录；不存在的显式目录会报错。

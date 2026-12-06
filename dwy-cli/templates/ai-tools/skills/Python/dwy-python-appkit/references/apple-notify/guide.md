@@ -2,6 +2,8 @@
 
 # dwy-apple-notify
 
+从 0.10.0 起，自有封装使用 E 前缀，例如 EAppleAnalyticsClient 和 EAppleNotificationVerifier。旧版项目按锁定版本使用对应名称。
+
 Apple 购买、审核、评论及经营报表通知；核实来源配置、签名验证、投递和平台 extra。
 
 ## 查找与使用

@@ -4,19 +4,19 @@ import asyncio
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
 
-from ..delivery import SQLAlchemyDeliveryQueue
+from ..delivery import ESQLAlchemyDeliveryQueue
 from ..notifications import configured_notifier
-from .client import AppleAnalyticsClient
-from .service import AnalyticsMonitor
-from .storage import AnalyticsStore
+from .client import EAppleAnalyticsClient
+from .service import EAnalyticsMonitor
+from .storage import EAnalyticsStore
 
 
 @dataclass(frozen=True)
 class AnalyticsRuntime:
     """公开组件供宿主监控和手动执行；资源仍归宿主所有。"""
 
-    monitor: AnalyticsMonitor
-    queue: SQLAlchemyDeliveryQueue
+    monitor: EAnalyticsMonitor
+    queue: ESQLAlchemyDeliveryQueue
 
 
 def install_analytics_monitor(
@@ -29,10 +29,10 @@ def install_analytics_monitor(
     if sender is None and notifier is None:
         raise ValueError("Analytics monitor requires notifications, legacy Discord destination or sender")
     owned_client = client is None
-    collector = AppleAnalyticsClient(config) if owned_client else client
-    store = AnalyticsStore(sessions, tables)
-    monitor = AnalyticsMonitor(config, store, collector, feedback=feedback)
-    queue = SQLAlchemyDeliveryQueue(
+    collector = EAppleAnalyticsClient(config) if owned_client else client
+    store = EAnalyticsStore(sessions, tables)
+    monitor = EAnalyticsMonitor(config, store, collector, feedback=feedback)
+    queue = ESQLAlchemyDeliveryQueue(
         sessions, tables.deliveries, sender, notifier=notifier, source="app_store_analytics",
         allowed_scopes={f"{config.issuer_id}:{app_id}" for app_id in config.apps},
     )

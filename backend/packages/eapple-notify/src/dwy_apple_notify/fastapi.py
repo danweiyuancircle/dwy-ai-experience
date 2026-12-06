@@ -7,7 +7,7 @@ from typing import Protocol
 from dwy_notify import NotificationAppearance
 from dwy_notify.events import EventSink
 from dwy_notify.integration import configured_notifier
-from dwy_notify.relay import MemoryReceiptStore, NotificationRelay, ReceiptStore
+from dwy_notify.relay import EMemoryReceiptStore, ENotificationRelay, ReceiptStore
 from dwyeapi.exceptions import register_exception_handlers
 from fastapi import APIRouter, FastAPI
 
@@ -61,7 +61,7 @@ def _sink(source: WebhookSourceConfig, config: AppleNotifyConfig,
     notifier = configured_notifier(source, config)
     if notifier is None:
         raise ValueError("Webhook source requires notifications, legacy Discord target or a custom sink")
-    return NotificationRelay(notifier, receipts, appearance=appearance)
+    return ENotificationRelay(notifier, receipts, appearance=appearance)
 
 
 def install_apple_notifications(app: FastAPI, config: AppleNotifyConfig, *,
@@ -71,7 +71,7 @@ def install_apple_notifications(app: FastAPI, config: AppleNotifyConfig, *,
     if hasattr(app.state, "dwy_apple_notify"):
         raise ValueError("Webhooks already installed on this application")
     selected = sinks if sinks is not None else AppleNotifySinks()
-    store = receipts if receipts is not None else MemoryReceiptStore()
+    store = receipts if receipts is not None else EMemoryReceiptStore()
     runtime = AppleNotifyRuntime(store)
     router = APIRouter()
     # 先验证默认接收器，避免配置错误后留下已注册的半套路由。
@@ -85,9 +85,9 @@ def install_apple_notifications(app: FastAPI, config: AppleNotifyConfig, *,
 
         router.include_router(create_asc_router(config.app_store_connect, asc_sink))
     if config.apple_notifications is not None:
-        from .providers.apple import AppleNotificationVerifier, create_apple_router
+        from .providers.apple import EAppleNotificationVerifier, create_apple_router
 
-        verifiers = {key: AppleNotificationVerifier(application)
+        verifiers = {key: EAppleNotificationVerifier(application)
                      for key, application in config.apple_notifications.apps.items()}
         runtime.verifiers.extend(verifiers.values())
         router.include_router(create_apple_router(config.apple_notifications, apple_sink, verifiers))

@@ -2,6 +2,8 @@
 
 # dwy-wechatpay-notify
 
+从 0.2.0 起，自有封装使用 E 前缀，例如 EWechatPayNotificationVerifier。旧版项目按锁定版本使用对应名称。
+
 微信支付与退款通知验证；可选 FastAPI 路由需要显式 verifier 和持久 sink。
 
 ## 查找与使用

@@ -5,23 +5,23 @@
 ## 安装与接入
 
 ```bash
-python -m pip install 'dwy-payment==0.3.0'
+python -m pip install 'dwy-payment==0.4.0'
 # 已有支付宝业务可按需安装，不是微信接入的必需依赖。
-python -m pip install 'dwy-payment[alipay]==0.3.0'
+python -m pip install 'dwy-payment[alipay]==0.4.0'
 ```
 
 安装不初始化数据库、不挂载HTTP、不读取环境变量、不连接微信。商户凭据由宿主安全读取并构造 `WechatPayConfig`；不要在前端或客户端存放私钥。回调地址必须指向宿主提供的公网HTTPS接口，不是企业微信机器人地址。
 
 ```python
 from dwy_payment import PaymentConfig, WechatPayConfig, create_payment
-from dwy_payment.gateways.wechat_native import WechatNativeGateway
+from dwy_payment.gateways.wechat_native import EWechatNativeGateway
 
 
 async def checkout(session_factory, *, merchant: WechatPayConfig, business_key: str):
     """宿主先提交自己的业务订单；business_key用于跨重试关联，不依赖请求会话。"""
     config = PaymentConfig(wechat=merchant)
     result = await create_payment(
-        session_factory=session_factory, gateway=WechatNativeGateway(merchant), config=config,
+        session_factory=session_factory, gateway=EWechatNativeGateway(merchant), config=config,
         user_id="customer_1", amount_fen=1000, description="商品订单",
         idempotency_key=business_key,
     )
@@ -30,9 +30,9 @@ async def checkout(session_factory, *, merchant: WechatPayConfig, business_key: 
 
 `user_id`只是宿主关联标识，不外键到用户表。`create_payment`先独立提交稳定意图再触网，同键同参数复用原单，同键不同参数拒绝；未知下单按原号和原截止重取二维码，不另建资金记录。微信官方说明支持[同订单号与原参数重新获取二维码](https://pay.wechatpay.cn/doc/v3/merchant/4054257695)。跨项目首期采用独立数据库或schema，业务订单号、支付单号、退款单号须分别保存映射，幂等键可在结果中帮助业务恢复关联。
 
-金额使用整数分，只支持已实现的CNY范围。`PaymentService.create`保留旧同事务桥接接口，成功时不提交，要求宿主完成关联提交；它不提供独立指令的崩溃持久保证。没有幂等键时每次创建新支付；新接入使用上面的独立命令与稳定键。
+金额使用整数分，只支持已实现的CNY范围。`EPaymentService.create`保留旧同事务桥接接口，成功时不提交，要求宿主完成关联提交；它不提供独立指令的崩溃持久保证。没有幂等键时每次创建新支付；新接入使用上面的独立命令与稳定键。
 
-宿主负责HTTP读取上限、路由与鉴权，使用 `PaymentService.handle_notify(headers, body)` 处理支付回调，使用渠道 `parse_refund_notify` 和 `RefundResultService.apply` 处理退款回调。退款结果更新与同事务钩子由宿主统一commit后再返回渠道成功应答。微信SDK验签、商户/应用与金额核对不能绕过；不自行构造已验证对象当作渠道证据。
+宿主负责HTTP读取上限、路由与鉴权，使用 `EPaymentService.handle_notify(headers, body)` 处理支付回调，使用渠道 `parse_refund_notify` 和 `ERefundResultService.apply` 处理退款回调。退款结果更新与同事务钩子由宿主统一commit后再返回渠道成功应答。微信SDK验签、商户/应用与金额核对不能绕过；不自行构造已验证对象当作渠道证据。
 
 ## 退款与资金安全
 
@@ -44,7 +44,7 @@ async def checkout(session_factory, *, merchant: WechatPayConfig, business_key: 
 
 `RefundRecord`及其已核验状态是逐笔资金事实。`PaymentOrder.status/refunded_fen/refund_no`保留既有宿主业务投影兼容语义，不能将这些字段当作累计渠道到账证明；纯资金接入读取退款明细或资金事件，不调用 `mark_refunded` 推断到账。
 
-`RefundResultService` 只登记核验状态，不自行提交；`reconcile_refunds` 由宿主每分钟调度，并显式提供会话工厂和网关。宿主负责任务生命周期与异常监控。退款“已受理”不代表成功，`ABNORMAL`保留占用并继续核对，不能据此再次付款或解除业务冻结。
+`ERefundResultService` 只登记核验状态，不自行提交；`reconcile_refunds` 由宿主每分钟调度，并显式提供会话工厂和网关。宿主负责任务生命周期与异常监控。退款“已受理”不代表成功，`ABNORMAL`保留占用并继续核对，不能据此再次付款或解除业务冻结。
 
 ## 可靠结果交付
 

@@ -6,10 +6,10 @@ import 'plugin_adapters.dart';
 
 /// Album enumeration without custom UI. Prompt only from an explicit user
 /// action through requestAccess; reads check current access without prompting.
-class DwyPhotoLibrary {
-  DwyPhotoLibrary() : _adapter = PhotoManagerAdapter();
+class EPhotoLibrary {
+  EPhotoLibrary() : _adapter = EPhotoManagerAdapter();
 
-  DwyPhotoLibrary.withAdapter(this._adapter);
+  EPhotoLibrary.withAdapter(this._adapter);
 
   final DwyPhotoLibraryAdapter _adapter;
 
@@ -85,10 +85,10 @@ class DwyPhotoLibrary {
 
 /// System selection/capture without pre-requesting whole-library access. The
 /// caller serializes picker launches and recovers Android lost data at startup.
-class DwySystemMediaPicker {
-  DwySystemMediaPicker() : _adapter = ImagePickerAdapter();
+class ESystemMediaPicker {
+  ESystemMediaPicker() : _adapter = EImagePickerAdapter();
 
-  DwySystemMediaPicker.withAdapter(this._adapter);
+  ESystemMediaPicker.withAdapter(this._adapter);
 
   final DwySystemMediaPickerAdapter _adapter;
 

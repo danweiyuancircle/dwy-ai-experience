@@ -17,7 +17,7 @@ import httpx
 from dwyeapi.logger import get_logger
 
 from .._asc import asc_private_key, asc_token
-from .download_history import DownloadHistory
+from .download_history import EDownloadHistory
 from .metrics import DISCOVERY, DOWNLOADS, EVENTS, PURCHASES, REPORT_NAMES, STATE, aggregate_reports
 from .models import AnalyticsCollectionError, AppleAnalyticsConfig, AppleBusinessSnapshot, AppleSalesTotals
 from .sales import collect_sales_totals
@@ -41,7 +41,7 @@ _REQUIRED = {
 }
 
 
-class AppleAnalyticsClient:
+class EAppleAnalyticsClient:
     """Injected HTTP resources remain host-owned; collect never requests report creation."""
 
     def __init__(
@@ -52,7 +52,7 @@ class AppleAnalyticsClient:
         clock: Callable[[], float] = time.time,
     ):
         self._config, self._clock = config, clock
-        self._download_history = DownloadHistory(self)
+        self._download_history = EDownloadHistory(self)
         self._owns_client = client is None
         try:
             self._key = asc_private_key(config.private_key)

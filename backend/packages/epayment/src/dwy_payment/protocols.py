@@ -114,7 +114,7 @@ class PaymentPaidHook(Protocol):
         ...
 
 
-class NoOpPaymentHook:
+class ENoOpPaymentHook:
     """没有业务挂钩时使用。不发放任何权益。"""
 
     async def on_paid(self, paid: PaymentPaid, db: AsyncSession) -> None:
@@ -129,7 +129,7 @@ class NoOpPaymentHook:
 
 __all__ = [
     "ChannelNotify",
-    "NoOpPaymentHook",
+    "ENoOpPaymentHook",
     "PaymentChannelError",
     "PaymentGateway",
     "PaymentNotConfiguredError",

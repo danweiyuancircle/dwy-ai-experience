@@ -14,14 +14,14 @@
 ```dart
 import 'package:dwy_image/dwy_image.dart';
 
-final images = DwyImageCache(namespace: 'example_product_account_42');
-final source = DwyImageSource.network(
+final images = EImageCache(namespace: 'example_product_account_42');
+final source = EImageSource.network(
   Uri.parse('https://images.example.com/avatar.png'),
   cache: images,
   headers: const {'Authorization': 'Bearer TOKEN_FROM_SESSION'},
 );
 
-final avatar = DwyImage(
+final avatar = EImage(
   source: source,
   width: 64,
   height: 64,
@@ -32,7 +32,7 @@ final avatar = DwyImage(
 );
 ```
 
-本地来源：`DwyImageSource.asset(name)`、`DwyImageSource.file(path)`、`DwyImageSource.memory(bytes)`。内存缓冲区在使用期间不得修改；临时文件必须保留到图片解码完成。
+本地来源：`EImageSource.asset(name)`、`EImageSource.file(path)`、`EImageSource.memory(bytes)`。内存缓冲区在使用期间不得修改；临时文件必须保留到图片解码完成。
 
 Widget 强制提供逻辑尺寸，加载/失败时布局不改变；按设备像素比生成解码上限，保持原始宽高比。`cacheWidth` / `cacheHeight` 是可选的物理像素上限，不是下载时压缩。没有创建额外的磁盘缩略版本，避免失效时残留未撤销的副本。
 

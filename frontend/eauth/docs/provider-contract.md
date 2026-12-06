@@ -1,6 +1,6 @@
 # Web 认证 Provider 合同设计
 
-状态：共享管理组件首批设计交付。本文不是已发布 API；本批不新增普通用户运行时导出，不替换现有 AdminLogin / createAdminAuthApi / createAdminSession。
+状态：共享管理组件首批设计交付。本文不是已发布 API；本批不新增普通用户运行时导出，不替换现有 EAdminLogin / createAdminAuthApi / createAdminSession。
 
 ## 目标与边界
 

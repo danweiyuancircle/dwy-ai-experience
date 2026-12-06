@@ -18,7 +18,7 @@ Google（`google_sign_in`）实现；新增提供商（微信等）时实现一�
 ## 用法
 
 ```dart
-final apple = AppleSignIn();          // 或 GoogleSignInProvider()
+final apple = EAppleSignIn();          // 或 EGoogleSignInProvider()
 try {
   final identity = await apple.signIn();
   // 把 identity.identityToken（及 Apple 的 authorizationCode）POST 给
@@ -30,7 +30,7 @@ await apple.signOut(); // 客户端侧登出；后端会话注销由业务调用
 ```
 
 Google 需要业务 App 先完成平台配置（iOS URL Scheme、Android
-`serverClientId`），`GoogleSignInProvider.initialize` 由库内首次登录时调用。
+`serverClientId`），`EGoogleSignInProvider.initialize` 由库内首次登录时调用。
 
 ## 测试
 

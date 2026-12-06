@@ -26,7 +26,7 @@ def _invalid() -> AuthError:
     return AuthError("SESSION_INVALID", "会话凭据无效", 401)
 
 
-class JWTSessionBackend:
+class EJWTSessionBackend:
     """HS256 access 与不透明 refresh；密钥至少 32 字节，宿主负责安全保管和轮换。"""
 
     # 30 天每 15 分钟刷新约 2880 次；保留重试余量，同时限制一个 family 的存储增长。

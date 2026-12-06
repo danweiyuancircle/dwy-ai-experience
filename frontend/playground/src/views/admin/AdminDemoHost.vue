@@ -18,7 +18,7 @@ import {
 } from 'lucide-vue-next'
 import { EBadge, EDropdown } from '@dwydev/eui'
 import {
-  AdminShell,
+  EAdminShell,
   asMenuIcon,
   createAdminShell,
   defineAdminModule,
@@ -104,7 +104,7 @@ function onLogout() {
 
 <template>
   <div class="h-screen w-screen overflow-hidden bg-background">
-    <AdminShell v-bind="shellProps">
+    <EAdminShell v-bind="shellProps">
       <template #header-center>
         <span class="hidden text-xs text-muted-foreground md:inline">
           @dwydev/admin-kit 0.2.0 预览
@@ -135,6 +135,6 @@ function onLogout() {
           </button>
         </EDropdown>
       </template>
-    </AdminShell>
+    </EAdminShell>
   </div>
 </template>

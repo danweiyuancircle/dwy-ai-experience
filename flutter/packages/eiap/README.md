@@ -1,6 +1,6 @@
 # dwy_iap
 
-无界面的商店内购基础库：业务层面对统一的 `DwyBilling` 门面与模型，商店实现
+无界面的商店内购基础库：业务层面对统一的 `EBilling` 门面与模型，商店实现
 （当前为 Flutter 官方 `in_app_purchase`，覆盖 App Store 与 Google Play）经
 adapter 注入，未来接入其他商店技术时新增一个 adapter 即可。
 
@@ -16,7 +16,7 @@ adapter 注入，未来接入其他商店技术时新增一个 adapter 即可。
 ## 用法
 
 ```dart
-final billing = DwyBilling();
+final billing = EBilling();
 if (!await billing.available()) return; // 隐藏购买入口
 
 final products = await billing.products({'pro_lifetime'});
@@ -36,4 +36,4 @@ final restored = await billing.restore(); // 恢复期间收到的 restored 购�
 flutter test
 ```
 
-业务测试注入 Fake：`DwyBilling.withAdapter(fakeAdapter)`。
+业务测试注入 Fake：`EBilling.withAdapter(fakeAdapter)`。

@@ -15,10 +15,10 @@ from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
 from dwy_auth import (
     AuthError,
-    AuthService,
+    EAuthService,
     GoogleConfig,
     GoogleIdentity,
-    OfficialGoogleVerifier,
+    EOfficialGoogleVerifier,
     build_auth_tables,
     install_auth_routes,
 )
@@ -46,7 +46,7 @@ async def environment(tmp_path):
         await connection.run_sync(metadata.create_all)
     sessions = async_sessionmaker(engine, expire_on_commit=False)
     verifier = VerifiedGoogle()
-    service = AuthService("adbox", sessions, tables, verifier)
+    service = EAuthService("adbox", sessions, tables, verifier)
     yield service, tables, sessions, verifier
     await engine.dispose()
 
@@ -123,7 +123,7 @@ async def test_logout_only_revokes_that_session(environment):
 
 async def test_scope_remains_independent_even_if_database_shared(environment):
     service, tables, sessions, verifier = environment
-    other = AuthService("rightflow", sessions, tables, verifier)
+    other = EAuthService("rightflow", sessions, tables, verifier)
     a = await service.login("a", uuid4())
     b = await other.login("a", uuid4())
     assert a.user.id != b.user.id
@@ -192,7 +192,7 @@ async def test_invalid_format_rejected_without_database():
         def __call__(self):
             raise AssertionError("invalid token must not touch database")
 
-    service = AuthService("adbox", NoDatabase(), build_auth_tables(MetaData()), VerifiedGoogle())
+    service = EAuthService("adbox", NoDatabase(), build_auth_tables(MetaData()), VerifiedGoogle())
     with pytest.raises(AuthenticationError):
         await service.verify("arbitrary")
     with pytest.raises(AuthError):
@@ -242,7 +242,7 @@ async def test_http_auth_envelope_and_owner_injection(environment, tmp_path):
 
 async def test_missing_google_configuration_is_closed():
     with pytest.raises(AuthError) as error:
-        await OfficialGoogleVerifier(None).verify("anything")
+        await EOfficialGoogleVerifier(None).verify("anything")
     assert error.value.status_code == 503
 
 
@@ -269,7 +269,7 @@ async def test_postgres_concurrent_refresh_single_winner():
             await connection.execute(CreateSchema(schema))
         async with engine.begin() as connection:
             await connection.run_sync(metadata.create_all)
-        service = AuthService("adbox", async_sessionmaker(engine), tables, VerifiedGoogle())
+        service = EAuthService("adbox", async_sessionmaker(engine), tables, VerifiedGoogle())
         result = await service.login("a", uuid4())
         outcomes = await asyncio.gather(
             *[service.refresh(result.refresh_token) for _ in range(4)], return_exceptions=True

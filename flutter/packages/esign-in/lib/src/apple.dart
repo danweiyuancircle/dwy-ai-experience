@@ -7,8 +7,8 @@ import 'models.dart';
 ///
 /// Apple 只在**首次**授权返回姓名与邮箱，之后登录这些字段为 null，
 /// 这是平台行为，业务层不得视为失败。
-class AppleSignIn implements DwySignInAdapter {
-  const AppleSignIn();
+class EAppleSignIn implements DwySignInAdapter {
+  const EAppleSignIn();
 
   @override
   String get provider => 'apple';

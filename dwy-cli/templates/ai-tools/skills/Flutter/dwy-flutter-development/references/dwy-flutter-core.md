@@ -17,13 +17,13 @@
 
 | 禁止在业务页面直接写 | 改用 |
 | --- | --- |
-| 裸 `CupertinoButton`、自绘按钮、`GestureDetector` 包文字当按钮 | `DwyButton` |
-| 裸 `CupertinoTextField`、`CupertinoSearchTextField` | `DwyTextField`、`DwySearchField` |
-| 手写设置分组与行 | `DwySettingsGroup`、`DwySettingsTile` |
-| 手写空态、加载、错误与重试 | `DwyStatusView` |
+| 裸 `CupertinoButton`、自绘按钮、`GestureDetector` 包文字当按钮 | `EButton` |
+| 裸 `CupertinoTextField`、`CupertinoSearchTextField` | `ETextField`、`ESearchField` |
+| 手写设置分组与行 | `ESettingsGroup`、`ESettingsTile` |
+| 手写空态、加载、错误与重试 | `EStatusView` |
 | 直接 `showCupertinoDialog` / `showCupertinoModalPopup` 做确认或底部面板 | `showDwyConfirmation`、`showDwySheet` |
-| 手写 `CupertinoPageScaffold` + 导航栏做玻璃页面 | `DwyScaffold` |
-| 页面里硬编码颜色、间距、圆角 | `DwyTheme.tokensOf(context)` 与主题色 |
+| 手写 `CupertinoPageScaffold` + 导航栏做玻璃页面 | `EScaffold` |
+| 页面里硬编码颜色、间距、圆角 | `ETheme.tokensOf(context)` 与主题色 |
 
   以上以所用版本 `dwy_design` 实际导出为准。导航栏、Tab、日期选择器等从 `dwy_design` 导入官方控件。只有核实组件缺失或确实无法满足需求时，才在 Feature 或应用 UI 层补具体缺口，并优先组合共享组件。
 - 通用组件属于 Foundation，产品专属组合留在 Feature。

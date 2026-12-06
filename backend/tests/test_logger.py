@@ -103,7 +103,7 @@ class TestGetLogger:
         logger_mod.configure(console=True, log_dir=None, enqueue=False)
         log = logger_mod.get_logger("demo")
 
-        assert isinstance(log, logger_mod.Logger)
+        assert isinstance(log, logger_mod.ELogger)
         assert type(log).__module__ == "dwyeapi.logger"
         assert "loguru" not in type(log).__module__
 

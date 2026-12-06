@@ -8,12 +8,12 @@ import requests
 from sqlalchemy import select
 from test_delivery_queue import storage as storage
 
-from dwy_notify import NotificationAppearance, NotificationConfig, Notifier
+from dwy_notify import ENotifier, NotificationAppearance, NotificationConfig
 from dwy_notify.delivery import NotificationDeliveryError
 from dwy_notify.events import NotificationEvent
 from dwy_notify.integration import DiscordUsername, NotificationSettings, configured_notifier
-from dwy_notify.relay import NotificationRelay
-from dwy_notify.sqlalchemy import SQLAlchemyDeliveryQueue
+from dwy_notify.relay import ENotificationRelay
+from dwy_notify.sqlalchemy import ESQLAlchemyDeliveryQueue
 
 DISCORD = "discord://123456789012345678/offline-integration-token"
 WEBHOOK = "https://discord.com/api/webhooks/123456789012345678/offline-integration-token"
@@ -30,8 +30,8 @@ def post(monkeypatch):
 
 
 async def test_relay_uses_explicit_preset_for_unknown_source_and_deduplicates(post):
-    notifier = Notifier(NotificationConfig(targets={"discord": DISCORD}))
-    relay = NotificationRelay(notifier, appearance=NotificationAppearance(username="自有模块通知"))
+    notifier = ENotifier(NotificationConfig(targets={"discord": DISCORD}))
+    relay = ENotificationRelay(notifier, appearance=NotificationAppearance(username="自有模块通知"))
     event = NotificationEvent("custom.source", "app-1", "event-1", "changed", "验收内容")
     assert await relay(event)
     assert not await relay(event)
@@ -56,7 +56,7 @@ async def test_relay_does_not_accept_failed_target_and_retries_only_that_target(
                 success=success, error_code="network_error", retry_after=None, permanent=False,
             ),))
 
-    relay = NotificationRelay(Sender(), appearance=NotificationAppearance(username="自有模块通知"))
+    relay = ENotificationRelay(Sender(), appearance=NotificationAppearance(username="自有模块通知"))
     event = NotificationEvent("custom.source", "app-1", "event-1", "changed", "内容")
     with pytest.raises(NotificationDeliveryError, match="network_error"):
         await relay(event)
@@ -65,8 +65,8 @@ async def test_relay_does_not_accept_failed_target_and_retries_only_that_target(
 
 
 async def test_queue_snapshots_explicit_preset_without_source_lookup(storage, post):
-    notifier = Notifier(NotificationConfig(targets={"discord": DISCORD}))
-    queue = SQLAlchemyDeliveryQueue(
+    notifier = ENotifier(NotificationConfig(targets={"discord": DISCORD}))
+    queue = ESQLAlchemyDeliveryQueue(
         *storage, notifier=notifier, source="custom.source",
         appearance=NotificationAppearance(username="自有队列通知", avatar_url=None),
     )

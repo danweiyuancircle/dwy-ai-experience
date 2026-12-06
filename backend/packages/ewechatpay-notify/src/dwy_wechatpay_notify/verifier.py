@@ -9,7 +9,7 @@ class WechatPayVerificationError(ValueError):
     """安全的回调失败类型；消息不携带报文、签名或密钥。"""
 
 
-class WechatPayNotificationVerifier:
+class EWechatPayNotificationVerifier:
     """在宿主 SDK 客户端有效上下文内使用其同步 callback，不拥有或关闭 SDK。"""
 
     def __init__(

@@ -8,7 +8,7 @@ from dwyeapi.database import create_async_engine_factory, create_session_factory
 from sqlalchemy import MetaData, event, select
 
 from dwy_webhooks.reviews.models import AppleReview
-from dwy_webhooks.reviews.storage import ReviewStore, build_review_tables
+from dwy_webhooks.reviews.storage import EReviewStore, build_review_tables
 
 DAY = 86400
 NOW = 1800000000
@@ -69,7 +69,7 @@ def test_table_definition_is_injected_and_names_are_bounded():
 
 
 async def test_first_sync_only_records_recent_baseline_and_one_summary(storage):
-    store = ReviewStore(*storage[:2], clock=lambda: NOW)
+    store = EReviewStore(*storage[:2], clock=lambda: NOW)
     assert await complete(store, reviews=[review(), review("old", age=31)])
     assert [row["id"] for row in await rows(storage, "reviews")] == ["review-1"]
     deliveries = await rows(storage, "deliveries")
@@ -84,7 +84,7 @@ async def test_first_sync_only_records_recent_baseline_and_one_summary(storage):
 
 async def test_new_and_changed_reviews_notify_once_and_a_b_a_is_not_lost(storage):
     clock = [NOW]
-    store = ReviewStore(*storage[:2], clock=lambda: clock[0])
+    store = EReviewStore(*storage[:2], clock=lambda: clock[0])
     assert await complete(store, reviews=[review()])
     for batch in (
         [review(), review("new")],
@@ -113,7 +113,7 @@ async def test_new_and_changed_reviews_notify_once_and_a_b_a_is_not_lost(storage
 )
 async def test_fingerprint_covers_all_observable_review_content(storage, field, value):
     clock = [NOW]
-    store = ReviewStore(*storage[:2], clock=lambda: clock[0])
+    store = EReviewStore(*storage[:2], clock=lambda: clock[0])
     original = review()
     assert await complete(store, reviews=[original])
     clock[0] += 3600
@@ -124,7 +124,7 @@ async def test_fingerprint_covers_all_observable_review_content(storage, field, 
 @pytest.mark.parametrize("days", [30, 60, 90])
 async def test_cleanup_removes_expired_reviews_and_payloads_without_fetch(storage, days):
     clock = [NOW]
-    store = ReviewStore(*storage[:2], clock=lambda: clock[0])
+    store = EReviewStore(*storage[:2], clock=lambda: clock[0])
     assert await complete(store, reviews=[review(age=days - 1)], retention_days=days)
     clock[0] += 3600
     assert await complete(store, reviews=[review(age=days - 1, body="edited")], retention_days=days)
@@ -142,7 +142,7 @@ async def test_cleanup_removes_expired_reviews_and_payloads_without_fetch(storag
 
 async def test_cleanup_expires_baseline_summary_by_its_own_timestamp(storage):
     clock = [NOW]
-    store = ReviewStore(*storage[:2], clock=lambda: clock[0])
+    store = EReviewStore(*storage[:2], clock=lambda: clock[0])
     assert await complete(store, reviews=[])
     clock[0] += 31 * DAY
     assert await store.cleanup(30) == 1
@@ -151,8 +151,8 @@ async def test_cleanup_expires_baseline_summary_by_its_own_timestamp(storage):
 
 
 async def test_restart_keeps_schedule_and_interval_changes_recompute_due_time(storage):
-    assert await complete(ReviewStore(*storage[:2], clock=lambda: NOW))
-    fresh = ReviewStore(*storage[:2], clock=lambda: NOW + 100)
+    assert await complete(EReviewStore(*storage[:2], clock=lambda: NOW))
+    fresh = EReviewStore(*storage[:2], clock=lambda: NOW + 100)
     assert await fresh.claim("123") is None
     fresh.clock = lambda: NOW + 1800
     assert await fresh.claim("123", poll_interval_seconds=7200) is None
@@ -160,8 +160,8 @@ async def test_restart_keeps_schedule_and_interval_changes_recompute_due_time(st
 
 
 async def test_longer_interval_does_not_poll_at_old_due_time(storage):
-    assert await complete(ReviewStore(*storage[:2], clock=lambda: NOW))
-    fresh = ReviewStore(*storage[:2], clock=lambda: NOW + 3600)
+    assert await complete(EReviewStore(*storage[:2], clock=lambda: NOW))
+    fresh = EReviewStore(*storage[:2], clock=lambda: NOW + 3600)
     assert await fresh.claim("123", poll_interval_seconds=7200) is None
     fresh.clock = lambda: NOW + 7200
     assert await fresh.claim("123", poll_interval_seconds=7200) is not None
@@ -169,7 +169,7 @@ async def test_longer_interval_does_not_poll_at_old_due_time(storage):
 
 async def test_lease_excludes_workers_and_stale_complete_or_release_cannot_mutate(storage):
     clock = [NOW]
-    store = ReviewStore(*storage[:2], clock=lambda: clock[0])
+    store = EReviewStore(*storage[:2], clock=lambda: clock[0])
     old_token = await store.claim("123", lease_seconds=10)
     assert old_token is not None and await store.claim("123") is None
     clock[0] += 10
@@ -204,7 +204,7 @@ async def test_lease_excludes_workers_and_stale_complete_or_release_cannot_mutat
 
 async def test_release_schedules_retry_without_resetting_baseline(storage):
     clock = [NOW]
-    store = ReviewStore(*storage[:2], clock=lambda: clock[0])
+    store = EReviewStore(*storage[:2], clock=lambda: clock[0])
     token = await store.claim("123")
     await store.release("123", token, retry_seconds=60)
     clock[0] += 59
@@ -215,7 +215,7 @@ async def test_release_schedules_retry_without_resetting_baseline(storage):
 
 async def test_outbox_insert_failure_rolls_back_review_and_success_state(storage):
     sessions, tables, engine = storage
-    store = ReviewStore(sessions, tables, clock=lambda: NOW)
+    store = EReviewStore(sessions, tables, clock=lambda: NOW)
     token = await store.claim("123")
 
     def reject_outbox(connection, cursor, statement, parameters, context, executemany):
@@ -243,7 +243,7 @@ async def test_outbox_insert_failure_rolls_back_review_and_success_state(storage
 
 
 async def test_applications_have_independent_baselines_and_leases(storage):
-    store = ReviewStore(*storage[:2], clock=lambda: NOW)
+    store = EReviewStore(*storage[:2], clock=lambda: NOW)
     assert await complete(store, "123", [review()])
     assert await complete(store, "456", [review()])
     assert len(await rows(storage, "reviews")) == 2
@@ -251,7 +251,7 @@ async def test_applications_have_independent_baselines_and_leases(storage):
 
 
 async def test_concurrent_workers_obtain_exactly_one_lease(storage):
-    workers = [ReviewStore(*storage[:2], clock=lambda: NOW) for _ in range(8)]
+    workers = [EReviewStore(*storage[:2], clock=lambda: NOW) for _ in range(8)]
     claims = await asyncio.gather(*(worker.claim("123") for worker in workers))
     assert len([token for token in claims if token is not None]) == 1
     assert len(await rows(storage, "state")) == 1
@@ -259,7 +259,7 @@ async def test_concurrent_workers_obtain_exactly_one_lease(storage):
 
 async def test_review_at_retention_boundary_survives_until_next_second(storage):
     clock = [NOW]
-    store = ReviewStore(*storage[:2], clock=lambda: clock[0])
+    store = EReviewStore(*storage[:2], clock=lambda: clock[0])
     assert await complete(store, reviews=[review(age=30)])
     assert len(await rows(storage, "reviews")) == 1
     assert await store.cleanup(30) == 0
@@ -279,7 +279,7 @@ async def test_review_at_retention_boundary_survives_until_next_second(storage):
     ],
 )
 async def test_invalid_schedule_budgets_are_rejected_before_database_changes(storage, kwargs):
-    store = ReviewStore(*storage[:2], clock=lambda: NOW)
+    store = EReviewStore(*storage[:2], clock=lambda: NOW)
     with pytest.raises(ValueError):
         await store.claim("123", **kwargs)
     assert await rows(storage, "state") == []
@@ -287,7 +287,7 @@ async def test_invalid_schedule_budgets_are_rejected_before_database_changes(sto
 
 async def test_expanding_retention_silently_backfills_history_and_keeps_new_and_edit_alerts(storage):
     clock = [NOW]
-    store = ReviewStore(*storage[:2], clock=lambda: clock[0])
+    store = EReviewStore(*storage[:2], clock=lambda: clock[0])
     assert await complete(store, reviews=[review("known", age=10), review("history", age=60)])
     clock[0] += 3600
     assert await complete(
@@ -311,7 +311,7 @@ async def test_expanding_retention_silently_backfills_history_and_keeps_new_and_
 
 async def test_expanding_retention_after_purge_rebuilds_history_without_new_notification(storage):
     clock = [NOW]
-    store = ReviewStore(*storage[:2], clock=lambda: clock[0])
+    store = EReviewStore(*storage[:2], clock=lambda: clock[0])
     old_review = review("history", age=60)
     assert await complete(store, reviews=[old_review], retention_days=90)
     clock[0] += 3600
@@ -326,7 +326,7 @@ async def test_expanding_retention_after_purge_rebuilds_history_without_new_noti
 
 async def test_independent_cleanup_preserves_notification_floor_when_fetch_fails(storage):
     clock = [NOW]
-    store = ReviewStore(*storage[:2], clock=lambda: clock[0])
+    store = EReviewStore(*storage[:2], clock=lambda: clock[0])
     old_review = review("history", age=60)
     assert await complete(store, reviews=[old_review], retention_days=90)
     clock[0] += 3600

@@ -1,10 +1,10 @@
 [project]
 name = "dwy-apple-notify"
-version = "0.9.0"
+version = "0.10.0"
 description = "Apple 购买、审核、评论与经营报表通知集成"
 readme = "README.md"
 requires-python = ">=3.11,<3.13"
-dependencies = ["dwyeapi>=0.12.1,<0.13", "dwy-notify==0.3.3"]
+dependencies = ["dwyeapi==0.13.0", "dwy-notify==0.4.0"]
 
 [project.optional-dependencies]
 iap = ["app-store-server-library[async]==3.1.2"]

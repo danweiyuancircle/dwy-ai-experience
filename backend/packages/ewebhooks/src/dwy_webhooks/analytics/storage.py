@@ -75,7 +75,7 @@ def _delivery_id(scope, period, start, end, index):
     return f"{end.isoformat()}:{period}:{hashlib.sha256(identity.encode()).hexdigest()[:32]}:{index:04}"
 
 
-class AnalyticsStore:
+class EAnalyticsStore:
     """网络采集在事务外；提交必须仍持有效租约，快照和通知原子落库。"""
 
     def __init__(self, sessions, tables: AnalyticsTables, *, clock=time.time):

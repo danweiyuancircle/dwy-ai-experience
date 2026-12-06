@@ -14,7 +14,7 @@ const session = createAdminSession(createAdminAuthApi({
 await session.restore() // 新页面会话必须由服务器校验 Cookie
 ```
 
-在宿主 `EConfigProvider` 内使用 `AdminLogin`，传入 `auth={ login: session.login }`、品牌 `brand`、固定可信的 `homePath`/`loginPath`，以及可选的不可信 `redirect`、`initialError`。监听 `authenticated(identity, path)` 后由宿主路由跳转。`redirect` 只允许站内路径，拒绝协议相对 URL、反斜线、控制字符和歧义的编码分隔符。宿主必须处理导航失败。
+在宿主 `EConfigProvider` 内使用 `EAdminLogin`，传入 `auth={ login: session.login }`、品牌 `brand`、固定可信的 `homePath`/`loginPath`，以及可选的不可信 `redirect`、`initialError`。监听 `authenticated(identity, path)` 后由宿主路由跳转。`redirect` 只允许站内路径，拒绝协议相对 URL、反斜线、控制字符和歧义的编码分隔符。宿主必须处理导航失败。
 
 `createAdminAuthApi` 只接受同源根地址（例如 `/api/admin`），跨源后端须由宿主反向代理。三个端点为 `POST /auth/login`、`GET /auth/me`、`POST /auth/logout`；成功响应为 `{ code: 'SUCCESS', data }`，身份数据只保留 `username`。POST 登录 body 为 `{ username, password }`。用户名去首尾空格后为 1–64 字符，密码为 1–256 字符；不以客户端校验替代后端校验。HTTP/业务/格式/网络错误均 reject；`AdminAuthError.response.status` 提供 HTTP 状态。
 

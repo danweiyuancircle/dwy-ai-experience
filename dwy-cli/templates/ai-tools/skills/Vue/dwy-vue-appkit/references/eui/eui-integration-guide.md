@@ -134,7 +134,7 @@ const series = [{ key: 'resolved', label: '已处理', values: [4, null, 0] }]
 - `EDonutChart` 接收带 `key`、`label`、`value` 的 `items`，数值须为有限非负数。总和为零时显示空态。
 - 三种图表共享 `label`、`height`（默认 240 px）、`loading` 与 `formatValue`。颜色从当前 EUI 主题继承，具体数值可在图下方展开。
 - `EMotionList` 渲染 `ul/li`，`item-key` 指向稳定、唯一的字符串或数字字段。排序和增删由业务控制。基础转场、列表和图表遵循系统的减少动态效果设置。
-- 组合图、图表联动、手势或复杂动画编排可在应用中直接使用原库。图表可继续放在 `ECard` 或 AdminKit 的 `ChartCard` 内。[Unovis Vue](https://unovis.dev/docs/quick-start/) · [Motion for Vue](https://motion.dev/docs/vue)
+- 组合图、图表联动、手势或复杂动画编排可在应用中直接使用原库。图表可继续放在 `ECard` 或 AdminKit 的 `EChartCard` 内。[Unovis Vue](https://unovis.dev/docs/quick-start/) · [Motion for Vue](https://motion.dev/docs/vue)
 
 ## 5. 全局配置 EConfigProvider（必须）
 

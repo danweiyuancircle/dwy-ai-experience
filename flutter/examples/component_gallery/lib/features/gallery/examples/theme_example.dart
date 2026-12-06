@@ -26,7 +26,7 @@ class _ThemeExampleState extends State<ThemeExample> {
   Widget build(BuildContext context) {
     final settings = GallerySettingsScope.of(context);
     final theme = CupertinoTheme.of(context);
-    final tokens = DwyTheme.tokensOf(context);
+    final tokens = ETheme.tokensOf(context);
     final separator = CupertinoColors.separator.resolveFrom(context);
     final dark = CupertinoTheme.brightnessOf(context) == Brightness.dark;
     return Column(
@@ -45,7 +45,7 @@ class _ThemeExampleState extends State<ThemeExample> {
                   '松石绿': Color(0xFF0F766E),
                   '柔和紫': Color(0xFF7C3AED),
                 }.entries)
-                  DwyButton(
+                  EButton(
                     label: entry.key,
                     variant: settings.primary == entry.value
                         ? DwyButtonVariant.primary
@@ -133,11 +133,11 @@ class _ThemeExampleState extends State<ThemeExample> {
               crossAxisAlignment: WrapCrossAlignment.end,
               children: [
                 for (final entry in const {
-                  'spaceXS': DwyTokens.spaceXS,
-                  'spaceS': DwyTokens.spaceS,
-                  'spaceM': DwyTokens.spaceM,
-                  'spaceL': DwyTokens.spaceL,
-                  'spaceXL': DwyTokens.spaceXL,
+                  'spaceXS': ETokens.spaceXS,
+                  'spaceS': ETokens.spaceS,
+                  'spaceM': ETokens.spaceM,
+                  'spaceL': ETokens.spaceL,
+                  'spaceXL': ETokens.spaceXL,
                 }.entries)
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -156,9 +156,9 @@ class _ThemeExampleState extends State<ThemeExample> {
                   ),
               ],
             ),
-            DwySettingsGroup(
+            ESettingsGroup(
               children: [
-                DwySettingsTile(
+                ESettingsTile(
                   title: '圆角令牌',
                   subtitle: '在 12 与 24 之间切换，观察按钮和输入框。',
                   trailing: CupertinoSwitch(
@@ -166,7 +166,7 @@ class _ThemeExampleState extends State<ThemeExample> {
                     onChanged: settings.onRounded,
                   ),
                 ),
-                DwySettingsTile(
+                ESettingsTile(
                   title: '组件主题覆盖',
                   subtitle: '应用层为单个按钮覆盖内容内边距。',
                   trailing: CupertinoSwitch(
@@ -182,7 +182,7 @@ class _ThemeExampleState extends State<ThemeExample> {
         _Section(
           title: '预览',
           children: [
-            DwyButton(
+            EButton(
               label: '主要操作',
               icon: CupertinoIcons.check_mark,
               padding: settings.customButtons
@@ -190,7 +190,7 @@ class _ThemeExampleState extends State<ThemeExample> {
                   : null,
               onPressed: () {},
             ),
-            DwyTextField(controller: _name, label: '示例输入', hintText: '输入内容'),
+            ETextField(controller: _name, label: '示例输入', hintText: '输入内容'),
             CupertinoSlidingSegmentedControl<int>(
               children: const {0: Text('概览'), 1: Text('记录')},
               groupValue: _scope,

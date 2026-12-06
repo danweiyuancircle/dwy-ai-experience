@@ -8,17 +8,17 @@ from dataclasses import dataclass
 from dwy_notify.integration import configured_notifier
 
 from .appearance import DEFAULT_APPEARANCE
-from .client import AppleRatingClient
+from .client import EAppleRatingClient
 from .delivery import RatingDeliveryQueue
-from .service import RatingMonitor
-from .storage import RatingStore
+from .service import ERatingMonitor
+from .storage import ERatingStore
 
 
 @dataclass(frozen=True)
 class RatingRuntime:
     """公开单次监控与持久队列入口，供宿主健康检查和离线执行。"""
 
-    monitor: RatingMonitor
+    monitor: ERatingMonitor
     queue: RatingDeliveryQueue | None
 
 
@@ -32,9 +32,9 @@ def install_rating_monitor(
     if not collect_only and sender is None and notifier is None:
         raise ValueError("Rating monitor requires notifications or sender")
     owned_client = client is None
-    collector = AppleRatingClient(config) if owned_client else client
-    store = RatingStore(sessions, tables, clock=clock, collect_only=collect_only)
-    monitor = RatingMonitor(config, store, collector, clock=clock)
+    collector = EAppleRatingClient(config) if owned_client else client
+    store = ERatingStore(sessions, tables, clock=clock, collect_only=collect_only)
+    monitor = ERatingMonitor(config, store, collector, clock=clock)
     queue = RatingDeliveryQueue(
         sessions,
         tables.deliveries,

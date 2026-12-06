@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.0 - 2026-12-06
+
+- 后台组件统一使用 E 前缀，例如 EPageTable、ERecordSearch 和 EAdminShell。删除原导出名。
+
 ## 0.4.0 - 2026-12-06
 
 - PagedTable 支持 filtered，区分无记录和筛选无结果，保留自定义空状态插槽。

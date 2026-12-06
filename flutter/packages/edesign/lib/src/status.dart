@@ -5,8 +5,8 @@ enum DwyStatusKind { empty, loading, error }
 
 /// Shared empty/loading/error layout. Async callers supply the actual state;
 /// loading is indeterminate and never simulates completed work.
-class DwyStatusView extends StatelessWidget {
-  const DwyStatusView({
+class EStatusView extends StatelessWidget {
+  const EStatusView({
     required this.title,
     this.message,
     this.kind = DwyStatusKind.empty,

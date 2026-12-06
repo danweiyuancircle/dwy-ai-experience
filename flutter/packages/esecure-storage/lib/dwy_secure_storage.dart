@@ -8,8 +8,8 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 /// Initialize Flutter bindings first and configure platform entitlements/backups.
 /// Hosts may inject a plugin instance with explicit access/biometric policies.
 /// Serialize account logout with writes: scoped clearing is not a transaction.
-final class DwySecureStorage {
-  DwySecureStorage({
+final class ESecureStorage {
+  ESecureStorage({
     required String product,
     required String account,
     FlutterSecureStorage? storage,

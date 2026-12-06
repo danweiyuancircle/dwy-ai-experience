@@ -48,7 +48,7 @@ DwyProduct product(String id) => DwyProduct(
 
 void main() {
   test('queries only products present in the store catalog', () async {
-    final billing = DwyBilling.withAdapter(
+    final billing = EBilling.withAdapter(
       FakeBilling()..catalog = [product('pro'), product('family')],
     );
     final found = await billing.products({'pro', 'ghost'});
@@ -57,7 +57,7 @@ void main() {
 
   test('buy forwards to adapter and results arrive via updates', () async {
     final fake = FakeBilling();
-    final billing = DwyBilling.withAdapter(fake);
+    final billing = EBilling.withAdapter(fake);
     final delivered = <DwyPurchase>[];
     final done = billing.updates.listen(delivered.add);
     await billing.buy('pro');
@@ -84,14 +84,14 @@ void main() {
           verificationData: 'receipt',
         ),
       ];
-    final billing = DwyBilling.withAdapter(fake);
+    final billing = EBilling.withAdapter(fake);
     final restored = await billing.restore();
     expect(restored.single.status, DwyPurchaseStatus.restored);
   });
 
   test('complete forwards purchases to the adapter', () async {
     final fake = FakeBilling();
-    final billing = DwyBilling.withAdapter(fake);
+    final billing = EBilling.withAdapter(fake);
     const purchase = DwyPurchase(
       productId: 'pro',
       status: DwyPurchaseStatus.purchased,
@@ -102,7 +102,7 @@ void main() {
 
   test('wraps unexpected platform failures as store_error', () async {
     final fake = FakeBilling()..onBuy = constFormatException;
-    final billing = DwyBilling.withAdapter(fake);
+    final billing = EBilling.withAdapter(fake);
     await expectLater(
       billing.buy('pro'),
       throwsA(
@@ -118,7 +118,7 @@ void main() {
   test('keeps DwyBillingException untouched', () async {
     final fake = FakeBilling()
       ..onBuy = () => const DwyBillingException('purchase_rejected', 'denied');
-    final billing = DwyBilling.withAdapter(fake);
+    final billing = EBilling.withAdapter(fake);
     await expectLater(
       billing.buy('pro'),
       throwsA(
@@ -133,7 +133,7 @@ void main() {
 
   test('available reflects the store availability', () async {
     final fake = FakeBilling()..isAvailable = false;
-    final billing = DwyBilling.withAdapter(fake);
+    final billing = EBilling.withAdapter(fake);
     expect(await billing.available(), isFalse);
   });
 }

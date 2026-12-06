@@ -2,8 +2,8 @@ import 'package:flutter/foundation.dart';
 
 /// Product-independent geometry. Flutter text scaling remains enabled.
 @immutable
-class DwyTokens {
-  const DwyTokens({
+class ETokens {
+  const ETokens({
     this.controlRadius = 12,
     this.groupRadius = 16,
     this.controlHeight = 48,
@@ -25,12 +25,12 @@ class DwyTokens {
   final double pageInset;
 
   /// Returns geometry with the supplied dimensions replaced.
-  DwyTokens copyWith({
+  ETokens copyWith({
     double? controlRadius,
     double? groupRadius,
     double? controlHeight,
     double? pageInset,
-  }) => DwyTokens(
+  }) => ETokens(
     controlRadius: controlRadius ?? this.controlRadius,
     groupRadius: groupRadius ?? this.groupRadius,
     controlHeight: controlHeight ?? this.controlHeight,

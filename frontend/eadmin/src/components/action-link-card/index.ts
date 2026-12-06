@@ -1,2 +1,2 @@
 /** 快捷入口卡。 */
-export { default as ActionLinkCard } from './ActionLinkCard.vue'
+export { default as EActionLinkCard } from './EActionLinkCard.vue'

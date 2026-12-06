@@ -13,7 +13,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from .email_auth import EmailCodeChallenge, EmailCodePurpose, resolve_email_language
 from .models import AccountDeletion, AuthError, DevicePage, DeviceQuery, TokenResponse
-from .service import AuthService
+from .service import EAuthService
 
 
 class GoogleLogin(BaseModel):
@@ -68,7 +68,7 @@ def install_safe_validation_handler(app: FastAPI) -> None:
 
 def install_auth_routes(
     app: FastAPI,
-    service: AuthService,
+    service: EAuthService,
     *,
     identity_verifier: IdentityVerifier | None = None,
     authorization_limit: int = 8192,

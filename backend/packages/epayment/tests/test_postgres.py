@@ -14,7 +14,7 @@ from sqlalchemy.engine import make_url
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from sqlalchemy.pool import NullPool
 
-from dwy_payment import NoOpPaymentHook, PaymentConfig, PaymentService, create_payment
+from dwy_payment import ENoOpPaymentHook, EPaymentService, PaymentConfig, create_payment
 from dwy_payment.errors import PaymentChannelError
 from dwy_payment.events import PaymentEvent, acknowledge_payment_event, pending_payment_events
 from dwy_payment.models import PaymentOrder
@@ -22,7 +22,7 @@ from dwy_payment.protocols import ChannelNotify
 from dwy_payment.refunds.commands import request_refund
 from dwy_payment.refunds.models import RefundRecord
 from dwy_payment.refunds.protocols import RefundChannelResult
-from dwy_payment.refunds.service import RefundResultService
+from dwy_payment.refunds.service import ERefundResultService
 
 PG_TEST_URL = os.environ.get("TEST_PAYMENT_POSTGRES_URL")
 pytestmark = pytest.mark.skipif(not PG_TEST_URL, reason="未显式启用本机 payment_test PostgreSQL 测试库")
@@ -148,7 +148,7 @@ async def test_postgres_acceptance_and_callback_race_preserves_success_and_repla
 
     async def callback():
         async with sessions() as db:
-            await RefundResultService(db, result_hook=held_hook).apply(note, queried=True)
+            await ERefundResultService(db, result_hook=held_hook).apply(note, queried=True)
             await db.commit()
 
     gateway.refund.side_effect = accepted
@@ -168,7 +168,7 @@ async def test_postgres_acceptance_and_callback_race_preserves_success_and_repla
         allow_callback.set()
         await _cancel(requesting, *([callback_task] if callback_task is not None else []))
     async with sessions() as db:
-        await RefundResultService(db).apply(note, queried=True)
+        await ERefundResultService(db).apply(note, queried=True)
         await db.commit()
         events = await pending_payment_events(db)
         assert len(events) == 1
@@ -276,7 +276,7 @@ async def test_postgres_close_racing_verified_payment_cannot_overwrite_received_
 
     async def close_order():
         async with sessions() as db:
-            row = await PaymentService(db, gateway, NoOpPaymentHook(), PaymentConfig()).close_for_user(
+            row = await EPaymentService(db, gateway, ENoOpPaymentHook(), PaymentConfig()).close_for_user(
                 "pg-close-user", created.order_no,
             )
             return row.status
@@ -286,7 +286,7 @@ async def test_postgres_close_racing_verified_payment_cannot_overwrite_received_
         await asyncio.wait_for(closing.wait(), timeout=10)
         async with sessions() as db:
             assert await asyncio.wait_for(
-                PaymentService(db, gateway, NoOpPaymentHook(), PaymentConfig()).handle_notify({}, b"{}"), timeout=10,
+                EPaymentService(db, gateway, ENoOpPaymentHook(), PaymentConfig()).handle_notify({}, b"{}"), timeout=10,
             )
         release_close.set()
         assert await asyncio.wait_for(closing_task, timeout=10) == "success"

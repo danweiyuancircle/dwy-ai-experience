@@ -47,14 +47,14 @@ Future<T?> showDwySheet<T>({
   showDragHandle: true,
   scrollableBuilder: (sheetContext, controller) {
     final theme = CupertinoTheme.of(sheetContext);
-    final inset = DwyTheme.tokensOf(sheetContext).pageInset;
+    final inset = ETheme.tokensOf(sheetContext).pageInset;
     return CupertinoPageScaffold(
       backgroundColor: CupertinoColors.secondarySystemGroupedBackground
           .resolveFrom(sheetContext),
       child: SafeArea(
         child: SingleChildScrollView(
           controller: controller,
-          padding: EdgeInsets.fromLTRB(inset, DwyTokens.spaceXL, inset, inset),
+          padding: EdgeInsets.fromLTRB(inset, ETokens.spaceXL, inset, inset),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -62,7 +62,7 @@ Future<T?> showDwySheet<T>({
                 header: true,
                 child: Text(title, style: theme.textTheme.navTitleTextStyle),
               ),
-              const SizedBox(height: DwyTokens.spaceL),
+              const SizedBox(height: ETokens.spaceL),
               Builder(builder: builder),
             ],
           ),

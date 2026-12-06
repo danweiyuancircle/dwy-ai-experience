@@ -4,7 +4,7 @@ import asyncio
 from collections import OrderedDict
 from typing import Protocol
 
-from dwy_notify import Notifier
+from dwy_notify import ENotifier
 
 from .appearance import notification_appearance
 from .events import WebhookEvent
@@ -26,7 +26,7 @@ class ReceiptStore(Protocol):
         ...
 
 
-class MemoryReceiptStore:
+class EMemoryReceiptStore:
     """实例内有界 LRU；重启后上游重投可能再次发送，不承诺持久去重。"""
 
     def __init__(self, capacity: int = 4096):
@@ -51,13 +51,13 @@ class MemoryReceiptStore:
             self._items.popitem(last=False)
 
 
-class NotificationRelay:
+class ENotificationRelay:
     """逐目标确认成功；来源重投只重试尚未确认的目标。"""
 
-    def __init__(self, notifier: Notifier, receipts: ReceiptStore | None = None):
+    def __init__(self, notifier: ENotifier, receipts: ReceiptStore | None = None):
         """默认去重仅在实例内；跨重启持久确认由宿主注入接收账本。"""
         self.notifier = notifier
-        self.receipts = receipts if receipts is not None else MemoryReceiptStore()
+        self.receipts = receipts if receipts is not None else EMemoryReceiptStore()
         self._lock = asyncio.Lock()
 
     async def __call__(self, event: WebhookEvent) -> bool:
@@ -84,7 +84,7 @@ class NotificationRelay:
         return accepted
 
 
-class DiscordRelay(NotificationRelay):
+class EDiscordRelay(ENotificationRelay):
     """发送成功才接受事件；网络故障由接收端返回失败供提供方重试。"""
 
     def __init__(self, webhook_url: str, receipts: ReceiptStore | None = None, *,
@@ -93,7 +93,7 @@ class DiscordRelay(NotificationRelay):
         from .notifications import legacy_discord_config
         from .validation import validate_discord_webhook_url
 
-        notifier = Notifier(
+        notifier = ENotifier(
             legacy_discord_config(
                 validate_discord_webhook_url(webhook_url), username or DEFAULT_DISCORD_USERNAME,
             ),

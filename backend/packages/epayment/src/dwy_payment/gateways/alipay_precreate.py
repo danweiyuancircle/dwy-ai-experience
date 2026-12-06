@@ -131,7 +131,7 @@ def _node(raw: str, key: str) -> dict:
     return node
 
 
-class AlipayPrecreateGateway:
+class EAlipayPrecreateGateway:
     """支付宝订单码。凭证在构造时只保存,真正请求发生在方法里。"""
 
     def __init__(self, cfg: AlipayPayConfig) -> None:

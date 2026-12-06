@@ -11,7 +11,7 @@ from dwyeapi.logger import get_logger
 from .models import RatingCollectionError
 
 
-class RatingMonitor:
+class ERatingMonitor:
     """按本地日期领取一次跨应用、地区采集计划，不补造停机期间历史。"""
 
     def __init__(self, config, store, client, *, clock: Callable[[], float] = time.time):

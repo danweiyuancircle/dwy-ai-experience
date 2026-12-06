@@ -38,7 +38,7 @@ class FakePermissions implements DwyPermissionAdapter {
 void main() {
   test('status reads without requesting', () async {
     final adapter = FakePermissions()..status = DwyPermissionStatus.granted;
-    final permissions = DwyPermissions.withAdapter(adapter);
+    final permissions = EPermissions.withAdapter(adapter);
 
     expect(
       await permissions.status(DwyPermissionKind.camera),
@@ -52,7 +52,7 @@ void main() {
     final adapter = FakePermissions()
       ..status = DwyPermissionStatus.denied
       ..requestResult = DwyPermissionStatus.granted;
-    final permissions = DwyPermissions.withAdapter(adapter);
+    final permissions = EPermissions.withAdapter(adapter);
 
     expect(
       (await permissions.status(DwyPermissionKind.microphone)).canUse,
@@ -71,7 +71,7 @@ void main() {
     final adapter = FakePermissions()
       ..status = DwyPermissionStatus.denied
       ..requestResult = DwyPermissionStatus.permanentlyDenied;
-    final permissions = DwyPermissions.withAdapter(adapter);
+    final permissions = EPermissions.withAdapter(adapter);
 
     final current = await permissions.status(
       DwyPermissionKind.locationWhenInUse,
@@ -95,7 +95,7 @@ void main() {
   test('platform failures keep the plugin code', () async {
     final adapter = FakePermissions()
       ..failure = PlatformException(code: 'missing_usage_description');
-    final permissions = DwyPermissions.withAdapter(adapter);
+    final permissions = EPermissions.withAdapter(adapter);
 
     await expectLater(
       permissions.request(DwyPermissionKind.notifications),
@@ -111,7 +111,7 @@ void main() {
 
   test('settings open is explicit and does not request', () async {
     final adapter = FakePermissions()..settingsOpened = true;
-    final permissions = DwyPermissions.withAdapter(adapter);
+    final permissions = EPermissions.withAdapter(adapter);
 
     expect(await permissions.openSettings(), isTrue);
     expect(adapter.requests, 0);

@@ -4,12 +4,12 @@ import 'plugin_adapters.dart';
 
 /// 无界面的购买流程门面：业务层只面对本类与 `src/models.dart` 的模型。
 ///
-/// 平台商店实现经构造注入（默认 [InAppPurchaseAdapter]），测试注入 Fake；
+/// 平台商店实现经构造注入（默认 [EInAppPurchaseAdapter]），测试注入 Fake；
 /// 本库不做后端验证——凭据原文由业务方送自家服务端确认后再授权益。
-class DwyBilling {
-  DwyBilling() : _adapter = InAppPurchaseAdapter();
+class EBilling {
+  EBilling() : _adapter = EInAppPurchaseAdapter();
 
-  DwyBilling.withAdapter(this._adapter);
+  EBilling.withAdapter(this._adapter);
 
   final DwyBillingAdapter _adapter;
 

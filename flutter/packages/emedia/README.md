@@ -15,8 +15,8 @@
 
 ## 能力与边界
 
-- `DwyPhotoLibrary`：显式请求最小媒体范围权限、读取当前授权、列出相册、零起点分页、缩略图和打开资源。
-- `DwySystemMediaPicker`：选单张/多张图片、选单个/多个图片或视频、拍照、启动时恢复 Android lost data。
+- `EPhotoLibrary`：显式请求最小媒体范围权限、读取当前授权、列出相册、零起点分页、缩略图和打开资源。
+- `ESystemMediaPicker`：选单张/多张图片、选单个/多个图片或视频、拍照、启动时恢复 Android lost data。
 - `DwyMediaFile`：只暴露名称、大小、字节流和读取，不暴露“永久路径”。名称来自外部系统，不应直接拼接成保存路径。
 - 取消系统选择返回空列表，取消拍照返回 null；平台异常保留机器码和 cause，不假装取消或成功。
 - 不删除/修改相册，不写相册、不申请音频、位置、麦克风或全部文件访问，不持有产品导航与会话。
@@ -27,7 +27,7 @@
 import 'package:dwy_media/dwy_media.dart';
 
 Future<void> selectWithSystemPicker() async {
-  final picker = DwySystemMediaPicker();
+  final picker = ESystemMediaPicker();
   final files = await picker.pickImages(multiple: true);
   for (final file in files) {
     final byteCount = await file.length();
@@ -40,7 +40,7 @@ Future<void> selectWithSystemPicker() async {
 }
 
 Future<DwyMediaPage?> readPhotoPage() async {
-  final library = DwyPhotoLibrary();
+  final library = EPhotoLibrary();
   var access = await library.permission(kind: DwyMediaKind.images);
   if (!access.canRead) {
     // 仅在用户点击进入相册功能后请求，不在应用启动时统一申请。
@@ -55,7 +55,7 @@ Future<DwyMediaPage?> readPhotoPage() async {
 
 `limited` 允许读取可见子集，不代表用户授予全部相册。当前选择可能只有视频，因此图片查询合法返回空。可在用户主动点击“管理可访问照片”后调用 `manageLimitedAccess(kind: ...)`，返回后重新读取权限和相册。
 
-`albums` 的结果属于创建它的 `DwyPhotoLibrary` 实例。复用该实例分页；不要把相册元数据持久化后交给新实例。原生句柄在每个媒体范围重新列相册时更新，资源 ID 可能因删除/权限变化失效。`count` 是快照；`mayHaveMore` 只表示本页已满，可再请求一页，可能得到空页。相册发生增删时，页码式查询不能提供数据库快照一致性。
+`albums` 的结果属于创建它的 `EPhotoLibrary` 实例。复用该实例分页；不要把相册元数据持久化后交给新实例。原生句柄在每个媒体范围重新列相册时更新，资源 ID 可能因删除/权限变化失效。`count` 是快照；`mayHaveMore` 只表示本页已满，可再请求一页，可能得到空页。相册发生增删时，页码式查询不能提供数据库快照一致性。
 
 ## 文件、iCloud 与恢复
 

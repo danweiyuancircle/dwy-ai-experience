@@ -3,14 +3,14 @@
 from dwy_payment.commands import create_payment
 from dwy_payment.config import AlipayPayConfig, PaymentConfig, WechatPayConfig
 from dwy_payment.errors import PaymentChannelError, PaymentNotConfiguredError, PaymentVerifyError
-from dwy_payment.protocols import NoOpPaymentHook, PaymentGateway, PaymentPaid, PaymentPaidHook
+from dwy_payment.protocols import ENoOpPaymentHook, PaymentGateway, PaymentPaid, PaymentPaidHook
 from dwy_payment.runtime import configure, configure_refunds, get_config, get_gateway, get_hook, set_gateway
 from dwy_payment.schemas import PaymentEcho, PaymentOrderResponse
-from dwy_payment.service import PaymentService, new_order_no
+from dwy_payment.service import EPaymentService, new_order_no
 
 __all__ = [
     "AlipayPayConfig",
-    "NoOpPaymentHook",
+    "ENoOpPaymentHook",
     "PaymentChannelError",
     "PaymentConfig",
     "PaymentEcho",
@@ -19,7 +19,7 @@ __all__ = [
     "PaymentOrderResponse",
     "PaymentPaid",
     "PaymentPaidHook",
-    "PaymentService",
+    "EPaymentService",
     "PaymentVerifyError",
     "WechatPayConfig",
     "get_config",

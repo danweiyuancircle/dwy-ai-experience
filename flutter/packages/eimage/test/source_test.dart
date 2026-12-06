@@ -19,12 +19,12 @@ void main() {
       addTearDown(first.close);
       addTearDown(second.close);
       final uri = Uri.parse('https://images.example.test/avatar.png');
-      final a = DwyImageSource.network(
+      final a = EImageSource.network(
         uri,
         cache: first.cache,
         headers: const {'Authorization': 'Bearer private'},
       );
-      final b = DwyImageSource.network(
+      final b = EImageSource.network(
         uri,
         cache: second.cache,
         headers: const {'Authorization': 'Bearer private'},
@@ -46,30 +46,30 @@ void main() {
       '/relative.png',
     ]) {
       expect(
-        () => DwyImageSource.network(Uri.parse(url), cache: cache.cache),
+        () => EImageSource.network(Uri.parse(url), cache: cache.cache),
         throwsArgumentError,
       );
     }
-    expect(() => DwyImageSource.memory(Uint8List(0)), throwsArgumentError);
-    expect(() => DwyImageSource.asset(''), throwsArgumentError);
-    expect(() => DwyImageSource.file(' '), throwsArgumentError);
-    final source = DwyImageSource.memory(Uint8List.fromList([1]));
+    expect(() => EImageSource.memory(Uint8List(0)), throwsArgumentError);
+    expect(() => EImageSource.asset(''), throwsArgumentError);
+    expect(() => EImageSource.file(' '), throwsArgumentError);
+    final source = EImageSource.memory(Uint8List.fromList([1]));
     expect(() => source.provider(cacheWidth: 0), throwsArgumentError);
   });
 
   test('asset, local and memory sources use Flutter providers', () async {
-    final source = DwyImageSource.asset('images/icon.png', package: 'demo');
+    final source = EImageSource.asset('images/icon.png', package: 'demo');
     expect(source.provider(), isA<AssetImage>());
     expect(
       (source.provider() as AssetImage).keyName,
       'packages/demo/images/icon.png',
     );
     expect(
-      DwyImageSource.file('/tmp/example.png').provider(),
+      EImageSource.file('/tmp/example.png').provider(),
       isA<FileImage>(),
     );
     expect(
-      DwyImageSource.memory(Uint8List.fromList([1])).provider(),
+      EImageSource.memory(Uint8List.fromList([1])).provider(),
       isA<MemoryImage>(),
     );
     final resized =
@@ -82,12 +82,12 @@ void main() {
   test('namespace ownership is exclusive and dispose rejects reuse', () async {
     final cache = await TestCache.create('source_lifecycle');
     expect(
-      () => DwyImageCache(namespace: 'source_lifecycle'),
+      () => EImageCache(namespace: 'source_lifecycle'),
       throwsStateError,
     );
-    expect(() => DwyImageCache(namespace: '../unsafe'), throwsArgumentError);
+    expect(() => EImageCache(namespace: '../unsafe'), throwsArgumentError);
     expect(
-      () => DwyImageCache(namespace: 'invalid_limits', maxObjects: 0),
+      () => EImageCache(namespace: 'invalid_limits', maxObjects: 0),
       throwsArgumentError,
     );
     await cache.close();

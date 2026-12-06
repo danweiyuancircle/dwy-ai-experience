@@ -64,7 +64,7 @@ class ApplicationSessions:
 
 @pytest.fixture
 async def runtime_env(tmp_path):
-    from dwy_auth.runtime import AuthRuntime
+    from dwy_auth.runtime import EAuthRuntime
     from dwy_auth.runtime_storage import build_runtime_tables
 
     metadata = MetaData()
@@ -83,7 +83,7 @@ async def runtime_env(tmp_path):
     sessions = async_sessionmaker(engine, expire_on_commit=False)
     subjects, mailbox = Subjects(customers), Mailbox()
     backend = ApplicationSessions(revocations)
-    runtime = AuthRuntime(
+    runtime = EAuthRuntime(
         "alpha",
         sessions,
         tables,
@@ -213,11 +213,11 @@ async def test_reset_consumes_code_and_revokes_custom_sessions_atomically(runtim
 
 
 async def test_app_scope_and_delivery_failure(runtime_env):
-    from dwy_auth.runtime import AuthRuntime
+    from dwy_auth.runtime import EAuthRuntime
 
     runtime, tables, sessions, subjects, mailbox, backend = runtime_env
     challenge = await runtime.send_email_code("person@example.com", "register")
-    other = AuthRuntime(
+    other = EAuthRuntime(
         "beta",
         sessions,
         tables,
@@ -419,10 +419,10 @@ async def test_runtime_input_boundaries(runtime_env, method, fields):
 async def test_google_adapter_reuses_existing_verified_identity(runtime_env):
     from test_auth import VerifiedGoogle
 
-    from dwy_auth.providers import GoogleIdentityProvider
+    from dwy_auth.providers import EGoogleIdentityProvider
 
     runtime, _, _, _, _, _ = runtime_env
-    runtime.providers["google"] = GoogleIdentityProvider(VerifiedGoogle())
+    runtime.providers["google"] = EGoogleIdentityProvider(VerifiedGoogle())
     first = await runtime.authenticate("google", credential="a")
     second = await runtime.authenticate("google", credential="b")
     assert first.subject != second.subject
@@ -476,11 +476,11 @@ async def test_issue_failure_rolls_back_one_time_proof(runtime_env):
 
 @pytest.mark.parametrize("name", ["email", "username", "external"])
 async def test_provider_configuration_rejects_reserved_method_names(runtime_env, name):
-    from dwy_auth.runtime import AuthRuntime
+    from dwy_auth.runtime import EAuthRuntime
 
     runtime, tables, sessions, subjects, mailbox, backend = runtime_env
     with pytest.raises(ValueError):
-        AuthRuntime(
+        EAuthRuntime(
             "other",
             sessions,
             tables,
@@ -957,7 +957,7 @@ async def test_postgres_reset_waiting_for_email_update_lock_cannot_revoke_rotate
 
     from sqlalchemy.schema import CreateSchema, DropSchema
 
-    from dwy_auth.runtime import AuthRuntime
+    from dwy_auth.runtime import EAuthRuntime
     from dwy_auth.runtime_storage import build_runtime_tables
 
     url = os.getenv("APP_CLOUD_TEST_POSTGRES_URL")
@@ -1003,7 +1003,7 @@ async def test_postgres_reset_waiting_for_email_update_lock_cannot_revoke_rotate
             await db.run_sync(metadata.create_all)
         sessions = async_sessionmaker(engine, expire_on_commit=False)
         subjects, mailbox = LockingSubjects(customers), Mailbox()
-        runtime = AuthRuntime(
+        runtime = EAuthRuntime(
             "alpha",
             sessions,
             tables,

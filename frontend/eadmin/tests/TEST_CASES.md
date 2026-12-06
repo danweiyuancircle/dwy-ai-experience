@@ -1,7 +1,7 @@
 # 管理框架与组合组件测试
 
 - `create-admin-shell.test.ts`：原根 API、菜单/路由装配、排序和过滤合同。
-- `components/TEST_CASES.md`：原外壳及迁入组件、OverviewCard 兼容入口、真实 EUI 表格/配置/搜索交互。
+- `components/TEST_CASES.md`：原外壳及迁入组件、EOverviewCard 兼容入口、真实 EUI 表格/配置/搜索交互。
 - `composables/usePagedList.test.ts`：原 quant 分页、搜索、排序及请求竞争。
 - `composables/usePagedList-lifecycle.test.ts`：App Cloud 的错误、重试、主动失效和旧响应保护。
 - `composables/usePagedList-reset.test.ts`：重置、保留数据/错误、scope 清理和附属汇总提交边界。

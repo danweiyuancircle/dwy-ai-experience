@@ -32,7 +32,7 @@ export interface AdminRouteMeta {
    */
   menuKey?: string
   /**
-   * 是否由 AdminShell 渲染 PageHero（面包屑 + 页头）。
+   * 是否由 EAdminShell 渲染 PageHero（面包屑 + 页头）。
    * 默认 true；复杂自定义页可 false。
    */
   pageHero?: boolean
@@ -106,10 +106,10 @@ export interface CreateAdminShellOptions {
 }
 
 /**
- * AdminShell 组件 props
+ * EAdminShell 组件 props
  * 与 createAdminShell 产出的 shellProps 对齐，宿主可直接 v-bind。
  */
-export interface AdminShellProps {
+export interface EAdminShellProps {
   /** 左上角系统标题 */
   title: string
   /** 左上角 logo */
@@ -129,15 +129,15 @@ export interface AdminShellProps {
 
 /**
  * createAdminShell 返回值
- * 宿主用 routes 注册路由，用 shellProps 驱动 AdminShell。
+ * 宿主用 routes 注册路由，用 shellProps 驱动 EAdminShell。
  */
 export interface CreateAdminShellResult {
   /** 按 order 合并后的侧栏菜单 */
   menuItems: MenuItem[]
   /** 归一化 path 并注入 routeMetaDefaults 后的路由列表 */
   routes: RouteRecordRaw[]
-  /** 可直接 v-bind 到 AdminShell 的 props */
-  shellProps: AdminShellProps
+  /** 可直接 v-bind 到 EAdminShell 的 props */
+  shellProps: EAdminShellProps
 }
 
 /** lucide 等图标组件在 MenuItem.icon 上的类型断言辅助入参 */

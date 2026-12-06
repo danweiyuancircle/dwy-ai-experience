@@ -28,7 +28,7 @@ def _text(value, *, maximum: int = 255) -> str:
     return value
 
 
-class AppleNotificationVerifier:
+class EAppleNotificationVerifier:
     """每个配置应用独占官方 verifier；签名线程与在途任务均有上限。"""
 
     def __init__(self, config: AppleNotificationApp):
@@ -165,7 +165,7 @@ def _content(name: str, notice: VerifiedAppleNotification) -> str:
 
 
 def create_apple_router(
-    config: AppleNotificationsConfig, sink: EventSink, verifiers: dict[str, AppleNotificationVerifier],
+    config: AppleNotificationsConfig, sink: EventSink, verifiers: dict[str, EAppleNotificationVerifier],
 ) -> APIRouter:
     """安装来源路由；verifier 由注册器持有并在宿主关闭时回收。"""
     router = APIRouter()

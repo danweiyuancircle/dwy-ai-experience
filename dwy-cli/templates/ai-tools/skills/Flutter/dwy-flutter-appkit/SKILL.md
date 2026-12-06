@@ -5,6 +5,8 @@ description: 使用或排查 DWY 自有 Flutter、Dart 基础包、设计组件�
 
 # Flutter 自有基础包
 
+本仓库 Flutter 包从 0.2.0 起使用 E 前缀，例如 EButton、EHttpClient。通过源码工作区消费。
+
 ## 先确认项目实际使用的代码
 
 逐包核对声明范围、实际来源和源码，不把整套基础包当作同一版本。先读 [版本与源码定位](references/version-resolution.md)：覆盖 hosted、Git、path、workspace、依赖覆盖及解析产物不一致的情况。同名同版本也可能是不同代码；Skill 更新不代表项目依赖已经升级。

@@ -56,7 +56,7 @@
 
 ### 四项核对与官方 Skill
 
-- 已再次读取 `flutter/AGENTS.md`、团队 `dwy-flutter-development` 及 tooling 路由；在理解图片能力前用 CodeGraph 读取 `DwyImage`、`DwyImageSource`、`DwyImageCache` 的当前源码。
+- 已再次读取 `flutter/AGENTS.md`、团队 `dwy-flutter-development` 及 tooling 路由；在理解图片能力前用 CodeGraph 读取 `EImage`、`EImageSource`、`EImageCache` 的当前源码。
 - 已实际读取本机官方副本，并在线核对 `flutter/agent-plugins` 的 [responsive-layout](https://github.com/flutter/agent-plugins/blob/main/skills/flutter-build-responsive-layout/SKILL.md)、[widget-test](https://github.com/flutter/agent-plugins/blob/main/skills/flutter-add-widget-test/SKILL.md)、[widget-preview](https://github.com/flutter/agent-plugins/blob/main/skills/flutter-add-widget-preview/SKILL.md)。三份 metadata last_modified 均为 2026-04-21。
 - 采用可用宽度 `LayoutBuilder` + Wrap/受限宽度，保留系统文字缩放；按 test → pumpWidget → input/tap → pump → expect 编写三项增量 widget 测试；Preview 使用无必填参数顶层入口、明确尺寸、memory 图片，不调用原生插件。
 - MCP：本轮实际工具目录未暴露 Dart/Flutter MCP；不把可发现官方服务等同于已连接。

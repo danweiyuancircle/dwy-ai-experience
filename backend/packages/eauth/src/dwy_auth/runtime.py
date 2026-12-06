@@ -50,7 +50,7 @@ def normalize_username(username: str) -> str:
     return value
 
 
-class AuthRuntime(EmailAuthMixin):
+class EAuthRuntime(EmailAuthMixin):
     """只认证稳定 subject；复用 legacy 的 challenge/限流算法，不使用业务 User 表。"""
 
     def __init__(

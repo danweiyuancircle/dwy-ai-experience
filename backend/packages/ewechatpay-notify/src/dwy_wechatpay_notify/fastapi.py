@@ -5,11 +5,11 @@ from fastapi import FastAPI, Request, Response
 
 from .events import wechatpay_notification_event
 from .models import WechatPayNotifyConfig
-from .verifier import WechatPayNotificationVerifier, WechatPayVerificationError
+from .verifier import EWechatPayNotificationVerifier, WechatPayVerificationError
 
 
 def install_wechatpay_notifications(
-    app: FastAPI, config: WechatPayNotifyConfig, *, verifier: WechatPayNotificationVerifier, sink: EventSink
+    app: FastAPI, config: WechatPayNotifyConfig, *, verifier: EWechatPayNotificationVerifier, sink: EventSink
 ) -> None:
     """显式持久 sink 成功或重复才确认；注入的 SDK/sink 生命周期由宿主管理。"""
     if not callable(sink):

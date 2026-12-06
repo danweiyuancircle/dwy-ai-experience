@@ -43,7 +43,7 @@ _handler_ids: list[int] = []
 _intercept_state: dict[str, list[logging.Handler]] = {}
 
 
-class Logger:
+class ELogger:
     """dwyeapi 日志门面,遵循 stdlib ``logging.Logger`` 语义。
 
     - 消息用 ``%s`` / ``%d`` 等 stdlib 占位符,位置参数延迟格式化
@@ -233,19 +233,19 @@ def _install_stdlib_intercept(level: str, targets: list[str] | None) -> None:
         stdlib_logger.propagate = False
 
 
-def get_logger(name: str | None = None) -> Logger:
-    """返回 dwyeapi ``Logger`` 门面,可选绑定模块名。
+def get_logger(name: str | None = None) -> ELogger:
+    """返回 dwyeapi ``ELogger`` 门面,可选绑定模块名。
 
     Args:
         name: 记录到 ``module`` extra 字段的逻辑模块名。
 
     Returns:
-        ``Logger`` 门面实例。底层当前使用 loguru,但此细节对调用方
+        ``ELogger`` 门面实例。底层当前使用 loguru,但此细节对调用方
         不可见,以便后续替换为其他日志库(stdlib logging /
         structlog 等)时无需改动调用点。
     """
     impl = _logger.bind(module=name) if name else _logger
-    return Logger(impl)
+    return ELogger(impl)
 
 
 def close() -> None:

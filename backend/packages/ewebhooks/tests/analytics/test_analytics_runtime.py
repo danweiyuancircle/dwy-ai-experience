@@ -30,11 +30,11 @@ async def test_lifespan_ownership_shutdown_order_and_public_state(monkeypatch, o
         order.append("dispose")
 
     client = SimpleNamespace(aclose=AsyncMock())
-    monkeypatch.setattr(module, "AppleAnalyticsClient", lambda config: client)
-    monkeypatch.setattr(module, "AnalyticsStore", lambda *a: object())
-    monkeypatch.setattr(module, "AnalyticsMonitor", lambda *a, **kw: SimpleNamespace(run=lambda: worker(0)))
+    monkeypatch.setattr(module, "EAppleAnalyticsClient", lambda config: client)
+    monkeypatch.setattr(module, "EAnalyticsStore", lambda *a: object())
+    monkeypatch.setattr(module, "EAnalyticsMonitor", lambda *a, **kw: SimpleNamespace(run=lambda: worker(0)))
     monkeypatch.setattr(
-        module, "SQLAlchemyDeliveryQueue", lambda *a, **kw: SimpleNamespace(run=lambda: worker(1))
+        module, "ESQLAlchemyDeliveryQueue", lambda *a, **kw: SimpleNamespace(run=lambda: worker(1))
     )
     app = FastAPI(lifespan=host)
     runtime = install_analytics_monitor(

@@ -15,7 +15,7 @@ from ..events import EventSink, WebhookEvent
 from . import accept_event, read_payload
 
 if TYPE_CHECKING:
-    from .asc_versions import AppStoreVersionClient, AppStoreVersionMetadata
+    from .asc_versions import EAppStoreVersionClient, AppStoreVersionMetadata
 
 EVENTS = {
     "appStoreVersionAppVersionStateUpdated": ("版本审核状态", "appStoreVersions"),
@@ -104,13 +104,13 @@ def message(app_id: str, name: str, event: StatusEvent,
 
 
 def create_asc_router(config: AppStoreConnectWebhookConfig, sink: EventSink, *,
-                      version_client: "AppStoreVersionClient | None" = None) -> APIRouter:
+                      version_client: "EAppStoreVersionClient | None" = None) -> APIRouter:
     """按配置挂载应用独立密钥；接收语义由可替换的 sink 决定。"""
     router = APIRouter()
     if version_client is None and config.api is not None:
-        from .asc_versions import AppStoreVersionClient
+        from .asc_versions import EAppStoreVersionClient
 
-        version_client = AppStoreVersionClient(config.api)
+        version_client = EAppStoreVersionClient(config.api)
 
     @router.post(config.path, include_in_schema=False)
     async def receive(app_id: str, request: Request):

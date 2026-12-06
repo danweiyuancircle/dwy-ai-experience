@@ -37,6 +37,7 @@ Compact instructions for OpenCode sessions working in `dwy-shared`.
 
 ### 通用规则（语言无关）
 
+- **自有封装命名（评审必检）**：本仓库新增的自有工具类和 UI 组件统一用大写 `E` 加 PascalCase 命名。`E` 代表 Easy，标识团队提供并维护的封装，例如工具类 `EFileDialog`、UI 组件 `EText`、`EPageTable`。直接使用的系统或第三方 API 沿用原名，避免仅为添加前缀创建包装层。本次基础库命名统一直接使用新名，仓内调用和文档同步更新。
 - 导出的类、函数、组件 props 写清用途和调用约束。不看代码就看不出的约束要写。一行就能看懂的语句不写注释。
 - 图标默认优先使用成熟且稳定的图标库（如 `lucide-vue-next`、`heroicons`、`@iconify/vue`、`@tabler/icons` 等）。禁止使用 emoji 作为功能性图标或状态标识。
 - 开发 iOS 和 Android 客户端时，默认按全面屏/刘海屏适配处理，优先基于安全区域和自适应布局而非固定边距。

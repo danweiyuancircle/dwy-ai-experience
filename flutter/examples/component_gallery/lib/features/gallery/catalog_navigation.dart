@@ -36,7 +36,7 @@ class _CatalogNavigationState extends State<CatalogNavigation> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        DwySearchField(
+        ESearchField(
           controller: _search,
           hintText: '搜索组件',
           clearLabel: '清除目录搜索',
@@ -53,7 +53,7 @@ class _CatalogNavigationState extends State<CatalogNavigation> {
               case final items when items.isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(bottom: 16),
-              child: DwySettingsGroup(
+              child: ESettingsGroup(
                 title: category.label,
                 children: [for (final entry in items) _tile(context, entry)],
               ),

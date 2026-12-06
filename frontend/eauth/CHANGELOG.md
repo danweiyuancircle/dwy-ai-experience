@@ -1,5 +1,9 @@
 # @dwydev/auth-web
 
+## 0.2.0 - 2026-12-06
+
+- 登录组件和 Props 改名为 EAdminLogin 和 EAdminLoginProps。
+
 ## 0.1.0 - 2026-11-18
 
 ### 首次发布

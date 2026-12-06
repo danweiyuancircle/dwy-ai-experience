@@ -2,10 +2,10 @@
 
 from collections.abc import Collection
 
-from dwy_notify.sqlalchemy import SQLAlchemyDeliveryQueue
+from dwy_notify.sqlalchemy import ESQLAlchemyDeliveryQueue
 
 
-class RatingDeliveryQueue(SQLAlchemyDeliveryQueue):
+class RatingDeliveryQueue(ESQLAlchemyDeliveryQueue):
     """日报任一应用被撤销时停止整份投递，避免历史固定内容绕过当前名单。"""
 
     def __init__(self, sessions, table, sender=None, *, app_ids: Collection[str], **options):

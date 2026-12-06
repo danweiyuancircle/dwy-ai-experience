@@ -14,12 +14,12 @@ from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
 from dwy_apple_notify.ratings import (
     AppleRating,
-    AppleRatingClient,
     AppleRatingsConfig,
+    EAppleRatingClient,
+    ERatingMonitor,
+    ERatingStore,
     RatingApp,
     RatingCollectionError,
-    RatingMonitor,
-    RatingStore,
     build_rating_tables,
     install_rating_monitor,
     rating_report_summary,
@@ -44,8 +44,8 @@ def setup(storage, **changes):
     sessions, tables, clock = storage
     config = AppleRatingsConfig(apps={"123": RatingApp(name="Demo")}, **changes)
     client = SimpleNamespace(get_rating=AsyncMock(return_value=AppleRating(count=12, average=4.7)))
-    store = RatingStore(sessions, tables, clock=lambda: clock.value)
-    monitor = RatingMonitor(config, store, client, clock=lambda: clock.value)
+    store = ERatingStore(sessions, tables, clock=lambda: clock.value)
+    monitor = ERatingMonitor(config, store, client, clock=lambda: clock.value)
     return config, client, store, monitor
 
 
@@ -67,7 +67,7 @@ async def test_first_daily_digest_waits_until_due_and_restart_deduplicates(stora
     content = deliveries[0]["payload"]["content"]
     assert "2026-11-06" in content and "cn" in content and "us" in content
     assert "首次采集" in content and "含仅打星和文字评价附带的星级" in content
-    restart = RatingMonitor(config, store, client, clock=lambda: storage[2].value)
+    restart = ERatingMonitor(config, store, client, clock=lambda: storage[2].value)
     assert await restart.run_once() == 0
     assert client.get_rating.await_count == 2
     snapshots = await rows(storage, storage[1].snapshots)
@@ -145,9 +145,9 @@ async def test_deep_json_failure_finalizes_once_and_other_apps_continue(storage)
         )
 
     async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as http:
-        client = AppleRatingClient(config, client=http)
-        store = RatingStore(storage[0], storage[1], clock=lambda: storage[2].value)
-        monitor = RatingMonitor(config, store, client, clock=lambda: storage[2].value)
+        client = EAppleRatingClient(config, client=http)
+        store = ERatingStore(storage[0], storage[1], clock=lambda: storage[2].value)
+        monitor = ERatingMonitor(config, store, client, clock=lambda: storage[2].value)
         assert await monitor.run_once() == 1
         assert await monitor.run_once() == 0
     assert len(requests) == 2
@@ -207,7 +207,7 @@ async def test_exact_day_week_month_history_raw_precision_and_negative_changes(s
 
 async def test_concurrent_workers_only_collect_once(storage):
     config, client, store, monitor = setup(storage)
-    other = RatingMonitor(config, store, client, clock=lambda: storage[2].value)
+    other = ERatingMonitor(config, store, client, clock=lambda: storage[2].value)
     assert sorted(await asyncio.gather(monitor.run_once(), other.run_once())) == [0, 1]
     assert client.get_rating.await_count == 2
 
@@ -232,7 +232,7 @@ async def test_cancellation_releases_lease_and_new_monitor_recovers(storage):
     with pytest.raises(asyncio.CancelledError):
         await monitor.run_once()
     client.get_rating.side_effect = None
-    recovered = RatingMonitor(config, store, client, clock=lambda: storage[2].value)
+    recovered = ERatingMonitor(config, store, client, clock=lambda: storage[2].value)
     assert await recovered.run_once() == 1
 
 
@@ -482,7 +482,7 @@ async def test_runtime_requires_a_destination_and_closes_owned_client(storage, m
     with pytest.raises(ValueError, match="requires notifications"):
         install_rating_monitor(FastAPI(), config, storage[0], storage[1])
     client.aclose = AsyncMock()
-    monkeypatch.setattr("dwy_apple_notify.ratings.runtime.AppleRatingClient", lambda options: client)
+    monkeypatch.setattr("dwy_apple_notify.ratings.runtime.EAppleRatingClient", lambda options: client)
     app = FastAPI()
     runtime = install_rating_monitor(
         app, config, storage[0], storage[1], sender=AsyncMock(), clock=lambda: storage[2].value

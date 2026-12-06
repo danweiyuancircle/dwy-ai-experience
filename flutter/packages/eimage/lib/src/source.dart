@@ -11,40 +11,40 @@ import 'local_file_stub.dart'
 
 /// Immutable image location. Keep memory buffers unchanged while in use.
 /// Network URLs must not contain credentials; private images need an account cache.
-final class DwyImageSource {
-  DwyImageSource._(this._original, {DwyImageCache? cache, Uri? uri})
+final class EImageSource {
+  EImageSource._(this._original, {EImageCache? cache, Uri? uri})
     : _cache = cache,
       _uri = uri;
 
-  factory DwyImageSource.asset(
+  factory EImageSource.asset(
     String name, {
     String? package,
     AssetBundle? bundle,
   }) {
     if (name.trim().isEmpty) throw ArgumentError.value(name, 'name');
-    return DwyImageSource._(AssetImage(name, package: package, bundle: bundle));
+    return EImageSource._(AssetImage(name, package: package, bundle: bundle));
   }
 
   /// Local paths are supported on mobile/desktop, not web. File lifetime is owned
   /// by the application and must extend through image decoding.
-  factory DwyImageSource.file(String path) {
+  factory EImageSource.file(String path) {
     if (path.trim().isEmpty) throw ArgumentError.value(path, 'path');
-    return DwyImageSource._(local.localImage(path));
+    return EImageSource._(local.localImage(path));
   }
 
-  factory DwyImageSource.memory(Uint8List bytes) {
+  factory EImageSource.memory(Uint8List bytes) {
     if (bytes.isEmpty)
       throw ArgumentError.value(
         bytes.length,
         'bytes',
         'Image bytes cannot be empty.',
       );
-    return DwyImageSource._(MemoryImage(bytes));
+    return EImageSource._(MemoryImage(bytes));
   }
 
-  factory DwyImageSource.network(
+  factory EImageSource.network(
     Uri uri, {
-    required DwyImageCache cache,
+    required EImageCache cache,
     Map<String, String> headers = const {},
   }) {
     if (!uri.hasAuthority ||
@@ -59,7 +59,7 @@ final class DwyImageSource {
     final key = cache.keyFor(uri);
     // Upstream equality ignores headers/cacheManager; namespacing the key prevents
     // decoded images from one account being reused in another account's widget.
-    return DwyImageSource._(
+    return EImageSource._(
       CachedNetworkImageProvider(
         uri.toString(),
         cacheManager: cache.manager,
@@ -72,7 +72,7 @@ final class DwyImageSource {
   }
 
   final ImageProvider<Object> _original;
-  final DwyImageCache? _cache;
+  final EImageCache? _cache;
   final Uri? _uri;
   final Set<ImageProvider<Object>> _localVariants = {};
 
@@ -150,11 +150,11 @@ final class DwyImageSource {
 
   @override
   bool operator ==(Object other) =>
-      other is DwyImageSource && other._original == _original;
+      other is EImageSource && other._original == _original;
 
   @override
   int get hashCode => _original.hashCode;
 
   @override
-  String toString() => 'DwyImageSource(${_uri == null ? 'local' : 'network'})';
+  String toString() => 'EImageSource(${_uri == null ? 'local' : 'network'})';
 }

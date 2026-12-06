@@ -11,7 +11,7 @@ from cryptography.hazmat.primitives.asymmetric import ec
 from pydantic import ValidationError
 
 from dwy_apple_notify.analytics import AppleSalesTotals, SalesHistoryConfig
-from dwy_apple_notify.analytics.client import AppleAnalyticsClient
+from dwy_apple_notify.analytics.client import EAppleAnalyticsClient
 from dwy_apple_notify.analytics.models import AnalyticsApp, AnalyticsCollectionError, AppleAnalyticsConfig
 
 DAY = date(2026, 10, 20)
@@ -53,7 +53,7 @@ async def test_sales_client_requires_vendor_and_reuses_authenticated_http(monkey
     read = AsyncMock(return_value=result)
     monkeypatch.setattr("dwy_apple_notify.analytics.client.collect_sales_totals", read)
     async with httpx.AsyncClient() as http:
-        client = AppleAnalyticsClient(settings, client=http)
+        client = EAppleAnalyticsClient(settings, client=http)
         deadline = asyncio.get_running_loop().time() + 10
         assert await client.collect_sales_totals("123", DAY, deadline=deadline) == result
         connection, token, *args = read.await_args.args
@@ -63,7 +63,7 @@ async def test_sales_client_requires_vendor_and_reuses_authenticated_http(monkey
         with pytest.raises(AnalyticsCollectionError, match="analytics_unknown_app"):
             await client.collect_sales_totals("456", DAY)
         with pytest.raises(AnalyticsCollectionError, match="analytics_sales_not_configured"):
-            await AppleAnalyticsClient(base, client=http).collect_sales_totals("123", DAY)
+            await EAppleAnalyticsClient(base, client=http).collect_sales_totals("123", DAY)
 
 
 @pytest.mark.parametrize("period", ["weekly", "monthly"])
@@ -78,7 +78,7 @@ async def test_revenue_downloads_only_purchases_at_requested_granularity(period)
     }]
     start = date(2026, 10, 5 if period == "weekly" else 1)
     async with httpx.AsyncClient() as http:
-        client = AppleAnalyticsClient(config(), client=http)
+        client = EAppleAnalyticsClient(config(), client=http)
         client._requests = AsyncMock(return_value=[{"id": "request"}])
         client._list = AsyncMock(side_effect=[reports, instances, [{"attributes": {"url": DOWNLOAD}}]])
         client._download = AsyncMock(return_value=(
@@ -168,7 +168,7 @@ async def test_collect_discovers_ongoing_and_all_segments_latest_date_replaces()
         raise AssertionError(path)
 
     injected = httpx.AsyncClient(transport=httpx.MockTransport(transport))
-    client = AppleAnalyticsClient(config(), client=injected)
+    client = EAppleAnalyticsClient(config(), client=injected)
     snapshot = await client.collect("123", DAY)
     assert snapshot.metrics["first_downloads"].value == 7
     assert snapshot.metrics["sales_usd"].status == "unavailable"
@@ -190,7 +190,7 @@ async def test_collect_never_creates_and_initialize_explicitly_posts():
         return httpx.Response(200, json=collection([]))
 
     async with httpx.AsyncClient(transport=httpx.MockTransport(transport)) as http:
-        client = AppleAnalyticsClient(config(), client=http)
+        client = EAppleAnalyticsClient(config(), client=http)
         snapshot = await client.collect("123", DAY)
         assert all(v.status == "pending" for k, v in snapshot.metrics.items() if k != "store_conversion_rate")
         assert methods == ["GET"]
@@ -216,7 +216,7 @@ async def test_collect_retries_transient_get_failures_before_returning_snapshot(
         return httpx.Response(200, json=collection([]))
 
     async with httpx.AsyncClient(transport=httpx.MockTransport(transport)) as http:
-        snapshot = await AppleAnalyticsClient(config(), client=http).collect("123", DAY)
+        snapshot = await EAppleAnalyticsClient(config(), client=http).collect("123", DAY)
     assert snapshot.app_id == "123" and snapshot.report_date == DAY
     assert snapshot.metrics["first_downloads"].status == "pending"
     assert attempts == 3
@@ -246,7 +246,7 @@ async def test_collect_retries_read_failure_after_partial_response_without_reusi
         return httpx.Response(200, json=collection([]))
 
     async with httpx.AsyncClient(transport=httpx.MockTransport(transport)) as http:
-        snapshot = await AppleAnalyticsClient(config(), client=http).collect("123", DAY)
+        snapshot = await EAppleAnalyticsClient(config(), client=http).collect("123", DAY)
     assert snapshot.report_date == DAY
     assert attempts == 2 and closed == [True]
 
@@ -265,7 +265,7 @@ async def test_collect_stops_after_three_network_failures_with_safe_error(monkey
 
     async with httpx.AsyncClient(transport=httpx.MockTransport(transport)) as http:
         with pytest.raises(AnalyticsCollectionError, match="^analytics_request_error$"):
-            await AppleAnalyticsClient(config(), client=http).collect("123", DAY)
+            await EAppleAnalyticsClient(config(), client=http).collect("123", DAY)
     assert attempts == 3
     assert sleep.await_args_list == [call(1), call(2)]
 
@@ -285,7 +285,7 @@ async def test_initialize_does_not_retry_post_after_transport_failure(monkeypatc
 
     async with httpx.AsyncClient(transport=httpx.MockTransport(transport)) as http:
         with pytest.raises(AnalyticsCollectionError, match="^analytics_request_error$"):
-            await AppleAnalyticsClient(config(), client=http).initialize("123")
+            await EAppleAnalyticsClient(config(), client=http).initialize("123")
     assert methods == ["GET", "POST"]
     sleep.assert_not_awaited()
 
@@ -312,7 +312,7 @@ async def test_collect_does_not_retry_http_or_payload_errors(monkeypatch, status
 
     async with httpx.AsyncClient(transport=httpx.MockTransport(transport)) as http:
         with pytest.raises(AnalyticsCollectionError, match=f"^{code}$"):
-            await AppleAnalyticsClient(config(), client=http).collect("123", DAY)
+            await EAppleAnalyticsClient(config(), client=http).collect("123", DAY)
     assert attempts == 1
     sleep.assert_not_awaited()
 
@@ -330,7 +330,7 @@ async def test_collect_cancellation_during_retry_backoff_propagates(monkeypatch)
 
     async with httpx.AsyncClient(transport=httpx.MockTransport(transport)) as http:
         with pytest.raises(asyncio.CancelledError):
-            await AppleAnalyticsClient(config(), client=http).collect("123", DAY)
+            await EAppleAnalyticsClient(config(), client=http).collect("123", DAY)
     assert attempts == 1
 
 
@@ -352,8 +352,8 @@ async def test_monitor_only_alerts_after_request_retries_are_exhausted(
     from dwyeapi.database import create_async_engine_factory, create_session_factory
     from sqlalchemy import MetaData, select
 
-    from dwy_apple_notify.analytics.service import AnalyticsMonitor
-    from dwy_apple_notify.analytics.storage import AnalyticsStore, build_analytics_tables
+    from dwy_apple_notify.analytics.service import EAnalyticsMonitor
+    from dwy_apple_notify.analytics.storage import EAnalyticsStore, build_analytics_tables
 
     monkeypatch.setattr(asyncio, "sleep", AsyncMock())
     attempts = 0
@@ -369,13 +369,13 @@ async def test_monitor_only_alerts_after_request_retries_are_exhausted(
     metadata = MetaData()
     tables = build_analytics_tables(metadata)
     now = datetime(2026, 11, 4, 8, 30, tzinfo=ZoneInfo("Asia/Shanghai")).timestamp()
-    store = AnalyticsStore(create_session_factory(engine), tables, clock=lambda: now)
+    store = EAnalyticsStore(create_session_factory(engine), tables, clock=lambda: now)
     try:
         async with engine.begin() as connection:
             await connection.run_sync(metadata.create_all)
         async with httpx.AsyncClient(transport=httpx.MockTransport(transport)) as http:
             settings = config()
-            worker = AnalyticsMonitor(settings, store, AppleAnalyticsClient(settings, client=http))
+            worker = EAnalyticsMonitor(settings, store, EAppleAnalyticsClient(settings, client=http))
             assert await worker.run_once() == completed
         async with store.sessions() as db:
             events = (await db.execute(select(tables.deliveries.c.event_type))).scalars().all()
@@ -412,7 +412,7 @@ async def test_request_diagnostics_keep_failure_stage_and_redact_trace_details(m
 
     async with httpx.AsyncClient(transport=httpx.MockTransport(transport)) as http:
         with pytest.raises(AnalyticsCollectionError, match="^analytics_request_error$"):
-            await AppleAnalyticsClient(config(), client=http)._request(
+            await EAppleAnalyticsClient(config(), client=http)._request(
                 "GET", ORIGIN + "/v1/analyticsReports/private-id/instances?cursor=query-secret",
             )
     assert len(messages) == 3
@@ -445,7 +445,7 @@ async def test_request_diagnostics_log_recovery_status_without_response_body(mon
         return httpx.Response(200, json={"private": "response-secret"})
 
     async with httpx.AsyncClient(transport=httpx.MockTransport(transport)) as http:
-        assert await AppleAnalyticsClient(config(), client=http)._request(
+        assert await EAppleAnalyticsClient(config(), client=http)._request(
             "GET", ORIGIN + "/v1/apps/private-id/analyticsReportRequests",
         ) == {"private": "response-secret"}
     assert len(messages) == 2
@@ -462,7 +462,7 @@ async def test_pagination_rejects_cross_origin_without_leaking_url():
 
     async with httpx.AsyncClient(transport=httpx.MockTransport(transport)) as http:
         with pytest.raises(AnalyticsCollectionError, match="^analytics_invalid_pagination$"):
-            await AppleAnalyticsClient(config(), client=http).collect("123", DAY)
+            await EAppleAnalyticsClient(config(), client=http).collect("123", DAY)
 
 
 @pytest.mark.asyncio
@@ -477,7 +477,7 @@ async def test_pagination_rejects_cross_origin_without_leaking_url():
 async def test_download_boundary(url):
     async with httpx.AsyncClient(transport=httpx.MockTransport(lambda r: httpx.Response(200))) as http:
         with pytest.raises(AnalyticsCollectionError, match="^analytics_invalid_download$"):
-            await AppleAnalyticsClient(config(), client=http)._download(url)
+            await EAppleAnalyticsClient(config(), client=http)._download(url)
 
 
 @pytest.mark.asyncio
@@ -496,7 +496,7 @@ async def test_download_strips_injected_headers_and_cookies_and_rejects_redirect
         cookies={"session": "secret"},
     ) as http:
         with pytest.raises(AnalyticsCollectionError, match="^analytics_download_error$"):
-            await AppleAnalyticsClient(config(), client=http)._download(DOWNLOAD)
+            await EAppleAnalyticsClient(config(), client=http)._download(DOWNLOAD)
     assert len(calls) == 1
 
 
@@ -518,7 +518,7 @@ async def test_download_bounds_and_bad_gzip_are_safe(monkeypatch, kind):
 
     async with httpx.AsyncClient(transport=httpx.MockTransport(transport)) as http:
         with pytest.raises(AnalyticsCollectionError) as error:
-            await AppleAnalyticsClient(config(), client=http)._download(DOWNLOAD)
+            await EAppleAnalyticsClient(config(), client=http)._download(DOWNLOAD)
     assert "secret" not in str(error.value) and "signature" not in str(error.value)
 
 
@@ -536,7 +536,7 @@ def test_tsv_invalid_columns_unicode_and_row_width_fail_safely(raw):
     from dwy_apple_notify.analytics.metrics import DISCOVERY
 
     with pytest.raises(AnalyticsCollectionError, match="^analytics_invalid_report$"):
-        AppleAnalyticsClient._rows(raw, DISCOVERY)
+        EAppleAnalyticsClient._rows(raw, DISCOVERY)
 
 
 def test_tsv_future_columns_are_ignored():
@@ -546,7 +546,7 @@ def test_tsv_future_columns_are_ignored():
         b"Date\tApp Apple Identifier\tEvent\tPage Type\tCounts\tFuture Field\n"
         b"2026-10-20\t123\tImpression\tNo page\t2\tnew"
     )
-    assert AppleAnalyticsClient._rows(raw, DISCOVERY)[0]["Counts"] == "2"
+    assert EAppleAnalyticsClient._rows(raw, DISCOVERY)[0]["Counts"] == "2"
 
 
 @pytest.mark.asyncio
@@ -558,7 +558,7 @@ async def test_malformed_attributes_and_pagination_metadata_are_safe():
 
     async with httpx.AsyncClient(transport=httpx.MockTransport(transport)) as http:
         with pytest.raises(AnalyticsCollectionError, match="^analytics_invalid_response$"):
-            await AppleAnalyticsClient(config(), client=http).collect("123", DAY)
+            await EAppleAnalyticsClient(config(), client=http).collect("123", DAY)
 
 
 @pytest.mark.asyncio
@@ -584,7 +584,7 @@ async def test_all_paginated_requests_reports_instances_and_segments_are_read():
         )
 
     async with httpx.AsyncClient(transport=httpx.MockTransport(transport)) as http:
-        result = await AppleAnalyticsClient(config(), client=http)._list(
+        result = await EAppleAnalyticsClient(config(), client=http)._list(
             "/v1/analyticsReportInstances/instance/segments", "analyticsReportSegments"
         )
         assert [x["id"] for x in result] == ["first", "second"]
@@ -615,7 +615,7 @@ async def test_pagination_cannot_hide_partial_results(kind, monkeypatch):
         monkeypatch.setattr(module, "_MAX_PAGES", 0)
     async with httpx.AsyncClient(transport=httpx.MockTransport(transport)) as http:
         with pytest.raises(AnalyticsCollectionError):
-            await AppleAnalyticsClient(config(), client=http).collect("123", DAY)
+            await EAppleAnalyticsClient(config(), client=http).collect("123", DAY)
 
 
 @pytest.mark.parametrize(
@@ -652,7 +652,7 @@ async def test_huge_api_response_rejected_without_content_length(monkeypatch):
 
     async with httpx.AsyncClient(transport=httpx.MockTransport(transport)) as http:
         with pytest.raises(AnalyticsCollectionError, match="^analytics_response_too_large$"):
-            await AppleAnalyticsClient(config(), client=http).collect("123", DAY)
+            await EAppleAnalyticsClient(config(), client=http).collect("123", DAY)
 
 
 @pytest.mark.asyncio
@@ -726,7 +726,7 @@ async def test_collect_matches_literal_report_names_returned_by_apple(report_nam
         return httpx.Response(200, json=collection([item]))
 
     async with httpx.AsyncClient(transport=httpx.MockTransport(transport)) as http:
-        result = await AppleAnalyticsClient(config(), client=http).collect("123", DAY)
+        result = await EAppleAnalyticsClient(config(), client=http).collect("123", DAY)
     assert result.metrics[metric].status == "available"
     assert result.metrics[metric].value == 7
     assert result.metrics[metric].source == report_name
@@ -738,4 +738,4 @@ def test_event_header_aliases_cannot_hide_duplicate_columns():
     raw = ("Event Date\tApp Apple Identifier\tEvent Group\tEvent Grouping\tEvent Sub Type\tCounts\n"
            f"{DAY}\t123\tPaid subscription start\tRenewals\tFull price subscription start activation\t7\n")
     with pytest.raises(AnalyticsCollectionError, match="^analytics_invalid_report$"):
-        AppleAnalyticsClient._rows(raw.encode(), EVENTS)
+        EAppleAnalyticsClient._rows(raw.encode(), EVENTS)

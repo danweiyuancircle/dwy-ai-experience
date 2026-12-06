@@ -16,7 +16,7 @@ from dwy_payment.protocols import ChannelNotify
 from dwy_payment.refunds.commands import request_refund
 from dwy_payment.refunds.models import RefundRecord
 from dwy_payment.refunds.protocols import RefundChannelResult
-from dwy_payment.refunds.service import RefundResultService, persist_refund_intent
+from dwy_payment.refunds.service import ERefundResultService, persist_refund_intent
 from dwy_payment.runtime import configure_refunds
 
 
@@ -237,7 +237,7 @@ async def test_callback_success_during_acceptance_cannot_be_downgraded(funds):
 
     async def refund(*_args):
         async with sessions() as db:
-            await RefundResultService(db).apply(_result(order), queried=True)
+            await ERefundResultService(db).apply(_result(order), queried=True)
             await db.commit()
         return "PROCESSING"
 

@@ -10,7 +10,7 @@ from .models import AppleRating, AppleRatingsConfig, RatingCollectionError
 _MAX_BYTES = 1024 * 1024
 
 
-class AppleRatingClient:
+class EAppleRatingClient:
     """自有 HTTP 客户端通过 aclose 释放；注入客户端由宿主负责关闭。"""
 
     def __init__(self, config: AppleRatingsConfig, *, client: httpx.AsyncClient | None = None):

@@ -14,7 +14,7 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from ..http import install_safe_validation_handler
 from .config import AdminAuthConfig
-from .service import COOKIE_NAME, AdminAuth
+from .service import COOKIE_NAME, EAdminAuth
 
 
 class LoginRequest(BaseModel):
@@ -25,7 +25,7 @@ class LoginRequest(BaseModel):
     password: str = Field(min_length=1, max_length=256, repr=False)
 
 
-class AdminSecurityMiddleware:
+class EAdminSecurityMiddleware:
     """独立登录装配的有界请求与禁止缓存，不读取或拦截业务请求。"""
 
     def __init__(self, app: ASGIApp):
@@ -77,7 +77,7 @@ class AdminSecurityMiddleware:
 class AdminAuthBinding:
     """供宿主业务装配使用的管理员依赖，不授予任何用户 Principal。"""
 
-    auth: AdminAuth
+    auth: EAdminAuth
     require_admin: Callable[[Request], Awaitable[str]]
     same_origin: Callable[[Request], Awaitable[None]]
 
@@ -86,11 +86,11 @@ def install_admin_auth(
     app: FastAPI, config: AdminAuthConfig, *, install_security: bool = True
 ) -> AdminAuthBinding:
     """装配登录、当前会话及退出；宿主可保留覆盖全部管理 API 的既有安全中间件。"""
-    auth = AdminAuth(config)
+    auth = EAdminAuth(config)
     app.state.admin_auth = auth
     install_safe_validation_handler(app)
     if install_security:
-        app.add_middleware(AdminSecurityMiddleware)
+        app.add_middleware(EAdminSecurityMiddleware)
     router = APIRouter(prefix="/api/admin", tags=["admin"])
 
     async def same_origin(request: Request):

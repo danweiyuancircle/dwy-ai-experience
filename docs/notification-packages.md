@@ -11,14 +11,14 @@
 ## 安装与入口
 
 ```bash
-python -m pip install 'dwy-notify==0.2.1'
-python -m pip install 'dwy-apple-notify[iap,asc,reviews,analytics]==0.1.0'
-python -m pip install 'dwy-email-notify[resend]==0.1.0'
+python -m pip install 'dwy-notify==0.4.0'
+python -m pip install 'dwy-apple-notify[iap,asc,reviews,analytics]==0.10.0'
+python -m pip install 'dwy-email-notify[resend]==0.2.0'
 ```
 
 Apple extras 可单独安装或组合：`iap` 提供购买通知验签，`asc` 提供审核事件与版本查询，`reviews` 提供评论监控，`analytics` 提供报表采集与摘要。只有 `iap` 需要 Apple Server SDK；审核、评论和报表不依赖邮件平台 SDK。
 
-- 通用投递：`dwy_notify.Notifier`、`NotificationConfig`、`NotificationAppearance`；公共投递合同见 `dwy_notify.delivery`，SQLAlchemy 队列适配见 `dwy_notify.sqlalchemy`。
+- 通用投递：`dwy_notify.ENotifier`、`NotificationConfig`、`NotificationAppearance`；公共投递合同见 `dwy_notify.delivery`，SQLAlchemy 队列适配见 `dwy_notify.sqlalchemy`。
 - Apple：`dwy_apple_notify.config`、`dwy_apple_notify.fastapi.install_apple_notifications`、`dwy_apple_notify.apple`、`dwy_apple_notify.reviews`、`dwy_apple_notify.analytics`。
 - 邮件：`dwy_email_notify.config`、`dwy_email_notify.fastapi.install_email_notifications`；`resend` 是邮件平台 provider，不是业务发信模块。
 

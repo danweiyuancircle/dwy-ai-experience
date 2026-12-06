@@ -1,5 +1,9 @@
 # dwyeapi
 
+## 0.13.0 - 2026-12-06
+
+- 自有封装改用 E 前缀。升级时同步调整导入和调用，例如 ELogger、ETaskRegistry 和 EResendEmailProvider。
+
 ## 0.12.2
 
 发布日期：2026-11-05。

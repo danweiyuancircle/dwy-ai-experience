@@ -35,8 +35,8 @@ async def test_runtime_stops_tasks_before_host_database_is_disposed(monkeypatch)
 
     app = FastAPI(lifespan=host_lifespan)
     client = SimpleNamespace(aclose=AsyncMock())
-    monkeypatch.setattr(module, "ReviewStore", lambda *a, **kw: object())
-    monkeypatch.setattr(module, "ReviewMonitor", lambda *a: SimpleNamespace(run=lambda: worker(0)))
+    monkeypatch.setattr(module, "EReviewStore", lambda *a, **kw: object())
+    monkeypatch.setattr(module, "EReviewMonitor", lambda *a: SimpleNamespace(run=lambda: worker(0)))
     monkeypatch.setattr(
         module, "ReviewDeliveryQueue", lambda *a, **kw: SimpleNamespace(run=lambda: worker(1))
     )

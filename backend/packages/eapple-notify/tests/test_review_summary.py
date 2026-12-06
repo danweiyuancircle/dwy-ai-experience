@@ -7,7 +7,7 @@ from dwyeapi.database import create_async_engine_factory, create_session_factory
 from sqlalchemy import MetaData
 
 from dwy_apple_notify.reviews.models import AppleReview
-from dwy_apple_notify.reviews.storage import ReviewStore, build_review_tables
+from dwy_apple_notify.reviews.storage import EReviewStore, build_review_tables
 
 
 @pytest.fixture
@@ -18,7 +18,7 @@ async def summary_store(tmp_path):
     async with engine.begin() as connection:
         await connection.run_sync(metadata.create_all)
     now = datetime(2026, 10, 28, tzinfo=UTC).timestamp()
-    store = ReviewStore(create_session_factory(engine), tables, clock=lambda: now)
+    store = EReviewStore(create_session_factory(engine), tables, clock=lambda: now)
     yield store
     await engine.dispose()
 

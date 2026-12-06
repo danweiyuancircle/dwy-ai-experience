@@ -15,7 +15,7 @@ async def check_queue(directory: Path) -> None:
 
     from dwy_notify import NotificationAppearance, NotificationDelivery, NotificationResult
     from dwy_notify.events import NotificationEvent
-    from dwy_notify.sqlalchemy import SQLAlchemyDeliveryQueue, build_delivery_table
+    from dwy_notify.sqlalchemy import ESQLAlchemyDeliveryQueue, build_delivery_table
 
     calls = []
 
@@ -39,7 +39,7 @@ async def check_queue(directory: Path) -> None:
             await connection.run_sync(metadata.create_all)
         sessions = create_session_factory(engine)
         preset = NotificationAppearance(username="验收通知", avatar_url=None)
-        queue = SQLAlchemyDeliveryQueue(
+        queue = ESQLAlchemyDeliveryQueue(
             sessions, table, notifier=Sender(), source="wheel.smoke", appearance=preset,
         )
         event = NotificationEvent("wheel.smoke", "app", "event", "test", "offline content")
@@ -50,7 +50,7 @@ async def check_queue(directory: Path) -> None:
         assert row["payload"]["appearance"] == {"username": "验收通知", "avatar_url": None}
         assert row["payload"]["notifications"]["offline"]["status"] == "sent"
         assert calls == [("offline content", ("offline",), preset)]
-        restarted = SQLAlchemyDeliveryQueue(
+        restarted = ESQLAlchemyDeliveryQueue(
             sessions, table, notifier=Sender(), source="wheel.smoke", appearance=preset,
         )
         assert not await restarted(event)

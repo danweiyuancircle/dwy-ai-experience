@@ -12,7 +12,7 @@ from dwy_notify import NotificationAppearance
 from .errors import WebhookDeliveryError
 
 if TYPE_CHECKING:
-    from dwy_notify import Notifier
+    from dwy_notify import ENotifier
 
     from .delivery import DeliveryPolicy
 
@@ -40,7 +40,7 @@ def delivery_failure(
 
 
 async def deliver_notifications(
-    notifier: Notifier, payload: dict, *, policy: DeliveryPolicy, clock: Callable[[], float],
+    notifier: ENotifier, payload: dict, *, policy: DeliveryPolicy, clock: Callable[[], float],
     checkpoint: Callable[..., Awaitable[bool]],
     appearance: NotificationAppearance | None = None,
 ) -> dict:

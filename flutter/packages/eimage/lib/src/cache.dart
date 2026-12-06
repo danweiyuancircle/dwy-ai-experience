@@ -6,8 +6,8 @@ import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 /// Owns one disk and memory-cache namespace in the current isolate.
 /// Use a product/account-specific non-secret namespace and dispose all consumers
 /// before clearing or closing it. A namespace may have only one live owner.
-final class DwyImageCache {
-  factory DwyImageCache({
+final class EImageCache {
+  factory EImageCache({
     required String namespace,
     Duration maxIdle = const Duration(days: 7),
     int maxObjects = 200,
@@ -20,7 +20,7 @@ final class DwyImageCache {
 
   /// Advanced storage injection for sandboxed tests or application-owned stores.
   /// The supplied repository and filesystem must be dedicated to this namespace.
-  factory DwyImageCache.custom({
+  factory EImageCache.custom({
     required String namespace,
     required CacheInfoRepository repository,
     required FileSystem fileSystem,
@@ -49,7 +49,7 @@ final class DwyImageCache {
           ),
   );
 
-  DwyImageCache._(this.namespace, this._manager);
+  EImageCache._(this.namespace, this._manager);
 
   static final Set<String> _owners = {};
   final String namespace;
@@ -57,7 +57,7 @@ final class DwyImageCache {
   final Map<String, Set<ImageProvider<Object>>> _providers = {};
   Future<void>? _closing;
 
-  static DwyImageCache _create(
+  static EImageCache _create(
     String namespace,
     Duration maxIdle,
     int maxObjects,
@@ -78,7 +78,7 @@ final class DwyImageCache {
     }
     try {
       final config = configure('dwy_image_$namespace');
-      return DwyImageCache._(namespace, _ManagedCache(config));
+      return EImageCache._(namespace, _ManagedCache(config));
     } catch (_) {
       _owners.remove(namespace);
       rethrow;
@@ -92,7 +92,7 @@ final class DwyImageCache {
     return 'dwy_image:$namespace:${uri.toString()}';
   }
 
-  /// Package-internal cache adapter. Applications should use DwyImageSource.
+  /// Package-internal cache adapter. Applications should use EImageSource.
   BaseCacheManager get manager {
     ensureOpen();
     return _manager;
