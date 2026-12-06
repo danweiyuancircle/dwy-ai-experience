@@ -27,13 +27,13 @@ final class SyncRemoteWinsTests: XCTestCase, @unchecked Sendable {
               payload: ["kind": .string("note"), "title": .string(title), "future": .integer(version)])
     }
 
-    private func pull(_ record: SyncRecord, into store: SyncStore) async throws {
+    private func pull(_ record: SyncRecord, into store: ESyncStore) async throws {
         try await store.apply(.init(items: [record], nextCursor: record.cursor, hasMore: false))
     }
 
     func testPullConflictAdoptsRemoteAndLaterEditUploads() async throws {
         let schema = schema(), id = UUID(), device = UUID()
-        let store = try SyncStore(directory: directory(), scope: scope(), schemas: [schema.erased])
+        let store = try ESyncStore(directory: directory(), scope: scope(), schemas: [schema.erased])
         try await pull(record(id, "base"), into: store)
         try store.saveLocally(.init(id: id, payload: Note(title: "local")), using: schema)
         try await pull(record(id, "remote", version: 2), into: store)
@@ -49,7 +49,7 @@ final class SyncRemoteWinsTests: XCTestCase, @unchecked Sendable {
 
     func testRemoteVersionOnlyChangePreservesLocalIntent() async throws {
         let schema = schema(), id = UUID()
-        let store = try SyncStore(directory: directory(), scope: scope(), schemas: [schema.erased])
+        let store = try ESyncStore(directory: directory(), scope: scope(), schemas: [schema.erased])
         let baseline = record(id, "base")
         try await pull(baseline, into: store)
         try store.saveLocally(.init(id: id, payload: Note(title: "local")), using: schema)
@@ -62,7 +62,7 @@ final class SyncRemoteWinsTests: XCTestCase, @unchecked Sendable {
 
     func testMissing409SnapshotPreservesDataAsDiagnosticUntilConfirmedRemoteArrives() async throws {
         let schema = schema(), id = UUID(), device = UUID()
-        let store = try SyncStore(directory: directory(), scope: scope(), schemas: [schema.erased])
+        let store = try ESyncStore(directory: directory(), scope: scope(), schemas: [schema.erased])
         try store.saveLocally(.init(id: id, payload: Note(title: "local")), using: schema)
         let prepared = try await store.prepareNextMutation(deviceID: device)
         let frozen = try XCTUnwrap(prepared)
@@ -82,7 +82,7 @@ final class SyncRemoteWinsTests: XCTestCase, @unchecked Sendable {
     func testIdentityChangeKeepsFrozenEvidenceAndIsolatesRecord() async throws {
         let schema = schema(), id = UUID(), device = UUID()
         let other = SyncSchema<Note>(kind: "other", maxPayloadBytes: 2048) { _ in }
-        let store = try SyncStore(directory: directory(), scope: scope(), schemas: [schema.erased, other.erased])
+        let store = try ESyncStore(directory: directory(), scope: scope(), schemas: [schema.erased, other.erased])
         try store.saveLocally(.init(id: id, payload: Note(title: "local")), using: schema)
         let prepared = try await store.prepareNextMutation(deviceID: device)
         let frozen = try XCTUnwrap(prepared)
@@ -97,7 +97,7 @@ final class SyncRemoteWinsTests: XCTestCase, @unchecked Sendable {
 
     func test409ChoosesHighestConfirmedRemoteAndCreatesNoConflict() async throws {
         let schema = schema(), id = UUID(), device = UUID()
-        let store = try SyncStore(directory: directory(), scope: scope(), schemas: [schema.erased])
+        let store = try ESyncStore(directory: directory(), scope: scope(), schemas: [schema.erased])
         try store.saveLocally(.init(id: id, payload: Note(title: "local")), using: schema)
         let prepared = try await store.prepareNextMutation(deviceID: device)
         let frozen = try XCTUnwrap(prepared)
@@ -111,13 +111,13 @@ final class SyncRemoteWinsTests: XCTestCase, @unchecked Sendable {
 
     func testFrozenRequestSurvivesPullAndReopenUntilReceiptThenRemoteWins() async throws {
         let schema = schema(), id = UUID(), device = UUID(), account = scope(), dir = try directory()
-        let store = try SyncStore(directory: dir, scope: account, schemas: [schema.erased])
+        let store = try ESyncStore(directory: dir, scope: account, schemas: [schema.erased])
         try store.saveLocally(.init(id: id, payload: Note(title: "sent")), using: schema)
         let prepared = try await store.prepareNextMutation(deviceID: device)
         let frozen = try XCTUnwrap(prepared)
         try store.saveLocally(.init(id: id, payload: Note(title: "old offline edit")), using: schema)
         try await pull(record(id, "latest", version: 3), into: store)
-        let reopened = try SyncStore(directory: dir, scope: account, schemas: [schema.erased])
+        let reopened = try ESyncStore(directory: dir, scope: account, schemas: [schema.erased])
         let replay = try await reopened.prepareNextMutation(deviceID: device)
         XCTAssertEqual(replay, frozen)
         let receipt = SyncRecord(recordID: id, version: 1, cursor: 1, deleted: false, payload: frozen.payload)
@@ -129,13 +129,13 @@ final class SyncRemoteWinsTests: XCTestCase, @unchecked Sendable {
 
     func testEditAfterNewRemoteCandidateSurvivesOldReceiptAcrossReopen() async throws {
         let schema = schema(), id = UUID(), device = UUID(), account = scope(), dir = try directory()
-        let store = try SyncStore(directory: dir, scope: account, schemas: [schema.erased])
+        let store = try ESyncStore(directory: dir, scope: account, schemas: [schema.erased])
         try store.saveLocally(.init(id: id, payload: Note(title: "sent")), using: schema)
         let prepared = try await store.prepareNextMutation(deviceID: device)
         let frozen = try XCTUnwrap(prepared)
         try await pull(record(id, "remote", version: 3), into: store)
         try store.saveLocally(.init(id: id, payload: Note(title: "new intent")), using: schema)
-        let reopened = try SyncStore(directory: dir, scope: account, schemas: [schema.erased])
+        let reopened = try ESyncStore(directory: dir, scope: account, schemas: [schema.erased])
         let replay = try await reopened.prepareNextMutation(deviceID: device)
         XCTAssertEqual(replay, frozen)
         let receipt = SyncRecord(recordID: id, version: 1, cursor: 1, deleted: false, payload: frozen.payload)
@@ -149,7 +149,7 @@ final class SyncRemoteWinsTests: XCTestCase, @unchecked Sendable {
 
     func testNewEditBasedOnRemoteSurvivesOld409ButLosesToNewerRemote() async throws {
         let schema = schema(), id = UUID(), device = UUID()
-        let store = try SyncStore(directory: directory(), scope: scope(), schemas: [schema.erased])
+        let store = try ESyncStore(directory: directory(), scope: scope(), schemas: [schema.erased])
         try store.saveLocally(.init(id: id, payload: Note(title: "sent")), using: schema)
         let prepared = try await store.prepareNextMutation(deviceID: device)
         let frozen = try XCTUnwrap(prepared)
@@ -165,7 +165,7 @@ final class SyncRemoteWinsTests: XCTestCase, @unchecked Sendable {
 
     func testRemoteTombstoneWinsAndExplicitLaterEditCanRecreate() async throws {
         let schema = schema(), id = UUID()
-        let store = try SyncStore(directory: directory(), scope: scope(), schemas: [schema.erased])
+        let store = try ESyncStore(directory: directory(), scope: scope(), schemas: [schema.erased])
         try await pull(record(id, "base"), into: store)
         try store.saveLocally(.init(id: id, payload: Note(title: "offline")), using: schema)
         try await pull(.init(recordID: id, version: 2, cursor: 2, deleted: true, payload: nil), into: store)
@@ -178,7 +178,7 @@ final class SyncRemoteWinsTests: XCTestCase, @unchecked Sendable {
 
     func testDeleteAfterFrozenRemoteCandidateUsesNewRemoteBase() async throws {
         let schema = schema(), id = UUID(), device = UUID()
-        let store = try SyncStore(directory: directory(), scope: scope(), schemas: [schema.erased])
+        let store = try ESyncStore(directory: directory(), scope: scope(), schemas: [schema.erased])
         try store.saveLocally(.init(id: id, payload: Note(title: "sent")), using: schema)
         let prepared = try await store.prepareNextMutation(deviceID: device)
         let frozen = try XCTUnwrap(prepared)
@@ -192,27 +192,27 @@ final class SyncRemoteWinsTests: XCTestCase, @unchecked Sendable {
 
     func testUnsupportedRemoteIsRetainedWithoutConflictOrAutomaticUpload() async throws {
         let schema = schema(), id = UUID(), account = scope(), dir = try directory()
-        let store = try SyncStore(directory: dir, scope: account, schemas: [schema.erased])
+        let store = try ESyncStore(directory: dir, scope: account, schemas: [schema.erased])
         try store.saveLocally(.init(id: id, payload: Note(title: "offline")), using: schema)
         try await pull(record(id, "", version: 2), into: store)
-        let reopened = try SyncStore(directory: dir, scope: account, schemas: [schema.erased])
+        let reopened = try ESyncStore(directory: dir, scope: account, schemas: [schema.erased])
         XCTAssertEqual(try reopened.recordStateLocally(id: id), .unsupported)
         let conflicts = try await reopened.conflicts(), next = try await reopened.prepareNextMutation(deviceID: UUID())
         XCTAssertTrue(conflicts.isEmpty)
         XCTAssertNil(next)
         let supported = SyncSchema<Note>(kind: "note", maxPayloadBytes: 2048, managedFields: ["title"], conflictPolicy: .remoteWins) { _ in }
-        let upgraded = try SyncStore(directory: dir, scope: account, schemas: [supported.erased])
+        let upgraded = try ESyncStore(directory: dir, scope: account, schemas: [supported.erased])
         XCTAssertEqual(try upgraded.documentLocally(id: id, using: supported)?.payload.title, "")
     }
 
     func testSwitchingManualConflictToRemoteWinsSettlesPersistedConflict() async throws {
         let manual = schema(.manual), id = UUID(), account = scope(), dir = try directory()
-        let store = try SyncStore(directory: dir, scope: account, schemas: [manual.erased])
+        let store = try ESyncStore(directory: dir, scope: account, schemas: [manual.erased])
         try await pull(record(id, "base"), into: store)
         try store.saveLocally(.init(id: id, payload: Note(title: "offline")), using: manual)
         try await pull(record(id, "remote", version: 2), into: store)
         let automatic = schema()
-        let reopened = try SyncStore(directory: dir, scope: account, schemas: [automatic.erased])
+        let reopened = try ESyncStore(directory: dir, scope: account, schemas: [automatic.erased])
         XCTAssertEqual(try reopened.documentLocally(id: id, using: automatic)?.payload.title, "remote")
         let conflicts = try await reopened.conflicts()
         XCTAssertTrue(conflicts.isEmpty)
@@ -220,7 +220,7 @@ final class SyncRemoteWinsTests: XCTestCase, @unchecked Sendable {
 
     func testImportCollisionKeepsConfirmedRemoteWithoutDialog() async throws {
         let schema = schema(), id = UUID()
-        let store = try SyncStore(directory: directory(), scope: scope(), schemas: [schema.erased])
+        let store = try ESyncStore(directory: directory(), scope: scope(), schemas: [schema.erased])
         try await pull(record(id, "remote"), into: store)
         try await store.importDocuments([.init(id: id, payload: Note(title: "guest"))], using: schema, importID: UUID())
         XCTAssertEqual(try store.documentLocally(id: id, using: schema)?.payload.title, "remote")

@@ -10,7 +10,7 @@ public extension View {
         store: EPurchaseStore,
         onUnlocked: @escaping @MainActor (Set<String>) -> Void = { _ in }
     ) -> some View {
-        modifier(MacPaywallPresentation(
+        modifier(EMacPaywallPresentation(
             isPresented: isPresented, configuration: configuration, store: store, onUnlocked: onUnlocked
         ))
     }
@@ -47,7 +47,7 @@ public struct EMacPaywallView<Summary: View, Details: View>: View {
     }
 
     public var body: some View {
-        MacPaywallContent(
+        EMacPaywallContent(
             configuration: configuration, store: store, flow: flow, scrollsContent: scrollsContent,
             summary: summary, details: details, close: onClose
         ) {
@@ -66,7 +66,7 @@ public extension EMacPaywallView where Summary == EmptyView, Details == EmptyVie
     }
 }
 
-private struct MacPaywallPresentation: ViewModifier {
+private struct EMacPaywallPresentation: ViewModifier {
     @Binding var isPresented: Bool
     let configuration: EMacPaywallConfiguration
     let store: EPurchaseStore
@@ -78,7 +78,7 @@ private struct MacPaywallPresentation: ViewModifier {
             let products = flow.dismissed()
             if !products.isEmpty { onUnlocked(products) }
         }) {
-            MacPaywallContent(
+            EMacPaywallContent(
                 configuration: configuration, store: store, flow: flow, scrollsContent: true,
                 summary: EmptyView(), details: EmptyView(), close: { isPresented = false }
             ) {
@@ -90,7 +90,7 @@ private struct MacPaywallPresentation: ViewModifier {
     }
 }
 
-private struct MacPaywallContent<Summary: View, Details: View>: View {
+private struct EMacPaywallContent<Summary: View, Details: View>: View {
     @Environment(\.eControlTheme) private var theme
     @State private var showsSubscriptionDetails = false
     @State private var selectedProductID: String?

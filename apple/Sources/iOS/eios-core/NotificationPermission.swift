@@ -2,11 +2,11 @@
 import UserNotifications
 import ESharedCore
 
-public extension IOSPermissions {
+public extension EIOSPermissions {
     /// 通知状态异步读取，不阻塞主线程；options 由宿主按实际通知用途选择。
-    static func notifications(options: UNAuthorizationOptions = [.alert, .badge, .sound]) -> PermissionClient {
+    static func notifications(options: UNAuthorizationOptions = [.alert, .badge, .sound]) -> EPermissionClient {
         let center = UNUserNotificationCenter.current()
-        return PermissionClient(id: "ios.notifications.\(options.rawValue)",
+        return EPermissionClient(id: "ios.notifications.\(options.rawValue)",
                                 requestableStates: notificationRequestableStates(options: options), status: {
             switch await center.notificationSettings().authorizationStatus {
             case .notDetermined: .notDetermined

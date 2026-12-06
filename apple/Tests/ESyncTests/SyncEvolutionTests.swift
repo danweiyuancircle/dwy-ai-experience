@@ -35,12 +35,12 @@ final class SyncEvolutionTests: XCTestCase, @unchecked Sendable {
     func testUnsupportedValueAndInstanceArePreservedAcrossReopenWhileCursorAdvances() async throws {
         let dir = try directory(), account = scope(), id = UUID(), unknown = UUID(), wrong = UUID()
         let schema = schema(allowedID: id)
-        let store = try SyncStore(directory: dir, scope: account, schemas: [schema.erased])
+        let store = try ESyncStore(directory: dir, scope: account, schemas: [schema.erased])
         let future = SyncRecord(recordID: unknown, version: 1, cursor: 2, deleted: false,
                                 payload: ["kind": .string("future"), "value": .integer(2)])
         let wrongRecord = SyncRecord(recordID: wrong, version: 1, cursor: 3, deleted: false, payload: record(wrong).payload)
         try await store.apply(.init(items: [record(id, value: "future-case"), future, wrongRecord], nextCursor: 3, hasMore: false))
-        let reopened = try SyncStore(directory: dir, scope: account, schemas: [schema.erased])
+        let reopened = try ESyncStore(directory: dir, scope: account, schemas: [schema.erased])
         XCTAssertEqual(try reopened.recordStateLocally(id: id), .unsupported)
         XCTAssertEqual(try reopened.recordStateLocally(id: unknown), .unsupported)
         XCTAssertEqual(try reopened.recordStateLocally(id: wrong), .unsupported)
@@ -53,7 +53,7 @@ final class SyncEvolutionTests: XCTestCase, @unchecked Sendable {
 
     func testManagedEditRebasesOnLatestRawAndKeepsFrozenRequestImmutable() async throws {
         let schema = schema(), id = UUID(), device = UUID()
-        let store = try SyncStore(directory: directory(), scope: scope(), schemas: [schema.erased])
+        let store = try ESyncStore(directory: directory(), scope: scope(), schemas: [schema.erased])
         try await store.apply(.init(items: [record(id)], nextCursor: 1, hasMore: false))
         try store.saveLocally(.init(id: id, payload: Setting(scope: "shared", value: "dark")), using: schema)
         let prepared = try await store.prepareNextMutation(deviceID: device)
@@ -76,7 +76,7 @@ final class SyncEvolutionTests: XCTestCase, @unchecked Sendable {
 
     func testInitializationNeverOverridesRemoteTombstoneOrLaterUserEdit() async throws {
         let schema = schema(), id = UUID(), device = UUID()
-        let store = try SyncStore(directory: directory(), scope: scope(), schemas: [schema.erased])
+        let store = try ESyncStore(directory: directory(), scope: scope(), schemas: [schema.erased])
         let document = SyncDocument(id: id, payload: Setting(scope: "shared", value: "dark"))
         XCTAssertThrowsError(try store.initializeLocally(document, using: schema))
         try await store.apply(.init(items: [], nextCursor: 0, hasMore: false))
@@ -103,16 +103,16 @@ final class SyncEvolutionTests: XCTestCase, @unchecked Sendable {
         struct Other: Codable, Sendable { let value: String }
         let otherSchema = SyncSchema<Other>(kind: "other", maxPayloadBytes: 1024) { _ in }
         let dir = try directory(), account = scope(), device = UUID(), id = UUID(), schema = schema()
-        let store = try SyncStore(directory: dir, scope: account, schemas: [schema.erased, otherSchema.erased])
+        let store = try ESyncStore(directory: dir, scope: account, schemas: [schema.erased, otherSchema.erased])
         try store.saveLocally(.init(id: id, payload: Setting(scope: "shared", value: "light")), using: schema)
         let prepared = try await store.prepareNextMutation(deviceID: device)
         let frozen = try XCTUnwrap(prepared)
-        let reopened = try SyncStore(directory: dir, scope: account, schemas: [otherSchema.erased])
+        let reopened = try ESyncStore(directory: dir, scope: account, schemas: [otherSchema.erased])
         let other = UUID()
         try reopened.saveLocally(.init(id: other, payload: Other(value: "send")), using: otherSchema)
         let next = try await reopened.prepareNextMutation(deviceID: device)
         XCTAssertEqual(next?.recordID, other)
-        let restored = try SyncStore(directory: dir, scope: account, schemas: [schema.erased, otherSchema.erased])
+        let restored = try ESyncStore(directory: dir, scope: account, schemas: [schema.erased, otherSchema.erased])
         let retry = try await restored.prepareNextMutation(deviceID: device)
         if retry?.recordID == id { XCTAssertEqual(retry, frozen) }
         else {
@@ -124,12 +124,12 @@ final class SyncEvolutionTests: XCTestCase, @unchecked Sendable {
 
     func testPermanentRejectionIsDurableAndDoesNotBlockOtherRecords() async throws {
         let dir = try directory(), account = scope(), schema = schema(), device = UUID()
-        let store = try SyncStore(directory: dir, scope: account, schemas: [schema.erased])
+        let store = try ESyncStore(directory: dir, scope: account, schemas: [schema.erased])
         try store.saveLocally(.init(id: UUID(), payload: Setting(scope: "shared", value: "light")), using: schema)
         let prepared = try await store.prepareNextMutation(deviceID: device)
         let first = try XCTUnwrap(prepared)
         try await store.reject(operationID: first.operationID, reason: "write_retired")
-        let reopened = try SyncStore(directory: dir, scope: account, schemas: [schema.erased])
+        let reopened = try ESyncStore(directory: dir, scope: account, schemas: [schema.erased])
         let nextID = UUID()
         try reopened.saveLocally(.init(id: nextID, payload: Setting(scope: "shared", value: "dark")), using: schema)
         let next = try await reopened.prepareNextMutation(deviceID: device)
@@ -140,7 +140,7 @@ final class SyncEvolutionTests: XCTestCase, @unchecked Sendable {
 
     func testExplicitUserEditRebasesOnRemoteDeletionAndStopsAfterThreeConflicts() async throws {
         let schema = schema(), id = UUID(), device = UUID()
-        let store = try SyncStore(directory: directory(), scope: scope(), schemas: [schema.erased])
+        let store = try ESyncStore(directory: directory(), scope: scope(), schemas: [schema.erased])
         try store.saveLocally(.init(id: id, payload: Setting(scope: "shared", value: "dark")), using: schema)
         let prepared = try await store.prepareNextMutation(deviceID: device)
         let first = try XCTUnwrap(prepared)
@@ -164,20 +164,20 @@ final class SyncEvolutionTests: XCTestCase, @unchecked Sendable {
 
     func testUnsupportedSameKindDoesNotShortenTypedPaginationOrLosePreservedRawData() async throws {
         let schema = schema(), directory = try directory(), scope = scope()
-        let store = try SyncStore(directory: directory, scope: scope, schemas: [schema.erased])
+        let store = try ESyncStore(directory: directory, scope: scope, schemas: [schema.erased])
         let unknown = UUID(uuidString: "00000000-0000-4000-8000-000000000001")!
         let known = UUID(uuidString: "00000000-0000-4000-8000-000000000002")!
         try await store.apply(.init(items: [record(unknown, value: "future-case"), record(known, version: 2)], nextCursor: 2, hasMore: false))
         let page = try await store.documents(using: schema, limit: 1)
         XCTAssertEqual(page.first?.id, known)
         let futureSchema = SyncSchema<Setting>(kind: "setting", maxPayloadBytes: 2048) { _ in }
-        let upgraded = try SyncStore(directory: directory, scope: scope, schemas: [futureSchema.erased])
+        let upgraded = try ESyncStore(directory: directory, scope: scope, schemas: [futureSchema.erased])
         XCTAssertEqual(try upgraded.documentLocally(id: unknown, using: futureSchema)?.payload.value, "future-case")
     }
 
     func testInvalidPaginationRollsBackEntirePageAndInitialPullFlag() async throws {
         let schema = schema(), id = UUID()
-        let store = try SyncStore(directory: directory(), scope: scope(), schemas: [schema.erased])
+        let store = try ESyncStore(directory: directory(), scope: scope(), schemas: [schema.erased])
         do {
             try await store.apply(.init(items: [record(id)], nextCursor: 2, hasMore: true))
             XCTFail("中间页游标必须等于最后一项cursor")
@@ -190,7 +190,7 @@ final class SyncEvolutionTests: XCTestCase, @unchecked Sendable {
 
     func testConcurrentStoreConnectionWaitsForShortWriteTransaction() async throws {
         let schema = schema(), directory = try directory(), account = scope()
-        let store = try SyncStore(directory: directory, scope: account, schemas: [schema.erased])
+        let store = try ESyncStore(directory: directory, scope: account, schemas: [schema.erased])
         let file = try XCTUnwrap(FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil).first { $0.pathExtension == "sqlite" })
         let other = try DatabaseQueue(path: file.path)
         let entered = DispatchSemaphore(value: 0), release = DispatchSemaphore(value: 0)
@@ -214,7 +214,7 @@ final class SyncEvolutionTests: XCTestCase, @unchecked Sendable {
 
     func testInitializationCannotBypassRegisteredValidatorAndNewEditRestartsBoundedRebase() async throws {
         let schema = schema(), id = UUID(), device = UUID()
-        let store = try SyncStore(directory: directory(), scope: scope(), schemas: [schema.erased])
+        let store = try ESyncStore(directory: directory(), scope: scope(), schemas: [schema.erased])
         try await store.apply(.init(items: [], nextCursor: 0, hasMore: false))
         let forged = SyncSchema<Setting>(kind: "setting", maxPayloadBytes: 2048, managedFields: ["value"], identityFields: ["scope"], conflictPolicy: .localIntent) { _ in }
         XCTAssertThrowsError(try store.initializeLocally(.init(id: id, payload: Setting(scope: "shared", value: "future")), using: forged))
@@ -239,7 +239,7 @@ final class SyncEvolutionTests: XCTestCase, @unchecked Sendable {
         }
         for acknowledged in [false, true] {
             let directory = try directory(), account = scope(), id = UUID(), device = UUID()
-            let store = try SyncStore(directory: directory, scope: account, schemas: [schema.erased])
+            let store = try ESyncStore(directory: directory, scope: account, schemas: [schema.erased])
             try await store.apply(.init(items: [record(id)], nextCursor: 1, hasMore: false))
             try await store.delete(id: id)
             let prepared = try await store.prepareNextMutation(deviceID: device)
@@ -248,7 +248,7 @@ final class SyncEvolutionTests: XCTestCase, @unchecked Sendable {
                 try await store.acknowledge(.init(operationID: deletion.operationID,
                                                  record: .init(recordID: id, version: 2, cursor: 2, deleted: true, payload: nil), replayed: false))
             }
-            let reopened = try SyncStore(directory: directory, scope: account, schemas: [schema.erased])
+            let reopened = try ESyncStore(directory: directory, scope: account, schemas: [schema.erased])
             XCTAssertThrowsError(try reopened.saveLocally(.init(id: id, payload: Setting(scope: "macos", value: "dark")), using: schema))
             XCTAssertEqual(try reopened.recordStateLocally(id: id), .deleted)
             let next = try await reopened.prepareNextMutation(deviceID: device)
@@ -263,12 +263,12 @@ final class SyncEvolutionTests: XCTestCase, @unchecked Sendable {
         let supported = UUID(uuidString: "00000000-0000-4000-8000-000000000002")!
         for frozen in [false, true] {
             let directory = try directory(), account = scope(), device = UUID()
-            let store = try SyncStore(directory: directory, scope: account, schemas: [schema.erased])
+            let store = try ESyncStore(directory: directory, scope: account, schemas: [schema.erased])
             try store.saveLocally(.init(id: removed, payload: Setting(scope: "shared", value: "light")), using: schema)
             try await store.delete(id: removed)
             let original = frozen ? try await store.prepareNextMutation(deviceID: device) : nil
             let restricted = self.schema(allowedID: supported)
-            let reopened = try SyncStore(directory: directory, scope: account, schemas: [restricted.erased])
+            let reopened = try ESyncStore(directory: directory, scope: account, schemas: [restricted.erased])
             try reopened.saveLocally(.init(id: supported, payload: Setting(scope: "shared", value: "dark")), using: restricted)
             XCTAssertEqual(try reopened.recordStateLocally(id: removed), .unsupported)
             let next = try await reopened.prepareNextMutation(deviceID: device)
@@ -278,7 +278,7 @@ final class SyncEvolutionTests: XCTestCase, @unchecked Sendable {
             if let next { try await reopened.reject(operationID: next.operationID, reason: "write_retired") }
             let stillPaused = try await reopened.prepareNextMutation(deviceID: device)
             XCTAssertNil(stillPaused)
-            let restored = try SyncStore(directory: directory, scope: account, schemas: [schema.erased])
+            let restored = try ESyncStore(directory: directory, scope: account, schemas: [schema.erased])
             let resumed = try await restored.prepareNextMutation(deviceID: device)
             XCTAssertEqual(resumed?.recordID, removed)
             XCTAssertEqual(resumed?.deleted, true)
@@ -289,7 +289,7 @@ final class SyncEvolutionTests: XCTestCase, @unchecked Sendable {
 
     func testRemoteTombstoneNeedsNoSyntheticPayloadOrSupportedInstance() async throws {
         let id = UUID(), schema = schema(allowedID: UUID())
-        let store = try SyncStore(directory: directory(), scope: scope(), schemas: [schema.erased])
+        let store = try ESyncStore(directory: directory(), scope: scope(), schemas: [schema.erased])
         try await store.apply(.init(items: [.init(recordID: id, version: 1, cursor: 1, deleted: true, payload: nil)], nextCursor: 1, hasMore: false))
         XCTAssertEqual(try store.recordStateLocally(id: id), .deleted)
         XCTAssertTrue(try store.initialPullCompletedLocally())
@@ -299,7 +299,7 @@ final class SyncEvolutionTests: XCTestCase, @unchecked Sendable {
 
     func testImportAfterAcknowledgedDeletionPreservesUnknownFieldsAcrossReopenAndResolution() async throws {
         let directory = try directory(), account = scope(), schema = schema(), id = UUID(), device = UUID()
-        let store = try SyncStore(directory: directory, scope: account, schemas: [schema.erased])
+        let store = try ESyncStore(directory: directory, scope: account, schemas: [schema.erased])
         try await store.apply(.init(items: [record(id)], nextCursor: 1, hasMore: false))
         try await store.delete(id: id)
         let prepared = try await store.prepareNextMutation(deviceID: device)
@@ -307,7 +307,7 @@ final class SyncEvolutionTests: XCTestCase, @unchecked Sendable {
         try await store.acknowledge(.init(operationID: deletion.operationID,
                                          record: .init(recordID: id, version: 2, cursor: 2, deleted: true, payload: nil), replayed: false))
         try await store.importDocuments([.init(id: id, payload: Setting(scope: "shared", value: "dark"))], using: schema, importID: UUID())
-        let reopened = try SyncStore(directory: directory, scope: account, schemas: [schema.erased])
+        let reopened = try ESyncStore(directory: directory, scope: account, schemas: [schema.erased])
         let conflicts = try await reopened.conflicts()
         XCTAssertEqual(conflicts.first?.localPayload?["future"], .string("retained"))
         try await reopened.resolveConflict(recordID: id, resolution: .keepLocal)
@@ -320,10 +320,10 @@ final class SyncEvolutionTests: XCTestCase, @unchecked Sendable {
     func testCleanRemoteDeletionOverridesHistoricalUnsupportedValueOrInstance() async throws {
         for removedInstance in [false, true] {
             let directory = try directory(), account = scope(), id = UUID(), schema = schema()
-            let store = try SyncStore(directory: directory, scope: account, schemas: [schema.erased])
+            let store = try ESyncStore(directory: directory, scope: account, schemas: [schema.erased])
             try await store.apply(.init(items: [record(id, value: removedInstance ? "light" : "future-case")], nextCursor: 1, hasMore: false))
             let current = removedInstance ? self.schema(allowedID: UUID()) : schema
-            let reopened = try SyncStore(directory: directory, scope: account, schemas: [current.erased])
+            let reopened = try ESyncStore(directory: directory, scope: account, schemas: [current.erased])
             XCTAssertEqual(try reopened.recordStateLocally(id: id), .unsupported)
             try await reopened.apply(.init(items: [.init(recordID: id, version: 2, cursor: 2, deleted: true, payload: nil)], nextCursor: 2, hasMore: false))
             XCTAssertEqual(try reopened.recordStateLocally(id: id), .deleted)
@@ -331,7 +331,7 @@ final class SyncEvolutionTests: XCTestCase, @unchecked Sendable {
             let diagnostics = try await reopened.diagnostics(), cursor = try await reopened.pullCursor()
             XCTAssertTrue(diagnostics.isEmpty)
             XCTAssertEqual(cursor, 2)
-            let restored = try SyncStore(directory: directory, scope: account, schemas: [current.erased])
+            let restored = try ESyncStore(directory: directory, scope: account, schemas: [current.erased])
             XCTAssertEqual(try restored.recordStateLocally(id: id), .deleted)
         }
     }

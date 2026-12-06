@@ -193,7 +193,7 @@ public struct ENoticeHost: View {
                 }
             }
         }
-        .animation(reduceMotion ? nil : Motion.soft, value: center.notice?.id)
+        .animation(reduceMotion ? nil : EMotionTimings.soft, value: center.notice?.id)
         .onChange(of: voiceOverEnabled, initial: true) { _, enabled in
             center.updateAccessibility(voiceOverEnabled: enabled)
         }

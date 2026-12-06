@@ -24,11 +24,11 @@ import ESharedCore
 import Foundation
 
 @MainActor
-func makeAppleAuthSession(baseURL: URL, namespace: String) throws -> AuthSessionStore {
-    let backend = try AppCloudAuthClient(baseURL: baseURL)
-    let tokens = try KeychainRefreshTokenStore(namespace: namespace, backendURL: baseURL)
-    let deviceID = try AuthDeviceIdentity.loadOrCreate(namespace: namespace)
-    return AuthSessionStore(backend: backend, tokenStore: tokens, deviceID: deviceID)
+func makeAppleAuthSession(baseURL: URL, namespace: String) throws -> EAuthSessionStore {
+    let backend = try EAppCloudAuthClient(baseURL: baseURL)
+    let tokens = try EKeychainRefreshTokenStore(namespace: namespace, backendURL: baseURL)
+    let deviceID = try EAuthDeviceIdentity.loadOrCreate(namespace: namespace)
+    return EAuthSessionStore(backend: backend, tokenStore: tokens, deviceID: deviceID)
 }
 ```
 
@@ -53,15 +53,15 @@ import UIKit
 
 @MainActor
 final class AppleLoginViewController: UIViewController {
-    private let session: AuthSessionStore
+    private let session: EAuthSessionStore
     private let onAuthenticated: (AuthUser) -> Void
     private let onError: (any Error) -> Void
     private var loginTask: Task<Void, Never>?
-    private lazy var provider = AppleSignInProvider(presentationAnchor: { [weak self] in
+    private lazy var provider = EAppleSignInProvider(presentationAnchor: { [weak self] in
         self?.viewIfLoaded?.window
     })
 
-    init(session: AuthSessionStore, onAuthenticated: @escaping (AuthUser) -> Void, onError: @escaping (any Error) -> Void) {
+    init(session: EAuthSessionStore, onAuthenticated: @escaping (AuthUser) -> Void, onError: @escaping (any Error) -> Void) {
         self.session = session
         self.onAuthenticated = onAuthenticated
         self.onError = onError
@@ -109,7 +109,7 @@ final class AppleLoginViewController: UIViewController {
 }
 ```
 
-SwiftUI 宿主可通过 `UIViewControllerRepresentable` 呈现该控制器，或包装官方 UIKit 按钮。SwiftUI `SignInWithAppleButton` 自身会启动另一套授权流程，不能在它的回调中再启动 `AppleSignInProvider`，否则会重复授权。
+SwiftUI 宿主可通过 `UIViewControllerRepresentable` 呈现该控制器，或包装官方 UIKit 按钮。SwiftUI `SignInWithAppleButton` 自身会启动另一套授权流程，不能在它的回调中再启动 `EAppleSignInProvider`，否则会重复授权。
 
 锚点必须来自当前宿主窗口；共享库不扫描全局 scene。适配器在一次授权期间保活 controller 和 delegate，拒绝同一 provider 并发呈现，系统或 Task 取消均抛 `CancellationError`。`cancelPendingAuthentication()` 立即使旧代次失效；同时取消宿主 Task 可关闭仍在呈现的 Apple 授权。退出/取消后的迟到后端凭据由共享会话安装路径撤销，不能恢复旧会话。存储失败同样撤销新会话；若撤销也失败，返回 `AuthCleanupError` 保留两份错误。
 

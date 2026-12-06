@@ -8,8 +8,8 @@ import BizFoundation
 
 struct SettingsView: View {
     @Environment(EThemeManager.self) private var theme
-    @Environment(LocalizationManager.self) private var localization
-    @Environment(LifetimeStore.self) private var store
+    @Environment(ELocalizationManager.self) private var localization
+    @Environment(ELifetimeStore.self) private var store
     @Environment(\.requestReview) private var requestReview
     @Environment(\.openURL) private var openURL
 
@@ -149,14 +149,14 @@ struct SettingsView: View {
         isExporting = true
         defer { isExporting = false }
         do {
-            let name = LogExport.makeFileName(prefix: "__APP_NAME__")
-            let url = try LogExport.exportZip(fileName: name)
+            let name = ELogExport.makeFileName(prefix: "__APP_NAME__")
+            let url = try ELogExport.exportZip(fileName: name)
             shareLogURL = url
             showShareSheet = true
-            AppLog.logger(category: "settings").info("log export ready: \(url.lastPathComponent)")
+            EAppLog.logger(category: "settings").info("log export ready: \(url.lastPathComponent)")
         } catch {
             exportError = error.localizedDescription
-            AppLog.logger(category: "settings").error("log export failed: \(error.localizedDescription)")
+            EAppLog.logger(category: "settings").error("log export failed: \(error.localizedDescription)")
         }
     }
 }

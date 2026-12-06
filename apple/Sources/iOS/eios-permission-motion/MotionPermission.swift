@@ -5,11 +5,11 @@ import PermissionsKit
 import MotionPermission
 import CoreMotion
 
-public extension IOSPermissions {
+public extension EIOSPermissions {
     /// 请求Motion权限；宿主须提供系统要求的用途声明，拒绝或受限后不重复申请。
-    static var motion: PermissionClient {
+    static var motion: EPermissionClient {
         let permission = Permission.motion
-        return PermissionClient(id: "ios.motion", status: {
+        return EPermissionClient(id: "ios.motion", status: {
             guard CMMotionActivityManager.isActivityAvailable() else { return .unsupported }
             switch permission.status {
             case .authorized: return .authorized
@@ -21,7 +21,7 @@ public extension IOSPermissions {
             case .unknown: return .unknown
             }
         }, request: {
-            try IOSPermissions.validateUsageDescriptions(["NSMotionUsageDescription"])
+            try EIOSPermissions.validateUsageDescriptions(["NSMotionUsageDescription"])
             let manager = CMMotionActivityManager()
             let now = Date()
             try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in

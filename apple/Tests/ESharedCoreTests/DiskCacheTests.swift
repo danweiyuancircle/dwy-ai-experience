@@ -3,14 +3,14 @@ import XCTest
 
 final class DiskCacheTests: XCTestCase {
     private var tempDir: URL!
-    private var cache: DiskCache!
+    private var cache: EDiskCache!
 
     override func setUpWithError() throws {
         try super.setUpWithError()
         tempDir = FileManager.default.temporaryDirectory
             .appendingPathComponent("CacheKitTests-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: tempDir, withIntermediateDirectories: true)
-        cache = DiskCache(root: tempDir)
+        cache = EDiskCache(root: tempDir)
     }
 
     override func tearDownWithError() throws {

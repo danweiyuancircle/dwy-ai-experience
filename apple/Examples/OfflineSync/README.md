@@ -30,7 +30,7 @@ func localExample(directory: URL) async throws {
             throw SyncError.invalidPayload("书签须为不超过 256 字节的 HTTPS URL")
         }
     }
-    let store = try SyncStore(
+    let store = try ESyncStore(
         directory: directory,
         scope: SyncScope(backendURL: URL(string: "https://example.com/demo")!, appID: "demo", userID: nil),
         schemas: [shopping.erased, bookmarks.erased]
@@ -44,11 +44,11 @@ func localExample(directory: URL) async throws {
 
 /// store 必须是当前已认证用户对应的库；传输目标直接取同一 scope，避免环境错配。
 func makeCoordinator(
-    store: SyncStore,
+    store: ESyncStore,
     identityProvider: @escaping @Sendable (Bool) async throws -> SyncIdentity
-) throws -> SyncCoordinator {
-    let transport = try AppCloudSyncTransport(scope: store.scope, session: .shared, maxResponseBytes: 1_048_576)
-    return SyncCoordinator(
+) throws -> ESyncCoordinator {
+    let transport = try EAppCloudSyncTransport(scope: store.scope, session: .shared, maxResponseBytes: 1_048_576)
+    return ESyncCoordinator(
         store: store,
         transport: transport,
         identityProvider: identityProvider,

@@ -4,11 +4,11 @@ import EIOSCore
 import PermissionsKit
 import CameraPermission
 
-public extension IOSPermissions {
+public extension EIOSPermissions {
     /// 请求Camera权限；宿主须提供系统要求的用途声明，拒绝或受限后不重复申请。
-    static var camera: PermissionClient {
+    static var camera: EPermissionClient {
         let permission = Permission.camera
-        return PermissionClient(id: "ios.camera", status: {
+        return EPermissionClient(id: "ios.camera", status: {
             switch permission.status {
             case .authorized: return .authorized
             case .denied: return .denied
@@ -18,7 +18,7 @@ public extension IOSPermissions {
             case .limited: return .limited
             case .unknown: return .unknown
             }
-        }, validate: { try IOSPermissions.validateUsageDescriptions(["NSCameraUsageDescription"]) },
+        }, validate: { try EIOSPermissions.validateUsageDescriptions(["NSCameraUsageDescription"]) },
         requestCompletion: { completion in permission.request(completion: completion) })
     }
 }

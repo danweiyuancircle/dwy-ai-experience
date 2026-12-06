@@ -22,10 +22,10 @@ final class SyncStoreTests: XCTestCase, @unchecked Sendable {
     }
     func testSaveAndFrozenOperationSurviveReopen() async throws {
         let dir = try directory(), account = scope(), id = UUID(), device = UUID()
-        let store = try SyncStore(directory: dir, scope: account, schemas: [schema.erased])
+        let store = try ESyncStore(directory: dir, scope: account, schemas: [schema.erased])
         try await store.save(SyncDocument(id: id, payload: Note(title: "one")), using: schema)
         let first = try await store.prepareNextMutation(deviceID: device)
-        let reopened = try SyncStore(directory: dir, scope: account, schemas: [schema.erased])
+        let reopened = try ESyncStore(directory: dir, scope: account, schemas: [schema.erased])
         let saved = try await reopened.document(id: id, using: schema)
         let retry = try await reopened.prepareNextMutation(deviceID: device)
         XCTAssertEqual(saved?.payload, Note(title: "one"))
@@ -35,9 +35,9 @@ final class SyncStoreTests: XCTestCase, @unchecked Sendable {
 
     func testSynchronousLocalSaveIsDurableBeforeReturning() async throws {
         let dir = try directory(), account = scope(nil), id = UUID()
-        let store = try SyncStore(directory: dir, scope: account, schemas: [schema.erased])
+        let store = try ESyncStore(directory: dir, scope: account, schemas: [schema.erased])
         try store.saveLocally(SyncDocument(id: id, payload: Note(title: "offline")), using: schema)
-        let reopened = try SyncStore(directory: dir, scope: account, schemas: [schema.erased])
+        let reopened = try ESyncStore(directory: dir, scope: account, schemas: [schema.erased])
         let saved = try await reopened.document(id: id, using: schema)
         let snapshot = try await reopened.snapshot()
         XCTAssertEqual(saved?.payload.title, "offline")
@@ -53,7 +53,7 @@ final class SyncStoreTests: XCTestCase, @unchecked Sendable {
     }
     func testInvalidSaveIsAtomicAndScopesAreIsolated() async throws {
         let dir = try directory(), account = scope(), id = UUID()
-        let store = try SyncStore(directory: dir, scope: account, schemas: [schema.erased])
+        let store = try ESyncStore(directory: dir, scope: account, schemas: [schema.erased])
         do {
             try await store.save(SyncDocument(id: id, payload: Note(title: "")), using: schema)
             XCTFail("拒绝无效正文")
@@ -61,12 +61,12 @@ final class SyncStoreTests: XCTestCase, @unchecked Sendable {
         let empty = try await store.snapshot()
         XCTAssertEqual(empty.pendingCount, 0)
         try await store.save(SyncDocument(id: id, payload: Note(title: "private")), using: schema)
-        let other = try SyncStore(directory: dir, scope: scope(), schemas: [schema.erased])
+        let other = try ESyncStore(directory: dir, scope: scope(), schemas: [schema.erased])
         let missing = try await other.document(id: id, using: schema)
         XCTAssertNil(missing)
     }
     func testFrozenMutationDoesNotChangeDuringEditAndOldAckPreservesNewRevision() async throws {
-        let store = try SyncStore(directory: directory(), scope: scope(), schemas: [schema.erased])
+        let store = try ESyncStore(directory: directory(), scope: scope(), schemas: [schema.erased])
         let id = UUID(), device = UUID()
         try await store.save(SyncDocument(id: id, payload: Note(title: "one")), using: schema)
         let prepared = try await store.prepareNextMutation(deviceID: device)
@@ -84,7 +84,7 @@ final class SyncStoreTests: XCTestCase, @unchecked Sendable {
         XCTAssertEqual(cursor, 0)
     }
     func testUnknownKindIsRetainedWithoutBlockingPullPageAndCursor() async throws {
-        let store = try SyncStore(directory: directory(), scope: scope(), schemas: [schema.erased])
+        let store = try ESyncStore(directory: directory(), scope: scope(), schemas: [schema.erased])
         let id = UUID()
         let bad = SyncRecord(recordID: UUID(), version: 1, cursor: 2, deleted: false, payload: ["kind": .string("unknown")])
         try await store.apply(SyncPullPage(items: [record(id, "one"), bad], nextCursor: 2, hasMore: false))
@@ -94,7 +94,7 @@ final class SyncStoreTests: XCTestCase, @unchecked Sendable {
         XCTAssertEqual(cursor, 2)
     }
     func testPullMatchingFrozenPayloadRetainsReceiptTracking() async throws {
-        let store = try SyncStore(directory: directory(), scope: scope(), schemas: [schema.erased])
+        let store = try ESyncStore(directory: directory(), scope: scope(), schemas: [schema.erased])
         let id = UUID(), device = UUID()
         try await store.save(SyncDocument(id: id, payload: Note(title: "one")), using: schema)
         let first = try await store.prepareNextMutation(deviceID: device)
@@ -103,7 +103,7 @@ final class SyncStoreTests: XCTestCase, @unchecked Sendable {
         XCTAssertEqual(first, retry)
     }
     func testOldReplayDoesNotOverwriteNewerPulledVersion() async throws {
-        let store = try SyncStore(directory: directory(), scope: scope(), schemas: [schema.erased])
+        let store = try ESyncStore(directory: directory(), scope: scope(), schemas: [schema.erased])
         let id = UUID(), device = UUID()
         try await store.save(SyncDocument(id: id, payload: Note(title: "one")), using: schema)
         let prepared = try await store.prepareNextMutation(deviceID: device)
@@ -116,7 +116,7 @@ final class SyncStoreTests: XCTestCase, @unchecked Sendable {
         XCTAssertEqual(snapshot.pendingCount, 0)
     }
     func testConflictRetainsBothCandidatesAndTypedResolutionValidates() async throws {
-        let store = try SyncStore(directory: directory(), scope: scope(), schemas: [schema.erased])
+        let store = try ESyncStore(directory: directory(), scope: scope(), schemas: [schema.erased])
         let id = UUID()
         try await store.apply(SyncPullPage(items: [record(id, "base")], nextCursor: 1, hasMore: false))
         try await store.save(SyncDocument(id: id, payload: Note(title: "local")), using: schema)
@@ -134,7 +134,7 @@ final class SyncStoreTests: XCTestCase, @unchecked Sendable {
         XCTAssertEqual(mutation?.payload?["title"], .string("merged"))
     }
     func testDeleteDuringUploadRemainsPendingUntilNewMutation() async throws {
-        let store = try SyncStore(directory: directory(), scope: scope(), schemas: [schema.erased])
+        let store = try ESyncStore(directory: directory(), scope: scope(), schemas: [schema.erased])
         let id = UUID(), device = UUID()
         try await store.save(SyncDocument(id: id, payload: Note(title: "one")), using: schema)
         let prepared = try await store.prepareNextMutation(deviceID: device)
@@ -150,12 +150,12 @@ final class SyncStoreTests: XCTestCase, @unchecked Sendable {
     }
     func testImportReceiptIsAtomicAndIdempotent() async throws {
         let dir = try directory(), account = scope(), id = UUID(), receipt = UUID()
-        let store = try SyncStore(directory: dir, scope: account, schemas: [schema.erased])
+        let store = try ESyncStore(directory: dir, scope: account, schemas: [schema.erased])
         try await store.apply(SyncPullPage(items: [], nextCursor: 0, hasMore: false))
         let docs = [SyncDocument(id: id, payload: Note(title: "guest"))]
         try await store.importDocuments(docs, using: schema, importID: receipt)
         try await store.save(SyncDocument(id: id, payload: Note(title: "edited")), using: schema)
-        let reopened = try SyncStore(directory: dir, scope: account, schemas: [schema.erased])
+        let reopened = try ESyncStore(directory: dir, scope: account, schemas: [schema.erased])
         try await reopened.importDocuments(docs, using: schema, importID: receipt)
         let saved = try await reopened.document(id: id, using: schema)
         XCTAssertEqual(saved?.payload.title, "edited")
@@ -163,7 +163,7 @@ final class SyncStoreTests: XCTestCase, @unchecked Sendable {
         XCTAssertEqual(all.count, 1)
     }
     func testDeviceRecoveryQuarantinesFrozenOperationAndRetainsLocalContent() async throws {
-        let store = try SyncStore(directory: directory(), scope: scope(), schemas: [schema.erased])
+        let store = try ESyncStore(directory: directory(), scope: scope(), schemas: [schema.erased])
         let id = UUID(), oldDevice = UUID(), newDevice = UUID()
         try await store.save(SyncDocument(id: id, payload: Note(title: "local")), using: schema)
         let first = try await store.prepareNextMutation(deviceID: oldDevice)
@@ -185,7 +185,7 @@ final class SyncStoreTests: XCTestCase, @unchecked Sendable {
 
     func testCorruptStoredPayloadThrowsInsteadOfReturningEmptyList() async throws {
         let dir = try directory(), account = scope(), id = UUID()
-        let store = try SyncStore(directory: dir, scope: account, schemas: [schema.erased])
+        let store = try ESyncStore(directory: dir, scope: account, schemas: [schema.erased])
         try await store.save(SyncDocument(id: id, payload: Note(title: "one")), using: schema)
         let files = try FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil)
         let path = try XCTUnwrap(files.first { $0.pathExtension == "sqlite" })
@@ -200,7 +200,7 @@ final class SyncStoreTests: XCTestCase, @unchecked Sendable {
     }
 
     func testHigherRemoteCandidateAndNewLocalRevisionBothSurviveOldAck() async throws {
-        let store = try SyncStore(directory: directory(), scope: scope(), schemas: [schema.erased])
+        let store = try ESyncStore(directory: directory(), scope: scope(), schemas: [schema.erased])
         let id = UUID(), device = UUID()
         try await store.save(SyncDocument(id: id, payload: Note(title: "one")), using: schema)
         let prepared = try await store.prepareNextMutation(deviceID: device)
@@ -218,7 +218,7 @@ final class SyncStoreTests: XCTestCase, @unchecked Sendable {
     }
 
     func testVersionConflictResolvesUsingRemoteAndCleanDeletionPropagates() async throws {
-        let store = try SyncStore(directory: directory(), scope: scope(), schemas: [schema.erased])
+        let store = try ESyncStore(directory: directory(), scope: scope(), schemas: [schema.erased])
         let id = UUID(), device = UUID()
         try await store.save(SyncDocument(id: id, payload: Note(title: "local")), using: schema)
         let prepared = try await store.prepareNextMutation(deviceID: device)
@@ -237,7 +237,7 @@ final class SyncStoreTests: XCTestCase, @unchecked Sendable {
     }
 
     func testImportCollisionAndFailedBatchDoNotSilentlyOverwriteCloud() async throws {
-        let store = try SyncStore(directory: directory(), scope: scope(), schemas: [schema.erased])
+        let store = try ESyncStore(directory: directory(), scope: scope(), schemas: [schema.erased])
         let id = UUID(), other = UUID(), receipt = UUID()
         try await store.apply(SyncPullPage(items: [record(id, "cloud")], nextCursor: 1, hasMore: false))
         do {
@@ -254,7 +254,7 @@ final class SyncStoreTests: XCTestCase, @unchecked Sendable {
 
     func testPayloadSizePaginationAndRegistrationCannotBeBypassed() async throws {
         let strict = SyncSchema<Note>(kind: "note", maxPayloadBytes: 40) { _ in }
-        let store = try SyncStore(directory: directory(), scope: scope(), schemas: [strict.erased])
+        let store = try ESyncStore(directory: directory(), scope: scope(), schemas: [strict.erased])
         do {
             try await store.save(SyncDocument(id: UUID(), payload: Note(title: String(repeating: "x", count: 100))), using: strict)
             XCTFail("字节上限不能绕过")
@@ -264,7 +264,7 @@ final class SyncStoreTests: XCTestCase, @unchecked Sendable {
             XCTFail("分页限制不能绕过")
         } catch {}
         let loose = SyncSchema<Note>(kind: "note", maxPayloadBytes: 40) { _ in }
-        let validatedStore = try SyncStore(directory: directory(), scope: scope(), schemas: [schema.erased])
+        let validatedStore = try ESyncStore(directory: directory(), scope: scope(), schemas: [schema.erased])
         do {
             try await validatedStore.save(SyncDocument(id: UUID(), payload: Note(title: "")), using: loose)
             XCTFail("重新提供schema不能放宽注册校验")
@@ -272,7 +272,7 @@ final class SyncStoreTests: XCTestCase, @unchecked Sendable {
     }
 
     func testObserversSeeOnlyCommittedSnapshot() async throws {
-        let store = try SyncStore(directory: directory(), scope: scope(), schemas: [schema.erased])
+        let store = try ESyncStore(directory: directory(), scope: scope(), schemas: [schema.erased])
         let stream = await store.changes()
         var iterator = stream.makeAsyncIterator()
         try await store.save(SyncDocument(id: UUID(), payload: Note(title: "one")), using: schema)
@@ -282,7 +282,7 @@ final class SyncStoreTests: XCTestCase, @unchecked Sendable {
     }
 
     func testVersionExhaustionDoesNotCreateUnsendableMutation() async throws {
-        let store = try SyncStore(directory: directory(), scope: scope(), schemas: [schema.erased])
+        let store = try ESyncStore(directory: directory(), scope: scope(), schemas: [schema.erased])
         let id = UUID()
         try await store.apply(SyncPullPage(items: [record(id, "last", version: Int64.max)], nextCursor: 1, hasMore: false))
         try await store.save(SyncDocument(id: id, payload: Note(title: "local")), using: schema)
@@ -296,7 +296,7 @@ final class SyncStoreTests: XCTestCase, @unchecked Sendable {
 
     func testSemanticallyCorruptTombstoneIsReported() async throws {
         let dir = try directory(), id = UUID()
-        let store = try SyncStore(directory: dir, scope: scope(), schemas: [schema.erased])
+        let store = try ESyncStore(directory: dir, scope: scope(), schemas: [schema.erased])
         try await store.save(SyncDocument(id: id, payload: Note(title: "one")), using: schema)
         let files = try FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil)
         let path = try XCTUnwrap(files.first { $0.pathExtension == "sqlite" })
@@ -315,13 +315,13 @@ final class SyncStoreTests: XCTestCase, @unchecked Sendable {
 
     func testSchemaKindUsesSameBoundaryAsWireProtocol() throws {
         let accepted = SyncSchema<Note>(kind: String(repeating: "n", count: 128), maxPayloadBytes: 1024) { _ in }
-        XCTAssertNoThrow(try SyncStore(directory: directory(), scope: scope(), schemas: [accepted.erased]))
+        XCTAssertNoThrow(try ESyncStore(directory: directory(), scope: scope(), schemas: [accepted.erased]))
         let invalid = SyncSchema<Note>(kind: "note/other", maxPayloadBytes: 1024) { _ in }
-        XCTAssertThrowsError(try SyncStore(directory: directory(), scope: scope(), schemas: [invalid.erased]))
+        XCTAssertThrowsError(try ESyncStore(directory: directory(), scope: scope(), schemas: [invalid.erased]))
     }
 
     func testPullCannotAutomaticallyReleaseDeviceRecoveryQuarantine() async throws {
-        let store = try SyncStore(directory: directory(), scope: scope(), schemas: [schema.erased])
+        let store = try ESyncStore(directory: directory(), scope: scope(), schemas: [schema.erased])
         let id = UUID(), oldDevice = UUID(), newDevice = UUID()
         try await store.apply(SyncPullPage(items: [record(id, "base")], nextCursor: 1, hasMore: false))
         try await store.save(SyncDocument(id: id, payload: Note(title: "local")), using: schema)
@@ -337,8 +337,8 @@ final class SyncStoreTests: XCTestCase, @unchecked Sendable {
     }
 
     func testInvalidatedExecutionCannotCommitPullPage() async throws {
-        let store = try SyncStore(directory: directory(), scope: scope(), schemas: [schema.erased])
-        let execution = SyncExecutionLease()
+        let store = try ESyncStore(directory: directory(), scope: scope(), schemas: [schema.erased])
+        let execution = ESyncExecutionLease()
         execution.invalidate()
         let id = UUID()
         do {
@@ -352,12 +352,12 @@ final class SyncStoreTests: XCTestCase, @unchecked Sendable {
     }
 
     func testInvalidatedExecutionCannotAcknowledgeFrozenOperation() async throws {
-        let store = try SyncStore(directory: directory(), scope: scope(), schemas: [schema.erased])
+        let store = try ESyncStore(directory: directory(), scope: scope(), schemas: [schema.erased])
         let id = UUID(), device = UUID()
         try await store.save(SyncDocument(id: id, payload: Note(title: "one")), using: schema)
         let prepared = try await store.prepareNextMutation(deviceID: device)
         let first = try XCTUnwrap(prepared)
-        let execution = SyncExecutionLease()
+        let execution = ESyncExecutionLease()
         execution.invalidate()
         do {
             try await store.acknowledge(SyncMutationResult(operationID: first.operationID, record: record(id, "one"), replayed: false), execution: execution)
@@ -369,7 +369,7 @@ final class SyncStoreTests: XCTestCase, @unchecked Sendable {
 
     func testConflictKindChangeSuspendsFrozenOperationWithoutBlockingAnotherRecord() async throws {
         let otherSchema = SyncSchema<Note>(kind: "task", maxPayloadBytes: 1024) { _ in }
-        let store = try SyncStore(directory: directory(), scope: scope(), schemas: [schema.erased, otherSchema.erased])
+        let store = try ESyncStore(directory: directory(), scope: scope(), schemas: [schema.erased, otherSchema.erased])
         let id = UUID(), device = UUID()
         try await store.save(SyncDocument(id: id, payload: Note(title: "note")), using: schema)
         let prepared = try await store.prepareNextMutation(deviceID: device)

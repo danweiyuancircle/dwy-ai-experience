@@ -29,7 +29,7 @@ final class PermissionIOSTests: XCTestCase {
 
     func testAlwaysUpgradeDoesNotWaitForUnchangedAuthorization() async throws {
         let manager = UnchangedLocationManager()
-        let permission = LocationPermission(manager: manager, validateUsageDescriptions: { _ in })
+        let permission = ELocationPermission(manager: manager, validateUsageDescriptions: { _ in })
         let task = Task { try await permission.request(always: true) }
         await Task.yield()
         task.cancel()
@@ -38,20 +38,20 @@ final class PermissionIOSTests: XCTestCase {
         XCTAssertEqual(manager.upgrades, 1)
     }
     func testPermissionFactoriesDoNotRequestAuthorization() {
-        XCTAssertEqual(IOSPermissions.camera.id, "ios.camera")
-        XCTAssertEqual(IOSPermissions.photoLibrary.id, "ios.photoLibrary")
-        XCTAssertEqual(IOSPermissions.calendar(access: .full).id, "ios.calendar.full")
-        XCTAssertNotEqual(IOSPermissions.calendar(access: .full).id, IOSPermissions.calendar(access: .writeOnly).id)
+        XCTAssertEqual(EIOSPermissions.camera.id, "ios.camera")
+        XCTAssertEqual(EIOSPermissions.photoLibrary.id, "ios.photoLibrary")
+        XCTAssertEqual(EIOSPermissions.calendar(access: .full).id, "ios.calendar.full")
+        XCTAssertNotEqual(EIOSPermissions.calendar(access: .full).id, EIOSPermissions.calendar(access: .writeOnly).id)
     }
 
     func testMissingUsageDescriptionIsReportedBeforeSystemRequest() {
-        XCTAssertThrowsError(try IOSPermissions.validateUsageDescriptions(["DWYMissingPermissionDescription"])) { error in
+        XCTAssertThrowsError(try EIOSPermissions.validateUsageDescriptions(["DWYMissingPermissionDescription"])) { error in
             XCTAssertEqual(error as? IOSPermissionError, .missingUsageDescription("DWYMissingPermissionDescription"))
         }
     }
 
     func testAuthenticationRequiresMeaningfulReason() async {
-        do { _ = try await IOSPermissions.authenticateWithBiometrics(reason: "  "); XCTFail() }
+        do { _ = try await EIOSPermissions.authenticateWithBiometrics(reason: "  "); XCTFail() }
         catch IOSPermissionError.emptyAuthenticationReason {}
         catch { XCTFail("\(error)") }
     }

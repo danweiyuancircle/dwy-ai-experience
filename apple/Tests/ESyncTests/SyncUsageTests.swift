@@ -18,7 +18,7 @@ final class SyncUsageTests: XCTestCase, @unchecked Sendable {
                 throw SyncError.invalidPayload("invalid bookmark")
             }
         }
-        let store = try SyncStore(
+        let store = try ESyncStore(
             directory: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString),
             scope: SyncScope(backendURL: URL(string: "https://example.com/demo")!, appID: "demo", userID: nil),
             schemas: [shopping.erased, bookmarks.erased]

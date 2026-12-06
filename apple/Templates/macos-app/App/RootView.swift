@@ -5,15 +5,15 @@ import StoreKit
 // MARK: - ① App 层 · 根路由
 
 struct RootView: View {
-    @Environment(LocalizationManager.self) private var localization
+    @Environment(ELocalizationManager.self) private var localization
     @Environment(\.requestReview) private var requestReview
     @Environment(\.eControlTheme) private var controlTheme
-    @Environment(LifetimeStore.self) private var store
+    @Environment(ELifetimeStore.self) private var store
     @State private var showSettings = false
     @State private var showPaywall = false
     @State private var openPaywallAfterSettings = false
     @State private var shortcuts = Result {
-        try BusinessShortcutStore(actions: [
+        try EBusinessShortcutStore(actions: [
             BusinessShortcutAction(id: "openSettings", title: loc("settings_title"))
         ], storageKey: "settings.shortcuts")
     }
@@ -61,7 +61,7 @@ struct RootView: View {
         .eMacPaywall(isPresented: $showPaywall, configuration: PaywallConfiguration.make(locale: localization.locale),
                     store: EPurchaseStore(lifetimeStore: store))
         .onAppear {
-            AppLog.logger(category: "ui").info("RootView appear")
+            EAppLog.logger(category: "ui").info("RootView appear")
             ReviewPrompt.recordLaunch(requestReview: requestReview)
         }
     }

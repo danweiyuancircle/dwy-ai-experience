@@ -3,7 +3,7 @@ import HealthKit
 import ESharedCore
 import EIOSCore
 
-public extension IOSPermissions {
+public extension EIOSPermissions {
     /// HealthKit 不公开读取是否获准；此入口只发起指定类型请求，返回不代表读取获准。
     static func requestHealth(read: Set<HKObjectType>, write: Set<HKSampleType>) async throws {
         guard HKHealthStore.isHealthDataAvailable() else { throw HealthPermissionError.unavailable }

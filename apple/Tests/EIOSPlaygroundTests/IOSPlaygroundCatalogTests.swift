@@ -109,8 +109,8 @@ final class IOSPlaygroundCatalogTests: XCTestCase {
         for component in IOSPlaygroundComponent.allCases {
             let fixture = try String(
                 contentsOf: directory.appendingPathComponent(component.fixtureName + ".swift"), encoding: .utf8)
-            let example = try IOSPlaygroundCatalog.exampleSource(for: component)
-            XCTAssertEqual(example, IOSPlaygroundCatalog.strippingPlatformGuard(fixture), component.id)
+            let example = try EIOSPlaygroundCatalog.exampleSource(for: component)
+            XCTAssertEqual(example, EIOSPlaygroundCatalog.strippingPlatformGuard(fixture), component.id)
             XCTAssertTrue(example.contains("struct \(component.fixtureName): View"), component.id)
             XCTAssertTrue(example.contains("import EIOSUI"), component.id)
             XCTAssertFalse(example.contains("#if os(iOS)"), component.id)
@@ -119,8 +119,8 @@ final class IOSPlaygroundCatalogTests: XCTestCase {
 
     func testGuardStrippingOnlyRemovesOutermostWrapper() {
         let source = "#if os(iOS)\nimport SwiftUI\n#if DEBUG\nlet a = 1\n#endif\n#endif\n"
-        XCTAssertEqual(IOSPlaygroundCatalog.strippingPlatformGuard(source), "import SwiftUI\n#if DEBUG\nlet a = 1\n#endif\n")
-        XCTAssertEqual(IOSPlaygroundCatalog.strippingPlatformGuard("let b = 2\n"), "let b = 2\n")
+        XCTAssertEqual(EIOSPlaygroundCatalog.strippingPlatformGuard(source), "import SwiftUI\n#if DEBUG\nlet a = 1\n#endif\n")
+        XCTAssertEqual(EIOSPlaygroundCatalog.strippingPlatformGuard("let b = 2\n"), "let b = 2\n")
     }
 
     /// 没有 iOS SDK 时不能编译 fixture；至少保证示例引用的 E* 符号都是 EIOSUI 真实公开的类型。
@@ -136,7 +136,7 @@ final class IOSPlaygroundCatalogTests: XCTestCase {
         let usage = try NSRegularExpression(pattern: #"\bE[A-Z]\w*"#)
         let allowedLocal: Set<String> = ["EIOSUI"] // `import EIOSUI` 本身匹配 E* 正则
         for component in IOSPlaygroundComponent.allCases {
-            let example = try IOSPlaygroundCatalog.exampleSource(for: component)
+            let example = try EIOSPlaygroundCatalog.exampleSource(for: component)
             let text = example as NSString
             let used = Set(usage.matches(in: example, range: NSRange(location: 0, length: text.length))
                 .map { text.substring(with: $0.range) })

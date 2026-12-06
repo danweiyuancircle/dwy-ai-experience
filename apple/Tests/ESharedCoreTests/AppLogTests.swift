@@ -6,14 +6,14 @@ final class AppLogTests: XCTestCase {
 
     override func setUpWithError() throws {
         try super.setUpWithError()
-        AppLog.resetForTesting()
+        EAppLog.resetForTesting()
         tempDir = FileManager.default.temporaryDirectory
             .appendingPathComponent("LogKitTests-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: tempDir, withIntermediateDirectories: true)
     }
 
     override func tearDownWithError() throws {
-        AppLog.resetForTesting()
+        EAppLog.resetForTesting()
         try? FileManager.default.removeItem(at: tempDir)
         tempDir = nil
         try super.tearDownWithError()
@@ -30,15 +30,15 @@ final class AppLogTests: XCTestCase {
     }
 
     func testBootstrapOnce() {
-        XCTAssertTrue(AppLog.bootstrap(config: makeConfig()))
-        XCTAssertFalse(AppLog.bootstrap(config: makeConfig(minimumLevel: .error)))
-        XCTAssertEqual(AppLog.currentConfig?.minimumLevel, .debug)
+        XCTAssertTrue(EAppLog.bootstrap(config: makeConfig()))
+        XCTAssertFalse(EAppLog.bootstrap(config: makeConfig(minimumLevel: .error)))
+        XCTAssertEqual(EAppLog.currentConfig?.minimumLevel, .debug)
     }
 
     func testWritesToFile() throws {
-        XCTAssertTrue(AppLog.bootstrap(config: makeConfig()))
-        AppLog.info("hello-logkit-write")
-        AppLog.flushForTesting()
+        XCTAssertTrue(EAppLog.bootstrap(config: makeConfig()))
+        EAppLog.info("hello-logkit-write")
+        EAppLog.flushForTesting()
         let text = try String(
             contentsOf: tempDir.appendingPathComponent("app.log"),
             encoding: .utf8
@@ -48,10 +48,10 @@ final class AppLogTests: XCTestCase {
     }
 
     func testLevelFilterSkipsLower() throws {
-        XCTAssertTrue(AppLog.bootstrap(config: makeConfig(minimumLevel: .error)))
-        AppLog.info("should-not-appear")
-        AppLog.error("must-appear")
-        AppLog.flushForTesting()
+        XCTAssertTrue(EAppLog.bootstrap(config: makeConfig(minimumLevel: .error)))
+        EAppLog.info("should-not-appear")
+        EAppLog.error("must-appear")
+        EAppLog.flushForTesting()
         let text = try String(
             contentsOf: tempDir.appendingPathComponent("app.log"),
             encoding: .utf8
@@ -61,10 +61,10 @@ final class AppLogTests: XCTestCase {
     }
 
     func testExportZipIncludesLogFile() throws {
-        XCTAssertTrue(AppLog.bootstrap(config: makeConfig()))
-        AppLog.info("export-me-\(UUID().uuidString)")
-        AppLog.flush()
-        let zipURL = try LogExport.exportZip(fileName: LogExport.makeFileName(prefix: "LogKitTest"))
+        XCTAssertTrue(EAppLog.bootstrap(config: makeConfig()))
+        EAppLog.info("export-me-\(UUID().uuidString)")
+        EAppLog.flush()
+        let zipURL = try ELogExport.exportZip(fileName: ELogExport.makeFileName(prefix: "LogKitTest"))
         defer { try? FileManager.default.removeItem(at: zipURL) }
         XCTAssertTrue(FileManager.default.fileExists(atPath: zipURL.path))
         XCTAssertTrue(zipURL.pathExtension == "zip")
@@ -75,7 +75,7 @@ final class AppLogTests: XCTestCase {
     }
 
     func testMakeFileNameContainsPrefixAndDigits() {
-        let name = LogExport.makeFileName(prefix: "MyApp", date: Date(timeIntervalSince1970: 1_700_000_000))
+        let name = ELogExport.makeFileName(prefix: "MyApp", date: Date(timeIntervalSince1970: 1_700_000_000))
         XCTAssertTrue(name.hasPrefix("MyApp-"))
         XCTAssertEqual(name.count, "MyApp-".count + 14)
     }

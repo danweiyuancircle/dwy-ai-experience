@@ -120,7 +120,7 @@ public protocol EmailPasswordAuthBackend: AuthBackend {
 }
 
 /// UI 与 HTTP 共用输入政策；密码原样发送，bcrypt 的 UTF-8 上限不能靠截断绕过。
-public enum EmailPasswordRules {
+public enum EEmailPasswordRules {
     public static let minimumPasswordLength = 15
     public static let maximumPasswordBytes = 72
 
@@ -192,7 +192,7 @@ public enum AuthReauthentication: Encodable, Sendable {
             let method: String
             if case .email = self { method = "email" } else { method = "username" }
             guard !identifier.isEmpty, identifier.unicodeScalars.count <= (method == "email" ? 254 : 64),
-                  EmailPasswordRules.isValidLoginPassword(password)
+                  EEmailPasswordRules.isValidLoginPassword(password)
             else { throw AuthError.invalidResponse }
             try container.encode(method, forKey: .method)
             try container.encode(identifier, forKey: .identifier)

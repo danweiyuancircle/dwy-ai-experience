@@ -4,11 +4,11 @@
 
 ## 选择产品
 
-- `ESharedCore`：PermissionState、PermissionClient、LocalNetworkAccess、FileAccessScope、PermissionAttributions。
+- `ESharedCore`：PermissionState、EPermissionClient、ELocalNetworkAccess、EFileAccessScope、EPermissionAttributions。
 - `EIOSCore`：iOS 配置检查和应用设置跳转，不隐式链接所有权限框架。
 - 按需选择 `EIOSPermissionCamera`、`EIOSPermissionPhotoLibrary`、`EIOSPermissionMicrophone`、`EIOSPermissionContacts`、`EIOSPermissionSpeech`、`EIOSPermissionMotion`、`EIOSPermissionMediaLibrary`、`EIOSPermissionBluetooth`、`EIOSPermissionTracking`、`EIOSPermissionSiri`。
 - 通知权限内置于 `EIOSCore`（无需额外框架用途说明）。独立范围接口：`EIOSPermissionCalendar`、`EIOSPermissionReminders`、`EIOSPermissionLocation`、`EIOSPermissionHealth`、`EIOSPermissionFaceID`。
-- `EMacCore`：MacPermissions 的状态、原生申请与 PermissionFlow 设置引导。
+- `EMacCore`：EMacPermissions 的状态、原生申请与 PermissionFlow 设置引导。
 - `EMacUI / EIOSUI`：EPermissionExplanation；复用两端 DesignKit，基础请求逻辑不依赖它。
 
 例如相机产品在 Xcode 中只选 EIOSPermissionCamera、EIOSCore、ESharedCore；应用使用的每个 SwiftPM product 都须在宿主 target 明确依赖。不要直接依赖第三方内部 target。
@@ -22,18 +22,18 @@ import EIOSPermissionCamera
 
 @MainActor
 func enableCamera() async throws -> PermissionState {
-    try await IOSPermissions.camera.request()
+    try await EIOSPermissions.camera.request()
 }
 
 @MainActor
 func openPermissionSettings() async -> Bool {
-    await IOSPermissions.openSettings()
+    await EIOSPermissions.openSettings()
 }
 ```
 
 调用方区分 notDetermined、authorized、denied、restricted、limited、provisional、ephemeral、writeOnly、whenInUse、always、unknown 和 unsupported。不提供混淆有限授权与完整权限的全局 Bool。拒绝或受限后不会反复申请；打开设置返回 true 只代表系统接受跳转，从设置返回后调用 status() 读取实际状态再恢复业务。
 
-同 id、同范围 PermissionClient 请求会合并，重复系统完成回调只消费一次；不同权限不建立隐式请求队列。取消等待不关闭系统弹框；系统请求结束后取消的调用者抛 CancellationError，不执行成功路径。宿主应让自己的 Task 跟随页面生命周期。
+同 id、同范围 EPermissionClient 请求会合并，重复系统完成回调只消费一次；不同权限不建立隐式请求队列。取消等待不关闭系统弹框；系统请求结束后取消的调用者抛 CancellationError，不执行成功路径。宿主应让自己的 Task 跟随页面生命周期。
 
 | 入口 | 配置与语义 |
 |---|---|
@@ -50,7 +50,7 @@ func openPermissionSettings() async -> Bool {
 | notifications(options:) | 使用 UserNotifications 原生 options；provisional/ephemeral 不压成普通允许 |
 | calendar(access:) | .full 对应 NSCalendarsFullAccessUsageDescription；.writeOnly 对应 NSCalendarsWriteOnlyAccessUsageDescription；完整请求可从只写授权升级 |
 | reminders | NSRemindersFullAccessUsageDescription |
-| LocationPermission | 请求时使用 NSLocationWhenInUseUsageDescription；always 同时需要 NSLocationAlwaysAndWhenInUseUsageDescription；snapshot 分别返回范围与 isPrecise |
+| ELocationPermission | 请求时使用 NSLocationWhenInUseUsageDescription；always 同时需要 NSLocationAlwaysAndWhenInUseUsageDescription；snapshot 分别返回范围与 isPrecise |
 | requestHealth(read:write:) | 设备支持和 HealthKit capability；按实际类型提供 NSHealthShareUsageDescription、NSHealthUpdateUsageDescription；完成不代表获准读取，healthWriteStatus 只能查询写入 |
 | authenticateWithBiometrics(reason:) | 非空用途；Face ID 需 NSFaceIDUsageDescription；返回一次认证结果，不伪造长期权限状态 |
 
@@ -66,12 +66,12 @@ import EMacCore
 
 @MainActor
 func enableMicrophone() async throws -> PermissionState {
-    let permissions = MacPermissions()
+    let permissions = EMacPermissions()
     return try await permissions.request(.microphone)
 }
 ```
 
-MacPermissions 由窗口或页面持有，打开引导用 openSettings(for:guidance:)，消失时调用 closeGuide()；localeIdentifier 随应用语言传入。
+EMacPermissions 由窗口或页面持有，打开引导用 openSettings(for:guidance:)，消失时调用 closeGuide()；localeIdentifier 随应用语言传入。
 
 - camera、microphone、calendars、reminders 使用原生申请并保留受限/只写状态；用途 key 与上表对应。
 - accessibility、inputMonitoring、screenRecording、bluetooth、mediaAppleMusic 使用系统或上游状态提供者；系统无法证明的状态保留 unknown。
@@ -85,8 +85,8 @@ MacPermissions 由窗口或页面持有，打开引导用 openSettings(for:guida
 ```swift
 import ESharedCore
 
-func probeDevice(host: String, port: Int) async -> LocalNetworkAccess.Result {
-    await LocalNetworkAccess.probe(host: host, port: port)
+func probeDevice(host: String, port: Int) async -> ELocalNetworkAccess.Result {
+    await ELocalNetworkAccess.probe(host: host, port: port)
 }
 ```
 
@@ -101,7 +101,7 @@ import Foundation
 import ESharedCore
 
 func readSelectedFile(_ url: URL) throws -> Data {
-    try FileAccessScope().withAccess(to: url) { try Data(contentsOf: $0) }
+    try EFileAccessScope().withAccess(to: url) { try Data(contentsOf: $0) }
 }
 ```
 
@@ -111,7 +111,7 @@ func readSelectedFile(_ url: URL) throws -> Data {
 
 EPermissionExplanation 接收宿主已本地化的标题、说明、设置按钮、重试按钮及 async 动作；不会自动请求权限或替宿主控制重连。动作绑定 SwiftUI task 生命周期，页面消失时取消；宿主动作也须遵守取消语义，不能再启动脱离页面的后台业务。openSettings 动作需处理跳转失败，retry 动作需重新检查真实权限。组件依赖现有 DesignKit 根装配规则。
 
-通过 PermissionAttributions.text() 获取随包附带的 MIT 声明，并纳入应用开源许可说明。上游来源、补丁和未采用实现见 apple/Docs/Permissions-Upstream-Audit.md。
+通过 EPermissionAttributions.text() 获取随包附带的 MIT 声明，并纳入应用开源许可说明。上游来源、补丁和未采用实现见 apple/Docs/Permissions-Upstream-Audit.md。
 
 ## 验证边界
 

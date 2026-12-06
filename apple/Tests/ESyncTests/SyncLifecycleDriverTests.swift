@@ -5,7 +5,7 @@ import XCTest
 final class SyncLifecycleDriverTests: XCTestCase {
     func testLifecycleAndNetworkRecoveryTriggerOnlyWhileForeground() async {
         var starts = 0, stops = 0
-        let driver = SyncLifecycleDriver(onForeground: { starts += 1 }, onBackground: { stops += 1 }, monitorNetwork: false)
+        let driver = ESyncLifecycleDriver(onForeground: { starts += 1 }, onBackground: { stops += 1 }, monitorNetwork: false)
         await driver.connectivityChanged(isAvailable: true)
         XCTAssertEqual(starts, 0)
         await driver.foreground()
@@ -26,7 +26,7 @@ final class SyncLifecycleDriverTests: XCTestCase {
 
     func testInitialAvailableNetworkTriggersOnlyWhenAlreadyForeground() async {
         var starts = 0
-        let driver = SyncLifecycleDriver(onForeground: { starts += 1 }, onBackground: {}, monitorNetwork: false)
+        let driver = ESyncLifecycleDriver(onForeground: { starts += 1 }, onBackground: {}, monitorNetwork: false)
         await driver.foreground()
         await driver.connectivityChanged(isAvailable: true)
         XCTAssertEqual(starts, 2)

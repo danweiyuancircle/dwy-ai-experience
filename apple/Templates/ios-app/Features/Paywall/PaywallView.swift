@@ -2,11 +2,11 @@ import SwiftUI
 import EIOSUI
 
 // MARK: - ② 买断墙
-// 标题 + 说明 + 价格。文案按产品改 xcstrings。Mac 上跑 iPhone App 须显式注入 LifetimeStore。
+// 标题 + 说明 + 价格。文案按产品改 xcstrings。Mac 上跑 iPhone App 须显式注入 ELifetimeStore。
 
 struct PaywallView: View {
-    @Environment(LifetimeStore.self) private var store
-    @Environment(LocalizationManager.self) private var localization
+    @Environment(ELifetimeStore.self) private var store
+    @Environment(ELocalizationManager.self) private var localization
     @Environment(\.dismiss) private var dismiss
     @State private var errorMessage: String?
     @State private var isRestoring = false

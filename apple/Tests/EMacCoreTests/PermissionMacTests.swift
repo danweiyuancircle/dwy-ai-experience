@@ -21,7 +21,7 @@ final class PermissionMacTests: XCTestCase {
         XCTAssertNil(controller.currentPane)
     }
     func testDiskAndNetworkCannotClaimGlobalAuthorization() {
-        let permissions = MacPermissions()
+        let permissions = EMacPermissions()
         XCTAssertEqual(permissions.status(for: .fullDiskAccess), .unknown)
         XCTAssertEqual(permissions.status(for: .localNetwork), .unknown)
         XCTAssertEqual(FullDiskAccessPermissionStatusProvider().capability, .unsupported)
@@ -29,13 +29,13 @@ final class PermissionMacTests: XCTestCase {
     }
 
     func testNativeStatesPreserveRestrictionsAndWriteOnly() {
-        XCTAssertEqual(MacPermissions.captureState(.restricted), .restricted)
-        XCTAssertEqual(MacPermissions.captureState(.notDetermined), .notDetermined)
-        XCTAssertEqual(MacPermissions.eventState(.writeOnly), .writeOnly)
+        XCTAssertEqual(EMacPermissions.captureState(.restricted), .restricted)
+        XCTAssertEqual(EMacPermissions.captureState(.notDetermined), .notDetermined)
+        XCTAssertEqual(EMacPermissions.eventState(.writeOnly), .writeOnly)
     }
 
     func testGuidanceOnlyPermissionNeverClaimsRequestSuccess() async {
-        do { _ = try await MacPermissions().request(.fullDiskAccess); XCTFail() }
+        do { _ = try await EMacPermissions().request(.fullDiskAccess); XCTFail() }
         catch MacPermissionError.requiresSystemSettings(.fullDiskAccess) {}
         catch { XCTFail("\(error)") }
     }

@@ -19,7 +19,7 @@ public struct EAuthUIConfiguration: Sendable {
 /// 注册/登录只通过传入会话管理器安装凭据；退出视图会失效未完成的认证操作。
 @MainActor
 public struct EAuthFlowView: View {
-    @State private var model: AuthFlowModel
+    @State private var model: EAuthFlowModel
     @State private var showsPassword = false
     @Environment(\.locale) private var locale
     @FocusState private var focusedField: Field?
@@ -33,7 +33,7 @@ public struct EAuthFlowView: View {
     private enum Field: Hashable { case email, password, code }
 
     public init(
-        session: AuthSessionStore,
+        session: EAuthSessionStore,
         configuration: EAuthUIConfiguration,
         onAuthenticated: @escaping (AuthUser) -> Void,
         onCancel: (() -> Void)? = nil
@@ -50,7 +50,7 @@ public struct EAuthFlowView: View {
         onAuthenticated: @escaping (AuthUser) -> Void,
         onCancel: (() -> Void)? = nil
     ) {
-        _model = State(initialValue: AuthFlowModel(actions: actions))
+        _model = State(initialValue: EAuthFlowModel(actions: actions))
         self.configuration = configuration
         self.googleSignIn = googleSignIn
         self.appleSignIn = appleSignIn

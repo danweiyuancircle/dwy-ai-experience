@@ -1093,6 +1093,69 @@ struct CheckboxExample: View {
 #endif
 ```
 
+## designkit.mac.text-input
+
+Source: `apple/Sources/macOS/emac-playground/Fixtures/TextInputExample.swift`
+
+# ETextInput
+
+ID: designkit.mac.text-input
+Module: EMacUI
+Platform: macOS 26.0+
+Package: 0.11.0
+
+## Purpose
+Edit plain text inside a custom field.
+
+## Capabilities
+- Binding — edits update the caller’s binding.
+- Field chrome — use EFieldShell for the standard border and spacing.
+
+# ETextInput
+
+ID: designkit.mac.text-input
+Module: EMacUI
+Platform: macOS 26.0+
+Package: 0.11.0
+
+## 用途
+在自定义字段中编辑文本。
+
+## 能力
+- 双向绑定 — 输入直接更新调用方的状态。
+- 字段外观 — 用 EFieldShell 提供标准边框和间距。
+
+```swift
+#if os(macOS)
+import SwiftUI
+import EMacUI
+
+/// 独立可复制示例；默认使用应用 bundle，Playground 显式注入其资源 bundle。
+struct TextInputExample: View {
+    private let bundle: Bundle
+    @State private var value = "  original text  "
+    @State private var submits = 0
+
+    init(bundle: Bundle = .main) {
+        self.bundle = bundle
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            EFieldShell { ETextInput(Text(resource("Name")), text: $value) }
+                .onSubmit { submits += 1 }.accessibilityIdentifier("playground.designkit.mac.text-input.input")
+            Text(verbatim: value).textSelection(.enabled).accessibilityIdentifier("playground.designkit.mac.text-input.result")
+            Text("Submit count: \(submits)", bundle: bundle)
+        }
+    }
+
+    private func resource(_ value: String.LocalizationValue) -> LocalizedStringResource {
+        LocalizedStringResource(value, bundle: .atURL(bundle.bundleURL))
+    }
+}
+#endif
+```
+
 ## designkit.mac.text-field
 
 Source: `apple/Sources/macOS/emac-playground/Fixtures/TextFieldExample.swift`
@@ -1163,6 +1226,69 @@ struct TextFieldExample: View {
             ETextField(resource("Name"), text: $value)
                 .onSubmit { submits += 1 }.accessibilityIdentifier("playground.designkit.mac.text-field.input")
             Text(verbatim: value).textSelection(.enabled).accessibilityIdentifier("playground.designkit.mac.text-field.result")
+            Text("Submit count: \(submits)", bundle: bundle)
+        }
+    }
+
+    private func resource(_ value: String.LocalizationValue) -> LocalizedStringResource {
+        LocalizedStringResource(value, bundle: .atURL(bundle.bundleURL))
+    }
+}
+#endif
+```
+
+## designkit.mac.secure-input
+
+Source: `apple/Sources/macOS/emac-playground/Fixtures/SecureInputExample.swift`
+
+# ESecureInput
+
+ID: designkit.mac.secure-input
+Module: EMacUI
+Platform: macOS 26.0+
+Package: 0.11.0
+
+## Purpose
+Edit masked text inside a custom field.
+
+## Capabilities
+- Binding — edits update the caller’s binding.
+- Field chrome — use EFieldShell for the standard border and spacing.
+
+# ESecureInput
+
+ID: designkit.mac.secure-input
+Module: EMacUI
+Platform: macOS 26.0+
+Package: 0.11.0
+
+## 用途
+在自定义字段中编辑密码。
+
+## 能力
+- 双向绑定 — 输入直接更新调用方的状态。
+- 字段外观 — 用 EFieldShell 提供标准边框和间距。
+
+```swift
+#if os(macOS)
+import SwiftUI
+import EMacUI
+
+/// 独立可复制示例；默认使用应用 bundle，Playground 显式注入其资源 bundle。
+struct SecureInputExample: View {
+    private let bundle: Bundle
+    @State private var password = ""
+    @State private var submits = 0
+
+    init(bundle: Bundle = .main) {
+        self.bundle = bundle
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            EFieldShell { ESecureInput(Text(resource("Password")), text: $password) }.textContentType(.newPassword)
+                .onSubmit { submits += 1 }.accessibilityIdentifier("playground.designkit.mac.secure-input.input")
+            Text("Character count: \(password.count)", bundle: bundle)
             Text("Submit count: \(submits)", bundle: bundle)
         }
     }

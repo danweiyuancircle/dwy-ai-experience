@@ -2,7 +2,7 @@ import Foundation
 
 /// 应用内可选语言。`.system` 跟随系统，其余强制指定，免重启切换。
 ///
-/// 枚举覆盖常见目标市场；App 可用 `LocalizationManager.configure(supported:)` 收窄设置页列表，
+/// 枚举覆盖常见目标市场；App 可用 `ELocalizationManager.configure(supported:)` 收窄设置页列表，
 /// 与 `CFBundleLocalizations` / xcstrings 对齐即可。
 public enum AppLanguage: String, CaseIterable, Identifiable, Sendable {
     case system

@@ -11,7 +11,7 @@ import EIOSUI
 
 @MainActor
 struct SignInScreen: View {
-    let session: AuthSessionStore
+    let session: EAuthSessionStore
     let onSuccess: (AuthUser) -> Void
 
     var body: some View {
@@ -24,15 +24,15 @@ struct SignInScreen: View {
 }
 ```
 
-宿主只创建一个 AuthSessionStore，并与业务 API 共用。初始化使用真实应用后端的完整 URL（包含产品前缀）：
+宿主只创建一个 EAuthSessionStore，并与业务 API 共用。初始化使用真实应用后端的完整 URL（包含产品前缀）：
 
 ```swift
 @MainActor
-func makeAuthSession(baseURL: URL, namespace: String) throws -> AuthSessionStore {
-    let client = try AppCloudAuthClient(baseURL: baseURL)
-    let tokenStore = try KeychainRefreshTokenStore(namespace: namespace, backendURL: baseURL)
-    let deviceID = try AuthDeviceIdentity.loadOrCreate(namespace: namespace)
-    return AuthSessionStore(backend: client, tokenStore: tokenStore, deviceID: deviceID)
+func makeAuthSession(baseURL: URL, namespace: String) throws -> EAuthSessionStore {
+    let client = try EAppCloudAuthClient(baseURL: baseURL)
+    let tokenStore = try EKeychainRefreshTokenStore(namespace: namespace, backendURL: baseURL)
+    let deviceID = try EAuthDeviceIdentity.loadOrCreate(namespace: namespace)
+    return EAuthSessionStore(backend: client, tokenStore: tokenStore, deviceID: deviceID)
 }
 ```
 
@@ -68,9 +68,9 @@ func makeAuthSession(baseURL: URL, namespace: String) throws -> AuthSessionStore
 
 短暂网络失败不删除本地 refresh token。服务器已轮换但客户端未收到/未保存返回值时，仍受一次性 refresh 和重放检测约束，不能保证任何弱网中断后都无需重新登录。
 
-本组件不提供业务同步或付费权益判断。`EAuthFlowView(actions:configuration:googleSignIn:appleSignIn:onAuthenticated:onCancel:)` 允许宿主注入业务动作。Google 凭据由 `ESocialSignInGoogle` / `ESocialSignInGoogle` 获取；Apple 登录动作调用 `AuthSessionStore.signInWithApple(provider:)`，沿用服务端挑战、原始 nonce 与授权码兑换流程，见 `apple/Docs/APPLE_AUTH.md`。
+本组件不提供业务同步或付费权益判断。`EAuthFlowView(actions:configuration:googleSignIn:appleSignIn:onAuthenticated:onCancel:)` 允许宿主注入业务动作。Google 凭据由 `ESocialSignInGoogle` / `ESocialSignInGoogle` 获取；Apple 登录动作调用 `EAuthSessionStore.signInWithApple(provider:)`，沿用服务端挑战、原始 nonce 与授权码兑换流程，见 `apple/Docs/APPLE_AUTH.md`。
 
-需要业务准入的宿主给 `AppCloudAuthClient` 注入 `admissionProofProvider`。邮箱注册/登录、Google/外部登录、Apple 专用登录、refresh 和轮换会话的邮箱更新每次重新读取证明并提交 `admission_proof`，上限 131072 字节；失败时不发送身份凭据。发码和密码重置不附带证明。服务端显式配置 `AuthAdmission` 后，在同一业务事务内完成主体、准入绑定和会话签发。未配置此扩展的宿主行为不变。
+需要业务准入的宿主给 `EAppCloudAuthClient` 注入 `admissionProofProvider`。邮箱注册/登录、Google/外部登录、Apple 专用登录、refresh 和轮换会话的邮箱更新每次重新读取证明并提交 `admission_proof`，上限 131072 字节；失败时不发送身份凭据。发码和密码重置不附带证明。服务端显式配置 `AuthAdmission` 后，在同一业务事务内完成主体、准入绑定和会话签发。未配置此扩展的宿主行为不变。
 
 业务动作成功后必须自行完成组合根恢复工作，不能只依赖页面完成回调；宿主因认证状态变化卸载表单时，组件会失效尚未完成的 UI 回调。
 
@@ -95,8 +95,8 @@ xcodegen generate
 
 ## 已登录账号管理
 
-`AppCloudAuthClient` 同时实现独立 `AccountManagementAuthBackend`；旧 `AuthBackend` 和 `EmailPasswordAuthBackend` 实现无需新增方法。
-宿主通过同一个 `AuthSessionStore` 调用：
+`EAppCloudAuthClient` 同时实现独立 `AccountManagementAuthBackend`；旧 `AuthBackend` 和 `EmailPasswordAuthBackend` 实现无需新增方法。
+宿主通过同一个 `EAuthSessionStore` 调用：
 
 - `listIdentities()` 返回 `[AuthLoginIdentity]`，根据 `kind` 判断邮箱、用户名或外部方式；外部身份附带 `provider/issuer/value`，用于精确解绑。
 - `sendEmailUpdateCode(email:reauthentication:)` 发送当前账号专属的邮箱变更验证码。

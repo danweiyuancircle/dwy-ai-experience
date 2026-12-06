@@ -18,10 +18,10 @@ final class SyncAutomaticTriggerTests: XCTestCase, @unchecked Sendable {
         addTeardownBlock { try FileManager.default.removeItem(at: directory) }
         let scope = SyncScope(backendURL: URL(string: "https://sync.example.com")!, appID: "test", userID: UUID())
         let schema = SyncSchema<Note>(kind: "note", maxPayloadBytes: 1024) { _ in }
-        let store = try SyncStore(directory: directory, scope: scope, schemas: [schema.erased])
+        let store = try ESyncStore(directory: directory, scope: scope, schemas: [schema.erased])
         let server = FailingTriggerTransport(scope: scope, failPull: !initialPending)
         let user = try XCTUnwrap(scope.userID), device = UUID(), id = UUID()
-        let sync = SyncCoordinator(store: store, transport: server, identityProvider: { _ in
+        let sync = ESyncCoordinator(store: store, transport: server, identityProvider: { _ in
             .init(userID: user, deviceID: device, accessToken: "test")
         }, retryPolicy: try SyncRetryPolicy(maximumAttempts: 1, initialDelay: 0, maximumDelay: 0))
         if initialPending { try store.saveLocally(.init(id: id, payload: Note(text: "queued")), using: schema) }
@@ -50,10 +50,10 @@ final class SyncAutomaticTriggerTests: XCTestCase, @unchecked Sendable {
         addTeardownBlock { try FileManager.default.removeItem(at: directory) }
         let scope = SyncScope(backendURL: URL(string: "https://sync.example.com")!, appID: "test", userID: UUID())
         let schema = SyncSchema<Note>(kind: "note", maxPayloadBytes: 1024) { _ in }
-        let store = try SyncStore(directory: directory, scope: scope, schemas: [schema.erased])
+        let store = try ESyncStore(directory: directory, scope: scope, schemas: [schema.erased])
         let server = FailingTriggerTransport(scope: scope)
         let user = try XCTUnwrap(scope.userID), device = UUID()
-        let sync = SyncCoordinator(store: store, transport: server, identityProvider: { _ in
+        let sync = ESyncCoordinator(store: store, transport: server, identityProvider: { _ in
             .init(userID: user, deviceID: device, accessToken: "test")
         }, retryPolicy: try SyncRetryPolicy(maximumAttempts: 1, initialDelay: 0, maximumDelay: 0))
         let id = UUID()

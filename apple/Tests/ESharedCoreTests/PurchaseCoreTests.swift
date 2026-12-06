@@ -50,13 +50,13 @@ final class PurchaseCoreTests: XCTestCase {
         let defaults = UserDefaults(suiteName: suite)!
         defaults.removePersistentDomain(forName: suite)
 
-        let store = LifetimeStore(productID: "com.example.app.lifetime", defaults: defaults)
+        let store = ELifetimeStore(productID: "com.example.app.lifetime", defaults: defaults)
         XCTAssertFalse(store.isPurchased)
         XCTAssertFalse(store.canPurchase)
 
         #if DEBUG
         var callbackValue: Bool?
-        let storeWithCallback = LifetimeStore(
+        let storeWithCallback = ELifetimeStore(
             productID: "com.example.app.lifetime",
             defaults: defaults
         ) { unlocked in

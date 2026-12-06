@@ -25,11 +25,11 @@ struct WorkflowTests {
                 BusinessShortcutAction(id: "open", title: "Open", defaultShortcut: first),
                 BusinessShortcutAction(id: "run", title: "Run"),
             ]
-            let store = try BusinessShortcutStore(actions: actions, defaults: defaults, storageKey: "bindings")
+            let store = try EBusinessShortcutStore(actions: actions, defaults: defaults, storageKey: "bindings")
             try store.assign(nil, to: "open")
             try store.assign(second, to: "run")
 
-            let reopened = try BusinessShortcutStore(actions: actions, defaults: defaults, storageKey: "bindings")
+            let reopened = try EBusinessShortcutStore(actions: actions, defaults: defaults, storageKey: "bindings")
             #expect(reopened.shortcut(for: "open") == nil)
             #expect(reopened.shortcut(for: "run") == second)
             #expect(first.key == "k")
@@ -46,7 +46,7 @@ struct WorkflowTests {
             let first = try #require(BusinessShortcut(key: "s", modifiers: [.command, .shift]))
             let quit = try #require(BusinessShortcut(key: "q", modifiers: .command))
             let additionalReserved = try #require(BusinessShortcut(key: "p", modifiers: .command))
-            let store = try BusinessShortcutStore(
+            let store = try EBusinessShortcutStore(
                 actions: [.init(id: "open", title: "Open", defaultShortcut: first), .init(id: "run", title: "Run")],
                 defaults: defaults,
                 storageKey: "bindings",
@@ -72,7 +72,7 @@ struct WorkflowTests {
             let conflict = try #require(BusinessShortcut(key: "u", modifiers: [.control, .option]))
             let actions = [BusinessShortcutAction(id: "toggle", title: "Toggle", scope: .global)]
             var registered: [String: BusinessShortcut] = [:]
-            let store = try BusinessShortcutStore(actions: actions, defaults: defaults, storageKey: "global") { mapping in
+            let store = try EBusinessShortcutStore(actions: actions, defaults: defaults, storageKey: "global") { mapping in
                 if mapping["toggle"] == conflict { throw RegistrationError.conflict }
                 registered = mapping
             }
@@ -82,7 +82,7 @@ struct WorkflowTests {
             #expect(registered["toggle"] == first)
             #expect(store.shortcut(for: "toggle") == first)
 
-            let reopened = try BusinessShortcutStore(actions: actions, defaults: defaults, storageKey: "global")
+            let reopened = try EBusinessShortcutStore(actions: actions, defaults: defaults, storageKey: "global")
             #expect(reopened.shortcut(for: "toggle") == first)
             #expect(throws: BusinessShortcutError.globalRegistrationUnavailable) { try reopened.assign(nil, to: "toggle") }
         }
@@ -93,7 +93,7 @@ struct WorkflowTests {
         try withDefaults { defaults in
             let corrupt = Data([0xff])
             defaults.set(corrupt, forKey: "bindings")
-            let store = try BusinessShortcutStore(
+            let store = try EBusinessShortcutStore(
                 actions: [.init(id: "open", title: "Open")], defaults: defaults, storageKey: "bindings"
             )
             #expect(store.loadError == .unreadableSettings)

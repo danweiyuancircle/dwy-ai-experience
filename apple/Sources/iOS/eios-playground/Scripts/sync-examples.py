@@ -11,7 +11,7 @@ args = parser.parse_args()
 
 
 def strip_guard(source: str) -> str:
-    # 与 IOSPlaygroundCatalog.strippingPlatformGuard 完全一致：测试逐字比较两者。
+    # 与 EIOSPlaygroundCatalog.strippingPlatformGuard 完全一致：测试逐字比较两者。
     lines = source.split("\n")
     trailing = lines[-1] == ""
     if trailing:

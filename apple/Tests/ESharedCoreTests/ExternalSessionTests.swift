@@ -7,7 +7,7 @@ final class ExternalSessionTests: XCTestCase {
     func testExternalSessionUsesReturnedIdentityAndPersistsRefreshToken() async throws {
         let backend = ExternalBackend()
         let tokens = MemoryTokens()
-        let store = AuthSessionStore(backend: backend, tokenStore: tokens, deviceID: UUID())
+        let store = EAuthSessionStore(backend: backend, tokenStore: tokens, deviceID: UUID())
         let operation = Task { try await store.signIn(provider: "apple", credential: "signed-credential") }
         while backend.pending == nil { await Task.yield() }
         backend.pending?.resume(returning: backend.response)
@@ -19,7 +19,7 @@ final class ExternalSessionTests: XCTestCase {
     func testLateExternalSessionIsRevokedAfterCancellation() async throws {
         let backend = ExternalBackend()
         let tokens = MemoryTokens()
-        let store = AuthSessionStore(backend: backend, tokenStore: tokens, deviceID: UUID())
+        let store = EAuthSessionStore(backend: backend, tokenStore: tokens, deviceID: UUID())
         let operation = Task { try await store.signIn(provider: "apple", credential: "signed-credential") }
         while backend.pending == nil { await Task.yield() }
         store.cancelPendingAuthentication()

@@ -3,10 +3,10 @@ import EventKit
 import ESharedCore
 import EIOSCore
 
-public extension IOSPermissions {
+public extension EIOSPermissions {
     /// 提醒事项仅申请完整访问；系统错误直接传给宿主。
-    static var reminders: PermissionClient {
-        PermissionClient(id: "ios.reminders", status: {
+    static var reminders: EPermissionClient {
+        EPermissionClient(id: "ios.reminders", status: {
             switch EKEventStore.authorizationStatus(for: .reminder) {
             case .notDetermined: .notDetermined
             case .fullAccess, .authorized: .authorized

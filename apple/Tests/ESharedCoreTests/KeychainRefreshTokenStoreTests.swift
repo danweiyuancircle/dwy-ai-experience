@@ -5,7 +5,7 @@ import XCTest
 @MainActor
 final class KeychainRefreshTokenStoreTests: XCTestCase {
     func testRoundTripRotationAndDelete() throws {
-        let store = try KeychainRefreshTokenStore(namespace: "AuthCoreTests." + UUID().uuidString, backendURL: URL(string: "https://example.com/adbox")!)
+        let store = try EKeychainRefreshTokenStore(namespace: "AuthCoreTests." + UUID().uuidString, backendURL: URL(string: "https://example.com/adbox")!)
         XCTAssertNil(try store.load())
         try store.save("first")
         XCTAssertEqual(try store.load(), "first")
@@ -17,8 +17,8 @@ final class KeychainRefreshTokenStoreTests: XCTestCase {
 
     func testApplicationsOnSameOriginHaveIndependentTokens() throws {
         let namespace = "AuthCoreTests." + UUID().uuidString
-        let adbox = try KeychainRefreshTokenStore(namespace: namespace, backendURL: URL(string: "https://example.com/adbox")!)
-        let rightflow = try KeychainRefreshTokenStore(namespace: namespace, backendURL: URL(string: "https://example.com/rightflow")!)
+        let adbox = try EKeychainRefreshTokenStore(namespace: namespace, backendURL: URL(string: "https://example.com/adbox")!)
+        let rightflow = try EKeychainRefreshTokenStore(namespace: namespace, backendURL: URL(string: "https://example.com/rightflow")!)
         try adbox.save("adbox-token")
         XCTAssertNil(try rightflow.load())
         try rightflow.save("rightflow-token")
@@ -29,9 +29,9 @@ final class KeychainRefreshTokenStoreTests: XCTestCase {
 
     func testDeviceIdentifierPersistsAndSeparatesApplications() throws {
         let defaults = UserDefaults(suiteName: "AuthCoreTests." + UUID().uuidString)!
-        let first = try AuthDeviceIdentity.loadOrCreate(namespace: "adbox", defaults: defaults)
-        XCTAssertEqual(try AuthDeviceIdentity.loadOrCreate(namespace: "adbox", defaults: defaults), first)
-        XCTAssertNotEqual(try AuthDeviceIdentity.loadOrCreate(namespace: "rightflow", defaults: defaults), first)
+        let first = try EAuthDeviceIdentity.loadOrCreate(namespace: "adbox", defaults: defaults)
+        XCTAssertEqual(try EAuthDeviceIdentity.loadOrCreate(namespace: "adbox", defaults: defaults), first)
+        XCTAssertNotEqual(try EAuthDeviceIdentity.loadOrCreate(namespace: "rightflow", defaults: defaults), first)
         defaults.removeObject(forKey: "adbox.auth.device-id")
         defaults.removeObject(forKey: "rightflow.auth.device-id")
     }

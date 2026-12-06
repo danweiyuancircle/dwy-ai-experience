@@ -122,7 +122,7 @@ final class AuthFlowModelTests: XCTestCase {
             resetPassword: { _, _, _, _ in },
             cancel: {}
         )
-        let model = AuthFlowModel(actions: actions)
+        let model = EAuthFlowModel(actions: actions)
         model.email = "person@example.com"
         model.password = password
         let task = Task { await model.submit() }
@@ -151,7 +151,7 @@ final class AuthFlowModelTests: XCTestCase {
             resetPassword: { _, _, _, _ in },
             cancel: {}
         )
-        let model = AuthFlowModel(actions: actions)
+        let model = EAuthFlowModel(actions: actions)
         model.email = "person@example.com"
         model.password = password
         let result = await model.submit()
@@ -168,7 +168,7 @@ final class AuthFlowModelTests: XCTestCase {
             resetPassword: { _, _, _, _ in },
             cancel: {}
         )
-        let model = AuthFlowModel(actions: actions)
+        let model = EAuthFlowModel(actions: actions)
         model.switchMode(.register)
         model.email = "person@example.com"
         model.password = password
@@ -185,8 +185,8 @@ final class AuthFlowModelTests: XCTestCase {
         EmailCodeChallenge(challengeID: UUID().uuidString, expiresIn: 300, resendAfter: 60, codeLength: 6)
     }
 
-    private func makeModel(now: @escaping () -> Date = Date.init) -> AuthFlowModel {
-        AuthFlowModel(actions: AuthFlowActions(
+    private func makeModel(now: @escaping () -> Date = Date.init) -> EAuthFlowModel {
+        EAuthFlowModel(actions: AuthFlowActions(
             sendCode: { _, _ in self.challenge },
             signIn: { _, _ in self.user },
             register: { _, _, _, _ in self.user },

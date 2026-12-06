@@ -123,7 +123,7 @@ struct EPlaygroundTokensDetail: View {
                 Text(verbatim: "EControlTheme · EMacUI · macOS 26.0").font(.caption).foregroundStyle(.secondary)
                 Text("Values are read from the injected EControlTheme; light and dark follow the preview appearance setting", bundle: .module)
                     .foregroundStyle(.secondary)
-                EPreviewArea(options: options) { TokenSheet() }
+                EPreviewArea(options: options) { ETokenSheet() }
             }
             .padding(20)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -132,7 +132,7 @@ struct EPlaygroundTokensDetail: View {
     }
 }
 
-private struct TokenSheet: View {
+private struct ETokenSheet: View {
     @Environment(\.eControlTheme) private var theme
 
     var body: some View {

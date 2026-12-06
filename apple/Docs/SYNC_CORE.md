@@ -6,8 +6,8 @@
 
 1. 定义具体 `Codable & Sendable` payload，使用 `SyncSchema` 注册 kind、UTF-8 JSON 字节上限及业务校验。固定实例及平台适用性在 `validateRecord` 中按完整 UUID 和 payload 验证；`managedFields` 声明可更新字段，`identityFields` 声明不可变字段。
 2. 在 Application Support 中提供存储根目录。`SyncScope` 包含完整后端 URL、appID 与可信 userID；游客使用 nil。框架对作用域生成独立数据库文件名，禁止多个 scope 共用同一数据库文件。
-3. 通过 `SyncStore` 保存、删除、分页读取与观察；本地写入不需要认证。保存成功才代表数据与 outbox 同时提交。
-4. 登录后以同一个 `SyncScope` 创建 `AppCloudSyncTransport` 与 `SyncCoordinator`。协调器校验传输的完整 scope 与数据库一致；正式 HTTP 地址只取 scope.backendURL，避免生产/测试环境与应用误配。身份提供器返回当前后端认证的 userID、会话绑定的 deviceID、access token；`forceRefresh=true` 时复用宿主认证的刷新入口。
+3. 通过 `ESyncStore` 保存、删除、分页读取与观察；本地写入不需要认证。保存成功才代表数据与 outbox 同时提交。
+4. 登录后以同一个 `SyncScope` 创建 `EAppCloudSyncTransport` 与 `ESyncCoordinator`。协调器校验传输的完整 scope 与数据库一致；正式 HTTP 地址只取 scope.backendURL，避免生产/测试环境与应用误配。身份提供器返回当前后端认证的 userID、会话绑定的 deviceID、access token；`forceRefresh=true` 时复用宿主认证的刷新入口。
 5. 在登录完成、进入前台、网络恢复时调用 `start()`；它也观察后续本地待上传修改。需要开启观察并等待本轮结果时，使用 `try await startAndSynchronize()`，不要串联 `start()` 与 `synchronize()`，否则快速失败时可能另起自动轮次。`changes()` 仍发布所有存储提交，协调器只消费其中递增的 `localChangeSequence`，pull、回执和冲突对账不会自行开启下一轮。仅手动刷新已运行的协调器可 `try await synchronize()`。需要获取结果的调用直接收到错误，自动触发按 `SyncRetryPolicy` 执行有限退避重试。
 6. 在退出、切号或释放账号界面前调用 `pause()`，再卸载对应 Store。暂停后用 `start()` 恢复；不要复用旧账号协调器访问新账号库。
 
@@ -44,7 +44,7 @@
 
 ## 通用偏好仓库
 
-`@MainActor SyncPreferencesStore<Value>` 适用于 iOS/macOS 的统一设置门面，`Value` 需为 `Equatable & Sendable`。它不读取 UserDefaults，也不决定业务 kind、校验或账号授权。
+`@MainActor ESyncPreferencesStore<Value>` 适用于 iOS/macOS 的统一设置门面，`Value` 需为 `Equatable & Sendable`。它不读取 UserDefaults，也不决定业务 kind、校验或账号授权。
 
 - 用已提交的本地快照和作用域 `generation` 初始化；业务页面只绑定宿主设置门面的属性与命令，不调用同步接口。
 - 命令通过 `submit(_:onFailure:)` 排队：在创建任务前捕获作用域票据，按操作顺序执行；持久化入口仍须校验票据。旧作用域任务及迟到失败不能污染当前账号。
@@ -56,7 +56,7 @@
 
 ## 通用生命周期
 
-应用根层持有 `@MainActor SyncLifecycleDriver`，通过 `onForeground`/`onBackground` 注入当前账号的启动与有界收尾动作；场景入口调用 `await driver.foreground()` 和 `await driver.background()`，业务页面无需接触同步。driver 在现有 ESync 内使用系统 Network 监听网络，首次可用或不可用到可用仅在前台调用 `onForeground`，后台网络恢复不会重启同步。释放 driver 时取消监听。`monitorNetwork: false` 与 `connectivityChanged(isAvailable:)` 可用于宿主自管网络或确定性测试，无须新 package 或依赖。
+应用根层持有 `@MainActor ESyncLifecycleDriver`，通过 `onForeground`/`onBackground` 注入当前账号的启动与有界收尾动作；场景入口调用 `await driver.foreground()` 和 `await driver.background()`，业务页面无需接触同步。driver 在现有 ESync 内使用系统 Network 监听网络，首次可用或不可用到可用仅在前台调用 `onForeground`，后台网络恢复不会重启同步。释放 driver 时取消监听。`monitorNetwork: false` 与 `connectivityChanged(isAvailable:)` 可用于宿主自管网络或确定性测试，无须新 package 或依赖。
 
 框架不保证应用挂起后仍在后台同步，也不提供服务器实时推送；宿主在前台/网络恢复时触发即可继续。
 

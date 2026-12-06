@@ -12,10 +12,10 @@ final class MotionTests: XCTestCase {
     }
 
     func testSemanticPresetsReuseExistingMotionTokens() {
-        XCTAssertEqual(EMotionPreset.selection.animation(reduceMotion: false), Motion.snappy)
-        XCTAssertEqual(EMotionPreset.reorder.animation(reduceMotion: false), Motion.spring)
-        XCTAssertEqual(EMotionPreset.page.animation(reduceMotion: false), Motion.page)
-        XCTAssertEqual(EMotionPreset.feedback.animation(reduceMotion: false), Motion.soft)
+        XCTAssertEqual(EMotionPreset.selection.animation(reduceMotion: false), EMotionTimings.snappy)
+        XCTAssertEqual(EMotionPreset.reorder.animation(reduceMotion: false), EMotionTimings.spring)
+        XCTAssertEqual(EMotionPreset.page.animation(reduceMotion: false), EMotionTimings.page)
+        XCTAssertEqual(EMotionPreset.feedback.animation(reduceMotion: false), EMotionTimings.soft)
     }
 
     func testReducedTransitionsKeepFadeAndRemoveMovement() {
@@ -28,7 +28,7 @@ final class MotionTests: XCTestCase {
     func testPublicModifiersAndLegacyPressStyleRemainComposable() {
         let _ = Text("Status").eMotion(.selection, value: true).eTransition(.softMove)
         let _ = Button("Action") {}.scalePress()
-        let _ = ScalePressButtonStyle()
-        XCTAssertNotEqual(Motion.press, Motion.page)
+        let _ = EScalePressButtonStyle()
+        XCTAssertNotEqual(EMotionTimings.press, EMotionTimings.page)
     }
 }

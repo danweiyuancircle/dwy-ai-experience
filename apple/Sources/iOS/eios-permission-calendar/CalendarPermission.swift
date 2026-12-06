@@ -6,10 +6,10 @@ import EIOSCore
 /// 日历读取与仅写入使用不同申请范围。
 public enum CalendarPermissionAccess: String, Sendable { case full, writeOnly }
 
-public extension IOSPermissions {
+public extension EIOSPermissions {
     /// 保留 writeOnly 状态；需要读取时可以从仅写入升级到完整授权。
-    static func calendar(access: CalendarPermissionAccess) -> PermissionClient {
-        PermissionClient(id: "ios.calendar.\(access.rawValue)",
+    static func calendar(access: CalendarPermissionAccess) -> EPermissionClient {
+        EPermissionClient(id: "ios.calendar.\(access.rawValue)",
                          requestableStates: access == .full ? [.notDetermined, .writeOnly] : [.notDetermined],
                          status: {
             switch EKEventStore.authorizationStatus(for: .event) {

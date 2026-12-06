@@ -46,7 +46,7 @@ public struct EPurchaseStore {
     }
 
     /// 接入现有的单商品买断服务，可继续使用应用持有的实例。
-    public init(lifetimeStore store: LifetimeStore) {
+    public init(lifetimeStore store: ELifetimeStore) {
         self.init(
             snapshot: {
                 EPurchaseSnapshot(
@@ -66,7 +66,7 @@ public struct EPurchaseStore {
     }
 
     /// 直接对接支持买断与订阅的 StoreKit 服务。
-    public init(storeKitStore store: StoreKitPurchaseStore) {
+    public init(storeKitStore store: EStoreKitPurchaseStore) {
         self.init(
             snapshot: {
                 EPurchaseSnapshot(

@@ -41,7 +41,7 @@ public struct EBusinessShortcutGroup: Identifiable {
 /// 快捷键设置页内容，标题和滚动由设置面板负责。录入器统一处理聚焦、取消、清除及系统冲突。
 public struct EBusinessShortcutsView: View {
     private enum Source {
-        case store(BusinessShortcutStore)
+        case store(EBusinessShortcutStore)
         case groups([EBusinessShortcutGroup], () -> Void)
     }
 
@@ -53,7 +53,7 @@ public struct EBusinessShortcutsView: View {
     @State private var confirmingReset = false
 
     /// 新项目可使用内建存储，动作注册由 store 的全局适配器负责。
-    public init(store: BusinessShortcutStore) {
+    public init(store: EBusinessShortcutStore) {
         self.source = .store(store)
         self.resetTitle = workflowText("shortcuts.resetAll")
     }
@@ -134,7 +134,7 @@ public struct EBusinessShortcutsView: View {
         }
     }
 
-    private func storedRow(for action: BusinessShortcutAction, in store: BusinessShortcutStore) -> some View {
+    private func storedRow(for action: BusinessShortcutAction, in store: EBusinessShortcutStore) -> some View {
         let saved = store.shortcut(for: action.id)
         let native = saved?.nativeShortcut
         let binding = Binding<KeyboardShortcuts.Shortcut?>(

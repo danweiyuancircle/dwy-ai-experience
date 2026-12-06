@@ -2,8 +2,8 @@ import ESharedCore
 import Foundation
 
 @MainActor
-func makeGalleryAccount() -> AuthSessionStore {
-    AuthSessionStore(
+func makeGalleryAccount() -> EAuthSessionStore {
+    EAuthSessionStore(
         backend: GalleryAuthBackend(),
         provider: GallerySignIn(),
         tokenStore: GalleryTokenStore(),

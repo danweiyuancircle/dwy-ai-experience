@@ -5,6 +5,8 @@ description: 使用或排查 AppleAppKit SwiftPM 自有基础库时使用，按�
 
 # AppleAppKit 自有基础库
 
+AppleAppKit 0.28.0 将自有工具和界面统一为 E 前缀，例如 EAppLog、ESyncCoordinator 和 EIOSPlayground。升级时直接替换 Swift 类型引用。
+
 macOS 弹窗显式关闭入口使用 `EMacUI` 的 `ESheetCloseButton`（0.14.1 起）。与标题同行，保留 Esc、扩大的点击区域和本地化辅助功能名称。按锁定版本使用组件提供的外观，页面不补画圆盘或边线。通用浮动操作使用 `EIconAction`。
 
 0.20.0 起，Apple 双端标准功能图标统一使用 SF Symbols。纯图标按钮走 `EIconAction(_:systemImage:)`，图文按钮走 `EButton(_:systemImage:)`。iOS 图标区域随动态字号缩放，触控区域至少 44 pt。
@@ -88,7 +90,7 @@ AppleAppKit 0.16.0 起，双端可直接使用 `EIcon(systemName:)` 和带 `syst
 | AuthGoogleIOS、AuthGoogleMac | `ESocialSignInGoogle` |
 | DesignKitMacPlayground、DesignKitIOSPlayground | `EMacPlayground`、`EIOSPlayground` |
 
-类型改名：`MacPaywallStore` / `MacPaywallSnapshot` → `EPurchaseStore` / `EPurchaseSnapshot`；`GoogleSignInProvider` / `MacGoogleSignInProvider` → `EGoogleSignInProvider(configuration:presentationAnchor:)`；`BusinessSyncView(coordinator:)` → `BusinessSyncView(states:onSynchronize:)`。
+类型改名：`MacPaywallStore` / `MacPaywallSnapshot` → `EPurchaseStore` / `EPurchaseSnapshot`；`EGoogleSignInProvider` / `MacGoogleSignInProvider` → `EGoogleSignInProvider(configuration:presentationAnchor:)`；`BusinessSyncView(coordinator:)` → `BusinessSyncView(states:onSynchronize:)`。
 
 ### 各版本能力说明
 

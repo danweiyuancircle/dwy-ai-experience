@@ -118,7 +118,7 @@ Text(loc("home_title"))
 
 - 项目必须实现国际化。
 - 默认实现必须包含中文和英文。
-- 使用 `localizationBundle + loc()` + `LocalizationManager` + `AppLanguage` 组合。
+- 使用 `localizationBundle + loc()` + `ELocalizationManager` + `AppLanguage` 组合。
 - `loc` 必须走 bundle，不依赖默认 locale 自动解析 key。
 - 语言变更持久化并刷新 `localizationBundle`，`system` 走系统首选。
 

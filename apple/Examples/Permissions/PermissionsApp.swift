@@ -20,7 +20,7 @@ private struct PermissionsDemo: View {
     @State private var message = "尚未请求权限 / No request yet"
     @State private var pickingFile = false
     #if os(macOS)
-    @State private var permissions = MacPermissions()
+    @State private var permissions = EMacPermissions()
     #endif
 
     var body: some View {
@@ -32,7 +32,7 @@ private struct PermissionsDemo: View {
                     Task {
                         do {
                             #if os(iOS)
-                            let state = try await IOSPermissions.camera.request()
+                            let state = try await EIOSPermissions.camera.request()
                             #else
                             let state = try await permissions.request(.camera)
                             #endif
@@ -47,14 +47,14 @@ private struct PermissionsDemo: View {
                     settingsTitle: "打开设置 / Open Settings", retryTitle: "重新检查 / Refresh",
                     openSettings: {
                         #if os(iOS)
-                        let opened = await IOSPermissions.openSettings()
+                        let opened = await EIOSPermissions.openSettings()
                         #else
                         let opened = permissions.openSettings(for: .camera)
                         #endif
                         if !opened { message = "无法打开设置 / Settings unavailable" }
                     }, retry: {
                         #if os(iOS)
-                        do { message = try await IOSPermissions.camera.status().rawValue }
+                        do { message = try await EIOSPermissions.camera.status().rawValue }
                         catch { message = error.localizedDescription }
                         #else
                         message = permissions.status(for: .camera).rawValue
@@ -66,7 +66,7 @@ private struct PermissionsDemo: View {
         .fileImporter(isPresented: $pickingFile, allowedContentTypes: [.data]) { result in
             do {
                 let url = try result.get()
-                let count = try FileAccessScope().withAccess(to: url) { selected in
+                let count = try EFileAccessScope().withAccess(to: url) { selected in
                     let handle = try FileHandle(forReadingFrom: selected)
                     do {
                         let count = try handle.read(upToCount: 1)?.count ?? 0

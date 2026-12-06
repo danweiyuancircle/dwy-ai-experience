@@ -12,12 +12,12 @@ struct MacBusinessGallery: App {
     @State private var preferences = EBusinessPreferences()
     @State private var shortcuts = Result { try makeGalleryShortcuts() }
     @State private var account = makeGalleryAccount()
-    @State private var globalHotkey: MacGlobalHotkey?
+    @State private var globalHotkey: EMacGlobalHotkey?
 
     init() {
         let logs = FileManager.default.temporaryDirectory.appendingPathComponent("MacBusinessGallery-Logs", isDirectory: true)
-        AppLog.bootstrap(config: LogConfig(subsystem: "com.dwy.mac-business-gallery", directoryURL: logs, alsoLogToConsole: false))
-        AppLog.info("Mac business component gallery opened.")
+        EAppLog.bootstrap(config: LogConfig(subsystem: "com.dwy.mac-business-gallery", directoryURL: logs, alsoLogToConsole: false))
+        EAppLog.info("Mac business component gallery opened.")
     }
 
     var body: some Scene {
@@ -76,9 +76,9 @@ private struct GalleryWindowCommands: Commands {
 private struct BusinessGalleryHome: View {
     @Environment(\.openWindow) private var openWindow
     let preferences: EBusinessPreferences
-    let shortcuts: Result<BusinessShortcutStore, any Error>
-    let account: AuthSessionStore
-    @Binding var globalHotkey: MacGlobalHotkey?
+    let shortcuts: Result<EBusinessShortcutStore, any Error>
+    let account: EAuthSessionStore
+    @Binding var globalHotkey: EMacGlobalHotkey?
     let installOpenAction: (@escaping () -> Void) -> Void
     @State private var hotkeyError: Text?
     @State private var showSettings = false
@@ -208,7 +208,7 @@ private struct BusinessGalleryHome: View {
         let open = openWindow
         let main = MacBusinessGallery.mainWindow
         do {
-            globalHotkey = try MacGlobalHotkey(keyCode: UInt16(kVK_ANSI_J), modifiers: [.control, .option, .shift, .command]) {
+            globalHotkey = try EMacGlobalHotkey(keyCode: UInt16(kVK_ANSI_J), modifiers: [.control, .option, .shift, .command]) {
                 main.show { open(id: main.identifier.rawValue) }
             }
         } catch {
@@ -220,8 +220,8 @@ private struct BusinessGalleryHome: View {
 @MainActor
 private func gallerySettings(
     preferences: EBusinessPreferences,
-    shortcuts: Result<BusinessShortcutStore, any Error>,
-    account: AuthSessionStore,
+    shortcuts: Result<EBusinessShortcutStore, any Error>,
+    account: EAuthSessionStore,
     onClose: (() -> Void)? = nil
 ) -> some View {
     EBusinessSettingsPanel(sections: [
@@ -246,8 +246,8 @@ private func gallerySettings(
 }
 
 @MainActor
-private func makeGalleryShortcuts() throws -> BusinessShortcutStore {
-    try BusinessShortcutStore(actions: [
+private func makeGalleryShortcuts() throws -> EBusinessShortcutStore {
+    try EBusinessShortcutStore(actions: [
         BusinessShortcutAction(
             id: "show-form", title: "Open Example Form",
             defaultShortcut: BusinessShortcut(key: "k", modifiers: [.command, .shift])

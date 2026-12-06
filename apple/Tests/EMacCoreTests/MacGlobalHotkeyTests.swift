@@ -8,13 +8,13 @@ import Testing
 struct MacGlobalHotkeyTests {
     @Test
     func rejectsUnmodifiedAndUnsupportedCombinations() throws {
-        #expect(throws: MacGlobalHotkey.RegistrationError.invalidModifiers) {
-            try MacGlobalHotkey(keyCode: UInt16(kVK_ANSI_K), modifiers: .shift) {}
+        #expect(throws: EMacGlobalHotkey.RegistrationError.invalidModifiers) {
+            try EMacGlobalHotkey(keyCode: UInt16(kVK_ANSI_K), modifiers: .shift) {}
         }
-        #expect(throws: MacGlobalHotkey.RegistrationError.invalidModifiers) {
-            try MacGlobalHotkey(keyCode: UInt16(kVK_ANSI_K), modifiers: [.command, .capsLock]) {}
+        #expect(throws: EMacGlobalHotkey.RegistrationError.invalidModifiers) {
+            try EMacGlobalHotkey(keyCode: UInt16(kVK_ANSI_K), modifiers: [.command, .capsLock]) {}
         }
-        let flags = try MacGlobalHotkey.carbonModifiers(for: [.command, .control, .option, .shift])
+        let flags = try EMacGlobalHotkey.carbonModifiers(for: [.command, .control, .option, .shift])
         #expect(flags == UInt32(cmdKey | controlKey | optionKey | shiftKey))
     }
 
@@ -22,25 +22,25 @@ struct MacGlobalHotkeyTests {
     func competingRegistrationFailsAndInvalidationReleasesTheCombination() throws {
         let keyCode = UInt16(kVK_F18)
         let modifiers: NSEvent.ModifierFlags = [.command, .control, .option, .shift]
-        let registration = try MacGlobalHotkey(keyCode: keyCode, modifiers: modifiers) {}
+        let registration = try EMacGlobalHotkey(keyCode: keyCode, modifiers: modifiers) {}
         defer { registration.invalidate() }
 
-        #expect(throws: MacGlobalHotkey.RegistrationError.self) {
-            try MacGlobalHotkey(keyCode: keyCode, modifiers: modifiers) {}
+        #expect(throws: EMacGlobalHotkey.RegistrationError.self) {
+            try EMacGlobalHotkey(keyCode: keyCode, modifiers: modifiers) {}
         }
         registration.invalidate()
-        let replacement = try MacGlobalHotkey(keyCode: keyCode, modifiers: modifiers) {}
+        let replacement = try EMacGlobalHotkey(keyCode: keyCode, modifiers: modifiers) {}
         registration.invalidate()
         defer { replacement.invalidate() }
-        #expect(throws: MacGlobalHotkey.RegistrationError.self) {
-            try MacGlobalHotkey(keyCode: keyCode, modifiers: modifiers) {}
+        #expect(throws: EMacGlobalHotkey.RegistrationError.self) {
+            try EMacGlobalHotkey(keyCode: keyCode, modifiers: modifiers) {}
         }
     }
 
     @Test
     func dispatchesOnlyThisRegistrationOnRelease() throws {
         var releases = 0
-        let registration = try MacGlobalHotkey(keyCode: UInt16(kVK_F19), modifiers: [.command, .control, .option]) {
+        let registration = try EMacGlobalHotkey(keyCode: UInt16(kVK_F19), modifiers: [.command, .control, .option]) {
             releases += 1
         }
         defer { registration.invalidate() }

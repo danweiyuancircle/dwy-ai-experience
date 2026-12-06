@@ -5,7 +5,7 @@ import EIOSUI
 // MARK: - ① App 层 · 根路由
 
 struct RootView: View {
-    @Environment(LocalizationManager.self) private var localization
+    @Environment(ELocalizationManager.self) private var localization
     @Environment(\.requestReview) private var requestReview
 
     var body: some View {
@@ -30,7 +30,7 @@ struct RootView: View {
             .navigationTitle(loc("home_title"))
         }
         .onAppear {
-            AppLog.logger(category: "ui").info("RootView appear")
+            EAppLog.logger(category: "ui").info("RootView appear")
             ReviewPrompt.recordLaunch(requestReview: requestReview)
         }
     }

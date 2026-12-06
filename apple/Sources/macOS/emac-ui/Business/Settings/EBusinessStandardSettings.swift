@@ -28,7 +28,7 @@ public struct EBusinessStandardSettings {
 
     /// 使用库内默认偏好和快捷键存储的应用可直接装配整张设置表单。
     public init(
-        preferences: EBusinessPreferences, shortcuts: BusinessShortcutStore,
+        preferences: EBusinessPreferences, shortcuts: EBusinessShortcutStore,
         unlock: EBusinessUnlockSettings, developer: EBusinessDeveloperSettings,
         help: EBusinessHelpSettings<some View, some View>, about: EBusinessAboutSettings,
         customSections: [EBusinessSettingsSection] = []

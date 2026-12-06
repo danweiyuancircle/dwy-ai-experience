@@ -306,12 +306,12 @@ final class AppCloudAuthClientTests: XCTestCase {
     }
 
     func testSharedPasswordRulesDistinguishLoginFromNewPassword() {
-        XCTAssertTrue(EmailPasswordRules.isValidLoginPassword("a"))
-        XCTAssertFalse(EmailPasswordRules.isValidLoginPassword(""))
-        XCTAssertFalse(EmailPasswordRules.isValidNewPassword(String(repeating: "a", count: 14)))
-        XCTAssertTrue(EmailPasswordRules.isValidNewPassword(String(repeating: "密", count: 24)))
-        XCTAssertFalse(EmailPasswordRules.isValidNewPassword(String(repeating: "密", count: 25)))
-        XCTAssertTrue(EmailPasswordRules.isValidNewPassword(" password long "))
+        XCTAssertTrue(EEmailPasswordRules.isValidLoginPassword("a"))
+        XCTAssertFalse(EEmailPasswordRules.isValidLoginPassword(""))
+        XCTAssertFalse(EEmailPasswordRules.isValidNewPassword(String(repeating: "a", count: 14)))
+        XCTAssertTrue(EEmailPasswordRules.isValidNewPassword(String(repeating: "密", count: 24)))
+        XCTAssertFalse(EEmailPasswordRules.isValidNewPassword(String(repeating: "密", count: 25)))
+        XCTAssertTrue(EEmailPasswordRules.isValidNewPassword(" password long "))
     }
 
     func testExchangePreservesApplicationPrefixAndDecodesBackendUser() async throws {
@@ -348,7 +348,7 @@ final class AppCloudAuthClientTests: XCTestCase {
     }
 
     func testRejectsInsecureRemoteBackend() {
-        XCTAssertThrowsError(try AppCloudAuthClient(baseURL: URL(string: "http://example.com/adbox")!))
+        XCTAssertThrowsError(try EAppCloudAuthClient(baseURL: URL(string: "http://example.com/adbox")!))
     }
 
     func testUnicodeProfileUsesBackendCharacterLimits() async throws {
@@ -363,7 +363,7 @@ final class AppCloudAuthClientTests: XCTestCase {
     }
 
     /// 每个 session 单独绑定 recorder，测试并行不会共享可变 handler。
-    private func makeClient(response: String, status: Int = 200, languageProvider: (@MainActor @Sendable () -> String?)? = nil, admissionProofProvider: (@MainActor @Sendable () async throws -> String)? = nil) throws -> (AppCloudAuthClient, RequestRecorder) {
+    private func makeClient(response: String, status: Int = 200, languageProvider: (@MainActor @Sendable () -> String?)? = nil, admissionProofProvider: (@MainActor @Sendable () async throws -> String)? = nil) throws -> (EAppCloudAuthClient, RequestRecorder) {
         let recorder = RequestRecorder(response: Data(response.utf8), status: status)
         let config = URLSessionConfiguration.ephemeral
         config.protocolClasses = [StubURLProtocol.self]
@@ -372,9 +372,9 @@ final class AppCloudAuthClientTests: XCTestCase {
         config.httpAdditionalHeaders = ["X-Test-ID": identifier]
         let session = URLSession(configuration: config)
         if let languageProvider {
-            return (try AppCloudAuthClient(baseURL: URL(string: "https://example.com/adbox")!, session: session, languageProvider: languageProvider, admissionProofProvider: admissionProofProvider), recorder)
+            return (try EAppCloudAuthClient(baseURL: URL(string: "https://example.com/adbox")!, session: session, languageProvider: languageProvider, admissionProofProvider: admissionProofProvider), recorder)
         }
-        return (try AppCloudAuthClient(baseURL: URL(string: "https://example.com/adbox")!, session: session, admissionProofProvider: admissionProofProvider), recorder)
+        return (try EAppCloudAuthClient(baseURL: URL(string: "https://example.com/adbox")!, session: session, admissionProofProvider: admissionProofProvider), recorder)
     }
 }
 

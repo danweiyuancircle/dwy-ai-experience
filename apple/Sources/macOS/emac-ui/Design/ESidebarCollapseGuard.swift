@@ -10,11 +10,11 @@ public extension View {
 }
 
 private struct ESidebarCollapseGuard: NSViewRepresentable {
-    func makeNSView(context: Context) -> SidebarCollapseAttachment { SidebarCollapseAttachment() }
-    func updateNSView(_ view: SidebarCollapseAttachment, context: Context) {}
+    func makeNSView(context: Context) -> ESidebarCollapseAttachment { ESidebarCollapseAttachment() }
+    func updateNSView(_ view: ESidebarCollapseAttachment, context: Context) {}
 }
 
-final class SidebarCollapseAttachment: NSView {
+final class ESidebarCollapseAttachment: NSView {
     override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()
         guard window != nil else { return }

@@ -4,7 +4,7 @@ import SwiftUI
 
 /// 通过宿主的 ESharedCore 认证会话显示账号状态。默认提供邮件登录，可接入宿主的登录或账号管理流程。
 public struct EBusinessAccountView: View {
-    private let session: AuthSessionStore
+    private let session: EAuthSessionStore
     private let signIn: (@MainActor () async throws -> Void)?
     private let signOut: @MainActor () async throws -> Void
     private let manageAccount: (() -> Void)?
@@ -16,7 +16,7 @@ public struct EBusinessAccountView: View {
 
     /// 宿主创建并恢复会话，按产品决定账号管理入口。signIn 为空时使用邮件与密码登录。
     public init(
-        session: AuthSessionStore,
+        session: EAuthSessionStore,
         signIn: (@MainActor () async throws -> Void)? = nil,
         signOut: (@MainActor () async throws -> Void)? = nil,
         manageAccount: (() -> Void)? = nil
@@ -46,7 +46,7 @@ public struct EBusinessAccountView: View {
             }
         }
         .sheet(isPresented: $showingEmail) {
-            EmailSignInSheet(session: session).eControlTheme(theme)
+            EEmailSignInSheet(session: session).eControlTheme(theme)
         }
         .confirmationDialog(workflowText("account.signOutPrompt"), isPresented: $confirmingSignOut) {
             Button(role: .destructive) {
@@ -102,8 +102,8 @@ public struct EBusinessAccountView: View {
     }
 }
 
-private struct EmailSignInSheet: View {
-    let session: AuthSessionStore
+private struct EEmailSignInSheet: View {
+    let session: EAuthSessionStore
     @Environment(\.dismiss) private var dismiss
     @Environment(\.eControlTheme) private var theme
     @State private var email = ""

@@ -11,6 +11,6 @@ public enum DomainFacade {
 
     /// 示例：使用 ④ ESharedCore。
     public static func formatDemoSeconds(_ seconds: Int) -> String {
-        TimeFormat.mmss(seconds)
+        ETimeFormat.mmss(seconds)
     }
 }

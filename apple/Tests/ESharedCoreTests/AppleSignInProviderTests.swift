@@ -34,7 +34,7 @@ final class AppleSignInProviderTests: XCTestCase {
     func testUnexpectedSystemErrorIsNotReportedAsCancellation() async throws {
         var controller: AuthorizationControllerStub?
         let window = UIWindow()
-        let provider = AppleSignInProvider(presentationAnchor: { window }, makeController: { requests in
+        let provider = EAppleSignInProvider(presentationAnchor: { window }, makeController: { requests in
             let result = AuthorizationControllerStub(authorizationRequests: requests)
             controller = result
             return result
@@ -50,7 +50,7 @@ final class AppleSignInProviderTests: XCTestCase {
     func testRequestUsesRawNonceHostAnchorAndRetainsDelegateUntilCancellation() async throws {
         let window = UIWindow()
         var controller: AuthorizationControllerStub?
-        let provider = AppleSignInProvider(presentationAnchor: { window }, makeController: { requests in
+        let provider = EAppleSignInProvider(presentationAnchor: { window }, makeController: { requests in
             let result = AuthorizationControllerStub(authorizationRequests: requests)
             controller = result
             return result
@@ -71,7 +71,7 @@ final class AppleSignInProviderTests: XCTestCase {
     func testSystemCancellationBecomesCancellationErrorAndCanRetry() async throws {
         var controllers: [AuthorizationControllerStub] = []
         let window = UIWindow()
-        let provider = AppleSignInProvider(presentationAnchor: { window }, makeController: { requests in
+        let provider = EAppleSignInProvider(presentationAnchor: { window }, makeController: { requests in
             let result = AuthorizationControllerStub(authorizationRequests: requests)
             controllers.append(result)
             return result
@@ -94,11 +94,11 @@ final class AppleSignInProviderTests: XCTestCase {
     }
 
     func testMissingAnchorAndInvalidNonceFailBeforePresentation() async throws {
-        let provider = AppleSignInProvider(presentationAnchor: { nil })
+        let provider = EAppleSignInProvider(presentationAnchor: { nil })
         do { _ = try await provider.signIn(nonce: "nonce"); XCTFail("Expected host anchor") }
         catch AuthError.invalidConfiguration {}
         let window = UIWindow()
-        let anchored = AppleSignInProvider(presentationAnchor: { window })
+        let anchored = EAppleSignInProvider(presentationAnchor: { window })
         for nonce in ["", String(repeating: "n", count: 4_097)] {
             do { _ = try await anchored.signIn(nonce: nonce); XCTFail("Expected bounded nonce") }
             catch AuthError.invalidResponse {}

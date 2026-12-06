@@ -38,7 +38,7 @@ final class MacPlatformHostTests: XCTestCase {
         defer { window.close() }
         window.setContentSize(NSSize(width: 800, height: 600))
         controller.view.layoutSubtreeIfNeeded()
-        let attachment = SidebarCollapseAttachment()
+        let attachment = ESidebarCollapseAttachment()
         sidebar.viewController.view.addSubview(attachment)
         XCTAssertTrue(attachment.window === window)
         XCTAssertFalse(sidebar.canCollapse)
@@ -80,7 +80,7 @@ final class MacPlatformHostTests: XCTestCase {
         let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 800, height: 600),
                               styleMask: [.titled, .closable], backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false
-        window.contentView?.addSubview(ESettingsWindowChrome.TitleView())
+        window.contentView?.addSubview(ESettingsWindowChrome.ETitleView())
         XCTAssertTrue(window.styleMask.contains(.resizable))
         XCTAssertTrue(window.styleMask.contains(.miniaturizable))
         XCTAssertEqual(window.toolbarStyle, .unifiedCompact)

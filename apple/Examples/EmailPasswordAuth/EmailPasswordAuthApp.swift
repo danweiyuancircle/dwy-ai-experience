@@ -5,7 +5,7 @@ import EIOSUI
 @main
 @MainActor
 struct EmailPasswordAuthApp: App {
-    @State private var session: AuthSessionStore
+    @State private var session: EAuthSessionStore
     @State private var initializationError = false
     @State private var showsAuth = false
     @State private var operationError = false
@@ -13,10 +13,10 @@ struct EmailPasswordAuthApp: App {
 
     init() {
         do {
-            let client = try AppCloudAuthClient(baseURL: AppConfig.authBaseURL)
-            let tokenStore = try KeychainRefreshTokenStore(namespace: AppConfig.namespace, backendURL: AppConfig.authBaseURL)
-            let deviceID = try AuthDeviceIdentity.loadOrCreate(namespace: AppConfig.namespace)
-            _session = State(initialValue: AuthSessionStore(backend: client, tokenStore: tokenStore, deviceID: deviceID))
+            let client = try EAppCloudAuthClient(baseURL: AppConfig.authBaseURL)
+            let tokenStore = try EKeychainRefreshTokenStore(namespace: AppConfig.namespace, backendURL: AppConfig.authBaseURL)
+            let deviceID = try EAuthDeviceIdentity.loadOrCreate(namespace: AppConfig.namespace)
+            _session = State(initialValue: EAuthSessionStore(backend: client, tokenStore: tokenStore, deviceID: deviceID))
         } catch {
             // 示例中的固定配置应可构造；错误必须显式暴露，不能使用假登录替代。
             preconditionFailure("Invalid authentication configuration")

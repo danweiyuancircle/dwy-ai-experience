@@ -32,7 +32,7 @@ public struct EMacFileActions: View {
         self.prepare = prepare
     }
 
-    /// 用户发起操作后打包当前 AppLog 日志。应用须先初始化独立的日志目录。
+    /// 用户发起操作后打包当前 EAppLog 日志。应用须先初始化独立的日志目录。
     public static func logs(fileNamePrefix: String) -> Self {
         Self(prepare: {
             try await Task.detached(priority: .userInitiated) {
@@ -47,7 +47,7 @@ public struct EMacFileActions: View {
             EButton(action: { run(.share) }) {
                 Label { supportText("Share") } icon: { Image(systemName: "square.and.arrow.up") }
             }
-            .background(MacFileActionAnchor(presenter: presenter))
+            .background(EMacFileActionAnchor(presenter: presenter))
             EButton(action: { run(.save) }) {
                 Label { supportText("Save As") } icon: { Image(systemName: "arrow.down.document") }
             }
@@ -109,15 +109,15 @@ struct PreparedSupportFile: Sendable {
     }
 
     static func exportLogs(fileNamePrefix: String) throws -> Self {
-        guard AppLog.directoryURL != nil else { throw SupportFileError.noLogs }
-        let name = LogExport.makeFileName(prefix: fileNamePrefix) + ".zip"
+        guard EAppLog.directoryURL != nil else { throw SupportFileError.noLogs }
+        let name = ELogExport.makeFileName(prefix: fileNamePrefix) + ".zip"
         try validate(fileName: name)
         let archive: URL
         do {
-            archive = try LogExport.exportZip(fileName: UUID().uuidString)
-        } catch LogExport.ExportError.noLogs {
+            archive = try ELogExport.exportZip(fileName: UUID().uuidString)
+        } catch ELogExport.ExportError.noLogs {
             throw SupportFileError.noLogs
-        } catch LogExport.ExportError.zipFailed {
+        } catch ELogExport.ExportError.zipFailed {
             throw SupportFileError.logExportFailed
         }
         defer { try? FileManager.default.removeItem(at: archive) }
@@ -201,7 +201,7 @@ private final class MacFileActionPresenter {
     }
 }
 
-private struct MacFileActionAnchor: NSViewRepresentable {
+private struct EMacFileActionAnchor: NSViewRepresentable {
     let presenter: MacFileActionPresenter
 
     func makeNSView(context: Context) -> NSView {

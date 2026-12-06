@@ -9,10 +9,10 @@ public enum EMotionPreset: CaseIterable, Sendable {
         guard !reduceMotion else { return nil }
         switch self {
         case .hover: return .easeOut(duration: 0.12)
-        case .selection: return Motion.snappy
-        case .reorder: return Motion.spring
-        case .page: return Motion.page
-        case .feedback: return Motion.soft
+        case .selection: return EMotionTimings.snappy
+        case .reorder: return EMotionTimings.spring
+        case .page: return EMotionTimings.page
+        case .feedback: return EMotionTimings.soft
         }
     }
 }

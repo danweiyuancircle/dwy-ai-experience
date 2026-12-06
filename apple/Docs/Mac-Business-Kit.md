@@ -16,23 +16,23 @@ macOS 弹窗的显式关闭入口使用 `ESheetCloseButton`，与标题同行。
 4. 各商品的 `EMacPaywallPlan.billing` 对应 `.monthly`、`.annual` 或 `.lifetime`，只传入实际经营的档位。每个商品的价格、可购买状态、恢复结果和有效权益由同一购买服务提供。新项目模板以一个实际配置的买断商品为例，三档示例见 MacBusinessGallery。宿主应在设置弹框关闭后再展示付费弹框。
 5. Debug 构造 `EBusinessDeveloperSettings(unlockAll:)`，提供只影响本机调试的权益绑定，其他开发选项通过其内容闭包追加。Release 使用 `EBusinessDeveloperSettings()`。把隐私链接放进帮助与反馈页，关于页提供版本和评分。账号、同步和独有工具按业务需要作为扩展。
 
-快捷键页支持两种接入。使用 `BusinessShortcutStore` 时，宿主声明命令并在对应菜单、按钮或后台回调执行它。已有物理键码或账号范围存储的项目使用 `EBusinessShortcutsView` 的分组绑定入口，把改键和显式清除写回原存储；全局监听时机由宿主决定。两种方式共用原生录制器，无需新增系统监听权限。
+快捷键页支持两种接入。使用 `EBusinessShortcutStore` 时，宿主声明命令并在对应菜单、按钮或后台回调执行它。已有物理键码或账号范围存储的项目使用 `EBusinessShortcutsView` 的分组绑定入口，把改键和显式清除写回原存储；全局监听时机由宿主决定。两种方式共用原生录制器，无需新增系统监听权限。
 
 | 能力 | 共享入口 | 应用提供 |
 | --- | --- | --- |
 | 语言、外观、字号 | `EBusinessPreferences`、`EBusinessGeneralSettings` | 支持语言、主题，或绑定既有偏好存储 |
-| 购买、恢复与解锁 | `EPurchaseStore` 配 `LifetimeStore`、`StoreKitPurchaseStore` 或自有服务 | 商品 ID、推荐方案、权益要求和解锁后的操作 |
+| 购买、恢复与解锁 | `EPurchaseStore` 配 `ELifetimeStore`、`EStoreKitPurchaseStore` 或自有服务 | 商品 ID、推荐方案、权益要求和解锁后的操作 |
 | 帮助与反馈 | `EMacHelpCenter` | 在应用内显示 FAQ，文档链接交给系统浏览器。支持打开邮件及复制联系信息。作为 sheet 展示时传入 `onClose` |
 | 文件保存、分享及日志 | `EMacFileActions`、`EMacFileActions.logs(fileNamePrefix:)` | 文件、生成数据，或日志文件名前缀。启用日志导出前初始化 App 自己的 ESharedCore 目录。已存在的文件由 App 持有访问权直到操作结束 |
-| 快捷键 | `EBusinessShortcutsView`、`BusinessShortcutStore` | 动作与默认组合。全局热键交给 App 提供的注册器，应用内动作使用得到的 `KeyboardShortcut` |
+| 快捷键 | `EBusinessShortcutsView`、`EBusinessShortcutStore` | 动作与默认组合。全局热键交给 App 提供的注册器，应用内动作使用得到的 `KeyboardShortcut` |
 | 评分 | `EBusinessReviewRow`、`EBusinessReviewPrompter` | App Store 评分地址、触发事件、次数和冷却时间 |
-| 登录与同步状态 | `EBusinessAccountView`、`EBusinessSyncView` | `AuthSessionStore`、登录入口以及 `SyncCoordinator` 或既有状态快照 |
+| 登录与同步状态 | `EBusinessAccountView`、`EBusinessSyncView` | `EAuthSessionStore`、登录入口以及 `ESyncCoordinator` 或既有状态快照 |
 
 ## 应用自定义
 
-`MacGlobalHotkey` 提供系统级热键注册。调用方传入 macOS 虚拟键码与 `NSEvent.ModifierFlags`，并在应用级状态持有返回的实例。注册失败会抛错，松键时在主线程调用动作。禁用或改绑前显式调用 `invalidate()`，确保旧组合立即释放。需要跟随连接、前后台或功能开关时，由宿主根据状态建立或释放注册。注册使用系统热键接口，无需监听所有按键或申请辅助功能权限。
+`EMacGlobalHotkey` 提供系统级热键注册。调用方传入 macOS 虚拟键码与 `NSEvent.ModifierFlags`，并在应用级状态持有返回的实例。注册失败会抛错，松键时在主线程调用动作。禁用或改绑前显式调用 `invalidate()`，确保旧组合立即释放。需要跟随连接、前后台或功能开关时，由宿主根据状态建立或释放注册。注册使用系统热键接口，无需监听所有按键或申请辅助功能权限。
 
-`BusinessShortcutStore` 的全局设置仍通过 `applyGlobal` 接入。其设置按字符保存，`MacGlobalHotkey` 接收物理键码，宿主应采用与其录入方式一致的转换。只需要固定组合时可直接使用 `MacGlobalHotkey`。`MacBusinessGallery` 提供显式启停示例，并用热键调前主窗。
+`EBusinessShortcutStore` 的全局设置仍通过 `applyGlobal` 接入。其设置按字符保存，`EMacGlobalHotkey` 接收物理键码，宿主应采用与其录入方式一致的转换。只需要固定组合时可直接使用 `EMacGlobalHotkey`。`MacBusinessGallery` 提供显式启停示例，并用热键调前主窗。
 
 使用云端偏好的应用可以用 `EBusinessGeneralSettings(languages:language:appearance:textSize:)` 接回自己的写入流程，并把生效的字号和语言注入各自窗口。登录、注销、同步开始和停止沿用应用的生命周期管理。
 

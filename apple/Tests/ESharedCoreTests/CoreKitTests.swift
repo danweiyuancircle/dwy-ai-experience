@@ -3,16 +3,16 @@ import XCTest
 
 final class CoreKitTests: XCTestCase {
     func testByteCountCompact() {
-        XCTAssertEqual(ByteCount.compact(UInt32(560)), "560B")
-        XCTAssertEqual(ByteCount.compact(UInt32(200 * 1024)), "200K")
-        XCTAssertEqual(ByteCount.compact(UInt64(0)), "0B")
+        XCTAssertEqual(EByteCount.compact(UInt32(560)), "560B")
+        XCTAssertEqual(EByteCount.compact(UInt32(200 * 1024)), "200K")
+        XCTAssertEqual(EByteCount.compact(UInt64(0)), "0B")
     }
 
     func testTimeFormatMmss() {
-        XCTAssertEqual(TimeFormat.mmss(0), "00:00")
-        XCTAssertEqual(TimeFormat.mmss(65), "01:05")
-        XCTAssertEqual(TimeFormat.mmss(25 * 60), "25:00")
-        XCTAssertEqual(TimeFormat.mmss(-3), "00:00")
+        XCTAssertEqual(ETimeFormat.mmss(0), "00:00")
+        XCTAssertEqual(ETimeFormat.mmss(65), "01:05")
+        XCTAssertEqual(ETimeFormat.mmss(25 * 60), "25:00")
+        XCTAssertEqual(ETimeFormat.mmss(-3), "00:00")
     }
 
     func testHexData() {

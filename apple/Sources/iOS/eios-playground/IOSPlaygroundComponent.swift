@@ -184,7 +184,7 @@ public enum IOSPlaygroundDestination: Hashable, Sendable {
     }
 }
 
-/// 仅局部预览值；不写 EThemeManager、LocalizationManager 或 UserDefaults。
+/// 仅局部预览值；不写 EThemeManager、ELocalizationManager 或 UserDefaults。
 public struct IOSPreviewOptions: Equatable, Sendable {
     public enum Appearance: String, CaseIterable, Identifiable, Sendable {
         case system

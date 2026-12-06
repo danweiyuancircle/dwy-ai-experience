@@ -91,11 +91,11 @@ public final class EToolWindow: NSWindow {
 /// Settings 场景的标题栏策略在实际挂载后应用，避免各项目依赖 SwiftUI 的窗口创建时序。
 public struct ESettingsWindowChrome: NSViewRepresentable {
     public init() {}
-    public func makeNSView(context: Context) -> TitleView { TitleView() }
-    public func updateNSView(_ view: TitleView, context: Context) {}
+    public func makeNSView(context: Context) -> ETitleView { ETitleView() }
+    public func updateNSView(_ view: ETitleView, context: Context) {}
 
     /// 可用于 AppKit 宿主；只在接入窗口时调整样式，不随每次 SwiftUI 更新反复布局。
-    public final class TitleView: NSView {
+    public final class ETitleView: NSView {
         public override func viewDidMoveToWindow() {
             super.viewDidMoveToWindow()
             window?.styleMask.formUnion([.miniaturizable, .resizable])

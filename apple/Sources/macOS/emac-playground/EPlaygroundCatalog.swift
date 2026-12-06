@@ -15,7 +15,9 @@ public enum EPlaygroundComponent: String, CaseIterable, Identifiable, Sendable {
     case picker = "picker"
     case switchControl = "switch"
     case checkbox = "checkbox"
+    case textInput = "text-input"
     case textField = "text-field"
+    case secureInput = "secure-input"
     case secureField = "secure-field"
     case searchField = "search-field"
     case comboBox = "combo-box"
@@ -58,7 +60,9 @@ public enum EPlaygroundComponent: String, CaseIterable, Identifiable, Sendable {
         case .picker: "EPicker"
         case .switchControl: "ESwitch"
         case .checkbox: "ECheckbox"
+        case .textInput: "ETextInput"
         case .textField: "ETextField"
+        case .secureInput: "ESecureInput"
         case .secureField: "ESecureField"
         case .searchField: "ESearchField"
         case .comboBox: "EComboBox"
@@ -99,7 +103,9 @@ public enum EPlaygroundComponent: String, CaseIterable, Identifiable, Sendable {
         case .picker: "PickerExample"
         case .switchControl: "SwitchExample"
         case .checkbox: "CheckboxExample"
+        case .textInput: "TextInputExample"
         case .textField: "TextFieldExample"
+        case .secureInput: "SecureInputExample"
         case .secureField: "SecureFieldExample"
         case .searchField: "SearchFieldExample"
         case .comboBox: "ComboBoxExample"
@@ -130,7 +136,7 @@ public enum EPlaygroundComponent: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .button, .iconAction, .sheet, .sheetCloseButton, .copyAction, .shareButton, .menu, .actionGroup: .actions
         case .picker, .switchControl, .checkbox: .selection
-        case .textField, .secureField, .searchField, .comboBox, .field, .fieldShell: .input
+        case .textField, .textInput, .secureField, .secureInput, .searchField, .comboBox, .field, .fieldShell: .input
         case .card, .settingsRow, .labelValue, .text, .icon: .content
         case .statusBadge, .contentState, .notice, .toast, .taskProgress: .feedback
         case .form: .forms

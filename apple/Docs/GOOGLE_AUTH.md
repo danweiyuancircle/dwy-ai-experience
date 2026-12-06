@@ -28,20 +28,20 @@ let provider = GoogleSignInProvider(configuration: googleConfiguration) {
     // 宿主保存当前 scene 的可呈现控制器；不从全局窗口猜测。
     AppPresentation.currentViewController
 }
-let backend = try AppCloudAuthClient(baseURL: AppConfig.authBackendURL)
-let tokenStore = try KeychainRefreshTokenStore(
+let backend = try EAppCloudAuthClient(baseURL: AppConfig.authBackendURL)
+let tokenStore = try EKeychainRefreshTokenStore(
     namespace: AppConfig.bundleID,
     backendURL: AppConfig.authBackendURL
 )
-let auth = AuthSessionStore(
+let auth = EAuthSessionStore(
     backend: backend,
     provider: provider,
     tokenStore: tokenStore,
-    deviceID: try AuthDeviceIdentity.loadOrCreate(namespace: AppConfig.bundleID)
+    deviceID: try EAuthDeviceIdentity.loadOrCreate(namespace: AppConfig.bundleID)
 )
 ```
 
-根视图持有并注入 `AuthSessionStore`。启动时 `try await auth.restore()`；用户点击登录时 `try await auth.signIn()`。根视图 `.onOpenURL { provider.handleURL($0) }` 转交回调。读取 `auth.session?.user` 与 `accessToken`；业务请求发现 access token 临近过期或被拒绝时显式 `try await auth.refresh()`，然后重试业务请求一次。库不设置后台定时器，不承诺系统挂起期间自动刷新。
+根视图持有并注入 `EAuthSessionStore`。启动时 `try await auth.restore()`；用户点击登录时 `try await auth.signIn()`。根视图 `.onOpenURL { provider.handleURL($0) }` 转交回调。读取 `auth.session?.user` 与 `accessToken`；业务请求发现 access token 临近过期或被拒绝时显式 `try await auth.refresh()`，然后重试业务请求一次。库不设置后台定时器，不承诺系统挂起期间自动刷新。
 
 `GoogleSignInProvider` 原样抛出 SDK 取消/失败错误，宿主可将 Google 的用户取消视为正常退出。`AuthError.errorDescription` 使用宿主 xcstrings 的以下 key：
 

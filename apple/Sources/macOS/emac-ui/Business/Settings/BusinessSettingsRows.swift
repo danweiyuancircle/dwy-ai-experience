@@ -5,7 +5,7 @@ import SwiftUI
 // 为什么集中在这里：多个应用的设置页交互必须一致，应用只提供标题、图标和数据，不再各自拼 HStack。
 
 /// 行首图标徽标。尺寸固定，保证同一分组内标题左缘对齐，分隔线按它的宽度缩进。
-struct BusinessSettingsIcon: View {
+struct EBusinessSettingsIcon: View {
     static let side: CGFloat = 28
     @Environment(\.eControlTheme) private var theme
     let systemImage: String
@@ -21,7 +21,7 @@ struct BusinessSettingsIcon: View {
 }
 
 /// 行的统一骨架：图标、标题与说明、尾部控件。
-private struct BusinessSettingsRowLayout<Trailing: View>: View {
+private struct EBusinessSettingsRowLayout<Trailing: View>: View {
     @Environment(\.eControlTheme) private var theme
     let systemImage: String
     let title: Text
@@ -31,7 +31,7 @@ private struct BusinessSettingsRowLayout<Trailing: View>: View {
 
     var body: some View {
         HStack(spacing: theme.spacing.group) {
-            BusinessSettingsIcon(systemImage: systemImage)
+            EBusinessSettingsIcon(systemImage: systemImage)
             VStack(alignment: .leading, spacing: theme.spacing.inline) {
                 title.font(theme.typography.body).foregroundStyle(theme.colors.text)
                 if let detail {
@@ -64,7 +64,7 @@ public struct EBusinessSettingsGroup<Content: View>: View {
                 Group(subviews: content) { subviews in
                     ForEach(subviews.indices, id: \.self) { index in
                         if index > 0 {
-                            Divider().padding(.leading, BusinessSettingsIcon.side + theme.spacing.group * 2)
+                            Divider().padding(.leading, EBusinessSettingsIcon.side + theme.spacing.group * 2)
                         }
                         subviews[index]
                     }
@@ -88,7 +88,7 @@ public struct EBusinessInfoRow: View {
     }
 
     public var body: some View {
-        BusinessSettingsRowLayout(
+        EBusinessSettingsRowLayout(
             systemImage: systemImage, title: title, detail: nil, verticalPadding: theme.spacing.formRow,
             trailing: value.font(theme.typography.body).foregroundStyle(theme.colors.secondaryText)
                 .textSelection(.enabled)
@@ -112,7 +112,7 @@ public struct EBusinessToggleRow: View {
     }
 
     public var body: some View {
-        BusinessSettingsRowLayout(
+        EBusinessSettingsRowLayout(
             systemImage: systemImage, title: title, detail: detail, verticalPadding: theme.spacing.formRow,
             trailing: ESwitch(title, isOn: isOn).labelsHidden().controlSize(.small).fixedSize()
         )
@@ -133,7 +133,7 @@ public struct EBusinessMenuRow<Menu: View>: View {
     }
 
     public var body: some View {
-        BusinessSettingsRowLayout(
+        EBusinessSettingsRowLayout(
             systemImage: systemImage, title: title, detail: nil, verticalPadding: theme.spacing.inline * 2,
             trailing: menu
         )
@@ -157,7 +157,7 @@ public struct EBusinessNavRow: View {
 
     public var body: some View {
         EButton(emphasis: .plain, action: action) {
-            BusinessSettingsRowLayout(
+            EBusinessSettingsRowLayout(
                 systemImage: systemImage, title: title, detail: detail, verticalPadding: theme.spacing.formRow,
                 trailing: Image(systemName: "chevron.right")
                     .font(theme.typography.secondary)

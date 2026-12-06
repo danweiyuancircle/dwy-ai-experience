@@ -5,14 +5,14 @@ import Synchronization
 @MainActor
 final class PermissionCoreTests: XCTestCase {
     func testUpstreamLicenseIsIncludedInBuiltResources() throws {
-        let text = try PermissionAttributions.text()
+        let text = try EPermissionAttributions.text()
         XCTAssertTrue(text.contains("PermissionsKit"))
         XCTAssertTrue(text.contains("PermissionFlow"))
         XCTAssertTrue(text.contains("Permission is hereby granted"))
     }
     func testDeniedDoesNotRequestAgain() async throws {
         var calls = 0
-        let permission = PermissionClient(id: "denied", status: { .denied }, request: { calls += 1 })
+        let permission = EPermissionClient(id: "denied", status: { .denied }, request: { calls += 1 })
         let result = try await permission.request()
         XCTAssertEqual(result, .denied)
         XCTAssertEqual(calls, 0)
@@ -20,7 +20,7 @@ final class PermissionCoreTests: XCTestCase {
 
     func testRepeatedCompletionOnlyResumesOnce() async throws {
         var granted = false
-        let client = PermissionClient(id: "duplicate", status: { granted ? .authorized : .notDetermined },
+        let client = EPermissionClient(id: "duplicate", status: { granted ? .authorized : .notDetermined },
                                       requestCompletion: { completion in
             granted = true
             completion()
@@ -32,7 +32,7 @@ final class PermissionCoreTests: XCTestCase {
 
     func testExplicitScopeUpgradeCanRequestFromWriteOnly() async throws {
         var state = PermissionState.writeOnly
-        let client = PermissionClient(id: "calendar-upgrade", requestableStates: [.notDetermined, .writeOnly],
+        let client = EPermissionClient(id: "calendar-upgrade", requestableStates: [.notDetermined, .writeOnly],
                                       status: { state }, request: { state = .authorized })
         let result = try await client.request()
         XCTAssertEqual(result, .authorized)
@@ -42,7 +42,7 @@ final class PermissionCoreTests: XCTestCase {
         var calls = 0
         var granted = false
         let make = {
-            PermissionClient(id: "camera", status: { granted ? .authorized : .notDetermined }, request: {
+            EPermissionClient(id: "camera", status: { granted ? .authorized : .notDetermined }, request: {
                 calls += 1
                 try await Task.sleep(for: .milliseconds(20))
                 granted = true
@@ -58,7 +58,7 @@ final class PermissionCoreTests: XCTestCase {
 
     func testLimitedAndRestrictedRemainDistinct() async throws {
         for state in [PermissionState.limited, .restricted, .provisional, .ephemeral, .unknown, .unsupported] {
-            let permission = PermissionClient(id: state.rawValue, status: { state }, request: { XCTFail() })
+            let permission = EPermissionClient(id: state.rawValue, status: { state }, request: { XCTFail() })
             let result = try await permission.request()
             XCTAssertEqual(result, state)
         }
@@ -67,7 +67,7 @@ final class PermissionCoreTests: XCTestCase {
     func testFailureIsPropagatedAndNextRequestCanRetry() async throws {
         enum Failure: Error { case unavailable }
         var calls = 0
-        let client = PermissionClient(id: "failing", status: { .notDetermined }, request: {
+        let client = EPermissionClient(id: "failing", status: { .notDetermined }, request: {
             calls += 1
             if calls == 1 { throw Failure.unavailable }
         })
@@ -77,7 +77,7 @@ final class PermissionCoreTests: XCTestCase {
     }
 
     func testCancelledCallerDoesNotStartSystemRequest() async {
-        let client = PermissionClient(id: "cancelled", status: { .notDetermined }, request: { XCTFail() })
+        let client = EPermissionClient(id: "cancelled", status: { .notDetermined }, request: { XCTFail() })
         let task = Task { try await client.request() }
         task.cancel()
         do { _ = try await task.value; XCTFail() } catch is CancellationError {} catch { XCTFail("\(error)") }
@@ -85,7 +85,7 @@ final class PermissionCoreTests: XCTestCase {
 
     func testCancellationWhileSystemRequestWaitsCannotReturnSuccess() async {
         var completion: CheckedContinuation<Void, Never>?
-        let client = PermissionClient(id: "cancel-during-request", status: { .notDetermined }, request: {
+        let client = EPermissionClient(id: "cancel-during-request", status: { .notDetermined }, request: {
             await withCheckedContinuation { completion = $0 }
         })
         let task = Task { try await client.request() }
@@ -98,10 +98,10 @@ final class PermissionCoreTests: XCTestCase {
     func testScopeEndsWhenOperationThrowsAndContainerURLStillWorks() throws {
         let stopped = Mutex(0)
         enum Failure: Error { case read }
-        let scope = FileAccessScope(start: { _ in true }, stop: { _ in stopped.withLock { $0 += 1 } })
+        let scope = EFileAccessScope(start: { _ in true }, stop: { _ in stopped.withLock { $0 += 1 } })
         XCTAssertThrowsError(try scope.withAccess(to: URL(fileURLWithPath: "/chosen")) { _ in throw Failure.read })
         XCTAssertEqual(stopped.withLock { $0 }, 1)
-        let container = FileAccessScope(start: { _ in false }, stop: { _ in XCTFail() })
+        let container = EFileAccessScope(start: { _ in false }, stop: { _ in XCTFail() })
         XCTAssertEqual(try container.withAccess(to: URL(fileURLWithPath: "/container")) { _ in 42 }, 42)
     }
 }

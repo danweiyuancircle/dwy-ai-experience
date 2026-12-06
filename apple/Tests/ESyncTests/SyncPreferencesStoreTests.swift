@@ -4,7 +4,7 @@ import XCTest
 @MainActor
 final class SyncPreferencesStoreTests: XCTestCase {
     func testOnlyCommittedSnapshotsApplyAndSameValueAcrossScopesStillApplies() async {
-        let store = SyncPreferencesStore(value: "guest", generation: 0)
+        let store = ESyncPreferencesStore(value: "guest", generation: 0)
         var applied: [String] = []
         store.onApply = { value, generation in applied.append("\(generation):\(value)") }
         await store.submit({ _ in throw Failure.disk }, onFailure: { _ in }).value
@@ -16,7 +16,7 @@ final class SyncPreferencesStoreTests: XCTestCase {
     }
 
     func testQueuedOldScopeWriteAndLateFailureCannotReachNewScope() async {
-        let store = SyncPreferencesStore(value: "A", generation: 1)
+        let store = ESyncPreferencesStore(value: "A", generation: 1)
         var release: CheckedContinuation<Void, Never>?
         var started: CheckedContinuation<Void, Never>?
         var writes: [UInt64] = []
@@ -41,7 +41,7 @@ final class SyncPreferencesStoreTests: XCTestCase {
     }
 
     func testCommandsRemainOrderedAndFailuresAreVisibleInCurrentScope() async {
-        let store = SyncPreferencesStore(value: 0, generation: 0)
+        let store = ESyncPreferencesStore(value: 0, generation: 0)
         var writes: [Int] = []
         var failures = 0
         let first = store.submit({ _ in

@@ -35,7 +35,7 @@ final class StoreKitPurchaseEntitlementTests: XCTestCase {
 
     @MainActor
     func testPurchaseRejectsAnUnconfiguredIDBeforeCallingStoreKit() async {
-        let store = StoreKitPurchaseStore(productTypes: ["demo.lifetime": .nonConsumable])
+        let store = EStoreKitPurchaseStore(productTypes: ["demo.lifetime": .nonConsumable])
         do {
             _ = try await store.purchase("another-product")
             XCTFail("The store accepted a product outside the configured catalog")

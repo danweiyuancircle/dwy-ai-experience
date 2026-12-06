@@ -36,7 +36,7 @@ public enum EBusinessTextSize: String, CaseIterable, Identifiable, Sendable {
 /// 默认的通用设置。应用跨窗口共用一个实例，语言和外观沿用已有管理器。
 @MainActor @Observable
 public final class EBusinessPreferences {
-    public let localization = LocalizationManager.shared
+    public let localization = ELocalizationManager.shared
     public let appearance = EThemeManager.shared
     private let defaults: UserDefaults
     private let textSizeKey: String

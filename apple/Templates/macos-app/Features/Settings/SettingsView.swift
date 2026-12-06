@@ -6,11 +6,11 @@ import SwiftUI
 
 /// 配置本产品的权益和联系渠道，布局与键盘录入使用共享库。
 struct SettingsView: View {
-    let shortcuts: BusinessShortcutStore
+    let shortcuts: EBusinessShortcutStore
     let openPaywall: () -> Void
     @Environment(EBusinessPreferences.self) private var preferences
-    @Environment(LocalizationManager.self) private var localization
-    @Environment(LifetimeStore.self) private var store
+    @Environment(ELocalizationManager.self) private var localization
+    @Environment(ELifetimeStore.self) private var store
     @Environment(\.requestReview) private var requestReview
     @Environment(\.openURL) private var openURL
     @Environment(\.dismiss) private var dismiss
@@ -99,13 +99,13 @@ struct SettingsView: View {
         isExporting = true
         defer { isExporting = false }
         do {
-            let name = LogExport.makeFileName(prefix: "__APP_NAME__")
-            let url = try LogExport.exportZip(fileName: name)
+            let name = ELogExport.makeFileName(prefix: "__APP_NAME__")
+            let url = try ELogExport.exportZip(fileName: name)
             presentMacShare(url: url)
-            AppLog.logger(category: "settings").info("log export ready: \(url.lastPathComponent)")
+            EAppLog.logger(category: "settings").info("log export ready: \(url.lastPathComponent)")
         } catch {
             exportError = error.localizedDescription
-            AppLog.logger(category: "settings").error("log export failed: \(error.localizedDescription)")
+            EAppLog.logger(category: "settings").error("log export failed: \(error.localizedDescription)")
         }
     }
 

@@ -9,9 +9,9 @@
 `Settings/` 保持**单页 List**，极简：
 
 - 语言 / 外观必须用 `ELanguagePickerView` / `EThemePickerView` 嵌在本页，**禁止** `NavigationLink` 进子页。
-- 有付费：解锁入口 + `#if DEBUG`「调试解锁」绑 `LifetimeStore.debugUnlockAll`。Release 无此开关。
+- 有付费：解锁入口 + `#if DEBUG`「调试解锁」绑 `ELifetimeStore.debugUnlockAll`。Release 无此开关。
 - 关于：版本 / 隐私 / 意见反馈 / 给个好评。反馈用 `mailto:` 拉起系统邮箱（收件箱 `AppConfig.feedbackEmail`）。好评走系统评价框（`requestReview`）；第 3 次进根页也会请评。不要用 `requestReview()` 当唯一保底——系统有次数上限。上架后填 `AppConfig.appStoreID`。
-- 免费产品：删 `Features/Paywall/`、设置里解锁 Section、以及 `App` 里的 `LifetimeStore` 注入。
+- 免费产品：删 `Features/Paywall/`、设置里解锁 Section、以及 `App` 里的 `ELifetimeStore` 注入。
 
 ## 新增功能
 

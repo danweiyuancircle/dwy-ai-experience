@@ -129,7 +129,7 @@ macOS 的命中范围和原生可见底板分别验收。系统可根据版本�
 
 - `apple/Sources/Foundation/DesignKit/Palette.swift`：品牌色与通用语义分离；旧 gold 等名称先在 ADBox 薄适配中映射，避免一次性修改所有页面。
 - `apple/Sources/Foundation/DesignKit/ControlTokens.swift`：冻结表混有桌面规格，按平台用途重新归类。既有产品行为需验证后再调整，不能整体搬入公共层。
-- `apple/Sources/Foundation/DesignKit/ButtonStyles.swift` 与 MacPressStyle：按使用场景归并反馈策略，已有 EMacUI / EIOSUI Motion/ScalePressButtonStyle 先核对，避免重复样式。
+- `apple/Sources/Foundation/DesignKit/ButtonStyles.swift` 与 MacPressStyle：按使用场景归并反馈策略，已有 EMacUI / EIOSUI Motion/EScalePressButtonStyle 先核对，避免重复样式。
 - 旧页面只允许通过临时桥接访问新主题，不长期保留第二套颜色/材质/尺寸来源。迁移完成后删除被替代的定义并更新测试。
 
 ## 8. 维护与校验

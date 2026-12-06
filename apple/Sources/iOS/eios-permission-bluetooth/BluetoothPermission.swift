@@ -4,11 +4,11 @@ import EIOSCore
 import PermissionsKit
 import BluetoothPermission
 
-public extension IOSPermissions {
+public extension EIOSPermissions {
     /// 请求Bluetooth权限；宿主须提供系统要求的用途声明，拒绝或受限后不重复申请。
-    static var bluetooth: PermissionClient {
+    static var bluetooth: EPermissionClient {
         let permission = Permission.bluetooth
-        return PermissionClient(id: "ios.bluetooth", status: {
+        return EPermissionClient(id: "ios.bluetooth", status: {
             switch permission.status {
             case .authorized: return .authorized
             case .denied: return .denied
@@ -18,7 +18,7 @@ public extension IOSPermissions {
             case .limited: return .limited
             case .unknown: return .unknown
             }
-        }, validate: { try IOSPermissions.validateUsageDescriptions(["NSBluetoothAlwaysUsageDescription"]) },
+        }, validate: { try EIOSPermissions.validateUsageDescriptions(["NSBluetoothAlwaysUsageDescription"]) },
         requestCompletion: { completion in permission.request(completion: completion) })
     }
 }

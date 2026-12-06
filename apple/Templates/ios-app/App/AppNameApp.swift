@@ -7,13 +7,13 @@ import BizFoundation
 
 @main
 struct __APP_NAME__App: App {
-    @State private var localization = LocalizationManager.shared
+    @State private var localization = ELocalizationManager.shared
     @State private var theme = EThemeManager.shared
-    @State private var store = LifetimeStore(productID: AppConfig.unlockProductID)
+    @State private var store = ELifetimeStore(productID: AppConfig.unlockProductID)
 
     init() {
         // 本地日志：单文件上限 + 归档份数 = 循环写，不无限涨盘。
-        AppLog.bootstrap(
+        EAppLog.bootstrap(
             config: LogConfig(
                 subsystem: "__BUNDLE_ID__",
                 fileName: "__APP_NAME__.log",
@@ -21,8 +21,8 @@ struct __APP_NAME__App: App {
                 maxArchivedFilesCount: 5
             )
         )
-        AppLog.info("app launch")
-        LocalizationManager.shared.configure(supported: [.system, .zhHans, .en])
+        EAppLog.info("app launch")
+        ELocalizationManager.shared.configure(supported: [.system, .zhHans, .en])
     }
 
     var body: some Scene {

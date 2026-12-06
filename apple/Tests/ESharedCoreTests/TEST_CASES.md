@@ -26,13 +26,13 @@ Google SDK 真实 OAuth、宿主 URL scheme、用户取消与后端生产配置�
 - `AppCloudAuthClientTests`、`AuthSessionStoreTests`：Apple 管理挑战使用当前会话与服务端 nonce，重新认证材料保留授权码；切号或取消后不返回迟到材料。
 - `ExternalSessionTests`：第三方返回用户与refresh安装；取消后迟到会话撤销且不污染当前本地状态。
 
-## Apple 登录（AppleSignInProvider）
+## Apple 登录（EAppleSignInProvider）
 
 - AppleSignInProviderTests：nonce 原样进入原生请求，姓名/邮箱 scopes，宿主窗口锚点，委托保活，Task/系统取消、并发拒绝、取消后重试、迟到回调隔离，无锚点及无效 nonce 拒绝；UTF-8 凭据解析、首次/空/再次授权姓名，缺失/空/非 UTF-8 凭据拒绝，非取消系统错误原样抛出。
 
 在 iOS simulator 中执行该测试 target；macOS 的 SwiftPM 测试不执行 iOS 原生适配用例。真实 Apple ID 授权另需宿主签名与真机验收。
 
-## 登录流程模型（AuthFlowModel）
+## 登录流程模型（EAuthFlowModel）
 
 - 邮箱格式错误时阻止提交。
 - 注册后返回已认证用户并清除页面密码、验证码。

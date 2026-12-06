@@ -25,6 +25,18 @@ Apple App Kit（统一公开仓库中的 Apple 产品）版本记录。
 
 ---
 
+## 0.28.0 - 2026-12-06
+
+- 自有工具和视图统一使用 E 前缀；模板和示例同步使用新类型。
+- Skill 同步检查：已更新 dwy-cli/templates/ai-tools/skills/Apple/dwy-apple-appkit/SKILL.md、dwy-ios-development/references/pitfalls.md 和 dwy-swift-development/references/conventions.md。
+
+### 兼容性
+
+- 源码：破坏性改名，调用方需更新导入模块内的类型名。
+- 数据：不涉及持久化格式迁移。
+- 系统：沿用上一版平台要求。
+- 升级：需要新命名时更新锁定版本和应用代码。
+
 ## 0.27.0 - 2026-12-05
 
 - iOS 原生工具栏关闭项统一使用 `EToolbarIconItem.close`，默认沿用宿主主题强调色；`ESheet` 内置接入。

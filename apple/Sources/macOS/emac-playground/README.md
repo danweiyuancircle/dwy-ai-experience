@@ -36,7 +36,7 @@ python3 apple/Sources/macOS/emac-playground/Scripts/sync-examples.py --check
 
 详情先展示真实预览，状态与重置在同一行，随后只有用途摘要和复制按钮。完整说明与 Swift 代码默认折叠，展开、阅读与复制仍使用同源资源。父布局不设置会向后代传播的 AX identifier，保留示例各操作/输入/结果的稳定角色标识。
 
-预览设置只作用子树；独立 `NSHostingView` 的 `appearance` 让原生 AppKit 字段也采用局部明暗。不会调用 `EThemeManager`、`LocalizationManager`、`NSApp.appearance` 或写入用户偏好。大字号同步语义正文和 `nativeBodySize`，不缩小触点。实际辅助功能值来自系统环境，不提供伪造“已通过”开关。
+预览设置只作用子树；独立 `NSHostingView` 的 `appearance` 让原生 AppKit 字段也采用局部明暗。不会调用 `EThemeManager`、`ELocalizationManager`、`NSApp.appearance` 或写入用户偏好。大字号同步语义正文和 `nativeBodySize`，不缩小触点。实际辅助功能值来自系统环境，不提供伪造“已通过”开关。
 
 每个条目和示例使用 `playground.<component-id>.<role>` 标识。切条目和重置会重建局部 fixture，原生组件负责取消它拥有的计时任务。复制只写系统剪贴板，失败会明确显示；不运行粘贴的 Swift、不发网络、不创建真实设备或交易。
 

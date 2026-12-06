@@ -11,12 +11,12 @@ final class L10nKitTests: XCTestCase {
 
     func testResolveSystemCodeEnglish() {
         // 不依赖真实系统语言：直接测映射辅助逻辑的输入侧等价——supported 含 en。
-        let code = LocalizationManager.resolveSystemCode(supportedCodes: ["zh-Hans", "en"])
+        let code = ELocalizationManager.resolveSystemCode(supportedCodes: ["zh-Hans", "en"])
         XCTAssertTrue(["zh-Hans", "en"].contains(code))
     }
 
     func testResolvePrefersSupportedFirstFallback() {
-        let code = LocalizationManager.resolveSystemCode(supportedCodes: ["ja", "ko"])
+        let code = ELocalizationManager.resolveSystemCode(supportedCodes: ["ja", "ko"])
         XCTAssertTrue(["ja", "ko"].contains(code))
     }
 

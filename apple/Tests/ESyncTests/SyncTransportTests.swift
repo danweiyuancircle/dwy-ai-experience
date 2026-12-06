@@ -17,7 +17,7 @@ final class SyncTransportTests: XCTestCase, @unchecked Sendable {
         let result = SyncPushResult(items: [.init(operationID: operationID, record: record, replayed: false)], cursor: Int64.max)
         let session = stub(try envelope(result))
         defer { session.invalidateAndCancel() }
-        let transport = try AppCloudSyncTransport(scope: scope("https://example.com/adbox"), session: session, maxResponseBytes: 65_536)
+        let transport = try EAppCloudSyncTransport(scope: scope("https://example.com/adbox"), session: session, maxResponseBytes: 65_536)
         let mutation = SyncMutation(operationID: operationID, recordID: recordID, baseVersion: version,
                                     deleted: false, payload: record.payload)
         let actual = try await transport.push(mutation, identity: identity)
@@ -39,7 +39,7 @@ final class SyncTransportTests: XCTestCase, @unchecked Sendable {
         let result = SyncPushResult(items: [.init(operationID: operationID, rejectedReason: "write_retired", replayed: true)], cursor: 0)
         let session = stub(try envelope(result))
         defer { session.invalidateAndCancel() }
-        let transport = try AppCloudSyncTransport(scope: scope("https://example.com/adbox"), session: session)
+        let transport = try EAppCloudSyncTransport(scope: scope("https://example.com/adbox"), session: session)
         let mutation = SyncMutation(operationID: operationID, recordID: recordID, baseVersion: 0,
                                     deleted: false, payload: ["kind": .string("note")])
         let actual = try await transport.push(mutation, identity: identity)
@@ -52,7 +52,7 @@ final class SyncTransportTests: XCTestCase, @unchecked Sendable {
         let page = SyncPullPage(items: [], nextCursor: Int64.max, hasMore: false)
         let session = stub(try envelope(page))
         defer { session.invalidateAndCancel() }
-        let transport = try AppCloudSyncTransport(scope: scope("http://127.0.0.1:8000/adbox/"), session: session, maxResponseBytes: 65_536)
+        let transport = try EAppCloudSyncTransport(scope: scope("http://127.0.0.1:8000/adbox/"), session: session, maxResponseBytes: 65_536)
         let actual = try await transport.pull(cursor: Int64.max, identity: identity)
         XCTAssertEqual(actual, page)
         XCTAssertEqual(SyncStubProtocol.state.request?.url?.absoluteString,
@@ -64,7 +64,7 @@ final class SyncTransportTests: XCTestCase, @unchecked Sendable {
         let page = SyncPullPage(items: [], nextCursor: 7, hasMore: false)
         let session = stub(try envelope(page))
         defer { session.invalidateAndCancel() }
-        let transport = try AppCloudSyncTransport(scope: scope("https://example.com/adbox"), session: session, maxResponseBytes: 1024)
+        let transport = try EAppCloudSyncTransport(scope: scope("https://example.com/adbox"), session: session, maxResponseBytes: 1024)
         let actual = try await transport.pull(cursor: 1, identity: identity)
         XCTAssertEqual(actual, page)
     }
@@ -75,7 +75,7 @@ final class SyncTransportTests: XCTestCase, @unchecked Sendable {
             let data = Data("{\"code\":\"\(code)\",\"message\":\"safe\",\"data\":{\"operation_id\":\"\(operationID)\",\"current\":null}}".utf8)
             let session = stub(data, status: 409, headers: ["Retry-After": "3"])
             defer { session.invalidateAndCancel() }
-            let transport = try AppCloudSyncTransport(scope: scope("https://example.com/adbox"), session: session, maxResponseBytes: 65_536)
+            let transport = try EAppCloudSyncTransport(scope: scope("https://example.com/adbox"), session: session, maxResponseBytes: 65_536)
             do {
                 _ = try await transport.pull(cursor: 0, identity: identity)
                 XCTFail("应返回类型化服务错误")
@@ -91,16 +91,16 @@ final class SyncTransportTests: XCTestCase, @unchecked Sendable {
     /// 外部 URL 必须完整；明文 HTTP 限本机，不接受凭据或附带查询。
     func testRejectsUnsafeBaseURLs() {
         for url in ["http://example.com/adbox", "https://user:pass@example.com/adbox", "https://example.com/adbox?q=1", "https://example.com/adbox#x", "/adbox", "file:///adbox"] {
-            XCTAssertThrowsError(try AppCloudSyncTransport(scope: scope(url), session: .shared, maxResponseBytes: 1024))
+            XCTAssertThrowsError(try EAppCloudSyncTransport(scope: scope(url), session: .shared, maxResponseBytes: 1024))
         }
-        XCTAssertThrowsError(try AppCloudSyncTransport(scope: scope("https://example.com"), session: .shared, maxResponseBytes: 0))
+        XCTAssertThrowsError(try EAppCloudSyncTransport(scope: scope("https://example.com"), session: .shared, maxResponseBytes: 0))
     }
 
     /// 身份和游标错误须在发请求前拒绝，错误描述不得含 Bearer 内容。
     func testRejectsInvalidIdentityCursorAndMutationBeforeSending() async throws {
         let session = stub(Data())
         defer { session.invalidateAndCancel() }
-        let transport = try AppCloudSyncTransport(scope: scope("https://example.com/adbox"), session: session, maxResponseBytes: 1024)
+        let transport = try EAppCloudSyncTransport(scope: scope("https://example.com/adbox"), session: session, maxResponseBytes: 1024)
         for token in ["", "test-token\r\nInjected: yes", String(repeating: "x", count: 4097)] {
             await assertFailure(.invalidIdentity) { _ = try await transport.pull(cursor: 0, identity: SyncIdentity(userID: self.userID, deviceID: self.deviceID, accessToken: token)) }
         }
@@ -115,7 +115,7 @@ final class SyncTransportTests: XCTestCase, @unchecked Sendable {
         for headers in [["Content-Length": "4096"], [:]] {
             let session = stub(Data(repeating: 32, count: 4096), headers: headers)
             defer { session.invalidateAndCancel() }
-            let transport = try AppCloudSyncTransport(scope: scope("https://example.com/adbox"), session: session, maxResponseBytes: 128)
+            let transport = try EAppCloudSyncTransport(scope: scope("https://example.com/adbox"), session: session, maxResponseBytes: 128)
             await assertFailure(.responseTooLarge) { _ = try await transport.pull(cursor: 0, identity: self.identity) }
         }
     }
@@ -135,7 +135,7 @@ final class SyncTransportTests: XCTestCase, @unchecked Sendable {
         for page in invalid {
             let session = stub(Data("{\"code\":\"SUCCESS\",\"message\":\"ok\",\"data\":\(page)}".utf8))
             defer { session.invalidateAndCancel() }
-            let transport = try AppCloudSyncTransport(scope: scope("https://example.com/adbox"), session: session, maxResponseBytes: 65_536)
+            let transport = try EAppCloudSyncTransport(scope: scope("https://example.com/adbox"), session: session, maxResponseBytes: 65_536)
             await assertFailure(.invalidResponse) { _ = try await transport.pull(cursor: 1, identity: self.identity) }
         }
     }
@@ -151,7 +151,7 @@ final class SyncTransportTests: XCTestCase, @unchecked Sendable {
     func testRedactsTokenFromErrorsAndIdentityDescription() async throws {
         let session = stub(Data("{\"code\":\"unauthorized\",\"message\":\"rejected test-token\",\"data\":null}".utf8), status: 401)
         defer { session.invalidateAndCancel() }
-        let transport = try AppCloudSyncTransport(scope: scope("https://example.com/adbox"), session: session, maxResponseBytes: 1024)
+        let transport = try EAppCloudSyncTransport(scope: scope("https://example.com/adbox"), session: session, maxResponseBytes: 1024)
         do {
             _ = try await transport.pull(cursor: 0, identity: identity)
             XCTFail("应返回未授权错误")
@@ -169,7 +169,7 @@ final class SyncTransportTests: XCTestCase, @unchecked Sendable {
         let result = SyncPushResult(items: [.init(operationID: UUID(), record: record, replayed: true)], cursor: 1)
         let session = stub(try envelope(result))
         defer { session.invalidateAndCancel() }
-        let transport = try AppCloudSyncTransport(scope: scope("https://example.com/adbox"), session: session, maxResponseBytes: 1024)
+        let transport = try EAppCloudSyncTransport(scope: scope("https://example.com/adbox"), session: session, maxResponseBytes: 1024)
         let mutation = SyncMutation(operationID: operationID, recordID: recordID, baseVersion: 0, deleted: true, payload: nil)
         await assertFailure(.invalidResponse) { _ = try await transport.push(mutation, identity: self.identity) }
         let body = try XCTUnwrap(SyncStubProtocol.state.request?.httpBody)
@@ -184,7 +184,7 @@ final class SyncTransportTests: XCTestCase, @unchecked Sendable {
         let page = SyncPullPage(items: [], nextCursor: 0, hasMore: false)
         let session = stub(try envelope(page))
         defer { session.invalidateAndCancel() }
-        let transport = try AppCloudSyncTransport(scope: expectedScope, session: session, maxResponseBytes: 1024)
+        let transport = try EAppCloudSyncTransport(scope: expectedScope, session: session, maxResponseBytes: 1024)
         let contract: any SyncTransport = transport
         XCTAssertEqual(contract.scope, expectedScope)
         _ = try await transport.pull(cursor: 0, identity: identity)
@@ -199,7 +199,7 @@ final class SyncTransportTests: XCTestCase, @unchecked Sendable {
         let backendURL = URL(string: "https://example.com/adbox")!
         for scopedUser in [UUID(), Optional<UUID>.none] {
             let scope = SyncScope(backendURL: backendURL, appID: "adbox", userID: scopedUser)
-            let transport = try AppCloudSyncTransport(scope: scope, session: session, maxResponseBytes: 1024)
+            let transport = try EAppCloudSyncTransport(scope: scope, session: session, maxResponseBytes: 1024)
             await assertFailure(.invalidIdentity) { _ = try await transport.pull(cursor: 0, identity: self.identity) }
             let mutation = SyncMutation(operationID: operationID, recordID: recordID, baseVersion: 0, deleted: true, payload: nil)
             await assertFailure(.invalidIdentity) { _ = try await transport.push(mutation, identity: self.identity) }
@@ -211,7 +211,7 @@ final class SyncTransportTests: XCTestCase, @unchecked Sendable {
     func testRejectsUnboundedApplicationID() {
         for appID in ["", String(repeating: "a", count: 101)] {
             let scope = SyncScope(backendURL: URL(string: "https://example.com/adbox")!, appID: appID, userID: userID)
-            XCTAssertThrowsError(try AppCloudSyncTransport(scope: scope, session: .shared, maxResponseBytes: 1024))
+            XCTAssertThrowsError(try EAppCloudSyncTransport(scope: scope, session: .shared, maxResponseBytes: 1024))
         }
     }
 

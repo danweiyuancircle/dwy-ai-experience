@@ -4,11 +4,11 @@ import EIOSCore
 import PermissionsKit
 import PhotoLibraryPermission
 
-public extension IOSPermissions {
+public extension EIOSPermissions {
     /// 请求PhotoLibrary权限；宿主须提供系统要求的用途声明，拒绝或受限后不重复申请。
-    static var photoLibrary: PermissionClient {
+    static var photoLibrary: EPermissionClient {
         let permission = Permission.photoLibrary
-        return PermissionClient(id: "ios.photoLibrary", status: {
+        return EPermissionClient(id: "ios.photoLibrary", status: {
             switch permission.status {
             case .authorized: return .authorized
             case .denied: return .denied
@@ -18,7 +18,7 @@ public extension IOSPermissions {
             case .limited: return .limited
             case .unknown: return .unknown
             }
-        }, validate: { try IOSPermissions.validateUsageDescriptions(["NSPhotoLibraryUsageDescription"]) },
+        }, validate: { try EIOSPermissions.validateUsageDescriptions(["NSPhotoLibraryUsageDescription"]) },
         requestCompletion: { completion in permission.request(completion: completion) })
     }
 }

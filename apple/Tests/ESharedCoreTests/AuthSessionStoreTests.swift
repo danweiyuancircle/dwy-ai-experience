@@ -7,7 +7,7 @@ final class AuthSessionStoreTests: XCTestCase {
     func testAppleManagementProofUsesCurrentSessionAndServerNonce() async throws {
         let backend = BackendStub()
         let provider = AppleProviderStub()
-        let store = AuthSessionStore(backend: backend, tokenStore: TokenStoreStub(), deviceID: UUID())
+        let store = EAuthSessionStore(backend: backend, tokenStore: TokenStoreStub(), deviceID: UUID())
         try await store.signIn(email: "user@example.com", password: "password")
         let proof = try await store.prepareAppleReauthentication(provider: provider, purpose: .emailUpdate)
         XCTAssertEqual(backend.managementTokens, ["access"])
@@ -20,7 +20,7 @@ final class AuthSessionStoreTests: XCTestCase {
     func testAppleManagementChallengeCannotPresentAfterAccountLogout() async throws {
         let backend = BackendStub()
         let provider = AppleProviderStub()
-        let store = AuthSessionStore(backend: backend, tokenStore: TokenStoreStub(), deviceID: UUID())
+        let store = EAuthSessionStore(backend: backend, tokenStore: TokenStoreStub(), deviceID: UUID())
         try await store.signIn(email: "user@example.com", password: "password")
         backend.pauseAppleChallenge = true
         let task = Task { try await store.prepareAppleReauthentication(provider: provider, purpose: .emailUpdate) }
@@ -35,7 +35,7 @@ final class AuthSessionStoreTests: XCTestCase {
     func testCancelledAppleManagementAuthorizationDoesNotReturnProof() async throws {
         let backend = BackendStub()
         let provider = AppleProviderStub()
-        let store = AuthSessionStore(backend: backend, tokenStore: TokenStoreStub(), deviceID: UUID())
+        let store = EAuthSessionStore(backend: backend, tokenStore: TokenStoreStub(), deviceID: UUID())
         try await store.signIn(email: "user@example.com", password: "password")
         provider.pause = true
         let task = Task { try await store.prepareAppleReauthentication(provider: provider, purpose: .unlink) }
@@ -50,7 +50,7 @@ final class AuthSessionStoreTests: XCTestCase {
         let tokens = TokenStoreStub()
         let provider = AppleProviderStub()
         let deviceID = UUID()
-        let store = AuthSessionStore(backend: backend, tokenStore: tokens, deviceID: deviceID)
+        let store = EAuthSessionStore(backend: backend, tokenStore: tokens, deviceID: deviceID)
         try await store.signInWithApple(provider: provider)
         XCTAssertEqual(provider.nonces, ["raw-nonce"])
         XCTAssertEqual(backend.appleAuthorization?.identityToken, "apple-id-token")
@@ -67,7 +67,7 @@ final class AuthSessionStoreTests: XCTestCase {
         let backend = BackendStub()
         let provider = AppleProviderStub()
         provider.pause = true
-        let store = AuthSessionStore(backend: backend, tokenStore: TokenStoreStub(), deviceID: UUID())
+        let store = EAuthSessionStore(backend: backend, tokenStore: TokenStoreStub(), deviceID: UUID())
         let login = Task { try await store.signInWithApple(provider: provider) }
         while provider.continuation == nil { await Task.yield() }
         try await store.signInWithApple(provider: provider)
@@ -83,7 +83,7 @@ final class AuthSessionStoreTests: XCTestCase {
         let backend = BackendStub()
         backend.pauseAppleChallenge = true
         let provider = AppleProviderStub()
-        let store = AuthSessionStore(backend: backend, tokenStore: TokenStoreStub(), deviceID: UUID())
+        let store = EAuthSessionStore(backend: backend, tokenStore: TokenStoreStub(), deviceID: UUID())
         let login = Task { try await store.signInWithApple(provider: provider) }
         while backend.appleChallengeContinuation == nil { await Task.yield() }
         store.cancelPendingAuthentication()
@@ -97,7 +97,7 @@ final class AuthSessionStoreTests: XCTestCase {
         let backend = BackendStub()
         let provider = AppleProviderStub()
         provider.pause = true
-        let store = AuthSessionStore(backend: backend, tokenStore: TokenStoreStub(), deviceID: UUID())
+        let store = EAuthSessionStore(backend: backend, tokenStore: TokenStoreStub(), deviceID: UUID())
         let login = Task { try await store.signInWithApple(provider: provider) }
         while provider.continuation == nil { await Task.yield() }
         store.cancelPendingAuthentication()
@@ -111,7 +111,7 @@ final class AuthSessionStoreTests: XCTestCase {
         let backend = BackendStub()
         backend.pauseLogin = true
         let tokens = TokenStoreStub()
-        let store = AuthSessionStore(backend: backend, tokenStore: tokens, deviceID: UUID())
+        let store = EAuthSessionStore(backend: backend, tokenStore: tokens, deviceID: UUID())
         let login = Task { try await store.signInWithApple(provider: AppleProviderStub()) }
         while backend.loginContinuation == nil { await Task.yield() }
         try await store.signOut()
@@ -127,7 +127,7 @@ final class AuthSessionStoreTests: XCTestCase {
         backend.pauseLogin = true
         backend.logoutRejectsCancelledTask = true
         let tokens = TokenStoreStub()
-        let store = AuthSessionStore(backend: backend, tokenStore: tokens, deviceID: UUID())
+        let store = EAuthSessionStore(backend: backend, tokenStore: tokens, deviceID: UUID())
         let login = Task { try await store.signInWithApple(provider: AppleProviderStub()) }
         while backend.loginContinuation == nil { await Task.yield() }
         login.cancel()
@@ -143,13 +143,13 @@ final class AuthSessionStoreTests: XCTestCase {
         let backend = BackendStub()
         let tokens = TokenStoreStub()
         tokens.saveFails = true
-        let store = AuthSessionStore(backend: backend, tokenStore: tokens, deviceID: UUID())
+        let store = EAuthSessionStore(backend: backend, tokenStore: tokens, deviceID: UUID())
         do { try await store.signInWithApple(provider: AppleProviderStub()); XCTFail("Expected keychain failure") }
         catch AuthError.keychain {}
         XCTAssertNil(store.session)
         XCTAssertNil(tokens.token)
         XCTAssertEqual(backend.logoutTokens, ["access"])
-        let oldStore = AuthSessionStore(backend: GoogleOnlyBackend(), provider: ProviderStub(), tokenStore: TokenStoreStub(), deviceID: UUID())
+        let oldStore = EAuthSessionStore(backend: GoogleOnlyBackend(), provider: ProviderStub(), tokenStore: TokenStoreStub(), deviceID: UUID())
         do { try await oldStore.signInWithApple(provider: AppleProviderStub()); XCTFail("Expected absent Apple capability") }
         catch AuthError.invalidConfiguration {}
         try await oldStore.signIn()
@@ -161,7 +161,7 @@ final class AuthSessionStoreTests: XCTestCase {
         for action in ["list", "code", "bind", "unlink"] {
             let backend = BackendStub()
             let tokens = TokenStoreStub()
-            let store = AuthSessionStore(backend: backend, tokenStore: tokens, deviceID: UUID())
+            let store = EAuthSessionStore(backend: backend, tokenStore: tokens, deviceID: UUID())
             try await store.signIn(email: "a@example.com", password: "password")
             backend.pauseLogin = true
             let login = Task { try await store.signIn(email: "b@example.com", password: "password") }
@@ -186,7 +186,7 @@ final class AuthSessionStoreTests: XCTestCase {
     func testManagementResponseRejectsChangedSessionWithinSameGeneration() async throws {
         let backend = BackendStub()
         let tokens = TokenStoreStub()
-        let store = AuthSessionStore(backend: backend, tokenStore: tokens, deviceID: UUID())
+        let store = EAuthSessionStore(backend: backend, tokenStore: tokens, deviceID: UUID())
         try await store.signIn(email: "a@example.com", password: "password")
         backend.pauseManagement = true
         let listing = Task { try await store.listIdentities() }
@@ -203,7 +203,7 @@ final class AuthSessionStoreTests: XCTestCase {
     func testEmailUpdateInstallsRotatedSessionForSameUser() async throws {
         let backend = BackendStub()
         let tokens = TokenStoreStub()
-        let store = AuthSessionStore(backend: backend, tokenStore: tokens, deviceID: UUID())
+        let store = EAuthSessionStore(backend: backend, tokenStore: tokens, deviceID: UUID())
         try await store.signIn(email: "user@example.com", password: "password")
         let userID = backend.response.user.id
         backend.response = AuthTokenResponse(accessToken: "updated-access", refreshToken: "updated-refresh", expiresIn: 900, user: AuthUser(id: userID, email: "updated@example.com", displayName: nil))
@@ -217,7 +217,7 @@ final class AuthSessionStoreTests: XCTestCase {
     func testLateEmailUpdateCannotReplaceAnotherAccount() async throws {
         let backend = BackendStub()
         let tokens = TokenStoreStub()
-        let store = AuthSessionStore(backend: backend, tokenStore: tokens, deviceID: UUID())
+        let store = EAuthSessionStore(backend: backend, tokenStore: tokens, deviceID: UUID())
         try await store.signIn(email: "user@example.com", password: "password")
         let stale = backend.response
         backend.pauseUpdate = true
@@ -236,7 +236,7 @@ final class AuthSessionStoreTests: XCTestCase {
         let backend = BackendStub()
         let tokens = TokenStoreStub()
         let provider = ProviderStub()
-        let store = AuthSessionStore(backend: backend, provider: provider, tokenStore: tokens, deviceID: UUID())
+        let store = EAuthSessionStore(backend: backend, provider: provider, tokenStore: tokens, deviceID: UUID())
         try await store.signIn(email: "user@example.com", password: "password")
         try await store.resetPassword(email: "user@example.com", password: "password1234567", code: "012345", challengeID: "challenge")
         XCTAssertNil(store.session)
@@ -249,7 +249,7 @@ final class AuthSessionStoreTests: XCTestCase {
     func testFailedPasswordResetPreservesLocalSession() async throws {
         let backend = BackendStub()
         let tokens = TokenStoreStub()
-        let store = AuthSessionStore(backend: backend, tokenStore: tokens, deviceID: UUID())
+        let store = EAuthSessionStore(backend: backend, tokenStore: tokens, deviceID: UUID())
         try await store.signIn(email: "user@example.com", password: "password")
         backend.resetError = AuthError.server(code: "EMAIL_CODE_INVALID", message: "invalid")
         do { try await store.resetPassword(email: "user@example.com", password: "password1234567", code: "012345", challengeID: "challenge"); XCTFail("Expected reset failure") }
@@ -262,7 +262,7 @@ final class AuthSessionStoreTests: XCTestCase {
     func testSuccessfulResetReportsKeychainDeletionFailureAndClearsMemory() async throws {
         let backend = BackendStub()
         let tokens = TokenStoreStub()
-        let store = AuthSessionStore(backend: backend, tokenStore: tokens, deviceID: UUID())
+        let store = EAuthSessionStore(backend: backend, tokenStore: tokens, deviceID: UUID())
         try await store.signIn(email: "user@example.com", password: "password")
         tokens.deleteFails = true
         do { try await store.resetPassword(email: "user@example.com", password: "password1234567", code: "012345", challengeID: "challenge"); XCTFail("Expected storage failure") }
@@ -277,7 +277,7 @@ final class AuthSessionStoreTests: XCTestCase {
         let tokens = TokenStoreStub()
         tokens.token = "old-refresh"
         backend.pauseRefresh = true
-        let store = AuthSessionStore(backend: backend, tokenStore: tokens, deviceID: UUID())
+        let store = EAuthSessionStore(backend: backend, tokenStore: tokens, deviceID: UUID())
         let restore = Task { try await store.restore() }
         while backend.refreshContinuation == nil { await Task.yield() }
         try await store.resetPassword(email: "user@example.com", password: "password1234567", code: "012345", challengeID: "challenge")
@@ -297,7 +297,7 @@ final class AuthSessionStoreTests: XCTestCase {
         let stale = backend.response
         let tokens = TokenStoreStub()
         backend.pauseLogin = true
-        let store = AuthSessionStore(backend: backend, tokenStore: tokens, deviceID: UUID())
+        let store = EAuthSessionStore(backend: backend, tokenStore: tokens, deviceID: UUID())
         let login = Task { try await store.signIn(email: "user@example.com", password: "old-password") }
         while backend.loginContinuation == nil { await Task.yield() }
         try await store.resetPassword(email: "user@example.com", password: "password1234567", code: "012345", challengeID: "challenge")
@@ -315,7 +315,7 @@ final class AuthSessionStoreTests: XCTestCase {
         let backend = BackendStub()
         let tokens = TokenStoreStub()
         backend.pauseReset = true
-        let store = AuthSessionStore(backend: backend, tokenStore: tokens, deviceID: UUID())
+        let store = EAuthSessionStore(backend: backend, tokenStore: tokens, deviceID: UUID())
         let reset = Task { try await store.resetPassword(email: "user@example.com", password: "password1234567", code: "012345", challengeID: "challenge") }
         while backend.resetContinuation == nil { await Task.yield() }
         try await store.signIn(email: "user@example.com", password: "password1234567")
@@ -327,7 +327,7 @@ final class AuthSessionStoreTests: XCTestCase {
     }
 
     func testGoogleOnlyBackendRemainsCompatibleAndRejectsEmailConfiguration() async throws {
-        let store = AuthSessionStore(backend: GoogleOnlyBackend(), provider: ProviderStub(), tokenStore: TokenStoreStub(), deviceID: UUID())
+        let store = EAuthSessionStore(backend: GoogleOnlyBackend(), provider: ProviderStub(), tokenStore: TokenStoreStub(), deviceID: UUID())
         try await store.signIn()
         XCTAssertNotNil(store.session)
         do { try await store.signIn(email: "user@example.com", password: "password"); XCTFail("Missing email backend") }
@@ -338,7 +338,7 @@ final class AuthSessionStoreTests: XCTestCase {
         let backend = BackendStub()
         let tokens = TokenStoreStub()
         tokens.saveFails = true
-        let store = AuthSessionStore(backend: backend, tokenStore: tokens, deviceID: UUID())
+        let store = EAuthSessionStore(backend: backend, tokenStore: tokens, deviceID: UUID())
         do { try await store.register(email: "user@example.com", password: "password1234567", code: "012345", challengeID: "challenge"); XCTFail("Expected keychain failure") }
         catch let error as AuthRegistrationError {
             guard case AuthError.keychain = error.installationError else { return XCTFail("Expected original storage error") }
@@ -351,7 +351,7 @@ final class AuthSessionStoreTests: XCTestCase {
     func testCancelPendingAuthenticationInvalidatesLateEmailLogin() async throws {
         let backend = BackendStub()
         let tokens = TokenStoreStub()
-        let store = AuthSessionStore(backend: backend, tokenStore: tokens, deviceID: UUID())
+        let store = EAuthSessionStore(backend: backend, tokenStore: tokens, deviceID: UUID())
         try await store.signIn(email: "user@example.com", password: "password")
         backend.pauseLogin = true
         let login = Task { try await store.signIn(email: "other@example.com", password: "password") }
@@ -367,7 +367,7 @@ final class AuthSessionStoreTests: XCTestCase {
     func testEmailLoginAndRegistrationWorkWithoutGoogleAndInstallSession() async throws {
         let backend = BackendStub()
         let tokens = TokenStoreStub()
-        let store = AuthSessionStore(backend: backend, tokenStore: tokens, deviceID: UUID())
+        let store = EAuthSessionStore(backend: backend, tokenStore: tokens, deviceID: UUID())
         try await store.signIn(email: "user@example.com", password: "password")
         XCTAssertEqual(store.session?.accessToken, "access")
         XCTAssertEqual(tokens.token, "refresh")
@@ -382,7 +382,7 @@ final class AuthSessionStoreTests: XCTestCase {
         let backend = BackendStub()
         backend.pauseLogin = true
         let tokens = TokenStoreStub()
-        let store = AuthSessionStore(backend: backend, tokenStore: tokens, deviceID: UUID())
+        let store = EAuthSessionStore(backend: backend, tokenStore: tokens, deviceID: UUID())
         let registration = Task { try await store.register(email: "user@example.com", password: "password", code: "012345", challengeID: "challenge") }
         while backend.loginContinuation == nil { await Task.yield() }
         try await store.signOut()
@@ -400,7 +400,7 @@ final class AuthSessionStoreTests: XCTestCase {
         let backend = BackendStub()
         let tokens = TokenStoreStub()
         var now = Date(timeIntervalSince1970: 0)
-        let store = AuthSessionStore(backend: backend, tokenStore: tokens, deviceID: UUID(), now: { now })
+        let store = EAuthSessionStore(backend: backend, tokenStore: tokens, deviceID: UUID(), now: { now })
         try await store.signIn(email: "user@example.com", password: "password")
         now = Date(timeIntervalSince1970: 840)
         try await store.refreshIfNeeded()
@@ -414,7 +414,7 @@ final class AuthSessionStoreTests: XCTestCase {
         let backend = BackendStub()
         let tokens = TokenStoreStub()
         tokens.token = "persisted"
-        let store = AuthSessionStore(backend: backend, tokenStore: tokens, deviceID: UUID())
+        let store = EAuthSessionStore(backend: backend, tokenStore: tokens, deviceID: UUID())
         backend.refreshError = URLError(.notConnectedToInternet)
         do { try await store.refreshIfNeeded(); XCTFail("Expected temporary failure") } catch {}
         XCTAssertEqual(tokens.token, "persisted")
@@ -426,7 +426,7 @@ final class AuthSessionStoreTests: XCTestCase {
 
     func testSendCodeAndResetDoNotInstallSession() async throws {
         let tokens = TokenStoreStub()
-        let store = AuthSessionStore(backend: BackendStub(), tokenStore: tokens, deviceID: UUID())
+        let store = EAuthSessionStore(backend: BackendStub(), tokenStore: tokens, deviceID: UUID())
         let challenge = try await store.sendEmailCode(email: "user@example.com", purpose: .register)
         XCTAssertEqual(challenge.challengeID, "challenge")
         try await store.resetPassword(email: "user@example.com", password: "password", code: "012345", challengeID: challenge.challengeID)
@@ -439,7 +439,7 @@ final class AuthSessionStoreTests: XCTestCase {
         backend.logoutFails = true
         let tokens = TokenStoreStub()
         tokens.saveFails = true
-        let store = AuthSessionStore(backend: backend, tokenStore: tokens, deviceID: UUID())
+        let store = EAuthSessionStore(backend: backend, tokenStore: tokens, deviceID: UUID())
         do { try await store.register(email: "user@example.com", password: "password1234567", code: "012345", challengeID: "challenge"); XCTFail("Expected registration installation error") }
         catch let error as AuthRegistrationError {
             let cleanup = try XCTUnwrap(error.installationError as? AuthCleanupError)
@@ -452,7 +452,7 @@ final class AuthSessionStoreTests: XCTestCase {
 
     func testRegistrationBackendFailuresAreNotReportedAsCompletedRegistration() async throws {
         let backend = BackendStub()
-        let store = AuthSessionStore(backend: backend, tokenStore: TokenStoreStub(), deviceID: UUID())
+        let store = EAuthSessionStore(backend: backend, tokenStore: TokenStoreStub(), deviceID: UUID())
         backend.registerError = URLError(.timedOut)
         do { try await store.register(email: "user@example.com", password: "password1234567", code: "012345", challengeID: "challenge"); XCTFail("Expected network failure") }
         catch is URLError {}
@@ -465,7 +465,7 @@ final class AuthSessionStoreTests: XCTestCase {
     func testLoginUsesBackendIdentityAndOnlyPersistsRefreshToken() async throws {
         let backend = BackendStub()
         let tokens = TokenStoreStub()
-        let store = AuthSessionStore(backend: backend, provider: ProviderStub(), tokenStore: tokens, deviceID: UUID())
+        let store = EAuthSessionStore(backend: backend, provider: ProviderStub(), tokenStore: tokens, deviceID: UUID())
         try await store.signIn()
         XCTAssertEqual(store.session?.user.id, backend.response.user.id)
         XCTAssertEqual(store.session?.accessToken, "access")
@@ -476,7 +476,7 @@ final class AuthSessionStoreTests: XCTestCase {
         let backend = BackendStub()
         let tokens = TokenStoreStub()
         tokens.token = "old"
-        let store = AuthSessionStore(backend: backend, provider: ProviderStub(), tokenStore: tokens, deviceID: UUID())
+        let store = EAuthSessionStore(backend: backend, provider: ProviderStub(), tokenStore: tokens, deviceID: UUID())
         try await store.restore()
         XCTAssertEqual(backend.receivedRefreshTokens, ["old"])
         XCTAssertEqual(tokens.token, "refresh")
@@ -486,7 +486,7 @@ final class AuthSessionStoreTests: XCTestCase {
         let backend = BackendStub()
         let tokens = TokenStoreStub()
         let provider = ProviderStub()
-        let store = AuthSessionStore(backend: backend, provider: provider, tokenStore: tokens, deviceID: UUID())
+        let store = EAuthSessionStore(backend: backend, provider: provider, tokenStore: tokens, deviceID: UUID())
         try await store.signIn()
         backend.logoutFails = true
         do { try await store.signOut(); XCTFail("Expected network failure") } catch {}
@@ -500,7 +500,7 @@ final class AuthSessionStoreTests: XCTestCase {
         let backend = BackendStub()
         backend.pauseLogin = true
         let tokens = TokenStoreStub()
-        let store = AuthSessionStore(backend: backend, provider: ProviderStub(), tokenStore: tokens, deviceID: UUID())
+        let store = EAuthSessionStore(backend: backend, provider: ProviderStub(), tokenStore: tokens, deviceID: UUID())
         let login = Task { try await store.signIn() }
         while backend.loginContinuation == nil { await Task.yield() }
         try await store.signOut()
@@ -516,7 +516,7 @@ final class AuthSessionStoreTests: XCTestCase {
         let tokens = TokenStoreStub()
         tokens.token = "old"
         backend.pauseRefresh = true
-        let store = AuthSessionStore(backend: backend, provider: ProviderStub(), tokenStore: tokens, deviceID: UUID())
+        let store = EAuthSessionStore(backend: backend, provider: ProviderStub(), tokenStore: tokens, deviceID: UUID())
         let first = Task { try await store.refreshIfNeeded() }
         while backend.refreshContinuation == nil { await Task.yield() }
         let second = Task { try await store.refreshIfNeeded() }
@@ -532,7 +532,7 @@ final class AuthSessionStoreTests: XCTestCase {
         let tokens = TokenStoreStub()
         tokens.token = "old"
         backend.pauseRefresh = true
-        let store = AuthSessionStore(backend: backend, provider: ProviderStub(), tokenStore: tokens, deviceID: UUID())
+        let store = EAuthSessionStore(backend: backend, provider: ProviderStub(), tokenStore: tokens, deviceID: UUID())
         let refresh = Task { try await store.refresh() }
         while backend.refreshContinuation == nil { await Task.yield() }
         try await store.signOut()
@@ -546,7 +546,7 @@ final class AuthSessionStoreTests: XCTestCase {
     func testLogoutRevokesRotatedTokenWhenOldAccessAlreadyInvalid() async throws {
         let backend = BackendStub()
         let tokens = TokenStoreStub()
-        let store = AuthSessionStore(backend: backend, provider: ProviderStub(), tokenStore: tokens, deviceID: UUID())
+        let store = EAuthSessionStore(backend: backend, provider: ProviderStub(), tokenStore: tokens, deviceID: UUID())
         try await store.signIn()
         backend.response = AuthTokenResponse(accessToken: "rotated-access", refreshToken: "rotated-refresh", expiresIn: 900, user: backend.response.user)
         backend.pauseRefresh = true
@@ -564,7 +564,7 @@ final class AuthSessionStoreTests: XCTestCase {
     func testKeychainDeleteFailureStillAttemptsServerRevocation() async throws {
         let backend = BackendStub()
         let tokens = TokenStoreStub()
-        let store = AuthSessionStore(backend: backend, provider: ProviderStub(), tokenStore: tokens, deviceID: UUID())
+        let store = EAuthSessionStore(backend: backend, provider: ProviderStub(), tokenStore: tokens, deviceID: UUID())
         try await store.signIn()
         tokens.deleteFails = true
         do { try await store.signOut(); XCTFail("Expected storage failure") } catch {}
@@ -576,7 +576,7 @@ final class AuthSessionStoreTests: XCTestCase {
         let backend = BackendStub()
         let tokens = TokenStoreStub()
         tokens.saveFails = true
-        let store = AuthSessionStore(backend: backend, provider: ProviderStub(), tokenStore: tokens, deviceID: UUID())
+        let store = EAuthSessionStore(backend: backend, provider: ProviderStub(), tokenStore: tokens, deviceID: UUID())
         do { try await store.signIn(); XCTFail("Expected storage failure") } catch {}
         XCTAssertEqual(backend.logoutTokens, ["access"])
         XCTAssertNil(store.session)
@@ -585,7 +585,7 @@ final class AuthSessionStoreTests: XCTestCase {
     func testPermanentlyInvalidRefreshClearsLocalSession() async throws {
         let backend = BackendStub()
         let tokens = TokenStoreStub()
-        let store = AuthSessionStore(backend: backend, provider: ProviderStub(), tokenStore: tokens, deviceID: UUID())
+        let store = EAuthSessionStore(backend: backend, provider: ProviderStub(), tokenStore: tokens, deviceID: UUID())
         try await store.signIn()
         backend.refreshError = AuthError.server(code: "REFRESH_TOKEN_INVALID", message: "expired")
         do { try await store.refresh(); XCTFail("Expected invalid refresh") } catch {}

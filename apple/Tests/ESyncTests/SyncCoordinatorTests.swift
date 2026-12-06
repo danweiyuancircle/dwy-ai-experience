@@ -10,17 +10,17 @@ final class SyncCoordinatorTests: XCTestCase, @unchecked Sendable {
         guard !value.text.isEmpty else { throw SyncError.invalidPayload("empty note") }
     }
 
-    private func store(userID: UUID?) throws -> SyncStore {
-        try SyncStore(
+    private func store(userID: UUID?) throws -> ESyncStore {
+        try ESyncStore(
             directory: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString),
             scope: SyncScope(backendURL: URL(string: "https://example.com/adbox")!, appID: "adbox", userID: userID),
             schemas: [schema.erased]
         )
     }
 
-    private func coordinator(_ store: SyncStore, _ server: CoordinatorTestServer, deviceID: UUID = UUID()) throws -> SyncCoordinator {
+    private func coordinator(_ store: ESyncStore, _ server: CoordinatorTestServer, deviceID: UUID = UUID()) throws -> ESyncCoordinator {
         let identity = SyncIdentity(userID: userID, deviceID: deviceID, accessToken: "test-access")
-        return SyncCoordinator(store: store, transport: server, identityProvider: { _ in identity },
+        return ESyncCoordinator(store: store, transport: server, identityProvider: { _ in identity },
                                retryPolicy: try SyncRetryPolicy(maximumAttempts: 3, initialDelay: 0.001, maximumDelay: 0.01))
     }
 
@@ -71,14 +71,14 @@ final class SyncCoordinatorTests: XCTestCase, @unchecked Sendable {
         await server.dropNextResponse()
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         let scope = SyncScope(backendURL: URL(string: "https://example.com/adbox")!, appID: "adbox", userID: userID)
-        let firstStore = try SyncStore(directory: directory, scope: scope, schemas: [schema.erased])
+        let firstStore = try ESyncStore(directory: directory, scope: scope, schemas: [schema.erased])
         let device = UUID(), id = UUID()
         try await firstStore.save(SyncDocument(id: id, payload: Note(text: "once")), using: schema)
         do {
             try await coordinator(firstStore, server, deviceID: device).synchronize()
             XCTFail("响应丢失应向显式调用者报告")
         } catch let error as URLError { XCTAssertEqual(error.code, .networkConnectionLost) }
-        let reopened = try SyncStore(directory: directory, scope: scope, schemas: [schema.erased])
+        let reopened = try ESyncStore(directory: directory, scope: scope, schemas: [schema.erased])
         try await coordinator(reopened, server, deviceID: device).synchronize()
         let record = await server.record(id)
         let state = try await reopened.snapshot()
@@ -179,7 +179,7 @@ final class SyncCoordinatorTests: XCTestCase, @unchecked Sendable {
         await server.requireFreshToken()
         let store = try store(userID: userID), id = UUID(), device = UUID(), user = userID
         try await store.save(SyncDocument(id: id, payload: Note(text: "authenticated")), using: schema)
-        let sync = SyncCoordinator(store: store, transport: server, identityProvider: { force in
+        let sync = ESyncCoordinator(store: store, transport: server, identityProvider: { force in
             if force { await refreshes.increment() }
             return SyncIdentity(userID: user, deviceID: device, accessToken: force ? "fresh" : "expired")
         }, retryPolicy: try SyncRetryPolicy(maximumAttempts: 2, initialDelay: 0.001, maximumDelay: 0.01))
@@ -193,7 +193,7 @@ final class SyncCoordinatorTests: XCTestCase, @unchecked Sendable {
     func testGuestRemainsLocalWithoutRequestingIdentity() async throws {
         let server = CoordinatorTestServer(), store = try store(userID: nil), id = UUID()
         try await store.save(SyncDocument(id: id, payload: Note(text: "guest")), using: schema)
-        let sync = SyncCoordinator(store: store, transport: server, identityProvider: { _ in
+        let sync = ESyncCoordinator(store: store, transport: server, identityProvider: { _ in
             XCTFail("游客不应请求凭据")
             throw SyncError.scopeMismatch
         }, retryPolicy: try SyncRetryPolicy(maximumAttempts: 1, initialDelay: 0, maximumDelay: 0))
@@ -206,7 +206,7 @@ final class SyncCoordinatorTests: XCTestCase, @unchecked Sendable {
         let server = CoordinatorTestServer(), store = try store(userID: userID), id = UUID()
         try await store.save(SyncDocument(id: id, payload: Note(text: "private")), using: schema)
         let wrong = SyncIdentity(userID: UUID(), deviceID: UUID(), accessToken: "wrong")
-        let sync = SyncCoordinator(store: store, transport: server, identityProvider: { _ in wrong },
+        let sync = ESyncCoordinator(store: store, transport: server, identityProvider: { _ in wrong },
                                    retryPolicy: try SyncRetryPolicy(maximumAttempts: 1, initialDelay: 0, maximumDelay: 0))
         do { try await sync.synchronize(); XCTFail("跨账号必须拒绝") }
         catch SyncError.scopeMismatch { }
@@ -241,7 +241,7 @@ final class SyncCoordinatorTests: XCTestCase, @unchecked Sendable {
         await server.rejectPushes(code: "temporarily_unavailable", status: 503, retryAfter: 2)
         let store = try store(userID: userID), id = UUID(), user = userID, device = UUID()
         try await store.save(SyncDocument(id: id, payload: Note(text: "preserve")), using: schema)
-        let sync = SyncCoordinator(store: store, transport: server, identityProvider: { _ in
+        let sync = ESyncCoordinator(store: store, transport: server, identityProvider: { _ in
             SyncIdentity(userID: user, deviceID: device, accessToken: "test-access")
         }, retryPolicy: try SyncRetryPolicy(maximumAttempts: 3, initialDelay: 0.01, maximumDelay: 0.1),
         sleep: { duration in await delays.record(duration) })
@@ -313,7 +313,7 @@ final class SyncCoordinatorTests: XCTestCase, @unchecked Sendable {
         await server.dropNextResponse()
         await server.blockNextResponse(on: response)
         try store.saveLocally(.init(id: UUID(), payload: Note(text: "first")), using: schema)
-        let sync = SyncCoordinator(store: store, transport: server, identityProvider: { _ in
+        let sync = ESyncCoordinator(store: store, transport: server, identityProvider: { _ in
             SyncIdentity(userID: user, deviceID: device, accessToken: "test-access")
         }, retryPolicy: try SyncRetryPolicy(maximumAttempts: 3, initialDelay: 0, maximumDelay: 0),
         sleep: { _ in await retry.arriveAndWait() })
@@ -349,7 +349,7 @@ final class SyncCoordinatorTests: XCTestCase, @unchecked Sendable {
                                 payload: ["kind": .string("note"), "text": .string("remote")])
         try await store.apply(.init(items: [remote], nextCursor: 2, hasMore: false))
         try store.saveLocally(.init(id: UUID(), payload: Note(text: "pending")), using: schema)
-        let sync = SyncCoordinator(store: store, transport: server, identityProvider: { _ in throw URLError(.notConnectedToInternet) },
+        let sync = ESyncCoordinator(store: store, transport: server, identityProvider: { _ in throw URLError(.notConnectedToInternet) },
                                    retryPolicy: try SyncRetryPolicy(maximumAttempts: 1, initialDelay: 0, maximumDelay: 0))
         do { try await sync.synchronize(); XCTFail("离线身份错误必须反馈") }
         catch let error as URLError { XCTAssertEqual(error.code, .notConnectedToInternet) }

@@ -4,11 +4,11 @@ import EIOSCore
 import PermissionsKit
 import TrackingPermission
 
-public extension IOSPermissions {
+public extension EIOSPermissions {
     /// 请求Tracking权限；宿主须提供系统要求的用途声明，拒绝或受限后不重复申请。
-    static var tracking: PermissionClient {
+    static var tracking: EPermissionClient {
         let permission = Permission.tracking
-        return PermissionClient(id: "ios.tracking", status: {
+        return EPermissionClient(id: "ios.tracking", status: {
             switch permission.status {
             case .authorized: return .authorized
             case .denied: return .denied
@@ -18,7 +18,7 @@ public extension IOSPermissions {
             case .limited: return .limited
             case .unknown: return .unknown
             }
-        }, validate: { try IOSPermissions.validateUsageDescriptions(["NSUserTrackingUsageDescription"]) },
+        }, validate: { try EIOSPermissions.validateUsageDescriptions(["NSUserTrackingUsageDescription"]) },
         requestCompletion: { completion in permission.request(completion: completion) })
     }
 }
