@@ -41,6 +41,8 @@ Compact instructions for OpenCode sessions working in `dwy-shared`.
 - 图标默认优先使用成熟且稳定的图标库（如 `lucide-vue-next`、`heroicons`、`@iconify/vue`、`@tabler/icons` 等）。禁止使用 emoji 作为功能性图标或状态标识。
 - 开发 iOS 和 Android 客户端时，默认按全面屏/刘海屏适配处理，优先基于安全区域和自适应布局而非固定边距。
 
+正式代码与测试代码均禁止提交临时假实现、伪造成功、跳过鉴权或校验的调试旁路。提交前检查实际执行路径；移除临时代码时保留对应行为的验证。
+
 ## Developer Commands
 
 ### One-time setup
