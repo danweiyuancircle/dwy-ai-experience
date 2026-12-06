@@ -29,6 +29,7 @@
 | 次要按钮 | `bg-secondary text-secondary-foreground` | 次要操作 |
 | 卡片背景 | `bg-card text-card-foreground` | 卡片容器 |
 | 危险/错误 | `text-destructive` / `bg-destructive` | 删除、错误 |
+| 状态提示 | `bg-success text-success-foreground`、`bg-warning text-warning-foreground`、`bg-info text-info-foreground`、`bg-error text-error-foreground` | 基础库内置亮暗配色，身份标签另用 `identity`。后台优先直接用 `StatusBadge`。 |
 | 边框 | `border-border` | 统一边框色 |
 | 输入框边框 | `border-input` | 表单控件 |
 | 聚焦环 | `ring-ring` | focus 状态 |
@@ -86,9 +87,16 @@ neutral（默认）| blue | green | rose | orange | violet | slate
 | 卡片内边距 | `p-4` 或 `p-6` | 16px 或 24px |
 | 表单项间距 | `space-y-4` | 16px |
 | 按钮间距 | `gap-2` | 8px |
+| 同组筛选工具栏 | `flex flex-wrap items-center gap-2` | 下拉框、搜索框、查询按钮的可见边框之间统一留 8px，换行也保留 8px |
 | 紧凑元素间距 | `gap-1` | 4px |
 
-### 按钮放置
+由工具栏容器统一设置间距。给表单项预留宽度时，让内部控件填满该宽度；不额外给单个控件加横向 margin。同组筛选项靠起点排列，只有独立的页面操作区（如新建、导出）才靠另一端对齐。
+
+### 按钮选择与放置
+
+- 保存、发布、确认删除等业务操作显示动词文字；工具栏可给文字配图标。同一操作组保持一致。
+- 关闭、帮助、更多操作等含义明确的工具可用纯图标，提供具体的 `aria-label`；行内高频操作直接显示文字，其余收进菜单。
+- `EButton` 省略 `size` 时跟随 `EConfigProvider.size`。显式 `icon`、`icon-sm`、`icon-lg` 保持方形尺寸。
 
 - 表单/弹窗的操作按钮**右对齐**：`flex justify-end gap-2`
 - 次要操作在前（左），主操作在后（右）
@@ -133,8 +141,10 @@ neutral（默认）| blue | green | rose | orange | violet | slate
 
 ### 表格页
 
+管理系统优先组合 `@dwydev/admin-kit/components` 的 `PagedTable`、`RecordSearch` 和 `StatusBadge`。查询控件放 `#toolbar`，页面操作放 `#actions`。将已提交的筛选条件传成 `filtered`，查询失败使用 `RequestFeedback` 提供重试。下例适用于仅依赖 EUI 的页面。
+
 ```vue
-<!-- 标准 CRUD 列表页 -->
+<!-- 直接使用 EUI 的列表页 -->
 <div class="flex flex-col gap-6 p-6">
   <!-- 筛选栏 -->
   <EForm inline :model="filters">
@@ -192,7 +202,8 @@ neutral（默认）| blue | green | rose | orange | violet | slate
 | 操作 | 反馈方式 |
 |------|---------|
 | 表单提交成功 | `toast.success('保存成功')` 或 `useMessage().success()` |
-| 表单提交失败 | 字段级错误提示（EForm 自动处理） |
+| 字段校验失败 | 在对应字段显示错误并保留输入 |
+| 提交请求失败 | 在当前操作区说明失败原因，保留输入供重试 |
 | 删除确认 | `<EConfirmDialog type="warning">` |
 | 异步加载 | `<ETable :loading="true">` 或 `<ESkeleton>` |
 | 空数据 | `<EEmpty>` |

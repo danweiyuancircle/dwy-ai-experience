@@ -7,17 +7,17 @@
 /** 七档语义色。浅底深字，表格里不刺眼。 */
 export const STATUS_TONE = {
   /** 需要和普通身份分开的那一档。不表示生效。 */
-  identity: 'border-transparent bg-indigo-100 text-indigo-800',
+  identity: 'border-transparent bg-identity text-identity-foreground',
   /** 默认身份，以及说不清的状态。 */
   neutral: 'border-transparent bg-secondary text-secondary-foreground',
   /** 正在生效，或已经完成。 */
-  active: 'border-transparent bg-emerald-100 text-emerald-800',
+  active: 'border-transparent bg-success text-success-foreground',
   /** 还没完成。 */
-  pending: 'border-transparent bg-amber-100 text-amber-900',
+  pending: 'border-transparent bg-warning text-warning-foreground',
   /** 人为关掉，记录还在，可以恢复。 */
-  stopped: 'border-transparent bg-rose-100 text-rose-800',
+  stopped: 'border-transparent bg-error text-error-foreground',
   /** 出错。 */
-  error: 'border-transparent bg-destructive text-white',
+  error: 'border-transparent bg-error-foreground text-error',
   /** 单独一档，不并进成功或失败。 */
   refund: 'border-border bg-transparent text-foreground',
 } as const

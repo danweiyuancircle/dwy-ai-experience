@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { X, Plus, Settings, AlertTriangle, HelpCircle } from 'lucide-vue-next'
+import { X, Plus, Settings, HelpCircle } from 'lucide-vue-next'
 import DemoBlock from '../components/DemoBlock.vue'
 import ComponentDoc from '../components/ComponentDoc.vue'
 import PropsTable from '../components/PropsTable.vue'
@@ -30,7 +30,7 @@ const tocItems = [
 
 const propsData = [
   { name: 'variant', type: "'default' | 'destructive' | 'outline' | 'secondary' | 'ghost' | 'link'", default: "'default'", description: '按钮变体样式' },
-  { name: 'size', type: "'default' | 'sm' | 'lg' | 'icon' | 'icon-sm' | 'icon-lg'", default: "'default'", description: '按钮尺寸' },
+  { name: 'size', type: "'default' | 'sm' | 'lg' | 'icon' | 'icon-sm' | 'icon-lg'", default: "'default'", description: '省略时跟随 EConfigProvider，显式尺寸优先' },
   { name: 'loading', type: 'boolean', default: 'false', description: '加载状态，禁用点击并显示 spinner' },
   { name: 'disabled', type: 'boolean', default: 'false', description: '是否禁用' },
   { name: 'as', type: 'string | Component', default: "'button'", description: '渲染的 HTML 标签或组件' },
@@ -132,14 +132,13 @@ const slotsData = [
       <DemoBlock
         title="图标按钮"
         description="使用 icon / icon-sm / icon-lg 尺寸创建正方形图标按钮"
-        code='<EButton size="icon" variant="outline"><X /></EButton>'
+        code='<EButton size="icon" variant="outline" aria-label="关闭"><X /></EButton>'
       >
         <div class="flex flex-wrap gap-3 items-center">
-          <EButton size="icon" variant="outline"><X class="size-4" /></EButton>
-          <EButton size="icon-sm"><Plus class="size-4" /></EButton>
-          <EButton size="icon-lg" variant="secondary"><Settings class="size-4" /></EButton>
-          <EButton size="icon-lg" variant="destructive"><AlertTriangle class="size-4" /></EButton>
-          <EButton size="icon" variant="ghost"><HelpCircle class="size-4" /></EButton>
+          <EButton size="icon" variant="outline" aria-label="关闭"><X class="size-4" /></EButton>
+          <EButton size="icon-sm" aria-label="新建"><Plus class="size-4" /></EButton>
+          <EButton size="icon-lg" variant="secondary" aria-label="设置"><Settings class="size-4" /></EButton>
+          <EButton size="icon" variant="ghost" aria-label="帮助"><HelpCircle class="size-4" /></EButton>
         </div>
       </DemoBlock>
     </section>

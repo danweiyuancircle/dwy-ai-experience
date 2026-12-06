@@ -32,18 +32,18 @@ const typeConfig = computed(() => {
   const configs = {
     info: {
       icon: Info,
-      iconClass: 'text-blue-500',
+      iconClass: 'text-info-foreground',
       confirmClass: 'bg-primary hover:bg-primary/90',
     },
     warning: {
       icon: AlertTriangle,
-      iconClass: 'text-yellow-500',
-      confirmClass: 'bg-yellow-500 hover:bg-yellow-500/90 text-white',
+      iconClass: 'text-warning-foreground',
+      confirmClass: 'bg-warning-foreground text-warning hover:bg-warning-foreground/90',
     },
     error: {
       icon: XCircle,
       iconClass: 'text-destructive',
-      confirmClass: 'bg-destructive hover:bg-destructive/90',
+      confirmClass: 'bg-error-foreground text-error hover:bg-error-foreground/90',
     },
   }
   return configs[props.type]

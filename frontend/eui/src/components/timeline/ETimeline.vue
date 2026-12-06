@@ -22,9 +22,9 @@ const displayItems = computed(() =>
  */
 function dotColor(type?: TimelineItem['type']) {
   switch (type) {
-    case 'success': return 'bg-green-500'
-    case 'warning': return 'bg-yellow-500'
-    case 'danger': return 'bg-red-500'
+    case 'success': return 'bg-success-foreground'
+    case 'warning': return 'bg-warning-foreground'
+    case 'danger': return 'bg-destructive'
     default: return 'bg-primary'
   }
 }

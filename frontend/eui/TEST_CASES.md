@@ -98,9 +98,11 @@
 
 ---
 
-## 4. EButton 组件（12 个）
+## 4. EButton 组件（13 个）
 
-`src/components/button/EButton.test.ts`
+`frontend/eui/tests/components/button.test.ts`
+
+全局尺寸从 sm 切换至 lg 时默认按钮响应更新，显式 icon 尺寸保持方形。
 
 ### 渲染
 

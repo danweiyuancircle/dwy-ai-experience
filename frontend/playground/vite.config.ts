@@ -13,6 +13,7 @@ export default defineConfig({
       '@dwydev/eui': resolve(__dirname, '../eui/src/index.ts'),
       '@dwydev/ekit': resolve(__dirname, '../ekit/src/index.ts'),
       // 开发期直连源码，免先 build admin
+      '@dwydev/admin-kit/components': resolve(__dirname, '../eadmin/src/components/index.ts'),
       '@dwydev/admin-kit': resolve(__dirname, '../eadmin/src/index.ts'),
       '@': resolve(__dirname, '../eui/src'),
     },

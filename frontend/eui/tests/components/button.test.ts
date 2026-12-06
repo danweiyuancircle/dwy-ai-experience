@@ -1,8 +1,21 @@
 import { mount } from '@vue/test-utils'
 import { describe, it, expect } from 'vitest'
+import { h } from 'vue'
+import EConfigProvider from '@/components/config-provider/EConfigProvider.vue'
 import EButton from '@/components/button/EButton.vue'
 
 describe('EButton', () => {
+  it('inherits reactive provider size and preserves explicit icon size', async () => {
+    const wrapper = mount(EConfigProvider, {
+      props: { size: 'sm' },
+      slots: { default: () => [h(EButton), h(EButton, { size: 'icon' })] },
+    })
+    expect(wrapper.findAll('button')[0].classes()).toContain('h-8')
+    await wrapper.setProps({ size: 'lg' })
+    expect(wrapper.findAll('button')[0].classes()).toContain('h-10')
+    expect(wrapper.findAll('button')[1].classes()).toContain('size-9')
+  })
+
   it('renders a button element by default', () => {
     const wrapper = mount(EButton, { slots: { default: 'Click me' } })
     expect(wrapper.find('button').exists()).toBe(true)

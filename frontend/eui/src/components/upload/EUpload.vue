@@ -240,8 +240,8 @@ function getStatusIcon(status: UploadFile['status']) {
 function getStatusColor(status: UploadFile['status']) {
   return {
     ready: 'text-muted-foreground',
-    uploading: 'text-blue-500 animate-spin',
-    success: 'text-green-500',
+    uploading: 'text-info-foreground animate-spin',
+    success: 'text-success-foreground',
     error: 'text-destructive',
   }[status]
 }

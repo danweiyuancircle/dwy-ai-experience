@@ -60,7 +60,7 @@ describe('ETimeline', () => {
       props: { items: [{ title: 'OK', type: 'success' as const }] },
     })
     const dot = wrapper.find('.rounded-full')
-    expect(dot.classes()).toContain('bg-green-500')
+    expect(dot.classes()).toContain('bg-success-foreground')
   })
 
   it('applies warning dot color for warning type', () => {
@@ -68,7 +68,7 @@ describe('ETimeline', () => {
       props: { items: [{ title: 'Warn', type: 'warning' as const }] },
     })
     const dot = wrapper.find('.rounded-full')
-    expect(dot.classes()).toContain('bg-yellow-500')
+    expect(dot.classes()).toContain('bg-warning-foreground')
   })
 
   it('applies danger dot color for danger type', () => {
@@ -76,7 +76,7 @@ describe('ETimeline', () => {
       props: { items: [{ title: 'Err', type: 'danger' as const }] },
     })
     const dot = wrapper.find('.rounded-full')
-    expect(dot.classes()).toContain('bg-red-500')
+    expect(dot.classes()).toContain('bg-destructive')
   })
 
   it('applies default (primary) dot color when no type', () => {

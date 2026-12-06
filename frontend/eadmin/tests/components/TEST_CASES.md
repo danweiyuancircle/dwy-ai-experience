@@ -11,7 +11,7 @@
 | `frontend/eadmin/tests/components/confirm-then/confirmThen.test.ts` | 取消时不执行，也不提示；成功用固定文案提示；成功文案可以用返回值拼；失败用抛出值生成文案，并且不再向上抛 |
 | `frontend/eadmin/tests/components/data-overview/DataOverview.test.ts` | 按无标题指标、分组、入口、插槽、说明排列；空的指标和入口不留空栅格 |
 | `frontend/eadmin/tests/components/metric-grid/MetricGrid.test.ts` | 默认三列，容器包在栅格外面；两列停在两列，五列再到 72rem |
-| `frontend/eadmin/tests/components/paged-table/PagedTable.eui.test.ts` | 展示当前行并从真实分页按钮提交下一页；实际横向溢出才显示滑动提示，滚动区可键盘聚焦且关联提示；固定操作列和单元格插槽透传 |
+| `frontend/eadmin/tests/components/paged-table/PagedTable.eui.test.ts` | 区分加载、无记录和筛选无结果；展示当前行并从真实分页按钮提交下一页；实际横向溢出才显示滑动提示，滚动区可键盘聚焦且关联提示；固定操作列和单元格插槽透传 |
 | `frontend/eadmin/tests/components/paged-table/PagedTable.test.ts` | 操作槽靠右，不进表格；顶栏按钮留在表格外，单元格插槽进表格；total 大于 0 时分页带默认每页条数；省略每页条数时使用统一默认值 50；没有行时不渲染表格和列名，空态仍在；加载中且没有行时只留加载圈；没写空态时用暂无数据；不传 total 时不渲染分页；翻页和改每页条数原样抛出；表头排序和行点击原样抛出；fill 关掉时表格区不占满剩余高度；showTotal 可关 |
 | `frontend/eadmin/tests/components/record-board/RecordBoard.test.ts` | 四区按说明、筛选、汇总、明细排列；没传说明和汇总时不渲染这两区；展示标签和值，danger 才强调数值 |
 | `frontend/eadmin/tests/components/record-code/RecordCode.test.ts` | 有单号时等宽显示，空值用淡色破折号 |

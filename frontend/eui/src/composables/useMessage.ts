@@ -48,10 +48,10 @@ function showMessage(options: MessageOptions | string) {
   container.appendChild(el)
 
   const typeColors: Record<string, string> = {
-    success: 'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950 dark:text-emerald-200 dark:border-emerald-800',
-    warning: 'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950 dark:text-amber-200 dark:border-amber-800',
-    error: 'bg-red-50 text-red-800 border-red-200 dark:bg-red-950 dark:text-red-200 dark:border-red-800',
-    info: 'bg-blue-50 text-blue-800 border-blue-200 dark:bg-blue-950 dark:text-blue-200 dark:border-blue-800',
+    success: 'bg-success text-success-foreground border-success-foreground/20',
+    warning: 'bg-warning text-warning-foreground border-warning-foreground/20',
+    error: 'bg-error text-error-foreground border-error-foreground/20',
+    info: 'bg-info text-info-foreground border-info-foreground/20',
   }
 
   const colorClass = typeColors[opts.type ?? 'info']

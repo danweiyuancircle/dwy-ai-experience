@@ -21,6 +21,8 @@ const props = withDefaults(
      * 用 any：各页行接口不同，收窄后页面回调无法再传进来。
      */
     data?: readonly any[]
+    /** 当前结果是否经过筛选，空列表时显示匹配结果提示。 */
+    filtered?: boolean
     /** 表格加载蒙层 */
     loading?: boolean
     /** 行唯一字段，默认 id，与 ETable 一致 */
@@ -195,7 +197,7 @@ function handleExpanded(keys: (string | number)[]) {
     >
       <ESpinner v-if="loading" size="lg" />
       <slot v-else name="empty">
-        <EEmpty title="暂无数据" />
+        <EEmpty :title="filtered ? '没有匹配的记录' : '暂无数据'" :description="filtered ? '试试其他关键词或调整筛选条件。' : undefined" />
       </slot>
     </div>
     <div

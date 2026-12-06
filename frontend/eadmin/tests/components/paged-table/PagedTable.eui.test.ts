@@ -4,6 +4,15 @@ import { describe, expect, it } from 'vitest'
 import { PagedTable } from '../../../src/components'
 
 describe('PagedTable 正式 EUI 交互', () => {
+  it('区分无记录、筛选无结果和加载中', async () => {
+    const wrapper = mount(PagedTable, { props: { data: [] } })
+    expect(wrapper.text()).toContain('暂无数据')
+    await wrapper.setProps({ filtered: true })
+    expect(wrapper.text()).toContain('没有匹配的记录')
+    await wrapper.setProps({ loading: true })
+    expect(wrapper.text()).not.toContain('没有匹配的记录')
+  })
+
   it('展示当前行并从真实分页按钮提交下一页', async () => {
     const wrapper = mount(PagedTable, {
       props: { columns: [{ key: 'name', title: '姓名' }], data: [{ id: 1, name: 'alice' }], page: 1, pageSize: 20, total: 60 },

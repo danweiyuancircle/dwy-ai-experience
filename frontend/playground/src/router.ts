@@ -145,10 +145,9 @@ const router = createRouter({
         },
         {
           path: 'ops/users',
-          component: () => import('./views/admin/AdminDemoPage.vue'),
+          component: () => import('./views/admin/AdminUsersDemo.vue'),
           meta: {
             title: '用户列表',
-            description: '子菜单示例：运营 → 用户列表。',
             menuKey: '/admin/ops/users',
             breadcrumb: [
               { label: '运营' },

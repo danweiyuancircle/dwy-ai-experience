@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.0 - 2026-12-06
+
+- PagedTable 支持 filtered，区分无记录和筛选无结果，保留自定义空状态插槽。
+- 状态徽章使用 EUI 内置的亮暗配色，配套 EUI 最低版本升至 2.8.0。
+
 ## 0.3.0
 
 - 新增 components、composables、paged-list、status/tone 子入口和显式 style.css，原根 API 保持兼容。
