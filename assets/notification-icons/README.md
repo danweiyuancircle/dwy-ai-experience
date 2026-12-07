@@ -10,7 +10,10 @@
 | refund | undo-2 | 已确认退款 | `#b91c1c` | ![退款](refund.png) |
 | alert | triangle-alert | 监控告警、退款待人工核对 | `#b45309` | ![告警](alert.png) |
 | review | clipboard-check | 应用审核、版本状态 | `#2563eb` | ![审核](review.png) |
-| report | 柱状图 | 经营日报、周报 | `#7c3aed` | ![报表](report.png) |
+| report | 柱状图 | 通用报表、评分日报 | `#7c3aed` | ![报表](report.png) |
+| report-daily | calendar-1 | Apple 经营日报 | `#0369a1` | ![经营日报](report-daily.png) |
+| report-weekly | calendar-range | Apple 经营周报 | `#0f766e` | ![经营周报](report-weekly.png) |
+| report-monthly | calendar-days | Apple 经营月报 | `#7c3aed` | ![经营月报](report-monthly.png) |
 | email | mail | 邮件事件 | `#d97706` | ![邮件](email.png) |
 | general | bell | 普通系统通知、内购动态 | `#475569` | ![通知](general.png) |
 
