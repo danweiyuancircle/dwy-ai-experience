@@ -29,6 +29,14 @@ test('多选：聚焦行有指针，未聚焦行没有', () => {
   assert.doesNotMatch(inactive, /[›>]/)
 })
 
+test('多选：禁选行聚焦时只增加指针', () => {
+  const option = { label: 'dwy-vue-appkit（全局已启用）', disabled: true }
+  const active = stripAnsi(formatCheckboxRow({ ...option, active: true }))
+  const inactive = stripAnsi(formatCheckboxRow(option))
+  assert.match(active, /^[›>]/)
+  assert.equal(` ${active.slice(1)}`, inactive)
+})
+
 test('多选：prefix 出现在文案前', () => {
   const line = stripAnsi(formatCheckboxRow({
     label: 'dwy-vue-appkit',

@@ -47,16 +47,16 @@ function formatLabel(label, active) {
 
 /**
  * 多选一行。
- * selected=已勾；active=当前光标。disabled 时不响应聚焦样式。
+ * selected=已勾；active=当前光标。禁选行保留删除线，聚焦时只显示指针。
  *
  * @param {{ label: string, selected?: boolean, active?: boolean, prefix?: string, disabled?: boolean }} opts
  */
 export function formatCheckboxRow({ label, selected = false, active = false, prefix = '', disabled = false }) {
   const prefixPart = prefix ? `${prefix} ` : ''
-  if (disabled) {
-    return `  ${styleText('dim', S_CHECKBOX_INACTIVE)} ${prefixPart}${styleText(['strikethrough', 'dim'], label)}`
-  }
   const pointer = active ? styleText('cyan', S_POINTER) : ' '
+  if (disabled) {
+    return `${pointer} ${styleText('dim', S_CHECKBOX_INACTIVE)} ${prefixPart}${styleText(['strikethrough', 'dim'], label)}`
+  }
   const box = selected
     ? styleText('green', S_CHECKBOX_SELECTED)
     : active

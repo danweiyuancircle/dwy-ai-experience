@@ -256,7 +256,7 @@ export function searchableMultiselect(opts) {
           style: (opt, active) => formatCheckboxRow({
             label: optionLabel(opt),
             selected: this.selectedValues.includes(opt.value),
-            active,
+            active: active && !opt.disabled,
             disabled: opt.disabled,
           }),
         })
