@@ -64,6 +64,29 @@ final class IOSControlTests: XCTestCase {
         XCTAssertNil(ordinary.tint(in: theme))
     }
 
+    func testKeyboardRequestRequiresKeyWindowAndDismissesOnlyItsInput() throws {
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let previous = scene.windows.first { $0.isKeyWindow }
+        let window = UIWindow(windowScene: scene)
+        let controller = UIViewController()
+        let field = UITextField(frame: CGRect(x: 0, y: 100, width: 180, height: 44))
+        XCTAssertFalse(EKeyboard.request(for: field))
+
+        window.rootViewController = controller
+        controller.view.addSubview(field)
+        window.makeKeyAndVisible()
+        defer {
+            window.isHidden = true
+            previous?.makeKey()
+        }
+        XCTAssertTrue(EKeyboard.request(for: field))
+        XCTAssertTrue(EKeyboard.request(for: field))
+        XCTAssertFalse(EKeyboard.dismiss(for: UITextField()))
+        XCTAssertTrue(field.isFirstResponder)
+        XCTAssertTrue(EKeyboard.dismiss(for: field))
+        XCTAssertFalse(field.isFirstResponder)
+    }
+
     func testMixedActionsFollowThemeHeightAndKeepMinimumTouchSize() {
         func measure<V: View>(_ view: V, theme: EControlTheme) -> CGSize {
             UIHostingController(rootView: view.eControlTheme(theme))
@@ -90,6 +113,18 @@ final class IOSControlTests: XCTestCase {
             XCTAssertGreaterThanOrEqual(size.height, 44)
             XCTAssertGreaterThanOrEqual(size.width, 44)
         }
+    }
+
+    func testCustomMenuLeavesTriggerHeightToHost() {
+        func measure(_ theme: EControlTheme) -> CGSize {
+            let menu = EMenu { Button("Open", action: {}) } label: { Text("Options") }
+            return UIHostingController(rootView: menu.eControlTheme(theme))
+                .sizeThatFits(in: CGSize(width: 320, height: 200))
+        }
+
+        var larger = EControlTheme.standard
+        larger.size.action = 64
+        XCTAssertEqual(measure(.standard).height, measure(larger).height, accuracy: 1)
     }
 
     func testFloatingActionsKeepMinimumTouchTargets() {

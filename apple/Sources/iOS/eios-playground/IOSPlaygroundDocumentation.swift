@@ -369,6 +369,19 @@ extension IOSPlaygroundComponent {
                     t("Capture the business target when opening so a selection change cannot redirect the confirm.",
                       "打开时固定业务目标，避免选择变化后确认到另一对象。"),
                 ])
+        case .popover:
+            IOSPlaygroundDocumentation(
+                summary: t("Native popover anchored to a button.", "锚定到按钮的原生浮层。"),
+                capabilities: [
+                    t("Use a themed icon button or create a trigger that calls show.", "可用主题图标按钮，也可自定义调用 show 的触发器。"),
+                    t("Pass a binding for external control or use the built-in state.", "可传入绑定由页面控制，也可使用组件内置状态。"),
+                    t("Call dismiss after choosing an item or closing custom content.", "选择或关闭自定义内容时调用 dismiss。")
+                ],
+                constraints: [
+                    t("Compact layouts use the system presentation. Choose compactAdaptation: .popover only for small content that fits.",
+                      "紧凑布局默认由系统适配。只有内容足够简短时才指定 compactAdaptation: .popover。")
+                ]
+            )
         case .sheet:
             IOSPlaygroundDocumentation(
                 summary: t("A native sheet with a shared title bar and dismiss action.", "带统一标题栏与关闭按钮的系统 Sheet。"),

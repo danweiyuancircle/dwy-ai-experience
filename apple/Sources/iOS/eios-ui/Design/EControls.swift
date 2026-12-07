@@ -310,33 +310,38 @@ public struct EMenuItem: View {
     }
 }
 
-/// 动作菜单保留原生菜单项角色、分组和禁用语义；label 内不要嵌套 Button。
+/// 动作菜单保留原生菜单项角色、分组和禁用语义。自定义触发器沿用宿主样式，label 内不要嵌套 Button。
 public struct EMenu<Label: View, Content: View>: View {
     @Environment(\.eControlTheme) private var theme
     private let label: Label
     private let content: Content
     private var iconTitle: Text?
+    private var usesStandardTrigger = false
 
     public init(@ViewBuilder content: () -> Content, @ViewBuilder label: () -> Label) {
         self.content = content()
         self.label = label()
     }
 
-    public var body: some View {
-        Menu { content } label: {
-            Group {
-                if let iconTitle {
-                    SwiftUI.Label { iconTitle } icon: { label }
-                        .labelStyle(.iconOnly)
-                        .frame(minWidth: theme.size.iconHit)
-                } else {
-                    label
+    @ViewBuilder public var body: some View {
+        if usesStandardTrigger {
+            Menu { content } label: {
+                Group {
+                    if let iconTitle {
+                        SwiftUI.Label { iconTitle } icon: { label }
+                            .labelStyle(.iconOnly)
+                            .frame(minWidth: theme.size.iconHit)
+                    } else {
+                        label
+                    }
                 }
+                .font(theme.typography.body)
+                .frame(minHeight: theme.size.actionHeight)
             }
-            .font(theme.typography.body)
-            .frame(minHeight: theme.size.actionHeight)
+            .modifier(EActionStyle(emphasis: .secondary, role: nil))
+        } else {
+            Menu { content } label: { label }
         }
-        .modifier(EActionStyle(emphasis: .secondary, role: nil))
     }
 }
 
@@ -344,6 +349,7 @@ public extension EMenu where Label == Text {
     /// 文本触发器，菜单项和选择行为由原生 Menu 提供。
     init(_ title: LocalizedStringResource, @ViewBuilder content: () -> Content) {
         self.init(content: content) { Text(title) }
+        usesStandardTrigger = true
     }
 }
 
@@ -352,6 +358,7 @@ public extension EMenu where Label == EIcon {
     init(_ title: LocalizedStringResource, systemImage: String, @ViewBuilder content: () -> Content) {
         self.init(content: content) { EIcon(systemName: systemImage) }
         iconTitle = Text(title)
+        usesStandardTrigger = true
     }
 }
 

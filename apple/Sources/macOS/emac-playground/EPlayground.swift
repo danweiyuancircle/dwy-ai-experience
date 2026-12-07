@@ -95,7 +95,7 @@ public struct EPlayground<ProjectContent: View>: View {
     }
 
     private func components(in category: EPlaygroundCategory) -> [EPlaygroundComponent] {
-        EPlaygroundComponent.allCases.filter { $0.category == category && $0.matches(query) }
+        EPlaygroundComponent.catalogComponents.filter { $0.category == category && $0.matches(query) }
     }
 
     private func resource(_ key: String.LocalizationValue) -> LocalizedStringResource {
@@ -289,8 +289,8 @@ struct EPlaygroundFixture: View {
         case .button: ButtonExample(bundle: .module, isBusy: scenario == .busy)
         case .iconAction: IconActionExample(bundle: .module, isBusy: scenario == .busy)
         case .icon: IconExample(bundle: .module)
-        case .sheet: SheetExample(bundle: .module)
-        case .sheetCloseButton: SheetCloseButtonExample(bundle: .module)
+        case .sheet, .sheetCloseButton: SheetExample(bundle: .module)
+        case .popover: PopoverExample()
         case .copyAction: CopyActionExample(bundle: .module)
         case .shareButton: ShareButtonExample(bundle: .module)
         case .menu: MenuExample(bundle: .module)

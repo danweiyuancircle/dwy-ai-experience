@@ -19,9 +19,10 @@ struct ToastExample: View {
                 EButton(resource("Replace message")) { count += 1; message = EToastMessage(resource("Saved")) }
                 EButton(resource("Clear message")) { message = nil }
             }
-            EToast(message: $message, dismissTitle: resource("Dismiss notice"))
             Text("Action count: \(count)", bundle: bundle)
         }
+        .frame(maxWidth: .infinity, minHeight: 180, alignment: .topLeading)
+        .eToast(message: $message, dismissTitle: Text(resource("Dismiss notice")))
     }
 
     private func resource(_ value: String.LocalizationValue) -> LocalizedStringResource {

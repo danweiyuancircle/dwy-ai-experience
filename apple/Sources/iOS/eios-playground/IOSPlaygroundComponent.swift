@@ -50,6 +50,7 @@ public enum IOSPlaygroundComponent: String, CaseIterable, Identifiable, Sendable
     case confirm = "confirm"
     case errorAlert = "error-alert"
     case sheet = "sheet"
+    case popover = "popover"
 
     public var id: String { "designkit.ios." + rawValue }
     public var module: String { "EIOSUI" }
@@ -89,6 +90,7 @@ public enum IOSPlaygroundComponent: String, CaseIterable, Identifiable, Sendable
         case .confirm: "EConfirm"
         case .errorAlert: "EErrorAlert"
         case .sheet: "ESheet"
+        case .popover: "EPopover"
         }
     }
 
@@ -102,7 +104,7 @@ public enum IOSPlaygroundComponent: String, CaseIterable, Identifiable, Sendable
         case .textField, .secureField, .searchField, .fieldShell, .field, .form: .input
         case .icon, .card, .settingsRow, .labelValue, .statusBadge, .stateView, .videoPlayer: .content
         case .noticeHost, .toast, .inlineNotice, .taskProgress, .blockingProgressOverlay: .feedback
-        case .alert, .confirm, .errorAlert, .sheet: .dialogs
+        case .alert, .confirm, .errorAlert, .sheet, .popover: .dialogs
         }
     }
 

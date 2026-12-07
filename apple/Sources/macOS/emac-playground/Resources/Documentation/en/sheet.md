@@ -11,10 +11,11 @@ Present a short task or custom settings in the current window’s native sheet.
 ## Capabilities
 - Native presentation — eSheet accepts a Boolean or item binding and fits the presentation to its content.
 - Shared layout — ESheet keeps the title and footer outside the scrollable body.
+- Close button — `onClose` adds `ESheetCloseButton` to the title bar. The button has a localized accessible name and responds to Escape.
 - Standard business settings — eBusinessSettingsSheet uses the same presentation and title bar. The preview uses EBusinessStandardSettings, including Help and Feedback and About.
 
 ## Parameters, state and constraints
-Keep edits in a draft when Cancel needs to discard them. Set an appropriate frame for a scrollable sheet, as the example does. Use the system keyboard shortcuts for the footer's Cancel and Save actions. Use EAlert for short confirmations and EToolWindow for tools that can remain open while work continues.
+Keep edits in a draft when Cancel needs to discard them. Set an appropriate frame for a scrollable sheet, as the example does. Choose Show sheet to see the close button in the title bar. The close button, Escape, and Cancel discard the draft. Return saves it. A custom title bar can use `ESheetCloseButton` directly. Use EAlert for short confirmations and EToolWindow for tools that can remain open while work continues.
 
 ## Validation status and known limits
 The preview uses local state. Foreground keyboard, cancel and settings selection should be checked in a native window.

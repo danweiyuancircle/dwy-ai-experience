@@ -7,6 +7,8 @@ public enum EPlaygroundComponent: String, CaseIterable, Identifiable, Sendable {
     case icon = "icon"
     case iconAction = "icon-action"
     case sheet = "sheet"
+    case popover = "popover"
+    /// Keeps the original link to the close-button example now hosted on the sheet page.
     case sheetCloseButton = "sheet-close-button"
     case copyAction = "copy-action"
     case shareButton = "share-button"
@@ -52,6 +54,7 @@ public enum EPlaygroundComponent: String, CaseIterable, Identifiable, Sendable {
         case .iconAction: "EIconAction"
         case .icon: "EIcon"
         case .sheet: "ESheet"
+        case .popover: "EPopover"
         case .sheetCloseButton: "ESheetCloseButton"
         case .copyAction: "ECopyAction"
         case .shareButton: "EShareButton"
@@ -89,13 +92,18 @@ public enum EPlaygroundComponent: String, CaseIterable, Identifiable, Sendable {
         }
     }
 
+    var exampleComponent: Self { self == .sheetCloseButton ? .sheet : self }
+
+    static let catalogComponents = allCases.filter { $0.exampleComponent == $0 }
+
     var fixtureName: String {
         switch self {
         case .button: "ButtonExample"
         case .iconAction: "IconActionExample"
         case .icon: "IconExample"
         case .sheet: "SheetExample"
-        case .sheetCloseButton: "SheetCloseButtonExample"
+        case .popover: "PopoverExample"
+        case .sheetCloseButton: Self.sheet.fixtureName
         case .copyAction: "CopyActionExample"
         case .shareButton: "ShareButtonExample"
         case .menu: "MenuExample"
@@ -134,7 +142,7 @@ public enum EPlaygroundComponent: String, CaseIterable, Identifiable, Sendable {
 
     var category: EPlaygroundCategory {
         switch self {
-        case .button, .iconAction, .sheet, .sheetCloseButton, .copyAction, .shareButton, .menu, .actionGroup: .actions
+        case .button, .iconAction, .sheet, .popover, .sheetCloseButton, .copyAction, .shareButton, .menu, .actionGroup: .actions
         case .picker, .switchControl, .checkbox: .selection
         case .textField, .textInput, .secureField, .secureInput, .searchField, .comboBox, .field, .fieldShell: .input
         case .card, .settingsRow, .labelValue, .text, .icon: .content
@@ -146,7 +154,10 @@ public enum EPlaygroundComponent: String, CaseIterable, Identifiable, Sendable {
     }
 
     func matches(_ query: String) -> Bool {
-        query.isEmpty || symbol.localizedStandardContains(query) || id.localizedStandardContains(query)
+        let components = self == .sheet ? [self, .sheetCloseButton] : [self]
+        return query.isEmpty || components.contains {
+            $0.symbol.localizedStandardContains(query) || $0.id.localizedStandardContains(query)
+        }
     }
 }
 
@@ -192,6 +203,7 @@ public enum EPlaygroundCatalog {
 
     /// 简体中文和英语分别有资源；其他语言使用英语说明，示例 locale 仍保持真实值。
     public static func documentation(for component: EPlaygroundComponent, locale: Locale) throws -> Documentation {
+        let component = component.exampleComponent
         let language = locale.language.languageCode?.identifier == "zh" ? "zh-Hans" : "en"
         let markdown = try resource(component.rawValue, extension: "md", directory: "Documentation/\(language)")
         let lines = markdown.components(separatedBy: .newlines)

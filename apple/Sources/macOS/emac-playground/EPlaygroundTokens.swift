@@ -97,7 +97,7 @@ struct EPlaygroundLaunch {
         }
         if let page = value(after: "--page") {
             showsTokens = page == "tokens"
-            component = EPlaygroundComponent.allCases.first { $0.id == page || $0.rawValue == page }
+            component = EPlaygroundComponent.allCases.first { $0.id == page || $0.rawValue == page }?.exampleComponent
         }
         switch value(after: "--appearance") {
         case "light": options.appearance = 1

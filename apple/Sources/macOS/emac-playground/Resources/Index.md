@@ -262,10 +262,11 @@ Present a short task or custom settings in the current window’s native sheet.
 ## Capabilities
 - Native presentation — eSheet accepts a Boolean or item binding and fits the presentation to its content.
 - Shared layout — ESheet keeps the title and footer outside the scrollable body.
+- Close button — `onClose` adds `ESheetCloseButton` to the title bar. The button has a localized accessible name and responds to Escape.
 - Standard business settings — eBusinessSettingsSheet uses the same presentation and title bar. The preview uses EBusinessStandardSettings, including Help and Feedback and About.
 
 ## Parameters, state and constraints
-Keep edits in a draft when Cancel needs to discard them. Set an appropriate frame for a scrollable sheet, as the example does. Use the system keyboard shortcuts for the footer's Cancel and Save actions. Use EAlert for short confirmations and EToolWindow for tools that can remain open while work continues.
+Keep edits in a draft when Cancel needs to discard them. Set an appropriate frame for a scrollable sheet, as the example does. Choose Show sheet to see the close button in the title bar. The close button, Escape, and Cancel discard the draft. Return saves it. A custom title bar can use `ESheetCloseButton` directly. Use EAlert for short confirmations and EToolWindow for tools that can remain open while work continues.
 
 ## Validation status and known limits
 The preview uses local state. Foreground keyboard, cancel and settings selection should be checked in a native window.
@@ -283,10 +284,11 @@ Package: 0.11.0
 ## 能力
 - 原生呈现 — eSheet 接收布尔值或条目绑定，随内容决定弹窗尺寸。
 - 统一布局 — ESheet 将标题和底部操作留在滚动正文之外。
+- 关闭按钮 — 传入 `onClose` 后，标题栏显示 `ESheetCloseButton`，支持 Escape 和本地化辅助功能名称。
 - 标准业务设置 — eBusinessSettingsSheet 复用同一呈现和标题栏。示例装配 EBusinessStandardSettings，包含「帮助与反馈」和「关于」。
 
 ## 参数、状态与约束
-需要取消编辑时，先把修改留在草稿里。带滚动正文的弹窗可参照示例给出适合内容的尺寸。取消和保存按钮绑定系统键盘快捷键。简短确认用 EAlert，需要与主窗口并行操作的工具用 EToolWindow。
+需要取消编辑时，先把修改留在草稿里。带滚动正文的弹窗可参照示例给出适合内容的尺寸。点击「显示弹窗」后可在标题栏看到关闭按钮。点击关闭、按 Esc 或点击「取消」都会丢弃草稿，按回车会保存。自定义标题栏可以直接使用 `ESheetCloseButton`。简短确认用 EAlert，需要与主窗口并行操作的工具用 EToolWindow。
 
 ## 验证状态与已知限制
 示例只写入本地视图状态。在原生窗口检验键盘、取消和设置分类切换。
@@ -331,7 +333,7 @@ struct SheetExample: View {
         }
         .eSheet(item: $draft) { draft in
             @Bindable var draft = draft
-            ESheet(title: Text("Edit name", bundle: bundle)) {
+            ESheet(title: Text("Edit name", bundle: bundle), onClose: { self.draft = nil }) {
                 EField(Text("Name", bundle: bundle)) {
                     ETextField(Text("Name", bundle: bundle), text: $draft.name)
                         .accessibilityIdentifier("playground.designkit.mac.sheet.name")
@@ -339,7 +341,6 @@ struct SheetExample: View {
             } footer: {
                 EActionGroup {
                     EButton(resource("Cancel"), role: .cancel) { self.draft = nil }
-                        .keyboardShortcut(.cancelAction)
                         .accessibilityIdentifier("playground.designkit.mac.sheet.cancel")
                     EButton(resource("Save"), emphasis: .primary) {
                         name = draft.name
@@ -419,61 +420,91 @@ struct SheetExample: View {
 #endif
 ```
 
-## designkit.mac.sheet-close-button
+## designkit.mac.popover
 
-Source: `apple/Sources/macOS/emac-playground/Fixtures/SheetCloseButtonExample.swift`
+Source: `apple/Sources/macOS/emac-playground/Fixtures/PopoverExample.swift`
 
-# ESheetCloseButton
+# EPopover
 
-ID: designkit.mac.sheet-close-button
+ID: designkit.mac.popover
 Module: EMacUI
 Platform: macOS 26.0+
-Package: 0.11.0
-API available since: AppleAppKit 0.14.1
+Playground Package: 0.11.0
 
 ## Purpose
-Dismiss a sheet with a compact, accessible close button.
+Show a short selection or contextual content in a native popover anchored to its trigger.
 
 ## Capabilities
-- Hit target — a native circular button uses the theme’s extra-large control size by default.
-- Keyboard and accessibility — the button supports Escape and a localized accessibility label.
+- Icon trigger — use a localized title and SF Symbol to create a themed icon button.
+- Custom trigger — pass the supplied `show` action to a button. Supply an `isPresented` binding when the caller also controls presentation.
+- Closing — call the content's `dismiss` action after a selection. The system handles outside dismissal.
 
 ## Parameters, state and constraints
-Supply the localized label and a closure that dismisses the sheet. The host owns the presentation state.
+- The popover attaches to the trigger's bounds by default. Omit `arrowEdge` to let SwiftUI choose its direction.
+- Size and pad the content for the task. Use a native picker for single selection where it fits the platform.
 
-# ESheetCloseButton
+# EPopover
 
-ID: designkit.mac.sheet-close-button
+ID: designkit.mac.popover
 Module: EMacUI
 Platform: macOS 26.0+
-Package: 0.11.0
-API 起始版本：AppleAppKit 0.14.1
+Playground Package: 0.11.0
 
 ## 用途
-在弹窗中提供带辅助功能名称的紧凑关闭按钮。
+在触发控件旁显示原生浮层，用于简短选择或与当前操作相关的内容。
 
 ## 能力
-- 点击范围 — 使用系统圆形按钮，主题默认采用加大尺寸，实际外观随 macOS 调整。
-- 键盘与辅助功能 — 支持 Escape 和本地化辅助功能名称。
+- 图标入口 — 传入本地化名称和 SF Symbol，使用主题规定的图标按钮。
+- 自定义入口 — 把提供的 `show` 回调接到按钮。页面也要控制开关时传入 `isPresented` 绑定。
+- 关闭方式 — 选中后调用内容收到的 `dismiss` 回调。点击浮层外部由系统处理。
 
 ## 参数、状态与约束
-传入本地化名称和关闭回调，弹窗的展示状态由宿主持有。
+- 默认锚定触发控件的边界。省略 `arrowEdge` 时由 SwiftUI 决定箭头方向。
+- 内容按实际任务设置尺寸和留白。单选时可使用平台原生选择器。
 
 ```swift
 #if os(macOS)
 import SwiftUI
 import EMacUI
 
-struct SheetCloseButtonExample: View {
-    var bundle: Bundle = .main
-    @State private var showsSheet = false
+@MainActor
+struct PopoverExample: View {
+    private enum Quality: String, CaseIterable {
+        case smooth = "Smooth"
+        case hd = "HD"
+        case ultra = "Ultra HD"
+    }
+
+    @State private var quality = Quality.smooth
+    @State private var showsDetails = false
 
     var body: some View {
-        Button { showsSheet = true } label: { Text("Show sheet", bundle: bundle) }
-            .sheet(isPresented: $showsSheet) {
-                ESheetCloseButton(Text("Close", bundle: bundle)) { showsSheet = false }
-                    .padding()
+        HStack {
+            EPopover("Quality", systemImage: "slider.horizontal.3") { dismiss in
+                Picker("Quality", selection: Binding(get: { quality }, set: {
+                    quality = $0
+                    dismiss()
+                })) {
+                    ForEach(Quality.allCases, id: \.self) { option in
+                        Text(option.rawValue).tag(option)
+                    }
+                }
+                .labelsHidden()
+                .pickerStyle(.radioGroup)
+                .frame(minWidth: 130, alignment: .leading)
+                .padding()
             }
+
+            EPopover(isPresented: $showsDetails) { show in
+                EButton("Show details", action: show)
+            } content: { dismiss in
+                VStack(alignment: .leading) {
+                    Text("Current quality: \(quality.rawValue)")
+                    EButton("Close", action: dismiss)
+                }
+                .padding()
+            }
+        }
     }
 }
 #endif
@@ -2320,6 +2351,7 @@ Show brief non-critical success feedback from an external message Binding.
 - Auto dismiss — dismissAfter defaults to two seconds; replacing the message restarts the timer.
 - Verbatim or localized — EToastMessage(verbatim:) for runtime text.
 - Announcement — the message is announced to assistive technology; dismissTitle names the dismiss action.
+- Window placement — apply `.eToast` to the content root to show the toast above the bottom edge. The message uses the theme’s body font.
 
 ## Parameters, state and constraints
 Two-second dismissal pauses for hover, focus and VoiceOver; replacements and teardown cancel old work. Important failures belong in ENotice. Each repeated message has a new identity.
@@ -2344,6 +2376,7 @@ Package: 0.11.0
 - 自动消失 — dismissAfter 默认两秒，替换消息会重新计时。
 - 原文或本地化 — 运行时文字用 EToastMessage(verbatim:)。
 - 公告 — 消息会向辅助技术播报，dismissTitle 为关闭动作命名。
+- 窗口位置 — 对内容根视图使用 `.eToast`，提示浮在底边上方，文字跟随主题正文字号。
 
 ## 参数、状态与约束
 两秒计时在悬停、焦点或 VoiceOver 时暂停；替换和销毁取消旧任务。重要失败使用 ENotice。相同文字的再次消息也有新身份。
@@ -2375,9 +2408,10 @@ struct ToastExample: View {
                 EButton(resource("Replace message")) { count += 1; message = EToastMessage(resource("Saved")) }
                 EButton(resource("Clear message")) { message = nil }
             }
-            EToast(message: $message, dismissTitle: resource("Dismiss notice"))
             Text("Action count: \(count)", bundle: bundle)
         }
+        .frame(maxWidth: .infinity, minHeight: 180, alignment: .topLeading)
+        .eToast(message: $message, dismissTitle: Text(resource("Dismiss notice")))
     }
 
     private func resource(_ value: String.LocalizationValue) -> LocalizedStringResource {

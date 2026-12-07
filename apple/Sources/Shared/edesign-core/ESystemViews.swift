@@ -72,6 +72,7 @@ public extension View {
     }
 
     /// 呈现任意原生 sheet 内容，保留系统尺寸和调用方管理的关闭策略。
+    /// 触发器需要保持原位时，由页面持有状态并在页面上调用。
     func eSystemSheet<Content: View>(
         isPresented: Binding<Bool>,
         onDismiss: (() -> Void)? = nil,

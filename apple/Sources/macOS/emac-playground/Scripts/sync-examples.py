@@ -39,7 +39,7 @@ for case, fixture in fixtures:
             failures.append(str(documentation.relative_to(root)))
             continue
         markdown = documentation.read_text()
-        if re.findall(r"^Package: (.+)$", markdown, re.MULTILINE) != [version]:
+        if re.findall(r"^(?:Playground )?Package: (.+)$", markdown, re.MULTILINE) != [version]:
             failures.append(f"{documentation.relative_to(root)}: Package version must match {version}")
         index.append(markdown)
     index.append("```swift\n" + source + "```\n")

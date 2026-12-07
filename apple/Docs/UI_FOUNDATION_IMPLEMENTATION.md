@@ -36,11 +36,21 @@
 
 原生按钮负责 pressed/keyboard/disabled；busy 保留名称并阻止重复动作。iOS 浮动操作在 26+ 使用原生玻璃，18 保留标准样式。内容卡片不默认玻璃化。Menu 内继续使用系统 Button/Toggle/Section，不另造菜单模型。
 
+iOS `EMenu` 的自定义 `label` 由所在容器提供外观，可直接放进系统工具栏或使用页面已画好的触发器。内容区需要标准按钮外观时使用标题或图标初始化器。有“按钮保持原位”要求的 Sheet 挂在页面上，工具栏按钮只更新呈现状态。
+
+`EKeyboardButton` 通过 `input:` 接受 UIKit 或第三方输入宿主，通过 `focus:` 接受 SwiftUI 字段的 `FocusState` 绑定。UIKit 宿主也可直接使用 `EKeyboard.request(for:)` 与 `EKeyboard.dismiss(for:)`。获得输入焦点后，软件键盘仍由系统根据当前输入设备决定是否显示。
+
 EComboBox 改用原生 NSComboBox，关闭自动补全，明确激活提交与失焦通知分开；候选去重、过滤和重排保持文本身份。原生弹层替代旧 overlay，完整键盘与 IME 行为仍需目标系统验收，不能沿用旧原型的行为结论。
 
 两端提示均处理消息替换、取消、焦点/交互停留与动态 VoiceOver。非关键成功可计时消失，重要错误持久显示。公告采用宿主 locale 并保留调用方资源 bundle。两端 API 保留各自生命周期模型，不强行合并为共享状态机。
 
 iOS 新代码直接用 `EToast` 显示短暂反馈，由宿主管理展示与消失时机。需要留在页面供用户阅读或处理的信息使用 `EInlineNotice`，动作与关闭同行，辅助字号允许纵向增长。两者共用主题背景、16pt 圆角、物理像素边框和语义图标。`ENotice` 的短暂消息构造器仅供既有调用兼容，新代码禁止通过 `ENotice` 或 `ENoticeCenter` 间接创建 Toast。`ENoticeHost` 的 actions 槽用于持久消息，业务处理完成后关闭或更新提示。
+
+## macOS 状态栏
+
+应用在 `App` 的场景中挂一个 `EStatusMenu`，传入图标或动态标签。菜单内容可用 `EStatusMenuLayout` 组合标题、业务区和底部命令。底部默认包含退出，可以传入设置、退出或其他命令的任意组合。传空数组会同时隐藏命令区和分隔线。共享组件支持配置子菜单的悬停延迟，应用用 `EStatusMenuSubmenus` 管理同层打开状态，用 `eStatusMenuSubmenu` 挂到对应行。
+
+需要显示其他窗口的业务动作通过 `eStatusMenuPresentation.perform` 先收起菜单，再交给应用路由。拿到具体窗口后，可用 `EMainWindow.bringForward` 调前。菜单栏的自动隐藏与窗口的空间切换遵循 macOS 的系统设置。
 
 ## 独立接入
 

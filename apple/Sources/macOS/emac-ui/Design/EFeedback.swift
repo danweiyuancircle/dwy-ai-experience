@@ -200,7 +200,7 @@ public struct EToast: View {
                     Image(systemName: message.tone.symbol)
                         .foregroundStyle(message.tone.color(theme.colors)).accessibilityHidden(true)
                 }
-                .font(theme.typography.secondary)
+                .font(theme.typography.body)
                 .padding(.horizontal, theme.spacing.group)
                 .padding(.vertical, theme.spacing.controlGroup)
                 .background(theme.colors.elevatedSurface, in: RoundedRectangle(cornerRadius: theme.cardRadius))
@@ -243,5 +243,18 @@ public struct EToast: View {
         }
     }
 
+}
+
+extension View {
+    /// 在窗口内容或独立面板的根视图显示底部轻提示。宿主负责消息，组件负责间距与消失时机。
+    public func eToast(message: Binding<EToastMessage?>, dismissTitle: Text,
+                       dismissAfter: Duration = .seconds(2)) -> some View {
+        overlay(alignment: .bottom) {
+            EToast(message: message, dismissTitle: dismissTitle, dismissAfter: dismissAfter)
+                .frame(maxWidth: 360)
+                .padding(.horizontal, 16)
+                .padding(.bottom, 44)
+        }
+    }
 }
 #endif

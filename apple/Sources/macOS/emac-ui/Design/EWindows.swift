@@ -22,11 +22,19 @@ public struct EMainWindow {
     /// 从显式菜单入口调用。有目标窗就调前，必要时恢复最小化，否则调用宿主的开窗动作。
     public func show(in application: NSApplication = .shared, open: () -> Void) {
         if let window = target(in: application.windows) {
-            if window.isMiniaturized { window.deminiaturize(nil) }
-            window.makeKeyAndOrderFront(nil)
+            Self.bringForward(window, in: application)
         } else {
             open()
+            application.activate()
         }
+    }
+
+    /// Use for an explicitly chosen app window after the status menu has closed.
+    public static func bringForward(_ window: NSWindow, in application: NSApplication = .shared) {
+        if window.isMiniaturized { window.deminiaturize(nil) }
+        window.makeKeyAndOrderFront(nil)
+        // App activation may switch Spaces using the main window. It must follow the chosen window.
+        if window.canBecomeMain { window.makeMain() }
         application.activate()
     }
 

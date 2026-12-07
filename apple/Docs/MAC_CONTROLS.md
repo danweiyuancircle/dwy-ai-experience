@@ -70,8 +70,8 @@ python3 -m unittest apple/Tests/test_templates.py
 
 ## 简短提示与持久通知
 
-`EToast` 使用图标加文字的紧凑圆角提示，短文案按内容自然收窄，长文案在宿主可用宽度内换行；不显示关闭按钮，不复用 `ENotice` 的全宽通知卡。普通情况下两秒后自动清除消息；消息替换、取消与宿主销毁不清除后续消息，悬停、键盘/辅助焦点和 VoiceOver 阅读时保留既有暂停策略。
+`EToast` 使用图标加文字的紧凑圆角提示，文字跟随主题正文字号。窗口或面板的内容根视图使用 `.eToast(message:dismissTitle:dismissAfter:)`，提示默认在底部居中，距内容底边 44 pt，卡片宽度最多 360 pt。短文案按内容自然收窄，长文案在宿主可用宽度内换行。普通情况下两秒后自动清除消息；消息替换、取消与宿主销毁不清除后续消息，悬停、键盘/辅助焦点和 VoiceOver 阅读时保留既有暂停策略。
 
 既有 `dismissTitle` 仍为辅助功能清除动作命名，不增加配置参数。提示获得键盘焦点后可用 Esc、Return 或空格清除；无需点击可见按钮。重要错误及需要用户操作的信息继续使用持久 `ENotice`，不改为短暂提示。
 
-`MacControlHostTests.testToastIsCompactForShortFeedbackAndWrapsLongMessages` 检查短提示宽度、相对旧通知卡的高度及长文换行；布局测试不能代替前台键盘、VoiceOver 和真实显示效果验收。
+`MacControlHostTests` 验证短提示宽高、长文换行、正文字号变化，以及实际窗口宿主中的提示底部间距和内容尺寸。前台键盘与 VoiceOver 仍需交互验收。

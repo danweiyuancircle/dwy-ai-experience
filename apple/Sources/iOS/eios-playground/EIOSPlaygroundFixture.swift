@@ -40,6 +40,7 @@ struct EIOSPlaygroundFixture: View {
         case .confirm: ConfirmExample()
         case .errorAlert: ErrorAlertExample()
         case .sheet: SheetExample()
+        case .popover: PopoverExample()
         }
     }
 }

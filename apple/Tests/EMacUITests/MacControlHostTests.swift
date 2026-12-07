@@ -132,6 +132,40 @@ final class MacControlHostTests: XCTestCase {
                                   dismissTitle: "Close"), width: 180)
         XCTAssertLessThanOrEqual(long.width, 181)
         XCTAssertGreaterThan(long.height, short.height)
+
+        var largeText = EControlTheme.standard
+        largeText.typography.body = .system(size: 24)
+        let large = measure(EToast(message: .constant(EToastMessage("Copied")), dismissTitle: "Close")
+            .eControlTheme(largeText).fixedSize(), width: nil)
+        XCTAssertGreaterThan(large.height, short.height)
+    }
+
+    func testWindowToastRendersAboveBottomEdgeWithoutResizingHost() throws {
+        _ = NSApplication.shared
+        let size = NSSize(width: 420, height: 240)
+        var theme = EControlTheme.standard
+        theme.colors.elevatedSurface = Color(red: 1, green: 0, blue: 1)
+        let content = Color.white.frame(width: size.width, height: size.height)
+            .eToast(message: .constant(EToastMessage("Copied")), dismissTitle: Text("Close"))
+            .eControlTheme(theme)
+        let host = NSHostingView(rootView: content)
+        let window = NSWindow(contentRect: NSRect(origin: .zero, size: size),
+                              styleMask: [.borderless], backing: .buffered, defer: false)
+        window.contentView = host
+        host.layoutSubtreeIfNeeded()
+        window.display()
+        XCTAssertEqual(host.fittingSize, size)
+
+        let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
+        host.cacheDisplay(in: host.bounds, to: bitmap)
+        let centerX = bitmap.pixelsWide / 2
+        let bottomPixel = try XCTUnwrap((0..<bitmap.pixelsHigh).last { y in
+            guard let color = bitmap.colorAt(x: centerX, y: y)?.usingColorSpace(.sRGB) else { return false }
+            return color.alphaComponent > 0.95
+                && min(color.redComponent, color.blueComponent) - color.greenComponent > 0.45
+        })
+        let scale = CGFloat(bitmap.pixelsHigh) / size.height
+        XCTAssertEqual(CGFloat(bitmap.pixelsHigh - 1 - bottomPixel) / scale, 44, accuracy: 2)
     }
 
     func testPersistentNoticeKeepsShortActionInlineAndLongTextReadable() {

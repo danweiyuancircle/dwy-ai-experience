@@ -96,6 +96,8 @@ iOS `IOSControlTests` 另覆盖短暂原文与自定义图标、相同文本替�
 
 根 `swift test` 覆盖 `EMacUITests` 与 `DesignKitMacPlaygroundTests`。前者验证主题/布局、公开字段壳与便利字段等价、原生 Combo 字号、可选焦点绑定、候选/标记文本与提交边界、Toast 原文/资源及生命周期，以及短提示自然收窄、相较旧通知卡减少高度、长文案在限定宽度换行增高；后者验证全部 22 个可视组件目录、双语资源、复制源码与 fixture 逐字一致、检索、两种宽度与状态宿主布局、公开独立和项目入口。
 
+`MacControlHostTests` 验证 Toast 随主题正文字号增高。窗口浮层测试在 AppKit 宿主截图中测量底部间距，并核对宿主仍保持原有尺寸。
+
 `EPlaygroundCatalogTests` 另覆盖：每个组件的中英说明都含结构化“能力 / Capabilities”清单（至少 2 条、标题与说明非空、两种语言条数一致）；主题与令牌页的颜色、间距、圆角、控件尺寸全部读取注入的 `EControlTheme`（改主题值后令牌随之变化）；动态色在浅色/深色外观下分别解析为期望十六进制；启动参数 `--page`/`--appearance`/`--language`/`--scenario` 的解析与非法值回退。人工运行与截图用 `swift run --scratch-path /tmp/dwy-mac-build MacControlsGallery --page tokens --appearance dark`，截图不进入自动测试。
 
 `MacTextStyleTests` 验证文本角色的字体与颜色解析到 `ETypography`/`ESemanticColors`、`tone` 覆盖角色颜色且 `.neutral` 不改变原色、注入更大正文字号后 `EText` 与 `.eText` 修饰的视图高度随之增大，并覆盖 `Text`、`LocalizedStringResource`、`verbatim` 三种初始化。

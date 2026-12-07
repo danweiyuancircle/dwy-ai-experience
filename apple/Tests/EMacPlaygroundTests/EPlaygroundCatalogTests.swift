@@ -16,7 +16,7 @@ final class EPlaygroundCatalogTests: XCTestCase {
             XCTAssertEqual(english.swift, chinese.swift)
             XCTAssertTrue(english.swift.contains("struct \(component.fixtureName): View"))
             XCTAssertTrue(english.swift.contains("import EMacUI"))
-            XCTAssertTrue(english.markdown.contains(component.id))
+            XCTAssertTrue(english.markdown.contains(component.exampleComponent.id))
             XCTAssertTrue(chinese.markdown.contains("## 用途"))
             XCTAssertTrue(english.markdown.contains("## Purpose"))
             XCTAssertNotEqual(english.markdown, chinese.markdown)
@@ -108,6 +108,16 @@ final class EPlaygroundCatalogTests: XCTestCase {
         XCTAssertTrue(EPlaygroundComponent.secureField.matches("secure"))
         XCTAssertTrue(EPlaygroundComponent.comboBox.matches("designkit.mac.combo-box"))
         XCTAssertFalse(EPlaygroundComponent.button.matches("checkbox"))
+    }
+
+    func testSheetCloseButtonSearchAndLegacyLinksOpenTheSheetExample() throws {
+        let closeButton = EPlaygroundComponent.sheetCloseButton
+        XCTAssertEqual(EPlaygroundComponent.catalogComponents.filter { $0.matches(closeButton.symbol) }, [.sheet])
+        XCTAssertEqual(EPlaygroundLaunch(arguments: ["--page", closeButton.id]).component, .sheet)
+        XCTAssertEqual(EPlaygroundLaunch(arguments: ["--page", closeButton.rawValue]).component, .sheet)
+        let document = try EPlaygroundCatalog.documentation(for: closeButton, locale: Locale(identifier: "en"))
+        XCTAssertTrue(document.markdown.contains("ESheetCloseButton"))
+        XCTAssertTrue(document.swift.contains("onClose:"))
     }
 
     func testPreviewSettingsInheritByDefaultAndResetWithoutChangingHostState() {

@@ -37,7 +37,7 @@ struct SheetExample: View {
         }
         .eSheet(item: $draft) { draft in
             @Bindable var draft = draft
-            ESheet(title: Text("Edit name", bundle: bundle)) {
+            ESheet(title: Text("Edit name", bundle: bundle), onClose: { self.draft = nil }) {
                 EField(Text("Name", bundle: bundle)) {
                     ETextField(Text("Name", bundle: bundle), text: $draft.name)
                         .accessibilityIdentifier("playground.designkit.mac.sheet.name")
@@ -45,7 +45,6 @@ struct SheetExample: View {
             } footer: {
                 EActionGroup {
                     EButton(resource("Cancel"), role: .cancel) { self.draft = nil }
-                        .keyboardShortcut(.cancelAction)
                         .accessibilityIdentifier("playground.designkit.mac.sheet.cancel")
                     EButton(resource("Save"), emphasis: .primary) {
                         name = draft.name
