@@ -11,7 +11,7 @@ from dwyeapi.database import create_async_engine_factory, create_session_factory
 from sqlalchemy import MetaData, event, select
 
 from dwy_apple_notify.analytics import AppleSalesTotals, PaidUserSummary, SalesHistoryConfig
-from dwy_apple_notify.analytics.formatting import combined_report_content
+from dwy_apple_notify.analytics.formatting import _app_report_parts
 from dwy_apple_notify.analytics.models import AnalyticsApp, AnalyticsValue, AppleBusinessSnapshot
 from dwy_apple_notify.analytics.runtime import _AnalyticsDeliveryQueue
 from dwy_apple_notify.analytics.service import EAnalyticsMonitor
@@ -172,12 +172,31 @@ async def test_combined_reports_wait_and_send_one_row_per_period(storage):
     assert "评分 456 2026-11-07" in by_event["analytics.weekly"]
     for period, end_day in (("daily", 7), ("weekly", 7), ("revenue_monthly", 31)):
         body = by_event["analytics." + period]
-        prefix = "" if period == "daily" else "工具｜"
-        assert f"{prefix}期末付费用户（已记录 Apple 账号）：{end_day + 2}（买断 {end_day}，仅订阅 2）" in body
-        assert f"{prefix}累计付费用户（已记录 Apple 账号）：买断 {end_day + 5}，订阅 0" in body
-        second_app = "阅读｜期末付费用户（已记录 Apple 账号）：0（买断 0，仅订阅 0）"
-        assert (second_app in body) == (period != "daily")
-        assert body.index("期末付费用户") < body.index("销售额")
+        if period == "daily":
+            app_lines = body.splitlines()[2:]
+        else:
+            report_lines = body.splitlines()
+            first_app, second_app = report_lines.index("工具"), report_lines.index("阅读")
+            assert report_lines[second_app - 1] == ""
+            app_lines = report_lines[first_app:second_app - 1]
+            other_lines = report_lines[second_app:]
+            assert other_lines[:2] == ["阅读", "期末付费用户（已记录 Apple 账号）：0（买断 0，仅订阅 0）"]
+            assert other_lines[-1] == f"评分 456 2026-{'11-07' if period == 'weekly' else '10-31'}"
+            assert app_lines[-1] == other_lines[-1].replace("456", "123")
+            metrics = app_lines[3:-1]
+            if period == "weekly":
+                assert metrics == ["销售额：USD 21.00"]
+            else:
+                assert metrics == [
+                    "销售额（退款前）：USD 10.00（较上期 +0.00）",
+                    "退款额：USD 5.00（较上期 +0.00）",
+                    "开发者预估净收益：USD 5.00（较上期 +0.00）",
+                ]
+        assert app_lines[:3] == [
+            "工具",
+            f"期末付费用户（已记录 Apple 账号）：{end_day + 2}（买断 {end_day}，仅订阅 2）",
+            f"累计付费用户（已记录 Apple 账号）：买断 {end_day + 5}，订阅 0",
+        ]
     sent = []
 
     async def send(body):
@@ -242,12 +261,13 @@ async def test_sales_history_shared_by_daily_weekly_monthly_and_refreshed_in_pre
     assert daily.index("退款金额：USD 5.00") < daily.index(conversion) < daily.index("首次下载：累计 100 次")
     assert "曝光次数：累计至 2026-11-06 900 次" in daily and "产品页访问次数：累计 56 次" in daily
     assert "重新下载：累计 20 次" in daily and all("待 Apple" not in line for line in daily)
-    weekly_line = "工具｜Apple 销售累计（截至 2026-11-07，太平洋时间）：买断 0 笔，付费订阅 7 人"
-    assert weekly_line + "（月付 0，年付 7）" in messages["analytics.weekly"]
+    weekly = messages["analytics.weekly"].splitlines()
+    assert "累计买断（截至 2026-11-07，PT）：0 笔" in weekly
+    assert "累计付费订阅（截至 2026-11-07，PT）：7 人（月付 0，年付 7）" in weekly
     assert "累计首次下载（截至 2026-11-07，UTC）：100 次" in messages["analytics.weekly"]
     assert "累计曝光次数（截至 2026-11-06，UTC）：900 次" in messages["analytics.weekly"]
     monthly = messages["analytics.revenue_monthly"]
-    assert "工具｜Apple 销售累计（截至 2026-10-31，太平洋时间）：买断 9 笔" in monthly
+    assert "工具\n累计买断（截至 2026-10-31，PT）：9 笔" in monthly
     assert "付费订阅" not in monthly
     assert "累计首次下载（截至 2026-10-31，UTC）：77 次" in monthly
     assert "累计重新下载（截至 2026-10-30，UTC）：19 次" in monthly
@@ -291,13 +311,22 @@ async def test_combined_monthly_waits_for_latest_closed_month_without_backfill(s
     assert "评分 2026-11-30" in deliveries[0]["payload"]["content"]
 
 
-def test_combined_report_compacts_many_apps_and_keeps_primary_values():
-    report = combined_report_content("**【Apple 经营日报】**", [
-        (f"工具{i}", "首次下载：42 · " + "业务趋势" * 20, "CN 4.80分/12条（+1条） · " + "US" * 20)
-        for i in range(40)
+def test_app_report_paginates_without_losing_metrics_or_app_names():
+    header = "**【Apple 经营周报】**"
+    long_rating = "𠀀" * 1050 + "@评分"
+    report = _app_report_parts(header, [
+        ("0", "工具", [long_rating]),
+        *[(str(i), "工具", ["首次下载：42", "CN：4.80 分（12 条）"]) for i in range(1, 40)],
     ])
-    assert len(report.encode("utf-16-le")) // 2 <= 2000
-    assert report.count("首次下载：42") == report.count("CN 4.80分") == 40
+    assert all(page.startswith(header + "\n") and len(page.encode("utf-16-le")) <= 4000 for page in report)
+    assert report[0].splitlines()[1] == report[1].splitlines()[1] == "工具（0）"
+    assert "".join(line for page in report[:2] for line in page.splitlines() if "𠀀" in line) == (
+        long_rating.replace("@", "＠")
+    )
+    lines = "\n".join(report).splitlines()
+    for i in range(1, 40):
+        index = lines.index(f"工具（{i}）")
+        assert lines[index + 1:index + 3] == ["首次下载：42", "CN：4.80 分（12 条）"]
 
 
 async def test_revenue_retries_missing_period_and_queues_complete_totals_once(storage):
@@ -342,16 +371,15 @@ async def test_revenue_retries_missing_period_and_queues_complete_totals_once(st
     content = "\n".join(row["payload"]["content"] for row in deliveries)
     assert "2026-01-26 至 2026-02-01" in content
     assert "2026-01-01 至 2026-01-31" in content
-    assert "工具｜期末付费用户（已记录 Apple 账号）：2（买断 1，仅订阅 1）" in content
-    assert "工具｜期末付费用户（已记录 Apple 账号）：32（买断 1，仅订阅 31）" in content
+    assert "工具\n期末付费用户（已记录 Apple 账号）：2（买断 1，仅订阅 1）" in content
+    assert "工具\n期末付费用户（已记录 Apple 账号）：32（买断 1，仅订阅 31）" in content
     for row in deliveries:
         end_day = 1 if row["event_type"] == "analytics.revenue_weekly" else 31
-        assert f"工具｜累计付费用户（已记录 Apple 账号）：订阅 {end_day}" in row["payload"]["content"]
-    assert "阅读｜期末付费用户" not in content
-    assert "销售额（退款前） 100.00" in content
-    assert "退款额 10.00" in content
-    assert "开发者预估净收益 65.00" in content
-    assert "合计**｜销售额（退款前） 200.00" in content
+        assert f"累计付费用户（已记录 Apple 账号）：订阅 {end_day}" in row["payload"]["content"]
+    assert "阅读\n销售额（退款前）：USD 100.00" in content
+    assert "退款额：USD 10.00" in content
+    assert "开发者预估净收益：USD 65.00" in content
+    assert "**合计**\n销售额（退款前）：USD 200.00" in content
 
 
 async def test_takeover_fences_complete_release_and_corrected_versions_replace(storage):

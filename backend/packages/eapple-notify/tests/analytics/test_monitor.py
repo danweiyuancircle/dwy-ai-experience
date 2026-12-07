@@ -64,11 +64,10 @@ async def test_daily_and_weekly_show_only_known_cumulative_categories(counts, de
     worker, store, _ = monitor()
     worker.paid_users = AsyncMock(return_value=PaidUserSummary(cumulative=counts))
     await worker.run_once()
-    for period, _, _, parts in store.complete.call_args.kwargs["messages"]:
+    for _, _, _, parts in store.complete.call_args.kwargs["messages"]:
         assert "期末付费用户" not in parts[0]
         rows = [line for line in parts[0].splitlines() if "累计付费用户" in line]
-        prefix = "工具｜" if period == "weekly" else ""
-        assert rows == ([f"{prefix}累计付费用户（已记录 Apple 账号）：{detail}"] if detail else [])
+        assert rows == ([f"累计付费用户（已记录 Apple 账号）：{detail}"] if detail else [])
 
 
 async def test_official_sales_deadline_preserves_partial_result_and_limits_queue():
@@ -87,12 +86,12 @@ async def test_official_sales_deadline_preserves_partial_result_and_limits_queue
             return AppleSalesTotals(buyout_units=3)
 
     client.collect_sales_totals = AsyncMock(side_effect=sales)
-    lines = await worker._paid_user_summary(apps, end, deadline=deadline)
-    assert lines == [f"工具｜Apple 销售累计（截至 {end}，太平洋时间）：买断 3 笔"]
+    history = await worker._history_by_app(apps, end, deadline=deadline)
+    assert history["123"].paid == AppleSalesTotals(buyout_units=3)
     client.collect_sales_totals.assert_awaited_once_with("123", end, deadline=deadline - 5)
     async with worker._sales_gate, worker._sales_gate:
-        lines = await worker._paid_user_summary(apps, end, deadline=deadline)
-    assert "暂无可用数据" in lines[0] and client.collect_sales_totals.await_count == 1
+        history = await worker._history_by_app(apps, end, deadline=deadline)
+    assert history["123"].paid == AppleSalesTotals() and client.collect_sales_totals.await_count == 1
 
     started = asyncio.Event()
 
@@ -102,7 +101,7 @@ async def test_official_sales_deadline_preserves_partial_result_and_limits_queue
 
     client.collect_sales_totals = wait_for_cancellation
     cache = {}
-    task = asyncio.create_task(worker._paid_user_summary(apps, end, cache))
+    task = asyncio.create_task(worker._history_by_app(apps, end, cache))
     await started.wait()
     task.cancel()
     with pytest.raises(asyncio.CancelledError):

@@ -2,6 +2,7 @@
 
 import re
 from collections import Counter
+from collections.abc import Sequence
 from datetime import date, timedelta
 from decimal import Decimal
 from typing import NamedTuple
@@ -66,23 +67,6 @@ def _bounded(value, limit=1800):
         if len(encoded) <= limit * 2
         else encoded[: (limit - 1) * 2].decode("utf-16-le", errors="ignore") + "…"
     )
-
-
-def combined_report_content(header: str, rows: list[tuple[str, str, str]]) -> str:
-    """生成单条报表，为每个应用的业务指标和评分分别预留空间。"""
-    budget = (2000 - len(header.encode("utf-16-le")) // 2) // len(rows) - 1
-    lines = [header]
-    for name, business, rating in rows:
-        label = _bounded(name, max(4, min(budget // 4, 64)))
-        remaining = budget - len(label.encode("utf-16-le")) // 2 - 3
-        if rating:
-            rating_budget = min(len(rating.encode("utf-16-le")) // 2, remaining // 2)
-            business = _bounded(business, remaining - rating_budget - 1)
-            body = f"{business} {_bounded(rating, rating_budget)}"
-        else:
-            body = _bounded(business, remaining)
-        lines.append(f"{label}｜{body}")
-    return "\n".join(lines)
 
 
 def with_paid_user_summary(parts: list[str], summary: list[str], *, header_lines: int) -> list[str]:
@@ -178,10 +162,11 @@ def _paid_lines(counts, end, *, daily):
             ("买断", counts.buyout_units, "笔"),
             ("付费订阅", counts.paid_subscribers, "人" + detail),
         )
-        if daily:
-            return [f"累计{label}：{n} {unit}" for label, n, unit in fields if n is not None]
-        detail = "，".join(f"{label} {n} {unit}" for label, n, unit in fields if n is not None)
-        return [f"Apple 销售累计（截至 {end}，太平洋时间）：{detail or '暂无可用数据'}"]
+        cutoff = "" if daily else f"（截至 {end}，PT）"
+        lines = [f"累计{label}{cutoff}：{n} {unit}" for label, n, unit in fields if n is not None]
+        if not lines and not daily:
+            return [f"Apple 销售累计{cutoff}：暂无可用数据"]
+        return lines
     lines = []
     if counts is not None and counts.current is not None:
         buyout, subscription = counts.current
@@ -267,37 +252,50 @@ def _daily_metrics(
     return lines
 
 
-def _daily_report_parts(end, rows):
-    """以 App ID 关联累计与经营数据。按应用和整行分页，单个超长外部评分行无损续页。"""
-    labels = [_bounded(row.name, 256) for row in rows]
+def _app_report_parts(
+    header: str, rows: Sequence[tuple[str, str, list[str]]], *, summary: Sequence[str] = (),
+    repeat_app_name: bool = True,
+) -> list[str]:
+    """按应用整块排版。超出单条消息时优先整行续页。"""
+    labels = [_bounded(name, 256) for _, name, _ in rows]
     duplicates = Counter(labels)
-    has_sales = any(isinstance(row.history.paid, AppleSalesTotals) for row in rows)
-    basis = "经营 UTC，销售累计 PT" if has_sales else "经营 UTC"
-    header = f"**【Apple 经营日报】**\n统计日：{end}（{basis}）"
-    pages = [header]
-    budget = 2000 - len(header.encode("utf-16-le")) // 2 - 1
-    for row, label in zip(rows, labels, strict=True):
-        name = f"{label}（{row.app_id}）" if duplicates[label] > 1 else label
-        lines = _daily_metrics(
-            row.snapshot, row.previous_week, row.history.acquisition, end=end, app_store_id=row.app_id,
-            paid_lines=_paid_lines(row.history.paid, end, daily=True),
-        )
-        lines.extend(row.rating.replace("@", "＠").splitlines())
-        block = "\n".join([name, *(lines or ["本期暂无可展示的数据。"])])
+    pages = [header + "\n\n" + "\n".join(summary) if summary else header]
+    for (app_id, _, lines), label in zip(rows, labels, strict=True):
+        name = f"{label}（{app_id}）" if duplicates[label] > 1 else label
+        lines = [line.replace("@", "＠") for line in lines] or ["本期暂无可展示的数据。"]
+        block = "\n".join([name, *lines])
         separator = "\n" if pages[-1] == header else "\n\n"
         if len((pages[-1] + separator + block).encode("utf-16-le")) <= 4000:
             pages[-1] += separator + block
             continue
-        if pages[-1] != header:
-            pages.append(header)
-        for line in block.splitlines():
+        page_header = f"{header}\n{name}" if repeat_app_name else header
+        budget = 2000 - len(page_header.encode("utf-16-le")) // 2 - 1
+        if pages[-1] == header:
+            pages[-1] = page_header
+        else:
+            pages.append(page_header)
+        for line in lines if repeat_app_name else [name, *lines]:
             for part in split_content(line, budget) or [""]:
                 candidate = pages[-1] + "\n" + part
                 if len(candidate.encode("utf-16-le")) > 4000:
-                    pages.append(header + "\n" + part)
+                    pages.append(page_header + "\n" + part)
                 else:
                     pages[-1] = candidate
     return pages
+
+
+def _daily_report_parts(end, rows):
+    has_sales = any(isinstance(row.history.paid, AppleSalesTotals) for row in rows)
+    basis = "经营 UTC，销售累计 PT" if has_sales else "经营 UTC"
+    header = f"**【Apple 经营日报】**\n统计日：{end}（{basis}）"
+    sections = []
+    for row in rows:
+        lines = _daily_metrics(
+            row.snapshot, row.previous_week, row.history.acquisition, end=end, app_store_id=row.app_id,
+            paid_lines=_paid_lines(row.history.paid, end, daily=True),
+        )
+        sections.append((row.app_id, row.name, [*lines, *row.rating.splitlines()]))
+    return _app_report_parts(header, sections, repeat_app_name=False)
 
 
 def _change(current, previous, *, stock):

@@ -14,14 +14,13 @@ from pydantic import ValidationError
 
 from .formatting import (
     _DAILY_ACQUISITION,
+    _app_report_parts,
     _AppHistory,
-    _bounded,
     _daily_report_parts,
     _DailyApp,
     _paid_lines,
     _pending_acquisition,
     apple_business_digest_content,
-    combined_report_content,
     with_paid_user_summary,
 )
 from .models import AnalyticsApp, AnalyticsCollectionError, AnalyticsValue, AppleSalesTotals, PaidUserSummary
@@ -125,15 +124,8 @@ class EAnalyticsMonitor:
         values = await asyncio.gather(*(read(app_id, app) for app_id, app in apps.items()))
         return dict(zip(apps, values, strict=True))
 
-    async def _paid_user_summary(self, apps, end, sales_cache=None, deadline=None):
-        values = await self._history_by_app(apps, end, sales_cache, deadline)
-        return [
-            line for app_id, app in apps.items()
-            for line in self._period_history_lines(app, values[app_id], end)
-        ]
-
     @staticmethod
-    def _period_history_lines(app, history, end):
+    def _period_history_lines(history, end):
         lines = _paid_lines(history.paid, end, daily=False)
         if history.acquisition:
             for key, label in _DAILY_ACQUISITION.items():
@@ -143,7 +135,7 @@ class EAnalyticsMonitor:
                     lines.append(f"累计{label}（截至 {through}，UTC）：{count} 次")
             if pending := _pending_acquisition(history.acquisition):
                 lines.append(pending)
-        return [f"{_bounded(app.name, 128)}｜{line}" for line in lines]
+        return lines
 
     async def run_once(self) -> int:
         """发送边界后运行现有经营报表及显式启用的收入报表。"""
@@ -222,7 +214,7 @@ class EAnalyticsMonitor:
                             parts = apple_business_digest_content(
                                 application.name, snapshots, period="weekly", comparison=historical,
                             )
-                            summary = self._period_history_lines(application, history, target)
+                            summary = self._period_history_lines(history, target)
                             parts = with_paid_user_summary(parts, summary, header_lines=3)
                             messages.append(("weekly", start, target, parts))
                     completed += int(
@@ -321,7 +313,7 @@ class EAnalyticsMonitor:
                 snap = snapshots[0] if snapshots else None
                 daily_rows.append(_DailyApp(app_id, app.name, snap, prior, rating))
                 continue
-            business = "经营数据暂不可用"
+            lines = ["经营数据暂不可用"]
             if len(snapshots) == days:
                 previous_start = start - timedelta(days=days)
                 previous = [
@@ -330,17 +322,18 @@ class EAnalyticsMonitor:
                 lines = apple_business_digest_content(
                     app.name, snapshots, period="weekly", comparison=previous, section_only=True,
                 )
-                business = " · ".join(lines)
-            rows.append((app.name, business, rating))
+            rows.append((app_id, app.name, [*lines, *rating.splitlines()]))
+        values = await self._history_by_app(apps, target, _sales_cache, _deadline)
         if days == 1:
-            values = await self._history_by_app(apps, target, _sales_cache, _deadline)
-            rows = [row._replace(history=values[row.app_id]) for row in daily_rows]
-            return _daily_report_parts(target, rows)
+            return _daily_report_parts(
+                target, [row._replace(history=values[row.app_id]) for row in daily_rows],
+            )
         dates = f"{start} 至 {target}"
         header = f"**【Apple 经营周报】**\n经营数据：{dates}（UTC）"
-        summary = await self._paid_user_summary(apps, target, _sales_cache, _deadline)
-        parts = [combined_report_content(header, rows)]
-        return with_paid_user_summary(parts, summary, header_lines=2)
+        return _app_report_parts(header, [
+            (app_id, name, [*self._period_history_lines(values[app_id], target), *lines])
+            for app_id, name, lines in rows
+        ])
 
     async def _run_business(self, now, boundary, target, next_poll, period, apps, targets, sales_cache):
         issuer = self.config.issuer_id
@@ -378,6 +371,7 @@ class EAnalyticsMonitor:
         if token is None:
             return
         try:
+            reports = []
             messages = []
             async with asyncio.timeout(240) as budget:
                 for period, start, end, prior, due in revenue_periods(today):
@@ -405,13 +399,17 @@ class EAnalyticsMonitor:
                     if period == "monthly" and self.ratings is not None:
                         now = datetime.fromtimestamp(self.store.clock(), ZoneInfo(config.timezone))
                         ratings = {app_id: await self.ratings(app_id, period, end, now) for app_id in apps}
-                    parts = revenue_content(period, start, end, apps, current, previous, ratings=ratings)
-                    messages.append(("revenue_" + period, start, end, parts))
+                    reports.append((period, start, end, current, previous, ratings))
                 # 先采齐所有应发周期的经营数据，剩余租约预算用于可选销售历史。
-                for index, (period, start, end, parts) in enumerate(messages):
-                    summary = await self._paid_user_summary(apps, end, sales_cache, budget.when())
-                    parts = with_paid_user_summary(parts, summary, header_lines=2)
-                    messages[index] = (period, start, end, parts)
+                for period, start, end, current, previous, ratings in reports:
+                    values = await self._history_by_app(apps, end, sales_cache, budget.when())
+                    history = {
+                        app_id: self._period_history_lines(value, end) for app_id, value in values.items()
+                    }
+                    parts = revenue_content(
+                        period, start, end, apps, current, previous, history, ratings=ratings,
+                    )
+                    messages.append(("revenue_" + period, start, end, parts))
             included = {period: list(apps) for period, *_ in messages} if self.ratings is not None else None
             await self.store.complete(
                 issuer, REVENUE_SCOPE, token, [], report_date=today, messages=messages, next_poll_at=0,

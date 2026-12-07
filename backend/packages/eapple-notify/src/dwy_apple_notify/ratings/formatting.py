@@ -59,14 +59,15 @@ async def rating_report_summary(
     for territory in config.territories:
         name, value = territory.upper(), current.get(territory)
         if value is None:
-            parts.append(f"{name} 暂不可用")
+            parts.append(f"{name}：暂不可用")
             continue
         prior = previous.get(territory)
         change = "暂无对比"
         if prior is not None:
-            change = f"{value.count - prior.count:+d}条/{_average_change(value.average, prior.average)}分"
-        parts.append(f"{name} {value.average:.2f}分/{value.count}条（{change}）")
-    return " · ".join([*parts, f"评分（期末 {day}）"])
+            average_change = _average_change(value.average, prior.average)
+            change = f"较上期 {value.count - prior.count:+d} 条，均分 {average_change}"
+        parts.append(f"{name}：{value.average:.2f} 分（{value.count} 条，{change}）")
+    return "\n".join([f"评分（期末 {day}）", *parts])
 
 
 def digest_content(

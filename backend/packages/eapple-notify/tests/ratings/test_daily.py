@@ -92,7 +92,11 @@ async def test_collect_only_persists_rating_without_queue_and_reads_exact_period
         f"评分（采集 {now.date()}）", "CN：4.70 分（12 条）", "US：4.70 分（12 条）",
     ]
     monthly = await summary(runtime.monitor.store, config, "123", "monthly", date(2026, 10, 31), now)
-    assert "暂不可用" in monthly
+    assert monthly.splitlines() == ["评分（期末 2026-10-31）", "CN：暂不可用", "US：暂不可用"]
+    weekly = await summary(runtime.monitor.store, config, "123", "weekly", now.date(), now)
+    assert weekly.splitlines() == [
+        f"评分（期末 {now.date()}）", "CN：4.70 分（12 条，暂无对比）", "US：4.70 分（12 条，暂无对比）",
+    ]
     clock.value += 86400
     client.get_rating.return_value = AppleRating(count=11, average=4.8)
     assert await runtime.monitor.run_once() == 1
