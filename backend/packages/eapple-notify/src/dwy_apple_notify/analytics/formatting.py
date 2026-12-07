@@ -134,7 +134,7 @@ def _number(value, key):
 
 class _AppHistory(NamedTuple):
     paid: AppleSalesTotals | PaidUserSummary | None = None
-    acquisition: dict[str, tuple[date, int] | None] | None = None
+    acquisition: dict[str, tuple[date, int]] | None = None
 
 
 class _DailyApp(NamedTuple):
@@ -180,18 +180,6 @@ def _paid_lines(counts, end, *, daily):
         if detail:
             lines.append(f"累计付费用户（已记录 Apple 账号）：{detail}")
     return lines
-
-
-def _pending_acquisition(acquisition):
-    if not acquisition:
-        return ""
-    missing = [
-        label for key, label in _DAILY_ACQUISITION.items() if key in acquisition and acquisition[key] is None
-    ]
-    if not missing:
-        return ""
-    detail = "" if len(missing) == len(_DAILY_ACQUISITION) else "（" + "、".join(missing) + "）"
-    return "累计数据：待 Apple 历史报表" + detail
 
 
 def _daily_metrics(
@@ -246,8 +234,6 @@ def _daily_metrics(
     if (lines or rankings) and app_store_id is not None and re.fullmatch(r"[0-9]{1,20}", app_store_id):
         url = f"https://appstoreconnect.apple.com/apps/{app_store_id}/appstore"
         lines.insert(conversion_position, f"下载至付费转化率：[查看 Apple 后台](<{url}>)")
-    if pending := _pending_acquisition(acquisition):
-        lines.append(pending)
     lines.extend(rankings)
     return lines
 

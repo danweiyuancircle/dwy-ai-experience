@@ -142,7 +142,8 @@ async def test_legacy_acquisition_requests_only_first_downloads_and_skips_unconf
     worker.ratings = AsyncMock(return_value="")
     now = datetime.fromtimestamp(store.clock(), ZoneInfo("Asia/Shanghai"))
     part, = await worker.business_report_parts(now + timedelta(minutes=16), now, target, "daily", apps)
-    assert part.count("累计数据：待 Apple 历史报表（首次下载）") == 1
+    assert "已配置\n本期暂无可展示的数据。" in part
+    assert "累计数据：" not in part
     assert "未配置\n本期暂无可展示的数据。" in part
     assert "查看 Apple 后台" not in part
     part, = await worker.business_report_parts(now + timedelta(minutes=16), now, target, "daily", apps)

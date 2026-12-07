@@ -1,7 +1,27 @@
-"""经营日报和周报共用的展示预设。"""
+"""经营报表按统计周期选择默认头像。"""
 
 from dwy_notify import NotificationAppearance
 
 from .._assets import ASSET_BASE_URL
 
 DEFAULT_APPEARANCE = NotificationAppearance(username="经营报表", avatar_url=f"{ASSET_BASE_URL}/report.png")
+
+_REPORT_ASSET_URL = (
+    "https://raw.githubusercontent.com/danweiyuancircle/dwy-ai-experience/"
+    "9b69cf7f6a36b56a5b8bb018af47edf3db281586/assets/notification-icons"
+)
+DAILY_APPEARANCE = NotificationAppearance(
+    username="经营报表", avatar_url=f"{_REPORT_ASSET_URL}/report-daily.png",
+)
+_WEEKLY_APPEARANCE = NotificationAppearance(
+    username="经营报表", avatar_url=f"{_REPORT_ASSET_URL}/report-weekly.png",
+)
+_MONTHLY_APPEARANCE = NotificationAppearance(
+    username="经营报表", avatar_url=f"{_REPORT_ASSET_URL}/report-monthly.png",
+)
+REPORT_APPEARANCES = {
+    "daily": DAILY_APPEARANCE,
+    "weekly": _WEEKLY_APPEARANCE,
+    "revenue_weekly": _WEEKLY_APPEARANCE,
+    "revenue_monthly": _MONTHLY_APPEARANCE,
+}

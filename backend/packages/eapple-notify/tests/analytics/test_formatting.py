@@ -49,7 +49,7 @@ def test_daily_keeps_values_and_safe_comparison_without_source_noise():
     assert "MRR" not in rendered and "@everyone" not in rendered
 
 
-def test_acquisition_totals_share_daily_rows_and_explain_only_requested_gaps():
+def test_acquisition_totals_share_daily_rows_and_omit_missing_values():
     from dwy_apple_notify.analytics.formatting import _daily_metrics
 
     source = "App Store Discovery and Engagement Standard"
@@ -64,9 +64,8 @@ def test_acquisition_totals_share_daily_rows_and_explain_only_requested_gaps():
     assert _daily_metrics(current, previous, totals, end=end) == [
         "首次下载：3（累计 70 次，较上周同日 +50.0%）", "重新下载：4（较上周同日 +4 次）",
         "曝光次数：12（累计至 2026-10-24 100 次，较上周同日 +20.0%）", "产品页访问次数：累计 0 次",
-        "累计数据：待 Apple 历史报表（重新下载）",
     ]
-    assert _daily_metrics(None, acquisition=dict.fromkeys(totals)) == ["累计数据：待 Apple 历史报表"]
+    assert _daily_metrics(None, acquisition=dict.fromkeys(totals)) == []
     assert _daily_metrics(None) == []
 
 

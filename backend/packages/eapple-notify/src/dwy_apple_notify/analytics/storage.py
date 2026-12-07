@@ -24,6 +24,7 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 
+from .appearance import REPORT_APPEARANCES
 from .models import AppleBusinessSnapshot
 
 REVENUE_SCOPE = "revenue"
@@ -273,7 +274,10 @@ class EAnalyticsStore:
                 for index, content in enumerate(parts):
                     if not isinstance(content, str) or not 1 <= len(content.encode("utf-16-le")) // 2 <= 2000:
                         raise ValueError("Invalid analytics notification content")
-                    payload = {"content": content}
+                    payload = {
+                        "content": content,
+                        "appearance": REPORT_APPEARANCES[period].model_dump(exclude_unset=True),
+                    }
                     if app_ids is not None:
                         payload["app_ids"] = app_ids[period]
                     if targets is not None:

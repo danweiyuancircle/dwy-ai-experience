@@ -164,6 +164,14 @@ async def test_combined_reports_wait_and_send_one_row_per_period(storage):
         for row in deliveries
     )
     by_event = {row["event_type"]: row["payload"]["content"] for row in deliveries}
+    assert {
+        row["event_type"]: row["payload"]["appearance"]["avatar_url"].rsplit("/", 1)[-1]
+        for row in deliveries
+    } == {
+        "analytics.daily": "report-daily.png",
+        "analytics.weekly": "report-weekly.png",
+        "analytics.revenue_monthly": "report-monthly.png",
+    }
     preview = await worker.business_report_parts(now, now, target, "daily", daily_apps)
     assert preview == [by_event["analytics.daily"]]
     assert len(await rows(storage, "deliveries")) == 3
@@ -271,14 +279,16 @@ async def test_sales_history_shared_by_daily_weekly_monthly_and_refreshed_in_pre
     assert "付费订阅" not in monthly
     assert "累计首次下载（截至 2026-10-31，UTC）：77 次" in monthly
     assert "累计重新下载（截至 2026-10-30，UTC）：19 次" in monthly
-    assert "累计数据：待 Apple 历史报表（曝光次数、产品页访问次数）" in monthly
+    assert "累计曝光次数" not in monthly and "累计产品页访问次数" not in monthly
+    assert "累计数据：" not in messages["analytics.weekly"]
+    assert "累计数据：" not in monthly
     missing = await worker.business_report_parts(now, now, end, "daily", config.apps)
     assert "累计买断：" not in missing[0] and "累计付费订阅：" not in missing[0]
     assert "首次下载：累计 0 次" in missing[0]
-    assert "累计数据：待 Apple 历史报表（重新下载、曝光次数、产品页访问次数）" in missing[0]
+    assert "累计数据：" not in missing[0]
     preview = await worker.business_report_parts(now, now, end, "daily", config.apps)
     assert "工具\n累计买断：1 笔\n累计付费订阅：8 人" in preview[0]
-    assert "首次下载：累计" not in preview[0] and "累计数据：待 Apple 历史报表" in preview[0]
+    assert "首次下载：累计" not in preview[0] and "累计数据：" not in preview[0]
     assert downloads.await_args_list == sales.await_args_list
     legacy.assert_not_awaited()
     assert sales.await_count == 4 and len(await rows(storage, "deliveries")) == 3

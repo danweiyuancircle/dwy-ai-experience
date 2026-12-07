@@ -270,13 +270,14 @@ async def test_acquisition_shares_two_files_and_replaces_all_metrics_by_event_da
     reader.store = store
     day = D("2026-11-30")
     reports = {"d": [("d1", "2026-12-02")], "e": [("e1", "2026-12-03")]}
-    files = {"d1": report(("2026-11-30", "First-time download", 7), ("2026-11-30", "Redownload", 4)),
+    files = {"d1": report(("2026-11-30", "First-time download", 7), ("2026-11-30", "First-time download", -1),
+                          ("2026-11-30", "Redownload", 4), ("2026-11-30", "Redownload", -2)),
              "e1": engagement(("2026-11-30", "Impression", "Store", 20),
                               ("2026-11-30", "Page view", "Product page", 5),
                               ("2026-11-30", "Page view", "Editorial page", 13))}
     acquisition_reports(c, reports, files)
     assert await reader.as_of("issuer", "123", day, day) == {
-        "first_downloads": (day, 7), "redownloads": (day, 4),
+        "first_downloads": (day, 6), "redownloads": (day, 2),
         "impressions": (day, 20), "page_views": (day, 5)}
     assert c._download.await_count == 2
     assert all("|" not in key for key in store.data)
@@ -288,7 +289,7 @@ async def test_acquisition_shares_two_files_and_replaces_all_metrics_by_event_da
     after = EDownloadHistory(c)
     after.store = store
     assert await after.as_of("issuer", "123", day, day) == {
-        "first_downloads": (day, 7), "redownloads": (day, 4),
+        "first_downloads": (day, 6), "redownloads": (day, 2),
         "impressions": (day, 15), "page_views": (day, 0)}
     assert c._download.await_count == 3
 

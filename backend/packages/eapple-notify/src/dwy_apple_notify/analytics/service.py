@@ -19,7 +19,6 @@ from .formatting import (
     _daily_report_parts,
     _DailyApp,
     _paid_lines,
-    _pending_acquisition,
     apple_business_digest_content,
     with_paid_user_summary,
 )
@@ -69,21 +68,17 @@ class EAnalyticsMonitor:
 
                 acquisition_source = getattr(self.client, "collect_acquisition_totals_as_of", None)
                 first_source = getattr(self.client, "collect_first_downloads_total", None)
-                requested = tuple(_DAILY_ACQUISITION) if acquisition_source is not None else ()
-                if not requested and first_source is not None:
-                    requested = ("first_downloads",)
-                missing = dict.fromkeys(requested)
 
                 async def acquisition():
                     if acquisition_source is not None:
-                        values = await fetch(acquisition_source, {}, "acquisition")
-                        return {key: values.get(key) for key in requested}
+                        return await fetch(acquisition_source, {}, "acquisition")
                     if first_source is not None:
                         count = await fetch(first_source, None, "downloads")
-                        return {"first_downloads": (end, count) if count is not None else None}
+                        if count is not None:
+                            return {"first_downloads": (end, count)}
                     return None
 
-                history = _AppHistory(AppleSalesTotals(), missing)
+                history = _AppHistory(AppleSalesTotals())
                 try:
                     async with asyncio.timeout_at(until) as queue_budget, self._sales_gate:
                         queue_budget.reschedule(None)
@@ -133,8 +128,6 @@ class EAnalyticsMonitor:
                 if total is not None:
                     through, count = total
                     lines.append(f"累计{label}（截至 {through}，UTC）：{count} 次")
-            if pending := _pending_acquisition(history.acquisition):
-                lines.append(pending)
         return lines
 
     async def run_once(self) -> int:

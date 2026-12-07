@@ -83,7 +83,7 @@ async def main(expected_version: str) -> None:
         payload = kwargs["json"]
         assert payload["allowed_mentions"] == {"parse": []}
         assert payload["username"] == "经营报表"
-        assert payload["avatar_url"].endswith("/report.png")
+        assert payload["avatar_url"].endswith("/report-daily.png")
         calls.append(payload["content"])
         response = requests.Response()
         response.status_code = 200

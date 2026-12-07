@@ -165,7 +165,8 @@ def aggregate_reports(
                         breakdowns["proceeds_territories"].get(territory, Decimal(0)) + proceeds
                     )
                 else:
-                    count = _number(row, "Counts", integer=True)
+                    # Apple includes negative download adjustments in historical snapshots.
+                    count = _number(row, "Counts", integer=True, negative=source == DOWNLOADS)
                     if source == DOWNLOADS:
                         kind = row["Download Type"].casefold()
                         if kind not in {
