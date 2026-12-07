@@ -24,12 +24,20 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 
-from .appearance import REPORT_APPEARANCES
+from ..appearance import app_appearance
+from .appearance import COLLECTION_FAILED_APPEARANCE, REPORT_APPEARANCES
 from .models import AppleBusinessSnapshot
 
 REVENUE_SCOPE = "revenue"
 BUSINESS_SCOPE = "business"
 WEEKLY_SCOPE = "business-weekly"
+_REVENUE_PERIODS = {
+    "revenue_weekly": lambda start, end: start.weekday() == 0 and (end - start).days == 6,
+    "revenue_monthly": lambda start, end: (
+        start.day == 1 and start <= end and end.month == start.month and end.year == start.year
+        and (end + timedelta(days=1)).day == 1
+    ),
+}
 
 
 @dataclass(frozen=True, slots=True)
@@ -40,6 +48,18 @@ class AnalyticsTables:
     snapshots: Table
     deliveries: Table
     download_history: Table | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class AppReport:
+    """调度租约内提交的单应用报表和有序投递分段。"""
+
+    app_id: str
+    name: str
+    period: str
+    start: date
+    end: date
+    parts: list[str]
 
 
 def build_analytics_tables(metadata: MetaData, prefix: str = "app_store_analytics") -> AnalyticsTables:
@@ -190,28 +210,55 @@ class EAnalyticsStore:
         return [AppleBusinessSnapshot.model_validate(payload) for payload in payloads]
 
     async def revenue_queued(self, issuer_id: str, period: str, start: date, end: date) -> bool:
-        """检查周期首段是否已与其余分段一起原子入队。"""
+        """检查是否已有该周期的收入报表入队；按应用重查应使用 queued_apps。"""
         scope = _scope(issuer_id, REVENUE_SCOPE)
         outbox = self.tables.deliveries
+        period_key = "revenue_" + period
+        if period_key not in _REVENUE_PERIODS or not _REVENUE_PERIODS[period_key](start, end):
+            return False
         async with self.sessions() as db:
             return await db.scalar(
                 select(outbox.c.id).where(
                     outbox.c.app_id == scope,
-                    outbox.c.id == _delivery_id(scope, "revenue_" + period, start, end, 0),
-                )
+                    outbox.c.id.startswith(f"{end.isoformat()}:{period_key}:", autoescape=True),
+                ).limit(1)
             ) is not None
 
-    async def legacy_business_apps(
-        self, issuer_id: str, apps, period: str, start: date, end: date,
+    async def queued_apps(
+        self, issuer_id: str, schedule: str, apps, period: str, start: date, end: date, *, selected=None,
     ) -> set[str]:
-        """当天切换时跳过已由旧投递覆盖的应用。"""
+        """识别单应用首段及升级前的合并记录，防止同周期重复推送。"""
+        schedule_scope = _scope(issuer_id, schedule)
+        grouped_id = _delivery_id(schedule_scope, period, start, end, 0)
+        scopes = {_scope(issuer_id, app_id): app_id for app_id in apps}
+        ids = {_delivery_id(scope, period, start, end, 0): app_id for scope, app_id in scopes.items()}
         outbox = self.tables.deliveries
-        ids = {_delivery_id(_scope(issuer_id, app_id), period, start, end, 0): app_id for app_id in apps}
         async with self.sessions() as db:
-            found = await db.scalars(select(outbox.c.id).where(
-                outbox.c.id.in_(list(ids)), outbox.c.status != "suppressed",
-            ))
-            return {ids[delivery_id] for delivery_id in found}
+            found = await db.execute(
+                select(outbox.c.id, outbox.c.app_id, outbox.c.status, outbox.c.payload).where(
+                    outbox.c.app_id.in_([schedule_scope, *scopes]),
+                    outbox.c.id.in_([grouped_id, *ids]),
+                )
+            )
+            covered = set()
+            for delivery_id, scope, status, payload in found:
+                if delivery_id == grouped_id:
+                    if status == "suppressed":
+                        continue
+                    members = payload.get("app_ids")
+                    if members is None:
+                        return set(apps)
+                    # 旧未完成合报如包含已撤销的应用，发送队列会抑制全部正文。
+                    finished = status not in ("pending", "retry", "processing")
+                    delivered = any(
+                        target["status"] == "sent" for target in payload.get("notifications", {}).values()
+                    )
+                    if finished or delivered or selected is None or set(members) <= selected:
+                        covered.update(set(members).intersection(apps))
+                    continue
+                if scope == schedule_scope or status != "suppressed":
+                    covered.add(ids[delivery_id])
+            return covered
 
     async def complete(
         self,
@@ -225,19 +272,14 @@ class EAnalyticsStore:
         next_poll_at: int,
         app_ids: dict[str, list[str]] | None = None,
         targets: dict[str, str] | None = None,
+        pending_apps: bool = False,
     ) -> bool:
         """替换日期版本并按账号/App/期间/分段去重；失效 worker 不得写入任何内容。"""
         scope = _scope(issuer_id, app_id)
         if app_id == REVENUE_SCOPE:
             if snapshots:
                 raise ValueError("Revenue collection does not write daily snapshots")
-            periods = {
-                "revenue_weekly": lambda start, end: start.weekday() == 0 and (end - start).days == 6,
-                "revenue_monthly": lambda start, end: (
-                    start.day == 1 and start <= end and end.month == start.month and end.year == start.year
-                    and (end + timedelta(days=1)).day == 1
-                ),
-            }
+            periods = _REVENUE_PERIODS
         elif app_id in (BUSINESS_SCOPE, WEEKLY_SCOPE):
             if snapshots:
                 raise ValueError("Aggregated reports do not write app snapshots")
@@ -268,18 +310,29 @@ class EAnalyticsStore:
                     .values(issuer_id=issuer_id, app_id=app_id, report_date=snapshot.report_date, **values)
                     .on_conflict_do_update(index_elements=["issuer_id", "app_id", "report_date"], set_=values)
                 )
-            for period, start, end, parts in messages:
+            for message in messages:
+                delivery_scope = scope
+                if isinstance(message, AppReport):
+                    period, start, end, parts = message.period, message.start, message.end, message.parts
+                    delivery_scope = _scope(issuer_id, message.app_id)
+                    included = [message.app_id]
+                else:
+                    period, start, end, parts = message
+                    included = app_ids[period] if app_ids is not None else None
                 if period not in periods or not periods[period](start, end):
                     raise ValueError("Invalid analytics notification period")
+                appearance = REPORT_APPEARANCES[period]
+                if isinstance(message, AppReport):
+                    appearance = app_appearance(appearance, message.name)
                 for index, content in enumerate(parts):
                     if not isinstance(content, str) or not 1 <= len(content.encode("utf-16-le")) // 2 <= 2000:
                         raise ValueError("Invalid analytics notification content")
                     payload = {
                         "content": content,
-                        "appearance": REPORT_APPEARANCES[period].model_dump(exclude_unset=True),
+                        "appearance": appearance.model_dump(exclude_unset=True),
                     }
-                    if app_ids is not None:
-                        payload["app_ids"] = app_ids[period]
+                    if included is not None:
+                        payload["app_ids"] = included
                     if targets is not None:
                         payload["notifications"] = {
                             name: dict(fingerprint=fingerprint, status="pending", attempts=0,
@@ -290,7 +343,7 @@ class EAnalyticsStore:
                         _insert(db, outbox)
                         .values(
                             app_id=scope,
-                            id=_delivery_id(scope, period, start, end, index),
+                            id=_delivery_id(delivery_scope, period, start, end, index),
                             event_type="analytics." + period,
                             payload=payload,
                             status="pending",
@@ -298,15 +351,17 @@ class EAnalyticsStore:
                         )
                         .on_conflict_do_nothing(index_elements=["app_id", "id"])
                     )
+            # 已就绪的应用先入队，未就绪的应用在同一统计期重查。
+            report_state = {} if pending_apps else {"last_report_date": report_date}
             await db.execute(
                 update(state)
                 .where(*key)
                 .values(
-                    last_report_date=report_date,
                     last_success_at=now,
                     next_poll_at=next_poll_at,
                     lease_token=None,
                     lease_until=0,
+                    **report_state,
                 )
             )
             return True
@@ -319,6 +374,7 @@ class EAnalyticsStore:
         report_date: date,
         *,
         app_name: str,
+        notification_name: str | None = None,
         retry_seconds: int = 60,
     ) -> bool:
         """同 App/统计日最多一条安全告警；入队与释放租约同事务，不妨碍后续成功日报。"""
@@ -349,7 +405,10 @@ class EAnalyticsStore:
                     payload={
                         "content": f"**【Apple 经营采集失败】**\n应用：{name}\n"
                         f"统计日：{report_date.isoformat()}\n"
-                        "错误码：ANALYTICS_COLLECTION_FAILED\n采集将自动重试；失败不表示经营指标为 0。"
+                        "错误码：ANALYTICS_COLLECTION_FAILED\n采集将自动重试；失败不表示经营指标为 0。",
+                        "appearance": app_appearance(
+                            COLLECTION_FAILED_APPEARANCE, notification_name or app_name,
+                        ).model_dump(exclude_unset=True),
                     },
                     status="pending",
                     created_at=now,

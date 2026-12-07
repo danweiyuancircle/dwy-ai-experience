@@ -48,7 +48,8 @@ async def test_single_app_digest_reads_paid_users_at_period_end_without_blocking
                                   return_value=value)
     assert await worker.run_once() == 1
     worker.paid_users.assert_awaited_once_with("123", date(2026, 10, 24))
-    for _, _, _, parts in store.complete.call_args.kwargs["messages"]:
+    for report in store.complete.call_args.kwargs["messages"]:
+        parts = report.parts
         if value in ((3, 2), (0, 0)):
             expected = f"期末付费用户（已记录 Apple 账号）：{sum(value)}"
             assert expected + f"（买断 {value[0]}，仅订阅 {value[1]}）" in parts[0]
@@ -64,7 +65,8 @@ async def test_daily_and_weekly_show_only_known_cumulative_categories(counts, de
     worker, store, _ = monitor()
     worker.paid_users = AsyncMock(return_value=PaidUserSummary(cumulative=counts))
     await worker.run_once()
-    for _, _, _, parts in store.complete.call_args.kwargs["messages"]:
+    for report in store.complete.call_args.kwargs["messages"]:
+        parts = report.parts
         assert "期末付费用户" not in parts[0]
         rows = [line for line in parts[0].splitlines() if "累计付费用户" in line]
         assert rows == ([f"累计付费用户（已记录 Apple 账号）：{detail}"] if detail else [])
@@ -120,7 +122,7 @@ async def test_single_scheduled_daily_matches_preview_one_line_per_value():
         return_value=AppleSalesTotals(buyout_units=171, paid_subscribers=89),
     )
     assert await worker.run_once() == 1
-    parts = store.complete.call_args.kwargs["messages"][0][3]
+    parts = store.complete.call_args.kwargs["messages"][0].parts
     assert parts[0].splitlines() == [
         "**【Apple 经营日报】**", "统计日：2026-10-25（经营 UTC，销售累计 PT）", "ADBox",
         "累计买断：171 笔", "累计付费订阅：89 人",
@@ -192,9 +194,9 @@ async def test_boundary_two_days_ago_seven_day_refresh_and_monday_weekly_without
         date(2026, 10, 18) + timedelta(days=i) for i in range(7)
     ]
     messages = store.complete.call_args.kwargs["messages"]
-    assert [message[0] for message in messages] == ["daily", "weekly"]
-    assert messages[0][1:3] == (date(2026, 10, 24), date(2026, 10, 24))
-    assert messages[1][1:3] == (date(2026, 10, 18), date(2026, 10, 24))
+    assert [message.period for message in messages] == ["daily", "weekly"]
+    assert (messages[0].start, messages[0].end) == (date(2026, 10, 24), date(2026, 10, 24))
+    assert (messages[1].start, messages[1].end) == (date(2026, 10, 18), date(2026, 10, 24))
     assert store.complete.call_args.kwargs["next_poll_at"] == int(
         datetime(2026, 10, 27, 8, 30, tzinfo=ZoneInfo("Asia/Shanghai")).timestamp()
     )
@@ -215,8 +217,8 @@ async def test_daily_report_uses_two_days_before_local_send_date(send_day, repor
     assert client.collect.await_args_list[-1].args[1] == report_day
     assert store.complete.call_args.kwargs["report_date"] == report_day
     daily = store.complete.call_args.kwargs["messages"][0]
-    assert daily[1:3] == (report_day, report_day)
-    assert f"统计日：{report_day.isoformat()}" in "\n".join(daily[3])
+    assert daily.start == daily.end == report_day
+    assert f"统计日：{report_day.isoformat()}" in "\n".join(daily.parts)
 
 
 async def test_historical_comparison_feedback_and_non_monday_daily_only():
@@ -225,8 +227,8 @@ async def test_historical_comparison_feedback_and_non_monday_daily_only():
     worker.feedback = feedback
     assert await worker.run_once() == 1
     messages = store.complete.call_args.kwargs["messages"]
-    assert len(messages) == 1 and messages[0][0] == "daily"
-    assert "UTC" in "\n".join(messages[0][3])
+    assert len(messages) == 1 and messages[0].period == "daily"
+    assert "UTC" in "\n".join(messages[0].parts)
     assert len(feedback.await_args_list) == 7
     store.load.assert_awaited_once_with("issuer", "123", date(2026, 10, 18), date(2026, 10, 18))
 
@@ -244,7 +246,9 @@ async def test_failed_or_cancelled_collection_releases_without_partial_writes(fa
         store.release.assert_awaited_once_with("issuer", "123", "lease")
         store.fail.assert_not_awaited()
     else:
-        store.fail.assert_awaited_once_with("issuer", "123", "lease", date(2026, 10, 24), app_name="工具")
+        store.fail.assert_awaited_once_with(
+            "issuer", "123", "lease", date(2026, 10, 24), app_name="工具", notification_name=None,
+        )
     store.complete.assert_not_awaited()
 
 
@@ -330,7 +334,7 @@ async def test_daily_uses_previous_week_same_date_from_store():
     )
     assert await worker.run_once() == 1
     assert client.collect.await_count == 7
-    rendered = "\n".join(store.complete.call_args.kwargs["messages"][0][3])
+    rendered = "\n".join(store.complete.call_args.kwargs["messages"][0].parts)
     assert "首次下载：3（较上周同日 +50.0%）" in rendered
     store.load.assert_awaited_once_with("issuer", "123", date(2026, 10, 18), date(2026, 10, 18))
 

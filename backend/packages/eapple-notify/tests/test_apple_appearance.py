@@ -49,9 +49,13 @@ def notice(event="SUBSCRIBED", subtype="INITIAL_BUY", *, environment="Production
 def test_appearances_follow_event_and_product_type(event, subtype, product_type, name, icon):
     from dwy_apple_notify.apple import apple_notification_appearance
 
-    result = apple_notification_appearance(notice(event, subtype, product_type=product_type))
+    verified = notice(event, subtype, product_type=product_type)
+    result = apple_notification_appearance(verified)
     assert result.username == name
     assert result.avatar_url.endswith("/" + icon)
+    branded = apple_notification_appearance(verified, app_name="示例应用")
+    assert branded.username == f"示例应用 {name}"
+    assert branded.avatar_url == result.avatar_url
 
 
 @pytest.mark.parametrize("changes", [
@@ -83,12 +87,15 @@ def test_refund_does_not_require_price_and_missing_transaction_is_neutral():
     assert apple_notification_appearance(unknown).username == "内购动态"
 
 
+@pytest.mark.parametrize("notification_name", [None, "通知名称"])
 @pytest.mark.parametrize("event,subtype,name", [
     ("SUBSCRIBED", "INITIAL_BUY", "订阅购买"),
     ("DID_RENEW", None, "订阅续订"),
     ("DID_RENEW", "BILLING_RECOVERY", "订阅续订"),
 ])
-async def test_router_attaches_event_appearance_without_expanding_public_data(event, subtype, name):
+async def test_router_attaches_event_appearance_without_expanding_public_data(
+    event, subtype, name, notification_name,
+):
     from dwy_apple_notify.config import AppleNotificationApp, AppleNotificationsConfig
     from dwy_apple_notify.providers.apple import create_apple_router
 
@@ -102,14 +109,15 @@ async def test_router_attaches_event_appearance_without_expanding_public_data(ev
     app = FastAPI()
     app.include_router(create_apple_router(
         AppleNotificationsConfig(apps={"app": AppleNotificationApp(
-            name="Example", bundle_id="com.example.app", environment="Production", app_apple_id=123,
+            name="Example", notification_name=notification_name,
+            bundle_id="com.example.app", environment="Production", app_apple_id=123,
             root_certificates=(b"injected-test-root",),
         )}), sink, {"app": SimpleNamespace(verify=verified)},
     ))
     async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="https://test") as client:
         response = await client.post("/webhooks/apple/app", json={"signedPayload": "verified-boundary"})
     assert response.status_code == 200
-    assert events[0].appearance.username == name
+    assert events[0].appearance.username == f"{notification_name or 'Example'} {name}"
     assert len(events[0].data) == 8
     assert "product_type" not in events[0].data
 

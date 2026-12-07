@@ -1,13 +1,20 @@
 """评论同步使用真实数据库验证租约、原子 outbox 与内容保留窗口。"""
 
 import asyncio
+import json
 from datetime import UTC, datetime
+from types import SimpleNamespace
+from unittest.mock import AsyncMock
 
+import httpx
 import pytest
+from dwy_notify import ENotifier, NotificationAppearance, NotificationConfig
 from dwyeapi.database import create_async_engine_factory, create_session_factory
-from sqlalchemy import MetaData, event, select
+from fastapi import FastAPI
+from sqlalchemy import MetaData, event, insert, select
 
-from dwy_apple_notify.reviews.models import AppleReview
+from dwy_apple_notify.reviews.models import AppleReview, AppleReviewsConfig
+from dwy_apple_notify.reviews.runtime import install_review_monitor
 from dwy_apple_notify.reviews.storage import EReviewStore, build_review_tables
 
 DAY = 86400
@@ -99,6 +106,41 @@ async def test_new_and_changed_reviews_notify_once_and_a_b_a_is_not_lost(storage
     assert len({row["id"] for row in deliveries}) == 4
     assert len(await rows(storage, "reviews")) == 2
     assert all(row["created_at"] == NOW - DAY for row in deliveries if row["created_at"] != NOW)
+    assert all(row["payload"]["appearance"]["username"] == "测试应用 商店评论" for row in deliveries)
+
+
+async def test_review_delivery_uses_app_name_and_preserves_legacy_and_avatar_override(
+    storage, capture_notification_http,
+):
+    sessions, tables, _ = storage
+    calls = []
+
+    def receive(request):
+        calls.append(json.loads(request.content))
+        return httpx.Response(200, json={"id": "123456789"})
+
+    capture_notification_http(receive)
+    config = AppleReviewsConfig(
+        apps={"123": {"name": "Demo", "notification_name": "示例"}, "456": {"name": "Other"}},
+        issuer_id="12345678-1234-1234-1234-123456789012", key_id="ABCDEFGHIJ", private_key="offline",
+    )
+    notifier = ENotifier(NotificationConfig(
+        targets={"alerts": "https://discord.com/api/webhooks/123456789/offline-token"},
+        appearance=NotificationAppearance(avatar_url=None),
+    ))
+    runtime = install_review_monitor(
+        FastAPI(), config, sessions, tables,
+        client=SimpleNamespace(list_reviews=AsyncMock(return_value=[])), notifier=notifier,
+    )
+    assert await runtime.monitor.run_once() == 2
+    async with sessions.begin() as db:
+        await db.execute(insert(tables.deliveries).values(
+            app_id="123", id="legacy", event_type="reviews.baseline", payload={"content": "旧消息"},
+            status="pending", created_at=int(runtime.queue.clock()),
+        ))
+    assert await runtime.queue.process_pending() == 3
+    assert {call["username"] for call in calls} == {"示例 商店评论", "Other 商店评论", "系统通知"}
+    assert all("avatar_url" not in call for call in calls)
 
 
 @pytest.mark.parametrize(

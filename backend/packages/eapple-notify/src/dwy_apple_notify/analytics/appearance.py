@@ -13,6 +13,9 @@ _REPORT_ASSET_URL = (
 DAILY_APPEARANCE = NotificationAppearance(
     username="经营日报报表", avatar_url=f"{_REPORT_ASSET_URL}/report-daily.png",
 )
+COLLECTION_FAILED_APPEARANCE = NotificationAppearance(
+    username="经营采集告警", avatar_url=DEFAULT_APPEARANCE.avatar_url,
+)
 _WEEKLY_APPEARANCE = NotificationAppearance(
     username="经营周报报表", avatar_url=f"{_REPORT_ASSET_URL}/report-weekly.png",
 )
@@ -22,6 +25,6 @@ _MONTHLY_APPEARANCE = NotificationAppearance(
 REPORT_APPEARANCES = {
     "daily": DAILY_APPEARANCE,
     "weekly": _WEEKLY_APPEARANCE,
-    "revenue_weekly": _WEEKLY_APPEARANCE,
+    "revenue_weekly": _WEEKLY_APPEARANCE.model_copy(update={"username": "收入周报"}),
     "revenue_monthly": _MONTHLY_APPEARANCE,
 }

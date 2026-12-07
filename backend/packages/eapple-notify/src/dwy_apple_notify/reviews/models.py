@@ -2,6 +2,7 @@
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, SecretStr
 
+from ..appearance import NotificationAppName
 from ..config import ASCAppID, NotificationSettings
 
 
@@ -31,6 +32,7 @@ class ReviewApp(BaseModel):
 
     model_config = ConfigDict(extra="forbid", frozen=True)
     name: str = Field(min_length=1, max_length=128)
+    notification_name: NotificationAppName | None = None
 
 
 class AppleReviewsConfig(NotificationSettings):

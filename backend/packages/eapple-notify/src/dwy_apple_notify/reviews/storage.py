@@ -29,6 +29,8 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 
+from ..appearance import app_appearance
+from .appearance import REVIEW_APPEARANCE
 from .formatting import baseline_content, review_content
 from .models import AppleReview
 
@@ -186,6 +188,7 @@ class EReviewStore:
         app_name: str,
         poll_interval_seconds: int,
         retention_days: int,
+        notification_name: str | None = None,
     ) -> bool:
         """完成整次拉取后才提交；过期或被替代租约不能写入基线、评论或通知。"""
         _app_id(app_id)
@@ -220,6 +223,9 @@ class EReviewStore:
                 .one()
             )
             initialized, notification_floor = sync_state["initialized"], sync_state["retention_cutoff_at"]
+            appearance = app_appearance(REVIEW_APPEARANCE, notification_name or app_name).model_dump(
+                exclude_unset=True
+            )
             await self._cleanup(db, cutoff, app_id)
             previous = {
                 row["id"]: row["fingerprint"]
@@ -268,7 +274,8 @@ class EReviewStore:
                                     app_name,
                                     review,
                                     updated=review.id in previous,
-                                )
+                                ),
+                                "appearance": appearance,
                             },
                             status="pending",
                             created_at=created_at,
@@ -280,7 +287,10 @@ class EReviewStore:
                         app_id=app_id,
                         id=str(uuid4()),
                         event_type="reviews.baseline",
-                        payload={"content": baseline_content(app_id, app_name, len(recent))},
+                        payload={
+                            "content": baseline_content(app_id, app_name, len(recent)),
+                            "appearance": appearance,
+                        },
                         status="pending",
                         created_at=now,
                     )

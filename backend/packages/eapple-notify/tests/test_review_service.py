@@ -9,6 +9,7 @@ import pytest
 
 from dwy_apple_notify.reviews.delivery import ReviewDeliveryQueue
 from dwy_apple_notify.reviews.formatting import baseline_content, review_content
+from dwy_apple_notify.reviews.models import ReviewApp
 from dwy_apple_notify.reviews.service import EReviewMonitor
 
 
@@ -21,7 +22,7 @@ def review(**changes):
 
 def monitor():
     """显式注入存储和采集器，避免调度器拥有任何项目资源。"""
-    config = SimpleNamespace(apps={"123": SimpleNamespace(name="Demo")},
+    config = SimpleNamespace(apps={"123": ReviewApp(name="Demo")},
                              retention_days=30, poll_interval_seconds=3600)
     store = SimpleNamespace(cleanup=AsyncMock(), claim=AsyncMock(return_value="lease"),
                             complete=AsyncMock(return_value=True), release=AsyncMock())
@@ -52,7 +53,7 @@ async def test_not_due_skips_apple_but_still_cleans_history():
 async def test_failed_fetch_releases_lease_without_committing_partial_results():
     """分页失败不建立空基线，另一个应用仍可在同轮正常同步。"""
     worker, store, client = monitor()
-    worker.config.apps["456"] = SimpleNamespace(name="Other")
+    worker.config.apps["456"] = ReviewApp(name="Other")
     client.list_reviews.side_effect = [ValueError("secret must not be logged"), []]
     assert await worker.run_once() == 1
     assert client.list_reviews.await_count == 2

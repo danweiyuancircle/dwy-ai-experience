@@ -2,7 +2,7 @@
 
 import re
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Collection
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 from uuid import uuid4
@@ -25,6 +25,8 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 
+from ..appearance import app_appearance
+from .appearance import DEFAULT_APPEARANCE
 from .formatting import comparison_dates, digest_content, split_content
 from .models import AppleRating, AppleRatingsConfig
 
@@ -156,8 +158,10 @@ class ERatingStore:
         day: date,
         token: str,
         results: dict[tuple[str, str], AppleRating | None],
+        *,
+        collect_only_app_ids: Collection[str] = (),
     ) -> bool:
-        """成功及失败结果一并定稿；失效租约不能写入任何快照或 outbox。"""
+        """原子提交全部快照及应独立投递的日报；失效租约不能写入。"""
         now, state, snapshots = int(self.clock()), self.tables.state, self.tables.snapshots
         actual_day = datetime.fromtimestamp(now, ZoneInfo(config.timezone)).date()
         if actual_day < day or (actual_day > day and any(value is not None for value in results.values())):
@@ -177,7 +181,7 @@ class ERatingStore:
             if not accepted.rowcount:
                 return False
             if not self.collect_only:
-                await self._enqueue_digest(db, config, day, now, results)
+                await self._enqueue_digest(db, config, day, now, results, collect_only_app_ids)
             for (app_id, territory), rating in results.items():
                 await db.execute(
                     _insert(db, snapshots).values(
@@ -194,11 +198,14 @@ class ERatingStore:
             await self._cleanup(db, config, day, now)
         return True
 
-    async def _enqueue_digest(self, db, config, day, now, results):
+    async def _enqueue_digest(self, db, config, day, now, results, collect_only_app_ids):
+        apps = {app_id: app for app_id, app in config.apps.items() if app_id not in collect_only_app_ids}
+        if not apps:
+            return
         snapshots = self.tables.snapshots
         scope = (
             snapshots.c.timezone == config.timezone,
-            snapshots.c.app_id.in_(config.apps),
+            snapshots.c.app_id.in_(apps),
             snapshots.c.territory.in_(config.territories),
         )
         seen_scopes = set(
@@ -223,18 +230,22 @@ class ERatingStore:
                 )
             ).mappings()
         }
-        content = digest_content(config, day, now, results, history, seen_scopes)
-        for index, chunk in enumerate(split_content(content)):
-            await db.execute(
-                _insert(db, self.tables.deliveries).values(
-                    app_id=config.timezone,
-                    id=f"{day.isoformat()}:{index:04d}",
-                    event_type="ratings.daily",
-                    payload={"content": chunk, "app_ids": list(config.apps)},
-                    status="pending",
-                    created_at=now,
-                )
+        for app_id, app in apps.items():
+            content = digest_content(config, day, now, results, history, seen_scopes, app_id=app_id)
+            appearance = app_appearance(DEFAULT_APPEARANCE, app.notification_name or app.name).model_dump(
+                exclude_unset=True
             )
+            for index, chunk in enumerate(split_content(content)):
+                await db.execute(
+                    _insert(db, self.tables.deliveries).values(
+                        app_id=config.timezone,
+                        id=f"{day.isoformat()}:{app_id}:{index:04d}",
+                        event_type="ratings.daily",
+                        payload={"content": chunk, "app_ids": [app_id], "appearance": appearance},
+                        status="pending",
+                        created_at=now,
+                    )
+                )
 
     async def cleanup(self, config: AppleRatingsConfig, day: date) -> None:
         """即使今日尚未到期，也清理当前时区到期历史；其它时区保持独立。"""

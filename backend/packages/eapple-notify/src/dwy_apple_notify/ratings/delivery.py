@@ -6,7 +6,7 @@ from dwy_notify.sqlalchemy import ESQLAlchemyDeliveryQueue
 
 
 class RatingDeliveryQueue(ESQLAlchemyDeliveryQueue):
-    """日报任一应用被撤销时停止整份投递，避免历史固定内容绕过当前名单。"""
+    """按消息的固定应用名单复核权限；旧合并日报中任一应用撤销即停止整条投递。"""
 
     def __init__(self, sessions, table, sender=None, *, app_ids: Collection[str], **options):
         """名单来自当前监控配置；时区变化不撤销应用，也不重写历史日报。"""

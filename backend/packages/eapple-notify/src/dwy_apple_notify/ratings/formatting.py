@@ -71,9 +71,10 @@ async def rating_report_summary(
 
 
 def digest_content(
-    config, day: date, collected_at: int, current: dict, history: dict, seen_scopes: set[tuple[str, str]]
+    config, day: date, collected_at: int, current: dict, history: dict, seen_scopes: set[tuple[str, str]],
+    *, app_id: str,
 ) -> str:
-    """所有应用和地区归入一份日报；缺日不借用最近快照，不把失败写成零。"""
+    """生成指定应用的各地区评分日报；缺日不借用最近快照，不把失败写成零。"""
     actual = datetime.fromtimestamp(collected_at, ZoneInfo(config.timezone))
     parts = [
         f"每日评分日报 · {day.isoformat()}",
@@ -81,30 +82,30 @@ def digest_content(
     ]
     if actual.date() > day:
         parts.append("采集跨日，本轮数据不可用。")
-    for app_id, application in config.apps.items():
-        for territory in config.territories:
-            parts.append(f"\n{application.name} · {territory}")
-            value = current[(app_id, territory)]
-            if value is None:
-                parts.append("数据暂不可用；未使用旧值或零值替代今日评分。")
+    app_name = config.apps[app_id].name
+    for territory in config.territories:
+        parts.append(f"\n{app_name} · {territory}")
+        value = current[(app_id, territory)]
+        if value is None:
+            parts.append("数据暂不可用；未使用旧值或零值替代今日评分。")
+            continue
+        parts.append(f"当前评分总数：{value.count}，平均评分：{value.average:.2f}")
+        if (app_id, territory) not in seen_scopes:
+            parts.append("首次采集，暂无对比。")
+        for label, baseline_day in comparison_dates(day).items():
+            baseline = history.get((app_id, territory, baseline_day.isoformat()))
+            reference = f"（对比 {baseline_day.isoformat()}）"
+            if baseline is None:
+                parts.append(f"{label}变化：暂无历史数据{reference}")
                 continue
-            parts.append(f"当前评分总数：{value.count}，平均评分：{value.average:.2f}")
-            if (app_id, territory) not in seen_scopes:
-                parts.append("首次采集，暂无对比。")
-            for label, baseline_day in comparison_dates(day).items():
-                baseline = history.get((app_id, territory, baseline_day.isoformat()))
-                reference = f"（对比 {baseline_day.isoformat()}）"
-                if baseline is None:
-                    parts.append(f"{label}变化：暂无历史数据{reference}")
-                    continue
-                if baseline["status"] != "ok":
-                    parts.append(f"{label}变化：基准日采集失败{reference}")
-                    continue
-                average = _average_change(value.average, baseline["average"])
-                parts.append(
-                    f"{label}变化：评分数净变化 {value.count - baseline['count']:+d}，"
-                    f"均分 {average}{reference}"
-                )
+            if baseline["status"] != "ok":
+                parts.append(f"{label}变化：基准日采集失败{reference}")
+                continue
+            average = _average_change(value.average, baseline["average"])
+            parts.append(
+                f"{label}变化：评分数净变化 {value.count - baseline['count']:+d}，"
+                f"均分 {average}{reference}"
+            )
     parts.append(
         "\n统计口径：各地区全部评分，含仅打星和文字评价附带的星级；"
         "均分变化为累计均分之差，不能识别每次仅打星评分。"

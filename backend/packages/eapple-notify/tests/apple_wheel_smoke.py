@@ -163,7 +163,7 @@ async def main(expected_version: str):
                 )
                 response = await client.post("/webhooks/apple/other", json={"signedPayload": "notice-jws"})
                 assert response.status_code == 200
-                assert messages[-1]["username"] == username
+                assert messages[-1]["username"] == f"Other Project {username}"
                 assert messages[-1]["avatar_url"].endswith(f"/{icon}.png")
     assert callable(apple_notification_content)
     print("Apple wheel: independent project, five appearances, assets and actual Discord JSON passed.")

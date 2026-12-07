@@ -1,6 +1,7 @@
 """真实 SQLite 验证每日持久调度、历史与 outbox 原子性。"""
 
 import asyncio
+import json
 from datetime import UTC, date, datetime
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
@@ -8,6 +9,7 @@ from zoneinfo import ZoneInfo
 
 import httpx
 import pytest
+from dwy_notify import ENotifier, NotificationConfig
 from fastapi import FastAPI
 from sqlalchemy import MetaData, event, insert, select
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
@@ -77,8 +79,10 @@ async def test_first_daily_digest_waits_until_due_and_restart_deduplicates(stora
 async def test_collect_only_persists_rating_without_queue_and_reads_exact_period(storage):
     config, client, _, _ = setup(storage)
     sessions, tables, clock = storage
+    collect_only_apps = AsyncMock()
     runtime = install_rating_monitor(
         FastAPI(), config, sessions, tables, client=client, clock=lambda: clock.value, collect_only=True,
+        collect_only_app_ids=collect_only_apps,
     )
     assert runtime.queue is None
     now = datetime.fromtimestamp(clock.value, UTC)
@@ -105,6 +109,39 @@ async def test_collect_only_persists_rating_without_queue_and_reads_exact_period
     assert changed.splitlines() == [
         f"评分（采集 {next_day.date()}）", "CN：4.80 分（11 条）", "US：4.80 分（11 条）",
     ]
+    collect_only_apps.assert_not_awaited()
+
+
+async def test_mixed_apps_share_rating_collection_and_only_standalone_apps_are_queued(storage):
+    sessions, tables, clock = storage
+    config = AppleRatingsConfig(
+        apps={"123": {"name": "随日报应用"}, "456": {"name": "独立应用"}}, territories=("cn",),
+    )
+    collector = SimpleNamespace(get_rating=AsyncMock(return_value=AppleRating(count=12, average=4.7)))
+    collect_only_apps = AsyncMock(side_effect=[{"123"}, {"456"}])
+    sender = AsyncMock(return_value="sent")
+    runtime = install_rating_monitor(
+        FastAPI(), config, sessions, tables, client=collector, sender=sender, clock=lambda: clock.value,
+        collect_only_app_ids=collect_only_apps,
+    )
+
+    assert await runtime.monitor.run_once() == 1
+    assert await runtime.queue.process_pending() == 1
+    assert "独立应用" in sender.await_args.args[0]
+    assert "随日报应用" not in sender.await_args.args[0]
+
+    clock.value += 86400
+    assert await runtime.monitor.run_once() == 1
+    assert await runtime.queue.process_pending() == 1
+    assert "随日报应用" in sender.await_args.args[0]
+    assert "独立应用" not in sender.await_args.args[0]
+
+    assert collect_only_apps.await_count == 2
+    assert collector.get_rating.await_count == 4
+    snapshots = await rows(storage, tables.snapshots)
+    assert {(row["day"], row["app_id"]) for row in snapshots} == {
+        (day, app_id) for day in ("2026-11-06", "2026-11-07") for app_id in config.apps
+    }
 
 
 async def test_failed_item_is_finalized_once_without_destroying_history(storage):
@@ -158,9 +195,10 @@ async def test_deep_json_failure_finalizes_once_and_other_apps_continue(storage)
     snapshots = await rows(storage, storage[1].snapshots)
     assert {row["app_id"]: row["status"] for row in snapshots} == {"123": "error", "456": "ok"}
     deliveries = await rows(storage, storage[1].deliveries)
-    assert len(deliveries) == 1
-    content = deliveries[0]["payload"]["content"]
-    assert "数据暂不可用" in content and "当前评分总数：12" in content
+    by_app = {row["payload"]["app_ids"][0]: row["payload"]["content"] for row in deliveries}
+    assert set(by_app) == {"123", "456"}
+    assert "数据暂不可用" in by_app["123"] and "当前评分总数：12" not in by_app["123"]
+    assert "当前评分总数：12" in by_app["456"] and "数据暂不可用" not in by_app["456"]
 
 
 @pytest.mark.parametrize(
@@ -302,7 +340,7 @@ def test_small_average_change_is_not_fabricated_or_lost():
     today = date(2026, 11, 6)
     current = {("123", "cn"): AppleRating(count=10, average=4.7000001)}
     history = {("123", "cn", "2026-11-05"): {"status": "ok", "count": 10, "average": 4.7}}
-    content = digest_content(config, today, 1793925000, current, history, {("123", "cn")})
+    content = digest_content(config, today, 1793925000, current, history, {("123", "cn")}, app_id="123")
     assert "变化小于显示精度" in content
 
 
@@ -423,9 +461,19 @@ async def test_store_rejects_cross_day_success_future_day_and_expired_late_failu
     assert await rows(storage, storage[1].deliveries) == []
 
 
-async def test_timezone_change_keeps_previously_generated_outbox_deliverable(storage):
+@pytest.mark.parametrize("legacy_combined", [False, True])
+async def test_timezone_change_keeps_previously_generated_outbox_deliverable(storage, legacy_combined):
     config, _, _, monitor = setup(storage)
-    assert await monitor.run_once() == 1
+    if legacy_combined:
+        config = config.model_copy(update={"apps": {**config.apps, "456": RatingApp(name="Other")}})
+        async with storage[0].begin() as db:
+            await db.execute(insert(storage[1].deliveries).values(
+                app_id=config.timezone, id="2026-11-05:0000", event_type="ratings.daily",
+                payload={"content": "旧合并日报", "app_ids": list(config.apps)},
+                status="pending", created_at=int(storage[2].value),
+            ))
+    else:
+        assert await monitor.run_once() == 1
     other_config = config.model_copy(update={"timezone": "UTC"})
     sender = AsyncMock(return_value="sent")
     runtime = install_rating_monitor(FastAPI(), other_config, storage[0], storage[1], sender=sender)
@@ -437,7 +485,7 @@ async def test_timezone_change_keeps_previously_generated_outbox_deliverable(sto
 
 
 @pytest.mark.parametrize("disabled_days", [0, 3], ids=["partial-removal", "disabled-then-subset"])
-async def test_revoked_app_suppresses_the_whole_fixed_digest(storage, disabled_days):
+async def test_revoked_app_suppresses_its_digest_and_legacy_combined_digest(storage, disabled_days):
     sessions, tables, clock = storage
     original = AppleRatingsConfig(
         apps={"123": {"name": "Keep"}, "456": {"name": "Revoke"}}, territories=("cn",)
@@ -447,38 +495,67 @@ async def test_revoked_app_suppresses_the_whole_fixed_digest(storage, disabled_d
         FastAPI(), original, sessions, tables, client=collector, sender=AsyncMock(), clock=lambda: clock.value
     )
     assert await prior_runtime.monitor.run_once() == 1
+    async with sessions.begin() as db:
+        await db.execute(insert(tables.deliveries).values(
+            app_id=original.timezone, id="2026-11-05:0000", event_type="ratings.daily",
+            payload={"content": "旧合并日报", "app_ids": ["123", "456"]},
+            status="pending", created_at=int(clock.value),
+        ))
     # 完全停用时不安装监控器，已有 outbox 保持到重新启用子集时再消费。
     clock.value += disabled_days * 86400
     current = original.model_copy(update={"apps": {"123": original.apps["123"]}})
-    sender = AsyncMock(return_value="must-not-send")
+    sender = AsyncMock(return_value="keep")
     runtime = install_rating_monitor(
         FastAPI(), current, sessions, tables, client=collector, sender=sender, clock=lambda: clock.value
     )
-    assert await runtime.queue.process_pending() == 0
-    sender.assert_not_awaited()
+    assert await runtime.queue.process_pending() == 1
+    sender.assert_awaited_once()
+    content = sender.await_args.args[0]
+    assert "Keep" in content and "Revoke" not in content
     assert collector.get_rating.await_count == 2
-    deliveries = await rows(storage, tables.deliveries)
-    assert len(deliveries) == 1
-    assert deliveries[0]["status"] == "suppressed" and deliveries[0]["payload"] == {}
+    deliveries = {row["id"]: row for row in await rows(storage, tables.deliveries)}
+    assert len(deliveries) == 3
+    assert deliveries["2026-11-06:123:0000"]["status"] == "sent"
+    for identifier in ("2026-11-06:456:0000", "2026-11-05:0000"):
+        assert deliveries[identifier]["status"] == "suppressed" and deliveries[identifier]["payload"] == {}
 
 
-async def test_multi_segment_digest_is_one_collection_with_all_apps(storage):
+async def test_multi_segment_digest_delivers_only_its_app_with_its_name(storage, capture_notification_http):
     sessions, tables, clock = storage
-    apps = {str(index + 100): {"name": "演示😀" * 20 + str(index)} for index in range(20)}
-    config = AppleRatingsConfig(apps=apps)
+    apps = {
+        "123": {"name": "演示😀" * 20, "notification_name": "示例"},
+        "456": {"name": "另一个应用"},
+    }
+    config = AppleRatingsConfig(apps=apps, territories=tuple(f"a{char}" for char in "abcdefghijklmnopqrst"))
     client = SimpleNamespace(get_rating=AsyncMock(return_value=AppleRating(count=0, average=0)))
+    calls = []
+
+    def receive(request):
+        calls.append(json.loads(request.content))
+        return httpx.Response(200, json={"id": "123456789"})
+
+    capture_notification_http(receive)
+    notifier = ENotifier(NotificationConfig(
+        targets={"alerts": "https://discord.com/api/webhooks/123456789/offline-token"},
+    ))
     runtime = install_rating_monitor(
-        FastAPI(), config, sessions, tables, client=client, sender=AsyncMock(), clock=lambda: clock.value
+        FastAPI(), config, sessions, tables, client=client, notifier=notifier, clock=lambda: clock.value
     )
     assert await runtime.monitor.run_once() == 1
     deliveries = await rows(storage, tables.deliveries)
-    content = "".join(row["payload"]["content"] for row in sorted(deliveries, key=lambda row: row["id"]))
-    assert len(deliveries) > 1 and content.count("每日评分日报") == 1
-    assert all(application.name in content for application in config.apps.values())
-    assert len({row["id"].split(":")[0] for row in deliveries}) == 1
+    assert len(deliveries) > 2
     assert client.get_rating.await_count == 40
-    assert all(len(row["payload"]["content"].encode("utf-16-le")) // 2 <= 2000 for row in deliveries)
-    assert all(set(row["payload"]["app_ids"]) == set(config.apps) for row in deliveries)
+    assert await runtime.queue.process_pending() == len(deliveries)
+    for app_id, app in config.apps.items():
+        username = f"{app.notification_name or app.name} 评分日报"
+        chunks = [call["content"] for call in calls if call["username"] == username]
+        assert len(chunks) > 1
+        assert all(len(chunk.encode("utf-16-le")) // 2 <= 2000 for chunk in chunks)
+        content = "".join(chunks)
+        assert content.count("每日评分日报") == 1
+        assert app.name in content
+        assert all(other.name not in content for other_id, other in config.apps.items() if other_id != app_id)
+    assert all(call["avatar_url"].endswith("/report.png") for call in calls)
 
 
 async def test_runtime_requires_a_destination_and_closes_owned_client(storage, monkeypatch):

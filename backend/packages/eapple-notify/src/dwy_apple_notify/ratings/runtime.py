@@ -2,6 +2,7 @@
 
 import asyncio
 import time
+from collections.abc import Awaitable, Callable, Collection
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
 
@@ -23,18 +24,29 @@ class RatingRuntime:
 
 
 def install_rating_monitor(
-    app, config, sessions, tables, *, client=None, sender=None, clock=time.time, collect_only=False
+    app, config, sessions, tables, *,
+    client=None, sender=None, notifier=None, clock=time.time, collect_only: bool = False,
+    collect_only_app_ids: Callable[[], Awaitable[Collection[str]]] | None = None,
 ) -> RatingRuntime:
-    """只装配、不迁移；外部会话、HTTP 客户端和发送器均由宿主管理。"""
+    """只装配，不迁移；宿主可注入 sender 或保留应用展示的 notifier。
+
+    外部会话、HTTP 客户端和发送器均由宿主管理。
+    collect_only_app_ids 在每日采集后返回本轮只保存快照的应用 ID。
+    collect_only 为 True 时全局停用独立日报并跳过该回调。
+    """
     if hasattr(app.state, "dwy_rating_monitor"):
         raise ValueError("Rating monitor already installed")
-    notifier = configured_notifier(config) if sender is None and not collect_only else None
+    if notifier is None and sender is None and not collect_only:
+        notifier = configured_notifier(config)
     if not collect_only and sender is None and notifier is None:
         raise ValueError("Rating monitor requires notifications or sender")
     owned_client = client is None
     collector = EAppleRatingClient(config) if owned_client else client
     store = ERatingStore(sessions, tables, clock=clock, collect_only=collect_only)
-    monitor = ERatingMonitor(config, store, collector, clock=clock)
+    monitor = ERatingMonitor(
+        config, store, collector, clock=clock,
+        collect_only_app_ids=None if collect_only else collect_only_app_ids,
+    )
     queue = RatingDeliveryQueue(
         sessions,
         tables.deliveries,

@@ -12,8 +12,10 @@ from dwy_notify.events import NotificationEvent as WebhookEvent
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field, ValidationError
 
+from ..appearance import app_appearance
 from ..config import AppStoreConnectWebhookConfig
 from . import accept_event, read_payload
+from .asc_appearance import BUILD_APPEARANCE, DEFAULT_APPEARANCE
 
 if TYPE_CHECKING:
     from .asc_versions import AppStoreVersionMetadata, EAppStoreVersionClient
@@ -159,9 +161,11 @@ def create_asc_router(config: AppStoreConnectWebhookConfig, sink: EventSink, *,
             raise HTTPException(502, "Unable to read App Store version") from None
         except (ValidationError, ValueError, UnicodeError):
             raise HTTPException(400, "Invalid webhook event") from None
+        appearance = BUILD_APPEARANCE if event_type == "buildUploadStateUpdated" else DEFAULT_APPEARANCE
         prepared = WebhookEvent(
             source="app_store_connect", scope=app_id, event_id=event_id, event_type=event_type,
             content=content, data=data,
+            appearance=app_appearance(appearance, application.notification_name or application.name),
         )
         return await accept_event(sink, prepared)
 

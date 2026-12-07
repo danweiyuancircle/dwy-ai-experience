@@ -2,7 +2,7 @@
 
 import asyncio
 import time
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable, Collection
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
@@ -14,11 +14,16 @@ from .models import RatingCollectionError
 class ERatingMonitor:
     """按本地日期领取一次跨应用、地区采集计划，不补造停机期间历史。"""
 
-    def __init__(self, config, store, client, *, clock: Callable[[], float] = time.time):
+    def __init__(
+        self, config, store, client, *, clock: Callable[[], float] = time.time,
+        collect_only_app_ids: Callable[[], Awaitable[Collection[str]]] | None = None,
+    ):
+        """collect_only_app_ids 每轮定稿前读取，选中的应用照常采集。"""
         self.config, self.store, self.client, self.clock = config, store, client, clock
+        self.collect_only_app_ids = collect_only_app_ids
 
     async def run_once(self) -> int:
-        """生成日报返回 1，未到期或已执行返回 0；各地区失败不阻塞其余项目。"""
+        """完成一次当日采集返回 1，未到期或已执行返回 0；各地区失败不阻塞其余项目。"""
         config = self.config
         now = datetime.fromtimestamp(self.clock(), ZoneInfo(config.timezone))
         day = now.date()
@@ -42,10 +47,16 @@ class ERatingMonitor:
                         results[(app_id, territory)] = await self.client.get_rating(app_id, territory)
                 except (RatingCollectionError, TimeoutError):
                     results[(app_id, territory)] = None
+            excluded_apps = frozenset(
+                await self.collect_only_app_ids() if self.collect_only_app_ids is not None else ()
+            )
             if datetime.fromtimestamp(self.clock(), ZoneInfo(config.timezone)).date() > day:
                 # shortcut: 跨日丢弃部分成功值，需保留时再引入逐项采集时间。
                 results = dict.fromkeys(results)
-            return int(await self.store.complete(config, day, token, results))
+            completed = await self.store.complete(
+                config, day, token, results, collect_only_app_ids=excluded_apps,
+            )
+            return int(completed)
         finally:
             await self.store.release(config.timezone, day, token)
 

@@ -28,6 +28,7 @@ class EReviewMonitor:
                         app_id, token, reviews, app_name=application.name,
                         poll_interval_seconds=self.config.poll_interval_seconds,
                         retention_days=self.config.retention_days,
+                        notification_name=application.notification_name,
                     )
                 completed += int(accepted)
             except asyncio.CancelledError:

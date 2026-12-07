@@ -13,6 +13,7 @@ from pydantic import (
     model_validator,
 )
 
+from .appearance import NotificationAppName
 from .validation import validate_apple_app_name
 
 EventType = Annotated[str, Field(min_length=1, max_length=100, pattern=r"^[A-Za-z0-9_.-]+$")]
@@ -34,6 +35,7 @@ class AppStoreConnectApp(BaseModel):
 
     model_config = ConfigDict(extra="forbid", frozen=True)
     name: str = Field(min_length=1, max_length=128)
+    notification_name: NotificationAppName | None = None
     secret: SecretStr = Field(min_length=32, max_length=512, repr=False)
 
 
@@ -62,6 +64,7 @@ class AppleNotificationApp(BaseModel):
     name: Annotated[str, BeforeValidator(validate_apple_app_name)] = Field(
         default="Apple", min_length=1, max_length=100,
     )
+    notification_name: NotificationAppName | None = None
     bundle_id: str = Field(min_length=1, max_length=255)
     environment: Literal["Production", "Sandbox"] = "Production"
     app_apple_id: int | None = Field(default=None, ge=1)

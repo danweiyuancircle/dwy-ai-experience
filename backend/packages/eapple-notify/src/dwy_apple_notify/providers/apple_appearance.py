@@ -3,6 +3,7 @@
 from dwy_notify import NotificationAppearance
 
 from .._assets import ASSET_BASE_URL
+from ..appearance import app_appearance
 from .apple_models import VerifiedAppleNotification
 
 DEFAULT_APPEARANCE = NotificationAppearance(username="购买通知", avatar_url=f"{ASSET_BASE_URL}/purchase.png")
@@ -24,8 +25,15 @@ REFUND_APPEARANCE = NotificationAppearance(
 ACTIVITY_APPEARANCE = NotificationAppearance(username="内购动态", avatar_url=f"{ASSET_BASE_URL}/general.png")
 
 
-def apple_notification_appearance(notice: VerifiedAppleNotification) -> NotificationAppearance:
-    """返回逐事件默认展示，不代表银行到账；显式应用展示仍由通知器优先覆盖。"""
+def apple_notification_appearance(
+    notice: VerifiedAppleNotification, *, app_name: str | None = None,
+) -> NotificationAppearance:
+    """返回逐事件默认展示，可指定应用名称；显式通知器展示仍优先。"""
+    appearance = _event_appearance(notice)
+    return appearance if app_name is None else app_appearance(appearance, app_name)
+
+
+def _event_appearance(notice: VerifiedAppleNotification) -> NotificationAppearance:
     if notice.environment != "Production":
         return ACTIVITY_APPEARANCE
     if notice.notification_type == "REFUND":

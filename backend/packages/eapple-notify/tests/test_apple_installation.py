@@ -33,6 +33,11 @@ def signed_event(event_type="appStoreVersionAppVersionStateUpdated", *, event_id
             version=1, attributes={"newValue": "IN_REVIEW", "oldValue": "WAITING_FOR_REVIEW"},
             relationships={"instance": {"data": {"type": "appStoreVersions", "id": "version-1"}}},
         )
+    if event_type == "buildUploadStateUpdated":
+        event.update(
+            version=1, attributes={"newState": "COMPLETE"},
+            relationships={"instance": {"data": {"type": "buildUploads", "id": "build-1"}}},
+        )
     raw = json.dumps({"data": event}).encode()
     digest = hmac.new(SECRET.encode(), raw, hashlib.sha256).hexdigest()
     return raw, {"x-apple-signature": "hmacsha256=" + digest}
@@ -71,9 +76,34 @@ def test_installed_asc_uses_module_preset_or_explicit_application_override(custo
     if custom:
         assert calls[0]["username"] == "团队审核" and "avatar_url" not in calls[0]
     else:
-        assert calls[0]["username"] == "应用审核通知"
+        assert calls[0]["username"] == "Other Project 应用审核"
         assert calls[0]["avatar_url"].endswith("/review.png")
     assert order == ["start", "stop"] and runtime.closed
+
+
+def test_installed_asc_separates_review_and_build_names(capture_notification_http):
+    calls = []
+
+    def receive(request):
+        calls.append(json.loads(request.content))
+        return httpx.Response(200, json={"id": "123456789"})
+
+    capture_notification_http(receive)
+    app = FastAPI()
+    install_apple_notifications(app, AppleNotifyConfig(
+        notifications=NotificationConfig(targets={"alerts": URL}),
+        app_store_connect={
+            "apps": {APP_ID: {"name": "Other Project", "notification_name": "示例应用", "secret": SECRET}},
+        },
+    ))
+    with TestClient(app) as client:
+        for event_type in ("appStoreVersionAppVersionStateUpdated", "buildUploadStateUpdated"):
+            raw, headers = signed_event(event_type, event_id=event_type)
+            response = client.post(f"/webhooks/app-store-connect/{APP_ID}", content=raw, headers=headers)
+            assert response.status_code == 200
+    assert [call["username"] for call in calls] == ["示例应用 应用审核", "示例应用 构建状态"]
+    assert all("Other Project" in call["content"] for call in calls)
+    assert all(call["avatar_url"].endswith("/review.png") for call in calls)
 
 
 @pytest.fixture

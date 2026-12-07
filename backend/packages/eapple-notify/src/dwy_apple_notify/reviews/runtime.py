@@ -21,11 +21,17 @@ class ReviewRuntime:
     queue: ReviewDeliveryQueue
 
 
-def install_review_monitor(app, config, sessions, tables, *, client=None, sender=None) -> ReviewRuntime:
-    """只装配，不连接或迁移数据库；外部注入客户端不由当前运行时关闭。"""
+def install_review_monitor(
+    app, config, sessions, tables, *, client=None, sender=None, notifier=None,
+) -> ReviewRuntime:
+    """只装配，不连接或迁移数据库；宿主可注入 sender 或保留应用展示的 notifier。
+
+    外部注入客户端的关闭仍由宿主管理。
+    """
     if hasattr(app.state, "dwy_review_monitor"):
         raise ValueError("Review monitor already installed")
-    notifier = configured_notifier(config) if sender is None else None
+    if notifier is None and sender is None:
+        notifier = configured_notifier(config)
     if sender is None and notifier is None:
         raise ValueError("Review monitor requires notifications, legacy Discord destination or sender")
     owned_client = client is None

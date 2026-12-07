@@ -197,7 +197,9 @@ def create_apple_router(
             source="apple_notifications", scope=app_id, event_id=notice.notification_id,
             event_type=notice.notification_type, content=_content(application.name, notice),
             data=notice.public_data(),
-            appearance=apple_notification_appearance(notice),
+            appearance=apple_notification_appearance(
+                notice, app_name=application.notification_name or application.name,
+            ),
         )
         return await accept_event(sink, event)
 

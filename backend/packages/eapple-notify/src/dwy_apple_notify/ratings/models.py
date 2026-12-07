@@ -4,6 +4,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
+from ..appearance import NotificationAppName
 from ..config import ASCAppID, NotificationSettings
 
 
@@ -43,6 +44,7 @@ class RatingApp(BaseModel):
 
     model_config = ConfigDict(extra="forbid", frozen=True)
     name: str = Field(min_length=1, max_length=128)
+    notification_name: NotificationAppName | None = None
 
 
 class AppleRatingsConfig(NotificationSettings):

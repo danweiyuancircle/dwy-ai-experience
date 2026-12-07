@@ -5,5 +5,6 @@ from dwy_notify import NotificationAppearance
 from .._assets import ASSET_BASE_URL
 
 DEFAULT_APPEARANCE = NotificationAppearance(
-    username="应用审核通知", avatar_url=f"{ASSET_BASE_URL}/review.png",
+    username="应用审核", avatar_url=f"{ASSET_BASE_URL}/review.png",
 )
+BUILD_APPEARANCE = DEFAULT_APPEARANCE.model_copy(update={"username": "构建状态"})

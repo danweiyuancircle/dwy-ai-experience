@@ -15,6 +15,7 @@ from pydantic import (
     model_validator,
 )
 
+from ..appearance import NotificationAppName
 from ..config import ASCAppID, NotificationSettings
 
 _AccountCount = Annotated[int, Field(ge=0)]
@@ -80,6 +81,7 @@ class AnalyticsApp(BaseModel):
 
     model_config = ConfigDict(extra="forbid", frozen=True)
     name: str = Field(min_length=1, max_length=128)
+    notification_name: NotificationAppName | None = None
     sales_history: SalesHistoryConfig | None = None
     daily_report_enabled: bool = Field(
         default=True, strict=True, description="关闭时保留每日采集，仅周一发送经营周报",

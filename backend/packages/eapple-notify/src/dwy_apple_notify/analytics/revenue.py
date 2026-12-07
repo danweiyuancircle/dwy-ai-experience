@@ -30,31 +30,19 @@ def revenue_amounts(snapshot: AppleBusinessSnapshot) -> tuple[Decimal, Decimal, 
     return net_sales + refunds, refunds, proceeds
 
 
-def revenue_content(period, start, end, apps, current, previous, history, *, ratings=None) -> list[str]:
-    """按应用展示累计数据、金额与评分。全部应用金额齐全时计算合计。"""
-    title = f"**【Apple 收入{'周报' if period == 'weekly' else '月报'}】**"
-    if ratings is not None:
-        title = "**【Apple 经营月报】**"
+def revenue_content(
+    period, start, end, app_id, name, current, previous, history, *, rating=None,
+) -> list[str]:
+    """逐行展示单个应用的累计数据、金额与评分。"""
+    title = "**【Apple 收入周报】**" if period == "weekly" else "**【Apple 经营月报】**"
     header = f"{title}\n{start} 至 {end}（UTC）｜USD"
-
-    def amounts(values, comparison):
-        if values is None:
-            return ["数据未提供"]
-        fields = []
-        for index, (label, value) in enumerate(zip(_LABELS, values, strict=True)):
-            change = f"（较上期 {value - comparison[index]:+,.2f}）" if comparison is not None else ""
-            fields.append(f"{label}：USD {value:,.2f}{change}")
-        return fields
-
-    def total(values):
-        if any(value is None for value in values.values()):
-            return None
-        return tuple(sum(column, Decimal(0)) for column in zip(*values.values(), strict=True))
-
-    rows = []
-    for app_id, app in apps.items():
-        lines = [*history[app_id], *amounts(current[app_id], previous[app_id])]
-        if ratings is not None and (rating := ratings[app_id]):
-            lines.extend(rating.splitlines())
-        rows.append((app_id, app.name, lines))
-    return _app_report_parts(header, rows, summary=["**合计**", *amounts(total(current), total(previous))])
+    lines = list(history)
+    if current is None:
+        lines.append("数据未提供")
+    else:
+        for index, (label, value) in enumerate(zip(_LABELS, current, strict=True)):
+            change = f"（较上期 {value - previous[index]:+,.2f}）" if previous is not None else ""
+            lines.append(f"{label}：USD {value:,.2f}{change}")
+    if rating:
+        lines.extend(rating.splitlines())
+    return _app_report_parts(header, [(app_id, name, lines)])

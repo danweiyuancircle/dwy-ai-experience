@@ -12,10 +12,15 @@ from sqlalchemy import MetaData, event, select
 
 from dwy_apple_notify.analytics import AppleSalesTotals, PaidUserSummary, SalesHistoryConfig
 from dwy_apple_notify.analytics.formatting import _app_report_parts
-from dwy_apple_notify.analytics.models import AnalyticsApp, AnalyticsValue, AppleBusinessSnapshot
+from dwy_apple_notify.analytics.models import (
+    AnalyticsApp,
+    AnalyticsCollectionError,
+    AnalyticsValue,
+    AppleBusinessSnapshot,
+)
 from dwy_apple_notify.analytics.runtime import _AnalyticsDeliveryQueue
 from dwy_apple_notify.analytics.service import EAnalyticsMonitor
-from dwy_apple_notify.analytics.storage import EAnalyticsStore, build_analytics_tables
+from dwy_apple_notify.analytics.storage import REVENUE_SCOPE, EAnalyticsStore, build_analytics_tables
 
 
 @pytest.fixture
@@ -100,12 +105,15 @@ async def test_snapshot_roundtrip_account_isolation_and_restart_dedup(storage):
     assert len({r["app_id"] for r in await rows(storage, "deliveries")}) == 2
 
 
-async def test_combined_reports_wait_and_send_one_row_per_period(storage):
+async def test_daily_weekly_monthly_are_sent_independently_per_app(storage):
     clock = [datetime(2026, 11, 9, 8, 30, tzinfo=UTC).timestamp()]
     store = EAnalyticsStore(*storage[:2], clock=lambda: clock[0])
     config = SimpleNamespace(
         issuer_id="issuer", timezone="UTC", send_hour=8, send_minute=30, retention_days=400,
-        apps={"123": AnalyticsApp(name="工具"), "456": AnalyticsApp(name="阅读", daily_report_enabled=False)},
+        apps={
+            "123": AnalyticsApp(name="工具", notification_name="Adbox"),
+            "456": AnalyticsApp(name="阅读", notification_name="EasyBeFocus"),
+        },
         revenue_reports_enabled=False,
     )
     active = {"123", "456"}
@@ -121,13 +129,14 @@ async def test_combined_reports_wait_and_send_one_row_per_period(storage):
         data = snapshot(day).model_copy(update={"app_id": app_id})
         if period is None:
             return data
+        value = "5" if app_id == "123" else "0"
         return data.model_copy(update={"metrics": {
-            key: AnalyticsValue(value=Decimal("5"), status="available", currency="USD")
+            key: AnalyticsValue(value=Decimal(value), status="available", currency="USD")
             for key in ("sales_usd", "refunds_usd", "proceeds_usd")
         }})
 
     async def ratings(app_id, period, end, now):
-        if period == "daily" and not ready:
+        if period == "daily" and app_id == "456" and not ready:
             return None
         return f"评分 {app_id} {end}"
 
@@ -142,72 +151,52 @@ async def test_combined_reports_wait_and_send_one_row_per_period(storage):
     )
     assert await worker.run_once() == 2
     assert len(await rows(storage, "snapshots")) == 14
-    first = {row["event_type"]: row for row in await rows(storage, "deliveries")}
-    assert set(first) == {"analytics.weekly", "analytics.revenue_monthly"}
+    first = await rows(storage, "deliveries")
+    assert len(first) == 5
+    assert [row["payload"]["app_ids"] for row in first if row["event_type"] == "analytics.daily"] == [["123"]]
     now = datetime.fromtimestamp(clock[0], UTC)
     target = date(2026, 11, 7)
-    daily_apps = {"123": config.apps["123"]}
-    assert await worker.business_report_parts(now, now, target, "daily", daily_apps) is None
-    weekly = await worker.business_report_parts(now, now, target, "weekly", config.apps)
-    assert weekly == [first["analytics.weekly"]["payload"]["content"]]
+    delayed = {"456": config.apps["456"]}
+    assert await worker.business_report_parts(now, now, target, "daily", delayed) is None
     assert await worker.business_report_parts(now, now, target, "daily", {}) == []
-    assert len(await rows(storage, "deliveries")) == 2
-    monthly = first["analytics.revenue_monthly"]["payload"]["content"]
-    assert "Apple 经营月报" in monthly and "评分 456 2026-10-31" in monthly and "退款额" in monthly
+
     ready = True
     clock[0] += 60
     await asyncio.gather(worker.run_once(), worker.run_once())
     deliveries = await rows(storage, "deliveries")
-    assert len(deliveries) == 3
-    assert all(
-        row["payload"]["notifications"]["operations"]["fingerprint"] == "verified-fingerprint"
-        for row in deliveries
-    )
-    by_event = {row["event_type"]: row["payload"]["content"] for row in deliveries}
-    assert {
-        row["event_type"]: (
-            row["payload"]["appearance"]["username"],
-            row["payload"]["appearance"]["avatar_url"].rsplit("/", 1)[-1],
-        )
-        for row in deliveries
-    } == {
+    assert len(deliveries) == 6
+    assert len({row["id"] for row in deliveries}) == 6
+    suffixes = {
         "analytics.daily": ("经营日报报表", "report-daily.png"),
         "analytics.weekly": ("经营周报报表", "report-weekly.png"),
         "analytics.revenue_monthly": ("经营月报报表", "report-monthly.png"),
     }
-    preview = await worker.business_report_parts(now, now, target, "daily", daily_apps)
-    assert preview == [by_event["analytics.daily"]]
-    assert len(await rows(storage, "deliveries")) == 3
-    assert "工具" in by_event["analytics.daily"] and "阅读" not in by_event["analytics.daily"]
-    assert "评分 123 2026-11-07" in by_event["analytics.weekly"]
-    assert "评分 456 2026-11-07" in by_event["analytics.weekly"]
-    for period, end_day in (("daily", 7), ("weekly", 7), ("revenue_monthly", 31)):
-        body = by_event["analytics." + period]
-        if period == "daily":
-            app_lines = body.splitlines()[2:]
-        else:
-            report_lines = body.splitlines()
-            first_app, second_app = report_lines.index("工具"), report_lines.index("阅读")
-            assert report_lines[second_app - 1] == ""
-            app_lines = report_lines[first_app:second_app - 1]
-            other_lines = report_lines[second_app:]
-            assert other_lines[:2] == ["阅读", "期末付费用户（已记录 Apple 账号）：0（买断 0，仅订阅 0）"]
-            assert other_lines[-1] == f"评分 456 2026-{'11-07' if period == 'weekly' else '10-31'}"
-            assert app_lines[-1] == other_lines[-1].replace("456", "123")
-            metrics = app_lines[3:-1]
-            if period == "weekly":
-                assert metrics == ["销售额：USD 21.00"]
-            else:
-                assert metrics == [
-                    "销售额（退款前）：USD 10.00（较上期 +0.00）",
-                    "退款额：USD 5.00（较上期 +0.00）",
-                    "开发者预估净收益：USD 5.00（较上期 +0.00）",
-                ]
-        assert app_lines[:3] == [
-            "工具",
-            f"期末付费用户（已记录 Apple 账号）：{end_day + 2}（买断 {end_day}，仅订阅 2）",
-            f"累计付费用户（已记录 Apple 账号）：买断 {end_day + 5}，订阅 0",
-        ]
+    contents = {}
+    for row in deliveries:
+        payload, event = row["payload"], row["event_type"]
+        (app_id,) = payload["app_ids"]
+        app = config.apps[app_id]
+        other = config.apps["456" if app_id == "123" else "123"]
+        title, avatar = suffixes[event]
+        assert payload["appearance"]["username"] == f"{app.notification_name} {title}"
+        assert payload["appearance"]["avatar_url"].endswith("/" + avatar)
+        assert payload["notifications"]["operations"]["fingerprint"] == "verified-fingerprint"
+        body = payload["content"]
+        assert app.name in body and other.name not in body and "**合计**" not in body
+        end = "2026-10-31" if event == "analytics.revenue_monthly" else "2026-11-07"
+        assert f"评分 {app_id} {end}" in body
+        if event == "analytics.revenue_monthly":
+            amount = "10.00" if app_id == "123" else "0.00"
+            assert f"销售额（退款前）：USD {amount}（较上期 +0.00）" in body
+        if app_id == "123":
+            end_day = 31 if event == "analytics.revenue_monthly" else 7
+            assert f"累计付费用户（已记录 Apple 账号）：买断 {end_day + 5}，订阅 0" in body
+        elif event != "analytics.daily":
+            assert "期末付费用户（已记录 Apple 账号）：0（买断 0，仅订阅 0）" in body
+        contents[app_id, event] = body
+    preview = await worker.business_report_parts(now, now, target, "daily", {"123": config.apps["123"]})
+    assert preview == [contents["123", "analytics.daily"]]
+
     sent = []
 
     async def send(body):
@@ -219,8 +208,8 @@ async def test_combined_reports_wait_and_send_one_row_per_period(storage):
         selected_apps=selected, clock=lambda: clock[0],
     )
     active.remove("456")
-    assert await queue.process_pending() == 1
-    assert sent == [by_event["analytics.daily"]]
+    assert await queue.process_pending() == 3
+    assert set(sent) == {contents["123", event] for event in suffixes}
 
 
 async def test_sales_history_shared_by_daily_weekly_monthly_and_refreshed_in_preview(storage):
@@ -342,19 +331,32 @@ def test_app_report_paginates_without_losing_metrics_or_app_names():
         assert lines[index + 1:index + 3] == ["首次下载：42", "CN：4.80 分（12 条）"]
 
 
-async def test_revenue_retries_missing_period_and_queues_complete_totals_once(storage):
+@pytest.mark.parametrize("failure,order", [
+    ("missing", ("123", "456")),
+    ("error", ("123", "456")),
+    ("timeout", ("123", "456")),
+    ("timeout", ("456", "123")),
+])
+async def test_revenue_retries_only_the_delayed_app(storage, failure, order, monkeypatch):
     day = date(2026, 2, 6)
     clock = [datetime(2026, 2, 6, tzinfo=UTC).timestamp()]
     store = EAnalyticsStore(*storage[:2], clock=lambda: clock[0])
-    config = SimpleNamespace(
-        issuer_id="issuer", apps={"123": AnalyticsApp(name="工具"), "456": AnalyticsApp(name="阅读")},
-    )
+    apps = {"123": AnalyticsApp(name="工具"), "456": AnalyticsApp(name="阅读")}
+    config = SimpleNamespace(issuer_id="issuer", apps={app_id: apps[app_id] for app_id in order})
     ready = False
+    if failure == "timeout":
+        monkeypatch.setattr("dwy_apple_notify.analytics.service._REVENUE_RUN_BUDGET", 2)
+        monkeypatch.setattr("dwy_apple_notify.analytics.service._REVENUE_HISTORY_RESERVE", 1.9)
 
     async def collect(app_id, start, period):
         assert period in ("weekly", "monthly")
+        if not ready and app_id == "456":
+            if failure == "error":
+                raise AnalyticsCollectionError("analytics_request_error")
+            if failure == "timeout":
+                await asyncio.Future()
         values = (
-            {"sales_usd": "90", "refunds_usd": "10", "proceeds_usd": "65"} if ready else {}
+            {"sales_usd": "90", "refunds_usd": "10", "proceeds_usd": "65"} if ready or app_id == "123" else {}
         )
         return AppleBusinessSnapshot(
             app_id=app_id, report_date=start, metrics={
@@ -370,7 +372,10 @@ async def test_revenue_retries_missing_period_and_queues_complete_totals_once(st
 
     worker = EAnalyticsMonitor(config, store, SimpleNamespace(collect_revenue=collect), paid_users=paid_users)
     await worker._run_revenue(day)
-    assert not await rows(storage, "deliveries")
+    first = await rows(storage, "deliveries")
+    assert len(first) == 2 and all(row["payload"]["app_ids"] == ["123"] for row in first)
+    assert await store.revenue_queued("issuer", "monthly", date(2026, 1, 1), date(2026, 1, 31))
+    assert not await store.revenue_queued("issuer", "monthly", date(2026, 1, 2), date(2026, 1, 31))
     ready = True
     clock[0] += 86400
     await worker._run_revenue(date(2026, 2, 7))
@@ -380,19 +385,62 @@ async def test_revenue_retries_missing_period_and_queues_complete_totals_once(st
     assert {row["event_type"] for row in deliveries} == {
         "analytics.revenue_weekly", "analytics.revenue_monthly",
     }
-    assert len(deliveries) == 2
+    assert len(deliveries) == 4
     content = "\n".join(row["payload"]["content"] for row in deliveries)
     assert "2026-01-26 至 2026-02-01" in content
     assert "2026-01-01 至 2026-01-31" in content
     assert "工具\n期末付费用户（已记录 Apple 账号）：2（买断 1，仅订阅 1）" in content
     assert "工具\n期末付费用户（已记录 Apple 账号）：32（买断 1，仅订阅 31）" in content
     for row in deliveries:
-        end_day = 1 if row["event_type"] == "analytics.revenue_weekly" else 31
-        assert f"累计付费用户（已记录 Apple 账号）：订阅 {end_day}" in row["payload"]["content"]
+        body = row["payload"]["content"]
+        weekly = row["event_type"] == "analytics.revenue_weekly"
+        if row["payload"]["app_ids"] == ["123"]:
+            assert f"累计付费用户（已记录 Apple 账号）：订阅 {1 if weekly else 31}" in body
+        assert row["payload"]["appearance"]["username"].endswith("收入周报" if weekly else "经营月报报表")
     assert "阅读\n销售额（退款前）：USD 100.00" in content
     assert "退款额：USD 10.00" in content
     assert "开发者预估净收益：USD 65.00" in content
-    assert "**合计**\n销售额（退款前）：USD 200.00" in content
+    assert "**合计**" not in content
+
+
+@pytest.mark.parametrize("members,selected,needed", [
+    (None, {"123", "456"}, None),
+    (["123"], {"123", "456"}, "456"),
+    (["123", "456"], {"123"}, "123"),
+])
+async def test_legacy_monthly_delivery_only_covers_apps_it_will_deliver(storage, members, selected, needed):
+    sent, today = date(2026, 12, 5), date(2026, 12, 6)
+    clock = [datetime(2026, 12, 5, tzinfo=UTC).timestamp()]
+    store = EAnalyticsStore(*storage[:2], clock=lambda: clock[0])
+    token = await store.claim("issuer", REVENUE_SCOPE, sent)
+    assert await store.complete(
+        "issuer", REVENUE_SCOPE, token, [], report_date=sent, next_poll_at=0,
+        messages=[("revenue_monthly", date(2026, 11, 1), date(2026, 11, 30), ["旧版月报"])],
+        app_ids={"revenue_monthly": members} if members is not None else None,
+    )
+    config = SimpleNamespace(
+        issuer_id="issuer", timezone="UTC", revenue_reports_enabled=False,
+        apps={"123": AnalyticsApp(name="工具"), "456": AnalyticsApp(name="阅读")},
+    )
+    collect = AsyncMock(return_value=AppleBusinessSnapshot(
+        app_id="123", report_date=date(2026, 11, 1), metrics={
+            key: AnalyticsValue(value=Decimal(0), status="available", currency="USD")
+            for key in ("sales_usd", "refunds_usd", "proceeds_usd")
+        },
+    ))
+    worker = EAnalyticsMonitor(config, store, SimpleNamespace(collect_revenue=collect), ratings=AsyncMock())
+    worker.ratings.return_value = ""
+    clock[0] += 86400
+    await worker._run_revenue(today, {app_id: config.apps[app_id] for app_id in selected}, selected=selected)
+    deliveries = await rows(storage, "deliveries")
+    assert sum(row["payload"]["content"] == "旧版月报" for row in deliveries) == 1
+    generated = [row for row in deliveries if row["payload"]["content"] != "旧版月报"]
+    if needed is None:
+        collect.assert_not_awaited()
+        assert generated == []
+    else:
+        assert {args[0] for args, _ in collect.await_args_list} == {needed}
+        assert len(generated) == 1 and generated[0]["payload"]["app_ids"] == [needed]
 
 
 async def test_takeover_fences_complete_release_and_corrected_versions_replace(storage):

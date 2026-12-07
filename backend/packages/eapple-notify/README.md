@@ -5,7 +5,7 @@ Apple 通知集成：购买通知验签与文案、App Store Connect 审核事�
 ## 按需安装
 
 ```bash
-pip install 'dwy-apple-notify[iap,asc,reviews,analytics,ratings]==0.10.3'
+pip install 'dwy-apple-notify[iap,asc,reviews,analytics,ratings]==0.11.0'
 ```
 
 `iap` 安装 Apple Server SDK；`asc`、`reviews`、`analytics` 分别安装现有 ASC HTTP/JWT/加密依赖。只使用审核、评论或报表时不需要 Apple Server SDK，也不需要 Resend。
@@ -17,7 +17,7 @@ pip install 'dwy-apple-notify[iap,asc,reviews,analytics,ratings]==0.10.3'
 - `dwy_apple_notify.fastapi`：`install_apple_notifications`、`AppleNotifySinks`、`AppleNotifyRuntime`。
 - `dwy_apple_notify.analytics`：官方报表客户端、快照、存储与 monitor。
 - `dwy_apple_notify.reviews`：评论客户端、存储与 monitor。
-- `dwy_apple_notify.ratings`：公开 Lookup 评分采集、独立每日调度、日周月变化与持久日报（当前源码新增，尚未发布）。
+- `dwy_apple_notify.ratings`：公开 Lookup 评分采集、独立每日调度、日周月变化与持久日报。
 
 配置由宿主显式注入，本包不读取环境变量、不建数据库、不执行迁移。数据库会话、表和生命周期由宿主管理，已有队列表名、来源标识与目标指纹保持兼容。
 
@@ -37,7 +37,7 @@ pip install 'dwy-apple-notify[iap,asc,reviews,analytics,ratings]==0.10.3'
 
 ## 经营统计日期
 
-经营日报按应用逐行展示。每日经营和下载使用 UTC 日期，历史销售使用太平洋日期。以下为示意数据。
+经营日报、周报和月报按应用独立发送，每条消息逐行展示该应用的数据。每日经营和下载使用 UTC 日期，历史销售使用太平洋日期。以下为示意数据。
 
 ```text
 **【Apple 经营日报】**
@@ -85,11 +85,11 @@ app = AnalyticsApp(
 
 两个字段均可省略。回调返回 `None` 表示该应用没有可提供的统计，单个来源异常或超过 5 秒时也省略该应用人数。
 
-安装评分回调后，宿主可通过 `await runtime.monitor.business_report_parts(now, boundary, target, period, apps)` 预览与定时发送相同的经营日报或周报。传入当前时间、当天发送边界（相同时区）、UTC 期末日期、`daily` 或 `weekly`，以及本次展示的应用字典。预览读取快照和评分。启用 `sales_history` 的应用直接读取官方销售报表，其余应用读取宿主统计回调。方法返回消息分段列表，数据尚在等待期时返回 `None`，空应用返回空列表。
+安装评分回调后，宿主可通过 `await runtime.monitor.business_report_parts(now, boundary, target, period, {app_id: application})` 预览单个应用的经营日报或周报，和定时发送使用同一正文。传入当前时间、当天发送边界（相同时区）、UTC 期末日期及 `daily` 或 `weekly`。预览读取快照和评分。启用 `sales_history` 的应用直接读取官方销售报表，其余应用读取宿主统计回调。方法返回消息分段列表，数据尚在等待期时返回 `None`，空应用返回空列表。
 
 每个 `AppleAnalyticsConfig.apps` 条目可设置 `daily_report_enabled: false`：该应用仍按原计划静默采集并保存快照，只在指定时区的周一发送经营周报，不发送日报。默认 `true` 保持日报加周报，评分日报是独立配置，不受此开关影响。
 
-设置 `AppleAnalyticsConfig.revenue_reports_enabled: true` 可在同一通知目标接收完整收入周报和自然月报。按 UTC 周一至周日及自然月统计，分别从 Apple 周五及次月 5 日发布的购买报表读取退款前销售额、客户退款额和开发者预估净收益（USD）。报告按应用及合计展示可比较的上期变化；Apple 缺少金额时最多等待两个额外统计日，随后标记缺项。预估净收益采用 Apple 已计入退款、税费和佣金的口径。
+设置 `AppleAnalyticsConfig.revenue_reports_enabled: true` 可在同一通知目标接收收入周报和自然月经营报表。按 UTC 周一至周日及自然月统计，分别从 Apple 周五及次月 5 日发布的购买报表读取退款前销售额、客户退款额和开发者预估净收益（USD）。各应用独立展示可比较的上期变化。某应用的金额未到时，该应用最多等待两个额外统计日，随后标记缺项。预估净收益采用 Apple 已计入退款、税费和佣金的口径。
 
 默认北京时间 `Asia/Shanghai` 每天 08:30，内部固定查询统计时区日期的前两天，例如 30 日查询 28 日、31 日查询 29 日。Apple 报表生成存在延迟，因此不暴露 `lag_days` 配置。周一附加截至前两天的连续七天周报。日报和周报展示有值的指标与地区 Top 5、来源 Top 3，保留真实零值。快照保留原始可用性状态，历史日报按既有投递计划处理。
 
@@ -97,7 +97,7 @@ app = AnalyticsApp(
 
 ## 名称与头像
 
-购买默认“购买通知”，审核默认“应用审核通知”，日报周报默认“经营报表”，评论默认“系统通知”。各模块 `appearance.py` 公开 `DEFAULT_APPEARANCE`；应用与单次发送可逐字段覆盖，最终名称必填，头像可省略或显式清除以使用平台默认。
+在各 Apple 应用配置中设置可选 `notification_name` 可指定统一简称，默认取应用的 `name`。新通知的默认发送者由应用名和场景组成，例如 `Adbox 经营日报报表`、`Adbox 订阅续订`、`Adbox 应用审核`、`Adbox 构建状态` 和 `Adbox 商店评论`。显式通知配置仍可覆盖默认展示。自有内购队列可在调用 `apple_notification_appearance` 时传入 `app_name`。
 
 Logo 使用 GitHub 固定资产提交 `8c86735ec6bcfeee24f101fdccbc900b9d7bc2dd` 下的 `assets/notification-icons/`，续订图标使用上述独立固定提交，无需应用部署图片服务。素材规格、用途和 Lucide 许可见仓库根 `assets/notification-icons/README.md`。升级只影响新通知的默认头像，已持久化的投递快照继续使用原地址。
 
@@ -136,7 +136,7 @@ def configure_ratings(app, sessions, metadata, sender):
 
 也可配置 `notifications` 使用 `dwy-notify` 的已有目标。默认展示名称为“评分日报”。运行时位于 `app.state.dwy_rating_monitor`，公开 `monitor.run_once()` 与 `queue.process_pending()`；可注入 `client`、`sender` 和 `clock` 离线运行。采集器协议为 `async get_rating(app_id, territory) -> AppleRating(count=..., average=...)`，预期采集失败抛 `RatingCollectionError`；外部客户端由宿主关闭。
 
-默认表为 `app_store_ratings_state`、`app_store_ratings_snapshots`、`app_store_ratings_deliveries`；`build_rating_tables(metadata, prefix=...)` 支持同库独立监控器。三表必须在同一数据库，保证有效租约下快照与 outbox 原子提交。库每分钟检查到期计划；每天只生成一份跨应用、地区日报，长文按 2000 UTF-16 单位无损分段。
+默认表为 `app_store_ratings_state`、`app_store_ratings_snapshots`、`app_store_ratings_deliveries`；`build_rating_tables(metadata, prefix=...)` 支持同库独立监控器。三表必须在同一数据库，保证有效租约下快照与 outbox 原子提交。独立评分每日按应用发送，长文按 2000 UTF-16 单位分段。宿主可传异步 `collect_only_app_ids` 回调指定由经营日报展示评分的应用，仍会为它们采集评分。
 
 读取地址为 `https://itunes.apple.com/lookup?id=1234567890&country=cn`，只使用 `userRatingCount` 与 `averageUserRating` 全版本字段。日/周基准分别为昨天和七天前，月基准为上月同日（月末截断）；按时区隔离历史，不跨地区相加。均分保留原始返回精度，展示累计均分之差；不足展示精度的非零变化明确标记，不伪造新增评分平均分。
 
