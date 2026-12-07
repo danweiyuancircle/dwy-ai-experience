@@ -165,12 +165,15 @@ async def test_combined_reports_wait_and_send_one_row_per_period(storage):
     )
     by_event = {row["event_type"]: row["payload"]["content"] for row in deliveries}
     assert {
-        row["event_type"]: row["payload"]["appearance"]["avatar_url"].rsplit("/", 1)[-1]
+        row["event_type"]: (
+            row["payload"]["appearance"]["username"],
+            row["payload"]["appearance"]["avatar_url"].rsplit("/", 1)[-1],
+        )
         for row in deliveries
     } == {
-        "analytics.daily": "report-daily.png",
-        "analytics.weekly": "report-weekly.png",
-        "analytics.revenue_monthly": "report-monthly.png",
+        "analytics.daily": ("经营日报报表", "report-daily.png"),
+        "analytics.weekly": ("经营周报报表", "report-weekly.png"),
+        "analytics.revenue_monthly": ("经营月报报表", "report-monthly.png"),
     }
     preview = await worker.business_report_parts(now, now, target, "daily", daily_apps)
     assert preview == [by_event["analytics.daily"]]

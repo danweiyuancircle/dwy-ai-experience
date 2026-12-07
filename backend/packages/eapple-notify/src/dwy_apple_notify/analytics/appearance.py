@@ -1,4 +1,4 @@
-"""经营报表按统计周期选择默认头像。"""
+"""经营报表按统计周期选择默认发送者名称和头像。"""
 
 from dwy_notify import NotificationAppearance
 
@@ -11,13 +11,13 @@ _REPORT_ASSET_URL = (
     "9b69cf7f6a36b56a5b8bb018af47edf3db281586/assets/notification-icons"
 )
 DAILY_APPEARANCE = NotificationAppearance(
-    username="经营报表", avatar_url=f"{_REPORT_ASSET_URL}/report-daily.png",
+    username="经营日报报表", avatar_url=f"{_REPORT_ASSET_URL}/report-daily.png",
 )
 _WEEKLY_APPEARANCE = NotificationAppearance(
-    username="经营报表", avatar_url=f"{_REPORT_ASSET_URL}/report-weekly.png",
+    username="经营周报报表", avatar_url=f"{_REPORT_ASSET_URL}/report-weekly.png",
 )
 _MONTHLY_APPEARANCE = NotificationAppearance(
-    username="经营报表", avatar_url=f"{_REPORT_ASSET_URL}/report-monthly.png",
+    username="经营月报报表", avatar_url=f"{_REPORT_ASSET_URL}/report-monthly.png",
 )
 REPORT_APPEARANCES = {
     "daily": DAILY_APPEARANCE,

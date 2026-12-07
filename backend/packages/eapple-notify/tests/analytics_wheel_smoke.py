@@ -82,7 +82,7 @@ async def main(expected_version: str) -> None:
         assert kwargs["verify"] is True and kwargs["allow_redirects"] is False
         payload = kwargs["json"]
         assert payload["allowed_mentions"] == {"parse": []}
-        assert payload["username"] == "经营报表"
+        assert payload["username"] == "经营日报报表"
         assert payload["avatar_url"].endswith("/report-daily.png")
         calls.append(payload["content"])
         response = requests.Response()
