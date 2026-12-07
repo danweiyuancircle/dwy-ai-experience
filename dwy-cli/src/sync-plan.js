@@ -1,5 +1,6 @@
 import fs from 'fs-extra'
 import path from 'node:path'
+import { createHash } from 'node:crypto'
 import { ensureSharedSkills, prepareSharedSkills, linkSkill, removeSkillEntry } from './skill-store.js'
 import { findGlobalSkill, globalSkillRoots, resolveGlobalSkillDir, resolveProjectSkillDir } from './sync-global-skills.js'
 import { loadHookManifests, syncClaude } from './sync.js'
@@ -280,9 +281,14 @@ export async function buildSyncPlan({
         if (!scans.rules.some(rule => rule.name === name) && !(projectState.platforms.claude?.rules || []).includes(name)) continue
         const dest = path.join(projectDir, '.claude', 'rules', name)
         if (migratedRuleSources[name] && await existsEntry(dest)) {
-          const reference = migratedRuleSources[name]
+          const { reference, previousDigest } = migratedRuleSources[name]
           if (!(await fs.lstat(dest)).isFile()) continue
-          if (!await fs.pathExists(reference) || await fs.readFile(dest, 'utf8') !== await fs.readFile(reference, 'utf8')) continue
+          const hasReference = await fs.pathExists(reference)
+          if (!hasReference && !previousDigest) continue
+          const content = await fs.readFile(dest, 'utf8')
+          const matchesReference = hasReference && content === await fs.readFile(reference, 'utf8')
+          const matchesPrevious = previousDigest && createHash('sha256').update(content).digest('hex') === previousDigest
+          if (!matchesReference && !matchesPrevious) continue
         }
         if (safeName(name) && await existsEntry(dest)) add('legacy-rule', '清理旧项目规则入口', [dest], () => fs.remove(dest))
       }

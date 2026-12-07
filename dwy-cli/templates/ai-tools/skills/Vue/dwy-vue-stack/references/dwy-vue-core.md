@@ -1,24 +1,24 @@
 ---
-description: Vue 3 + TS + Vite + Tailwind 应用层通用规范（组件 / TS / 路由 / API / 模板 / 样式 / 错误处理 / 注释；仓库分层见 dwy-vue-layering）
+description: DWY 团队 Vue 3 + TypeScript + Vite + Tailwind CSS 4 应用层规范
 paths:
   - "**/*.vue"
   - "**/*.ts"
   - "**/vite.config.*"
 ---
 
-# Vue 3 应用层开发规范
+# DWY 团队 Vue 应用层开发规范
 
-适用于基于 Vue 3 + TypeScript + Vite + Tailwind CSS 的前端项目。团队内部 eui / ekit 基础库强制复用见 `dwy-vue-base-lib` rule；状态管理见 `dwy-vue-pinia` rule；测试见 `dwy-vue-testing` rule。
+适用于明确采用相应团队规范的 Vue 3 + TypeScript + Vite + Tailwind CSS 4 项目，按已确认的采用范围使用各章节。
 
 ---
 
 ## 一、项目结构与业务聚合（强制）
 
-**仓库四层（`apps/web` / `packages/features` / `packages/biz-foundation` / `packages/foundation`）、Feature 互不依赖、pnpm catalog → 见 `dwy-vue-layering`。** 本节只约定 Feature **域内**文件名。
+采用团队 Monorepo 四层架构时，通过 `dwy-vue-architecture` 查分层与依赖约定。本节约定功能域内的文件名。
 
 - 一个功能目录内文件名固定：`api.ts` / `store.ts` / `types.ts` / `route.ts`（单数、不带功能前缀）
 - 单文件超过约 400 行时再考虑拆分，**禁止**未到规模就预拆分
-- 测试目录与源码并列、镜像业务聚合（详见 `dwy-vue-testing`）
+- 测试目录与源码并列、镜像业务聚合（采用团队 Vitest 约定时，详见 [测试](dwy-vue-testing.md)）
 
 ## 二、组件规范
 
@@ -81,8 +81,8 @@ onMounted(() => { /* ... */ })
 
 | 类型 | 风格 | 示例 |
 |------|------|------|
-| 组件文件 | `E` + `PascalCase.vue` | `EUserProfile.vue` |
-| 页面组件 | `E` + `PascalCase` + View 后缀 | `EDashboardView.vue` |
+| 组件文件 | `PascalCase.vue`，前缀遵循项目约定 | `UserProfile.vue` |
+| 页面组件 | `PascalCase` + View 后缀，前缀遵循项目约定 | `DashboardView.vue` |
 | 组合式函数 | `use` + PascalCase | `useDictionary.ts` |
 | Store 文件 | `camelCase.ts` | `auth.ts`、`menu.ts` |
 | 类型文件 | `camelCase.ts` | `user.ts` |
@@ -220,8 +220,6 @@ export function useList<T>(fetchFn: () => Promise<T[]>) {
 - 每个 API 函数**独立导出**，**禁止** `default export`
 - 请求参数 / 响应**必须**类型标注
 
-> 团队项目 HTTP 客户端的创建（createRequest）、响应解包契约、错误处理守卫见 `dwy-vue-base-lib` rule。
-
 ### 示例
 
 ```typescript
@@ -249,17 +247,17 @@ export function createUser(data: UserCreate) {
 
 ```vue
 <!-- v-if / v-for 不在同元素，v-for 必须带 :key -->
-<ETypography v-for="item in activeList" :key="item.id">{{ item.name }}</ETypography>
+<p v-for="item in activeList" :key="item.id">{{ item.name }}</p>
 
 <!-- 事件：方法引用 / 传参用箭头函数 -->
-<EButton @click="handleSubmit">提交</EButton>
-<EButton @click="() => handleDelete(item.id)">删除</EButton>
+<button type="button" @click="handleSubmit">提交</button>
+<button type="button" @click="() => handleDelete(item.id)">删除</button>
 
 <!-- 组件 PascalCase -->
-<EUserCard :user="user" @click="handleSelect" />
+<UserCard :user="user" @select="handleSelect" />
 
 <!-- 双向绑定优先 v-model -->
-<EInput v-model="form.name" placeholder="请输入" />
+<label>姓名 <input v-model="form.name"></label>
 ```
 
 **禁止**：
@@ -273,7 +271,7 @@ export function createUser(data: UserCreate) {
 
 上限按字段语义定：用户名几十字符、描述几百、正文几千、图片几 MB。组件库的 Input 只提供 `maxlength` 这类 prop，不在组件内部写死业务上限。
 
-后端校验见 `dwy-python-backend`。只改组件库、没有业务表单时，不要给每个控件塞一套 schema。
+后端校验按实际后端框架处理。只改组件库、没有业务表单时，不要给每个控件塞一套 schema。
 
 ---
 
@@ -283,7 +281,7 @@ export function createUser(data: UserCreate) {
 
 ```vue
 <!-- 正例 -->
-<ECard title="账户信息" />
+<section class="flex p-6" aria-label="账户信息"></section>
 
 <!-- 反例 -->
 <div style="display: flex; padding: 24px;">
@@ -299,10 +297,10 @@ export function createUser(data: UserCreate) {
 
 ```vue
 <!-- mobile-first -->
-<ECard class="w-full md:max-w-lg" title="账户信息" />
+<section class="w-full md:max-w-lg" aria-label="账户信息"></section>
 
 <!-- 语义色随主题切换 -->
-<ETypography variant="muted">最近更新时间</ETypography>
+<p class="text-gray-600 dark:text-gray-300">最近更新时间</p>
 ```
 
 ---
@@ -462,21 +460,19 @@ AI 编写或审查 Vue 代码时，**必须**检查以下违规模式：
 | **高** | 必须修正后才能继续，向用户说明 |
 | **中** | 提示风险，建议修正 |
 
-> 团队内部 eui / ekit 基础库相关的违规项（未查 skill、重复造轮子、组件直调 axios、直接 localStorage / new Date 等）见 `dwy-vue-base-lib` rule 第七节。
-
 | 检查项 | 违规模式 | 严重程度 |
 |--------|---------|---------|
 | 技术层散落 | 顶级 `views/` / `components/` / `stores/` / `api/` 把不同业务混放 | 高 |
 | Options API | `<script>` 中 `export default { data, methods, ... }` | **致命 → STOP** |
-| Options Store | `defineStore(id, { state, actions })` | **致命 → STOP** |
+| Options Store | 采用团队 Pinia 约定时使用 `defineStore(id, { state, actions })` | **致命 → STOP** |
 | any 无注释 | 使用 `any` 但未注释说明原因 | 高 |
 | `v-if` + `v-for` 同元素 | 同一元素既 `v-if` 又 `v-for` | 高 |
 | 模板复杂表达式 | 模板中 `.filter(...).length > 0` 等多语句 | 中 |
-| 解构 store 丢响应性 | `const { x } = store`（应用 `storeToRefs`） | 高 |
+| 解构 store 丢响应性 | Pinia 中用 `const { x } = store` 读取响应式状态（应用 `storeToRefs`） | 高 |
 | 注释缺失 | 导出函数 / 类型 / 接口字段无中文注释 | 中 |
 | 注释为英文 | 项目中文环境下写英文注释 | 中 |
 | 临时假实现或调试旁路 | 正式或测试代码含临时假数据、假成功或跳过校验的分支 | 高 |
 | 硬编码 API 地址 | URL 直接写在代码里，未走 `import.meta.env` | 高 |
 | 相对路径回溯 | `../../../` 跨层导入 | 中 |
 | scoped 替代 Tailwind | 大段 scoped CSS 实现可用 Tailwind 表达的样式 | 中 |
-| 测试与源码混放 | 测试文件放 `src/` 内（详见 `dwy-vue-testing`） | 高 |
+| 测试与源码混放 | 采用团队 Vitest 约定时，测试文件放 `src/` 内（详见 [测试](dwy-vue-testing.md)） | 高 |

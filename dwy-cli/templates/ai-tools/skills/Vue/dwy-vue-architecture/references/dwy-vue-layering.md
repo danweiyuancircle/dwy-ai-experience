@@ -9,7 +9,7 @@ paths:
 
 # Vue 四层架构与依赖
 
-适用于 pnpm workspace 的 Vue 3 应用。组件 / 路由 / Pinia 写法见 `dwy-vue-core` / `dwy-vue-pinia`。本文件只管**层、引用边、版本写在哪**。
+适用于采用团队四层架构的 Vue 3 pnpm workspace。通用组件与路由开发见 `dwy-vue-development`，采用团队技术栈时再查 `dwy-vue-stack`。
 
 单壳项目**不建** PlatformFoundation。
 

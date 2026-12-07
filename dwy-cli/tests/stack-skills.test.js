@@ -8,7 +8,7 @@ import { interactiveSelect, scanRules, scanSkills } from '../src/sync.js'
 import { syncAll } from '../src/sync-all.js'
 
 const source = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../templates/ai-tools')
-const expected = ['dwy-python-development', 'dwy-python-architecture', 'dwy-python-fastapi', 'dwy-python-appkit', 'dwy-vue-development', 'dwy-vue-architecture', 'dwy-vue-appkit', 'dwy-apple-appkit', 'dwy-android-development', 'dwy-android-architecture', 'dwy-flutter-development', 'dwy-harmony-development', 'dwy-harmony-architecture', 'dwy-postgres', 'dwy-redis', 'dwy-alembic']
+const expected = ['dwy-python-development', 'dwy-python-architecture', 'dwy-python-fastapi', 'dwy-python-appkit', 'dwy-vue-development', 'dwy-vue-architecture', 'dwy-vue-stack', 'dwy-vue-appkit', 'dwy-apple-appkit', 'dwy-android-development', 'dwy-android-architecture', 'dwy-flutter-development', 'dwy-harmony-development', 'dwy-harmony-architecture', 'dwy-postgres', 'dwy-redis', 'dwy-alembic']
 
 test('语言与基础库技能可发现，引用资料存在，Python 和 Vue 规则已迁移', async () => {
   const skills = await scanSkills(source)
@@ -124,4 +124,39 @@ test('Cursor 不支持 Skills，迁移时保留历史 Cursor 规则', async t =>
   await syncAll({ sourceDir: source, projectDir, homeDir, codexHome: path.join(homeDir, '.codex'),
     scope: 'project', selectedPlatforms: ['cursor'], contentTypes: ['rules'], confirmed: true, selected: { rules: [] } })
   assert.equal(await fs.readFile(rule, 'utf8'), '# 旧规则')
+})
+
+test('Vue 引用拆分后可迁移已同步的 Claude Rules，保留项目自定义内容', async t => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'dwy-vue-rule-migration-'))
+  t.after(() => fs.rm(root, { recursive: true, force: true }))
+  const projectDir = path.join(root, 'project'), homeDir = path.join(root, 'home')
+  const ruleDir = path.join(projectDir, '.claude', 'rules')
+  const stateDir = path.join(projectDir, '.dwy')
+  await fs.mkdir(ruleDir, { recursive: true })
+  await fs.mkdir(stateDir, { recursive: true })
+  const vueSkills = await scanSkills(source)
+  const managed = [
+    ['dwy-vue-stack', 'dwy-vue-testing.md'],
+    ['dwy-vue-appkit', 'dwy-vue-base-lib.md'],
+  ]
+  for (const [skillName, ruleName] of managed) {
+    const skill = vueSkills.find(item => item.name === skillName)
+    assert.ok(skill, `缺少 ${skillName}`)
+    await fs.copyFile(path.join(skill.sourcePath, 'references', ruleName), path.join(ruleDir, ruleName))
+  }
+  const customRule = 'dwy-vue-core.md'
+  const customContent = '# 项目自定义 Vue 规则\n'
+  await fs.writeFile(path.join(ruleDir, customRule), customContent)
+  await fs.writeFile(path.join(stateDir, 'sync-state.json'), JSON.stringify({ version: 1, platforms: {
+    claude: { skills: [], rules: [...managed.map(([, name]) => name), customRule], hooks: [], commands: [] },
+  } }))
+  await syncAll({ sourceDir: source, projectDir, homeDir, codexHome: path.join(homeDir, '.codex'),
+    scope: 'project', selectedPlatforms: ['claude'], contentTypes: ['skills', 'rules'], confirmed: true,
+    selected: { skills: [{ name: 'dwy-vue-development' }], rules: [] } })
+  assert.deepEqual(await fs.readdir(ruleDir), [customRule])
+  assert.equal(await fs.readFile(path.join(ruleDir, customRule), 'utf8'), customContent)
+  const installed = path.join(projectDir, '.claude/skills')
+  await fs.access(path.join(installed, 'dwy-vue-development', 'SKILL.md'))
+  await assert.rejects(fs.access(path.join(installed, 'dwy-vue-stack')))
+  await assert.rejects(fs.access(path.join(installed, 'dwy-vue-appkit')))
 })

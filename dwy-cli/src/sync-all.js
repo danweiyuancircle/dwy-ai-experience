@@ -216,11 +216,11 @@ const RULE_SKILL_MIGRATIONS = {
   'dwy-python-base-lib.md': ['dwy-python-development', 'dwy-python-appkit'],
   'dwy-python-backend.md': ['dwy-python-fastapi'],
   'dwy-python-layering.md': ['dwy-python-architecture'],
-  'dwy-vue-core.md': ['dwy-vue-development'],
-  'dwy-vue-testing.md': ['dwy-vue-development'],
+  'dwy-vue-core.md': ['dwy-vue-stack'],
+  'dwy-vue-testing.md': ['dwy-vue-stack'],
   'dwy-vue-pitfalls.md': ['dwy-vue-development'],
-  'dwy-vue-pinia.md': ['dwy-vue-development'],
-  'dwy-vue-base-lib.md': ['dwy-vue-development', 'dwy-vue-appkit'],
+  'dwy-vue-pinia.md': ['dwy-vue-stack'],
+  'dwy-vue-base-lib.md': ['dwy-vue-appkit'],
   'dwy-vue-layering.md': ['dwy-vue-architecture'],
   'dwy-swift-core.md': ['dwy-swift-development'],
   'dwy-apple-layering.md': ['dwy-apple-architecture'],
@@ -249,6 +249,15 @@ const RULE_SKILL_MIGRATIONS = {
   'dwy-oss-commercial-license.md': ['dwy-open-source-selection'],
   'dwy-git-commit.md': ['dwy-git-commit'],
   'dwy-prod-branch.md': ['dwy-publish'],
+}
+
+// Vue 引用拆分前的模板原文，用于识别历史托管副本并保留项目自定义内容。
+const LEGACY_VUE_RULE_DIGESTS = {
+  'dwy-vue-core.md': 'a1d832786e2e9d847ec3fa384c6a0b81ea11a4c41ed5f94395e538cb97836f90',
+  'dwy-vue-base-lib.md': 'ab13033a9040c73c4326b367391a1ddab8a7232cf1fa59002631b94171bd91a1',
+  'dwy-vue-testing.md': '0d3b0b236f3e4e3f7b7c425073dc4f3fde572d23cd16aea166ce2fb908b3d64f',
+  'dwy-vue-pitfalls.md': '198be68199786ea26313f4f1b69d358cbbbe1764a30aa2fa01b2a4d0f2cdc269',
+  'dwy-vue-layering.md': '58af204eb72c22147e7519a73d44f9dce71a291950f1fcf8ebe71ed3e6e8bc32',
 }
 
 function staleEntries(scans, state, existing, platforms) {
@@ -465,7 +474,10 @@ export async function syncAll({
     projectState, globalState, staleRemovals: removals, staleEntries: stale, baseline,
     migratedRuleSources: Object.fromEntries(Object.entries(RULE_SKILL_MIGRATIONS).flatMap(([name, skills]) => {
       const skill = scans.skills.find(item => item.name === skills[0])
-      return skill ? [[name, path.join(skill.sourcePath, 'references', name)]] : []
+      return skill ? [[name, {
+        reference: path.join(skill.sourcePath, 'references', name),
+        previousDigest: LEGACY_VUE_RULE_DIGESTS[name],
+      }]] : []
     })),
     contentActions,
     preservedSkillNames,

@@ -22,7 +22,7 @@ paths:
 
 - 测试根目录固定为 `tests/`，与 `src/` 平级
 - **禁止**在 `src/` 中放任何 `*.test.ts` / `*.spec.ts` / `__tests__/` 文件
-- 测试目录内部结构**镜像**源码业务聚合结构（见 `dwy-vue-core` rule 第一节）
+- 测试目录内部结构**镜像**源码业务聚合结构（见 [团队应用层规范](dwy-vue-core.md)）
 - 测试文件命名：`*.test.ts`（vitest 默认发现规则）
 - 测试函数命名：描述行为而非实现
 - `vitest.config.ts` **独立文件**，不与 `vite.config.ts` 合并；显式声明 `test.include`

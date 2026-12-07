@@ -1,14 +1,13 @@
 ---
 name: dwy-vue-appkit
-description: 使用或排查 DWY 自有 Vue 基础包，包括 EUI、EKIT、后台框架和网页认证时使用。
+description: 项目已接入或明确选用 DWY Vue 基础包时使用，覆盖 EUI、EKIT、Admin Kit 与 Auth Web 的接入、复用和排查。
 ---
 
 # Vue 自有基础包
 
-**命名审查必检**：`E` 代表 Easy。所有自有 UI 组件使用大写 `E` 加 PascalCase 名称，例如 `EText`、`EPageTable`。新增组件的文件名（去掉 `.vue`）、组件名、公开导出名和模板标签必须一致；出现 `eText`、`PageTable` 等写法时，须修正后才能通过评审。
-自有工具类同样使用大写 `E` 加 PascalCase；直接调用的第三方类保留原名。
+维护 DWY 自有组件及工具类时，或项目已采用该命名约定时，使用 `E` + PascalCase，例如 `EText`、`EPageTable`。组件文件名、组件名、公开导出名和模板标签保持一致，系统与第三方 API 沿用原名。
 
-使用 EUI 的项目只通过 E 前缀组件组合页面。按安装版本核实公开入口；当前源码直接使用 E 前缀公开导出（如 `import { EPageTable } from '@dwydev/admin-kit/components'`），模板用 `<EPageTable>`。不要为改名新增包装组件。
+使用 EUI 或 Admin Kit 的组件时，按安装版本核实公开导出并使用其原名。例如从 `@dwydev/admin-kit/components` 导入 `EPageTable`，模板使用 `<EPageTable>`。业务组件的命名遵循项目约定，复用公开组件时无需为命名再包装一层。
 
 ## 先确认实际依赖
 
@@ -27,7 +26,9 @@ description: 使用或排查 DWY 自有 Vue 基础包，包括 EUI、EKIT、后�
 | 管理后台装配、布局与分页列表 | `@dwydev/admin-kit` | [Admin Kit](references/admin-kit/guide.md) |
 | 管理员 Cookie 登录和会话界面 | `@dwydev/auth-web` | [Auth Web](references/auth-web/guide.md) |
 
-新建或扩展管理后台时，必须读取 Admin Kit 和 EUI 的接入资料，并遵循 `dwy-vue-development` 的强制复用规则。其他场景按任务读取资料和选择依赖。组合使用时核对实际包的 peerDependencies、公开子入口、样式和根 Provider；不能只检查各包自身版本。产品路由、账户策略、权限与业务状态仍归宿主。Vue 开发规范使用 `dwy-vue-development`，分层使用 `dwy-vue-architecture`。
+采用 DWY 管理后台方案的项目，按 [基础包复用约定](references/dwy-vue-base-lib.md)使用 Admin Kit 装配后台，使用 EUI 实现已有基础控件。其他场景按已采用的包和任务选读。组合使用时核对各包的 peerDependencies、公开子入口、样式和根 Provider。产品路由、账户策略、权限与业务状态仍归宿主。
+
+通用 Vue 开发使用 `dwy-vue-development`，团队构建和样式约定使用 `dwy-vue-stack`，分层使用 `dwy-vue-architecture`。
 
 ## 维护基础包时
 
