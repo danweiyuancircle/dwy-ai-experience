@@ -25,6 +25,19 @@ Apple App Kit（统一公开仓库中的 Apple 产品）版本记录。
 
 ---
 
+## 0.29.0 - 2026-12-09
+
+- macOS 内容区辅助图标可选 `.eIconActionStyle(.inline)`，默认透明，悬停和按下反馈限定在当前按钮，命中范围和忙碌态沿用组件约定。Mac Playground 提供运行示例。
+- 本标签同时包含上一版以来已合入的双端 Popover、Mac 状态菜单布局、设置面板示例和系统按钮外观更新。
+- Skill 同步检查：已更新 `dwy-cli/templates/ai-tools/skills/Apple/dwy-apple-appkit/SKILL.md` 和 `dwy-cli/templates/ai-tools/skills/Apple/dwy-macos-development/SKILL.md` 中的图标操作场景。
+
+### 兼容性
+
+- 源码：行内样式为可选 API，现有图标按钮调用继续编译。
+- 数据：不涉及持久化格式迁移。
+- 系统：沿用上一版平台要求。
+- 升级：需要行内操作或新增组件时升级；内容区普通按钮采用系统默认外观，升级后核对主次操作的显示。
+
 ## 0.28.0 - 2026-12-06
 
 - 自有工具和视图统一使用 E 前缀；模板和示例同步使用新类型。

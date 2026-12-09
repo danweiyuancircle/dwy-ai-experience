@@ -13,6 +13,8 @@ final class MacFoundationComponentsTests: XCTestCase {
         for name in ["pencil", "trash", "info.circle", "plus", "xmark"] {
             let button = EIconAction("Action", systemImage: name) {}.eControlTheme(theme)
             XCTAssertEqual(NSHostingView(rootView: button).fittingSize, CGSize(width: 30, height: 30))
+            XCTAssertEqual(NSHostingView(rootView: button.eIconActionStyle(.inline)).fittingSize,
+                           CGSize(width: 30, height: 30))
             let icon = EIcon(systemName: name).eControlTheme(theme)
             XCTAssertEqual(NSHostingView(rootView: icon).fittingSize, CGSize(width: 15, height: 15))
         }

@@ -9,6 +9,7 @@ Package: 0.11.0
 上下文明确时使用有可访问名称的图标操作。
 
 ## 能力
+- 内容区行内操作使用 `.eIconActionStyle(.inline)`；仅当前按钮在悬停和按下时显示背景。
 - 符号或自定义图标 — 支持 systemImage、ViewBuilder 图标以及 Text 标题加图标。
 - 角色与忙碌 — destructive 角色和 isBusy 与 EButton 一致。
 - 可访问名称 — 必填 title 作为辅助功能名称，界面上只显示图标。

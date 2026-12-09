@@ -157,9 +157,43 @@ public extension EButton where Label == SwiftUI.Label<Text, EIcon> {
     }
 }
 
+/// 内容行和标题旁的辅助操作使用 inline；窗口工具栏与浮动操作沿用所在位置的系统外观。
+public enum EIconActionStyle: Sendable {
+    case automatic, inline
+}
+
+private extension EnvironmentValues {
+    @Entry var iconActionStyle: EIconActionStyle = .automatic
+}
+
+public extension View {
+    /// 设置当前区域内纯图标按钮的外观，不影响文字按钮或按钮的操作语义。
+    func eIconActionStyle(_ style: EIconActionStyle) -> some View {
+        environment(\.iconActionStyle, style)
+    }
+}
+
+private struct InlineIconButtonStyle: ButtonStyle {
+    @Environment(\.eControlTheme) private var theme
+    @Environment(\.isEnabled) private var enabled
+    @State private var hovered = false
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .background {
+                if enabled && (hovered || configuration.isPressed) {
+                    Circle().fill(theme.colors.hover)
+                        .overlay { if configuration.isPressed { Circle().fill(.primary.opacity(0.10)) } }
+                }
+            }
+            .onHover { hovered = $0 }
+    }
+}
+
 /// 图标操作按钮。title 同时用于 VoiceOver 与 help，图片内容通过 icon 提供。
 /// 忙碌规则与 EButton 相同：异步动作由组件代管，共享状态用 isBusy。
 public struct EIconAction<Icon: View>: View {
+    @Environment(\.iconActionStyle) private var style
     @Environment(\.eControlTheme) private var theme
     @Environment(\.eControlPlacement) private var placement
     @State private var task = EActionTask()
@@ -236,8 +270,7 @@ public struct EIconAction<Icon: View>: View {
         let busy = isBusy || task.isRunning
         let side = placement == .content ? theme.iconSide : theme.chromeIconSide
         let glyph = placement == .toolbar ? theme.toolbarGlyph : theme.iconGlyph
-        EButton(role: role, action: { action.perform(with: task) }) {
-            icon.font(theme.symbolFont(for: placement))
+        let label = icon.font(theme.symbolFont(for: placement))
                 .scaledToFit()
                 .frame(width: glyph, height: glyph)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -246,8 +279,16 @@ public struct EIconAction<Icon: View>: View {
                 .overlay {
                     if busy { ProgressView().controlSize(.small).accessibilityHidden(true) }
                 }
+        Group {
+            if style == .inline && placement == .content {
+                Button(role: role) { action.perform(with: task) } label: { label }
+                    .buttonStyle(InlineIconButtonStyle())
+                    .foregroundStyle(role == .destructive ? theme.colors.danger : Color.primary)
+            } else {
+                EButton(role: role, action: { action.perform(with: task) }) { label }
+                    .buttonBorderShape(.circle)
+            }
         }
-        .buttonBorderShape(.circle)
         .disabled(busy)
         .buttonSizing(.flexible)
         .frame(width: side, height: side)

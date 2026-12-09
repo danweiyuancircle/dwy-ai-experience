@@ -117,6 +117,7 @@ Package: 0.11.0
 Use a named icon action when surrounding context makes its purpose clear.
 
 ## Capabilities
+- Use `.eIconActionStyle(.inline)` for a secondary action in a content row or heading. Its background appears on hover and press.
 - Symbol or custom icon — systemImage, a ViewBuilder icon or a Text title with an icon.
 - Role and busy — destructive role and isBusy behave like EButton.
 - Accessible title — the required title is the accessibility name even though only the icon is visible.
@@ -140,6 +141,7 @@ Package: 0.11.0
 上下文明确时使用有可访问名称的图标操作。
 
 ## 能力
+- 内容区行内操作使用 `.eIconActionStyle(.inline)`；仅当前按钮在悬停和按下时显示背景。
 - 符号或自定义图标 — 支持 systemImage、ViewBuilder 图标以及 Text 标题加图标。
 - 角色与忙碌 — destructive 角色和 isBusy 与 EButton 一致。
 - 可访问名称 — 必填 title 作为辅助功能名称，界面上只显示图标。
@@ -179,6 +181,7 @@ struct IconActionExample: View {
                 EButton(resource("Add item"), systemImage: "plus") { count += 1 }
             }
             EIconAction(resource("Custom icon"), action: { count += 1 }) { Image(systemName: "star") }
+                .eIconActionStyle(.inline)
             Text("Action count: \(count)", bundle: bundle)
         }
     }
@@ -771,6 +774,73 @@ struct MenuExample: View {
 
     private func resource(_ value: String.LocalizationValue) -> LocalizedStringResource {
         LocalizedStringResource(value, bundle: .atURL(bundle.bundleURL))
+    }
+}
+#endif
+```
+
+## designkit.mac.status-menu-layout
+
+Source: `apple/Sources/macOS/emac-playground/Fixtures/StatusMenuLayoutExample.swift`
+
+# EStatusMenuLayout
+
+ID: designkit.mac.status-menu-layout
+Module: EMacUI
+Platform: macOS 26.0+
+Package: 0.11.0
+
+## Purpose
+Lay out a menu bar menu with a header, body and footer.
+
+## Capabilities
+- Header and body — the caller supplies both regions.
+- Footer — settings and quit items sit below a divider.
+- Local preview — the example quit action does not terminate the app.
+
+## Parameters, state and constraints
+The host owns scrolling, menu presentation and the real quit route. This preview only changes local text.
+
+# EStatusMenuLayout
+
+ID: designkit.mac.status-menu-layout
+Module: EMacUI
+Platform: macOS 26.0+
+Package: 0.11.0
+
+## 用途
+排列菜单栏菜单的标题、正文和底部操作。
+
+## 能力
+- 标题和正文 — 两块都由调用方提供。
+- 底部 — 设置和退出放在分隔线下面。
+- 本地预览 — 示例里的退出不结束应用。
+
+## 参数、状态与约束
+滚动、菜单呈现和真正的退出路径由宿主持有。这个预览只改本地文字。
+
+```swift
+#if os(macOS)
+import SwiftUI
+import EMacUI
+
+/// 状态菜单内容只展示布局。退出动作不结束应用，方便在 Playground 里反复看。
+struct StatusMenuLayoutExample: View {
+    @State private var opened = false
+
+    var body: some View {
+        EStatusMenuLayout(footer: [
+            .settings(title: "Settings") { opened = true },
+            .quit(action: { opened = false })
+        ]) {
+            Text("ADBox")
+                .font(.headline)
+                .padding(12)
+        } content: {
+            Text(opened ? "Settings requested" : "Menu content")
+                .padding(12)
+        }
+        .frame(width: 240)
     }
 }
 #endif
@@ -2695,6 +2765,80 @@ import EMacUI
 struct SettingsPageExample: View {
     var body: some View {
         ESettingsPage { EPageHeader(title: Text("Settings")); ETextField("Name", text: .constant("Example")) }.frame(height: 220)
+    }
+}
+#endif
+```
+
+## designkit.mac.settings-panel
+
+Source: `apple/Sources/macOS/emac-playground/Fixtures/BusinessSettingsPanelExample.swift`
+
+# EBusinessSettingsPanel
+
+ID: designkit.mac.settings-panel
+Module: EMacUI
+Platform: macOS 26.0+
+Package: 0.11.0
+
+## Purpose
+Show the standard settings window: a left sidebar and one scrolling page.
+
+## Capabilities
+- Sidebar — system sidebar list, one section visible at a time.
+- Pages — general settings and about use the same panel.
+- Close — a sheet supplies one close action for the button and Escape.
+
+## Parameters, state and constraints
+The preview keeps language, appearance and text size in memory. It does not write the user defaults or change the Mac appearance. Account, sync and purchase pages are separate components.
+
+# EBusinessSettingsPanel
+
+ID: designkit.mac.settings-panel
+Module: EMacUI
+Platform: macOS 26.0+
+Package: 0.11.0
+
+## 用途
+展示标准设置窗口：左侧栏和一页可滚动内容。
+
+## 能力
+- 侧栏 — 系统侧栏列表，一次只显示一个分类。
+- 页面 — 通用设置和关于放在同一个面板里。
+- 关闭 — sheet 里的关闭按钮和 Esc 共用一个动作。
+
+## 参数、状态与约束
+预览里的语言、外观和字号只留在内存。不写用户偏好，也不改本机外观。账号、同步和购买是另外的组件。
+
+```swift
+#if os(macOS)
+import SwiftUI
+import EMacUI
+
+/// 设置侧栏用本地状态演示。不写用户偏好，也不改本机外观。
+struct BusinessSettingsPanelExample: View {
+    @State private var language = AppLanguage.system
+    @State private var appearance = ThemeMode.system
+    @State private var textSize = EBusinessTextSize.standard
+
+    var body: some View {
+        EBusinessSettingsPanel(
+            title: Text("Settings"),
+            sections: [
+                EBusinessSettingsSection(id: "general", title: Text("General"), systemImage: "gearshape") {
+                    EBusinessGeneralSettings(
+                        languages: Array(AppLanguage.allCases),
+                        language: $language,
+                        appearance: $appearance,
+                        textSize: $textSize
+                    )
+                },
+                EBusinessSettingsSection(id: "about", title: Text("About"), systemImage: "info.circle") {
+                    EBusinessAboutSettings(bundle: .module)
+                }
+            ],
+            onClose: {}
+        )
     }
 }
 #endif
