@@ -17,6 +17,8 @@ macOS 纯图标操作由同一层设置按钮边长与符号边长。同一行�
 
 从 0.21.0 起，按宿主选择材质：系统工具栏里的纯图标操作使用 `EToolbarIconItem`，由系统提供材质和点击区域；浮动操作区用 `EActionGroup` 配合 `.eControlPlacement(.floating)`；表单、列表和普通卡片沿用内容主题。每个独立 scene 注入一次主题。
 
+macOS 和 iOS 同组同层级的按钮及菜单触发器共用主题、底色或材质与前景色。图文按钮的功能图标继承文字颜色，并排图文控件对齐高度和圆角。主操作、危险角色和不同交互状态使用各自的语义样式。按 `apple/Docs/COMPONENT_SPECIFICATIONS.md` 在浅色和深色下验收。
+
 从 0.27.0 起，iOS 原生工具栏的关闭操作使用 `EToolbarIconItem.close`，继承 scene 的主题强调色。原生菜单用 `EMenuItem`，滑动操作用 `ESwipeAction`。普通菜单项沿用强调色，状态异常传 `tone: .warning`，删除等危险操作传 `role: .destructive` 使用危险色。调用方提供本地化文案和动作，无需设置颜色。需要阻断页面操作时用 `EBlockingProgressOverlay`，内置居中的转圈或进度条，可选取消回调。行内进度继续用 `ETaskProgress`。
 
 ## 双端组件命名与平台分工
