@@ -117,7 +117,7 @@ Package: 0.11.0
 Use a named icon action when surrounding context makes its purpose clear.
 
 ## Capabilities
-- Use `.eIconActionStyle(.inline)` for a secondary action in a content row or heading. Its background appears on hover and press.
+- Content icon actions are transparent at rest. Hover, keyboard focus and press provide feedback. Use `.eIconActionStyle(.bordered)` for a persistent background. In centered progress views, place Cancel below the status.
 - Symbol or custom icon — systemImage, a ViewBuilder icon or a Text title with an icon.
 - Role and busy — destructive role and isBusy behave like EButton.
 - Accessible title — the required title is the accessibility name even though only the icon is visible.
@@ -141,7 +141,7 @@ Package: 0.11.0
 上下文明确时使用有可访问名称的图标操作。
 
 ## 能力
-- 内容区行内操作使用 `.eIconActionStyle(.inline)`；仅当前按钮在悬停和按下时显示背景。
+- macOS 内容区纯图标按钮默认透明，悬停、键盘聚焦或按下时显示反馈。常驻底色显式使用 `.eIconActionStyle(.bordered)`。工具栏、浮动操作与专用遥控按键按场景处理。居中等待态的取消操作放在进度说明下方。
 - 符号或自定义图标 — 支持 systemImage、ViewBuilder 图标以及 Text 标题加图标。
 - 角色与忙碌 — destructive 角色和 isBusy 与 EButton 一致。
 - 可访问名称 — 必填 title 作为辅助功能名称，界面上只显示图标。
@@ -181,7 +181,6 @@ struct IconActionExample: View {
                 EButton(resource("Add item"), systemImage: "plus") { count += 1 }
             }
             EIconAction(resource("Custom icon"), action: { count += 1 }) { Image(systemName: "star") }
-                .eIconActionStyle(.inline)
             Text("Action count: \(count)", bundle: bundle)
         }
     }

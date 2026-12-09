@@ -10,7 +10,7 @@ AppleAppKit 0.28.0 将自有工具和界面统一为 E 前缀，例如 EAppLog�
 macOS 弹窗显式关闭入口使用 `EMacUI` 的 `ESheetCloseButton`（0.14.1 起）。与标题同行，保留 Esc、扩大的点击区域和本地化辅助功能名称。按锁定版本使用组件提供的外观，页面不补画圆盘或边线。通用浮动操作使用 `EIconAction`。
 
 0.20.0 起，Apple 双端标准功能图标统一使用 SF Symbols。纯图标按钮走 `EIconAction(_:systemImage:)`，图文按钮走 `EButton(_:systemImage:)`。iOS 图标区域随动态字号缩放，触控区域至少 44 pt。
-macOS 内容标题旁的刷新、列表行的编辑／删除／详情使用 `EIconAction` 配合 `.eIconActionStyle(.inline)`。指针进入单个按钮时显示淡底，按下加深，命中范围保持稳定。工具栏、浮动操作、选中标签和专用遥控按键沿用各自场景样式。
+macOS 内容区纯图标按钮默认透明，悬停、键盘聚焦或按下时显示反馈。常驻底色显式使用 `.eIconActionStyle(.bordered)`。工具栏、浮动操作与专用遥控按键按场景处理。居中等待态的取消操作放在进度说明下方。
 
 从 0.20.1 起，macOS 工具栏和弹窗标题区的纯图标操作选用 toolbar 位置，关闭操作直接用 `ESheetCloseButton`。默认圆底 26 × 26 pt、符号框 13 × 13 pt，页面直接继承主题，无需指定尺寸。
 

@@ -6,6 +6,15 @@ import XCTest
 
 @MainActor
 final class MacFoundationComponentsTests: XCTestCase {
+    func testTaskActionsSitBelowTheProgress() {
+        let view = ETaskProgress("Loading") {
+            Color.clear.frame(width: 180, height: 70)
+        }
+        let size = NSHostingView(rootView: view).fittingSize
+        XCTAssertEqual(size.width, 180, accuracy: 1)
+        XCTAssertGreaterThan(size.height, 70)
+    }
+
     func testIconActionsUseTheSameButtonAndGlyphSlots() {
         var theme = EControlTheme.standard
         theme.iconSide = 30

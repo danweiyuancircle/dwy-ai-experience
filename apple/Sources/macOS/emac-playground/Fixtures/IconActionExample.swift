@@ -24,7 +24,6 @@ struct IconActionExample: View {
                 EButton(resource("Add item"), systemImage: "plus") { count += 1 }
             }
             EIconAction(resource("Custom icon"), action: { count += 1 }) { Image(systemName: "star") }
-                .eIconActionStyle(.inline)
             Text("Action count: \(count)", bundle: bundle)
         }
     }

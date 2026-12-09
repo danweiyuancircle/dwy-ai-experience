@@ -159,7 +159,12 @@ public extension EButton where Label == SwiftUI.Label<Text, EIcon> {
 
 /// 内容行和标题旁的辅助操作使用 inline；窗口工具栏与浮动操作沿用所在位置的系统外观。
 public enum EIconActionStyle: Sendable {
-    case automatic, inline
+    /// 内容区静止透明；工具栏和浮动区域沿用位置样式。
+    case automatic
+    /// 内容中的辅助操作，与 automatic 的内容区行为一致。
+    case inline
+    /// 内容中需要常驻按钮底色时显式使用。
+    case bordered
 }
 
 private extension EnvironmentValues {
@@ -176,12 +181,13 @@ public extension View {
 private struct InlineIconButtonStyle: ButtonStyle {
     @Environment(\.eControlTheme) private var theme
     @Environment(\.isEnabled) private var enabled
+    @Environment(\.isFocused) private var focused
     @State private var hovered = false
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .background {
-                if enabled && (hovered || configuration.isPressed) {
+                if enabled && (hovered || focused || configuration.isPressed) {
                     Circle().fill(theme.colors.hover)
                         .overlay { if configuration.isPressed { Circle().fill(.primary.opacity(0.10)) } }
                 }
@@ -280,7 +286,7 @@ public struct EIconAction<Icon: View>: View {
                     if busy { ProgressView().controlSize(.small).accessibilityHidden(true) }
                 }
         Group {
-            if style == .inline && placement == .content {
+            if placement == .content && style != .bordered {
                 Button(role: role) { action.perform(with: task) } label: { label }
                     .buttonStyle(InlineIconButtonStyle())
                     .foregroundStyle(role == .destructive ? theme.colors.danger : Color.primary)

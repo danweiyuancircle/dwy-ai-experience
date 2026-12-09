@@ -25,6 +25,19 @@ Apple App Kit（统一公开仓库中的 Apple 产品）版本记录。
 
 ---
 
+## 0.30.0 - 2026-12-09
+
+- macOS 内容区图标操作默认静止透明，键盘聚焦、悬停和按下显示反馈。需要常驻底色时使用 `.bordered`。
+- macOS 任务进度与操作纵向排列，取消按钮居中置于说明下方。
+- Skill 同步检查：已更新 `dwy-cli/templates/ai-tools/skills/Apple/dwy-apple-appkit/SKILL.md`。
+
+### 兼容性
+
+- 源码：保留 inline 调用；穷举图标样式时需处理 bordered。
+- 数据：无持久化变更。
+- 系统：沿用上一版平台要求。
+- 升级：检查内容区需要常驻底色的按钮和紧凑任务进度布局。
+
 ## 0.29.0 - 2026-12-09
 
 - macOS 内容区辅助图标可选 `.eIconActionStyle(.inline)`，默认透明，悬停和按下反馈限定在当前按钮，命中范围和忙碌态沿用组件约定。Mac Playground 提供运行示例。
