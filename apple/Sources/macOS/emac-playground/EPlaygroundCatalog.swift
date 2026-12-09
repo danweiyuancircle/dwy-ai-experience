@@ -13,6 +13,7 @@ public enum EPlaygroundComponent: String, CaseIterable, Identifiable, Sendable {
     case copyAction = "copy-action"
     case shareButton = "share-button"
     case menu = "menu"
+    case statusMenuLayout = "status-menu-layout"
     case actionGroup = "action-group"
     case picker = "picker"
     case switchControl = "switch"
@@ -37,6 +38,7 @@ public enum EPlaygroundComponent: String, CaseIterable, Identifiable, Sendable {
     case form = "form"
     case pageHeader = "page-header"
     case settingsPage = "settings-page"
+    case settingsPanel = "settings-panel"
     case itemRow = "item-row"
     case sidebarItem = "sidebar-item"
     case applicationIcon = "application-icon"
@@ -59,6 +61,7 @@ public enum EPlaygroundComponent: String, CaseIterable, Identifiable, Sendable {
         case .copyAction: "ECopyAction"
         case .shareButton: "EShareButton"
         case .menu: "EMenu"
+        case .statusMenuLayout: "EStatusMenuLayout"
         case .actionGroup: "EActionGroup"
         case .picker: "EPicker"
         case .switchControl: "ESwitch"
@@ -83,6 +86,7 @@ public enum EPlaygroundComponent: String, CaseIterable, Identifiable, Sendable {
         case .form: "EForm"
         case .pageHeader: "EPageHeader"
         case .settingsPage: "ESettingsPage"
+        case .settingsPanel: "EBusinessSettingsPanel"
         case .itemRow: "EItemRow"
         case .sidebarItem: "ESidebarItem"
         case .applicationIcon: "EApplicationIcon"
@@ -107,6 +111,7 @@ public enum EPlaygroundComponent: String, CaseIterable, Identifiable, Sendable {
         case .copyAction: "CopyActionExample"
         case .shareButton: "ShareButtonExample"
         case .menu: "MenuExample"
+        case .statusMenuLayout: "StatusMenuLayoutExample"
         case .actionGroup: "ActionGroupExample"
         case .picker: "PickerExample"
         case .switchControl: "SwitchExample"
@@ -131,6 +136,7 @@ public enum EPlaygroundComponent: String, CaseIterable, Identifiable, Sendable {
         case .form: "FormExample"
         case .pageHeader: "PageHeaderExample"
         case .settingsPage: "SettingsPageExample"
+        case .settingsPanel: "BusinessSettingsPanelExample"
         case .itemRow: "ItemRowExample"
         case .sidebarItem: "SidebarItemExample"
         case .applicationIcon: "ApplicationIconExample"
@@ -142,13 +148,13 @@ public enum EPlaygroundComponent: String, CaseIterable, Identifiable, Sendable {
 
     var category: EPlaygroundCategory {
         switch self {
-        case .button, .iconAction, .sheet, .popover, .sheetCloseButton, .copyAction, .shareButton, .menu, .actionGroup: .actions
+        case .button, .iconAction, .sheet, .popover, .sheetCloseButton, .copyAction, .shareButton, .menu, .statusMenuLayout, .actionGroup: .actions
         case .picker, .switchControl, .checkbox: .selection
         case .textField, .textInput, .secureField, .secureInput, .searchField, .comboBox, .field, .fieldShell: .input
         case .card, .settingsRow, .labelValue, .text, .icon: .content
         case .statusBadge, .contentState, .notice, .toast, .taskProgress: .feedback
         case .form: .forms
-        case .pageHeader, .settingsPage, .itemRow, .sidebarItem, .applicationIcon, .reorderableList, .managementListStyle: .content
+        case .pageHeader, .settingsPage, .settingsPanel, .itemRow, .sidebarItem, .applicationIcon, .reorderableList, .managementListStyle: .content
         case .progressPanelContent: .feedback
         }
     }

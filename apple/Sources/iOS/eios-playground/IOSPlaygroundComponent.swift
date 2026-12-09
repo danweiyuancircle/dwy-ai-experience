@@ -21,6 +21,7 @@ public enum IOSPlaygroundComponent: String, CaseIterable, Identifiable, Sendable
     case button = "button"
     case icon = "icon"
     case iconAction = "icon-action"
+    case keyboardButton = "keyboard-button"
     case copyAction = "copy-action"
     case shareButton = "share-button"
     case menu = "menu"
@@ -61,6 +62,7 @@ public enum IOSPlaygroundComponent: String, CaseIterable, Identifiable, Sendable
         case .button: "EButton"
         case .icon: "EIcon"
         case .iconAction: "EIconAction"
+        case .keyboardButton: "EKeyboardButton"
         case .copyAction: "ECopyAction"
         case .shareButton: "EShareButton"
         case .menu: "EMenu"
@@ -99,7 +101,7 @@ public enum IOSPlaygroundComponent: String, CaseIterable, Identifiable, Sendable
 
     public var category: IOSPlaygroundCategory {
         switch self {
-        case .button, .iconAction, .copyAction, .shareButton, .menu, .menuItem, .swipeAction, .actionGroup: .actions
+        case .button, .iconAction, .keyboardButton, .copyAction, .shareButton, .menu, .menuItem, .swipeAction, .actionGroup: .actions
         case .picker, .switchControl: .selection
         case .textField, .secureField, .searchField, .fieldShell, .field, .form: .input
         case .icon, .card, .settingsRow, .labelValue, .statusBadge, .stateView, .videoPlayer: .content

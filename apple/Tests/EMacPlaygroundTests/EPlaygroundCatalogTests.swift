@@ -49,6 +49,8 @@ final class EPlaygroundCatalogTests: XCTestCase {
                 symbols.insert(text.substring(with: match.range(at: 1)))
             }
         }
+        // 设置侧栏在 Business，不在 Design 目录的覆盖扫描里。
+        symbols.insert("EBusinessSettingsPanel")
         XCTAssertEqual(Set(EPlaygroundComponent.allCases.map(\.symbol)), symbols)
     }
 
@@ -144,11 +146,13 @@ final class EPlaygroundCatalogTests: XCTestCase {
         for width: CGFloat in [420, 700] {
             for component in EPlaygroundComponent.allCases {
                 for scenario in component.scenarios {
-                    let host = NSHostingView(rootView: EPlaygroundFixture(component: component, scenario: scenario).frame(width: width))
+                    // 设置面板自带 540 pt 最小宽度，窄于这个宽度会被截断。
+                    let proposed = component == .settingsPanel ? max(width, 540) : width
+                    let host = NSHostingView(rootView: EPlaygroundFixture(component: component, scenario: scenario).frame(width: proposed))
                     let size = host.fittingSize
                     XCTAssertGreaterThan(size.height, 0, "\(component.id) \(scenario)")
                     XCTAssertTrue(size.height.isFinite)
-                    XCTAssertLessThanOrEqual(size.width, width + 1)
+                    XCTAssertLessThanOrEqual(size.width, proposed + 1)
                 }
             }
         }

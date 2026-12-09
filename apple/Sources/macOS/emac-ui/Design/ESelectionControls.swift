@@ -9,8 +9,6 @@ public struct EMenu<Label: View, Content: View>: View {
     }
 
     @Environment(\.eControlPlacement) private var placement
-    @Environment(\.eControlTheme) private var theme
-    @Environment(\.controlSize) private var controlSize
     private let trigger: Trigger
     private let content: Content
     private let primaryAction: (() -> Void)?
@@ -60,29 +58,13 @@ public struct EMenu<Label: View, Content: View>: View {
     public var body: some View {
         Group {
             if placement == .content {
-                let contentMenu = menu.menuStyle(.button)
-                if case .systemImage = trigger {
-                    // flexible 让原生底板填满统一宽度，外层 frame 单独使用只会统一占位。
-                    contentMenu.tint(nil).buttonSizing(.flexible).frame(width: iconMenuWidth)
-                } else {
-                    contentMenu
-                }
+                // 内容区用系统菜单按钮，宽度随标签变化，不强制统一底板。
+                menu.menuStyle(.button).tint(nil)
             } else {
                 menu
             }
         }
         .modifier(EButtonChrome(emphasis: .secondary))
-    }
-
-    private var iconMenuWidth: CGFloat {
-        switch theme.actionControlSize ?? controlSize {
-        case .mini: 48
-        case .small: 56
-        case .regular: 64
-        case .large: 72
-        case .extraLarge: 80
-        @unknown default: 64
-        }
     }
 
     @ViewBuilder private var menu: some View {

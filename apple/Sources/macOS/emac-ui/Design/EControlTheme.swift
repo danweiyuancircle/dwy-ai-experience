@@ -248,7 +248,7 @@ public struct EControlTheme: Sendable {
     }
 }
 
-/// 材质按层级选择，系统工具栏不重复绘制玻璃背景。
+/// 只有浮动操作使用玻璃。工具栏与内容区沿用系统默认外观，不额外画底。
 public enum EControlPlacement: Sendable { case content, floating, toolbar }
 
 extension EnvironmentValues {

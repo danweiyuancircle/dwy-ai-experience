@@ -142,7 +142,7 @@ public struct EControlTheme: Sendable {
     }
 }
 
-/// 仅浮动操作在 iOS 26 使用原生玻璃；普通内容保留标准控件样式。
+/// 浮动操作在 iOS 26 使用原生玻璃。导航栏不再套样式，普通内容沿用系统默认外观。
 public enum EControlPlacement: Sendable {
     case content
     case navigation

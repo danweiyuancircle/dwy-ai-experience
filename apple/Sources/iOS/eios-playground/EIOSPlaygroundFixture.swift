@@ -11,6 +11,7 @@ struct EIOSPlaygroundFixture: View {
         case .button: ButtonExample(isBusy: scenario == .busy)
         case .icon: IconExample()
         case .iconAction: IconActionExample(isBusy: scenario == .busy)
+        case .keyboardButton: KeyboardButtonExample()
         case .copyAction: CopyActionExample()
         case .shareButton: ShareButtonExample()
         case .menu: MenuExample()

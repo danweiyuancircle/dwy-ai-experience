@@ -19,7 +19,7 @@ Package: 0.11.0
 Trigger an explicit action with native primary, secondary, plain, destructive, busy and disabled semantics.
 
 ## Capabilities
-- Emphasis — primary, secondary or plain; the style follows the control placement (content, toolbar, floating glass).
+- Emphasis — primary is the only filled accent. Secondary keeps the system default. Plain is borderless. Floating placement uses glass.
 - Role — ButtonRole.destructive switches the tint to the danger color.
 - Busy — shows a small spinner and disables this button. For a systemImage button, the spinner replaces the icon and keeps the button size stable.
 - Async action — pass an async closure and the button spins, ignores repeated clicks and recovers when the action returns.
@@ -44,7 +44,7 @@ Package: 0.11.0
 触发明确操作，保留原生主次、危险、忙碌和禁用语义。
 
 ## 能力
-- 强调度 — primary、secondary 或 plain，样式随控件层级（内容、工具栏、浮动玻璃）变化。
+- 强调度 — primary 是唯一的实心强调色。secondary 保持系统默认。plain 无边框。浮动位置才用玻璃。
 - 角色 — ButtonRole.destructive 将着色切换为危险色。
 - 忙碌 — 显示小型进度并仅禁用当前按钮。使用 systemImage 的按钮在原图标位置转圈，保持按钮尺寸。
 - 异步动作 — 传入 async 闭包时按钮自动转圈、忽略连点，动作返回后恢复。

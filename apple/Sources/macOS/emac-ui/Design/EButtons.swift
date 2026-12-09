@@ -136,8 +136,8 @@ public struct EButton<Label: View>: View {
 
     private var tint: Color? {
         if role == .destructive { return theme.colors.danger }
-        // 次要玻璃不染品牌色，避免调用方语义图标色落在饱和底色上。
-        return placement == .floating && emphasis == .secondary ? nil : theme.accent
+        // 只有主操作染品牌色。普通按钮保持系统灰，浮动次要玻璃也不染色。
+        return emphasis == .primary && placement != .floating ? theme.accent : nil
     }
 }
 
@@ -251,9 +251,6 @@ public struct EIconAction<Icon: View>: View {
         .disabled(busy)
         .buttonSizing(.flexible)
         .frame(width: side, height: side)
-        .background {
-            if placement == .toolbar { Circle().fill(.quaternary) }
-        }
         .accessibilityLabel(title)
         .help(title)
         .onDisappear { task.cancel() }
@@ -300,7 +297,8 @@ struct EButtonChrome: ViewModifier {
         case (.floating, .secondary): content.buttonStyle(.glass)
         case (_, .primary): content.buttonStyle(.borderedProminent)
         case (.toolbar, .secondary): content.buttonStyle(.borderless)
-        case (.content, .secondary): content.buttonStyle(.bordered)
+        // 内容区普通按钮不套样式，交给系统默认按钮外观。
+        case (.content, .secondary): content
         }
     }
 }

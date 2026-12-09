@@ -92,13 +92,12 @@ final class MacControlHostTests: XCTestCase {
         let smallSurfaces = try render(.standard, size: .small)
         var dark = EControlTheme.standard
         dark.accent = .pink
-        for (surfaces, width) in [(smallSurfaces, 56.0), (standardSurfaces, 64.0), (largeSurfaces, 72.0),
-                                  (try render(dark, scheme: .dark), 64.0)] {
+        for surfaces in [smallSurfaces, standardSurfaces, largeSurfaces, try render(dark, scheme: .dark)] {
             guard surfaces.count == 4 else { return XCTFail("Expected four distinct native action surfaces") }
             let menu = try XCTUnwrap(surfaces.dropFirst().first)
             XCTAssertEqual(menu.height, surfaces[2].height, accuracy: 1)
-            XCTAssertEqual(menu.width, width, accuracy: 1)
-            XCTAssertEqual(surfaces[2].width, width, accuracy: 1)
+            // 菜单宽度随标签变化，不再强制统一底板宽度。
+            XCTAssertGreaterThan(menu.width, 24)
             for rect in surfaces {
                 XCTAssertEqual(rect.midY, menu.midY, accuracy: 1)
             }

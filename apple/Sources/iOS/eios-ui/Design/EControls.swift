@@ -100,28 +100,28 @@ struct EActionStyle: ViewModifier {
     let emphasis: EButtonEmphasis
     let role: ButtonRole?
 
+    /// 普通操作沿用系统默认外观，只把强调色交给 tint。
+    /// 导航栏和工具栏的玻璃由系统提供，这里再套样式会盖住它。
+    /// 只有明确标成浮动的操作才用玻璃；页面里的主按钮保持实心强调色。
     @ViewBuilder func body(content button: Content) -> some View {
-        if #available(iOS 26, *), placement == .floating, !reduceTransparency {
+        if placement == .navigation {
+            button
+        } else if #available(iOS 26, *), placement == .floating, !reduceTransparency {
             if emphasis == .primary {
                 button.buttonStyle(.glassProminent).tint(tint)
             } else {
                 button.buttonStyle(.glass).tint(role == .destructive ? theme.colors.danger : nil)
             }
-        } else {
-            switch emphasis {
-            case .primary:
-                if role == .destructive {
-                    button.buttonStyle(.borderedProminent).tint(theme.colors.danger)
-                } else {
-                    button.buttonStyle(.borderedProminent)
-                        .tint(tint)
-                        .foregroundStyle(theme.accentPair(scheme: scheme, contrast: contrast).foreground)
-                }
-            case .secondary:
-                button.buttonStyle(.bordered).tint(tint)
-            case .tertiary:
-                button.buttonStyle(.borderless).tint(tint)
+        } else if emphasis == .primary {
+            if role == .destructive {
+                button.buttonStyle(.borderedProminent).tint(theme.colors.danger)
+            } else {
+                button.buttonStyle(.borderedProminent)
+                    .tint(tint)
+                    .foregroundStyle(theme.accentPair(scheme: scheme, contrast: contrast).foreground)
             }
+        } else {
+            button.tint(role == .destructive ? theme.colors.danger : tint)
         }
     }
 
@@ -338,7 +338,6 @@ public struct EMenu<Label: View, Content: View>: View {
                 .font(theme.typography.body)
                 .frame(minHeight: theme.size.actionHeight)
             }
-            .modifier(EActionStyle(emphasis: .secondary, role: nil))
         } else {
             Menu { content } label: { label }
         }

@@ -172,7 +172,6 @@ public struct EAuthFlowView: View {
                             } label: {
                                 Text(copy("googleSignIn")).frame(maxWidth: .infinity, minHeight: 44)
                             }
-                            .buttonStyle(.bordered)
                             .accessibilityIdentifier("auth.google")
                         }
                         if let appleSignIn {

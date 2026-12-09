@@ -9,7 +9,7 @@ Package: 0.11.0
 Trigger an explicit action with native primary, secondary, plain, destructive, busy and disabled semantics.
 
 ## Capabilities
-- Emphasis — primary, secondary or plain; the style follows the control placement (content, toolbar, floating glass).
+- Emphasis — primary is the only filled accent. Secondary keeps the system default. Plain is borderless. Floating placement uses glass.
 - Role — ButtonRole.destructive switches the tint to the danger color.
 - Busy — shows a small spinner and disables this button. For a systemImage button, the spinner replaces the icon and keeps the button size stable.
 - Async action — pass an async closure and the button spins, ignores repeated clicks and recovers when the action returns.

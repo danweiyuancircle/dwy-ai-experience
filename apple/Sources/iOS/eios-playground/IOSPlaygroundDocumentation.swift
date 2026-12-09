@@ -30,8 +30,8 @@ extension IOSPlaygroundComponent {
                 constraints: [
                     t("Async actions handle their own failure feedback; use isBusy when several entries share one state.",
                       "异步动作自行处理失败反馈；多个入口共享状态时用 isBusy。"),
-                    t("Use the glass placement only for floating actions, not for content.",
-                      "玻璃放置仅用于浮动操作，不用于正文内容。"),
+                    t("Ordinary buttons keep the system default. Glass is only for an explicit floating placement.",
+                      "普通按钮保持系统默认。只有明确标成浮动的操作才用玻璃。"),
                 ])
         case .icon:
             IOSPlaygroundDocumentation(
@@ -55,6 +55,18 @@ extension IOSPlaygroundComponent {
                 constraints: [
                     t("Supply a localized action name with the system symbol or the custom icon.",
                       "系统图标与自定义图标都要传本地化操作名称。"),
+                ])
+        case .keyboardButton:
+            IOSPlaygroundDocumentation(
+                summary: t("Ask the system keyboard to focus an existing field.", "让系统键盘聚焦已有输入框。"),
+                capabilities: [
+                    t("Focuses a SwiftUI FocusState.", "可聚焦 SwiftUI 的 FocusState。"),
+                    t("Can request the keyboard for a UIKit key input.", "也可以向 UIKit 输入控件请求键盘。"),
+                    t("Shows only the keyboard symbol.", "只显示键盘符号。"),
+                ],
+                constraints: [
+                    t("The host owns the field. This button does not create or validate input.",
+                      "输入框由宿主持有。这个按钮不创建输入框，也不校验内容。"),
                 ])
         case .copyAction:
             IOSPlaygroundDocumentation(
