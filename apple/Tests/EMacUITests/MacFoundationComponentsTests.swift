@@ -192,14 +192,35 @@ final class MacFoundationComponentsTests: XCTestCase {
         }
     }
 
-    func testCustomAccentDrivesHoverUnlessAppOverridesIt() {
+    func testHoverIsIndependentOfAccentAndSupportsOverrides() {
         var theme = EControlTheme.standard
         theme.accent = .purple
-        XCTAssertEqual(theme.colors.hover, Color.purple.opacity(0.07))
+        XCTAssertEqual(theme.colors.hover, Color.primary.opacity(0.07))
         theme.colors.hover = .mint
         theme.accent = .orange
         XCTAssertEqual(theme.colors.hover, .mint)
         XCTAssertEqual(EnvironmentValues().eControlTheme.colors.accent, EControlTheme.standard.colors.accent)
+    }
+
+    func testSelectedRowRendersSelectionIndependentlyOfBrandAndHover() throws {
+        _ = NSApplication.shared
+        for scheme in [ColorScheme.light, .dark] {
+            var theme = EControlTheme.standard
+            theme.accent = .purple
+            theme.colors.selection = .green
+            theme.colors.hover = .red
+            let renderer = ImageRenderer(content: HStack(spacing: 0) {
+                EItemRow(isSelected: true) { Color.clear.frame(height: 12) }.frame(width: 100)
+                theme.colors.selection.opacity(0.20).frame(width: 100)
+                EItemRow { Color.clear.frame(height: 12) }.frame(width: 100)
+            }.background(theme.colors.background).eControlTheme(theme).environment(\.colorScheme, scheme))
+            let image = try XCTUnwrap(renderer.cgImage)
+            let bitmap = NSBitmapImageRep(cgImage: image)
+            let y = image.height / 2
+            let selected = try XCTUnwrap(bitmap.colorAt(x: 50, y: y))
+            XCTAssertEqual(selected, bitmap.colorAt(x: 150, y: y))
+            XCTAssertNotEqual(selected, bitmap.colorAt(x: 250, y: y))
+        }
     }
 
     func testSharedCardRendersLightDarkAndInjectedSurface() throws {

@@ -11,7 +11,7 @@
 macOS 弹窗的显式关闭入口使用 `ESheetCloseButton`，与标题同行。宿主提供本地化名称和关闭回调。组件保留 Esc 和扩大的点击区域，可见圆盘使用当前系统的按钮外观。普通浮动工具按钮使用 `EIconAction`。
 
 1. macOS target 链接 `EMacUI`，使用一个 `EBusinessPreferences` 实例。在主窗口、SwiftUI `Settings` 场景以及独立 AppKit 宿主根视图注入 `.eBusinessPreferences(preferences, theme:)`。已有自定义配色可以传入应用的 `EControlTheme`。
-2. 使用 `.eBusinessSettingsSheet(isPresented:standard:)` 打开主窗口所属的原生弹框。普通项目给 `EBusinessStandardSettings` 传 preferences、shortcuts、解锁状态与操作、开发者选项、帮助反馈和关于配置。分类顺序、标题、圆角图标、行对齐、字号以及关闭行为由库维护。额外业务分类使用 `customSections`，已有特殊存储或反馈流程可使用内容构造入口。
+2. 使用 `.eBusinessSettingsSheet(isPresented:standard:)` 打开主窗口所属的原生弹框。普通项目给 `EBusinessStandardSettings` 传 preferences、shortcuts、解锁状态与操作、开发者选项、帮助反馈和关于配置。多分类使用玻璃侧栏，单分类直接展示正文。普通设置行可省略图标，控件读取当前环境主题。额外业务分类使用 `customSections`，已有特殊存储或反馈流程可使用内容构造入口。
 3. 购买入口通过 `.eMacPaywall(isPresented:configuration:store:onUnlocked:)` 挂到所属窗口。用 `EMacPaywallConfiguration` 配置标题、方案、权益和法律链接，从 StoreKit 商品取得实际价格。
 4. 各商品的 `EMacPaywallPlan.billing` 对应 `.monthly`、`.annual` 或 `.lifetime`，只传入实际经营的档位。每个商品的价格、可购买状态、恢复结果和有效权益由同一购买服务提供。新项目模板以一个实际配置的买断商品为例，三档示例见 MacBusinessGallery。宿主应在设置弹框关闭后再展示付费弹框。
 5. Debug 构造 `EBusinessDeveloperSettings(unlockAll:)`，提供只影响本机调试的权益绑定，其他开发选项通过其内容闭包追加。Release 使用 `EBusinessDeveloperSettings()`。把隐私链接放进帮助与反馈页，关于页提供版本和评分。账号、同步和独有工具按业务需要作为扩展。

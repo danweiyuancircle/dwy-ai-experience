@@ -30,7 +30,7 @@ python3 apple/Sources/macOS/emac-playground/Scripts/sync-examples.py --check
 
 每份说明文档在 `## Capabilities` / `## 能力` 节用 `- 标题 — 说明` 逐条列出该组件支持的能力，详情页和测试读取同一份内容；新增组件必须补齐两种语言且条数一致。侧栏“主题与令牌”页直接读取 `EControlTheme`，不复制数值表。
 
-独立宿主支持启动参数直达页面，便于截图和文档链接：`--page <组件 ID|tokens>`、`--appearance light|dark`、`--language en|zh-Hans`、`--scenario Normal|Disabled|Busy|Invalid|Empty`，非法值回退为默认。例如 `swift run MacControlsGallery --page tokens --appearance dark`。
+独立宿主支持 `--page <组件 ID|tokens|motion>`、`--appearance light|dark`、`--language en|zh-Hans`、`--scenario Normal|Disabled|Busy|Invalid|Empty`，非法值回退为默认。运行 `swift run MacControlsGallery --page motion` 可直接体验「基础」里的交互动画。
 
 默认继承宿主主题、字号、locale 和 placement。窗口顶部「预览设置」弹出层统一调整这些值，切换组件时保留，关闭当前 Playground 后不保存；不再为每个组件显示覆盖开关或环境长表。实际系统与辅助功能信息放在设置内默认折叠区域。
 

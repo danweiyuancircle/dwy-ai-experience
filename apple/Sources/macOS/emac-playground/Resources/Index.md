@@ -117,7 +117,7 @@ Package: 0.11.0
 Use a named icon action when surrounding context makes its purpose clear.
 
 ## Capabilities
-- Content icon actions are transparent at rest. Hover, keyboard focus and press provide feedback. Use `.eIconActionStyle(.bordered)` for a persistent background. In centered progress views, place Cancel below the status.
+- Content icon actions are transparent at rest and on hover. Keyboard focus and press provide feedback. Use `.eIconActionStyle(.bordered)` for a persistent background. In centered progress views, place Cancel below the status.
 - Symbol or custom icon — systemImage, a ViewBuilder icon or a Text title with an icon.
 - Role and busy — destructive role and isBusy behave like EButton.
 - Accessible title — the required title is the accessibility name even though only the icon is visible.
@@ -141,7 +141,7 @@ Package: 0.11.0
 上下文明确时使用有可访问名称的图标操作。
 
 ## 能力
-- macOS 内容区纯图标按钮默认透明，悬停、键盘聚焦或按下时显示反馈。常驻底色显式使用 `.eIconActionStyle(.bordered)`。工具栏、浮动操作与专用遥控按键按场景处理。居中等待态的取消操作放在进度说明下方。
+- macOS 内容区纯图标按钮默认透明，悬停保持透明，键盘聚焦或按下时显示反馈。常驻底色显式使用 `.eIconActionStyle(.bordered)`。工具栏、浮动操作与专用遥控按键按场景处理。居中等待态的取消操作放在进度说明下方。
 - 符号或自定义图标 — 支持 systemImage、ViewBuilder 图标以及 Text 标题加图标。
 - 角色与忙碌 — destructive 角色和 isBusy 与 EButton 一致。
 - 可访问名称 — 必填 title 作为辅助功能名称，界面上只显示图标。
@@ -512,6 +512,91 @@ struct PopoverExample: View {
 #endif
 ```
 
+## designkit.mac.help-button
+
+Source: `apple/Sources/macOS/emac-playground/Fixtures/HelpButtonExample.swift`
+
+# EHelpButton
+
+ID: designkit.mac.help-button
+Module: EMacUI
+Platform: macOS 26.0+
+Package: 0.11.0
+
+## Purpose
+Place short contextual help beside the setting or action it explains.
+
+## Capabilities
+- Anchored explanation — clicking the question mark opens a native popover in the current page or sheet.
+- Accessible name — the localized title describes the subject to VoiceOver and appears on hover.
+- Keyboard dismissal — Escape closes the explanation. The system handles clicks outside the popover.
+
+## Parameters, state and constraints
+Supply a localized title and a short message. The button inherits the surrounding control placement and theme. Choose Show sheet to try the same help inside a modal.
+
+# EHelpButton
+
+ID: designkit.mac.help-button
+Module: EMacUI
+Platform: macOS 26.0+
+Package: 0.11.0
+
+## 用途
+在设置项或操作旁放置问号按钮，就近解释它的作用。
+
+## 能力
+- 锚定说明 — 点击问号后，在当前页面或弹框的按钮旁显示原生浮层。
+- 可访问名称 — 本地化标题向 VoiceOver 说明帮助主题，指针悬停也会显示该标题。
+- 键盘关闭 — 按 Esc 关闭说明，点击浮层外部由系统处理。
+
+## 参数、状态与约束
+提供本地化标题和一段简短正文。按钮继承所在区域的主题和控件尺寸。点击「打开弹窗」可体验模态框内的帮助。
+
+```swift
+#if os(macOS)
+import SwiftUI
+import EMacUI
+
+/// 同一个设置行在普通页面和原生 sheet 中展示各自锚定的帮助。
+struct HelpButtonExample: View {
+    private let bundle: Bundle
+    @State private var showDetails = true
+    @State private var showsSheet = false
+
+    init(bundle: Bundle = .main) {
+        self.bundle = bundle
+    }
+
+    var body: some View {
+        VStack(alignment: .leading) {
+            settingsRow
+            EButton(resource("Show sheet")) { showsSheet = true }
+                .accessibilityIdentifier("playground.designkit.mac.help-button.sheet")
+        }
+        .eSheet(isPresented: $showsSheet) {
+            ESheet(title: Text("Show details", bundle: bundle), onClose: { showsSheet = false }) {
+                settingsRow
+            } footer: { EmptyView() }
+            .frame(width: 340, height: 160)
+        }
+    }
+
+    private var settingsRow: some View {
+        HStack {
+            ESwitch(Text("Show details", bundle: bundle), isOn: $showDetails)
+            EHelpButton(resource("About showing details"),
+                        message: resource("Displays additional information below each item."))
+                .accessibilityIdentifier("playground.designkit.mac.help-button.trigger")
+        }
+    }
+
+    private func resource(_ value: String.LocalizationValue) -> LocalizedStringResource {
+        LocalizedStringResource(value, bundle: .atURL(bundle.bundleURL))
+    }
+}
+#endif
+```
+
 ## designkit.mac.copy-action
 
 Source: `apple/Sources/macOS/emac-playground/Fixtures/CopyActionExample.swift`
@@ -840,6 +925,80 @@ struct StatusMenuLayoutExample: View {
                 .padding(12)
         }
         .frame(width: 240)
+    }
+}
+#endif
+```
+
+## designkit.mac.status-menu-row
+
+Source: `apple/Sources/macOS/emac-playground/Fixtures/StatusMenuRowExample.swift`
+
+# EStatusMenuRow
+
+ID: designkit.mac.status-menu-row
+Module: EMacUI
+Platform: macOS 26.0+
+Package: 0.11.0
+
+## Purpose
+Provide a compact action or submenu entry in a status menu.
+
+## Capabilities
+- Selection — a one-line action or a title with a subtitle shares the theme’s typography and hover feedback.
+- Submenu — pair the disclosure indicator with `eStatusMenuSubmenu` for pointer and keyboard navigation.
+
+## Parameters, state and constraints
+The host supplies the action, selection and any shortcut binding. The example updates a local choice displayed in the row.
+
+# EStatusMenuRow
+
+ID: designkit.mac.status-menu-row
+Module: EMacUI
+Platform: macOS 26.0+
+Package: 0.11.0
+
+## 用途
+在系统菜单栏面板内呈现紧凑的操作或子菜单入口。
+
+## 能力
+- 选中反馈 — 单行操作和带副标题的双行操作都读取当前主题的字号与悬停色。
+- 子菜单 — 展开箭头配合 `eStatusMenuSubmenu`，支持指针和键盘进入。
+
+## 参数、状态与约束
+宿主提供动作、选中状态及快捷键绑定。示例中的外观选项仅更新本行显示的值。
+
+```swift
+#if os(macOS)
+import SwiftUI
+import EMacUI
+
+struct StatusMenuRowExample: View {
+    @State private var submenus = EStatusMenuSubmenus<String>()
+    @State private var dark = false
+
+    var body: some View {
+        EStatusMenuRow(title: Text("Appearance", bundle: .module), systemImage: "circle.lefthalf.filled",
+                       subtitle: dark ? Text("Dark", bundle: .module) : Text("Light", bundle: .module),
+                       isSelected: submenus.selection == "appearance", showsSubmenu: true) {
+            submenus.select("appearance")
+        }
+        .eStatusMenuSubmenu("appearance", in: submenus) {
+            VStack(spacing: 2) {
+                choice(Text("Light", bundle: .module), symbol: "sun.max", dark: false)
+                choice(Text("Dark", bundle: .module), symbol: "moon", dark: true)
+            }
+            .padding(6).frame(width: 170)
+        }
+        .frame(width: 240)
+        .onDisappear { submenus.select(nil) }
+    }
+
+    private func choice(_ title: Text, symbol: String, dark: Bool) -> some View {
+        EStatusMenuRow(title: title, systemImage: symbol, isSelected: self.dark == dark) {
+            self.dark = dark
+            submenus.select(nil)
+        }
     }
 }
 #endif
@@ -2581,6 +2740,87 @@ struct TaskProgressExample: View {
 #endif
 ```
 
+## designkit.mac.loading-sheet
+
+Source: `apple/Sources/macOS/emac-playground/Fixtures/LoadingSheetExample.swift`
+
+# ELoadingSheet
+
+ID: designkit.mac.loading-sheet
+Module: EMacUI
+Platform: macOS 26.0+
+Package: 0.11.0
+
+## Purpose
+Show progress for work that needs exclusive access to the current window.
+
+## Capabilities
+- Window modality — `.eLoadingSheet` presents a native sheet above the owning window and keeps other windows available.
+- Progress and cancellation — supply a validated `EProgressFraction` for measurable work. Omit it to show indeterminate progress. An optional cancel action supports the Escape key.
+
+## Parameters, state and constraints
+Set the presentation binding when work starts and clear it after completion, failure or cancellation. The cancel action requests cancellation. The example runs a five-second timer and supports early cancellation.
+
+# ELoadingSheet
+
+ID: designkit.mac.loading-sheet
+Module: EMacUI
+Platform: macOS 26.0+
+Package: 0.11.0
+
+## 用途
+任务需要独占当前窗口时，在原生模态面板中显示进度。
+
+## 能力
+- 窗口模态 — `.eLoadingSheet` 在所属窗口上呈现，执行期间其他窗口仍可操作。
+- 进度与取消 — 可度量的工作传入已校验的 `EProgressFraction`，其余工作显示不定进度。提供取消回调后，可点击取消或按 Esc。
+
+## 参数、状态与约束
+宿主在开始任务时打开面板，在成功、失败或取消清理完成后关闭。取消按钮向宿主发出请求。示例运行五秒定时任务，也可以提前取消。
+
+```swift
+#if os(macOS)
+import SwiftUI
+import EMacUI
+
+struct LoadingSheetExample: View {
+    private let bundle: Bundle
+    @State private var running = false
+    @State private var result: LocalizedStringKey?
+
+    init(bundle: Bundle = .main) {
+        self.bundle = bundle
+    }
+
+    var body: some View {
+        VStack {
+            EButton(action: {
+                result = nil
+                running = true
+            }) {
+                Text("Run 5-second task", bundle: bundle)
+            }
+            if let result {
+                Text(result, bundle: bundle)
+            }
+        }
+        .eLoadingSheet(isPresented: $running, title: Text("Loading", bundle: bundle)) {
+            result = "Cancelled"
+            running = false
+        }
+        .task(id: running) {
+            guard running else { return }
+            do { try await Task.sleep(for: .seconds(5)) }
+            catch { return }
+            guard !Task.isCancelled, running else { return }
+            result = "Task finished"
+            running = false
+        }
+    }
+}
+#endif
+```
+
 ## designkit.mac.form
 
 Source: `apple/Sources/macOS/emac-playground/Fixtures/FormExample.swift`
@@ -2859,7 +3099,7 @@ Package: 0.11.0
 Shared row hover, selection and action layout.
 
 ## Capabilities
-- Selected state — isSelected draws the accent selection wash.
+- Selected state — isSelected uses the theme selection color while pointer hover uses the neutral hover color.
 - Free content — any horizontal content with standard row padding.
 
 # ItemRowExample
@@ -2874,7 +3114,7 @@ Package: 0.11.0
 共享行的悬停、选中与操作布局。
 
 ## 能力
-- 选中状态 — isSelected 绘制强调色选中底色。
+- 选中状态 — 选中行使用主题选中色，未选中行的悬停使用中性反馈色。
 - 自由内容 — 任意横向内容，带标准行边距。
 
 ```swift

@@ -83,8 +83,9 @@ enum EPlaygroundTokens {
 
 /// 启动参数让截图和文档链接能直达页面、外观、语言与示例状态；非法值回退为默认，不影响正常启动。
 struct EPlaygroundLaunch {
+    enum FoundationPage: String { case tokens, motion }
     var component: EPlaygroundComponent?
-    var showsTokens = false
+    var foundation: FoundationPage?
     var options = EPreviewOptions()
     var scenario = EPlaygroundScenario.normal
 
@@ -96,7 +97,7 @@ struct EPlaygroundLaunch {
             return arguments[index + 1]
         }
         if let page = value(after: "--page") {
-            showsTokens = page == "tokens"
+            foundation = FoundationPage(rawValue: page)
             component = EPlaygroundComponent.allCases.first { $0.id == page || $0.rawValue == page }?.exampleComponent
         }
         switch value(after: "--appearance") {
@@ -123,6 +124,7 @@ struct EPlaygroundTokensDetail: View {
                 Text(verbatim: "EControlTheme · EMacUI · macOS 26.0").font(.caption).foregroundStyle(.secondary)
                 Text("Values are read from the injected EControlTheme; light and dark follow the preview appearance setting", bundle: .module)
                     .foregroundStyle(.secondary)
+                EPreviewArea(options: options) { EApplicationScenesPreview() }
                 EPreviewArea(options: options) { ETokenSheet() }
             }
             .padding(20)
@@ -136,7 +138,7 @@ private struct ETokenSheet: View {
     @Environment(\.eControlTheme) private var theme
 
     var body: some View {
-        VStack(alignment: .leading, spacing: ESpace.section) {
+        VStack(alignment: .leading, spacing: theme.spacing.section) {
             section("Colors") { colorTable }
             section("Typography") {
                 ForEach(ETextRole.allCases, id: \.self) { role in
@@ -157,9 +159,9 @@ private struct ETokenSheet: View {
                 }
             }
             section("Corner radius") {
-                HStack(spacing: ESpace.section) {
+                HStack(spacing: theme.spacing.section) {
                     ForEach(EPlaygroundTokens.radii(theme)) { token in
-                        VStack(spacing: ESpace.xs) {
+                        VStack(spacing: theme.spacing.inline) {
                             RoundedRectangle(cornerRadius: token.value)
                                 .strokeBorder(theme.colors.accent, lineWidth: 2).frame(width: 72, height: 48)
                             EText(verbatim: "\(token.name) \(Int(token.value))", role: .caption)
@@ -181,16 +183,16 @@ private struct ETokenSheet: View {
     }
 
     private var colorTable: some View {
-        VStack(alignment: .leading, spacing: ESpace.s) {
+        VStack(alignment: .leading, spacing: theme.spacing.fieldLabel) {
             HStack {
-                Spacer().frame(width: 164 + ESpace.s)
+                Spacer().frame(width: 164 + theme.spacing.fieldLabel)
                 Text("Light", bundle: .module).eText(.caption).frame(width: 130, alignment: .leading)
                 Text("Dark", bundle: .module).eText(.caption)
             }
             ForEach(EPlaygroundTokens.colors(theme.colors)) { token in
-                HStack(spacing: ESpace.s) {
-                    RoundedRectangle(cornerRadius: ERadius.badge).fill(token.color)
-                        .overlay { RoundedRectangle(cornerRadius: ERadius.badge).strokeBorder(theme.colors.separator) }
+                HStack(spacing: theme.spacing.fieldLabel) {
+                    RoundedRectangle(cornerRadius: theme.fieldRadius / 2).fill(token.color)
+                        .overlay { RoundedRectangle(cornerRadius: theme.fieldRadius / 2).strokeBorder(theme.colors.separator) }
                         .frame(width: 28, height: 20)
                         .accessibilityHidden(true)
                     EText(verbatim: token.name, role: .monospaced).frame(width: 130, alignment: .leading)
@@ -203,7 +205,7 @@ private struct ETokenSheet: View {
     }
 
     private func section<Content: View>(_ title: LocalizedStringKey, @ViewBuilder content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: ESpace.s) {
+        VStack(alignment: .leading, spacing: theme.spacing.fieldLabel) {
             Text(title, bundle: .module).eText(.sectionTitle)
             content()
         }

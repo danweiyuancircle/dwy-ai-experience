@@ -159,35 +159,77 @@ public struct EStatusMenuLayout<Header: View, Content: View>: View {
 private struct EStatusMenuFooterButton: View {
     let item: EStatusMenuFooterItem
     let presentation: EStatusMenuPresentation
-    @Environment(\.isEnabled) private var enabled
-    @State private var hovered = false
 
     var body: some View {
-        Button {
+        EStatusMenuRow(title: Text(verbatim: item.title), systemImage: item.symbol,
+                       shortcutLabel: item.shortcutLabel.map { Text(verbatim: $0) }) {
             presentation.perform { item.action() }
-        } label: {
+        }
+        .keyboardShortcut(item.shortcut)
+        .accessibilityIdentifier(item.id)
+    }
+}
+
+/// 状态菜单内的普通操作或子菜单入口。子菜单绑定和窗口切换由调用方提供。
+public struct EStatusMenuRow: View {
+    @Environment(\.eControlTheme) private var theme
+    @Environment(\.isEnabled) private var enabled
+    @State private var hovered = false
+    private let title: Text
+    private let systemImage: String
+    private let subtitle: Text?
+    private let isSelected: Bool
+    private let showsSubmenu: Bool
+    private let shortcutLabel: Text?
+    private let action: () -> Void
+
+    /// `isSelected` 用于持续选中，`showsSubmenu` 显示展开标识。快捷键文本需与实际按键绑定一致。
+    public init(title: Text, systemImage: String, subtitle: Text? = nil, isSelected: Bool = false,
+                showsSubmenu: Bool = false, shortcutLabel: Text? = nil, action: @escaping () -> Void) {
+        self.title = title
+        self.systemImage = systemImage
+        self.subtitle = subtitle
+        self.isSelected = isSelected
+        self.showsSubmenu = showsSubmenu
+        self.shortcutLabel = shortcutLabel
+        self.action = action
+    }
+
+    public var body: some View {
+        Button(action: action) {
             HStack(spacing: 8) {
-                Image(systemName: item.symbol)
-                    .foregroundStyle(.secondary)
+                Image(systemName: systemImage)
+                    .foregroundStyle(theme.colors.secondaryText)
                     .frame(width: 16)
                     .accessibilityHidden(true)
-                Text(item.title)
+                VStack(alignment: .leading, spacing: 2) {
+                    title.lineLimit(1)
+                    if let subtitle {
+                        subtitle.font(theme.typography.caption).foregroundStyle(theme.colors.secondaryText).lineLimit(1)
+                    }
+                }
                 Spacer(minLength: 0)
-                if let shortcutLabel = item.shortcutLabel {
-                    Text(shortcutLabel).foregroundStyle(.secondary).accessibilityHidden(true)
+                if let shortcutLabel {
+                    shortcutLabel.foregroundStyle(theme.colors.secondaryText).accessibilityHidden(true)
+                }
+                if showsSubmenu {
+                    Image(systemName: "chevron.forward")
+                        .font(theme.typography.caption.weight(.semibold)).foregroundStyle(theme.colors.tertiaryText)
+                        .accessibilityHidden(true)
                 }
             }
-            .font(.callout.weight(.medium))
+            .font(theme.typography.body.weight(.medium))
+            .foregroundStyle(enabled ? theme.colors.text : theme.colors.secondaryText)
             .padding(.horizontal, 8)
-            .frame(minHeight: 24)
-            .background(hovered && enabled ? Color.primary.opacity(0.07) : .clear,
+            .padding(.vertical, 4)
+            .frame(minHeight: subtitle == nil ? 24 : 42)
+            .background((hovered || isSelected) && enabled ? theme.colors.hover : .clear,
                         in: RoundedRectangle(cornerRadius: 7))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .onHover { hovered = $0 }
-        .keyboardShortcut(item.shortcut)
-        .accessibilityIdentifier(item.id)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
 

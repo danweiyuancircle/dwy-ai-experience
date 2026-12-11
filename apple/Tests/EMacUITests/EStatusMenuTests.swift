@@ -1,7 +1,41 @@
+import SwiftUI
 import XCTest
 @testable import EMacUI
 
 final class EStatusMenuTests: XCTestCase {
+    @MainActor
+    func testStatusRowsFitSingleLineAndDetailedEntriesAndHonorTheme() {
+        func height(subtitle: Text?, theme: EControlTheme) -> CGFloat {
+            NSHostingView(rootView: EStatusMenuRow(title: Text("Tools"), systemImage: "gearshape",
+                                                   subtitle: subtitle) {}
+                .frame(width: 260)
+                .eControlTheme(theme)).fittingSize.height
+        }
+        let single = height(subtitle: nil, theme: .standard)
+        let detailed = height(subtitle: Text("Examples"), theme: .standard)
+        XCTAssertGreaterThanOrEqual(single, 24)
+        XCTAssertGreaterThanOrEqual(detailed, 42)
+        XCTAssertGreaterThan(detailed, single)
+        var large = EControlTheme.standard
+        large.typography.body = .system(size: 38)
+        XCTAssertGreaterThan(height(subtitle: nil, theme: large), single)
+    }
+
+    @MainActor
+    func testDefaultHoverOpensImmediatelyAndCanBeDismissedWhileCrossing() async throws {
+        let submenus = EStatusMenuSubmenus<String>()
+        submenus.pointer("first", area: .row, inside: true)
+        XCTAssertEqual(submenus.selection, "first")
+        submenus.pointer("first", area: .row, inside: false)
+        try await Task.sleep(for: .milliseconds(40))
+        XCTAssertEqual(submenus.selection, "first")
+        submenus.pointer("second", area: .row, inside: true)
+        XCTAssertEqual(submenus.selection, "second")
+        submenus.pointer("second", area: .row, inside: false)
+        submenus.select(nil)
+        XCTAssertNil(submenus.selection)
+    }
+
     @MainActor
     func testWindowActionRunsAfterMenuDismisses() async {
         var events: [String] = []

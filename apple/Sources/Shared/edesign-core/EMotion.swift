@@ -10,7 +10,12 @@ public enum EMotionPreset: CaseIterable, Sendable {
         switch self {
         case .hover: return .easeOut(duration: 0.12)
         case .selection: return EMotionTimings.snappy
-        case .reorder: return EMotionTimings.spring
+        case .reorder:
+            #if os(macOS)
+            return EMotionTimings.snappy
+            #else
+            return EMotionTimings.spring
+            #endif
         case .page: return EMotionTimings.page
         case .feedback: return EMotionTimings.soft
         }

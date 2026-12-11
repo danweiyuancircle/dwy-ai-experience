@@ -13,7 +13,7 @@ final class MotionTests: XCTestCase {
 
     func testSemanticPresetsReuseExistingMotionTokens() {
         XCTAssertEqual(EMotionPreset.selection.animation(reduceMotion: false), EMotionTimings.snappy)
-        XCTAssertEqual(EMotionPreset.reorder.animation(reduceMotion: false), EMotionTimings.spring)
+        XCTAssertEqual(EMotionPreset.reorder.animation(reduceMotion: false), EMotionTimings.snappy)
         XCTAssertEqual(EMotionPreset.page.animation(reduceMotion: false), EMotionTimings.page)
         XCTAssertEqual(EMotionPreset.feedback.animation(reduceMotion: false), EMotionTimings.soft)
     }

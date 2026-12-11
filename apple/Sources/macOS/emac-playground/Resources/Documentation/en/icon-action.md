@@ -9,7 +9,7 @@ Package: 0.11.0
 Use a named icon action when surrounding context makes its purpose clear.
 
 ## Capabilities
-- Content icon actions are transparent at rest. Hover, keyboard focus and press provide feedback. Use `.eIconActionStyle(.bordered)` for a persistent background. In centered progress views, place Cancel below the status.
+- Content icon actions are transparent at rest and on hover. Keyboard focus and press provide feedback. Use `.eIconActionStyle(.bordered)` for a persistent background. In centered progress views, place Cancel below the status.
 - Symbol or custom icon — systemImage, a ViewBuilder icon or a Text title with an icon.
 - Role and busy — destructive role and isBusy behave like EButton.
 - Accessible title — the required title is the accessibility name even though only the icon is visible.

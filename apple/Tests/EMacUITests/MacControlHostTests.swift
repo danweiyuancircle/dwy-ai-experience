@@ -102,8 +102,11 @@ final class MacControlHostTests: XCTestCase {
                 XCTAssertEqual(rect.midY, menu.midY, accuracy: 1)
             }
         }
-        // 纯图标操作由 iconSide 定尺，同组菜单与文字按钮仍随原生 controlSize 调整。
-        XCTAssertEqual(standardSurfaces[0].height, EControlTheme.standard.iconSide, accuracy: 1)
+        // 透明按钮的着色像素只覆盖字形；独立测量宿主布局以验证完整按钮尺寸。
+        XCTAssertEqual(standardSurfaces[0].height, EControlTheme.standard.iconGlyph, accuracy: 1)
+        let icon = NSHostingView(rootView: EIconAction("Record", systemImage: "record.circle") {}.fixedSize())
+        XCTAssertEqual(icon.fittingSize.height, EControlTheme.standard.iconSide, accuracy: 1)
+        XCTAssertEqual(icon.fittingSize.width, EControlTheme.standard.iconSide, accuracy: 1)
         XCTAssertEqual(largeSurfaces[0].height, standardSurfaces[0].height, accuracy: 1)
         for (standard, large) in zip(standardSurfaces.dropFirst(), largeSurfaces.dropFirst()) {
             XCTAssertGreaterThan(large.height, standard.height)

@@ -6,6 +6,37 @@ import EMacUI
 @testable import EMacPlayground
 
 final class EPlaygroundCatalogTests: XCTestCase {
+    @MainActor
+    func testApplicationScenesFitTheNarrowPreviewAcrossAppearances() throws {
+        _ = NSApplication.shared
+        var theme = EControlTheme.standard
+        theme.accent = .purple
+        for appearance in [NSAppearance.Name.aqua, .darkAqua, .accessibilityHighContrastAqua, .accessibilityHighContrastDarkAqua] {
+            let dark = appearance == .darkAqua || appearance == .accessibilityHighContrastDarkAqua
+            let scene = EApplicationScenesPreview()
+                .eControlTheme(theme)
+                .environment(\.colorScheme, dark ? .dark : .light)
+                .environment(\.locale, Locale(identifier: "zh-Hans"))
+                .padding().frame(width: 380)
+            let host = NSHostingView(rootView: scene)
+            let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 380, height: 520),
+                                  styleMask: [.titled], backing: .buffered, defer: false)
+            window.appearance = try XCTUnwrap(NSAppearance(named: appearance))
+            window.contentView = host
+            host.layoutSubtreeIfNeeded()
+            XCTAssertEqual(host.fittingSize.width, 380, accuracy: 1)
+            XCTAssertLessThanOrEqual(host.fittingSize.height, 520)
+            let rep = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
+            host.cacheDisplay(in: host.bounds, to: rep)
+            XCTAssertGreaterThan(rep.pixelsWide, 0)
+            let data = try XCTUnwrap(rep.representation(using: .png, properties: [:]))
+            let attachment = XCTAttachment(data: data, uniformTypeIdentifier: "public.png")
+            attachment.name = "Application scenes \(appearance.rawValue)"
+            attachment.lifetime = .keepAlways
+            add(attachment)
+        }
+    }
+
     func testStableIdentitiesAndBilingualResourcesAreComplete() throws {
         let components = EPlaygroundComponent.allCases
         XCTAssertEqual(Set(components.map(\.id)).count, components.count)
@@ -94,19 +125,22 @@ final class EPlaygroundCatalogTests: XCTestCase {
         let launch = EPlaygroundLaunch(arguments: ["app", "--page", "designkit.mac.button", "--appearance", "dark",
                                                    "--scenario", "Busy", "--language", "zh-Hans"])
         XCTAssertEqual(launch.component, .button)
-        XCTAssertFalse(launch.showsTokens)
+        XCTAssertNil(launch.foundation)
         XCTAssertEqual(launch.options.appearance, 2)
         XCTAssertEqual(launch.options.language, 2)
         XCTAssertEqual(launch.scenario, .busy)
-        XCTAssertTrue(EPlaygroundLaunch(arguments: ["--page", "tokens"]).showsTokens)
+        XCTAssertEqual(EPlaygroundLaunch(arguments: ["--page", "tokens"]).foundation, .tokens)
+        XCTAssertEqual(EPlaygroundLaunch(arguments: ["--page", "motion"]).foundation, .motion)
         let unknown = EPlaygroundLaunch(arguments: ["--page", "nope", "--appearance", "sepia"])
         XCTAssertNil(unknown.component)
-        XCTAssertFalse(unknown.showsTokens)
+        XCTAssertNil(unknown.foundation)
         XCTAssertEqual(unknown.options, EPreviewOptions())
         XCTAssertNil(EPlaygroundLaunch(arguments: ["--page"]).component)
     }
 
     func testSearchIncludesStableIDAndSymbol() {
+        XCTAssertTrue(EPlaygroundComponent.helpButton.matches("帮助"))
+        XCTAssertTrue(EPlaygroundComponent.loadingSheet.matches("全局加载"))
         XCTAssertTrue(EPlaygroundComponent.secureField.matches("secure"))
         XCTAssertTrue(EPlaygroundComponent.comboBox.matches("designkit.mac.combo-box"))
         XCTAssertFalse(EPlaygroundComponent.button.matches("checkbox"))

@@ -1,4 +1,5 @@
 #if os(macOS)
+import AppKit
 import SwiftUI
 
 /// 应用提供稳定且唯一的标识。分类内容仅在选中时构建。
@@ -26,6 +27,7 @@ public struct EBusinessSettingsSection: Identifiable {
 /// 原生侧栏切换与独立滚动的设置面板。作为 Settings 窗口或原生 sheet 的内容使用。
 public struct EBusinessSettingsPanel: View {
     @Environment(\.eControlTheme) private var theme
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @State private var selection: String?
     private let title: Text
     private let sections: [EBusinessSettingsSection]
@@ -52,7 +54,10 @@ public struct EBusinessSettingsPanel: View {
     public var body: some View {
         let section = Self.selectedSection(in: sections, id: selection)
         HStack(spacing: 0) {
-            sidebar(selected: section?.id)
+            if sections.count > 1 {
+                sidebar(selected: section?.id)
+                Divider()
+            }
             VStack(spacing: 0) {
                 if let onClose {
                     EMacBusinessSheetHeader(onClose: onClose)
@@ -71,9 +76,9 @@ public struct EBusinessSettingsPanel: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(theme.colors.background)
         }
         .frame(minWidth: 540, idealWidth: 760, minHeight: 360, idealHeight: 520)
-        .background(theme.colors.background)
         .onExitCommand(perform: onClose)
     }
 
@@ -82,7 +87,7 @@ public struct EBusinessSettingsPanel: View {
             title
                 .font(theme.typography.sectionTitle)
                 .foregroundStyle(theme.colors.text)
-                .padding(.horizontal, theme.spacing.group)
+                .padding(.horizontal, theme.spacing.group * 2)
                 .padding(.top, theme.spacing.group)
                 .accessibilityAddTraits(.isHeader)
             List(selection: Binding(get: { selected }, set: { selection = $0 })) {
@@ -99,15 +104,32 @@ public struct EBusinessSettingsPanel: View {
             .contentMargins(.top, 0, for: .scrollContent)
             .accessibilityLabel(title)
         }
-        .frame(maxHeight: .infinity)
-        .background(theme.colors.sidebarSurface, in: RoundedRectangle(cornerRadius: theme.cardRadius * 2))
-        .padding(theme.spacing.controlGroup)
         .frame(width: 200)
+        .frame(maxHeight: .infinity)
+        .background {
+            if reduceTransparency {
+                theme.colors.background.overlay(theme.colors.sidebarSurface)
+            } else {
+                ESettingsSidebarMaterial()
+            }
+        }
     }
 
     static func selectedSection(in sections: [EBusinessSettingsSection], id: String?) -> EBusinessSettingsSection? {
         sections.first { $0.id == id } ?? sections.first
     }
+}
+
+/// macOS 的 SwiftUI sheet 底色不支持透明；用 AppKit 跨窗口采样所属工作区。
+private struct ESettingsSidebarMaterial: NSViewRepresentable {
+    func makeNSView(context: Context) -> NSVisualEffectView {
+        let view = NSVisualEffectView()
+        view.material = .sidebar
+        view.blendingMode = .behindWindow
+        return view
+    }
+
+    func updateNSView(_ nsView: NSVisualEffectView, context: Context) {}
 }
 
 public extension View {

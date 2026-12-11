@@ -64,11 +64,12 @@ public struct EItemRow<Content: View>: View {
             .padding(.horizontal, theme.spacing.group)
             .padding(.vertical, theme.spacing.inline)
             .frame(maxWidth: .infinity, minHeight: theme.fieldHeight)
-            .background(isSelected || hovered ? theme.colors.hover : .clear,
+            .background(isSelected ? theme.colors.selection.opacity(0.20) : (hovered ? theme.colors.hover : .clear),
                         in: RoundedRectangle(cornerRadius: theme.fieldRadius))
             .contentShape(Rectangle())
             .onHover { hovered = $0 }
             .accessibilityElement(children: .contain)
+            .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
 

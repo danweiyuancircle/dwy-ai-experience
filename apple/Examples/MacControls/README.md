@@ -2,7 +2,11 @@
 
 最低 macOS 26、Apple Silicon；通过可选公开产品 `EMacPlayground` 展示 `EMacUI`，不引用 ADBox。由根 `Package.swift` 的 `MacControlsGallery` executable target 构建。
 
-默认入口装配 `EPlayground()`。目录支持检索、状态预览、局部明暗/语言/字号覆盖，并提供双语用法和可复制 Swift。图标示例展示独立的系统符号，图标操作示例展示与菜单、图文按钮的同行组合。局部覆盖不写应用偏好。维护入口与同源校验见 `apple/Sources/macOS/edesign-kit-mac-playground/README.md`。
+默认入口装配 `EPlayground()`。屏幕顶部菜单栏的四格图标打开真实状态菜单；悬停“外观”可切换整个应用的外观，点击底部“设置”会回到主窗口并打开设置 sheet。主窗口齿轮和 ⌘, 进入同一面板。菜单栏、主窗口和设置共用一份应用偏好。
+
+在“操作”目录选择 `EHelpButton`，可分别在页面和 sheet 内打开锚定问号的说明。在“反馈”目录选择 `ELoadingSheet`，点击“运行 5 秒任务”查看当前窗口的模态进度，并体验取消与完成。
+
+目录支持检索、状态预览、局部明暗/语言/字号覆盖，并提供双语用法和可复制 Swift。详情页的预览覆盖只作用于演示区域。维护入口与同源校验见 `apple/Sources/macOS/emac-playground/README.md`。
 
 通过 `swift run MacControlsGallery --page designkit.mac.sheet` 可直接打开 Sheet 示例。普通表单提供键盘保存与取消，业务设置展示标准侧栏分类及「帮助与反馈」「关于」。
 

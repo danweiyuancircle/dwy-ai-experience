@@ -26,7 +26,7 @@ struct FeedbackExample: View {
 | --- | --- |
 | `.eMotion(.hover, value:)` | 自绘区域的指针高亮 |
 | `.eMotion(.selection, value:)` | 局部选中态 |
-| `.eMotion(.reorder, value:)` | 稳定 ID 的列表排序、增删 |
+| `.eMotion(.reorder, value:)` | 稳定 ID 的列表排序、增删。macOS 短暂缓入缓出，不回弹；启用减少动态效果时直接就位 |
 | `.eMotion(.page, value:)` | 局部内容切换 |
 | `.eMotion(.feedback, value:)` | 提示或结果出现 |
 | `.eTransition(.fade)` / `.eTransition(.softMove)` | 只声明淡入或淡入加 6 pt 位移，需父容器动画驱动 |
@@ -37,6 +37,8 @@ struct FeedbackExample: View {
 只将修饰符加在变化的小区域，避免整个根视图、窗口尺寸、侧栏布局或文本输入跟着动画。`value` 只是动画触发值，不延迟、重试或执行操作；列表必须由业务提供稳定 ID。原生 sheet、菜单、开关、导航和玻璃反馈沿用系统行为。
 
 ## 示例与验证
+
+macOS 组件 Playground 在「基础 → 交互动效」直接展示各预设。使用 `swift run MacControlsGallery --page motion` 可直达这一页。
 
 完整双平台示例位于 `apple/Examples/Motion`。根目录执行 `swift run MotionGallery` 可运行 Mac 示例；iOS 示例生成方式见该目录 README。测试执行 `swift test --filter MotionTests`，覆盖预设、减少动态效果策略及原有按压 API 兼容。
 

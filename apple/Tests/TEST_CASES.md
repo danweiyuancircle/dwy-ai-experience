@@ -94,6 +94,10 @@ iOS `IOSControlTests` 另覆盖短暂原文与自定义图标、相同文本替�
 
 ## Mac 基础组件与 Playground
 
+`HelpButtonTests` 覆盖上下文帮助按钮继承宿主图标尺寸。`LoadingSheetTests` 覆盖不定进度、带取消的确定进度，以及任务状态变化时原生 sheet 挂载到所属窗口和解除。
+
+`EStatusMenuTests` 覆盖真实菜单行的单行/双行高度、注入字号与悬停切换。`SettingsRowsTests` 同时装配带图标及省略图标的标准设置行。独立宿主手动验收入口见 `apple/Examples/MacControls/README.md`。
+
 根 `swift test` 覆盖 `EMacUITests` 与 `DesignKitMacPlaygroundTests`。前者验证主题/布局、公开字段壳与便利字段等价、原生 Combo 字号、可选焦点绑定、候选/标记文本与提交边界、Toast 原文/资源及生命周期，以及短提示自然收窄、相较旧通知卡减少高度、长文案在限定宽度换行增高；后者验证全部 22 个可视组件目录、双语资源、复制源码与 fixture 逐字一致、检索、两种宽度与状态宿主布局、公开独立和项目入口。
 
 `MacControlHostTests` 验证 Toast 随主题正文字号增高。窗口浮层测试在 AppKit 宿主截图中测量底部间距，并核对宿主仍保持原有尺寸。

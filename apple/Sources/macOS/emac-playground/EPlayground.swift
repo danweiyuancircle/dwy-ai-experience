@@ -42,8 +42,11 @@ public struct EPlayground<ProjectContent: View>: View {
                     List(selection: $selection) {
                         Section {
                             Text("Theme and tokens", bundle: .module)
-                                .tag(EPlaygroundSelection.tokens)
+                                .tag(EPlaygroundSelection.foundation(.tokens))
                                 .accessibilityIdentifier("playground.tokens.row")
+                            Text("Interaction animations", bundle: .module)
+                                .tag(EPlaygroundSelection.foundation(.motion))
+                                .accessibilityIdentifier("playground.motion.row")
                         } header: { Text("Foundations", bundle: .module) }
                         ForEach(EPlaygroundCategory.allCases) { category in
                             let components = components(in: category)
@@ -80,8 +83,10 @@ public struct EPlayground<ProjectContent: View>: View {
                     switch selection {
                     case .component(let component):
                         EPlaygroundDetail(component: component, options: previewOptions).id(component)
-                    case .tokens:
+                    case .foundation(.tokens):
                         EPlaygroundTokensDetail(options: previewOptions)
+                    case .foundation(.motion):
+                        EPlaygroundMotion(options: previewOptions)
                     case .project:
                         EPlaygroundProjectDetail(title: projectTitle, content: projectContent, options: previewOptions)
                     case nil:
@@ -113,17 +118,18 @@ public extension EPlayground where ProjectContent == EmptyView {
 
 private enum EPlaygroundSelection: Hashable {
     case component(EPlaygroundComponent)
-    case tokens
+    case foundation(EPlaygroundLaunch.FoundationPage)
     case project
 }
 
 private extension EPlaygroundLaunch {
     var selection: EPlaygroundSelection {
-        showsTokens ? .tokens : .component(component ?? .button)
+        foundation.map(EPlaygroundSelection.foundation) ?? .component(component ?? .button)
     }
 }
 
 private struct EPlaygroundDetail: View {
+    @Environment(\.eControlTheme) private var theme
     @Environment(\.locale) private var locale
     let component: EPlaygroundComponent
     let options: EPreviewOptions
@@ -211,7 +217,7 @@ private struct EPlaygroundDetail: View {
             Text("Supported capabilities", bundle: .module).eText(.sectionTitle)
             ForEach(capabilities, id: \.self) { capability in
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Image(systemName: "checkmark.circle.fill").foregroundStyle(EPalette.success).accessibilityHidden(true)
+                    Image(systemName: "checkmark.circle.fill").foregroundStyle(theme.colors.success).accessibilityHidden(true)
                     (Text(verbatim: capability.title).bold() + Text(verbatim: " — " + capability.detail))
                         .textSelection(.enabled)
                 }
@@ -291,10 +297,13 @@ struct EPlaygroundFixture: View {
         case .icon: IconExample(bundle: .module)
         case .sheet, .sheetCloseButton: SheetExample(bundle: .module)
         case .popover: PopoverExample()
+        case .helpButton: HelpButtonExample(bundle: .module)
+        case .loadingSheet: LoadingSheetExample(bundle: .module)
         case .copyAction: CopyActionExample(bundle: .module)
         case .shareButton: ShareButtonExample(bundle: .module)
         case .menu: MenuExample(bundle: .module)
         case .statusMenuLayout: StatusMenuLayoutExample()
+        case .statusMenuRow: StatusMenuRowExample()
         case .actionGroup: ActionGroupExample(bundle: .module, isBusy: scenario == .busy)
         case .picker: PickerExample(bundle: .module, isEmpty: scenario == .empty)
         case .switchControl: SwitchExample(bundle: .module)

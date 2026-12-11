@@ -149,8 +149,9 @@ package.targets.append(.executableTarget(
 package.products.append(.executable(name: "MacControlsGallery", targets: ["MacControlsGallery"]))
 package.targets.append(.executableTarget(
     name: "MacControlsGallery",
-    dependencies: ["EMacPlayground"],
-    path: "apple/Examples/MacControls/Sources/MacControlsGallery"
+    dependencies: ["EMacPlayground", "EMacUI"],
+    path: "apple/Examples/MacControls/Sources/MacControlsGallery",
+    resources: [.process("Resources")]
 ))
 package.products.append(.executable(name: "MacBusinessGallery", targets: ["MacBusinessGallery"]))
 package.targets.append(.executableTarget(

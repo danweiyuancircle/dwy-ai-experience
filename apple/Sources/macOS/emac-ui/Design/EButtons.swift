@@ -182,17 +182,16 @@ private struct InlineIconButtonStyle: ButtonStyle {
     @Environment(\.eControlTheme) private var theme
     @Environment(\.isEnabled) private var enabled
     @Environment(\.isFocused) private var focused
-    @State private var hovered = false
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .background {
-                if enabled && (hovered || focused || configuration.isPressed) {
+                if enabled && (focused || configuration.isPressed) {
                     Circle().fill(theme.colors.hover)
                         .overlay { if configuration.isPressed { Circle().fill(.primary.opacity(0.10)) } }
                 }
             }
-            .onHover { hovered = $0 }
+
     }
 }
 

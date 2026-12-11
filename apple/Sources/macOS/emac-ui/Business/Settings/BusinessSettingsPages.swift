@@ -74,21 +74,21 @@ public struct EBusinessGeneralSettings<Language: Hashable & Identifiable>: View 
 
     public var body: some View {
         EBusinessSettingsGroup {
-            EBusinessMenuRow(systemImage: "globe", title: languageTitle) {
-                EPicker(languageTitle, selection: $language, selectedLabel: languageName, maxLabelWidth: 100) {
-                    ForEach(languages) { candidate in
-                        languageName(candidate).tag(candidate)
-                    }
-                }
-            }
-            EBusinessMenuRow(systemImage: "circle.lefthalf.filled", title: appearanceTitle) {
+            EBusinessMenuRow(title: appearanceTitle) {
                 EPicker(appearanceTitle, selection: $appearance, selectedLabel: appearanceName) {
                     ForEach(ThemeMode.allCases) { mode in
                         appearanceName(mode).tag(mode)
                     }
                 }
             }
-            EBusinessMenuRow(systemImage: "textformat.size", title: sizeTitle) {
+            EBusinessMenuRow(title: languageTitle) {
+                EPicker(languageTitle, selection: $language, selectedLabel: languageName, maxLabelWidth: 100) {
+                    ForEach(languages) { candidate in
+                        languageName(candidate).tag(candidate)
+                    }
+                }
+            }
+            EBusinessMenuRow(title: sizeTitle) {
                 EPicker(sizeTitle, selection: $textSize, selectedLabel: sizeName) {
                     ForEach(EBusinessTextSize.allCases) { size in
                         sizeName(size).tag(size)
@@ -141,7 +141,7 @@ public struct EBusinessAboutSettings: View {
 
     public var body: some View {
         EBusinessSettingsGroup {
-            EBusinessInfoRow(systemImage: "info.circle.fill", title: versionTitle, value: Text(verbatim: version))
+            EBusinessInfoRow(title: versionTitle, value: Text(verbatim: version))
             if let rating { rating.row("star.bubble.fill") }
             if let privacyURL {
                 Link(destination: privacyURL) {

@@ -1,6 +1,6 @@
-# macOS 设计规范与组件抽取方案
+# macOS 设计与组件规范
 
-日期：2026-11-12。状态：第二版设计基线，已补齐 Skill 对照细则；已存在部分 Mac 原型，不等于稳定组件已交付。
+适用于工具、效率、文档与创作类 Mac 应用。
 
 完整组件目录与交付标准见 `apple/Docs/UI_FOUNDATION_PLAN.md`；tokens 和配置遵循 `apple/Docs/DESIGN_TOKENS.md`、`apple/Docs/DESIGN_CONFIGURATION.md`。本文件负责 Mac 的平台差异，不重复维护另一份全局 token 表。
 
@@ -12,6 +12,17 @@
 - 与 iOS 共用语义概念，不共用触点数值、布局、导航或弹层生命周期；详见 `apple/Docs/DESIGN_SYSTEMS.md`。
 
 ## 视觉与交互规范
+
+### 主题入口与宿主
+
+- 应用在入口根据用户偏好生成 `EControlTheme`，通过 `.eControlTheme(_:)` 注入。主窗口、设置 sheet、独立创建的菜单栏内容宿主使用同一来源。可随主题变化的组件从当前环境读取语义色、字体和间距；直接读取 `.standard` 的静态令牌只用于明确固定的标准值。
+- 设置从所属主窗口呈现为模态 sheet。多分类设置使用玻璃侧栏，右侧使用实底设置区。系统菜单栏中的“设置”先收起菜单，再打开所属主窗口的设置 sheet。
+
+### 顶部系统菜单栏
+
+- 以 ADBox 已调好的菜单栏交互为基准。状态图标使用模板图，由系统处理明暗与选中着色。主面板采用标题、可滚动内容和可选固定底部命令；空底栏同时省略分隔线。
+- 二级操作锚定触发它的行，同级同时只展开一项。参考 ADBox 的悬停行为：进入行立即展开，移往子菜单时保留 280 ms 的离开宽限。主面板关闭后清除展开项，下次打开从主列表开始。
+- 可在菜单中完成的操作留在菜单内；需要主界面或键盘焦点的动作先收起菜单，再交给所属窗口。应用提供业务项目、排序和动作；设备专属尺寸及命令留在 ADBox。
 
 | 维度 | Mac 约定 |
 |---|---|
@@ -25,6 +36,18 @@
 | 窗口 | 可缩放、明暗/活动状态、全屏；独立窗首次点击/焦点/环境注入单独处理 |
 
 内容区、浮动操作、系统工具栏是材质使用场景，不是业务路由。基础组件不能修改 NSWindow 的全局 toolbar 策略或应用快捷键登记。
+
+## 跨应用内容与状态
+
+| 阅读或操作任务 | 默认承载 |
+|---|---|
+| 浏览可独立操作的设备、项目或素材 | ECard 使用 surface 和一个物理像素的 separator 描边。对象图标、状态和主操作由业务提供。 |
+| 扫读任务或密集记录 | 原生 List / Table 管理选择和键盘导航。自定义多操作行 EItemRow 的选中使用 selection，悬停使用 hover，焦点留给内部控件。 |
+| 连续阅读、编辑文档或预览作品 | 正文使用稳定底面；编辑器优先使用平台原生滚动和文本选择。属性按组放在检查器。 |
+
+默认强调色保持蓝色。品牌应用可覆盖 accent 与 onAccent；普通悬停沿用中性反馈，选中使用独立的 selection。内容区普通图标按钮悬停时保持透明，按下和键盘聚焦时显示反馈。原生工具栏继续使用系统材质。
+
+在共享 Playground 的“主题与令牌”页，用同一主题查看设备卡、任务列表和带检查器的编辑区。切换明暗外观及非蓝品牌色，核对选中行与相邻悬停行仍可区分；在提高对比度、减少透明度的系统环境中检查正文可读性和焦点可见性。
 
 ## 弹层与窗口归属
 
@@ -41,7 +64,7 @@
 
 ## 组件与实际来源
 
-以下 ADBox 路径相对 ADBox 仓库根；公共落点为基础库 `apple/Sources/macOS/edesign-kit/`。
+以下 ADBox 路径相对 ADBox 仓库根；公共落点为基础库 `apple/Sources/macOS/emac-ui/Design/`。
 
 | 组件族 | ADBox 当前来源 | 目标边界 |
 |---|---|---|
@@ -56,19 +79,19 @@
 
 优先抽稳定的基础控件，再处理与宿主窗口密切相关的呈现。表格、快捷指令抽屉、设备 tab、多会话保活不直接整体搬入控件库。
 
-## 当前原型与需要收敛之处
+## 共享控件与验证范围
 
 目前公共库已写入：
 
-- `apple/Sources/macOS/edesign-kit/EControlTheme.swift`：主题、场景、输入外壳。
-- `apple/Sources/macOS/edesign-kit/EButtons.swift`：EButton、EIconAction、EActionGroup。
-- `apple/Sources/macOS/edesign-kit/ESelectionControls.swift`：EMenu、EPicker、ESwitch。
-- `apple/Sources/macOS/edesign-kit/EFields.swift`：ETextField、ESecureField、ESearchField、EField。
-- `apple/Sources/macOS/edesign-kit/EComboBox.swift`：建议下拉与输入法键盘守卫。
+- `apple/Sources/macOS/emac-ui/Design/EControlTheme.swift`：主题、场景、输入外壳。
+- `apple/Sources/macOS/emac-ui/Design/EButtons.swift`：EButton、EIconAction、EActionGroup。
+- `apple/Sources/macOS/emac-ui/Design/ESelectionControls.swift`：EMenu、EPicker、ESwitch。
+- `apple/Sources/macOS/emac-ui/Design/EFields.swift`：ETextField、ESecureField、ESearchField、EField。
+- `apple/Sources/macOS/emac-ui/Design/EComboBox.swift`：建议下拉与输入法键盘守卫。
 
-这些是从 ADBox 需求提炼的原型接口，尚未发布，ADBox 仍使用旧版本依赖。后续按本规范收敛，不能为了已写入而冻结不足的接口。
+业务示例用于说明来源；组件接口和实际行为以应用锁定的 EMacUI 版本为准。
 
-发布前必须解决：
+跨应用验收覆盖以下场景：
 
 1. 建议下拉在 ScrollView、窄窗与上下边缘的呈现，不能被父层裁掉，也不能点穿下层；需比较原生控件与合适的原生弹出承载，保留禁用自动补全及中文组合输入约束。
 2. 完整 VoiceOver 选择语义、展开状态、键盘关闭、失焦提交契约及动态候选更新；不把业务历史持久化悄悄移入组件。

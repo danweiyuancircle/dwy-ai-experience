@@ -12,11 +12,8 @@ public struct ESemanticColors: Sendable {
     public var tertiaryText: Color
     public var canvas: Color
     public var sidebarSurface = Color.primary.opacity(0.025)
-    /// 默认跟随当前主题的强调色，应用可单独覆盖悬停底色。
-    public var hover: Color {
-        get { hoverOverride ?? accent.opacity(0.07) }
-        set { hoverOverride = newValue }
-    }
+    /// 未选中内容的指针反馈；宿主可独立覆盖，不随品牌色变化。
+    public var hover = Color.primary.opacity(0.07)
     public var separator: Color
     public var accent: Color
     public var onAccent: Color
@@ -24,8 +21,6 @@ public struct ESemanticColors: Sendable {
     public var warning: Color
     public var danger: Color
     public var selection = Color(nsColor: .selectedContentBackgroundColor)
-
-    private var hoverOverride: Color?
     private static let standard = ESemanticColors(appearance: nil)
 
     /// 标准灰阶与冷静蓝，随系统明暗和增加对比度设置解析。

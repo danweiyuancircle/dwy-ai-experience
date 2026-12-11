@@ -33,6 +33,16 @@ final class BusinessSettingsRowsTests: XCTestCase {
         }
     }
 
+    func testOrdinarySettingsRowsCanOmitTheirLeadingIcon() {
+        let rows = EBusinessSettingsGroup {
+            EBusinessInfoRow(title: Text("Version"), value: Text("1.0"))
+            EBusinessToggleRow(title: Text("Enabled"), isOn: .constant(true))
+            EBusinessMenuRow(title: Text("Language")) { Text("English") }
+            EBusinessNavRow(title: Text("Help")) {}
+        }
+        XCTAssertGreaterThan(fittingSize(rows).height, 4 * 20)
+    }
+
     func testGroupSeparatesRowsWithAnInsetDividerButNotAroundThem() {
         let one = EBusinessSettingsGroup {
             EBusinessInfoRow(systemImage: "info.circle", title: Text(verbatim: "A"), value: Text(verbatim: "1"))

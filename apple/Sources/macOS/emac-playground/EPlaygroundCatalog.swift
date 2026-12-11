@@ -8,12 +8,14 @@ public enum EPlaygroundComponent: String, CaseIterable, Identifiable, Sendable {
     case iconAction = "icon-action"
     case sheet = "sheet"
     case popover = "popover"
+    case helpButton = "help-button"
     /// Keeps the original link to the close-button example now hosted on the sheet page.
     case sheetCloseButton = "sheet-close-button"
     case copyAction = "copy-action"
     case shareButton = "share-button"
     case menu = "menu"
     case statusMenuLayout = "status-menu-layout"
+    case statusMenuRow = "status-menu-row"
     case actionGroup = "action-group"
     case picker = "picker"
     case switchControl = "switch"
@@ -35,6 +37,7 @@ public enum EPlaygroundComponent: String, CaseIterable, Identifiable, Sendable {
     case notice = "notice"
     case toast = "toast"
     case taskProgress = "task-progress"
+    case loadingSheet = "loading-sheet"
     case form = "form"
     case pageHeader = "page-header"
     case settingsPage = "settings-page"
@@ -57,11 +60,13 @@ public enum EPlaygroundComponent: String, CaseIterable, Identifiable, Sendable {
         case .icon: "EIcon"
         case .sheet: "ESheet"
         case .popover: "EPopover"
+        case .helpButton: "EHelpButton"
         case .sheetCloseButton: "ESheetCloseButton"
         case .copyAction: "ECopyAction"
         case .shareButton: "EShareButton"
         case .menu: "EMenu"
         case .statusMenuLayout: "EStatusMenuLayout"
+        case .statusMenuRow: "EStatusMenuRow"
         case .actionGroup: "EActionGroup"
         case .picker: "EPicker"
         case .switchControl: "ESwitch"
@@ -83,6 +88,7 @@ public enum EPlaygroundComponent: String, CaseIterable, Identifiable, Sendable {
         case .notice: "ENotice"
         case .toast: "EToast"
         case .taskProgress: "ETaskProgress"
+        case .loadingSheet: "ELoadingSheet"
         case .form: "EForm"
         case .pageHeader: "EPageHeader"
         case .settingsPage: "ESettingsPage"
@@ -107,11 +113,13 @@ public enum EPlaygroundComponent: String, CaseIterable, Identifiable, Sendable {
         case .icon: "IconExample"
         case .sheet: "SheetExample"
         case .popover: "PopoverExample"
+        case .helpButton: "HelpButtonExample"
         case .sheetCloseButton: Self.sheet.fixtureName
         case .copyAction: "CopyActionExample"
         case .shareButton: "ShareButtonExample"
         case .menu: "MenuExample"
         case .statusMenuLayout: "StatusMenuLayoutExample"
+        case .statusMenuRow: "StatusMenuRowExample"
         case .actionGroup: "ActionGroupExample"
         case .picker: "PickerExample"
         case .switchControl: "SwitchExample"
@@ -133,6 +141,7 @@ public enum EPlaygroundComponent: String, CaseIterable, Identifiable, Sendable {
         case .notice: "NoticeExample"
         case .toast: "ToastExample"
         case .taskProgress: "TaskProgressExample"
+        case .loadingSheet: "LoadingSheetExample"
         case .form: "FormExample"
         case .pageHeader: "PageHeaderExample"
         case .settingsPage: "SettingsPageExample"
@@ -148,18 +157,21 @@ public enum EPlaygroundComponent: String, CaseIterable, Identifiable, Sendable {
 
     var category: EPlaygroundCategory {
         switch self {
-        case .button, .iconAction, .sheet, .popover, .sheetCloseButton, .copyAction, .shareButton, .menu, .statusMenuLayout, .actionGroup: .actions
+        case .button, .iconAction, .sheet, .popover, .sheetCloseButton, .copyAction, .shareButton, .menu, .statusMenuLayout, .statusMenuRow, .actionGroup: .actions
         case .picker, .switchControl, .checkbox: .selection
         case .textField, .textInput, .secureField, .secureInput, .searchField, .comboBox, .field, .fieldShell: .input
         case .card, .settingsRow, .labelValue, .text, .icon: .content
         case .statusBadge, .contentState, .notice, .toast, .taskProgress: .feedback
         case .form: .forms
         case .pageHeader, .settingsPage, .settingsPanel, .itemRow, .sidebarItem, .applicationIcon, .reorderableList, .managementListStyle: .content
-        case .progressPanelContent: .feedback
+        case .progressPanelContent, .loadingSheet: .feedback
+        case .helpButton: .actions
         }
     }
 
     func matches(_ query: String) -> Bool {
+        if self == .helpButton, "上下文帮助按钮".localizedStandardContains(query) { return true }
+        if self == .loadingSheet, "窗口全局加载".localizedStandardContains(query) { return true }
         let components = self == .sheet ? [self, .sheetCloseButton] : [self]
         return query.isEmpty || components.contains {
             $0.symbol.localizedStandardContains(query) || $0.id.localizedStandardContains(query)

@@ -10,6 +10,9 @@
 
 ## 当前接口示例
 
+- 字段或操作旁的简短说明使用 `EHelpButton(_:message:)`。按钮负责锚定 popover，包含它的 sheet 保持打开。
+- 当任务独占窗口时，在所属窗口的内容根节点挂载 `.eLoadingSheet(isPresented:title:fraction:onCancel:)`，用任务状态驱动展示与关闭。可取消时提供回调，清理完成后复位状态。页面中的局部任务继续使用 `ETaskProgress`。
+
 ### 可选菜单图标（0.8.0-beta.5）
 
 EMenu 继续接受原生 Button / Toggle / Section / Menu：选项用 Text 表示纯文字，用 Label 表示图文。组件在原生 Menu 上设置 titleAndIcon 默认策略，兼容 macOS 27 的菜单图标默认隐藏行为；不为纯文字补默认图标。触发器的 Label / Text 由调用方独立提供，需要纯图标触发器时在 label 闭包内对 Label 使用 iconOnly。

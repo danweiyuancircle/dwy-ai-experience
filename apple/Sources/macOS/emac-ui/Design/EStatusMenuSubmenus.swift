@@ -11,8 +11,8 @@ public final class EStatusMenuSubmenus<ID: Equatable> {
     @ObservationIgnored private var hovered: (id: ID, area: Area)?
     @ObservationIgnored private var pending: Task<Void, Never>?
 
-    /// Leave enough time for the pointer to cross the gap between the row and its submenu.
-    public init(openDelay: Duration = .milliseconds(180), closeDelay: Duration = .milliseconds(300)) {
+    /// 默认随指针打开；离开行时保留跨越子菜单间隙的时间。
+    public init(openDelay: Duration = .zero, closeDelay: Duration = .milliseconds(280)) {
         self.openDelay = openDelay
         self.closeDelay = closeDelay
     }
@@ -21,6 +21,7 @@ public final class EStatusMenuSubmenus<ID: Equatable> {
     public func select(_ id: ID?) {
         pending?.cancel()
         pending = nil
+        if id == nil { hovered = nil }
         selection = id
     }
 
@@ -33,9 +34,15 @@ public final class EStatusMenuSubmenus<ID: Equatable> {
         }
         pending?.cancel()
         if inside, selection == id { return }
-        pending = Task { [weak self, delay = inside ? openDelay : closeDelay] in
+        let delay = inside ? openDelay : closeDelay
+        if delay == .zero {
+            select(inside ? id : nil)
+            return
+        }
+        pending = Task { [weak self] in
             do { try await Task.sleep(for: delay) }
             catch { return }
+            guard !Task.isCancelled else { return }
             self?.select(inside ? id : nil)
         }
     }

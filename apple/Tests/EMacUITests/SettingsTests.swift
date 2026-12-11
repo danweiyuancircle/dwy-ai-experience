@@ -54,6 +54,30 @@ final class BusinessSettingsTests: XCTestCase {
         XCTAssertEqual(host.fittingSize.height, 470, accuracy: 1)
     }
 
+    func testSidebarMaterialMatchesSystemTransparencyPreferenceAndSectionCount() {
+        _ = NSApplication.shared
+        let sections = ["General", "About"].map { title in
+            EBusinessSettingsSection(id: title, title: Text(verbatim: title), systemImage: "gear") { Text(title) }
+        }
+        func usesSidebarMaterial(_ sections: [EBusinessSettingsSection]) -> Bool {
+            let content = EBusinessSettingsPanel(sections: sections)
+                .frame(width: 760, height: 520)
+            let host = NSHostingView(rootView: content)
+            let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 760, height: 520),
+                                  styleMask: [.borderless], backing: .buffered, defer: false)
+            window.contentView = host
+            host.layoutSubtreeIfNeeded()
+            func containsMaterial(_ view: NSView) -> Bool {
+                if let effect = view as? NSVisualEffectView, effect.material == .sidebar,
+                   effect.blendingMode == .behindWindow { return true }
+                return view.subviews.contains(where: containsMaterial)
+            }
+            return containsMaterial(host)
+        }
+        XCTAssertEqual(usesSidebarMaterial(sections), !NSWorkspace.shared.accessibilityDisplayShouldReduceTransparency)
+        XCTAssertFalse(usesSidebarMaterial([sections[0]]))
+    }
+
     func testStandardSectionsKeepProductOptionsAndGateDeveloperAccessByBuild() {
         let product = EBusinessSettingsSection(id: "plugin", title: Text("Plugin"), systemImage: "shippingbox") {
             Text("Version")
