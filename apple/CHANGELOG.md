@@ -25,6 +25,19 @@ Apple App Kit（统一公开仓库中的 Apple 产品）版本记录。
 
 ---
 
+## 0.31.0 - 2026-12-12
+
+- macOS 新增 EHelpButton、ELoadingSheet 和 EStatusMenuRow。设置行可省略图标，子菜单默认立即展开，内容区图标按钮悬停保持透明。
+- 标准主题跟随系统强调色，支持三档布局密度。macOS Playground 增加工作区预览、能力示例和离线指南。
+- Skill 同步检查：已更新 `dwy-cli/templates/ai-tools/skills/Apple/dwy-apple-appkit/SKILL.md` 和 `dwy-cli/templates/ai-tools/skills/Apple/dwy-macos-development/references/design-system.md`。重排动画仅在 macOS 调整，iOS 和 Swift 通用接入规则不变。
+
+### 兼容性
+
+- 源码：保留原有设置行调用，直接引用初始化器的代码需核对可选图标参数。
+- 数据：无持久化变更。
+- 系统：最低系统与工具链要求不变。
+- 升级：核对品牌强调色、按钮悬停反馈、设置行对齐和菜单展开时机。
+
 ## 0.30.0 - 2026-12-09
 
 - macOS 内容区图标操作默认静止透明，键盘聚焦、悬停和按下显示反馈。需要常驻底色时使用 `.bordered`。

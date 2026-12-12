@@ -1,10 +1,16 @@
-# EMacUIPlayground
+# EMacPlayground
+
+## 统一目录
+
+独立 Gallery 支持 `--page workspace` 打开三栏设备样板，`--page guides` 阅读离线指南和接入示例，`--page capability.permissions` 打开权限示例。应用与系统分组按能力名或标识搜索。设备为本地样例，账户、购买和同步涉及宿主配置的步骤见集成指南。工作区左下角设置由 `EPlayground(openSettings:)` 交给宿主打开附属模态框，省略时打开预览设置。预览设置可独立调整布局密度、字号、语言和外观。
+
+修改指南或示例后，在仓库根目录执行 `node apple/Sources/macOS/emac-playground/Scripts/sync-guides.mjs`。追加 `--check` 校验离线副本。生成时使用前端 Playground 已安装的 markdown-it，运行时无需 Node。
 
 可选的 macOS 26+ 组件目录产品，只依赖 `EMacUI` 和系统框架。组件产品不反向依赖它。正式应用可通过不链接此产品排除全部展示资源；仅隐藏入口不能证明 Release 已排除。
 
 ```swift
 import SwiftUI
-import EMacUIPlayground
+import EMacPlayground
 
 struct DeveloperComponents: View {
     var body: some View {

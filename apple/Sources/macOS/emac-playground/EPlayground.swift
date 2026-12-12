@@ -6,6 +6,10 @@ import EMacUI
 /// 可嵌入的 Mac 组件目录。宿主拥有窗口和项目组合；本视图不修改主题中心或用户偏好。
 /// 项目内容不应再包含整页 ScrollView，详情区已提供滚动承载与局部环境。
 public struct EPlayground<ProjectContent: View>: View {
+    @Environment(\.eControlTheme) private var theme
+    @Environment(\.locale) private var locale
+    @Environment(\.colorScheme) private var scheme
+    private var openSettings: (() -> Void)?
     @State private var selection: EPlaygroundSelection? = EPlaygroundLaunch.current.selection
     @State private var query = ""
     @State private var previewOptions = EPlaygroundLaunch.current.options
@@ -19,84 +23,147 @@ public struct EPlayground<ProjectContent: View>: View {
     }
 
     public var body: some View {
-        VStack(spacing: 0) {
-            HStack {
-                Spacer()
-                Button { showPreviewSettings.toggle() } label: {
-                    Label { Text("Preview settings", bundle: .module) } icon: {
-                        Image(systemName: "slider.horizontal.3")
-                    }
+        Group {
+            if openSettings != nil {
+                content.toolbar {
+                    ToolbarItem(placement: .navigation) { backButton }
+                    ToolbarItem(placement: .primaryAction) { previewButton }
                 }
-                .accessibilityIdentifier("playground.preview.settings")
-                .popover(isPresented: $showPreviewSettings, arrowEdge: .bottom) {
-                    EPreviewControls(options: $previewOptions).padding(16).frame(width: 340)
-                }
-            }
-            .padding(.horizontal, 16).padding(.vertical, 8)
-            Divider()
-            HSplitView {
+            } else {
                 VStack(spacing: 0) {
-                    ESearchField(resource("Search components"), text: $query, clearTitle: resource("Clear search"))
-                        .accessibilityIdentifier("playground.catalog.search")
-                        .padding(12)
-                    List(selection: $selection) {
-                        Section {
-                            Text("Theme and tokens", bundle: .module)
-                                .tag(EPlaygroundSelection.foundation(.tokens))
-                                .accessibilityIdentifier("playground.tokens.row")
-                            Text("Interaction animations", bundle: .module)
-                                .tag(EPlaygroundSelection.foundation(.motion))
-                                .accessibilityIdentifier("playground.motion.row")
-                        } header: { Text("Foundations", bundle: .module) }
-                        ForEach(EPlaygroundCategory.allCases) { category in
-                            let components = components(in: category)
-                            if !components.isEmpty {
-                                Section {
-                                    ForEach(components) { component in
-                                        Text(verbatim: component.symbol)
-                                            .tag(EPlaygroundSelection.component(component))
-                                            .accessibilityIdentifier("playground.\(component.id).row")
-                                    }
-                                } header: {
-                                    Text(LocalizedStringKey(category.rawValue), bundle: .module)
-                                }
-                            }
-                        }
-                        if let projectTitle {
-                            Section {
-                                projectTitle.tag(EPlaygroundSelection.project)
-                                    .accessibilityIdentifier("playground.project.row")
-                            } header: { Text("Project compositions", bundle: .module) }
-                        }
+                    HStack {
+                        backButton
+                        Spacer()
+                        previewButton
                     }
-                    Text("EMacUI · \(EPlaygroundCatalog.version)", bundle: .module)
-                        .font(.caption).foregroundStyle(.secondary).padding(12)
-                    if let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String,
-                       let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String {
-                        Text("Host: \(version) (\(build))", bundle: .module).font(.caption).padding(.bottom, 8)
-                    } else {
-                        Text("Host build metadata is unavailable", bundle: .module).font(.caption).padding(.bottom, 8)
-                    }
+                    .padding(.horizontal, 16).padding(.vertical, 8)
+                    Divider()
+                    content
                 }
-                .frame(minWidth: 190, idealWidth: 220, maxWidth: 300)
-                Group {
-                    switch selection {
-                    case .component(let component):
-                        EPlaygroundDetail(component: component, options: previewOptions).id(component)
-                    case .foundation(.tokens):
-                        EPlaygroundTokensDetail(options: previewOptions)
-                    case .foundation(.motion):
-                        EPlaygroundMotion(options: previewOptions)
-                    case .project:
-                        EPlaygroundProjectDetail(title: projectTitle, content: projectContent, options: previewOptions)
-                    case nil:
-                        Text("Select a component", bundle: .module).frame(maxWidth: .infinity, maxHeight: .infinity)
-                    }
-                }
-                .frame(minWidth: 420, maxWidth: .infinity, maxHeight: .infinity)
             }
         }
         .frame(minWidth: 640, minHeight: 500)
+    }
+
+    @ViewBuilder private var backButton: some View {
+        if selection == .foundation(.workspace) {
+            Button { selection = .foundation(.tokens) } label: {
+                Label { Text("Back", bundle: .module) } icon: { Image(systemName: "chevron.left") }
+            }
+        }
+    }
+
+    private var previewButton: some View {
+        Button { showPreviewSettings.toggle() } label: {
+            Label { Text("Preview settings", bundle: .module) } icon: {
+                Image(systemName: "slider.horizontal.3")
+            }
+        }
+        .accessibilityIdentifier("playground.preview.settings")
+        .popover(isPresented: $showPreviewSettings, arrowEdge: .bottom) {
+            EPreviewControls(options: $previewOptions).padding(16).frame(width: 340)
+        }
+    }
+
+    @ViewBuilder private var content: some View {
+        if selection == .foundation(.workspace) {
+            EWorkspacePreview {
+                if let openSettings { openSettings() } else { showPreviewSettings = true }
+            }
+            .eControlTheme(previewOptions.theme(theme))
+            .environment(\.locale, previewOptions.locale ?? locale)
+            .environment(\.colorScheme, previewOptions.scheme ?? scheme)
+        } else {
+            catalog
+        }
+    }
+
+    private var catalog: some View {
+        HSplitView {
+            VStack(spacing: 0) {
+                ESearchField(resource("Search components"), text: $query, clearTitle: resource("Clear search"))
+                    .accessibilityIdentifier("playground.catalog.search")
+                    .padding(12)
+                List(selection: $selection) {
+                    Section {
+                        Text("Workspace", bundle: .module)
+                            .tag(EPlaygroundSelection.foundation(.workspace))
+                        Text("Integration guides", bundle: .module)
+                            .tag(EPlaygroundSelection.foundation(.guides))
+                        Text("Theme and tokens", bundle: .module)
+                            .tag(EPlaygroundSelection.foundation(.tokens))
+                            .accessibilityIdentifier("playground.tokens.row")
+                        Text("Interaction animations", bundle: .module)
+                            .tag(EPlaygroundSelection.foundation(.motion))
+                            .accessibilityIdentifier("playground.motion.row")
+                    } header: { Text("Foundations", bundle: .module) }
+                    if !capabilities.isEmpty {
+                        Section {
+                            ForEach(capabilities) { item in
+                                Label {
+                                    Text(item.title, tableName: "Capabilities", bundle: .module)
+                                } icon: { Image(systemName: item.symbol) }
+                                .tag(EPlaygroundSelection.capability(item))
+                            }
+                        } header: { Text("App and system", bundle: .module) }
+                    }
+                    ForEach(EPlaygroundCategory.allCases) { category in
+                        let components = components(in: category)
+                        if !components.isEmpty {
+                            Section {
+                                ForEach(components) { component in
+                                    Text(verbatim: component.symbol)
+                                        .tag(EPlaygroundSelection.component(component))
+                                        .accessibilityIdentifier("playground.\(component.id).row")
+                                }
+                            } header: {
+                                Text(LocalizedStringKey(category.rawValue), bundle: .module)
+                            }
+                        }
+                    }
+                    if let projectTitle {
+                        Section {
+                            projectTitle.tag(EPlaygroundSelection.project)
+                                .accessibilityIdentifier("playground.project.row")
+                        } header: { Text("Project compositions", bundle: .module) }
+                    }
+                }
+                .listStyle(.sidebar)
+            }
+            .frame(minWidth: 190, idealWidth: 220, maxWidth: 300)
+            Group {
+                switch selection {
+                case .component(let component):
+                    EPlaygroundDetail(component: component, options: previewOptions).id(component)
+                case .foundation(.workspace):
+                    EmptyView()
+                case .foundation(.guides):
+                    EIntegrationGuides()
+                case .capability(let item):
+                    ECapabilityPreview(item: item)
+                        .eControlTheme(previewOptions.theme(theme))
+                        .environment(\.locale, previewOptions.locale ?? locale)
+                        .environment(\.colorScheme, previewOptions.scheme ?? scheme)
+                case .foundation(.tokens):
+                    EPlaygroundTokensDetail(options: previewOptions)
+                case .foundation(.motion):
+                    EPlaygroundMotion(options: previewOptions)
+                case .project:
+                    EPlaygroundProjectDetail(title: projectTitle, content: projectContent, options: previewOptions)
+                case nil:
+                    Text("Select a component", bundle: .module).frame(maxWidth: .infinity, maxHeight: .infinity)
+                }
+            }
+            .frame(minWidth: 420, maxWidth: .infinity, maxHeight: .infinity)
+        }
+    }
+
+    private var capabilities: [ECapabilityItem] {
+        ECapabilityItem.allCases.filter { item in
+            query.isEmpty || item.id.localizedCaseInsensitiveContains(query)
+                || Bundle.module.localizedString(forKey: item.id, value: nil, table: "Capabilities")
+                    .localizedCaseInsensitiveContains(query)
+        }
     }
 
     private func components(in category: EPlaygroundCategory) -> [EPlaygroundComponent] {
@@ -114,17 +181,25 @@ public extension EPlayground where ProjectContent == EmptyView {
         projectTitle = nil
         projectContent = EmptyView()
     }
+
+    /// 独立窗口将预览操作放入原生工具栏，宿主负责展示附属设置面板。
+    init(openSettings: @escaping () -> Void) {
+        self.init()
+        self.openSettings = openSettings
+    }
 }
 
 private enum EPlaygroundSelection: Hashable {
     case component(EPlaygroundComponent)
     case foundation(EPlaygroundLaunch.FoundationPage)
+    case capability(ECapabilityItem)
     case project
 }
 
 private extension EPlaygroundLaunch {
     var selection: EPlaygroundSelection {
-        foundation.map(EPlaygroundSelection.foundation) ?? .component(component ?? .button)
+        if let capability { return .capability(capability) }
+        return foundation.map(EPlaygroundSelection.foundation) ?? .component(component ?? .button)
     }
 }
 

@@ -7,6 +7,26 @@ import EMacUI
 
 final class EPlaygroundCatalogTests: XCTestCase {
     @MainActor
+    func testWorkspaceFitsNarrowAndDesktopWidths() {
+        for width: CGFloat in [480, 640, 1100] {
+            let host = NSHostingView(rootView: EWorkspacePreview(openSettings: {})
+                .eControlTheme(EControlTheme.standard.applyingDensity(.comfortable))
+                .environment(\.locale, Locale(identifier: "en"))
+                .frame(width: width, height: 640))
+            host.layoutSubtreeIfNeeded()
+            XCTAssertEqual(host.fittingSize.width, width, accuracy: 1)
+        }
+    }
+
+    func testUnifiedCatalogLaunch() {
+        XCTAssertEqual(EPlaygroundLaunch(arguments: ["--page", "workspace"]).foundation, .workspace)
+        XCTAssertEqual(EPlaygroundLaunch(arguments: ["--page", "guides"]).foundation, .guides)
+        for item in ECapabilityItem.allCases {
+            XCTAssertEqual(EPlaygroundLaunch(arguments: ["--page", "capability." + item.id]).capability, item)
+        }
+    }
+
+    @MainActor
     func testApplicationScenesFitTheNarrowPreviewAcrossAppearances() throws {
         _ = NSApplication.shared
         var theme = EControlTheme.standard

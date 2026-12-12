@@ -7,6 +7,7 @@ import EMacUI
 struct EPreviewOptions: Equatable {
     var appearance = 0
     var language = 0
+    var density: EControlTheme.Density?
     var largeText = false
     var placement = 0
 
@@ -45,6 +46,12 @@ struct EPreviewControls: View {
                 Text("English", bundle: .module).tag(1)
                 Text("简体中文", bundle: .module).tag(2)
             }.accessibilityIdentifier("playground.preview.locale")
+            EPicker(resource("Density"), selection: $options.density) {
+                Text("Inherit", bundle: .module).tag(nil as EControlTheme.Density?)
+                Text("Compact", bundle: .module).tag(EControlTheme.Density.compact)
+                Text("Standard", bundle: .module).tag(EControlTheme.Density.standard)
+                Text("Comfortable", bundle: .module).tag(EControlTheme.Density.comfortable)
+            }.accessibilityIdentifier("playground.preview.density")
             ESwitch(resource("Larger preview text"), isOn: $options.largeText)
                 .accessibilityIdentifier("playground.preview.large-text")
             EPicker(resource("Material placement"), selection: $options.placement) {
@@ -114,9 +121,14 @@ struct EPreviewArea<Content: View>: View {
         .frame(maxWidth: .infinity)
     }
 
-    private var theme: EControlTheme {
-        var theme = inheritedTheme
-        if options.largeText {
+    private var theme: EControlTheme { options.theme(inheritedTheme) }
+    private var placement: EControlPlacement { options.controlPlacement ?? inheritedPlacement }
+}
+
+extension EPreviewOptions {
+    func theme(_ inheritedTheme: EControlTheme) -> EControlTheme {
+        var theme = density.map { inheritedTheme.applyingDensity($0) } ?? inheritedTheme
+        if largeText {
             theme.typography.nativeBodySize *= 1.35
             theme.typography.body = .system(size: theme.typography.nativeBodySize)
             theme.typography.secondary = .body
@@ -127,9 +139,6 @@ struct EPreviewArea<Content: View>: View {
         }
         return theme
     }
-
-    private var placement: EControlPlacement { options.controlPlacement ?? inheritedPlacement }
-
 }
 
 /// 独立 NSHostingView 让原生 AppKit 字段和动态 NSColor 也采用局部外观；禁止改祖先窗口。

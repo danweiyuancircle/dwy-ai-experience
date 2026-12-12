@@ -102,6 +102,8 @@ iOS `IOSControlTests` 另覆盖短暂原文与自定义图标、相同文本替�
 
 `MacControlHostTests` 验证 Toast 随主题正文字号增高。窗口浮层测试在 AppKit 宿主截图中测量底部间距，并核对宿主仍保持原有尺寸。
 
+macOS 统一目录测试覆盖工作区、指南、各能力入口解析，能力页离屏加载和离线资源。主题测试覆盖系统强调色、增强对比、密度切换时品牌和字号保持不变。
+
 `EPlaygroundCatalogTests` 另覆盖：每个组件的中英说明都含结构化“能力 / Capabilities”清单（至少 2 条、标题与说明非空、两种语言条数一致）；主题与令牌页的颜色、间距、圆角、控件尺寸全部读取注入的 `EControlTheme`（改主题值后令牌随之变化）；动态色在浅色/深色外观下分别解析为期望十六进制；启动参数 `--page`/`--appearance`/`--language`/`--scenario` 的解析与非法值回退。人工运行与截图用 `swift run --scratch-path /tmp/dwy-mac-build MacControlsGallery --page tokens --appearance dark`，截图不进入自动测试。
 
 `MacTextStyleTests` 验证文本角色的字体与颜色解析到 `ETypography`/`ESemanticColors`、`tone` 覆盖角色颜色且 `.neutral` 不改变原色、注入更大正文字号后 `EText` 与 `.eText` 修饰的视图高度随之增大，并覆盖 `Text`、`LocalizedStringResource`、`verbatim` 三种初始化。

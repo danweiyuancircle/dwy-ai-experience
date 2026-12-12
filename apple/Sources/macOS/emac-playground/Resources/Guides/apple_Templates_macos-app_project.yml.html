@@ -1,0 +1,110 @@
+<!doctype html><html lang="zh-Hans"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'"><link rel="stylesheet" href="reader.css"><title>新项目接入 · XcodeGen 与 SwiftPM 配置</title><main><h1>新项目接入 · XcodeGen 与 SwiftPM 配置</h1><pre><code># =============================================================================
+# 平台内部保持四层；本端只编译 ① App 与 ② Features/BusinessUI。
+#
+#   App/              ① APP 层
+#   Features/         ② Features 层
+#   ../packages/      ③ 本产品业务包（BizFoundation）
+#   AppleAppKit       ④ 业务无关基础层（远端版本产品）
+#
+# 部署底线：macOS 26.0+，Apple Silicon
+# 规约：Docs/ARCHITECTURE.md
+# =============================================================================
+name: __APP_NAME__
+options:
+  bundleIdPrefix: com.example
+  deploymentTarget:
+    macOS: &quot;26.0&quot;
+packages:
+  # ③
+  BizFoundation:
+    path: ../packages/__APP_NAME__Core
+  AppleAppKit:
+    url: __PACKAGE_URL__
+    exactVersion: __PACKAGE_VERSION__
+targets:
+  __APP_NAME__:
+    type: application
+    platform: macOS
+    sources:
+      # 排除各层 README，避免多份 README.md 打进 Resources 冲突
+      - path: App
+        excludes:
+          - &quot;**/*.md&quot;
+          - &quot;*.storekit&quot;
+      - path: Features
+        excludes:
+          - &quot;**/*.md&quot;
+      - path: BusinessUI
+        excludes:
+          - &quot;**/*.md&quot;
+      - path: Resources
+    dependencies:
+      - package: BizFoundation
+        product: BizFoundation
+      - package: AppleAppKit
+        product: EMacUI
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: __BUNDLE_ID__
+        PRODUCT_NAME: __APP_NAME__
+        PRODUCT_MODULE_NAME: __APP_NAME__
+        GENERATE_INFOPLIST_FILE: &quot;NO&quot;
+        SWIFT_VERSION: &quot;6.0&quot;
+        MACOSX_DEPLOYMENT_TARGET: &quot;26.0&quot;
+        ARCHS: arm64
+        CODE_SIGNING_ALLOWED: &quot;YES&quot;
+        DEVELOPMENT_TEAM: &quot;__TEAM_ID__&quot;
+        CODE_SIGN_STYLE: Automatic
+        CODE_SIGN_IDENTITY: &quot;Apple Development&quot;
+        ENABLE_HARDENED_RUNTIME: &quot;YES&quot;
+        MARKETING_VERSION: &quot;1.0.0&quot;
+        CURRENT_PROJECT_VERSION: &quot;1&quot;
+        COMBINE_HIDPI_IMAGES: &quot;YES&quot;
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleShortVersionString: &quot;$(MARKETING_VERSION)&quot;
+        CFBundleVersion: &quot;$(CURRENT_PROJECT_VERSION)&quot;
+        CFBundleDisplayName: __APP_NAME__
+        CFBundleName: __APP_NAME__
+        LSMinimumSystemVersion: &quot;26.0&quot;
+        LSApplicationCategoryType: public.app-category.productivity
+        CFBundleLocalizations:
+          - zh-Hans
+          - en
+        ITSAppUsesNonExemptEncryption: false
+  __APP_NAME__Tests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - __APP_NAME__Tests
+    dependencies:
+      - target: __APP_NAME__
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: __BUNDLE_ID__.tests
+        MACOSX_DEPLOYMENT_TARGET: &quot;26.0&quot;
+        ARCHS: arm64
+        GENERATE_INFOPLIST_FILE: &quot;YES&quot;
+        SWIFT_VERSION: &quot;6.0&quot;
+        DEVELOPMENT_TEAM: &quot;__TEAM_ID__&quot;
+        CODE_SIGN_STYLE: Automatic
+        CODE_SIGN_IDENTITY: &quot;Apple Development&quot;
+        TEST_HOST: &quot;$(BUILT_PRODUCTS_DIR)/__APP_NAME__.app/Contents/MacOS/__APP_NAME__&quot;
+        BUNDLE_LOADER: &quot;$(TEST_HOST)&quot;
+schemes:
+  __APP_NAME__:
+    build:
+      targets:
+        __APP_NAME__: all
+        __APP_NAME__Tests: [test]
+    run:
+      config: Debug
+      storeKitConfiguration: App/Products.storekit
+    test:
+      config: Debug
+      targets:
+        - __APP_NAME__Tests
+    archive:
+      config: Release
+</code></pre></main></html>

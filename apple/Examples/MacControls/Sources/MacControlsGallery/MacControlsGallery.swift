@@ -11,6 +11,7 @@ struct MacControlsGallery: App {
     @State private var showsSettings = false
 
     init() {
+        _ = EAppLog.bootstrap()
         EThemeManager.shared.configureDefault(.system)
     }
 
@@ -20,7 +21,7 @@ struct MacControlsGallery: App {
                 if ProcessInfo.processInfo.arguments.contains("--platform-host-preview") {
                     EPlatformHostPreview()
                 } else {
-                    EPlayground()
+                    EPlayground(openSettings: { showsSettings = true })
                 }
             }
             .toolbar {
@@ -48,6 +49,9 @@ struct MacControlsGallery: App {
             .eBusinessPreferences(preferences)
             .onAppear {
                 NSApp.setActivationPolicy(.regular)
+                if let icon = Bundle.module.url(forResource: "Playground", withExtension: "icns") {
+                    NSApp.applicationIconImage = NSImage(contentsOf: icon)
+                }
                 NSApp.activate()
             }
         }

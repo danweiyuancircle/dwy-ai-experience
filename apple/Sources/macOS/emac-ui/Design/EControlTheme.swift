@@ -23,19 +23,38 @@ public struct ESemanticColors: Sendable {
     public var selection = Color(nsColor: .selectedContentBackgroundColor)
     private static let standard = ESemanticColors(appearance: nil)
 
-    /// 标准灰阶与冷静蓝，随系统明暗和增加对比度设置解析。
+    /// 标准灰阶与系统强调色，随系统明暗和增加对比度设置解析。
     public init() { self = Self.standard }
 
     // AppKit 按系统设置选择有效外观，传入名称可独立检验各套色值。
     init(appearance: NSAppearance.Name?) {
-        func adaptive(light: UInt32, dark: UInt32, highLight: UInt32? = nil, highDark: UInt32? = nil) -> Color {
+        func adaptive(light: UInt32, dark: UInt32, highLight: UInt32? = nil, highDark: UInt32? = nil,
+                      systemAccentForeground: Bool? = nil) -> Color {
+            // 系统允许浅黄等亮色，按亮度选黑白前景。增强对比时保留已验证的色对。
+            @Sendable func systemAccent(_ name: NSAppearance.Name, foreground: Bool) -> NSColor {
+                var color = NSColor.controlAccentColor
+                NSAppearance(named: name)?.performAsCurrentDrawingAppearance {
+                    color = NSColor.controlAccentColor.usingColorSpace(.sRGB)!
+                }
+                guard foreground else { return color }
+                func linear(_ value: CGFloat) -> CGFloat {
+                    value <= 0.04045 ? value / 12.92 : pow((value + 0.055) / 1.055, 2.4)
+                }
+                let luminance = 0.2126 * linear(color.redComponent)
+                    + 0.7152 * linear(color.greenComponent) + 0.0722 * linear(color.blueComponent)
+                return luminance > 0.179 ? .black : .white
+            }
             @Sendable func color(_ name: NSAppearance.Name) -> NSColor {
                 let value: UInt32
                 switch name {
-                case .darkAqua, .vibrantDark: value = dark
+                case .darkAqua, .vibrantDark:
+                    if let systemAccentForeground { return systemAccent(name, foreground: systemAccentForeground) }
+                    value = dark
                 case .accessibilityHighContrastAqua, .accessibilityHighContrastVibrantLight: value = highLight ?? light
                 case .accessibilityHighContrastDarkAqua, .accessibilityHighContrastVibrantDark: value = highDark ?? dark
-                default: value = light
+                default:
+                    if let systemAccentForeground { return systemAccent(name, foreground: systemAccentForeground) }
+                    value = light
                 }
                 return NSColor(srgbRed: Double((value >> 16) & 255) / 255,
                                green: Double((value >> 8) & 255) / 255,
@@ -55,8 +74,8 @@ public struct ESemanticColors: Sendable {
         tertiaryText = secondaryText
         canvas = adaptive(light: 0xF4F4F5, dark: 0x111113)
         separator = adaptive(light: 0xEBEBEB, dark: 0x2A2A2D, highLight: 0x71717A, highDark: 0xA1A1AA)
-        accent = adaptive(light: 0x2563EB, dark: 0x3B82F6, highLight: 0x1E40AF, highDark: 0x93C5FD)
-        onAccent = adaptive(light: 0xFFFFFF, dark: 0x0A1A33)
+        accent = adaptive(light: 0x1E40AF, dark: 0x93C5FD, systemAccentForeground: false)
+        onAccent = adaptive(light: 0xFFFFFF, dark: 0x0A1A33, systemAccentForeground: true)
         success = adaptive(light: 0x047857, dark: 0x4ADE80, highLight: 0x064E3B, highDark: 0x86EFAC)
         warning = adaptive(light: 0xC2410C, dark: 0xFB923C, highLight: 0x7C2D12, highDark: 0xFDBA74)
         danger = adaptive(light: 0xB91C1C, dark: 0xFB7185, highLight: 0x991B1B, highDark: 0xFDA4AF)
@@ -203,6 +222,29 @@ public struct ESpacing: Sendable {
 public struct EControlTheme: Sendable {
     /// Environment 复用同一个值，避免默认读取时重复创建动态颜色提供器。
     public static let standard = EControlTheme()
+
+    /// 布局密度独立于字号和原生工具栏尺寸。
+    public enum Density: String, CaseIterable, Sendable { case compact, standard, comfortable }
+
+    /// 从标准尺寸重新计算，切换档位不会叠加偏移。保留宿主字体和品牌设置。
+    public func applyingDensity(_ density: Density) -> Self {
+        var result = self
+        let delta: CGFloat = switch density {
+        case .compact: -4
+        case .standard: 0
+        case .comfortable: 4
+        }
+        result.fieldHeight = Self.standard.fieldHeight + delta
+        result.searchHeight = Self.standard.searchHeight + delta
+        result.iconSide = Self.standard.iconSide + delta
+        result.spacing.group = Self.standard.spacing.group + delta
+        result.spacing.section = Self.standard.spacing.section + delta
+        result.spacing.formRow = Self.standard.spacing.formRow + delta / 2
+        result.spacing.pageInset = Self.standard.spacing.pageInset + delta
+        result.spacing.cardInset = Self.standard.spacing.cardInset + delta
+        return result
+    }
+
     public var colors = ESemanticColors()
     public var typography = ETypography()
     public var spacing = ESpacing()

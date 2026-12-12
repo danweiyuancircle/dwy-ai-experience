@@ -83,7 +83,8 @@ enum EPlaygroundTokens {
 
 /// 启动参数让截图和文档链接能直达页面、外观、语言与示例状态；非法值回退为默认，不影响正常启动。
 struct EPlaygroundLaunch {
-    enum FoundationPage: String { case tokens, motion }
+    enum FoundationPage: String { case tokens, motion, workspace, guides }
+    var capability: ECapabilityItem?
     var component: EPlaygroundComponent?
     var foundation: FoundationPage?
     var options = EPreviewOptions()
@@ -98,6 +99,7 @@ struct EPlaygroundLaunch {
         }
         if let page = value(after: "--page") {
             foundation = FoundationPage(rawValue: page)
+            capability = ECapabilityItem.allCases.first { "capability." + $0.id == page }
             component = EPlaygroundComponent.allCases.first { $0.id == page || $0.rawValue == page }?.exampleComponent
         }
         switch value(after: "--appearance") {

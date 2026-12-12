@@ -107,7 +107,7 @@ let package = Package(
             dependencies: ["EMacUI"],
             path: "apple/Sources/macOS/emac-playground",
             exclude: ["Scripts", "README.md"],
-            resources: [.process("Resources/en.lproj"), .process("Resources/zh-Hans.lproj"), .copy("Resources/Documentation"), .copy("Resources/Examples"), .copy("Resources/Index.md")]
+            resources: [.process("Resources/en.lproj"), .process("Resources/zh-Hans.lproj"), .copy("Resources/Documentation"), .copy("Resources/Examples"), .copy("Resources/Index.md"), .copy("Resources/Guides")]
         ),
 
         // MARK: Tests

@@ -142,6 +142,18 @@ final class MacFoundationComponentsTests: XCTestCase {
         XCTAssertEqual(EProgressFraction(0.4)?.value, 0.4)
     }
 
+    func testDensityPreservesBrandAndType() {
+        let base = EControlTheme(accent: .purple)
+        let compact = base.applyingDensity(.compact)
+        let comfortable = base.applyingDensity(.comfortable)
+        XCTAssertEqual(compact.fieldHeight, 24)
+        XCTAssertEqual(comfortable.fieldHeight, 32)
+        XCTAssertEqual(compact.applyingDensity(.standard).spacing.group, base.spacing.group)
+        XCTAssertLessThan(compact.spacing.section, comfortable.spacing.section)
+        XCTAssertEqual(compact.accent, .purple)
+        XCTAssertEqual(comfortable.typography.nativeBodySize, 13)
+    }
+
     func testDefaultThemeMatchesMacGeometryAndDynamicBrandContrast() {
         let theme = EControlTheme()
         XCTAssertEqual(theme.colors.accent, EControlTheme.standard.colors.accent)
@@ -163,9 +175,13 @@ final class MacFoundationComponentsTests: XCTestCase {
             XCTAssertEqual(rgb(colors.background), isDark ? 0x0A0A0B : 0xFAFAFA)
             XCTAssertEqual(rgb(colors.surface), isDark ? 0x18181B : 0xFFFFFF)
             XCTAssertEqual(rgb(colors.elevatedSurface), isDark ? 0x1F1F23 : 0xFFFFFF)
+            var systemAccent = Color.clear
+            NSAppearance(named: name)!.performAsCurrentDrawingAppearance {
+                systemAccent = Color(nsColor: NSColor.controlAccentColor.usingColorSpace(.sRGB)!)
+            }
             XCTAssertEqual(rgb(colors.accent), increasedContrast
                            ? (isDark ? 0x93C5FD : 0x1E40AF)
-                           : (isDark ? 0x3B82F6 : 0x2563EB))
+                           : rgb(systemAccent))
             let minimum = increasedContrast ? 7.0 : 4.5
             XCTAssertGreaterThanOrEqual(contrast(colors.accent, colors.onAccent), minimum)
             for foreground in [colors.text, colors.secondaryText, colors.tertiaryText, colors.success, colors.warning, colors.danger] {

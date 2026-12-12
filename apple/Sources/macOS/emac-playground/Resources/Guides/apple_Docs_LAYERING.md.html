@@ -1,0 +1,41 @@
+<!doctype html><html lang="zh-Hans"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'"><link rel="stylesheet" href="reader.css"><title>Apple 四层速查</title><main><h1 id="apple-四层速查">Apple 四层速查</h1>
+<p>完整规则：<a href="apple_Docs_ARCHITECTURE.md.html">apple/Docs/ARCHITECTURE.md</a>。</p>
+<table>
+<thead>
+<tr>
+<th>层</th>
+<th>单端与双端统一职责</th>
+<th>新项目落点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>① App 装配层</td>
+<td>入口、DI、路由、scene/window 生命周期</td>
+<td><code>ios/App</code>、<code>macos/App</code></td>
+</tr>
+<tr>
+<td>② Features 功能层</td>
+<td>页面、页面状态、业务定制 UI</td>
+<td>本端 <code>Features</code>、<code>BusinessUI</code>；按需产品共享 UI 包</td>
+</tr>
+<tr>
+<td>③ BizFoundation 业务基础层</td>
+<td>共享业务规则与协议、本端业务适配</td>
+<td><code>packages/&lt;Product&gt;Core</code>；按需本端 <code>Platform</code></td>
+</tr>
+<tr>
+<td>④ Foundation 通用基础层</td>
+<td>跨产品基础能力、通用 UI 与系统适配</td>
+<td>实际 AppleAppKit products，不建空层锚点</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-text">① → ② → ③ → ④
+①② → ④ UI 产品
+① → 本端③ Platform → 共享③协议
+</code></pre>
+<p>目录和包不是层级：BusinessUI 属于②，产品平台适配属于③，均不新增第五层。共享核心不依赖 UI、应用壳或具体平台实现；平台框架访问由对应适配负责，生命周期由 App 装配。</p>
+<p>满足需求的共享 UI 直接使用，禁止同功能再包装；业务定制收敛在 BusinessUI，缺口可自行实现，不强制先补库。真正双端共用业务 UI 才提成包。</p>
+<p>新项目按 ios、macos、apple 三种形态生成，未选平台不生成。依赖在直接消费者声明，多处约束保持一致。产品内包用相对 path，外部基础库用已发布精确版本。</p>
+</main></html>
