@@ -1,20 +1,21 @@
 import fs from 'fs-extra'
 import path from 'node:path'
+import { assertAntigravityScripts, syncAntigravityHooks } from './sync-antigravity.js'
 import { createHash } from 'node:crypto'
 import { ensureSharedSkills, prepareSharedSkills, linkSkill, removeSkillEntry } from './skill-store.js'
 import { findGlobalSkill, globalSkillRoots, resolveGlobalSkillDir, resolveProjectSkillDir } from './sync-global-skills.js'
 import { loadHookManifests, syncClaude } from './sync.js'
 import { hasManagedBaseline, removeLegacyBaseline, syncBaselineDoc, syncCodex, syncProjectAgentsMd } from './sync-codex.js'
 import { syncCursor } from './sync-cursor.js'
-import { assertConfigPath, assertHooksEnabled, baselineProviders, globalBaselinePath, globalHookNames, hasManagedHookConfig, hookConfigFile, removeManagedHooks } from './sync-inheritance.js'
+import { assertConfigPath, assertHooksEnabled, baselineProviders, globalBaselinePath, globalHookNames, hasManagedHookConfig, hookConfigFile, readHookConfig, removeManagedHooks } from './sync-inheritance.js'
 import { snapshotRefreshPaths } from './refresh-changes.js'
 
 /** 平台显示名，交互和变更清单共用。 */
-export const PLATFORM_LABELS = { claude: 'Claude Code', codex: 'Codex', opencode: 'OpenCode', cursor: 'Cursor' }
+export const PLATFORM_LABELS = { claude: 'Claude Code', codex: 'Codex', opencode: 'OpenCode', antigravity: 'Antigravity', cursor: 'Cursor' }
 /** 平台能力；全局不提供 Rules，Cursor 仅提供项目 Rules。 */
 export const PLATFORM_SYNC_TYPES = {
   claude: ['skills', 'rules', 'hooks', 'baseline'], codex: ['skills', 'rules', 'hooks', 'baseline'],
-  opencode: ['skills', 'rules', 'baseline'], cursor: ['rules'],
+  opencode: ['skills', 'rules', 'baseline'], cursor: ['rules'], antigravity: ['skills', 'hooks', 'baseline'],
 }
 
 /** 只提供所选范围和平台支持的内容；未勾选类型不进入清理或状态更新。 */
@@ -121,7 +122,8 @@ export async function buildSyncPlan({
   const skillSources = new Map(scans.skills.map(item => [item.name, item]))
   const neededSkills = new Map()
   const addedGlobalPaths = new Set(), removedGlobalPaths = new Set()
-  const localCleanup = new Set()
+  const localCleanup = new Map()
+  const linked = new Set()
   let projectChanged = !global && contentTypes.length > 0
   const add = (kind, label, paths, run) => {
     // 无标记旧基线须在 Rules 追加前识别，否则原文会变成无法确认归属的混合内容。
@@ -173,11 +175,13 @@ export async function buildSyncPlan({
             if (await validSkill(path.join(root, skill.name))) { dest = path.join(root, skill.name); break }
           }
         }
+        actualNames.add(skill.name)
+        if (linked.has(dest)) continue
+        linked.add(dest)
         neededSkills.set(skill.name, skill)
         const shared = { ...skill, sourcePath: path.join(homeDir, '.dwy', 'skills', skill.name) }
         add('link-skill', `启用 ${PLATFORM_LABELS[platform]} Skill ${skill.name}（原真实目录先备份）`, [dest],
           () => linkSkill({ skill: shared, dest, backupRoot }))
-        actualNames.add(skill.name)
         if (global) addedGlobalPaths.add(dest)
       }
       for (const root of roots) {
@@ -189,13 +193,16 @@ export async function buildSyncPlan({
           const checkRetired = retiredCopies && retired.has(name)
           if (checkRetired && !await isRetiredSkillEntry(dest, homeDir, retiredCopies)) continue
           const globallyProvided = !global && await providedToProject(name, platform)
-          add('remove-skill', `${globallyProvided ? '全局优先，清理项目重复入口' : '移除托管 Skill 入口'}：${name}（原真实目录先备份）`, [dest],
+          const remove = () => add('remove-skill', `${globallyProvided ? '全局优先，清理项目重复入口' : '移除托管 Skill 入口'}：${name}（原真实目录先备份）`, [dest],
             async () => {
               if (!checkRetired || await isRetiredSkillEntry(dest, homeDir, retiredCopies)) {
                 await removeSkillEntry({ dest, backupRoot })
               }
             })
-          if (global) removedGlobalPaths.add(dest)
+          if (global) {
+            remove()
+            removedGlobalPaths.add(dest)
+          } else localCleanup.set(dest, remove)
         }
       }
       const state = platformState(platform)
@@ -215,10 +222,9 @@ export async function buildSyncPlan({
             if (addedGlobalPaths.has(candidate) || (!removedGlobalPaths.has(candidate) && await validSkill(candidate))) { provided = true; break }
           }
           const dest = path.join(root, name)
-          if (!provided || localCleanup.has(dest)) continue
-          localCleanup.add(dest)
-          add('remove-skill', `全局优先，清理当前项目重复入口：${name}（原真实目录先备份）`, [dest],
-            () => removeSkillEntry({ dest, backupRoot: path.join(projectDir, '.dwy', 'skill-backups') }))
+          if (!provided) continue
+          localCleanup.set(dest, () => add('remove-skill', `全局优先，清理当前项目重复入口：${name}（原真实目录先备份）`, [dest],
+            () => removeSkillEntry({ dest, backupRoot: path.join(projectDir, '.dwy', 'skill-backups') })))
           if (nextProject.platforms[platform]) {
             nextProject.platforms[platform].skills = (nextProject.platforms[platform].skills || []).filter(item => item !== name)
             projectChanged = true
@@ -226,6 +232,13 @@ export async function buildSyncPlan({
         }
       }
     }
+    // Codex 与 Antigravity 共用项目目录，等双方状态确定后才清理最后一个入口。
+    for (const platform of ['codex', 'antigravity']) {
+      for (const name of nextProject.platforms[platform]?.skills || []) {
+        localCleanup.delete(path.join(resolveProjectSkillDir(projectDir, platform), name))
+      }
+    }
+    for (const remove of localCleanup.values()) remove()
     if (neededSkills.size) {
       const skills = [...neededSkills.values()]
       const preserved = []
@@ -233,7 +246,7 @@ export async function buildSyncPlan({
         for (let i = 0; i < skills.length; i++) {
           const skill = skills[i], shared = path.join(homeDir, '.dwy', 'skills', skill.name)
           if (!await validSkill(shared)) continue
-          for (const platform of ['claude', 'codex', 'opencode']) {
+          for (const platform of ['claude', 'codex', 'opencode', 'antigravity']) {
             if (!await findGlobalSkill({ name: skill.name, platform, homeDir, codexHome })) continue
             // 补项目入口不能间接刷新其他 CLI 正在使用的全局共享副本。
             skills[i] = { ...skill, sourcePath: shared }
@@ -250,13 +263,13 @@ export async function buildSyncPlan({
     }
   }
 
-  const cliPlatforms = platforms.filter(platform => platform !== 'cursor')
+  const cliPlatforms = platforms.filter(platform => PLATFORM_SYNC_TYPES[platform].includes('baseline'))
   if (active.has('rules')) {
     const selectedNames = new Set(selected.rules.map(item => item.name))
     const rules = scans.rules.filter(rule => selectedNames.has(rule.name))
     const preserved = new Set(cliPlatforms.flatMap(platform => retained(platform, 'rules')))
     const removed = [...new Set(cliPlatforms.flatMap(platform => approved(platform, 'rules')))]
-    if (cliPlatforms.length) {
+    if (cliPlatforms.some(platform => PLATFORM_SYNC_TYPES[platform].includes('rules'))) {
       await addConfig('rules', `更新项目 Rules（保留通用规范和手写内容）${removed.length ? `；移除旧托管项：${removed.join('、')}` : ''}`, [path.join(projectDir, 'AGENTS.md')], projectDir,
         () => syncProjectAgentsMd(projectDir, rules, { preservedRuleNames: preserved }))
       const names = [...new Set([...rules.map(rule => rule.name), ...preserved])].sort()
@@ -299,7 +312,7 @@ export async function buildSyncPlan({
     const providers = global ? [] : await baselineProviders(cliPlatforms, { homeDir, codexHome })
     const inherited = providers.length > 0
     const markProject = enabled => {
-      for (const platform of ['claude', 'codex', 'opencode']) {
+      for (const platform of ['claude', 'codex', 'opencode', 'antigravity']) {
         if ((!global && platforms.includes(platform)) || nextProject.platforms[platform]) {
           nextProject.platforms[platform] ||= { skills: [], rules: [], hooks: [], commands: [] }
           nextProject.platforms[platform].baseline = enabled
@@ -353,11 +366,14 @@ export async function buildSyncPlan({
       }
       if (await hasManagedHookConfig(platform, root, names)) paths.push(hookConfigFile(platform, root))
       if (!paths.length) return false
-      await addConfig('remove-hooks', label, paths, boundary, () => removeManagedHooks(platform, root, names, paths))
+      await addConfig('remove-hooks', label, paths, boundary, async () => {
+        if (platform === 'antigravity') await assertAntigravityScripts(paths, root)
+        await removeManagedHooks(platform, root, names, paths)
+      })
       return true
     }
     for (const platform of platforms.filter(p => PLATFORM_SYNC_TYPES[p].includes('hooks'))) {
-      const local = path.join(projectDir, platform === 'claude' ? '.claude' : '.codex')
+      const local = path.join(projectDir, platform === 'antigravity' ? '.agents' : platform === 'claude' ? '.claude' : '.codex')
       const sharedCodexRoot = platform === 'codex' && (path.resolve(local) === path.resolve(codexHome)
         || (await fs.pathExists(local) && await fs.pathExists(codexHome) && await fs.realpath(local) === await fs.realpath(codexHome)))
       if (!global && sharedCodexRoot) {
@@ -368,7 +384,8 @@ export async function buildSyncPlan({
       const available = scans.hooks.filter(hook => manifests.some(manifest => manifest.name === hook.name && (!manifest.platforms || manifest.platforms.includes(platform))))
       const provided = !global && !remove ? await globalHookNames({ platform, sourceDir, homeDir, codexHome }) : new Set()
       const hooks = remove ? [] : available.filter(hook => !provided.has(hook.name))
-      const root = global && platform === 'codex' ? codexHome : path.join(targetRoot, platform === 'claude' ? '.claude' : '.codex')
+      const root = !global ? local : platform === 'antigravity' ? path.join(homeDir, '.gemini', 'config')
+        : platform === 'codex' ? codexHome : path.join(homeDir, '.claude')
       const boundary = global && platform === 'codex' ? codexHome : targetRoot
       const historical = (targetState.platforms[platform]?.hooks || []).filter(safeName)
       const allManaged = new Set([...scans.hooks.map(hook => hook.name), ...(remove ? historical : []), ...approved(platform, 'hooks')])
@@ -392,7 +409,13 @@ export async function buildSyncPlan({
         const sync = platform === 'claude' ? syncClaude : syncCodex
         const cleanup = removedNames.length ? `；清理旧托管脚本：${removedNames.join('、')}` : ''
         await addConfig('hooks', `同步 ${PLATFORM_LABELS[platform]} ${global ? '全局' : '项目'} Hooks${cleanup}`, paths, boundary,
-          () => sync({ sourceDir, projectDir: targetRoot, global, homeDir, codexHome, selected: { skills: [], hooks }, syncTypes: ['hooks'], staleRemovals: staleRemovals[platform] }))
+          async () => {
+            if (platform === 'antigravity') {
+              await assertAntigravityScripts(paths, root)
+              return syncAntigravityHooks(root, await readHookConfig(platform, root), allManaged, hooks, paths)
+            }
+            return sync({ sourceDir, projectDir: targetRoot, global, homeDir, codexHome, selected: { skills: [], hooks }, syncTypes: ['hooks'], staleRemovals: staleRemovals[platform] })
+          })
       }
       if (provided.size) add('inherit', `${PLATFORM_LABELS[platform]} Hooks 使用全局：${[...provided].join('、')}；项目不重复安装`, [], async () => {})
       platformState(platform).hooks = remove ? [] : [...new Set([...hooks.map(hook => hook.name), ...retained(platform, 'hooks')])].sort()

@@ -4,7 +4,7 @@ import fs from 'fs-extra'
 import os from 'node:os'
 import path from 'node:path'
 import { execFileSync } from 'node:child_process'
-import { syncAll, migrateSkills } from '../src/sync-all.js'
+import { syncAll, migrateSkills, refreshAll, buildPlatformDefaultsFromLocalState } from '../src/sync-all.js'
 import { refreshSharedSkills } from '../src/skill-store.js'
 import { buildSyncPlan, contentOptions, projectSkillChoices } from '../src/sync-plan.js'
 import { buildCodexHooksJson } from '../src/sync-codex.js'
@@ -56,6 +56,86 @@ async function fixture(t) {
   return { sourceDir, projectDir, homeDir, codexHome: path.join(homeDir, '.codex'), selectedPlatforms: ['claude', 'codex'],
     selected: { skills: [{ name: 'sample' }], rules: [{ name: 'sample.md' }], hooks: [] } }
 }
+
+test('Antigravity 仅同步 Skills，和 Codex 共用项目入口，独立继承全局配置', async t => {
+  const opts = await fixture(t)
+  const local = path.join(opts.projectDir, '.agents/skills/sample')
+  const shared = path.join(opts.homeDir, '.gemini/config/skills/sample')
+  const sync = (scope, ...selectedPlatforms) => syncAll({ ...opts, scope, selectedPlatforms, contentTypes: ['skills'] })
+  assert.deepEqual(contentOptions('project', ['antigravity']).map(item => item.value).sort(), ['baseline', 'hooks', 'skills'])
+  const ops = await sync('project', 'codex', 'antigravity')
+  assert.equal(ops.filter(op => op.kind === 'link-skill').length, 1)
+  assert.ok((await buildPlatformDefaultsFromLocalState(opts.projectDir)).includes('antigravity'))
+  await sync('global', 'codex')
+  await migrateSkills(opts)
+  assert.equal(await fs.readFile(path.join(local, 'SKILL.md'), 'utf8'), '# v1')
+  await refreshAll(opts)
+  assert.ok(await fs.pathExists(local))
+  await sync('global', 'antigravity')
+  assert.equal(await fs.pathExists(local), false)
+  await fs.unlink(shared)
+  await refreshAll(opts)
+  assert.equal(await fs.readFile(path.join(shared, 'SKILL.md'), 'utf8'), '# v1')
+})
+
+test('单选 Antigravity 不写其他配置，刷新不会把项目入口登记给 Codex', async t => {
+  const opts = await fixture(t)
+  await syncAll({ ...opts, scope: 'project', selectedPlatforms: ['antigravity'], contentTypes: ['skills'] })
+  await refreshAll(opts)
+  const state = await fs.readJson(path.join(opts.projectDir, '.dwy/sync-state.json'))
+  assert.deepEqual(Object.keys(state.platforms), ['antigravity'])
+  assert.equal(await fs.pathExists(path.join(opts.projectDir, 'AGENTS.md')), false)
+  assert.equal(await fs.readFile(path.join(opts.projectDir, '.agents/skills/sample/SKILL.md'), 'utf8'), '# v1')
+})
+
+test('Antigravity 项目和全局通用规范、真实提交检查、刷新与移除', async t => {
+  const opts = await fixture(t)
+  const sourceDir = path.resolve(import.meta.dirname, '../templates/ai-tools')
+  const sync = (scope, contentActions) => syncAll({ ...opts, sourceDir, selected: {}, scope, contentActions,
+    selectedPlatforms: ['antigravity'], contentTypes: ['hooks', 'baseline'] })
+  const local = path.join(opts.projectDir, '.agents/hooks.json')
+  const config = path.join(opts.homeDir, '.gemini/config/hooks.json')
+  const baseline = path.join(opts.homeDir, '.gemini/AGENTS.md')
+  const custom = { personal: { Stop: [{ type: 'command', command: 'echo done' }] } }
+  await fs.outputJson(config, custom)
+  await fs.outputFile(baseline, 'personal\n')
+  await sync('project')
+  assert.equal(Object.keys(await fs.readJson(local)).length, 4)
+  assert.match(await fs.readFile(path.join(opts.projectDir, 'AGENTS.md'), 'utf8'), /DWY-BASELINE/)
+  await sync('global')
+  assert.equal(await fs.pathExists(local), false)
+  assert.match(await fs.readFile(baseline, 'utf8'), /DWY-BASELINE/)
+  await refreshAll({ ...opts, sourceDir })
+  await sync('project')
+  assert.equal(await fs.pathExists(local), false)
+  const groups = await fs.readJson(config)
+  assert.equal(Object.keys(groups).length, 5)
+  const git = (...args) => execFileSync('git', args, { cwd: opts.projectDir })
+  git('init', '-q')
+  const fixtureValue = 'example-only'
+  await fs.outputFile(path.join(opts.projectDir, 'example.js'), `// TESTCODE: fixture\nconst password = ${JSON.stringify(fixtureValue)}\n`)
+  git('add', 'example.js')
+  for (const [key, group] of Object.entries(groups)) {
+    if (key === 'personal') continue
+    const [{ matcher, hooks }] = group.PreToolUse
+    assert.equal(matcher, 'run_command')
+    const run = CommandLine => JSON.parse(execFileSync('sh', ['-c', hooks[0].command], {
+      cwd: opts.projectDir, input: JSON.stringify({ cwd: opts.projectDir, toolCall: { name: 'run_command', args: { CommandLine } } }),
+    }))
+    assert.equal(run('git status').decision, 'allow')
+    if (key.includes('testcode')) assert.equal(run('git commit -m check').decision, 'deny')
+    if (key.includes('sensitive')) {
+      const result = run('git commit -m check')
+      assert.equal(result.decision, 'force_ask')
+      assert.doesNotMatch(result.reason, /example-only/)
+    }
+    if (key.includes('backtick')) assert.equal(run('git commit -m "fix `word`"').decision, 'deny')
+    if (key.includes('ai-signature')) assert.equal(run('git commit -m "Co-Authored-By: Claude <noreply@anthropic.com>"').decision, 'deny')
+  }
+  await sync('global', { hooks: 'remove', baseline: 'remove' })
+  assert.deepEqual(await fs.readJson(config), custom)
+  assert.equal((await fs.readFile(baseline, 'utf8')).trim(), 'personal')
+})
 
 test('项目仅选 Skills：全局规范、项目 Rules、Hooks 及其状态全部保留', async t => {
   const opts = await fixture(t)

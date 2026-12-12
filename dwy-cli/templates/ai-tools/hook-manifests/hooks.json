@@ -3,7 +3,7 @@
     "name": "pre-git-commit-testcode-check.sh",
     "event": "PreToolUse",
     "matcher": "Bash",
-    "platforms": ["claude", "codex"],
+    "platforms": ["claude", "codex", "antigravity"],
     "statusMessage": "dwy：检查提交中的临时测试代码",
     "timeout": 30
   },
@@ -11,7 +11,7 @@
     "name": "pre-git-commit-sensitive-check.sh",
     "event": "PreToolUse",
     "matcher": "Bash",
-    "platforms": ["claude", "codex"],
+    "platforms": ["claude", "codex", "antigravity"],
     "statusMessage": "dwy：检查提交中的敏感信息",
     "timeout": 30
   },
@@ -19,7 +19,7 @@
     "name": "pre-git-commit-backtick-check.sh",
     "event": "PreToolUse",
     "matcher": "Bash",
-    "platforms": ["claude", "codex"],
+    "platforms": ["claude", "codex", "antigravity"],
     "statusMessage": "dwy：检查提交命令中的反引号",
     "timeout": 30
   },
@@ -27,7 +27,7 @@
     "name": "pre-git-commit-ai-signature-check.sh",
     "event": "PreToolUse",
     "matcher": "Bash",
-    "platforms": ["claude", "codex"],
+    "platforms": ["claude", "codex", "antigravity"],
     "statusMessage": "dwy：检查提交信息中的 AI 签名",
     "timeout": 30
   }

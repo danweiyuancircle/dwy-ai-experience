@@ -28,6 +28,18 @@ Python 基础库统一选择 `dwy-python-appkit`，覆盖 EAPI、认证、支付
 6. 按最终 CLI 重新核算全局覆盖，预览实际写入、迁移、备份和清理。
 7. 确认后执行，完成页显示实际结果。
 
+**Antigravity** 支持 Skills、通用规范和 Hooks，沿用 [Google 官方目录](https://antigravity.google/docs/customization-discovery/)。
+
+| 内容 | 全局 | 项目 |
+|---|---|---|
+| Skills | `~/.gemini/config/skills` | `.agents/skills` |
+| 通用规范 | `~/.gemini/AGENTS.md` | `AGENTS.md` |
+| Hooks | `~/.gemini/config/hooks.json` | `.agents/hooks.json` |
+
+项目 Skills 与 Codex 共用，同名 Skill 只建一个链接。只要其中一个平台仍需项目入口，另一个平台改用全局时就会保留该链接。
+
+四个 Git 提交检查通过 [PreToolUse](https://antigravity.google/docs/hooks/) 匹配 `run_command`，依赖 Bash、Python 3 和 Git。临时测试代码、反引号和 AI 署名命中时拒绝执行，疑似敏感信息要求人工确认。Hooks 使用本机脚本路径，移动项目后重新执行 `dwy sync`。只选择 Antigravity 不会新增独立 Rules。
+
 不再单独选择内容类型。Skills 用左右键切分类、上下键移动、Space 勾选、`a` 全选或清空当前分类；Enter 确认当前步骤，Esc 或 Ctrl+C 取消。
 
 `dwy sync --show-hidden` 在选择页显示「隐藏」Tab。DolphinDB、自媒体、产品 0 到 1 和内容创作归入该 Tab。HarmonyOS 在普通选择页的 `HarmonyOS` 分类。普通同步保留已启用的隐藏 Skill，`dwy refresh` 仍会更新它们。维护模板时，将 Skill 目录移入或移出 `dwy-cli/templates/ai-tools/skills/_hidden/` 即可改变可见性，保持 Skill 目录名即可保留已有安装记录。更新目录只需分发模板。旧 CLI 会把 `_hidden` 显示成普通分类，升级后才支持默认隐藏。

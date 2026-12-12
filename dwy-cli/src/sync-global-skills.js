@@ -24,6 +24,7 @@ const GLOBAL_SKILL_DIR_SEGMENTS = {
   grok: ['.grok', 'skills'],
   agents: ['.agents', 'skills'],
   cursor: ['.cursor', 'skills'],
+  antigravity: ['.gemini', 'config', 'skills'],
   opencode: ['.config', 'opencode', 'skills'],
 }
 
@@ -36,6 +37,7 @@ export const GLOBAL_SKILL_DEST_IDS = Object.keys(GLOBAL_SKILL_DIR_SEGMENTS)
 export const PROJECT_SKILL_DIR_BY_PLATFORM = {
   claude: ['.claude', 'skills'],
   codex: ['.agents', 'skills'],
+  antigravity: ['.agents', 'skills'],
   opencode: ['.opencode', 'skills'],
 }
 
@@ -57,6 +59,7 @@ const DEST_LABELS = {
   grok: 'Grok 全局',
   agents: 'Codex / 跨运行时全局',
   cursor: 'Cursor 全局',
+  antigravity: 'Antigravity 全局',
   opencode: 'OpenCode 全局',
 }
 
@@ -168,7 +171,7 @@ export async function copySkillsToProjectPlatforms({ projectDir, platforms, skil
 
 /** 当前平台实际发现的用户级目录；OpenCode 同时兼容 Claude 与 .agents。 */
 export function globalSkillRoots(platform, homeDir, codexHome = path.join(homeDir, '.codex')) {
-  if (platform === 'claude') return [resolveGlobalSkillDir('claude', homeDir)]
+  if (platform === 'claude' || platform === 'antigravity') return [resolveGlobalSkillDir(platform, homeDir)]
   if (platform === 'codex') return [resolveGlobalSkillDir('agents', homeDir), path.join(codexHome, 'skills')]
   if (platform === 'opencode') return ['opencode', 'claude', 'agents'].map(id => resolveGlobalSkillDir(id, homeDir))
   return []
@@ -190,7 +193,7 @@ export async function findGlobalSkill({ name, platform, homeDir, codexHome }) {
 /** 按实际发现范围扫描有效全局 Skills，供默认选择使用；覆盖自定义 CODEX_HOME。 */
 export async function scanGlobalSkills({ homeDir, codexHome }) {
   const names = new Set()
-  for (const platform of ['claude', 'codex', 'opencode']) {
+  for (const platform of Object.keys(PROJECT_SKILL_DIR_BY_PLATFORM)) {
     for (const root of globalSkillRoots(platform, homeDir, codexHome)) {
       for (const name of await scanExisting(path.dirname(root), 'skills')) {
         if (await findGlobalSkill({ name, platform, homeDir, codexHome })) names.add(name)

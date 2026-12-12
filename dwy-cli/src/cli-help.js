@@ -76,6 +76,8 @@ export function buildHelpText(version) {
     '  Claude Code：全局 ~/.claude/CLAUDE.md；项目可使用根 AGENTS.md。',
     '  Codex：全局 $CODEX_HOME/AGENTS.md（默认 ~/.codex/AGENTS.md）；项目根 AGENTS.md。',
     '  OpenCode：全局 ~/.config/opencode/AGENTS.md；项目根 AGENTS.md；当前不支持 Hooks。',
+    '  Antigravity：全局 ~/.gemini/AGENTS.md，项目根 AGENTS.md。支持 Skills 和 Hooks。',
+    '    全局 ~/.gemini/config/skills 和 ~/.gemini/config/hooks.json，项目 .agents/skills 和 .agents/hooks.json。',
     '',
     '同步按当前范围和最终 CLI 执行；项目 AGENTS.md 由多个 CLI 共享。',
     '用户主目录不能作为项目范围同步，请选择全局或进入项目目录。',

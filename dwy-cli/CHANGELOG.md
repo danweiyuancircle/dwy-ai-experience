@@ -1,5 +1,12 @@
 # create-dwy
 
+## [0.46.0] - 2026-12-12
+
+### Added
+
+- `dwy sync` 新增 Antigravity，支持全局和项目 Skills、AGENTS.md 通用规范和四个 Git 提交 Hooks，可刷新和移除托管配置。与 Codex 共用项目 Skills 时保留仍在使用的链接。
+- 支持旧 Vue 项目规则向通用开发规范与团队技术栈 Skills 迁移。
+
 ## [0.45.1] - 2026-12-07
 
 ### Fixed

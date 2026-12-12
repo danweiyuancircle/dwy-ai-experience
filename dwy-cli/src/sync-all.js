@@ -18,6 +18,7 @@ const PLATFORM_OPTIONS = [
   { value: 'claude', label: 'Claude Code', description: '支持 Skills、Hooks 和全局通用规范' },
   { value: 'codex', label: 'Codex', description: '支持 Skills、Hooks 和全局通用规范' },
   { value: 'opencode', label: 'OpenCode', description: '支持 Skills 和全局通用规范；不支持 Hooks' },
+  { value: 'antigravity', label: 'Antigravity', description: '支持 Skills、Hooks 和全局通用规范' },
 ]
 const SYNC_STATE_PATH = ['.dwy', 'sync-state.json']
 /** 按显式选中的内容同步；保留已有脚本的模式标识。 */
@@ -59,21 +60,26 @@ export function buildSelectionDefaultsFromSyncState(existing, syncState, platfor
 export async function buildPlatformDefaultsFromLocalState(projectDir, scope = 'project', codexHome = path.join(projectDir, '.codex')) {
   const defaults = ['codex']
   const state = await loadSyncState(projectDir)
-  for (const platform of ['claude', 'opencode', ...(scope === 'project' ? ['cursor'] : [])]) {
+  for (const platform of ['claude', 'opencode', 'antigravity', ...(scope === 'project' ? ['cursor'] : [])]) {
     const root = scope === 'global' ? resolveGlobalSkillDir(platform, projectDir)
       : resolveProjectSkillDir(projectDir, platform)
     let managed = Boolean(state.platforms[platform])
-    if (root && await fs.pathExists(root)) {
+    if (root && (scope === 'global' || platform !== 'antigravity') && await fs.pathExists(root)) {
       for (const name of await fs.readdir(root)) {
         if (name.startsWith('dwy-') && await fs.pathExists(path.join(root, name, 'SKILL.md'))) managed = true
       }
     }
     if (platform === 'cursor') {
       if ([...await scanExistingCursorRules(projectDir)].some(name => name.startsWith('dwy-') || name === '00-dwy-global.mdc')) managed = true
-    } else {
+    } else if (PLATFORM_SYNC_TYPES[platform].includes('baseline')) {
       const baseline = scope === 'global' ? globalBaselinePath(platform, projectDir, codexHome)
-        : path.join(projectDir, platform === 'claude' ? '.claude' : '.opencode', 'AGENTS.md')
+        : path.join(path.dirname(root), 'AGENTS.md')
       if (await hasManagedBaseline(baseline)) managed = true
+      if (platform === 'antigravity' && !managed) {
+        const configRoot = path.dirname(root)
+        const scripts = await scanExisting(configRoot, 'hooks')
+        if (scripts.size && await hasManagedHookConfig(platform, configRoot, scripts)) managed = true
+      }
       if (platform === 'claude') {
         const configRoot = path.join(projectDir, '.claude')
         if (await hasManagedBaseline(path.join(configRoot, 'CLAUDE.md'))
@@ -134,6 +140,8 @@ async function managedNames(root, global, codexHome) {
     claude: { skills: await scanExisting(claude, 'skills'), rules: unionSets(projectRules, await scanExisting(claude, 'rules')), hooks: await scanExisting(claude, 'hooks') },
     codex: { skills: codexSkills, rules: projectRules, hooks: await scanExistingCodexHooks(root, global ? codexHome : path.join(root, '.codex')) },
     opencode: { skills: await scanExisting(opencode, 'skills'), rules: projectRules, hooks: new Set() },
+    antigravity: { skills: global ? await scanExisting(path.dirname(resolveGlobalSkillDir('antigravity', root)), 'skills') : codexSkills,
+      rules: new Set(), hooks: await scanExisting(global ? path.join(root, '.gemini', 'config') : path.join(root, '.agents'), 'hooks') },
     cursor: { rules: await scanExistingCursorRules(root), skills: new Set(), hooks: new Set() },
   }
 }
@@ -168,17 +176,26 @@ export async function refreshAll({
     const existing = await managedNames(root, global, codexHome)
     for (const platform of Object.keys(PLATFORM_SYNC_TYPES).filter(p => !global || p !== 'cursor')) {
       const state = (global ? globalState : projectState).platforms[platform]
+      // 共用项目目录，不能把另一个平台的链接当成自己新增的启用记录。
+      if (!global && platform === 'antigravity' && !state && !existing.antigravity.hooks.size) continue
       const names = type => new Set([...(state?.[type] || []), ...existing[platform][type]])
       const removedSkills = prune
         ? (state?.skills || []).filter(name => !scans.skills.some(skill => skill.name === name))
         : []
-      const skillNames = includeRenamedSkills(names('skills'), scans.skills)
+      const skillNames = names('skills')
+      if (!global && (platform === 'codex' || platform === 'antigravity')) {
+        const other = platform === 'codex' ? 'antigravity' : 'codex'
+        for (const name of projectState.platforms[other]?.skills || []) {
+          if (!state?.skills?.includes(name)) skillNames.delete(name)
+        }
+      }
+      includeRenamedSkills(skillNames, scans.skills)
       const selected = { skills: scans.skills.filter(item => skillNames.has(item.name)),
         rules: scans.rules.filter(item => names('rules').has(platform === 'cursor' ? buildCursorRuleName(item.name) : item.name)
           || (state?.rules || []).includes(item.name)) }
       const hooks = scans.hooks.filter(item => names('hooks').has(item.name))
       const baselinePath = global ? globalBaselinePath(platform, homeDir, codexHome) : path.join(projectDir, 'AGENTS.md')
-      const managedBaseline = platform !== 'cursor' && await hasManagedBaseline(baselinePath)
+      const managedBaseline = PLATFORM_SYNC_TYPES[platform].includes('baseline') && await hasManagedBaseline(baselinePath)
       const contentTypes = PLATFORM_SYNC_TYPES[platform].filter(type => type === 'baseline'
         ? baseline.trim() && (state?.baseline || managedBaseline)
         : type === 'hooks' ? hooks.length : type === 'skills' ? selected.skills.length || removedSkills.length : selected[type]?.length)
@@ -320,6 +337,10 @@ export async function migrateSkills({
       continue
     }
     const existing = await scanExisting(path.dirname(root), 'skills')
+    // 旧版只识别 Codex，已由 Antigravity 管理的共享入口不再按旧版迁移。
+    if (platform === 'codex') {
+      for (const name of state.platforms.antigravity?.skills || []) existing.delete(name)
+    }
     const historical = new Set(state.platforms[platform]?.skills || [])
     const managed = [...existing].filter(name => available.has(name) || historical.has(name))
     if (managed.length === 0) continue
