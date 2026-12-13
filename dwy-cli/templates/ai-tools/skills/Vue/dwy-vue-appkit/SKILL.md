@@ -1,17 +1,17 @@
 ---
 name: dwy-vue-appkit
-description: 项目已接入或明确选用 DWY Vue 基础包时使用，覆盖 EUI、EKIT、Admin Kit 与 Auth Web 的接入、复用和排查。
+description: 项目已接入或明确选用 DWY Vue 基础包时使用，覆盖 EUI、EKIT、EAdmin 与 EAuth 的接入、复用和排查。
 ---
 
 # Vue 自有基础包
 
 维护 DWY 自有组件及工具类时，或项目已采用该命名约定时，使用 `E` + PascalCase，例如 `EText`、`EPageTable`。组件文件名、组件名、公开导出名和模板标签保持一致，系统与第三方 API 沿用原名。
 
-使用 EUI 或 Admin Kit 的组件时，按安装版本核实公开导出并使用其原名。例如从 `@dwydev/admin-kit/components` 导入 `EPageTable`，模板使用 `<EPageTable>`。业务组件的命名遵循项目约定，复用公开组件时无需为命名再包装一层。
+使用 EUI 或 EAdmin 的组件时，按安装版本核实公开导出并使用其原名。例如从 `@dwydev/eadmin/components` 导入 `EPageTable`，模板使用 `<EPageTable>`。业务组件的命名遵循项目约定，复用公开组件时无需为命名再包装一层。
 
 ## 页面组合
 
-管理系统按场景阅读 [Admin Kit 接入说明](references/admin-kit/guide.md)。0.6.0 起可直接复用列表工具栏、账号摘要与设置行。逐页核对 Playground 交互和完整后台，检查亮暗主题、窄屏、侧栏开合和键盘焦点。
+管理系统按场景阅读 [EAdmin 接入说明](references/eadmin/guide.md)。0.7.0 起可直接复用列表工具栏、账号摘要与设置行。逐页核对 Playground 交互和完整后台，检查亮暗主题、窄屏、侧栏开合和键盘焦点。
 
 先确定任务，查 [页面组合规范](references/eui/frontend-page-patterns.md) 和 Playground 对应模板。列表、分析、设置优先沿用已有布局。保留项目的 EUI 主题和控件外观，先调整组件组合、对齐和信息层级。模板中的管理组件以消费项目实际安装版本为准，不能照搬未发布的参数。
 
@@ -29,10 +29,10 @@ description: 项目已接入或明确选用 DWY Vue 基础包时使用，覆盖 
 | --- | --- | --- |
 | 组件、主题、表单、弹层与设计规范 | `@dwydev/eui` | [EUI](references/eui/guide.md) |
 | 请求、存储、日期、校验与通用 hooks | `@dwydev/ekit` | [EKIT](references/ekit/guide.md) |
-| 管理后台装配、布局与分页列表 | `@dwydev/admin-kit` | [Admin Kit](references/admin-kit/guide.md) |
-| 管理员 Cookie 登录和会话界面 | `@dwydev/auth-web` | [Auth Web](references/auth-web/guide.md) |
+| 管理后台装配、布局与分页列表 | `@dwydev/eadmin` | [EAdmin](references/eadmin/guide.md) |
+| 管理员 Cookie 登录和会话界面 | `@dwydev/eauth` | [EAuth](references/eauth/guide.md) |
 
-采用 DWY 管理后台方案的项目，按 [基础包复用约定](references/dwy-vue-base-lib.md)使用 Admin Kit 装配后台，使用 EUI 实现已有基础控件。其他场景按已采用的包和任务选读。组合使用时核对各包的 peerDependencies、公开子入口、样式和根 Provider。产品路由、账户策略、权限与业务状态仍归宿主。
+采用 DWY 管理后台方案的项目，按 [基础包复用约定](references/dwy-vue-base-lib.md)使用 EAdmin 装配后台，使用 EUI 实现已有基础控件。其他场景按已采用的包和任务选读。组合使用时核对各包的 peerDependencies、公开子入口、样式和根 Provider。产品路由、账户策略、权限与业务状态仍归宿主。
 
 通用 Vue 开发使用 `dwy-vue-development`，团队构建和样式约定使用 `dwy-vue-stack`，分层使用 `dwy-vue-architecture`。
 

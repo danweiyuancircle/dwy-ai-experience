@@ -1,4 +1,9 @@
-# @dwydev/auth-web
+# @dwydev/eauth
+
+## 0.3.0 - 2026-12-13
+
+- 破坏性变更：前端管理员认证库更名为 EAuth。把依赖与导入从 `@dwydev/auth-web` 改为 `@dwydev/eauth`，登录组件及 Cookie 会话接口不变。
+- Playground 文档入口改为 `#/eauth`，后端认证包保持独立。
 
 ## 0.2.0 - 2026-12-06
 

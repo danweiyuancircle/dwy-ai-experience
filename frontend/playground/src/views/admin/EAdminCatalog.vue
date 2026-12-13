@@ -10,7 +10,7 @@ import { adminExamples } from '../../data/admin-catalog'
         <ETypography variant="small" as="h2" class="py-2">{{ example.group }}</ETypography>
         <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,15rem),1fr))] gap-1">
           <EButton v-for="([title], name) in example.components" :key="name" class="justify-start" as-child size="sm" variant="ghost">
-            <RouterLink :to="'/admin-kit/' + name">{{ title }} <code class="text-xs text-muted-foreground">{{ name }}</code></RouterLink>
+            <RouterLink :to="'/eadmin/' + name">{{ title }} <code class="text-xs text-muted-foreground">{{ name }}</code></RouterLink>
           </EButton>
         </div>
         <EButton variant="outline" size="sm" as-child>

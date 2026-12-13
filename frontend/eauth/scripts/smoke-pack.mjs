@@ -6,14 +6,14 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)))
-const temporary = mkdtempSync(join(tmpdir(), 'auth-web-tgz-smoke-'))
+const temporary = mkdtempSync(join(tmpdir(), 'eauth-tgz-smoke-'))
 try {
   execFileSync('pnpm', ['pack', '--pack-destination', temporary], { cwd: root, stdio: 'pipe' })
   const name = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version
   writeFileSync(join(temporary, 'package.json'), JSON.stringify({
-    name: 'auth-web-consumer-smoke', private: true, type: 'module',
+    name: 'eauth-consumer-smoke', private: true, type: 'module',
     dependencies: {
-      '@dwydev/auth-web': `file:./dwydev-auth-web-${name}.tgz`,
+      '@dwydev/eauth': `file:./dwydev-eauth-${name}.tgz`,
       '@dwydev/eui': '2.7.1', 'vue': '3.5.32', 'lucide-vue-next': '1.0.0',
     },
   }, null, 2))

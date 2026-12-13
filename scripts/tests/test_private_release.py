@@ -39,8 +39,8 @@ class PrivateReleaseTests(unittest.TestCase):
         workflows = {
             "publish-eui.yml": "npm publish --access public",
             "publish-ekit.yml": "npm publish --access public",
-            "publish-admin.yml": "npm publish --access public",
-            "publish-auth-web.yml": "npm publish --access public",
+            "publish-eadmin.yml": "npm publish --access public",
+            "publish-eauth.yml": "npm publish --access public",
             "publish-cli.yml": "npm publish --access public",
             "publish-eapi.yml": "pypa/gh-action-pypi-publish@",
             "publish-auth.yml": "pypa/gh-action-pypi-publish@",

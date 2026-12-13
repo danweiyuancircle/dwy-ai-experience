@@ -247,10 +247,10 @@ importers:
 
   frontend/playground:
     dependencies:
-      '@dwydev/admin-kit':
+      '@dwydev/eadmin':
         specifier: workspace:^
         version: link:../eadmin
-      '@dwydev/auth-web':
+      '@dwydev/eauth':
         specifier: workspace:^
         version: link:../eauth
       '@dwydev/ekit':

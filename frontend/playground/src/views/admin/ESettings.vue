@@ -23,7 +23,7 @@ export const displayName = computed(() => saved.value.name)
 </script>
 
 <script setup lang="ts">
-import { EAccountSummary, ESettingsRow } from '@dwydev/admin-kit/components'
+import { EAccountSummary, ESettingsRow } from '@dwydev/eadmin/components'
 import { useMessage } from '@dwydev/eui'
 
 const formId = useId()

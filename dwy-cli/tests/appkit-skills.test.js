@@ -30,7 +30,7 @@ test('Python 和 Vue 基础库仅保留统一入口，接入资料随安装分�
   }
   for (const [name, documents] of [
     ['dwy-python-appkit', ['eapi/guide.md', 'eapi/v0/breaking.md', 'auth/v0/0.2.0.md', 'payment/v0/0.3.0.md']],
-    ['dwy-vue-appkit', ['eui/guide.md', 'eui/v2/breaking.md', 'ekit/guide.md', 'admin-kit/v0/0.3.0.md']],
+    ['dwy-vue-appkit', ['eui/guide.md', 'eui/v2/breaking.md', 'ekit/guide.md', 'eadmin/v0/0.3.0.md']],
   ]) {
     const skill = skills.find(item => item.name === name)
     assert.ok(skill, `缺少 ${name}`)

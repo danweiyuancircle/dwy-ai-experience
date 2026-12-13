@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { createSSRApp, h } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 import { EConfigProvider } from '@dwydev/eui'
-import { EAdminLogin, createAdminAuthApi, createAdminSession } from '@dwydev/auth-web'
+import { EAdminLogin, createAdminAuthApi, createAdminSession } from '@dwydev/eauth'
 
 globalThis.location = new URL('https://console.example.invalid/admin/')
 const requests = []

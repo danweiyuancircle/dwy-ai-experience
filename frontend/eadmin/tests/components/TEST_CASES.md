@@ -32,6 +32,6 @@ EAdminShell 无障碍用例同时核对默认全宽和窄版页头、正文共�
 | `frontend/eadmin/tests/components/status/EStatusBadge.test.ts` | 用描边徽章加上对应档的类；开着和完成走生效色，关掉走停用色，未完成走待办色 |
 | `frontend/eadmin/tests/components/overview-card/EOverviewCard.eui.test.ts` | 保留 App Cloud 既有 EOverviewCard 组件出口；真实 EUI 静态卡展示内容和图标；真实 RouterLink 导航与默认内容 |
 
-运行命令：`pnpm --filter @dwydev/admin-kit test`。真实制品、类型与消费方验收由包级验证另行覆盖。
+运行命令：`pnpm --filter @dwydev/eadmin test`。真实制品、类型与消费方验收由包级验证另行覆盖。
 
 `frontend/eadmin/tests/components/EAdminShell.accessibility.test.ts` 验证滚动区为焦点环留出等量内边距与负外边距，侧栏折叠后首页链接仍有系统名称与首页用途；未配置 logo 时，链接和非链接品牌区均显示成熟图标作为可见入口。

@@ -1,15 +1,17 @@
-# @dwydev/admin-kit
+# @dwydev/eadmin
+
+EAdmin 0.7.0 起使用新包名。升级时将依赖、导入、样式和扫描路径中的 `@dwydev/admin-kit` 全部替换为 `@dwydev/eadmin`。
 
 Vue 3 **管理框架与通用组合组件**：模块装配菜单与路由，统一壳布局、页头、面包屑、列表状态和管理页面展示。不读取产品 API、store 或领域模型。
 
-在 Playground 的「管理系统」中选择组件，可运行示例、查看源码并跳转到完整后台。0.6.0 新增的 `EListToolbar`、`EAccountSummary` 和 `ESettingsRow` 从 `@dwydev/admin-kit/components` 导入，分别用于列表查询与下拉筛选、账号摘要和单项设置。业务数据和保存逻辑由调用方提供。
+在 Playground 的「管理系统」中选择组件，可运行示例、查看源码并跳转到完整后台。`EListToolbar`、`EAccountSummary` 和 `ESettingsRow` 从 `@dwydev/eadmin/components` 导入，分别用于列表查询与下拉筛选、账号摘要和单项设置。业务数据和保存逻辑由调用方提供。
 
 视觉底座用 [`@dwydev/eui`](https://www.npmjs.com/package/@dwydev/eui) 的 `EAdminLayout`，**不并入 eui**（eui 只提供 UI 原语）。
 
 ## 安装
 
 ```bash
-pnpm add @dwydev/admin-kit
+pnpm add @dwydev/eadmin
 # peers
 pnpm add vue vue-router @dwydev/eui @dwydev/ekit lucide-vue-next
 ```
@@ -17,7 +19,7 @@ pnpm add vue vue-router @dwydev/eui @dwydev/ekit lucide-vue-next
 宿主需接入 eui theme（`@dwydev/eui/theme`）与 Tailwind。若 shell 类名未生效，把 content 扫到：
 
 ```txt
-./node_modules/@dwydev/admin-kit/dist/**/*.{js,mjs}
+./node_modules/@dwydev/eadmin/dist/**/*.{js,mjs}
 ```
 
 ### Vite 跨仓联调注意（file: / 源码 alias）
@@ -38,7 +40,7 @@ resolve: {
 ## 快速接入（壳组件模式，适合营销 + 控制台共存）
 
 ```ts
-import { createAdminShell, defineAdminModule, asMenuIcon, EAdminShell } from '@dwydev/admin-kit'
+import { createAdminShell, defineAdminModule, asMenuIcon, EAdminShell } from '@dwydev/eadmin'
 import { LayoutDashboard } from 'lucide-vue-next'
 
 export const appShell = createAdminShell({
@@ -104,12 +106,12 @@ export const appShell = createAdminShell({
 
 ## 通用管理组件
 
-0.6.0 配合 EUI ^2.8.0 和 EKit ^0.9.0 或 ^0.10.0 使用。单列设置页在路由设置 `meta.pageWidth: 'narrow'`，页头与正文一同居中。列表默认全宽，分页表格在有明确高度的父容器内可固定表头。无排序、展开需求的列表可用 `mobileLayout="stack"` 在窄屏展示卡片。
+0.7.0 配合 EUI ^2.8.0 和 EKit ^0.9.0 或 ^0.10.0 使用。单列设置页在路由设置 `meta.pageWidth: 'narrow'`，页头与正文一同居中。列表默认全宽，分页表格在有明确高度的父容器内可固定表头。无排序、展开需求的列表可用 `mobileLayout="stack"` 在窄屏展示卡片。
 
 ```ts
-import { EPageTable, ERecordSearch, ERequestFeedback, EConfigFieldControl } from '@dwydev/admin-kit/components'
-import { usePagedList } from '@dwydev/admin-kit/composables'
-import { STATUS_TONE } from '@dwydev/admin-kit/status/tone'
+import { EPageTable, ERecordSearch, ERequestFeedback, EConfigFieldControl } from '@dwydev/eadmin/components'
+import { usePagedList } from '@dwydev/eadmin/composables'
+import { STATUS_TONE } from '@dwydev/eadmin/status/tone'
 ```
 
 `components` 还提供总览/统计卡、记录详情/代码/省略/日期展示、状态徽章、筛选器、图表容器及确认执行。图表容器不引入 Plotly。密码字段和产品领域页面不在本包内。
@@ -118,9 +120,9 @@ import { STATUS_TONE } from '@dwydev/admin-kit/status/tone'
 
 ```css
 @import '@dwydev/eui/theme';
-@import '@dwydev/admin-kit/style.css';
+@import '@dwydev/eadmin/style.css';
 @source '../node_modules/@dwydev/eui/dist/**/*.js';
-@source '../node_modules/@dwydev/admin-kit/dist/**/*.js';
+@source '../node_modules/@dwydev/eadmin/dist/**/*.js';
 ```
 
 扫描路径以宿主 CSS 文件为基准。产品已有相应配置时只调整路径，不重复加载主题。
@@ -165,7 +167,7 @@ pnpm --dir frontend/eadmin build
 pnpm --dir frontend/eadmin smoke:pack
 ```
 
-smoke 将本轮实际 admin-kit/EUI/ekit tgz 安装到干净目录，检查根/子入口、类型、分页生命周期和 Vite 打包后的真实 EUI SSR；不依赖源码 alias 或共享仓库外的私有产物。它验证 Vue/Vite 消费模式，不承诺现有 ekit 可由原生 Node 无打包直接加载。其他固定依赖从官方 npm registry 安装，冷缓存需要网络。
+smoke 将本轮实际 eadmin/EUI/ekit tgz 安装到干净目录，检查根/子入口、类型、分页生命周期和 Vite 打包后的真实 EUI SSR；不依赖源码 alias 或共享仓库外的私有产物。它验证 Vue/Vite 消费模式，不承诺现有 ekit 可由原生 Node 无打包直接加载。其他固定依赖从官方 npm registry 安装，冷缓存需要网络。
 
 两产品可暂保留 `@dwy/components` 转出口；本地准备脚本将本包 tgz 复制到各自 `.shared-packages`，不把临时绝对路径写进 package/lock。正式 registry 接入在另行发行后切换，制品验收通过不表示已经发布。
 

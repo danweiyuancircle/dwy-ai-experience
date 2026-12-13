@@ -1,5 +1,5 @@
 /**
- * @dwydev/admin-kit 库构建
+ * @dwydev/eadmin 库构建
  * 对齐 eui：ES + preserveModules + vue + dts；peer 全部 external。
  */
 import { resolve } from 'node:path'
@@ -18,7 +18,7 @@ export default defineConfig({
       // 声明诊断不能只打印后仍报告 build 成功，否则消费方才会发现丢类型。
       afterDiagnostic(diagnostics) {
         if (diagnostics.some(diagnostic => diagnostic.category === DiagnosticCategory.Error)) {
-          throw new Error('admin-kit declaration generation failed')
+          throw new Error('eadmin declaration generation failed')
         }
       },
     }),

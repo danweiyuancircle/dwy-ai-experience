@@ -13,4 +13,4 @@ description: 开发、修改、测试或排查 Vue 应用、组件及组合式�
 - [常见问题](references/dwy-vue-pitfalls.md)按实际使用的 Vue 版本和工具查阅。
 - 涉及模块边界和依赖方向时使用 `dwy-vue-architecture`。
 - 项目明确采用 DWY 团队 Vue 技术栈，或用户指定该规范时，使用 `dwy-vue-stack`。已有某个技术栈依赖只说明该依赖可用。
-- 涉及项目已接入或明确选用的 EUI、EKIT、Admin Kit 或 Auth Web 时，使用 `dwy-vue-appkit`。
+- 涉及项目已接入或明确选用的 EUI、EKIT、EAdmin 或 EAuth 时，使用 `dwy-vue-appkit`。

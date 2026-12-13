@@ -24,7 +24,7 @@ const demo = computed(() => defineAsyncComponent(views[viewPath.value]))
 <template>
   <div v-if="scene" :key="name" class="mx-auto max-w-5xl space-y-4">
     <ETypography as="h1" variant="h3" class="break-words">{{ scene.components[name][0] }} · {{ name }}</ETypography>
-    <code class="block break-words text-sm">import { {{ name }} } from '@dwydev/admin-kit{{ scene.view === 'AdminDemoHost' ? '' : '/components' }}'</code>
+    <code class="block break-words text-sm">import { {{ name }} } from '@dwydev/eadmin{{ scene.view === 'AdminDemoHost' ? '' : '/components' }}'</code>
     <ETypography variant="muted">{{ scene.components[name][1] }}</ETypography>
     <EDemoBlock page title="交互示例" :code="examples[viewPath]">
       <template #actions>
@@ -38,5 +38,5 @@ const demo = computed(() => defineAsyncComponent(views[viewPath.value]))
       <pre class="mt-3 overflow-auto rounded-md bg-muted p-4 text-sm"><code>{{ source }}</code></pre>
     </details>
   </div>
-  <RouterLink v-else to="/admin-kit">返回管理系统目录</RouterLink>
+  <RouterLink v-else to="/eadmin">返回管理系统目录</RouterLink>
 </template>

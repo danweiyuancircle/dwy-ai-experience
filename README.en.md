@@ -16,8 +16,8 @@ A public source monorepo for shared libraries and development tools, with public
 | `backend/packages/eauth/` | `dwy-auth`: application authentication and separate admin sessions |
 | `frontend/eui/` | `@dwydev/eui`: Vue components |
 | `frontend/ekit/` | `@dwydev/ekit`: frontend utilities |
-| `frontend/eadmin/` | `@dwydev/admin-kit`: administrator application framework |
-| `frontend/eauth/` | `@dwydev/auth-web`: Web authentication and Cookie sessions |
+| `frontend/eadmin/` | `@dwydev/eadmin`: administrator application framework |
+| `frontend/eauth/` | `@dwydev/eauth`: Web authentication and Cookie sessions |
 | `frontend/playground/` | Documentation and component demos |
 | `apple/` | AppleAppKit: iOS/macOS frameworks, authentication, tests, and templates |
 | `ci/`, `scripts/`, `.github/` | Shared validation and build/release tooling |

@@ -6,11 +6,11 @@ const router = createRouter({
     { path: '/', component: () => import('./views/HomeView.vue') },
     { path: '/design', component: () => import('./views/EDesignGuide.vue') },
     { path: '/guidelines', component: () => import('./views/EGuidelines.vue') },
-    { path: '/admin-kit', component: () => import('./views/admin/EAdminGuide.vue') },
-    { path: '/admin-kit/:component', component: () => import('./views/admin/EAdminDoc.vue') },
+    { path: '/eadmin', component: () => import('./views/admin/EAdminGuide.vue') },
+    { path: '/eadmin/:component', component: () => import('./views/admin/EAdminDoc.vue') },
     { path: '/templates', component: () => import('./views/admin/ETemplates.vue') },
     { path: '/scenarios', component: () => import('./views/admin/ERecordScenario.vue') },
-    { path: '/auth-web', component: () => import('./views/EAuthGuide.vue') },
+    { path: '/eauth', component: () => import('./views/EAuthGuide.vue') },
     { path: '/ekit/file', component: () => import('./views/core/EFileTools.vue') },
     { path: '/ekit/masking', component: () => import('./views/core/EMaskingTools.vue') },
     { path: '/ekit/qs', component: () => import('./views/core/EQueryTools.vue') },
@@ -139,7 +139,7 @@ const router = createRouter({
     { path: '/eapi/tasks', component: () => import('./views/backend/TasksDoc.vue') },
     { path: '/eapi/email', component: () => import('./views/backend/EmailProviderDoc.vue') },
 
-    // @dwydev/admin-kit 全屏预览（meta.bare 隐藏门户 chrome）
+    // @dwydev/eadmin 全屏预览（meta.bare 隐藏门户 chrome）
     {
       path: '/admin',
       component: () => import('./views/admin/AdminDemoHost.vue'),

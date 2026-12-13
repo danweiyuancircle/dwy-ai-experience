@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.0 - 2026-12-13
+
+- 破坏性变更：前端管理框架更名为 EAdmin。将依赖、导入、样式及 Tailwind 扫描路径中的 `@dwydev/admin-kit` 替换为 `@dwydev/eadmin`，保留原子路径和组件名。
+- Playground 文档入口改为 `#/eadmin`，整合示例继续使用 `#/admin/dashboard`。
+
 ## 0.6.0 - 2026-12-13
 
 - ERecordEllipsis 外部样式应用于触发文字，提示层样式用 tooltipClass，避免长文本撑宽表格。

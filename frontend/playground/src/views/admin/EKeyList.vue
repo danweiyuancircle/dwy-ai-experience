@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { EListToolbar, EPageTable, ERecordCode, EStatusBadge } from '@dwydev/admin-kit/components'
+import { EListToolbar, EPageTable, ERecordCode, EStatusBadge } from '@dwydev/eadmin/components'
 
 const columns = [{ key: 'name', title: '用途' }, { key: 'id', title: '标识' }, { key: 'active', title: '状态' }, { key: 'action', title: '操作' }]
 const keys = ref([

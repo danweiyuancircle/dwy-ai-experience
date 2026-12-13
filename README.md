@@ -17,8 +17,8 @@
 | `backend/packages/eauth/` | `dwy-auth`：应用认证与独立管理员会话 |
 | `frontend/eui/` | `@dwydev/eui`：Vue 组件库 |
 | `frontend/ekit/` | `@dwydev/ekit`：前端工具库 |
-| `frontend/eadmin/` | `@dwydev/admin-kit`：管理端基础框架 |
-| `frontend/eauth/` | `@dwydev/auth-web`：网页认证组件与 Cookie 会话 |
+| `frontend/eadmin/` | `@dwydev/eadmin`：管理端基础框架 |
+| `frontend/eauth/` | `@dwydev/eauth`：网页认证组件与 Cookie 会话 |
 | `frontend/playground/` | 文档与组件演示站 |
 | `apple/` | AppleAppKit：iOS/macOS 框架、客户端认证、测试与模板 |
 | `ci/`、`scripts/`、`.github/` | 跨包验证与构建发布工具 |

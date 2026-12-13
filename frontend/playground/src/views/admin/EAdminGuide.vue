@@ -12,13 +12,13 @@ import ERecords from './ERecordScenario.vue'
 
 <template>
   <div class="max-w-5xl space-y-4">
-    <ETypography variant="h3" as="h1">管理系统 · Admin Kit</ETypography>
+    <ETypography variant="h3" as="h1">管理系统 · EAdmin</ETypography>
     <nav class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
       <EButton as-child><RouterLink to="/admin/dashboard">打开完整后台</RouterLink></EButton>
       <RouterLink to="/admin/components" class="underline">管理组件索引</RouterLink>
       <RouterLink to="/admin/config" class="underline">配置中心</RouterLink>
       <RouterLink to="/templates" class="underline">分页列表、数据分析与设置模板</RouterLink>
-      <RouterLink to="/auth-web" class="underline">管理员登录</RouterLink>
+      <RouterLink to="/eauth" class="underline">管理员登录</RouterLink>
     </nav>
     <ETypography variant="muted">点击组件查看交互、用法与源码。当前工作区共 {{ adminExamples.reduce((count, scene) => count + Object.keys(scene.components).length, 0) }} 个管理组件。</ETypography>
     <div class="divide-y rounded-xl border">
@@ -26,7 +26,7 @@ import ERecords from './ERecordScenario.vue'
         <ETypography variant="small" class="py-2">{{ example.group }}</ETypography>
         <div class="flex flex-wrap gap-1">
           <EButton v-for="([title], name) in example.components" :key="name" variant="ghost" size="sm" as-child>
-            <RouterLink :to="'/admin-kit/' + name">{{ title }}</RouterLink>
+            <RouterLink :to="'/eadmin/' + name">{{ title }}</RouterLink>
           </EButton>
         </div>
       </div>

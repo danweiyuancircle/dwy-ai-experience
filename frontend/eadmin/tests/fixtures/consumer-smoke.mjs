@@ -4,17 +4,17 @@ import { readFileSync } from 'node:fs'
 import { createSSRApp, effectScope, h } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 import { EConfigProvider } from '@dwydev/eui'
-import { EAdminShell, createAdminShell } from '@dwydev/admin-kit'
-import { EPageTable, ERequestFeedback, ERecordCode } from '@dwydev/admin-kit/components'
-import { usePagedList } from '@dwydev/admin-kit/composables'
-import { usePagedList as compatibleList } from '@dwydev/admin-kit/paged-list'
-import { STATUS_TONE } from '@dwydev/admin-kit/status/tone'
+import { EAdminShell, createAdminShell } from '@dwydev/eadmin'
+import { EPageTable, ERequestFeedback, ERecordCode } from '@dwydev/eadmin/components'
+import { usePagedList } from '@dwydev/eadmin/composables'
+import { usePagedList as compatibleList } from '@dwydev/eadmin/paged-list'
+import { STATUS_TONE } from '@dwydev/eadmin/status/tone'
 
 assert.equal(typeof EAdminShell, 'object')
 assert.equal(createAdminShell({ title: 'Consumer', modules: [] }).shellProps.title, 'Consumer')
 assert.equal(compatibleList, usePagedList)
 assert.ok(STATUS_TONE)
-assert.ok(readFileSync(new URL(import.meta.resolve('@dwydev/admin-kit/style.css')), 'utf8').length > 0)
+assert.ok(readFileSync(new URL(import.meta.resolve('@dwydev/eadmin/style.css')), 'utf8').length > 0)
 const scope = effectScope()
 let finish
 const list = scope.run(() => usePagedList({
@@ -39,4 +39,4 @@ const html = await renderToString(createSSRApp({
 }))
 assert.ok(html.includes('Consumer row'))
 assert.ok(html.includes('artifact-record'))
-console.log('fresh admin-kit tgz: root/subpaths + lifecycle + real EUI SSR passed')
+console.log('fresh eadmin tgz: root/subpaths + lifecycle + real EUI SSR passed')

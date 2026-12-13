@@ -8,8 +8,8 @@
     "test": "node --test tests/*.test.mjs"
   },
   "dependencies": {
-    "@dwydev/admin-kit": "workspace:^",
-    "@dwydev/auth-web": "workspace:^",
+    "@dwydev/eadmin": "workspace:^",
+    "@dwydev/eauth": "workspace:^",
     "@dwydev/ekit": "workspace:^",
     "@dwydev/eui": "workspace:^",
     "@unovis/ts": "1.8.1",

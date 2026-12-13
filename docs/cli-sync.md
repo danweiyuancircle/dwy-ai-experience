@@ -14,7 +14,7 @@ source <(dwy completion zsh)
 
 ## 基础库 Skills
 
-Python 基础库统一选择 `dwy-python-appkit`，覆盖 EAPI、认证、支付、通知和设备指纹；Vue 基础库统一选择 `dwy-vue-appkit`，覆盖 EUI、EKIT、Admin Kit 和 Auth Web。各包接入资料及版本记录在入口的 `references/` 下，按任务读取，不再逐包选择 Skill，也不要求安装全部基础包。
+Python 基础库统一选择 `dwy-python-appkit`，覆盖 EAPI、认证、支付、通知和设备指纹；Vue 基础库统一选择 `dwy-vue-appkit`，覆盖 EUI、EKIT、EAdmin 和 EAuth。各包接入资料及版本记录在入口的 `references/` 下，按任务读取，不再逐包选择 Skill，也不要求安装全部基础包。
 
 入口更新不等于项目依赖升级；使用时逐包核对实际来源、版本/提交与公开 API。用 `dwy refresh` 清理旧模板中的受管入口，用 `dwy sync` 选择需要启用的新入口。
 

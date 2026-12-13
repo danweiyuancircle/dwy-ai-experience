@@ -1,9 +1,9 @@
-name: Publish Auth Web to npm
+name: Publish EAdmin to npm
 
 on:
   push:
     tags:
-      - '@dwydev/auth-web@*'
+      - '@dwydev/eadmin@*'
 
 jobs:
   publish:
@@ -33,7 +33,7 @@ jobs:
 
       - name: Verify tag matches package version
         id: verify
-        working-directory: frontend/eauth
+        working-directory: frontend/eadmin
         run: |
           PKG_NAME=$(node -p "require('./package.json').name")
           PKG_VERSION=$(node -p "require('./package.json').version")
@@ -50,14 +50,39 @@ jobs:
           echo "release_name=$PKG_NAME@$PKG_VERSION" >> "$GITHUB_OUTPUT"
           echo "package_version=$PKG_VERSION" >> "$GITHUB_OUTPUT"
 
+      - name: Build release notes
+        working-directory: frontend/eadmin
+        run: |
+          python3 ../../.github/scripts/extract_changelog_section.py \
+            CHANGELOG.md \
+            "${{ steps.verify.outputs.package_version }}" \
+            "${{ steps.verify.outputs.release_name }}" \
+            > ../../.github/release-body-admin.md
+
+      # peer 依赖 eui 在 monorepo 内，先保证能 resolve 再打包 EAdmin
       - name: Test
         run: |
           pnpm --dir frontend/eui build
-          pnpm --dir frontend/eauth test
+          pnpm --dir frontend/ekit build
+          pnpm --dir frontend/eadmin test
 
       - name: Build
-        run: pnpm --dir frontend/eauth build
+        run: pnpm --dir frontend/eadmin build
+
+      - name: Verify published EUI dependency
+        working-directory: frontend/eadmin
+        run: |
+          EUI_RANGE=$(node -p "require('./package.json').peerDependencies['@dwydev/eui']")
+          npm view "@dwydev/eui@$EUI_RANGE" version --registry=https://registry.npmjs.org/
 
       - name: Publish
-        working-directory: frontend/eauth
+        working-directory: frontend/eadmin
         run: npm publish --access public
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: ${{ steps.verify.outputs.release_name }}
+          draft: false
+          body_path: .github/release-body-admin.md

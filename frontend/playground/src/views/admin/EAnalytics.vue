@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { ELineChart } from '@dwydev/eui/charts'
-import { EChartCard, EPageTable, ERecordMetric, ESegmentedFilter } from '@dwydev/admin-kit/components'
+import { EChartCard, EPageTable, ERecordMetric, ESegmentedFilter } from '@dwydev/eadmin/components'
 
 defineProps<{
   /** 概览仅展示趋势，统计页同时提供每日明细。 */

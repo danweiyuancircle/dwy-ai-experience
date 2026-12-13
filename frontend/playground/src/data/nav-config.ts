@@ -25,8 +25,8 @@ export interface ModuleConfig {
 export const libraries = [
   { name: 'EUI 组件', path: '/eui', description: '表单、表格与交互控件' },
   { name: 'EKit 工具', path: '/ekit', description: '请求、存储与数据格式化' },
-  { name: 'Admin Kit', path: '/admin-kit', description: '后台布局、菜单与分页', keywords: 'createAdminShell defineAdminModule usePagedList confirmThen' },
-  { name: 'Auth Web', path: '/auth-web', description: '管理员登录与会话', keywords: 'EAdminLogin createAdminAuthApi createAdminSession' },
+  { name: 'EAdmin', path: '/eadmin', description: '后台布局、菜单与分页', keywords: 'createAdminShell defineAdminModule usePagedList confirmThen' },
+  { name: 'EAuth', path: '/eauth', description: '管理员登录与会话', keywords: 'EAdminLogin createAdminAuthApi createAdminSession' },
 ] as const
 
 /** 模板路径可在文档和完整后台之间切换。 */
@@ -366,7 +366,7 @@ const sections: ModuleConfig[] = [
 export const libraryGroups = sections
   .filter(section => ['eui', 'ekit', 'admin'].includes(section.key))
   .flatMap(section => section.categories.map(category => ({
-    scope: section.key === 'admin' ? '/admin-kit' : section.prefix,
+    scope: section.key === 'admin' ? '/eadmin' : section.prefix,
     title: category.title,
     items: category.items.filter(item => item.path !== section.prefix && item.path !== '/eui/integration'),
   })))
@@ -391,20 +391,20 @@ export const modules: ModuleConfig[] = [
     ],
   },
   {
-    key: 'management', label: '管理系统', prefix: '/admin-kit',
+    key: 'management', label: '管理系统', prefix: '/eadmin',
     categories: [
       { title: '开始', items: [
-        { name: '管理系统概览', path: '/admin-kit' },
+        { name: '管理系统概览', path: '/eadmin' },
         { name: '完整后台', path: '/admin/dashboard' },
         { name: '全部组件', path: '/admin/components' },
       ] },
       ...adminExamples.map(example => ({
         title: example.group,
         items: Object.entries(example.components).map(([name, [label]]) => ({
-          name: label, path: '/admin-kit/' + name, keywords: name,
+          name: label, path: '/eadmin/' + name, keywords: name,
         })),
       })),
-      { title: '集成示例', items: libraryGroups.filter(group => group.scope === '/admin-kit')
+      { title: '集成示例', items: libraryGroups.filter(group => group.scope === '/eadmin')
         .flatMap(group => group.items).filter(item => !['/admin/dashboard', '/admin/components'].includes(item.path)) },
     ],
   },

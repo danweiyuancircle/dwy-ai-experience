@@ -2,7 +2,7 @@
 import { ref, useId } from 'vue'
 import { z } from 'zod'
 import { useMessage, useMessageBox } from '@dwydev/eui'
-import { confirmThen, EConfigFieldControl, ESettingsRow, type ConfigFieldSpec } from '@dwydev/admin-kit/components'
+import { confirmThen, EConfigFieldControl, ESettingsRow, type ConfigFieldSpec } from '@dwydev/eadmin/components'
 import { formatFileSize } from '@dwydev/ekit'
 
 defineProps<{

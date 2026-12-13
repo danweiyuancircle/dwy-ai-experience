@@ -10,11 +10,11 @@ const source = path => readFileSync(new URL('../src/' + path, import.meta.url), 
 const paths = modules.flatMap(m => m.categories.flatMap(c => c.items.map(i => i.path)))
 
 test('前端四个库和完整后台共享导航，保留独立服务端入口', () => {
-  for (const path of ['/', '/eui', '/ekit', '/auth-web', '/admin/dashboard']) {
+  for (const path of ['/', '/eui', '/ekit', '/eauth', '/admin/dashboard']) {
     assert.equal(getActiveModuleKey(path), 'frontend')
     assert.ok(paths.includes(path), path)
   }
-  assert.equal(getActiveModuleKey('/admin-kit'), 'management')
+  assert.equal(getActiveModuleKey('/eadmin'), 'management')
   assert.equal(getActiveModuleKey('/eapi'), 'eapi')
 })
 
@@ -62,8 +62,8 @@ test('每个管理组件都有独立文档、真实示例和集成路由', async
     assert.ok(views.includes(example.view + '.vue'), example.view)
     assert.ok(router.includes("path: '" + example.preview.slice('/admin/'.length) + "'"), example.preview)
     for (const name of Object.keys(example.components)) {
-      assert.ok(paths.includes('/admin-kit/' + name), name)
-      assert.equal(search(name)[0]?.path, '/admin-kit/' + name)
+      assert.ok(paths.includes('/eadmin/' + name), name)
+      assert.equal(search(name)[0]?.path, '/eadmin/' + name)
     }
   }
 })

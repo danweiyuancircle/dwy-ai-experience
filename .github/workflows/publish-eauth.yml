@@ -1,9 +1,9 @@
-name: Publish Admin to npm
+name: Publish EAuth to npm
 
 on:
   push:
     tags:
-      - '@dwydev/admin-kit@*'
+      - '@dwydev/eauth@*'
 
 jobs:
   publish:
@@ -33,7 +33,7 @@ jobs:
 
       - name: Verify tag matches package version
         id: verify
-        working-directory: frontend/eadmin
+        working-directory: frontend/eauth
         run: |
           PKG_NAME=$(node -p "require('./package.json').name")
           PKG_VERSION=$(node -p "require('./package.json').version")
@@ -51,32 +51,24 @@ jobs:
           echo "package_version=$PKG_VERSION" >> "$GITHUB_OUTPUT"
 
       - name: Build release notes
-        working-directory: frontend/eadmin
+        working-directory: frontend/eauth
         run: |
           python3 ../../.github/scripts/extract_changelog_section.py \
             CHANGELOG.md \
             "${{ steps.verify.outputs.package_version }}" \
             "${{ steps.verify.outputs.release_name }}" \
-            > ../../.github/release-body-admin.md
+            > ../../.github/release-body-eauth.md
 
-      # peer 依赖 eui 在 monorepo 内，先保证能 resolve 再打包 Admin Kit
       - name: Test
         run: |
           pnpm --dir frontend/eui build
-          pnpm --dir frontend/ekit build
-          pnpm --dir frontend/eadmin test
+          pnpm --dir frontend/eauth test
 
       - name: Build
-        run: pnpm --dir frontend/eadmin build
-
-      - name: Verify published EUI dependency
-        working-directory: frontend/eadmin
-        run: |
-          EUI_RANGE=$(node -p "require('./package.json').peerDependencies['@dwydev/eui']")
-          npm view "@dwydev/eui@$EUI_RANGE" version --registry=https://registry.npmjs.org/
+        run: pnpm --dir frontend/eauth build
 
       - name: Publish
-        working-directory: frontend/eadmin
+        working-directory: frontend/eauth
         run: npm publish --access public
 
       - name: Create GitHub Release
@@ -85,4 +77,4 @@ jobs:
           tag_name: ${{ github.ref_name }}
           name: ${{ steps.verify.outputs.release_name }}
           draft: false
-          body_path: .github/release-body-admin.md
+          body_path: .github/release-body-eauth.md

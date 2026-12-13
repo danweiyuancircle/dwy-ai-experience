@@ -1,7 +1,7 @@
 /** 在独立安装环境编译公开合同，防止只输出 JS 或把泛型退化为 any。 */
-import { usePagedList, type PagedListOptions, type PagedListRequest } from '@dwydev/admin-kit/composables'
-import { EAccountSummary, ESettingsRow, EListToolbar, EPageTable, type ConfigFieldSpec } from '@dwydev/admin-kit/components'
-import { usePagedList as compatibleList } from '@dwydev/admin-kit/paged-list'
+import { usePagedList, type PagedListOptions, type PagedListRequest } from '@dwydev/eadmin/composables'
+import { EAccountSummary, ESettingsRow, EListToolbar, EPageTable, type ConfigFieldSpec } from '@dwydev/eadmin/components'
+import { usePagedList as compatibleList } from '@dwydev/eadmin/paged-list'
 
 const options: PagedListOptions<number> = {
   fetcher: async ({ page }, request: PagedListRequest) => ({

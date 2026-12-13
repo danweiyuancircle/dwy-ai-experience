@@ -6,7 +6,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)))
-const temporary = mkdtempSync(join(tmpdir(), 'admin-kit-consumer-'))
+const temporary = mkdtempSync(join(tmpdir(), 'eadmin-consumer-'))
 const metadata = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
 try {
   execFileSync('pnpm', ['pack', '--pack-destination', temporary], { cwd: root, stdio: 'pipe' })
@@ -19,9 +19,9 @@ try {
     foundation[info.name] = `file:./dwydev-${directory}-${info.version}.tgz`
   }
   writeFileSync(join(temporary, 'package.json'), JSON.stringify({
-    name: 'admin-kit-consumer-smoke', private: true, type: 'module', packageManager: 'pnpm@10.19.0',
+    name: 'eadmin-consumer-smoke', private: true, type: 'module', packageManager: 'pnpm@10.19.0',
     dependencies: {
-      '@dwydev/admin-kit': `file:./dwydev-admin-kit-${metadata.version}.tgz`,
+      '@dwydev/eadmin': `file:./dwydev-eadmin-${metadata.version}.tgz`,
       ...foundation,
       vue: '3.5.32', 'vue-router': '4.6.4', 'lucide-vue-next': '1.0.0',
       '@vueuse/core': '14.4.0', tailwindcss: '4.2.3', 'vue-sonner': '2.0.9',

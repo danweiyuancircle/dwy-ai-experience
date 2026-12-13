@@ -1,8 +1,8 @@
 先按 [版本与源码定位](../version-resolution.md) 确认项目实际依赖，再读取本资料中的版本说明。
 
-# @dwydev/auth-web
+# @dwydev/eauth
 
-0.2.0 版本更新。登录组件和 Props 改名为 EAdminLogin 和 EAdminLoginProps。
+0.3.0 起前端使用 `@dwydev/eauth`。从 `@dwydev/auth-web` 迁移时同步更新依赖和导入，保留 EAdminLogin 与 EAdminLoginProps。后端认证包不变。
 
 管理员 Cookie 登录表单与会话；宿主提供 EConfigProvider、样式和成功导航。
 

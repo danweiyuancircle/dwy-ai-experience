@@ -10,8 +10,8 @@ import ETemplatePreview from '../components/ETemplatePreview.vue'
 const packages = {
   '/eui': { icon: Box, version: ui },
   '/ekit': { icon: Wrench, version: kit },
-  '/admin-kit': { icon: LayoutDashboard, version: admin },
-  '/auth-web': { icon: ShieldCheck, version: auth },
+  '/eadmin': { icon: LayoutDashboard, version: admin },
+  '/eauth': { icon: ShieldCheck, version: auth },
 }
 </script>
 
@@ -51,7 +51,7 @@ const packages = {
         <RouterLink to="/design">主题配置</RouterLink>
         <RouterLink to="/eui/form">表单校验</RouterLink>
         <RouterLink to="/ekit/request">请求封装</RouterLink>
-        <RouterLink to="/admin-kit">分页查询</RouterLink>
+        <RouterLink to="/eadmin">分页查询</RouterLink>
       </nav>
     </section>
   </div>

@@ -12,11 +12,11 @@ export default defineConfig({
       '@dwydev/eui/motion': resolve(__dirname, '../eui/src/motion/index.ts'),
       '@dwydev/eui': resolve(__dirname, '../eui/src/index.ts'),
       '@dwydev/ekit': resolve(__dirname, '../ekit/src/index.ts'),
-      '@dwydev/auth-web': resolve(__dirname, '../eauth/src/index.ts'),
+      '@dwydev/eauth': resolve(__dirname, '../eauth/src/index.ts'),
       // 开发期直连源码，免先 build admin
-      '@dwydev/admin-kit/components': resolve(__dirname, '../eadmin/src/components/index.ts'),
-      '@dwydev/admin-kit/paged-list': resolve(__dirname, '../eadmin/src/paged-list/index.ts'),
-      '@dwydev/admin-kit': resolve(__dirname, '../eadmin/src/index.ts'),
+      '@dwydev/eadmin/components': resolve(__dirname, '../eadmin/src/components/index.ts'),
+      '@dwydev/eadmin/paged-list': resolve(__dirname, '../eadmin/src/paged-list/index.ts'),
+      '@dwydev/eadmin': resolve(__dirname, '../eadmin/src/index.ts'),
       '@': resolve(__dirname, '../eui/src'),
     },
     // 避免 admin 与 playground 各解析一份 vue-router 导致 inject 丢失

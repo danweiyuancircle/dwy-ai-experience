@@ -58,12 +58,12 @@ neutral（默认）| blue | green | rose | orange | violet | slate
 
 ### 页面结构
 
-后台页头和列表分别复用 Admin Kit 的页头与分页表。直接从公开入口导入。
+后台页头和列表分别复用 EAdmin 的页头与分页表。直接从公开入口导入。
 
 ```vue
 <script setup lang="ts">
-import { EAdminPageHeader } from '@dwydev/admin-kit'
-import { EPageTable } from '@dwydev/admin-kit/components'
+import { EAdminPageHeader } from '@dwydev/eadmin'
+import { EPageTable } from '@dwydev/eadmin/components'
 </script>
 
 <template>
@@ -139,7 +139,7 @@ import { EPageTable } from '@dwydev/admin-kit/components'
 
 ### 表格页
 
-管理系统优先组合 `@dwydev/admin-kit/components` 的 `EPageTable`、`ERecordSearch` 和 `EStatusBadge`。查询控件放 `#toolbar`，页面操作放 `#actions`。将已提交的筛选条件传成 `filtered`，查询失败使用 `ERequestFeedback` 提供重试。下例适用于仅依赖 EUI 的页面。
+管理系统优先组合 `@dwydev/eadmin/components` 的 `EPageTable`、`ERecordSearch` 和 `EStatusBadge`。查询控件放 `#toolbar`，页面操作放 `#actions`。将已提交的筛选条件传成 `filtered`，查询失败使用 `ERequestFeedback` 提供重试。下例适用于仅依赖 EUI 的页面。
 
 ```vue
 <!-- 筛选栏 -->

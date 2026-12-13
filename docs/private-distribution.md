@@ -8,8 +8,8 @@ GitHub 源码仓库 `https://github.com/danweiyuancircle/dwy-ai-experience` 公�
 | --- | --- | --- | --- |
 | `@dwydev/eui` | `frontend/eui/` | `@dwydev/eui@VERSION` | `.github/workflows/publish-eui.yml` |
 | `@dwydev/ekit` | `frontend/ekit/` | `@dwydev/ekit@VERSION` | `.github/workflows/publish-ekit.yml` |
-| `@dwydev/admin-kit` | `frontend/eadmin/` | `@dwydev/admin-kit@VERSION` | `.github/workflows/publish-admin.yml` |
-| `@dwydev/auth-web` | `frontend/eauth/` | `@dwydev/auth-web@VERSION` | `.github/workflows/publish-auth-web.yml` |
+| `@dwydev/eadmin` | `frontend/eadmin/` | `@dwydev/eadmin@VERSION` | `.github/workflows/publish-eadmin.yml` |
+| `@dwydev/eauth` | `frontend/eauth/` | `@dwydev/eauth@VERSION` | `.github/workflows/publish-eauth.yml` |
 | `create-dwy` | `dwy-cli/` | `create-dwy@VERSION` | `.github/workflows/publish-cli.yml` |
 | `dwyeapi` | `backend/` | `dwyeapi@VERSION` | `.github/workflows/publish-eapi.yml` |
 | `dwy-auth` | `backend/packages/eauth/` | `dwy-auth@VERSION` | `.github/workflows/publish-auth.yml` |
@@ -42,7 +42,7 @@ npm 发布继续使用 Trusted Publishing；不添加强制 provenance 参数。
 下面是本轮目标版本的安装命令；通知包正在迁移发布，需完成对应工作流并验证公共 PyPI 后才可使用，不表示已经交付。当前入口、extras 与迁移边界见[通知包](notification-packages.md)。`dwy-webhooks` 已停止新增接入，保留历史 PyPI 版本，不再为本次迁移发布补丁。
 
 ```bash
-pnpm add @dwydev/eui @dwydev/ekit @dwydev/admin-kit @dwydev/auth-web
+pnpm add @dwydev/eui @dwydev/ekit @dwydev/eadmin @dwydev/eauth
 npm install --global create-dwy
 dwy upgrade
 python -m pip install 'dwyeapi[auth,device]==0.13.0' 'dwy-notify==0.4.0'

@@ -20,8 +20,8 @@ Compact instructions for OpenCode sessions working in `dwy-shared`.
 |-----------|-----------------|---------|------|
 | `frontend/eui/` | pnpm | `@dwydev/eui` | Vue 3 component library (~95 components) |
 | `frontend/ekit/` | pnpm | `@dwydev/ekit` | Vue 3 utility library |
-| `frontend/eadmin/` | pnpm | `@dwydev/admin-kit` | Vue 3 administrator framework |
-| `frontend/eauth/` | pnpm | `@dwydev/auth-web` | Administrator login components and Cookie sessions |
+| `frontend/eadmin/` | pnpm | `@dwydev/eadmin` | Vue 3 administrator framework |
+| `frontend/eauth/` | pnpm | `@dwydev/eauth` | Administrator login components and Cookie sessions |
 | `frontend/playground/` | pnpm | — | Docs portal (Vite SPA) |
 | `dwy-cli/` | pnpm | `create-dwy` | CLI scaffold + Claude config sync |
 | `backend/` | uv | `dwyeapi` | FastAPI infrastructure (Python 3.11+) |

@@ -98,7 +98,7 @@ const searchItems: SearchItem[] = [
   { title: 'Menubar 菜单栏', module: 'EUI 组件', path: '/eui/menubar', content: '菜单栏 menubar' },
   { title: 'NavigationMenu 导航菜单', module: 'EUI 组件', path: '/eui/navigation-menu', content: '导航菜单 navigation-menu 顶部' },
   // EKit modules
-  { title: 'Admin 骨架全屏预览', module: 'Admin 骨架', path: '/admin/dashboard', content: '@dwydev/admin-kit EAdminShell 模块装配 侧栏菜单 面包屑 menuFilter' },
+  { title: 'Admin 骨架全屏预览', module: 'Admin 骨架', path: '/admin/dashboard', content: '@dwydev/eadmin EAdminShell 模块装配 侧栏菜单 面包屑 menuFilter' },
   { title: 'request 请求', module: 'EKit 工具', path: '/ekit/request', content: 'createRequest axios plugin tokenPlugin unwrapPlugin refreshTokenPlugin 请求封装' },
   { title: 'storage 存储', module: 'EKit 工具', path: '/ekit/storage', content: 'useStorage localStorage 响应式存储' },
   { title: 'validators 校验', module: 'EKit 工具', path: '/ekit/validators', content: 'isPhone isEmail isIdCard isUrl isRequired 表单校验' },
@@ -122,7 +122,7 @@ const searchItems: SearchItem[] = [
   // CLI
   { title: 'create-dwy', module: 'CLI', path: '/cli/create-dwy', content: 'dwy create dwy sync 项目脚手架 配置同步' },
   // Claude Code · Skills
-  { title: 'dwy-vue-appkit', module: 'Claude Code', path: '/claude/skills/dwy-vue-appkit', content: 'Vue 基础库 skill EUI EKIT admin-kit auth-web 组件 请求 后台 认证' },
+  { title: 'dwy-vue-appkit', module: 'Claude Code', path: '/claude/skills/dwy-vue-appkit', content: 'Vue 基础库 skill EUI EKIT eadmin eauth 组件 请求 后台 认证' },
   { title: 'dwy-python-appkit', module: 'Claude Code', path: '/claude/skills/dwy-python-appkit', content: 'Python 基础库 skill EAPI FastAPI 认证 支付 通知 设备指纹' },
   { title: 'dwy-cli-sync-local', module: 'Claude Code', path: '/claude/skills/dwy-cli-sync-local', content: 'CLI 发版后同步本地全局 dwy 命令 skill npm publish' },
   { title: 'dwy-dev-qa', module: 'Claude Code', path: '/claude/skills/dwy-dev-qa', content: '开发质量保障流程 code review 测试 skill' },
@@ -200,7 +200,7 @@ export function search(query: string): SearchItem[] {
   if (!query.trim()) return []
   const term = query.trim()
   const results = fuse.search(term).map(r => r.item)
-  const exact = results.findIndex(item => item.path.toLowerCase() === '/admin-kit/' + term.toLowerCase())
+  const exact = results.findIndex(item => item.path.toLowerCase() === '/eadmin/' + term.toLowerCase())
   if (exact > 0) results.unshift(...results.splice(exact, 1))
   return results
 }
