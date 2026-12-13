@@ -5,13 +5,27 @@ description: 项目已接入或明确选用 DWY Vue 基础包时使用，覆盖 
 
 # Vue 自有基础包
 
+## 开发前先查已有能力
+
+先对照消费项目的锁文件、公开导出和 Playground 场景。已覆盖的功能直接用现有 API，通过配置、插槽和事件组合，不复制示例实现、不重复封装同用途组件。
+
+| 任务 | 优先使用 |
+|---|---|
+| 表单、下拉、弹窗、反馈、主题 | `@dwydev/eui`，保留现有主题和焦点样式 |
+| 请求、格式化、通用组合式函数 | 查 `@dwydev/ekit` 对应入口，复用宿主已配置的实例 |
+| 后台菜单、路由和布局 | `@dwydev/eadmin` 的 createAdminShell，权限和业务菜单由宿主提供 |
+| 列表搜索、状态筛选、分页、设置 | `@dwydev/eadmin/components` 的 EListToolbar、EPageTable、EAccountSummary、ESettingsRow，按需组合 |
+| 管理员同源 Cookie 登录与会话 | `@dwydev/eauth` 的 EAdminLogin、createAdminAuthApi、createAdminSession，先核对服务端契约 |
+
+遇到缺口先区分安装版本过旧和库内尚未提供。已有新版支持时说明升级影响。确实缺少通用能力时优先在对应库补齐，并同步测试、Playground 和接入说明。仅有业务需求时保留在宿主。交付时列出实际复用项与新增理由。
+
 维护 DWY 自有组件及工具类时，或项目已采用该命名约定时，使用 `E` + PascalCase，例如 `EText`、`EPageTable`。组件文件名、组件名、公开导出名和模板标签保持一致，系统与第三方 API 沿用原名。
 
 使用 EUI 或 EAdmin 的组件时，按安装版本核实公开导出并使用其原名。例如从 `@dwydev/eadmin/components` 导入 `EPageTable`，模板使用 `<EPageTable>`。业务组件的命名遵循项目约定，复用公开组件时无需为命名再包装一层。
 
 ## 页面组合
 
-管理系统按场景阅读 [EAdmin 接入说明](references/eadmin/guide.md)。0.7.0 起可直接复用列表工具栏、账号摘要与设置行。逐页核对 Playground 交互和完整后台，检查亮暗主题、窄屏、侧栏开合和键盘焦点。
+管理系统按场景阅读 [EAdmin 接入说明](references/eadmin/guide.md)。逐页核对 Playground 交互和完整后台，检查亮暗主题、窄屏、侧栏开合和键盘焦点。
 
 先确定任务，查 [页面组合规范](references/eui/frontend-page-patterns.md) 和 Playground 对应模板。列表、分析、设置优先沿用已有布局。保留项目的 EUI 主题和控件外观，先调整组件组合、对齐和信息层级。模板中的管理组件以消费项目实际安装版本为准，不能照搬未发布的参数。
 

@@ -11,6 +11,18 @@ const source = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../te
 const retired = ['dwy-eapi', 'dwy-auth', 'dwy-payment', 'dwy-notify', 'dwy-webhooks', 'dwy-apple-notify',
   'dwy-email-notify', 'dwy-wechatpay-notify', 'dwy-device-fingerprint', 'dwy-eui', 'dwy-ekit', 'dwy-admin-kit', 'dwy-auth-web']
 
+test('Vue 开发入口指向现有能力，后台与认证场景可定位到包和公开组件', async () => {
+  const read = name => fs.readFile(path.join(source, 'skills/Vue', 'dwy-vue-' + name, 'SKILL.md'), 'utf8')
+  for (const name of ['stack', 'architecture', 'development']) {
+    assert.match(await read(name), /dwy-vue-appkit/)
+  }
+  const guide = await read('appkit')
+  for (const entry of ['@dwydev/eui', '@dwydev/ekit', '@dwydev/eadmin/components', '@dwydev/eauth',
+    'EListToolbar', 'EPageTable', 'EAccountSummary', 'ESettingsRow', 'EAdminLogin']) {
+    assert.ok(guide.includes(entry), entry)
+  }
+})
+
 test('Python 和 Vue 基础库仅保留统一入口，接入资料随安装分发且引用有效', async t => {
   const skills = await scanSkills(source)
   for (const name of retired) assert.ok(!skills.some(skill => skill.name === name), `旧入口仍可发现：${name}`)
