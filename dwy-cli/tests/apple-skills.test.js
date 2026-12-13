@@ -7,7 +7,7 @@ import { scanRules, scanSkills } from '../src/sync.js'
 import { copySkillsToProjectPlatforms } from '../src/sync-global-skills.js'
 
 const source = path.resolve('templates/ai-tools')
-const names = ['dwy-swift-development', 'dwy-apple-architecture', 'dwy-ios-development', 'dwy-macos-development', 'dwy-apple-local-debug']
+const names = ['dwy-apple-appkit', 'dwy-swift-development', 'dwy-apple-architecture', 'dwy-ios-development', 'dwy-macos-development', 'dwy-apple-local-debug']
 
 test('Apple 开发技能可发现且引用的本地资料存在，旧规则不再作为独立规则分发', async () => {
   const skills = await scanSkills(source)

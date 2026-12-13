@@ -2,6 +2,8 @@
 
 ## 平台约束与写法
 
+维护 Swift 组件时先核对公开声明、调用方与另一端同用途入口。遵循 `dwy-apple-architecture` 的共享与抽取规则，避免用 typealias、废弃重载或转发修饰器长期保留旧接口。SwiftPM 消费项目按锁定版本编译，迁移后检查两端实际构建目标。
+
 - 系统版本、支持架构和回归范围分别使用 `dwy-ios-development`、`dwy-macos-development`，此处不重复定义。具体范围按项目上下文、共享库调用方要求决定；既有项目不因启用 Skill 自动修改工程配置。
 - 统一 Observation + `@MainActor`，状态对象默认 `final class`。
 

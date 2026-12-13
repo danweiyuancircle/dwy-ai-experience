@@ -5,6 +5,8 @@ description: 用户要求在本机打包、更新、安装或启动 macOS Debug 
 
 # Apple 本地调试
 
+调试 AppleAppKit 组件时，先核对源码版本，按 `dwy-apple-appkit` 的 Playground 指南定位示例。macOS 在基础库根运行 `swift run MacControlsGallery --page toast`，可将页面名改为 `loading`。iOS 按 `apple/Examples/IOSControls/project.yml` 生成工程，选 `IOSPlayground` scheme 和目标模拟器，启动后按组件名搜索。区分组件预览与业务应用，不覆盖业务安装；单独报告构建、启动和实际交互结果。
+
 - **iOS 模拟器**：按 [iOS QA 调试流程](references/ios-simulator.md) 选择系统，用 [QA 设备脚本](scripts/ios_qa_device.py) 查找或创建设备，然后构建、安装和启动。
 - **macOS 应用**：按下方流程构建、安装和启动本机 Debug 应用。
 

@@ -1,6 +1,13 @@
 # Mac 设计规范与组件复用
 
+- AppleAppKit 项目先按 `dwy-apple-appkit` 的组件选型与迁移指南查同版本 `EMacPlayground`。窗口、菜单栏和设置共享入口注入的主题与外观偏好。标准主题跟随系统强调色。
+- 标准设置从主窗口呈现附属模态框，沿用组件的系统材质侧栏。菜单栏、齿轮与 ⌘, 共用一个入口。字段简短说明使用锚定按钮的 `EHelpButton`。
+- 悬停与选中采用局部反馈，避免整行闪动和夸张回弹。优先复用 `.eMotion` 和 `.eTransition`，验证键盘焦点与减少动态效果。
+
 - AppleAppKit 0.32.0 起，短反馈使用标准磨砂的 `EToast`，操作留在页面。窗口加载使用 `.eLoading(isLoading, title: title, scope: .window)`，局部加载省略 scope。
+
+- AppleAppKit 0.31.0 起，设置组使用 `EBusinessInfoRow`、`EBusinessToggleRow`、`EBusinessMenuRow`、`EBusinessNavRow`。无图标时省略 `systemImage`，不要用空图标占位。标准主题已使用标准密度，仅在确需调整布局时调用 `applyingDensity`，不把字号偏好映射成密度。
+- 菜单栏按 `dwy-apple-appkit` 的 `EStatusMenu` 系列组合。0.31.0 的子菜单默认移入立即打开、移出延迟 280 ms 关闭。验证从设备行移入子菜单、键盘操作、关闭菜单后激活窗口。业务状态可叠加在菜单行上，保留辅助功能说明。
 
 - 0.17.0 起，通用设置优先使用 `EBusinessStandardSettings` 与 `.eBusinessSettingsSheet`，购买使用 `.eMacPaywall` 或同一 `EMacPaywallView` 嵌入宿主。页面读取 `EControlTheme` 的语义色与字号。项目只装配业务数据和动作，使用自定义分类和开发者扩展入口加入产品专属设置。
 

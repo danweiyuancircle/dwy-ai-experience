@@ -1,5 +1,8 @@
 # iOS 设计规范与组件复用
 
+- AppleAppKit 项目先按 `dwy-apple-appkit` 的组件选型与迁移指南查同版本 `EIOSPlayground`。主题在 App 或独立 scene 根注入，沿用 iOS 的语义字号、动态字体和触控区域。独立图标按钮保持正方形命中框，圆形底不随图标比例拉伸。
+- 0.32.0 起，行内使用 `ELoading()`，局部与整页使用 `.eLoading`，挂载范围决定哪些内容暂不可用。只需单个按钮等待时直接使用异步动作。
+
 - 评审自定义 `.glass`、`.glassEffect` 或 `.floating` 时，先确认它悬浮在哪块可见内容上，并检查父容器是否把样式传给无关子控件。系统导航、工具栏和 sheet 采用平台外观；表单、列表和弹窗内部操作使用标准控件。分别验证可见外形与命中范围。使用 AppleAppKit 时参照其 `apple/Docs/COMPONENT_SPECIFICATIONS.md` 的 Liquid Glass 适用范围。[Apple HIG · Materials](https://developer.apple.com/design/human-interface-guidelines/materials)
 
 - 团队新 iOS 应用统一接入 AppleAppKit 的 `EIOSUI`（旧名 `DesignKitIOS`），先核对已发布版本、Package.resolved、实际 checkout 与公开接口，不能引用本机源码路径作为正式依赖。App、扩展、独立 scene 按实际使用链接产品并在各自根装配 `EControlTheme`；`EThemeManager` 仍只管理用户明暗偏好。既有项目按授权范围迁移，不因启用本 Skill 自动升级依赖或全量改写页面。

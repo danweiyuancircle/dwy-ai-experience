@@ -1,9 +1,15 @@
 ---
 name: dwy-apple-appkit
-description: 使用或排查 AppleAppKit SwiftPM 自有基础库时使用，按模块和项目锁定版本查证接口。
+description: 接入、开发、排查、升级或评审 AppleAppKit 时使用，涵盖 SwiftPM 版本、EIOSUI 和 EMacUI 组件选型、Playground 示例及迁移。
 ---
 
 # AppleAppKit 自有基础库
+
+涉及 UI 选型、Playground 或升级时先读[组件选型与迁移](references/ui.md)。先确认应用锁定的版本，再查该版本的示例、公开声明和接入约束。
+
+macOS 主窗口标记、恢复与 Dock 重开共用一个 `EMainWindow` 的 `marker`、`show(in:open:)` 和 `handleDockReopen(in:hasVisibleWindows:open:)`。新窗口挂载后才能执行的业务动作留在宿主。
+
+需要确认剪贴板写入成功时，先核实 `EPasteboard.copy` 是否返回结果，禁止无条件提示复制成功。
 
 AppleAppKit 0.28.0 将自有工具和界面统一为 E 前缀，例如 EAppLog、ESyncCoordinator 和 EIOSPlayground。升级时直接替换 Swift 类型引用。
 
@@ -11,7 +17,7 @@ macOS 弹窗显式关闭入口使用 `EMacUI` 的 `ESheetCloseButton`（0.14.1 �
 
 EMacUI 0.31.0 起，字段旁的简短说明使用 `EHelpButton(_:message:)`，在模态框内也锚定触发按钮。
 
-AppleAppKit 0.32.0 起，两端行内加载使用 `ELoading()`，局部使用 `.eLoading(isLoading, title: title)`。macOS 独占当前窗口时加 `scope: .window`，已有弹窗内直接嵌入 `ELoading(title)`。iOS 整页加载挂到导航容器。任务宿主在完成、失败或取消清理后关闭。
+macOS 菜单栏使用 `EStatusMenu`、`EStatusMenuLayout` 和 `EStatusMenuFooterItem`。0.31.0 起普通操作和子菜单入口用 `EStatusMenuRow`，同级行共用一个 `@State` 持有的 `EStatusMenuSubmenus`，通过 `.eStatusMenuSubmenu(_:in:content:)` 绑定。需要焦点的窗口操作交给环境中的 `eStatusMenuPresentation.perform`。业务侧提供内容、状态标识和动作，避免复制菜单宿主或自行计时。
 
 0.20.0 起，Apple 双端标准功能图标统一使用 SF Symbols。纯图标按钮走 `EIconAction(_:systemImage:)`，图文按钮走 `EButton(_:systemImage:)`。iOS 图标区域随动态字号缩放，触控区域至少 44 pt。
 macOS 内容区纯图标按钮默认透明，悬停保持透明，键盘聚焦或按下时显示反馈。常驻底色显式使用 `.eIconActionStyle(.bordered)`。工具栏、浮动操作与专用遥控按键按场景处理。居中等待态的取消操作放在进度说明下方。
@@ -39,7 +45,7 @@ macOS 和 iOS 同组同层级的按钮及菜单触发器共用主题、底色或
 
 ## 在应用项目中使用
 
-- AppleAppKit 0.17.0 起，macOS 标准设置使用 `EMacUI`（0.18.x 及更早为 `BusinessKitMac`）的 `BusinessStandardSettings` 和 `.businessSettingsSheet`。项目提供命令、权益、帮助与反馈数据；独有页和 Debug 扩展通过公开入口插入。Debug 一键解锁只绑定本地测试权益。付费弹框使用 `MacPaywallConfiguration` 的真实商品和 `EPurchaseStore`（0.18.x 及更早为 `MacPaywallStore`）的实时快照。完整接入见 `apple/Docs/Mac-Business-Kit.md` 与 Mac 项目模板。
+- macOS 标准设置使用 `EMacUI` 的 `EBusinessStandardSettings` 和 `.eBusinessSettingsSheet`。项目提供命令、权益、帮助与反馈数据；独有页和 Debug 扩展通过公开入口插入。Debug 一键解锁只绑定本地测试权益。付费弹框使用 `EMacPaywallConfiguration` 的真实商品和 `EPurchaseStore`（0.18.x 及更早为 `MacPaywallStore`）的实时快照。完整接入见 `apple/Docs/Mac-Business-Kit.md` 与 Mac 项目模板。
 
 AppleAppKit 0.16.0 起，双端可直接使用 `EIcon(systemName:)` 和带 `systemImage` 的动作、图文按钮和图标菜单。在 scene 根注入 `EControlTheme`，控件外观及菜单反馈沿用系统。Mac 的内容区尺寸档使用 `actionControlSize`；iOS 展示产品为 `EIOSPlayground`（0.16.0–0.18.x 名为 `DesignKitIOSPlayground`）。
 
@@ -126,7 +132,7 @@ AppleAppKit 0.16.0 起，双端可直接使用 `EIcon(systemName:)` 和带 `syst
 | 手写 `busy` + `Task` + `defer` 复位来让按钮转圈、防连点 | `EButton` / `EIconAction` 直接传 `async` 动作（0.18.0 起）；多入口共享状态时仍用 `isBusy` |
 | `NSPasteboard` / `UIPasteboard` 直接写入；`NSSharingServicePicker`、`UIActivityViewController` 包装 | `EPasteboard.copy`、`ECopyAction`；`EShareButton`（延迟内容用 `ESharedFile`，0.18.0 起） |
 | `NSAlert`，以及 `.alert` 中手写错误文案 | `EAlert`、`EErrorAlert` |
-| 无按钮短反馈 | `EToast`、`EToastCenter` |
+| 无按钮短反馈 | 0.32.0 起使用 `EToast`、`EToastCenter` |
 
 不支持的 AppKit 宿主能力（如特定 `NSToolbar`、`NSTableView` 或 `NSPanel` 配置）按页面 UI 的缺口规则封装。相关组件以所选版本的 `apple/Docs/Mac-Shared-Compositions.md` 与 `apple/Docs/Mac-Platform-Dialogs.md` 为准。
 
@@ -134,6 +140,4 @@ AppleAppKit 0.16.0 起，双端可直接使用 `EIcon(systemName:)` 和带 `syst
 
 ### 反馈组件选型
 
-- 每个页面或窗口用 `@State private var toast = EToastCenter()` 持有状态，在根视图挂载一次 `.eToast(toast)`。调用 `toast.show("已复制")` 或 `toast.show("已删除", systemImage: "trash")`，动态原文用 `toast.show(verbatim: text)`。支持 `.neutral`（默认）、`.success`、`.warning`、`.error`。图标可替换为 SF Symbol，颜色跟随状态。新消息替换旧消息，重新计时两秒。VoiceOver 下保留提示。持续信息和操作由页面提供。
-- 不在轻提示中放按钮、重试或撤销逻辑。需要持续阅读的内容留在原页面。macOS 的 `EStatusTone` 错误状态与 iOS 统一使用 `.error`。
-- 流程需要等用户确认、取消或关闭时，使用原生模态弹框。macOS 确认用 `EAlert`，iOS 确认用 `EConfirm`、单按钮提示用 `EAlert`。必须让用户关闭的错误由应用层持有消息并挂载 `.modifier(EErrorAlert(...))`。macOS 接入前确认锁定版本提供该类型。
+0.32.0 起，`EToast` 仅用于无按钮短反馈，`ELoading` 用于加载。持续信息和操作留在页面。先按[组件选型与迁移](references/ui.md)区分宿主、任务范围与确认要求。
