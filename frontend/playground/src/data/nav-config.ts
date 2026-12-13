@@ -193,7 +193,7 @@ const sections: ModuleConfig[] = [
           { name: 'storage 存储', path: '/ekit/storage', keywords: 'storage useStorage' },
           { name: 'validators 校验', path: '/ekit/validators', keywords: 'isPhone isEmail isIdCard isUrl isRequired minLength maxLength phoneSchema emailSchema idCardSchema urlSchema requiredSchema minLengthSchema maxLengthSchema' },
           { name: 'date 日期', path: '/ekit/date', keywords: 'now formatTimestamp formatInTimezone formatRelativeTime formatDate formatDateTime formatTime formatBy' },
-          { name: 'hooks 组合式', path: '/ekit/hooks', keywords: 'useDebounce useThrottle useWindowSize useMediaQuery useFormPersist DEFAULT_SENSITIVE_FIELDS useClickOutside useEventListener useIntersectionObserver useResizeObserver' },
+          { name: 'hooks 组合式', path: '/ekit/hooks', keywords: 'useCountdown useDebounce useThrottle useWindowSize useMediaQuery useFormPersist DEFAULT_SENSITIVE_FIELDS useClickOutside useEventListener useIntersectionObserver useResizeObserver' },
           { name: '文件与复制', path: '/ekit/file', keywords: 'formatFileSize downloadFile saveBlob copyText useClipboard' },
           { name: '数据脱敏', path: '/ekit/masking', keywords: 'maskPhone maskEmail maskIdCard maskBankCard maskName maskAddress maskIp maskLicensePlate maskText' },
           { name: '查询参数', path: '/ekit/qs', keywords: 'parse stringify' },

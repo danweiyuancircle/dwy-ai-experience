@@ -138,7 +138,7 @@ import { now, formatTimestamp } from '@dwydev/ekit'
 ### hooks
 
 - `useFormPersist(key, initialValue, options?)` 表单刷新自动回填，**默认排除 19 项敏感字段**（password / token / code / otp 等）。需要追加：`options.exclude`；需要完全自定义：`options.disableDefaultExclude: true`
-- VueUse 再导出：`useThrottle / useWindowSize / useMediaQuery / useIntersectionObserver / useResizeObserver`（直接用 VueUse 名字，不要找 ekit 自己实现的版本 — 已经废弃）
+- VueUse 再导出：`useCountdown（0.11.0 起） / useThrottle / useWindowSize / useMediaQuery / useIntersectionObserver / useResizeObserver`（直接用 VueUse 名字，不要找 ekit 自己实现的版本 — 已经废弃）
 - `useDebounce` 返回 `Readonly<Ref<T>>`（不是可写 ref，过去版本是可写的，迁移时注意）
 
 ### masking
@@ -207,7 +207,7 @@ import { now, formatTimestamp } from '@dwydev/ekit'
 ### hooks — Vue Composables
 
 - ekit 自有：`useFormPersist / DEFAULT_SENSITIVE_FIELDS / UseFormPersistOptions / UseFormPersistReturn / useDebounce / useClickOutside / useEventListener`
-- VueUse 再导出：`useThrottle / useWindowSize / useMediaQuery / useIntersectionObserver / useResizeObserver`
+- VueUse 再导出：`useCountdown（0.11.0 起） / useThrottle / useWindowSize / useMediaQuery / useIntersectionObserver / useResizeObserver`
 
 ### masking — PII 脱敏
 

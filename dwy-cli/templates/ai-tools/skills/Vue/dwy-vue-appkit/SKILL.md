@@ -17,6 +17,8 @@ description: 项目已接入或明确选用 DWY Vue 基础包时使用，覆盖 
 | 列表搜索、状态筛选、分页、设置 | `@dwydev/eadmin/components` 的 EListToolbar、EPageTable、EAccountSummary、ESettingsRow，按需组合 |
 | 管理员同源 Cookie 登录与会话 | `@dwydev/eauth` 的 EAdminLogin、createAdminAuthApi、createAdminSession，先核对服务端契约 |
 
+列表筛选优先用 EListToolbar，加载和可重试失败用 ERequestFeedback，空结果用 EEmpty。跳转按钮用 EButton 的 as-child 和 RouterLink，避免手写按钮样式及嵌套交互。验证码倒计时用 EKit 0.11.0 起的 useCountdown(0)，发码成功后 start(秒数)，关闭再打开弹窗不能重复计时。
+
 遇到缺口先区分安装版本过旧和库内尚未提供。已有新版支持时说明升级影响。确实缺少通用能力时优先在对应库补齐，并同步测试、Playground 和接入说明。仅有业务需求时保留在宿主。交付时列出实际复用项与新增理由。
 
 维护 DWY 自有组件及工具类时，或项目已采用该命名约定时，使用 `E` + PascalCase，例如 `EText`、`EPageTable`。组件文件名、组件名、公开导出名和模板标签保持一致，系统与第三方 API 沿用原名。

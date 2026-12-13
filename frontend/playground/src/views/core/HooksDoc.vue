@@ -2,13 +2,18 @@
 import DocPage from '../../components/DocPage.vue'
 
 import { ref } from 'vue'
-import { useDebounce, useWindowSize } from '@dwydev/ekit'
+import { useCountdown, useDebounce, useWindowSize } from '@dwydev/ekit'
+const { remaining, start, stop } = useCountdown(0)
 const keyword = ref('')
 const delayed = useDebounce(keyword, 300)
 const { width, height } = useWindowSize()
 
 const content = `
 ## hooks — Vue Composables
+
+### useCountdown(initial)
+
+EKit 0.11.0 起支持。验证码按钮使用 useCountdown(0)，发送成功后调用 start(60)。remaining 是剩余秒数，stop() 恢复初值。离开组件后自动停止。
 
 \`\`\`ts
 import { useDebounce, useClickOutside, useEventListener } from '@dwydev/ekit'
@@ -44,6 +49,12 @@ target 可以是 \`EventTarget\` 或 \`Ref<EventTarget>\`。自动在 onMounted/
 </script>
 
 <template>
+  <ECard title="验证码倒计时">
+    <div class="flex items-center gap-2">
+      <EButton :disabled="remaining > 0" @click="start(10)">{{ remaining ? remaining + ' 秒后重试' : '开始 10 秒倒计时' }}</EButton>
+      <EButton variant="outline" :disabled="!remaining" @click="stop()">重置</EButton>
+    </div>
+  </ECard>
   <ECard title="防抖与窗口尺寸">
     <EInput v-model="keyword" aria-label="防抖输入" placeholder="连续输入，停顿 300ms 后更新" />
     <ETypography variant="muted" class="mt-3 break-all">输出 {{ delayed }} · 视口 {{ width }} × {{ height }}</ETypography>

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.1 - 2026-12-13
+
+- ERecordSearch 和 EListToolbar 使用搜索框语义，关闭浏览器自动填充提示，保留统一清空按钮和输入法处理。
+- 支持 EKit 0.11 系列。
+
 ## 0.7.0 - 2026-12-13
 
 - 破坏性变更：前端管理框架更名为 EAdmin。将依赖、导入、样式及 Tailwind 扫描路径中的 `@dwydev/admin-kit` 替换为 `@dwydev/eadmin`，保留原子路径和组件名。

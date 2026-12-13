@@ -1,6 +1,6 @@
 # @dwydev/ekit 测试用例清单
 
-> 回测基准：216 个测试用例，12 个测试文件。版本变更后必须全部通过。
+> 回测基准：233 个测试用例，13 个测试文件。版本变更后必须全部通过。
 >
 > 运行命令：`cd frontend/ekit && pnpm vitest run`
 
@@ -301,7 +301,7 @@ useDebounce 薄封装 `@vueuse/core` 的 `refDebounced`，保持 ekit 默认 300
 
 ---
 
-## 10. hooks/vueuse 模块（5 个）
+## 10. hooks/vueuse 模块（6 个）
 
 `tests/hooks/vueuse.test.ts`
 
@@ -312,6 +312,7 @@ useDebounce 薄封装 `@vueuse/core` 的 `refDebounced`，保持 ekit 默认 300
 | 3 | useThrottle 是函数 |
 | 4 | useIntersectionObserver 是函数 |
 | 5 | useResizeObserver 是函数 |
+| 6 | useCountdown 重启不叠加，停止恢复初值，作用域退出停止计时 |
 
 ---
 
@@ -340,8 +341,8 @@ useDebounce 薄封装 `@vueuse/core` 的 `refDebounced`，保持 ekit 默认 300
 cd frontend/ekit && pnpm vitest run
 
 # 2. 期望结果
-# Test Files  12 passed (12)
-# Tests       216 passed (216)
+# Test Files  13 passed (13)
+# Tests       233 passed (233)
 
 # 3. 单模块测试（调试用）
 pnpm vitest run src/date

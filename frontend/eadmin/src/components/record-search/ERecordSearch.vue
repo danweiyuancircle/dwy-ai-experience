@@ -64,8 +64,11 @@ function onEnter(event: KeyboardEvent) {
   <label :for="inputId" class="sr-only">{{ label || placeholder || '搜索关键词' }}</label>
   <EInput
     :id="inputId"
+    type="search"
+    autocomplete="off"
+    enterkeyhint="search"
     :model-value="modelValue"
-    :class="inputClass"
+    :class="[inputClass, '[&_input::-webkit-search-cancel-button]:hidden']"
     :placeholder="placeholder"
     :maxlength="maxlength"
     clearable

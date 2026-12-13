@@ -75,7 +75,7 @@ export { useDebounce, useClickOutside, useEventListener, useFormPersist, DEFAULT
 export type { UseFormPersistOptions, UseFormPersistReturn } from './hooks'
 
 // Hooks (vueuse)
-export { useThrottle, useWindowSize, useMediaQuery, useIntersectionObserver, useResizeObserver } from './hooks/vueuse'
+export { useCountdown, useThrottle, useWindowSize, useMediaQuery, useIntersectionObserver, useResizeObserver } from './hooks/vueuse'
 
 // Masking
 export { maskPhone, maskEmail, maskIdCard, maskBankCard, maskName, maskAddress, maskIp, maskLicensePlate, maskText } from './masking'

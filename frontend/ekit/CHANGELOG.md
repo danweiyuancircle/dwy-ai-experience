@@ -1,5 +1,9 @@
 # @dwydev/ekit
 
+## 0.11.0 - 2026-12-13
+
+- 导出 VueUse 的 useCountdown。验证码场景以 0 初始化，发送成功后 start(60)，停止时恢复初值。
+
 ## 0.10.0
 
 ### Breaking Changes

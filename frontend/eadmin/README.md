@@ -106,7 +106,7 @@ export const appShell = createAdminShell({
 
 ## 通用管理组件
 
-0.7.0 配合 EUI ^2.8.0 和 EKit ^0.9.0 或 ^0.10.0 使用。单列设置页在路由设置 `meta.pageWidth: 'narrow'`，页头与正文一同居中。列表默认全宽，分页表格在有明确高度的父容器内可固定表头。无排序、展开需求的列表可用 `mobileLayout="stack"` 在窄屏展示卡片。
+0.7.1 配合 EUI ^2.8.0 和 EKit ^0.9.0、^0.10.0 或 ^0.11.0 使用。单列设置页在路由设置 `meta.pageWidth: 'narrow'`，页头与正文一同居中。列表默认全宽，分页表格在有明确高度的父容器内可固定表头。无排序、展开需求的列表可用 `mobileLayout="stack"` 在窄屏展示卡片。
 
 ```ts
 import { EPageTable, ERecordSearch, ERequestFeedback, EConfigFieldControl } from '@dwydev/eadmin/components'

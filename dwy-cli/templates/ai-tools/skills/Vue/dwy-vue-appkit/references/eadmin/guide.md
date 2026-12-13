@@ -4,6 +4,8 @@
 
 0.7.0 起前端管理框架使用 `@dwydev/eadmin`。从 `@dwydev/admin-kit` 迁移时同步替换依赖、全部子入口、CSS 导入和 Tailwind 扫描路径。下方 0.6.0 及更早版本记录属于旧包。
 
+0.7.1 起 ERecordSearch 与 EListToolbar 使用原生搜索语义并请求关闭系统自动填充。提示文字保持简短，不在搜索框中收集登录资料。错误和重试统一用 ERequestFeedback，区分参数无效、请求失败和无数据。
+
 ## Playground 管理系统
 
 工作区的单列设置页在路由上指定 `meta.pageWidth: 'narrow'`，EAdminShell 将页头与正文一起居中。表格与概览默认全宽。固定分页时父容器提供确定高度，长列表在表格内滚动。

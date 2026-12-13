@@ -24,7 +24,7 @@ EAdminShell 无障碍用例同时核对默认全宽和窄版页头、正文共�
 | `frontend/eadmin/tests/components/record-ellipsis/ERecordEllipsis.eui.test.ts` | 正式 EUI 提示触发器仅使真实截断文本可聚焦，并保留完整文本可读性；窄屏 Enter 和空格均打开全文，且不误触父级行操作 |
 | `frontend/eadmin/tests/components/record-period/ERecordPeriod.test.ts` | 日期框收成内容宽度，且不能清空；点快捷档向外抛，半截区间不抛 |
 | `frontend/eadmin/tests/components/record-profile/ERecordProfile.test.ts` | 点返回向外抛，身份卡按标题、徽章、说明、操作排；没有标题时不画身份卡，默认插槽仍在 |
-| `frontend/eadmin/tests/components/record-search/ERecordSearch.eui.test.ts` | 输入更新关键词，回车与查询按钮均向页面提交；持久标签关联唯一真实输入 id；清空按钮和手动删空各只提交一次查询；外部重置不额外请求；输入法合成回车不提交 |
+| `frontend/eadmin/tests/components/record-search/ERecordSearch.eui.test.ts` | 原生搜索语义、关闭自动填充、输入更新关键词，回车与查询按钮均向页面提交；持久标签关联唯一真实输入 id；清空按钮和手动删空各只提交一次查询；外部重置不额外请求；输入法合成回车不提交 |
 | `frontend/eadmin/tests/components/record-search/ERecordSearch.test.ts` | 输入同步关键词，回车和按钮都触发查询 |
 | `frontend/eadmin/tests/components/request-feedback/ERequestFeedback.test.ts` | 显示请求错误并通过重试按钮通知页面重新加载；加载中提供可读状态，隐藏旧错误与重试入口 |
 | `frontend/eadmin/tests/components/segmented-filter/ESegmentedFilter.test.ts` | 选中新档才抛出，取消选中被忽略；有计数时跟在文案后，0 也显示，并画出左侧名字 |
