@@ -25,12 +25,12 @@ const slots = useSlots()
 </script>
 
 <template>
-  <div class="flex flex-col gap-6">
+  <div class="flex w-full flex-col gap-4">
     <div v-if="backLabel" class="flex flex-wrap items-center gap-2">
       <!-- type=button：避免将来套进表单时被当成提交。 -->
       <EButton size="sm" variant="outline" type="button" @click="emit('back')">{{ backLabel }}</EButton>
     </div>
-    <ECard v-if="title" :title="title">
+    <ECard v-if="title" :title="title" class="gap-3 shadow-none">
       <div class="flex flex-col gap-3">
         <div v-if="slots.meta" class="flex flex-wrap items-center gap-2">
           <slot name="meta" />

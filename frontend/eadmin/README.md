@@ -2,6 +2,8 @@
 
 Vue 3 **管理框架与通用组合组件**：模块装配菜单与路由，统一壳布局、页头、面包屑、列表状态和管理页面展示。不读取产品 API、store 或领域模型。
 
+在 Playground 的「管理系统」中选择组件，可运行示例、查看源码并跳转到完整后台。0.6.0 新增的 `EListToolbar`、`EAccountSummary` 和 `ESettingsRow` 从 `@dwydev/admin-kit/components` 导入，分别用于列表查询与下拉筛选、账号摘要和单项设置。业务数据和保存逻辑由调用方提供。
+
 视觉底座用 [`@dwydev/eui`](https://www.npmjs.com/package/@dwydev/eui) 的 `EAdminLayout`，**不并入 eui**（eui 只提供 UI 原语）。
 
 ## 安装
@@ -100,9 +102,9 @@ export const appShell = createAdminShell({
 
 鉴权守卫、角色模型、业务 header 内容、HTTP / Pinia。
 
-## 0.3 通用管理组件
+## 通用管理组件
 
-0.3 保留原根入口，新增以下显式子路径。EUI peer 下限为已修复标签关联与键盘输入操作的 2.7.2。
+0.6.0 配合 EUI ^2.8.0 和 EKit ^0.9.0 或 ^0.10.0 使用。单列设置页在路由设置 `meta.pageWidth: 'narrow'`，页头与正文一同居中。列表默认全宽，分页表格在有明确高度的父容器内可固定表头。无排序、展开需求的列表可用 `mobileLayout="stack"` 在窄屏展示卡片。
 
 ```ts
 import { EPageTable, ERecordSearch, ERequestFeedback, EConfigFieldControl } from '@dwydev/admin-kit/components'

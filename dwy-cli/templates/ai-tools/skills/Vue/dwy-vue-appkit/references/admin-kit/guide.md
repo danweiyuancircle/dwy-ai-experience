@@ -2,12 +2,23 @@
 
 # @dwydev/admin-kit
 
+## Playground 管理系统
+
+工作区的单列设置页在路由上指定 `meta.pageWidth: 'narrow'`，EAdminShell 将页头与正文一起居中。表格与概览默认全宽。固定分页时父容器提供确定高度，长列表在表格内滚动。
+
+进入「管理系统」后选择组件，先查交互示例和代码，再通过「查看集成效果」核对后台页面。文档对应工作区源码，复用前核实项目实际安装的版本与导出。
+
+- 列表优先在 EPageTable 的 toolbar 使用 EListToolbar。关键词按 search 提交，下拉按 update:filter 筛选并回第一页。额外条件使用 filters，页面操作使用 EPageTable 的 actions。多选项避免并排铺按钮。
+- 个人设置优先使用 EAccountSummary 与 ESettingsRow。值与操作左右对齐，修改时再打开 EFormDialog。不要把示例账号和本地演示存储搬到业务项目。
+- EListToolbar、EAccountSummary、ESettingsRow、窄版页宽和 EPageTable.mobileLayout 从 0.6.0 起提供。该版要求 EUI ^2.8.0，EKit ^0.9.0 或 ^0.10.0。使用 stack 前确认列表无需表头排序和展开行。ERecordEllipsis 的 class 限制文字宽度，tooltipClass 控制提示层。
+- 在 Playground「管理系统 → 全部组件」按场景核对 26 个组件。回归覆盖筛选、换页、详情返回、失败重试、保存和取消。使用真实接口时由宿主管理权限与数据，不能照搬演示数据。
+
 0.5.0 版本更新。后台组件统一使用 E 前缀，例如 EPageTable、ERecordSearch 和 EAdminShell。删除原导出名。
 
 当前源码使用 E 前缀公开导出，与 0.4.0 的旧名称不兼容。业务模板直接使用新名，例如从 `@dwydev/admin-kit/components` 导入 `EPageTable`、`ERecordSearch` 和 `EStatusBadge`。分页表的 `filtered` 取已提交的筛选条件；零条记录时自动提示调整条件。
 
 管理后台模块、路由装配及 EAdminShell 布局。项目使用 0.3.0 时可阅读 [0.3.0 接入说明](v0/0.3.0.md)；其他版本不能直接套用。
 
-先查项目实际依赖、锁文件与已安装包的声明文件和现有调用；版本范围不是安装版本。核实组件 props、初始化和生命周期后再使用。当前能力索引基于 0.3.0；版本不同可能存在差异。相同版本的源码与接入文档见仓库 `frontend/eadmin`，其他版本查对应 `@dwydev/admin-kit@版本` 标签；不能用默认分支代替。缺少证据时说明，不猜接口。项目未安装时不自行添加依赖。
+从消费项目锁文件与安装产物确认版本。对照 `@dwydev/admin-kit@版本` 标签下的 `frontend/eadmin` 检查 props、插槽、初始化和生命周期。默认分支可能包含尚未发布的能力。
 
 0.2.0 重写 AdminShell，并移除旧版内置主题、通知和用户菜单；0.3.0 新增组件、composables、分页列表等子入口，EUI peer 下限为 2.7.2。升级时核实宿主插槽与配套版本，不能把 0.3.0 接口用于 0.1.x。

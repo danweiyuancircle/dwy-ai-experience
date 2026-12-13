@@ -3,3 +3,4 @@
 @source "../../eui/src/**/*.{vue,ts,css}";
 /* 扫描 admin 骨架，确保 rounded-* / token 类生效 */
 @source "../../eadmin/src/**/*.{vue,ts}";
+@source "../../eauth/src/**/*.{vue,ts}";

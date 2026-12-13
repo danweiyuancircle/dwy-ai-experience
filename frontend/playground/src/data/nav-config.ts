@@ -1,11 +1,17 @@
+import { adminExamples } from './admin-catalog'
+
 export interface NavItem {
   name: string
   path: string
+  /** 组件名和 API 别名，供全站搜索使用。 */
+  keywords?: string
 }
 
 export interface NavCategory {
   title: string
-  items: NavItem[]
+  items: readonly NavItem[]
+  /** 只在相应库内展开明细。 */
+  scope?: string
 }
 
 export interface ModuleConfig {
@@ -15,7 +21,22 @@ export interface ModuleConfig {
   categories: NavCategory[]
 }
 
-export const modules: ModuleConfig[] = [
+/** 侧栏、首页和搜索共用同一份前端目录。 */
+export const libraries = [
+  { name: 'EUI 组件', path: '/eui', description: '表单、表格与交互控件' },
+  { name: 'EKit 工具', path: '/ekit', description: '请求、存储与数据格式化' },
+  { name: 'Admin Kit', path: '/admin-kit', description: '后台布局、菜单与分页', keywords: 'createAdminShell defineAdminModule usePagedList confirmThen' },
+  { name: 'Auth Web', path: '/auth-web', description: '管理员登录与会话', keywords: 'EAdminLogin createAdminAuthApi createAdminSession' },
+] as const
+
+/** 模板路径可在文档和完整后台之间切换。 */
+export const templates = [
+  { name: '列表页', path: '/admin/ops/users', keywords: 'ESelect EConfirmDialog 用户列表' },
+  { name: '数据分析', path: '/admin/quota', keywords: 'ELineChart 用量统计' },
+  { name: '设置页', path: '/admin/settings', keywords: 'EAvatar EFormDialog 个人设置' },
+] as const
+
+const sections: ModuleConfig[] = [
   {
     key: 'eui',
     label: 'EUI 组件',
@@ -24,7 +45,7 @@ export const modules: ModuleConfig[] = [
       {
         title: '开始 Getting Started',
         items: [
-          { name: '概览', path: '/eui' },
+          { name: '组件概览', path: '/eui' },
           { name: '集成指南', path: '/eui/integration' },
           { name: 'ConfigProvider 全局配置', path: '/eui/config-provider' },
         ],
@@ -44,7 +65,7 @@ export const modules: ModuleConfig[] = [
           { name: 'Kbd 键盘', path: '/eui/kbd' },
           { name: 'Separator 分隔线', path: '/eui/separator' },
           { name: 'Spinner 加载', path: '/eui/spinner' },
-          { name: 'Motion 动效', path: '/eui/motion' },
+          { name: 'Motion 动效', path: '/eui/motion', keywords: 'ETransition' },
           { name: 'Empty 空状态', path: '/eui/empty' },
           { name: 'Label 标签', path: '/eui/label' },
           { name: 'AspectRatio 宽高比', path: '/eui/aspect-ratio' },
@@ -77,14 +98,14 @@ export const modules: ModuleConfig[] = [
           { name: 'TagsInput 标签', path: '/eui/tags-input' },
           { name: 'Upload 上传', path: '/eui/upload' },
           { name: 'Field 字段容器', path: '/eui/field' },
-          { name: 'Form 表单', path: '/eui/form' },
+          { name: 'Form 表单', path: '/eui/form', keywords: 'useFormField' },
         ],
       },
       {
         title: '数据展示 Data',
         items: [
           { name: 'Table 表格', path: '/eui/table' },
-          { name: 'Charts 图表', path: '/eui/charts' },
+          { name: 'Charts 图表', path: '/eui/charts', keywords: 'ELineChart EBarChart EDonutChart' },
 
           { name: 'Descriptions 描述', path: '/eui/descriptions' },
           { name: 'Statistic 统计', path: '/eui/statistic' },
@@ -107,7 +128,7 @@ export const modules: ModuleConfig[] = [
           { name: 'Pagination 分页', path: '/eui/pagination' },
           { name: 'Dropdown 下拉菜单', path: '/eui/dropdown' },
           { name: 'Stepper 步骤条', path: '/eui/stepper' },
-          { name: 'Command 命令面板', path: '/eui/command' },
+          { name: 'Command 命令面板', path: '/eui/command', keywords: 'useCommand' },
         ],
       },
       {
@@ -117,7 +138,7 @@ export const modules: ModuleConfig[] = [
           { name: 'Drawer 抽屉', path: '/eui/drawer' },
           { name: 'AlertDialog 警告对话框', path: '/eui/alert-dialog' },
           { name: 'Sheet 侧边面板', path: '/eui/sheet' },
-          { name: 'Message 轻提示', path: '/eui/toast' },
+          { name: 'Message 轻提示', path: '/eui/toast', keywords: 'useMessage useMessageBox useNotification' },
           { name: 'Tooltip 提示', path: '/eui/tooltip' },
           { name: 'Popover 气泡', path: '/eui/popover' },
           { name: 'HoverCard 悬浮卡片', path: '/eui/hover-card' },
@@ -167,12 +188,16 @@ export const modules: ModuleConfig[] = [
       {
         title: '模块',
         items: [
-          { name: '概览', path: '/ekit' },
-          { name: 'request 请求', path: '/ekit/request' },
-          { name: 'storage 存储', path: '/ekit/storage' },
-          { name: 'validators 校验', path: '/ekit/validators' },
-          { name: 'date 日期', path: '/ekit/date' },
-          { name: 'hooks 组合式', path: '/ekit/hooks' },
+          { name: '工具概览', path: '/ekit' },
+          { name: 'request 请求', path: '/ekit/request', keywords: 'createRequest SUCCESS_CODE tokenPlugin headerPlugin unwrapPlugin refreshTokenPlugin extractValidationErrors isApiBusinessError' },
+          { name: 'storage 存储', path: '/ekit/storage', keywords: 'storage useStorage' },
+          { name: 'validators 校验', path: '/ekit/validators', keywords: 'isPhone isEmail isIdCard isUrl isRequired minLength maxLength phoneSchema emailSchema idCardSchema urlSchema requiredSchema minLengthSchema maxLengthSchema' },
+          { name: 'date 日期', path: '/ekit/date', keywords: 'now formatTimestamp formatInTimezone formatRelativeTime formatDate formatDateTime formatTime formatBy' },
+          { name: 'hooks 组合式', path: '/ekit/hooks', keywords: 'useDebounce useThrottle useWindowSize useMediaQuery useFormPersist DEFAULT_SENSITIVE_FIELDS useClickOutside useEventListener useIntersectionObserver useResizeObserver' },
+          { name: '文件与复制', path: '/ekit/file', keywords: 'formatFileSize downloadFile saveBlob copyText useClipboard' },
+          { name: '数据脱敏', path: '/ekit/masking', keywords: 'maskPhone maskEmail maskIdCard maskBankCard maskName maskAddress maskIp maskLicensePlate maskText' },
+          { name: '查询参数', path: '/ekit/qs', keywords: 'parse stringify' },
+          { name: 'Cookie', path: '/ekit/cookie', keywords: 'cookie useCookie' },
         ],
       },
     ],
@@ -186,9 +211,12 @@ export const modules: ModuleConfig[] = [
         title: '预览',
         items: [
           { name: '全屏控制台', path: '/admin/dashboard' },
-          { name: '用户列表（子菜单）', path: '/admin/ops/users' },
+          ...templates,
           { name: '套餐管理（子菜单）', path: '/admin/ops/plans' },
-          { name: '个人设置', path: '/admin/settings' },
+          { name: 'API Key', path: '/admin/keys' },
+          { name: '配置中心', path: '/admin/config', keywords: 'confirmThen 分组设置' },
+          { name: '状态与反馈', path: '/admin/feedback', keywords: '加载失败 重试 STATUS_TONE' },
+          { name: '组件索引', path: '/admin/components', keywords: '管理组件 场景' },
         ],
       },
     ],
@@ -334,12 +362,56 @@ export const modules: ModuleConfig[] = [
   },
 ]
 
-export function getModuleByPath(path: string): ModuleConfig | undefined {
-  return modules.find((m) => path === m.prefix || path.startsWith(m.prefix + '/'))
-}
+/** 各库的侧栏与概览共享同一份目录。 */
+export const libraryGroups = sections
+  .filter(section => ['eui', 'ekit', 'admin'].includes(section.key))
+  .flatMap(section => section.categories.map(category => ({
+    scope: section.key === 'admin' ? '/admin-kit' : section.prefix,
+    title: category.title,
+    items: category.items.filter(item => item.path !== section.prefix && item.path !== '/eui/integration'),
+  })))
 
+/** 文档目录按库展开，其他模块继续使用原有路由。 */
+export const modules: ModuleConfig[] = [
+  {
+    key: 'frontend', label: '前端开发', prefix: '/',
+    categories: [
+      { title: '开始', items: [
+        { name: '前端概览', path: '/' },
+        { name: '快速开始', path: '/eui/integration' },
+        { name: '设计系统', path: '/design', keywords: 'useTheme useConfigProvider useEuiMobile cn 主题' },
+      ] },
+      { title: '基础库', items: libraries },
+      { title: '实践', items: [
+        { name: '页面模板', path: '/templates' },
+        { name: '业务场景', path: '/scenarios', keywords: '按日期筛选 套餐详情' },
+        { name: '开发规范', path: '/guidelines' },
+      ] },
+      ...libraryGroups,
+    ],
+  },
+  {
+    key: 'management', label: '管理系统', prefix: '/admin-kit',
+    categories: [
+      { title: '开始', items: [
+        { name: '管理系统概览', path: '/admin-kit' },
+        { name: '完整后台', path: '/admin/dashboard' },
+        { name: '全部组件', path: '/admin/components' },
+      ] },
+      ...adminExamples.map(example => ({
+        title: example.group,
+        items: Object.entries(example.components).map(([name, [label]]) => ({
+          name: label, path: '/admin-kit/' + name, keywords: name,
+        })),
+      })),
+      { title: '集成示例', items: libraryGroups.filter(group => group.scope === '/admin-kit')
+        .flatMap(group => group.items).filter(item => !['/admin/dashboard', '/admin/components'].includes(item.path)) },
+    ],
+  },
+  ...sections.filter(s => !['eui', 'ekit', 'admin'].includes(s.key)),
+]
+
+/** 管理组件文档独立展示，完整后台使用全屏预览。 */
 export function getActiveModuleKey(path: string): string {
-  if (path === '/') return 'eui'
-  const mod = getModuleByPath(path)
-  return mod?.key ?? 'eui'
+  return modules.find(m => m.prefix !== '/' && (path === m.prefix || path.startsWith(m.prefix + '/')))?.key ?? 'frontend'
 }

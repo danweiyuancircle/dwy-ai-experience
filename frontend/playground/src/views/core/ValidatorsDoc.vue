@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import DocPage from '../../components/DocPage.vue'
 
+import { ref } from 'vue'
+import { emailSchema } from '@dwydev/ekit'
+const email = ref('demo@example.com')
+
 const content = `
 ## validators — 校验函数
 
@@ -21,5 +25,10 @@ import { isPhone, isEmail, isIdCard, isUrl, isRequired, minLength, maxLength } f
 </script>
 
 <template>
+  <ECard title="Zod 表单校验" description="试用 emailSchema.safeParse，不会发送邮件。">
+    <EInput v-model="email" aria-label="示例邮箱" />
+    <ETypography variant="muted" role="status">{{ emailSchema.safeParse(email).success ? '格式正确' : '请输入正确的邮箱' }}</ETypography>
+  </ECard>
+  <ETypography>同类规则可用 phoneSchema、idCardSchema、urlSchema、requiredSchema、minLengthSchema(min) 和 maxLengthSchema(max)。</ETypography>
   <DocPage :content="content" />
 </template>

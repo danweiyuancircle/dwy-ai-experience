@@ -10,7 +10,28 @@ vi.mock('@dwydev/ekit', async () => {
   return { useStorage: () => ref(true) }
 })
 
-describe('EAdminShell 首页链接', () => {
+describe('EAdminShell 无障碍', () => {
+  it('滚动视口给贴边控件的焦点环留出空间且不改变内容对齐', async () => {
+    const router = createRouter({ history: createMemoryHistory(), routes: [
+      { path: '/', component: { template: '<input />' } },
+      { path: '/settings', meta: { pageWidth: 'narrow' }, component: { template: '<input />' } },
+    ] })
+    await router.push('/')
+    const wrapper = mount(EAdminShell, {
+      props: { title: '测试管理台', menuItems: [] },
+      global: { plugins: [router], stubs: { EAdminLayout: { template: '<div><slot /></div>' }, EAdminPageHero: true } },
+    })
+    const viewport = wrapper.get('input').element.parentElement!
+    expect([...viewport.classList]).toEqual(expect.arrayContaining(['overflow-y-auto', 'p-1', '-m-1']))
+    const page = viewport.parentElement!
+    expect(page.classList.contains('max-w-[50rem]')).toBe(false)
+    await router.push('/settings')
+    expect(page.contains(wrapper.get('input').element)).toBe(true)
+    expect(page.contains(wrapper.get('e-admin-page-hero-stub').element)).toBe(true)
+    expect([...page.classList]).toEqual(expect.arrayContaining(['mx-auto', 'max-w-[50rem]']))
+    wrapper.unmount()
+  })
+
   it('侧栏折叠时仍可读出系统名称和首页用途', async () => {
     const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/', component: { template: '<div />' } }] })
     await router.push('/')

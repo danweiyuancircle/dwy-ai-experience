@@ -74,7 +74,7 @@ function onEnter(event: KeyboardEvent) {
     @compositionend="composing = false"
     @keydown.enter="onEnter"
   />
-  <EButton size="sm" type="button" :loading="loading" @click="emit('search')">
+  <EButton type="button" :loading="loading" @click="emit('search')">
     {{ buttonText }}
   </EButton>
 </template>

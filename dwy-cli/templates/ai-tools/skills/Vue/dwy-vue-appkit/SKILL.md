@@ -9,6 +9,12 @@ description: 项目已接入或明确选用 DWY Vue 基础包时使用，覆盖 
 
 使用 EUI 或 Admin Kit 的组件时，按安装版本核实公开导出并使用其原名。例如从 `@dwydev/admin-kit/components` 导入 `EPageTable`，模板使用 `<EPageTable>`。业务组件的命名遵循项目约定，复用公开组件时无需为命名再包装一层。
 
+## 页面组合
+
+管理系统按场景阅读 [Admin Kit 接入说明](references/admin-kit/guide.md)。0.6.0 起可直接复用列表工具栏、账号摘要与设置行。逐页核对 Playground 交互和完整后台，检查亮暗主题、窄屏、侧栏开合和键盘焦点。
+
+先确定任务，查 [页面组合规范](references/eui/frontend-page-patterns.md) 和 Playground 对应模板。列表、分析、设置优先沿用已有布局。保留项目的 EUI 主题和控件外观，先调整组件组合、对齐和信息层级。模板中的管理组件以消费项目实际安装版本为准，不能照搬未发布的参数。
+
 ## 先确认实际依赖
 
 先读 [版本与源码定位](references/version-resolution.md)，从消费项目定位每个包的真实解析目录、锁定来源、版本和公开导出。依赖范围不等于安装版本，workspace/link/patch 也不等于同名版本的发布产物；多个包分别核对。

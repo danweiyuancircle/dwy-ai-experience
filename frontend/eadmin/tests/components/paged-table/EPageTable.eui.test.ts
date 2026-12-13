@@ -1,9 +1,37 @@
 /** 使用正式 EUI 表格与分页，验证可见行、单元格插槽及翻页。 */
+import { ETable } from '@dwydev/eui'
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import { EPageTable } from '../../../src/components'
 
 describe('EPageTable 正式 EUI 交互', () => {
+  it('页码、每页数量或筛选结果变化后从首行阅读，保留横向位置', async () => {
+    const wrapper = mount(EPageTable, {
+      props: { columns: [{ key: 'id', title: '编号' }], data: [{ id: 1 }], page: 1, pageSize: 20 },
+    })
+    const scroller = wrapper.get('[data-slot="table-container"]').element
+    scroller.scrollLeft = 50
+    for (const patch of [{ page: 2 }, { pageSize: 50 }, { data: [{ id: 3 }] }]) {
+      scroller.scrollTop = 350
+      await wrapper.setProps(patch)
+      expect(scroller.scrollTop).toBe(0)
+      expect(scroller.scrollLeft).toBe(50)
+    }
+    wrapper.unmount()
+  })
+
+  it('默认横滑，仅在显式选择时传递堆叠模式', async () => {
+    const wrapper = mount(EPageTable, {
+      props: { columns: [{ key: 'name', title: '名称' }], data: [{ id: 1, name: '基础版' }] },
+    })
+    const table = wrapper.getComponent(ETable)
+    expect(table.props('mobileLayout')).toBe('scroll')
+    await wrapper.setProps({ mobileLayout: 'stack' })
+    expect(table.props('mobileLayout')).toBe('stack')
+    expect(wrapper.get('.paged-table-body').classes()).toContain('max-md:border-0')
+    wrapper.unmount()
+  })
+
   it('区分无记录、筛选无结果和加载中', async () => {
     const wrapper = mount(EPageTable, { props: { data: [] } })
     expect(wrapper.text()).toContain('暂无数据')

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, watch, nextTick } from 'vue'
+import { Search } from 'lucide-vue-next'
 import { useRouter } from 'vue-router'
 import { search, type SearchItem } from '../data/search-index'
 
@@ -54,10 +55,12 @@ function groupedResults() {
   >
     <!-- Search input -->
     <div class="flex items-center border-b px-3">
-      <svg class="size-4 shrink-0 opacity-50" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <Search class="size-4 shrink-0 opacity-50" />
       <input
         ref="inputRef"
         v-model="query"
+        aria-label="搜索页面"
+        @keydown.enter.prevent="results.length && handleSelect(results[0])"
         placeholder="搜索页面..."
         class="flex h-12 w-full bg-transparent py-3 pl-3 text-sm outline-none placeholder:text-muted-foreground"
       />
@@ -76,7 +79,6 @@ function groupedResults() {
             @click="handleSelect(item)"
           >
             <span class="flex-1">{{ item.title }}</span>
-            <span class="text-xs text-muted-foreground">{{ item.module }}</span>
           </button>
         </template>
       </template>

@@ -20,8 +20,8 @@ const slots: Slots = useSlots()
 </script>
 
 <template>
-  <ECard :title="title">
-    <template v-if="slots.extra" #title-extra>
+  <ECard :title="title" class="gap-4 py-5 shadow-none [&_[data-slot=card-title]]:leading-8">
+    <template v-if="slots.extra" #action>
       <slot name="extra" />
     </template>
     <p v-if="description" class="mb-3 text-xs text-muted-foreground">{{ description }}</p>

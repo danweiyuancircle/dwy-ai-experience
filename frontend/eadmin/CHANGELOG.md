@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.6.0 - 2026-12-13
+
+- ERecordEllipsis 外部样式应用于触发文字，提示层样式用 tooltipClass，避免长文本撑宽表格。
+
+- EAdminShell 支持路由 meta.pageWidth = 'narrow'，页头和正文共同居中，默认仍占满工作区。
+- EPageTable 填充布局固定表头，翻页和首条记录变化后回到顶部，窄屏堆叠去掉重复边框。调整概览、查询、详情和账号设置间距。
+
+- 新增 EListToolbar、EAccountSummary、ESettingsRow。查询条件和账号操作由宿主提供，沿用 EUI 主题。
+- 修复 EAdminShell 内容滚动区裁切边缘控件焦点环的问题，保留原有页头对齐。
+- 修复 EChartCard 的 extra 插槽在 ECard 标题右侧不显示的问题。
+- EPageTable 支持 mobileLayout，默认仍为横滑。内容列表可选 stack，依赖表头排序或展开行的表格继续使用 scroll。
+
 ## 0.5.0 - 2026-12-06
 
 - 后台组件统一使用 E 前缀，例如 EPageTable、ERecordSearch 和 EAdminShell。删除原导出名。

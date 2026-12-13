@@ -82,7 +82,7 @@ const eventsData = [
 ]
 
 const slotsData = [
-  { name: '[key]', description: '以标签 key 为名的动态插槽，用于渲染对应标签的内容面板' },
+  { name: 'tab-[key]', description: '以 tab- 和标签 key 拼接为名的动态插槽，用于渲染对应标签的内容面板' },
 ]
 </script>
 
@@ -102,24 +102,24 @@ const slotsData = [
         title="基础标签页"
         description="使用 items 数组定义标签，v-model 绑定当前激活的 key"
         code='<ETabs v-model="activeTab" :items="items">
-  <template #overview>概览内容</template>
-  <template #details>详情内容</template>
+  <template #tab-overview>概览内容</template>
+  <template #tab-details>详情内容</template>
 </ETabs>'
       >
         <ETabs v-model="activeTab" :items="basicItems">
-          <template #overview>
+          <template #tab-overview>
             <div class="p-4 bg-muted/30 rounded-md">
               <h4 class="font-medium mb-2">概览</h4>
               <p class="text-sm text-muted-foreground">这里显示概览信息，包括统计数据和关键指标。</p>
             </div>
           </template>
-          <template #details>
+          <template #tab-details>
             <div class="p-4 bg-muted/30 rounded-md">
               <h4 class="font-medium mb-2">详情</h4>
               <p class="text-sm text-muted-foreground">这里显示详细信息，包括完整的数据和配置项。</p>
             </div>
           </template>
-          <template #settings>
+          <template #tab-settings>
             <div class="p-4 bg-muted/30 rounded-md">
               <h4 class="font-medium mb-2">设置</h4>
               <div class="space-y-2">
@@ -143,13 +143,13 @@ const slotsData = [
 ]'
       >
         <ETabs v-model="dynamicTab" :items="dynamicItems">
-          <template #tab1>
+          <template #tab-tab1>
             <div class="p-4 bg-muted/30 rounded-md text-sm">标签一的内容</div>
           </template>
-          <template #tab2>
+          <template #tab-tab2>
             <div class="p-4 bg-muted/30 rounded-md text-sm">标签二的内容</div>
           </template>
-          <template #tab4>
+          <template #tab-tab4>
             <div class="p-4 bg-muted/30 rounded-md text-sm">标签四的内容</div>
           </template>
         </ETabs>
@@ -170,7 +170,7 @@ const slotsData = [
           @close="handleClose"
           @add="handleAdd"
         >
-          <template v-for="item in closableItems" :key="item.key" #[item.key]>
+          <template v-for="item in closableItems" :key="item.key" #[`tab-${item.key}`]>
             <div class="p-4 bg-muted/30 rounded-md text-sm">{{ item.label }} 的内容区域</div>
           </template>
         </ETabs>
@@ -184,16 +184,16 @@ const slotsData = [
         code='<ETabs v-model="tab" :items="items" tab-position="left" />'
       >
         <ETabs v-model="verticalTab" :items="verticalItems" tab-position="left">
-          <template #tab-a>
+          <template #tab-tab-a>
             <div class="p-4 bg-muted/30 rounded-md text-sm">用户管理页面内容</div>
           </template>
-          <template #tab-b>
+          <template #tab-tab-b>
             <div class="p-4 bg-muted/30 rounded-md text-sm">角色管理页面内容</div>
           </template>
-          <template #tab-c>
+          <template #tab-tab-c>
             <div class="p-4 bg-muted/30 rounded-md text-sm">权限设置页面内容</div>
           </template>
-          <template #tab-d>
+          <template #tab-tab-d>
             <div class="p-4 bg-muted/30 rounded-md text-sm">系统日志页面内容</div>
           </template>
         </ETabs>

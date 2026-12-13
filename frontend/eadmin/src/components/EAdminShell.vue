@@ -9,6 +9,7 @@
 import { EAdminLayout } from '@dwydev/eui'
 import type { MenuItem } from '@dwydev/eui'
 import { useStorage } from '@dwydev/ekit'
+import { useRoute } from 'vue-router'
 import { Home } from 'lucide-vue-next'
 import {
   DEFAULT_COLLAPSED_STORAGE_KEY,
@@ -54,6 +55,7 @@ const collapsed = useStorage(props.collapsedStorageKey, false)
 
 /** 当前激活菜单 key */
 const activeKey = useAdminActiveKey()
+const route = useRoute()
 
 /** 是否渲染可点击 logo（非空 path） */
 const isLogoLink = () => !!props.logoTo
@@ -132,11 +134,14 @@ const isLogoLink = () => !!props.logoTo
       上下分区：main 不整体滚（见下方 :deep 样式）。
       上：PageHero 固定；下：业务页可自管滚动（因子看板等）或由本层 overflow-y-auto 滚动。
     -->
-    <div class="flex h-full min-h-0 flex-1 flex-col">
+    <!-- 单列设置和表单通过路由声明窄版，页头与滚动区共用同一条对齐线。 -->
+    <div class="flex h-full min-h-0 w-full flex-1 flex-col"
+      :class="{ 'mx-auto max-w-[50rem]': route.meta.pageWidth === 'narrow' }">
       <!-- 上：页面标题（固定，不随业务内容滚动） -->
       <EAdminPageHero :enabled="pageHero" />
       <!-- 下：业务页；min-h-0 才能让子页 h-full + 内部滚动生效 -->
-      <div class="min-h-0 flex-1 overflow-y-auto">
+      <!-- 为贴边控件的 3px 外环留出绘制空间，负边距保持内容与页头对齐。 -->
+      <div class="-m-1 min-h-0 flex-1 overflow-y-auto p-1">
         <router-view />
       </div>
     </div>

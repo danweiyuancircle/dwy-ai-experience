@@ -23,7 +23,7 @@ defineProps<{
     class="block h-full"
     :class="to ? 'group' : undefined"
   >
-    <ECard class="h-full" :class="to ? 'transition-colors group-hover:border-primary/40' : undefined">
+    <ECard class="h-full py-4 shadow-none sm:py-5" :class="to ? 'transition-colors group-hover:border-primary/40' : undefined">
       <div class="flex items-start justify-between gap-3">
         <div class="min-w-0 flex-1">
           <slot />

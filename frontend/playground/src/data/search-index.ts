@@ -1,10 +1,12 @@
 import Fuse from 'fuse.js'
+import { modules } from './nav-config'
 
 export interface SearchItem {
   title: string
   module: string
   path: string
   content: string
+  keywords?: string[]
 }
 
 const searchItems: SearchItem[] = [
@@ -166,8 +168,25 @@ const searchItems: SearchItem[] = [
   { title: 'settings.json', module: 'Claude Code', path: '/claude/settings', content: 'Claude Code 配置 settings' },
 ]
 
-const fuse = new Fuse(searchItems, {
+const byPath = new Map(searchItems.map(item => [item.path, item]))
+for (const mod of modules) {
+  for (const group of mod.categories) {
+    for (const item of group.items) {
+      const existing = byPath.get(item.path)
+      byPath.set(item.path, {
+        title: existing?.title ?? item.name,
+        module: existing?.module ?? mod.label,
+        path: item.path,
+        content: [existing?.content, group.title, item.name].join(' '),
+        keywords: item.keywords?.split(' ') ?? existing?.keywords,
+      })
+    }
+  }
+}
+
+const fuse = new Fuse([...byPath.values()], {
   keys: [
+    { name: 'keywords', weight: 3 },
     { name: 'title', weight: 2 },
     { name: 'content', weight: 1 },
     { name: 'module', weight: 0.5 },
@@ -176,7 +195,12 @@ const fuse = new Fuse(searchItems, {
   includeScore: true,
 })
 
+/** API 名单独索引，避免长描述中靠后的导出名被匹配距离截断。 */
 export function search(query: string): SearchItem[] {
   if (!query.trim()) return []
-  return fuse.search(query).map((r) => r.item)
+  const term = query.trim()
+  const results = fuse.search(term).map(r => r.item)
+  const exact = results.findIndex(item => item.path.toLowerCase() === '/admin-kit/' + term.toLowerCase())
+  if (exact > 0) results.unshift(...results.splice(exact, 1))
+  return results
 }

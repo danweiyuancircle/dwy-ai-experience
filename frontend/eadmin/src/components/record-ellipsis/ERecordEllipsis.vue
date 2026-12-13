@@ -6,7 +6,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { ETooltip } from '@dwydev/eui'
 
-defineOptions({ name: 'ERecordEllipsis' })
+defineOptions({ name: 'ERecordEllipsis', inheritAttrs: false })
 
 const props = withDefaults(
   defineProps<{
@@ -72,6 +72,7 @@ onBeforeUnmount(() => {
 <template>
   <ETooltip :content="display" :disabled="!showTip" :class="tooltipClass">
     <span
+      v-bind="$attrs"
       ref="textElement"
       class="block min-w-0 truncate rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
       :class="hasContent ? undefined : 'text-muted-foreground'"

@@ -7,7 +7,7 @@
 -->
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, useSlots, watch, type Slots } from 'vue'
-import { EEmpty, EPagination, ESpinner, ETable, type TableColumn } from '@dwydev/eui'
+import { EEmpty, EPagination, ESpinner, ETable, type ETableProps, type TableColumn } from '@dwydev/eui'
 import { DEFAULT_LIST_PAGE_SIZE, LIST_PAGE_SIZES } from './pageSizes'
 
 defineOptions({ name: 'EPageTable' })
@@ -34,6 +34,8 @@ const props = withDefaults(
     rowClassName?: string | ((row: any, index: number) => string)
     /** 加在 ETable 上的 class，例如 table-fixed */
     tableClass?: string
+    /** 窄屏默认横滑。仅在无需表头排序和展开行的内容列表使用 stack。 */
+    mobileLayout?: ETableProps['mobileLayout']
     /** 行展开。用量明细在用 */
     expandable?: boolean
     /** 当前展开的行 key */
@@ -93,15 +95,19 @@ const hasHorizontalOverflow = ref(false)
 const scrollHintId = `table-scroll-hint-${useId()}`
 let resizeObserver: ResizeObserver | undefined
 
+function tableScroller() {
+  return tableBody.value?.querySelector<HTMLElement>('[data-slot="table-container"]')
+}
+
 function measureOverflow() {
-  const scroller = tableBody.value?.querySelector<HTMLElement>('[data-slot="table-container"]')
+  const scroller = tableScroller()
   hasHorizontalOverflow.value = !!scroller && scroller.scrollWidth > scroller.clientWidth + 1
 }
 
 async function observeTable() {
   await nextTick()
   resizeObserver?.disconnect()
-  const scroller = tableBody.value?.querySelector<HTMLElement>('[data-slot="table-container"]')
+  const scroller = tableScroller()
   if (scroller && resizeObserver) {
     resizeObserver.observe(scroller)
     const table = scroller.querySelector('table')
@@ -110,7 +116,12 @@ async function observeTable() {
   measureOverflow()
 }
 
-watch([() => props.data, () => props.columns], observeTable, { flush: 'post' })
+watch([() => props.data, () => props.columns, () => props.mobileLayout], observeTable, { flush: 'post' })
+// 原地修改或刷新同一批记录时保留阅读位置。
+watch([() => props.page, () => props.pageSize, () => props.filtered, () => props.data[0]?.[props.rowKey]], () => {
+  const scroller = tableScroller()
+  if (props.fill && scroller) scroller.scrollTop = 0
+}, { flush: 'post' })
 onMounted(() => {
   if (typeof ResizeObserver !== 'undefined') resizeObserver = new ResizeObserver(measureOverflow)
   void observeTable()
@@ -204,7 +215,10 @@ function handleExpanded(keys: (string | number)[]) {
       v-else
       ref="tableBody"
       class="paged-table-body min-h-0 min-w-0 max-w-full overflow-auto rounded-md border"
-      :class="fill ? 'flex-1' : undefined"
+      :class="{
+        'flex-1 [&>div]:max-h-full [&_thead]:sticky [&_thead]:top-0 [&_thead]:z-[2] [&_thead]:bg-background': fill,
+        'max-md:border-0': mobileLayout === 'stack',
+      }"
     >
       <ETable
         :tabindex="hasHorizontalOverflow ? 0 : undefined"
@@ -213,6 +227,7 @@ function handleExpanded(keys: (string | number)[]) {
         :aria-describedby="hasHorizontalOverflow ? scrollHintId : undefined"
         :class="tableClass"
         :columns="columns"
+        :mobile-layout="mobileLayout"
         :data="tableData"
         :loading="loading"
         :row-key="rowKey"

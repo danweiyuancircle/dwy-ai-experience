@@ -4,6 +4,17 @@ const router = createRouter({
   history: createWebHashHistory(),
   routes: [
     { path: '/', component: () => import('./views/HomeView.vue') },
+    { path: '/design', component: () => import('./views/EDesignGuide.vue') },
+    { path: '/guidelines', component: () => import('./views/EGuidelines.vue') },
+    { path: '/admin-kit', component: () => import('./views/admin/EAdminGuide.vue') },
+    { path: '/admin-kit/:component', component: () => import('./views/admin/EAdminDoc.vue') },
+    { path: '/templates', component: () => import('./views/admin/ETemplates.vue') },
+    { path: '/scenarios', component: () => import('./views/admin/ERecordScenario.vue') },
+    { path: '/auth-web', component: () => import('./views/EAuthGuide.vue') },
+    { path: '/ekit/file', component: () => import('./views/core/EFileTools.vue') },
+    { path: '/ekit/masking', component: () => import('./views/core/EMaskingTools.vue') },
+    { path: '/ekit/qs', component: () => import('./views/core/EQueryTools.vue') },
+    { path: '/ekit/cookie', component: () => import('./views/core/ECookieTools.vue') },
 
     // EUI Components (existing demos, prefixed with /eui)
     { path: '/eui', component: () => import('./views/EuiOverview.vue') },
@@ -137,10 +148,9 @@ const router = createRouter({
         { path: '', redirect: '/admin/dashboard' },
         {
           path: 'dashboard',
-          component: () => import('./views/admin/AdminDemoPage.vue'),
+          component: () => import('./views/admin/EDashboard.vue'),
           meta: {
             title: '数据概览',
-            description: '默认首页 defaultPath=/admin/dashboard，登录后可直接进入。',
           },
         },
         {
@@ -157,10 +167,9 @@ const router = createRouter({
         },
         {
           path: 'ops/plans',
-          component: () => import('./views/admin/AdminDemoPage.vue'),
+          component: () => import('./views/admin/ERecordScenario.vue'),
           meta: {
             title: '套餐管理',
-            description: '子菜单示例：运营 → 套餐管理。',
             menuKey: '/admin/ops/plans',
             breadcrumb: [
               { label: '运营' },
@@ -170,20 +179,35 @@ const router = createRouter({
         },
         {
           path: 'quota',
-          component: () => import('./views/admin/AdminDemoPage.vue'),
-          meta: { title: '用量统计', description: '一级菜单示例。' },
+          component: () => import('./views/admin/EAnalytics.vue'),
+          meta: { title: '用量统计' },
         },
         {
           path: 'keys',
-          component: () => import('./views/admin/AdminDemoPage.vue'),
-          meta: { title: 'API Key', description: '一级菜单示例。' },
+          component: () => import('./views/admin/EKeyList.vue'),
+          meta: { title: 'API Key' },
+        },
+        {
+          path: 'feedback',
+          component: () => import('./views/admin/EFeedbackDemo.vue'),
+          meta: { title: '状态与反馈', pageWidth: 'narrow' },
+        },
+        {
+          path: 'components',
+          component: () => import('./views/admin/EAdminCatalog.vue'),
+          meta: { title: '组件索引' },
+        },
+        {
+          path: 'config',
+          component: () => import('./views/admin/EConfigCenter.vue'),
+          meta: { title: '配置中心' },
         },
         {
           path: 'settings',
-          component: () => import('./views/admin/AdminDemoPage.vue'),
+          component: () => import('./views/admin/ESettings.vue'),
           meta: {
             title: '个人设置',
-            description: '用户下拉「个人中心」默认跳转本页。',
+            pageWidth: 'narrow',
           },
         },
       ],

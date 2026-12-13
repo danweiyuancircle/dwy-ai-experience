@@ -1,6 +1,12 @@
 <script setup lang="ts">
 import DocPage from '../../components/DocPage.vue'
 
+import { ref } from 'vue'
+import { useDebounce, useWindowSize } from '@dwydev/ekit'
+const keyword = ref('')
+const delayed = useDebounce(keyword, 300)
+const { width, height } = useWindowSize()
+
 const content = `
 ## hooks — Vue Composables
 
@@ -38,5 +44,11 @@ target 可以是 \`EventTarget\` 或 \`Ref<EventTarget>\`。自动在 onMounted/
 </script>
 
 <template>
+  <ECard title="防抖与窗口尺寸">
+    <EInput v-model="keyword" aria-label="防抖输入" placeholder="连续输入，停顿 300ms 后更新" />
+    <ETypography variant="muted" class="mt-3 break-all">输出 {{ delayed }} · 视口 {{ width }} × {{ height }}</ETypography>
+  </ECard>
+  <ETypography>useFormPersist(key, initialValue, options) 返回 form、reset 和 clear，默认使用会话存储。DEFAULT_SENSITIVE_FIELDS 是默认排除列表，业务敏感字段通过 exclude 追加。</ETypography>
+  <ETypography>useThrottle 限制更新频率，useMediaQuery 匹配媒体条件，useIntersectionObserver 和 useResizeObserver 观察元素可见性与尺寸。</ETypography>
   <DocPage :content="content" />
 </template>

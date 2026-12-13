@@ -1,112 +1,58 @@
 <script setup lang="ts">
-const moduleCards = [
-  {
-    title: 'EUI 组件',
-    desc: 'Vue 3 组件库 — 基于 Reka-ui + shadcn-vue 风格 + Element Plus 式 API',
-    path: '/eui',
-    badge: '91+ 组件',
-    badgeVariant: 'default' as const,
-  },
-  {
-    title: 'EKit 工具',
-    desc: '前端通用工具库 — request / storage / validators / date / hooks',
-    path: '/ekit',
-    badge: '5 模块',
-    badgeVariant: 'secondary' as const,
-  },
-  {
-    title: 'EApi',
-    desc: 'FastAPI 基础设施包 — 配置 / 数据库 / 安全 / 异常 / 响应 / 缓存',
-    path: '/eapi',
-    badge: 'Python 3.11+',
-    badgeVariant: 'secondary' as const,
-  },
-  {
-    title: 'CLI',
-    desc: 'create-dwy 项目脚手架 + Claude Code 配置同步工具',
-    path: '/cli',
-    badge: 'create-dwy',
-    badgeVariant: 'outline' as const,
-  },
-  {
-    title: 'Claude Code',
-    desc: 'Skills / Rules / Hooks / Settings 配置管理',
-    path: '/claude',
-    badge: '配置同步',
-    badgeVariant: 'outline' as const,
-  },
-]
+import { ArrowRight, Box, LayoutDashboard, ShieldCheck, Wrench } from 'lucide-vue-next'
+import { version as ui } from '../../../eui/package.json'
+import { version as kit } from '../../../ekit/package.json'
+import { version as admin } from '../../../eadmin/package.json'
+import { version as auth } from '../../../eauth/package.json'
+import { libraries, templates } from '../data/nav-config'
+import ETemplatePreview from '../components/ETemplatePreview.vue'
 
-const stats = [
-  { label: 'EUI 组件', value: 89, suffix: '' },
-  { label: 'EKit 模块', value: 5, suffix: '' },
-  { label: 'EApi 模块', value: 8, suffix: '' },
-  { label: 'CLI 命令', value: 3, suffix: '' },
-  { label: 'Claude Skills', value: 3, suffix: '' },
-]
+const packages = {
+  '/eui': { icon: Box, version: ui },
+  '/ekit': { icon: Wrench, version: kit },
+  '/admin-kit': { icon: LayoutDashboard, version: admin },
+  '/auth-web': { icon: ShieldCheck, version: auth },
+}
 </script>
 
 <template>
-  <div class="max-w-4xl">
-    <!-- Header -->
-    <div class="mb-10">
-      <h1 class="text-4xl font-bold mb-3">DWY Shared</h1>
-      <p class="text-muted-foreground text-lg">
-        共享基础包 Monorepo 文档门户
-      </p>
-    </div>
-
-    <!-- Quick Stats -->
-    <div class="grid grid-cols-5 gap-4 mb-10">
-      <div v-for="stat in stats" :key="stat.label" class="text-center">
-        <EStatistic :title="stat.label" :value="stat.value" :suffix="stat.suffix" />
+  <div class="mx-auto max-w-5xl space-y-8">
+    <header class="flex items-center justify-between gap-2">
+      <ETypography variant="h1" class="text-2xl font-semibold lg:text-3xl">前端概览</ETypography>
+      <EButton as-child size="sm"><RouterLink to="/eui/integration">快速开始 <ArrowRight /></RouterLink></EButton>
+    </header>
+    <section class="space-y-3">
+      <ETypography variant="h4" as="h2">基础库</ETypography>
+      <div class="divide-y overflow-hidden rounded-xl border bg-card shadow-sm">
+        <RouterLink v-for="lib in libraries" :key="lib.path" :to="lib.path"
+          class="grid grid-cols-[1fr_auto_auto] items-center gap-x-3 gap-y-1 px-4 py-4 text-sm hover:bg-accent focus-visible:outline-offset-[-2px] sm:grid-cols-[11rem_1fr_auto_auto]">
+          <span class="flex items-center gap-3 font-medium"><component :is="packages[lib.path].icon" class="size-5" />{{ lib.name }}</span>
+          <span class="col-span-full row-start-2 text-muted-foreground sm:col-span-1 sm:row-start-auto">{{ lib.description }}</span>
+          <span class="text-muted-foreground tabular-nums">v{{ packages[lib.path].version }}</span>
+          <ArrowRight class="size-4" />
+        </RouterLink>
       </div>
-    </div>
-
-    <!-- Module Cards -->
-    <div class="mb-10">
-      <h2 class="text-xl font-semibold mb-4">模块</h2>
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        <router-link
-          v-for="card in moduleCards"
-          :key="card.path"
-          :to="card.path"
-          class="block"
-        >
-          <ECard class="h-full hover:border-primary/50 transition-colors cursor-pointer">
-            <div class="flex items-start justify-between mb-2">
-              <div class="font-semibold text-base">{{ card.title }}</div>
-              <EBadge :variant="card.badgeVariant" class="shrink-0 ml-2">{{ card.badge }}</EBadge>
-            </div>
-            <p class="text-sm text-muted-foreground leading-relaxed">{{ card.desc }}</p>
-          </ECard>
-        </router-link>
+    </section>
+    <section class="space-y-3">
+      <header class="flex items-center justify-between">
+        <ETypography variant="h4" as="h2">页面模板</ETypography>
+        <EButton variant="link" as-child><RouterLink to="/templates">查看全部 <ArrowRight /></RouterLink></EButton>
+      </header>
+      <div class="grid gap-4 md:grid-cols-3">
+        <RouterLink v-for="item in templates" :key="item.path" :to="item.path" class="group min-w-0 space-y-2 text-center text-sm font-medium">
+          <ETemplatePreview :path="item.path" />
+          <ETypography variant="small">{{ item.name }}</ETypography>
+        </RouterLink>
       </div>
-    </div>
-
-    <!-- Quick Start -->
-    <div>
-      <h2 class="text-xl font-semibold mb-4">快速开始</h2>
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <ECard>
-          <div class="font-medium mb-2">前端</div>
-          <pre class="text-sm font-mono bg-muted rounded-md p-3 overflow-x-auto"><code>pnpm add @dwydev/eui @dwydev/ekit</code></pre>
-        </ECard>
-        <ECard>
-          <div class="font-medium mb-2">后端</div>
-          <pre class="text-sm font-mono bg-muted rounded-md p-3 overflow-x-auto"><code>uv add dwyeapi</code></pre>
-        </ECard>
-        <ECard>
-          <div class="font-medium mb-2">脚手架</div>
-          <pre class="text-sm font-mono bg-muted rounded-md p-3 overflow-x-auto"><code>npm i -g create-dwy
-dwy create my-app</code></pre>
-        </ECard>
-        <ECard>
-          <div class="font-medium mb-2">Claude 配置同步</div>
-          <pre class="text-sm font-mono bg-muted rounded-md p-3 overflow-x-auto"><code>dwy sync claude
-dwy sync project-claude</code></pre>
-        </ECard>
-      </div>
-    </div>
+    </section>
+    <section class="space-y-3">
+      <ETypography variant="h4" as="h2">常用入口</ETypography>
+      <nav class="flex flex-wrap gap-x-6 gap-y-2 text-sm [&_a:hover]:underline">
+        <RouterLink to="/design">主题配置</RouterLink>
+        <RouterLink to="/eui/form">表单校验</RouterLink>
+        <RouterLink to="/ekit/request">请求封装</RouterLink>
+        <RouterLink to="/admin-kit">分页查询</RouterLink>
+      </nav>
+    </section>
   </div>
 </template>

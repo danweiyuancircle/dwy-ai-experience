@@ -13,7 +13,7 @@ import { useStorage, storage } from '@dwydev/ekit'
 返回 Vue \`Ref<T>\`，自动 JSON 序列化，深度 watch 自动同步。设为 null/undefined 时自动 removeItem。
 
 \`\`\`ts
-const token = useStorage<string>('token', '')
+const locale = useStorage<string>('demo:locale', 'zh-CN')
 const config = useStorage<{ theme: string }>('config', { theme: 'light' })
 \`\`\`
 

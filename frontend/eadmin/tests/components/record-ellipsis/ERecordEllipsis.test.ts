@@ -16,8 +16,11 @@ describe('ERecordEllipsis', () => {
   it('完整可见文本不增加键盘停靠，截断时才可聚焦查看全文', async () => {
     const filled = mount(ERecordEllipsis, {
       props: { text: 'alice@example.com', tooltipClass: 'w-fit' },
+      attrs: { class: 'max-w-48' },
       global: { stubs: { ETooltip } },
     })
+    expect(filled.get('span').classes()).toContain('max-w-48')
+    expect(filled.getComponent(ETooltip).props('class')).toBe('w-fit')
     const dash = mount(ERecordEllipsis, {
       props: { text: '-', emptyText: '-' },
       global: { stubs: { ETooltip } },

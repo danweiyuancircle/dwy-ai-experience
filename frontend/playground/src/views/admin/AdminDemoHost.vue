@@ -5,10 +5,16 @@
   不依赖业务鉴权,用户信息用本地 mock。
 -->
 <script setup lang="ts">
-import { ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { version } from '../../../../eadmin/package.json'
+import { displayName as userName } from './ESettings.vue'
+import { computed } from 'vue'
+import { adminExamples } from '../../data/admin-catalog'
+import { useRoute, useRouter } from 'vue-router'
 import {
   BarChart3,
+  Blocks,
+  Activity,
+  SlidersHorizontal,
   KeyRound,
   LayoutDashboard,
   LogOut,
@@ -25,6 +31,12 @@ import {
 } from '@dwydev/admin-kit'
 
 const router = useRouter()
+const route = useRoute()
+const documentation = computed(() => {
+  const doc = route.query.doc
+  return typeof doc === 'string' && adminExamples.some(scene => Object.hasOwn(scene.components, doc))
+    ? '/admin-kit/' + doc : '/admin-kit'
+})
 
 /**
  * 仅用 createAdminShell 产菜单/props；路由由 router 嵌套 children 提供
@@ -81,6 +93,24 @@ const { shellProps } = createAdminShell({
       routes: [],
     }),
     defineAdminModule({
+      id: 'config',
+      order: 45,
+      menu: { key: '/admin/config', label: '配置中心', icon: asMenuIcon(SlidersHorizontal) },
+      routes: [],
+    }),
+    defineAdminModule({
+      id: 'feedback',
+      order: 55,
+      menu: { key: '/admin/feedback', label: '状态与反馈', icon: asMenuIcon(Activity) },
+      routes: [],
+    }),
+    defineAdminModule({
+      id: 'catalog',
+      order: 60,
+      menu: { key: '/admin/components', label: '组件索引', icon: asMenuIcon(Blocks) },
+      routes: [],
+    }),
+    defineAdminModule({
       id: 'settings',
       order: 50,
       menu: {
@@ -93,9 +123,6 @@ const { shellProps } = createAdminShell({
   ],
 })
 
-/** mock 用户 — 真实业务接 auth store */
-const userName = ref('张三')
-
 /** 退出登录:预览回门户首页 */
 function onLogout() {
   router.push('/')
@@ -107,10 +134,11 @@ function onLogout() {
     <EAdminShell v-bind="shellProps">
       <template #header-center>
         <span class="hidden text-xs text-muted-foreground md:inline">
-          @dwydev/admin-kit 0.2.0 预览
+          @dwydev/admin-kit {{ version }}
         </span>
       </template>
       <template #header-extra>
+        <RouterLink :to="documentation" class="text-sm underline-offset-4 hover:underline">返回文档</RouterLink>
         <EBadge variant="outline" class="mr-1 gap-1 text-xs">
           预览
         </EBadge>
@@ -120,18 +148,19 @@ function onLogout() {
             { key: 'profile', label: '个人设置', icon: User },
             { key: 'logout', label: '退出登录', icon: LogOut },
           ]"
-          @select="(key: string) => key === 'logout' && onLogout()"
+          @select="(key: string) => key === 'logout' ? onLogout() : router.push('/admin/settings')"
         >
           <button
             type="button"
+            :aria-label="userName + '的账户菜单'"
             class="inline-flex items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-muted"
           >
             <span
               class="inline-flex size-6 items-center justify-center rounded-full bg-primary/10 text-xs font-medium text-primary"
             >
-              {{ userName[0] }}
+              {{ Array.from(userName)[0] }}
             </span>
-            {{ userName }}
+            <span class="hidden max-w-32 truncate sm:block">{{ userName }}</span>
           </button>
         </EDropdown>
       </template>

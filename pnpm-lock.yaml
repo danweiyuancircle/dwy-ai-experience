@@ -250,6 +250,9 @@ importers:
       '@dwydev/admin-kit':
         specifier: workspace:^
         version: link:../eadmin
+      '@dwydev/auth-web':
+        specifier: workspace:^
+        version: link:../eauth
       '@dwydev/ekit':
         specifier: workspace:^
         version: link:../ekit
