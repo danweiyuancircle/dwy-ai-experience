@@ -12,7 +12,7 @@ struct ConfirmExample: View {
                 .modifier(EConfirm(title: Text("Delete item?"), message: Text("This action cannot be undone."),
                                    isPresented: $isPresented, confirmTitle: Text("Delete"), cancelTitle: Text("Cancel"),
                                    isDestructive: true) { confirmCount += 1 })
-            Text(verbatim: "Confirmed: \(confirmCount)")
+            Text("Confirmed: \(confirmCount)")
         }
     }
 }

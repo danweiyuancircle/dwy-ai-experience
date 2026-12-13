@@ -25,7 +25,7 @@ struct FormExample: View {
                 EButton("Save", emphasis: .primary, isBusy: isBusy) { saved += 1 }
                 EButton("Cancel") {}
             }
-            Text(verbatim: "Save count: \(saved)")
+            Text("Save count: \(saved)")
         }
         .frame(height: 320)
     }

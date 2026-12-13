@@ -168,7 +168,7 @@ public struct EActionGroup<Content: View>: View {
     public init(@ViewBuilder content: () -> Content) { self.content = content() }
 
     public var body: some View {
-        if #available(iOS 26, *), placement == .floating, !reduceTransparency {
+        if #available(iOS 26, *), placement.usesGlass(for: .secondary), !reduceTransparency {
             GlassEffectContainer(spacing: theme.spacing.controlGroup) { actions }
         } else {
             actions

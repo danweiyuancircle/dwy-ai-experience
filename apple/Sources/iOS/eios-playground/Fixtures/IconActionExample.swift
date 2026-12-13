@@ -18,7 +18,7 @@ struct IconActionExample: View {
                 }
                 EButton("Delete item", systemImage: "trash", role: .destructive) { count += 1 }
             }
-            Text(verbatim: "Tap count: \(count)")
+            Text("Tap count: \(count)")
         }
     }
 }

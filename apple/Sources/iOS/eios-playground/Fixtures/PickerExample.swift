@@ -28,7 +28,7 @@ struct PickerExample: View {
             } label: {
                 Text("Segment")
             }
-            Text(verbatim: "Selected segment: \(segment)")
+            Text("Selected segment: \(segment)")
         }
     }
 }

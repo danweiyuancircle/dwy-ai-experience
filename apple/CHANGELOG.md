@@ -25,6 +25,20 @@ Apple App Kit（统一公开仓库中的 Apple 产品）版本记录。
 
 ---
 
+## 0.32.0 - 2026-12-13
+
+- iOS 和 macOS 统一使用 EToastCenter 和 EToast。普通、成功、警告、错误四种状态支持自定义 SF Symbol，默认两秒消失，连续消息相互替换。iOS 单行使用胶囊，macOS 使用标准磨砂。持续信息与操作留在页面。
+- 两端新增 ELoading 行内和局部加载。macOS 通过 `scope: .window` 显示窗口任务，支持确定进度和取消。
+- iOS 默认使用系统蓝和自动材质，调整圆形图标按钮、字段与菜单。iOS Playground 增加场景、离线指南、预览设置和图标，修复键盘示例编译。两端同步更新交互示例与文档。
+- Skill 同步检查：已更新 `dwy-cli/templates/ai-tools/skills/Apple/dwy-apple-appkit/SKILL.md`、`dwy-cli/templates/ai-tools/skills/Apple/dwy-ios-development/references/appearance.md`、`dwy-cli/templates/ai-tools/skills/Apple/dwy-ios-development/references/design-system.md` 和 `dwy-cli/templates/ai-tools/skills/Apple/dwy-macos-development/references/design-system.md`。
+
+### 兼容性
+
+- 源码：破坏性变更。移除 ENotice、ENoticeHost、ENoticeCenter、EInlineNotice 及旧 Toast 入口。用 `@State private var toast = EToastCenter()` 持有状态，根视图挂载 `.eToast(toast)`，调用 `toast.show("已复制")`。macOS 的 EStatusTone.failure 改为 .error。ELoadingSheet 和 .eLoadingSheet 改用 ELoading 和 `.eLoading(isLoading, title: title, scope: .window)`。
+- 数据：无业务持久化格式变更。
+- 系统：最低 iOS 18、macOS 26，工具链与权限要求不变。
+- 升级：接入项目先迁移提示、加载和旧 Playground 页面引用。穷举 EControlPlacement 时补充 .automatic，密集操作区可指定 .content。已有弹窗直接嵌入 ELoading，避免重复弹窗。
+
 ## 0.31.0 - 2026-12-12
 
 - macOS 新增 EHelpButton、ELoadingSheet 和 EStatusMenuRow。设置行可省略图标，子菜单默认立即展开，内容区图标按钮悬停保持透明。

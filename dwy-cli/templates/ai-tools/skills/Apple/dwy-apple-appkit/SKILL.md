@@ -9,7 +9,9 @@ AppleAppKit 0.28.0 将自有工具和界面统一为 E 前缀，例如 EAppLog�
 
 macOS 弹窗显式关闭入口使用 `EMacUI` 的 `ESheetCloseButton`（0.14.1 起）。与标题同行，保留 Esc、扩大的点击区域和本地化辅助功能名称。按锁定版本使用组件提供的外观，页面不补画圆盘或边线。通用浮动操作使用 `EIconAction`。
 
-锁定的 EMacUI 提供相应入口时，字段旁的简短说明使用 `EHelpButton(_:message:)`，在模态框内也锚定触发按钮。独占当前窗口的异步任务使用 `.eLoadingSheet(isPresented:title:fraction:onCancel:)`，由任务宿主在完成、失败或取消清理后关闭；局部进度使用 `ETaskProgress`。
+EMacUI 0.31.0 起，字段旁的简短说明使用 `EHelpButton(_:message:)`，在模态框内也锚定触发按钮。
+
+AppleAppKit 0.32.0 起，两端行内加载使用 `ELoading()`，局部使用 `.eLoading(isLoading, title: title)`。macOS 独占当前窗口时加 `scope: .window`，已有弹窗内直接嵌入 `ELoading(title)`。iOS 整页加载挂到导航容器。任务宿主在完成、失败或取消清理后关闭。
 
 0.20.0 起，Apple 双端标准功能图标统一使用 SF Symbols。纯图标按钮走 `EIconAction(_:systemImage:)`，图文按钮走 `EButton(_:systemImage:)`。iOS 图标区域随动态字号缩放，触控区域至少 44 pt。
 macOS 内容区纯图标按钮默认透明，悬停保持透明，键盘聚焦或按下时显示反馈。常驻底色显式使用 `.eIconActionStyle(.bordered)`。工具栏、浮动操作与专用遥控按键按场景处理。居中等待态的取消操作放在进度说明下方。
@@ -124,7 +126,7 @@ AppleAppKit 0.16.0 起，双端可直接使用 `EIcon(systemName:)` 和带 `syst
 | 手写 `busy` + `Task` + `defer` 复位来让按钮转圈、防连点 | `EButton` / `EIconAction` 直接传 `async` 动作（0.18.0 起）；多入口共享状态时仍用 `isBusy` |
 | `NSPasteboard` / `UIPasteboard` 直接写入；`NSSharingServicePicker`、`UIActivityViewController` 包装 | `EPasteboard.copy`、`ECopyAction`；`EShareButton`（延迟内容用 `ESharedFile`，0.18.0 起） |
 | `NSAlert`，以及 `.alert` 中手写错误文案 | `EAlert`、`EErrorAlert` |
-| 手写 Toast 与持续提示条 | `EToast`、`ENotice` |
+| 无按钮短反馈 | `EToast`、`EToastCenter` |
 
 不支持的 AppKit 宿主能力（如特定 `NSToolbar`、`NSTableView` 或 `NSPanel` 配置）按页面 UI 的缺口规则封装。相关组件以所选版本的 `apple/Docs/Mac-Shared-Compositions.md` 与 `apple/Docs/Mac-Platform-Dialogs.md` 为准。
 
@@ -132,6 +134,6 @@ AppleAppKit 0.16.0 起，双端可直接使用 `EIcon(systemName:)` 和带 `syst
 
 ### 反馈组件选型
 
-- 简短操作反馈直接使用 `EToast`，只用于用户错过也能继续的消息，如已复制、已保存。iOS 由宿主管理显示与消失时机，读屏期间保留提示。新代码禁止用 `ENotice.transient(...)`、`ENotice.transientSuccess(...)` 或 `ENoticeCenter` 间接构造 Toast。
-- 信息需要留在页面供用户阅读或处理，且用户可以继续当前操作时，使用 macOS `ENotice` 或 iOS `EInlineNotice`。例如表单校验失败或可稍后重试的断线。
+- 每个页面或窗口用 `@State private var toast = EToastCenter()` 持有状态，在根视图挂载一次 `.eToast(toast)`。调用 `toast.show("已复制")` 或 `toast.show("已删除", systemImage: "trash")`，动态原文用 `toast.show(verbatim: text)`。支持 `.neutral`（默认）、`.success`、`.warning`、`.error`。图标可替换为 SF Symbol，颜色跟随状态。新消息替换旧消息，重新计时两秒。VoiceOver 下保留提示。持续信息和操作由页面提供。
+- 不在轻提示中放按钮、重试或撤销逻辑。需要持续阅读的内容留在原页面。macOS 的 `EStatusTone` 错误状态与 iOS 统一使用 `.error`。
 - 流程需要等用户确认、取消或关闭时，使用原生模态弹框。macOS 确认用 `EAlert`，iOS 确认用 `EConfirm`、单按钮提示用 `EAlert`。必须让用户关闭的错误由应用层持有消息并挂载 `.modifier(EErrorAlert(...))`。macOS 接入前确认锁定版本提供该类型。

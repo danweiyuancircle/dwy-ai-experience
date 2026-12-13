@@ -6,17 +6,15 @@ Platform: macOS 26.0+
 Package: 0.11.0
 
 ## 用途
-通过外部消息 Binding 展示简短非关键成功提示。
+展示一条无按钮、不阻塞操作的短提示。
 
 ## 能力
-- 短暂消息 — 绑定 EToastMessage?，自动清除。
-- 自动消失 — dismissAfter 默认两秒，替换消息会重新计时。
-- 原文或本地化 — 运行时文字用 EToastMessage(verbatim:)。
-- 公告 — 消息会向辅助技术播报，dismissTitle 为关闭动作命名。
-- 窗口位置 — 对内容根视图使用 `.eToast`，提示浮在底边上方，文字跟随主题正文字号。
+- 状态 — 默认普通，支持成功、警告和错误。
+- 自定义图标 — systemImage 替换 SF Symbol，保留状态颜色。
+- 连续触发 — 新消息替换上一条，重新计时两秒。
 
 ## 参数、状态与约束
-两秒计时在悬停、焦点或 VoiceOver 时暂停；替换和销毁取消旧任务。重要失败使用 ENotice。相同文字的再次消息也有新身份。
+在根视图挂载一次 .eToast(toast)，调用 toast.show，动态原文用 toast.show(verbatim:)。悬停、聚焦或使用 VoiceOver 时暂停计时。持续信息和操作由页面提供。
 
 示例只持局部 @State，切换组件或重置后恢复。bundle 参数默认 .main；目录显式注入所属资源 bundle，可复制到应用或带资源的 SwiftPM 消费方。预览设置集中在 Playground 顶部弹出层，当前窗口切换组件时保留，仅作用预览子树；系统信息与完整说明/代码默认折叠。
 

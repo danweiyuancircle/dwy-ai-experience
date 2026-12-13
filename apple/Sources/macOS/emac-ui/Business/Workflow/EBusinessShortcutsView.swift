@@ -80,7 +80,7 @@ public struct EBusinessShortcutsView: View {
                     }
                 }
                 if let issue = error ?? store.loadError.map(message(for:)) {
-                    EStatusBadge(Text(verbatim: issue), tone: .failure)
+                    EStatusBadge(Text(verbatim: issue), tone: .error)
                         .accessibilityAddTraits(.updatesFrequently)
                 }
                 if !store.actions.isEmpty || store.loadError != nil { resetRow }

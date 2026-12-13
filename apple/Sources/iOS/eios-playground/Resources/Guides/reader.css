@@ -1,0 +1,7 @@
+:root { color-scheme: light dark; font: -apple-system-body; }
+body { margin: 0 auto; max-width: 72em; padding: 0 20px 32px; line-height: 1.65; overflow-wrap: anywhere; }
+h1, h2, h3 { line-height: 1.35; } h1 { font-size: 1.6em; } h2 { font-size: 1.28em; margin-top: 1.7em; }
+a { color: LinkText; } pre, table { display: block; overflow: auto; } code { font: 0.94em ui-monospace, monospace; }
+pre { padding: 12px; background: color-mix(in srgb, currentColor 5%, transparent); border-radius: 8px; }
+th, td { padding: 4px 8px; text-align: start; border-bottom: 1px solid color-mix(in srgb, currentColor 18%, transparent); }
+blockquote { margin-inline-start: 0; padding-inline-start: 12px; border-inline-start: 2px solid GrayText; }

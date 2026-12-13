@@ -283,7 +283,7 @@ private struct EPlaygroundDetail: View {
                 }
             }
         case .failure(let error):
-            ENotice(Text(verbatim: error.localizedDescription), tone: .failure) { EmptyView() }
+            EText(verbatim: error.localizedDescription, tone: .error)
         }
     }
 
@@ -373,7 +373,7 @@ struct EPlaygroundFixture: View {
         case .sheet, .sheetCloseButton: SheetExample(bundle: .module)
         case .popover: PopoverExample()
         case .helpButton: HelpButtonExample(bundle: .module)
-        case .loadingSheet: LoadingSheetExample(bundle: .module)
+        case .loading: LoadingExample(bundle: .module)
         case .copyAction: CopyActionExample(bundle: .module)
         case .shareButton: ShareButtonExample(bundle: .module)
         case .menu: MenuExample(bundle: .module)
@@ -397,7 +397,6 @@ struct EPlaygroundFixture: View {
         case .text: TextExample(bundle: .module)
         case .statusBadge: StatusBadgeExample(bundle: .module)
         case .contentState: ContentStateExample(bundle: .module)
-        case .notice: NoticeExample(bundle: .module)
         case .toast: ToastExample(bundle: .module)
         case .taskProgress: TaskProgressExample(bundle: .module)
         case .form: FormExample(bundle: .module, isBusy: scenario == .busy, isInvalid: scenario == .invalid)

@@ -10,7 +10,7 @@ struct IOSControlsApp: App {
 private struct IOSControlsShowcase: View {
     @State private var theme = EThemeManager.shared
     @State private var useAlternateBrand = false
-    @State private var noticeCenter = ENoticeCenter(dismissAfter: .milliseconds(1200))
+    @State private var toast = EToastCenter()
     @State private var name = ""
     @State private var password = ""
     @State private var search = ""
@@ -54,22 +54,8 @@ private struct IOSControlsShowcase: View {
                     Button("Done") { nameFocused = false }
                 }
             }
-            .safeAreaInset(edge: .bottom) {
-                ENoticeHost(center: noticeCenter, dismissLabel: Text("Dismiss notice"))
-                {
-                    if noticeCenter.notice?.tone == .error {
-                        Button { noticeCenter.dismiss() } label: {
-                            Text("Retry").frame(minWidth: 44, minHeight: 44)
-                                .contentShape(Rectangle())
-                        }
-                            .font(.subheadline)
-                            .buttonStyle(.borderless)
-                            .accessibilityIdentifier("showcase.retryNotice")
-                    }
-                }
-                    .padding(.horizontal)
-            }
         }
+        .eToast(toast)
         .eControlTheme(useAlternateBrand ? alternateTheme : .standard)
         .preferredColorScheme(ProcessInfo.processInfo.arguments.contains("--feedback-dark") ? .dark : theme.preferredColorScheme)
         .onAppear { theme.applyOnLaunch() }
@@ -101,13 +87,13 @@ private struct IOSControlsShowcase: View {
                 EActionGroup {
                     EButton("Primary action", emphasis: .primary, isBusy: busy) {
                         actionCount += 1
-                        noticeCenter.show(.transientSuccess("Action completed"))
+                        toast.show("Action completed", tone: .success)
                     }
                     .accessibilityIdentifier("showcase.primary")
                     EButton("Secondary action", isBusy: busy) {}
                     EButton("Tertiary action", emphasis: .tertiary) {}
                     EButton("Dangerous action", role: .destructive) {
-                        noticeCenter.show(ENotice("No data was deleted", tone: .warning))
+                        toast.show("No data was deleted", tone: .warning)
                     }
                     EButton("Disabled action") {}.disabled(true)
                 }
@@ -115,7 +101,7 @@ private struct IOSControlsShowcase: View {
                     EIconAction("Add item", systemImage: "plus") { actionCount += 1 }
                         .accessibilityIdentifier("showcase.addItem")
                     EMenu("More actions", systemImage: "ellipsis.circle") {
-                        Button("First action") { noticeCenter.show(.transientSuccess("First action completed")) }
+                        Button("First action") { toast.show("First action completed", tone: .success) }
                             .accessibilityIdentifier("showcase.firstMenuAction")
                         Button("Disabled action") {}.disabled(true)
                         Divider()
@@ -141,7 +127,7 @@ private struct IOSControlsShowcase: View {
                 } label: { Text("Choose an option") }
                 ESwitch(isOn: $showThirdOption) { Text("Include third option") }
                 if selected == 3 && !showThirdOption {
-                    EInlineNotice(tone: .warning) { Text("The current option was removed. Choose another option.") } actions: { EmptyView() }
+                    EStatusBadge(Text("The current option was removed. Choose another option."), tone: .warning)
                 }
                 EPicker(selection: $segment, presentation: .segmented) {
                     Text("First").tag(0)
@@ -176,7 +162,7 @@ private struct IOSControlsShowcase: View {
                 EButton("Save", emphasis: .primary) {
                     nameFocused = false
                     failure = name.isEmpty
-                    if !failure { noticeCenter.show(.transientSuccess("Saved")) }
+                    if !failure { toast.show("Saved", tone: .success) }
                 }
                 EButton("Cancel") { nameFocused = false }
             }
@@ -190,10 +176,10 @@ private struct IOSControlsShowcase: View {
                 ForEach(EStatusTone.allCases, id: \.self) { tone in
                     EStatusBadge(Text(verbatim: tone.rawValue), tone: tone)
                 }
-                EButton("Show persistent error") { noticeCenter.show(ENotice("Connection lost", tone: .error)) }
-                    .accessibilityIdentifier("showcase.persistentNotice")
-                EButton("Replace with success") { noticeCenter.show(.transientSuccess("Copied")) }
-                    .accessibilityIdentifier("showcase.copyNotice")
+                EButton("Operation failed") { toast.show("Connection lost", tone: .error, systemImage: "wifi.slash") }
+                    .accessibilityIdentifier("showcase.errorToast")
+                EButton("Copied") { toast.show("Copied", tone: .success) }
+                    .accessibilityIdentifier("showcase.copyToast")
                 taskProgress
                 Slider(value: $progress, in: 0...1)
                 EButton("Confirm cancellation") { phase = .cancelled }

@@ -95,22 +95,7 @@ public extension ELabelValue where Label == Text, Value == Text {
     }
 }
 
-/// 状态语义与品牌色独立，图标和文字同时表达状态。
-public enum EStatusTone: String, CaseIterable, Sendable {
-    case neutral
-    case success
-    case warning
-    case error
-
-    public var symbolName: String {
-        switch self {
-        case .neutral: "info.circle"
-        case .success: "checkmark.circle"
-        case .warning: "exclamationmark.triangle"
-        case .error: "exclamationmark.circle"
-        }
-    }
-
+extension EStatusTone {
     func color(in theme: EControlTheme) -> Color {
         switch self {
         case .neutral: theme.colors.primary

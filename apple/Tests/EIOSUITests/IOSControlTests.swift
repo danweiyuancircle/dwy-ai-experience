@@ -6,6 +6,29 @@ import UIKit
 
 @MainActor
 final class IOSControlTests: XCTestCase {
+    func testLoadingOverlayDoesNotResizeHost() {
+        for visible in [false, true] {
+            let host = UIHostingController(rootView: Color.blue.frame(width: 300, height: 180)
+                .eLoading(visible, title: Text("Loading…"), onCancel: {}))
+            XCTAssertEqual(host.sizeThatFits(in: CGSize(width: 360, height: 640)), CGSize(width: 300, height: 180))
+        }
+        let spinner = UIHostingController(rootView: ELoading())
+        let labeled = UIHostingController(rootView: ELoading(Text("Loading…")))
+        let proposal = CGSize(width: 320, height: 160)
+        XCTAssertGreaterThan(labeled.sizeThatFits(in: proposal).width, spinner.sizeThatFits(in: proposal).width)
+    }
+
+    func testLoadingFitsCompactAndFullPageHosts() {
+        for size in [CGSize(width: 230, height: 72), CGSize(width: 390, height: 760)] {
+            let host = UIHostingController(rootView: Color.clear.frame(width: size.width, height: size.height)
+                .eLoading(true, title: Text("Downloading documents…"), onCancel: {})
+                .dynamicTypeSize(.accessibility1))
+            XCTAssertEqual(host.sizeThatFits(in: size), size)
+            host.view.frame = CGRect(origin: .zero, size: size)
+            host.view.layoutIfNeeded()
+        }
+    }
+
     func testProgressRejectsNonFiniteAndOutOfRangeValues() {
         for value in [Double.nan, .infinity, -.infinity, -0.01, 1.01] {
             XCTAssertThrowsError(try EProgressValue(fraction: value)) { error in
@@ -18,6 +41,20 @@ final class IOSControlTests: XCTestCase {
         for value in [0.0, 0.25, 1.0] {
             XCTAssertEqual(try EProgressValue(fraction: value).fraction, value)
         }
+    }
+
+    func testAutomaticGlassAndSystemBlue() {
+        let theme = EControlTheme.standard
+        for scheme in [ColorScheme.light, .dark] {
+            XCTAssertEqual(theme.accentPair(scheme: scheme, contrast: .standard).accent, Color(uiColor: .systemBlue))
+        }
+        XCTAssertEqual(EnvironmentValues().eControlPlacement, .automatic)
+        XCTAssertTrue(EControlPlacement.automatic.usesGlass(for: .primary))
+        XCTAssertTrue(EControlPlacement.automatic.usesGlass(for: .secondary))
+        XCTAssertFalse(EControlPlacement.automatic.usesGlass(for: .tertiary))
+        XCTAssertFalse(EControlPlacement.content.usesGlass(for: .primary))
+        XCTAssertFalse(EControlPlacement.navigation.usesGlass(for: .secondary))
+        XCTAssertTrue(EControlPlacement.floating.usesGlass(for: .tertiary))
     }
 
     func testStandardGeometryUsesPhysicalPixelAndAdaptiveInsets() {
@@ -85,6 +122,21 @@ final class IOSControlTests: XCTestCase {
         XCTAssertTrue(field.isFirstResponder)
         XCTAssertTrue(EKeyboard.dismiss(for: field))
         XCTAssertFalse(field.isFirstResponder)
+    }
+
+    func testStandaloneIconActionsStaySquare() {
+        func check<V: View>(_ view: V) {
+            let size = UIHostingController(rootView: view)
+                .sizeThatFits(in: CGSize(width: 320, height: 200))
+            XCTAssertEqual(size.width, size.height, accuracy: 1)
+            XCTAssertGreaterThanOrEqual(size.height, 44)
+        }
+        for placement in [EControlPlacement.automatic, .floating] {
+            for symbol in ["star", "star.fill", "arrow.up.arrow.down"] {
+                check(EIconAction("Favorite", systemImage: symbol) {}.eControlPlacement(placement))
+            }
+            check(EMenu("Options", systemImage: "ellipsis") { Button("Reset") {} }.eControlPlacement(placement))
+        }
     }
 
     func testMixedActionsFollowThemeHeightAndKeepMinimumTouchSize() {
@@ -249,136 +301,24 @@ final class IOSControlTests: XCTestCase {
         XCTAssertEqual(size(normal), size(busy))
     }
 
-    func testRepeatedMessagesHaveDistinctIdentityAndVerbatimIsPreserved() {
-        let first = ENotice(verbatim: "  user.key \n")
-        let second = ENotice(verbatim: "  user.key \n")
-        XCTAssertNotEqual(first.id, second.id)
-        XCTAssertEqual(first.announcement(locale: Locale(identifier: "en")), "  user.key \n")
-        XCTAssertFalse(first.isTransient)
-    }
-
-    func testAnnouncementUsesHostLocaleAndOriginalResourceBundle() throws {
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".bundle")
-        defer { try? FileManager.default.removeItem(at: url) }
-        for (language, format) in [("en", "%lld items"), ("zh-Hans", "%lld 个项目")] {
-            let directory = url.appendingPathComponent(language + ".lproj")
-            try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-            try "\"item_count %lld\" = \"\(format)\";".write(
-                to: directory.appendingPathComponent("Localizable.strings"), atomically: true, encoding: .utf8
-            )
-        }
-        let count = 3
-        let resource = LocalizedStringResource("item_count \(count)", bundle: .atURL(url))
-        let notice = ENotice(resource)
-        XCTAssertEqual(notice.announcement(locale: Locale(identifier: "en")), "3 items")
-        XCTAssertEqual(notice.announcement(locale: Locale(identifier: "zh-Hans")), "3 个项目")
-    }
-
-    func testPersistentReplacementSurvivesOldTimer() async throws {
-        let center = ENoticeCenter(dismissAfter: .milliseconds(10))
-        center.show(.transientSuccess("Saved"))
-        let replacement = ENotice(verbatim: "Read this failure", tone: .error)
-        center.show(replacement)
-        try await Task.sleep(for: .milliseconds(40))
-        XCTAssertEqual(center.notice?.id, replacement.id)
-    }
-
-    func testTransientSuccessDismissesAndExplicitCancellationRetainsMessage() async throws {
-        let center = ENoticeCenter(dismissAfter: .milliseconds(10))
-        center.show(.transientSuccess("Saved"))
-        try await Task.sleep(for: .milliseconds(40))
-        XCTAssertNil(center.notice)
-        let retained = ENotice.transientSuccess("Saved again")
-        center.show(retained)
-        center.cancelPendingDismissal()
-        try await Task.sleep(for: .milliseconds(40))
-        XCTAssertEqual(center.notice?.id, retained.id)
-        center.dismiss()
-        XCTAssertNil(center.notice)
-    }
-
-    func testVoiceOverKeepsTransientMessageUntilDismissed() async throws {
-        let center = ENoticeCenter(dismissAfter: .milliseconds(10))
-        center.updateAccessibility(voiceOverEnabled: true)
-        let notice = ENotice.transientSuccess("Saved")
-        center.show(notice)
-        try await Task.sleep(for: .milliseconds(40))
-        XCTAssertEqual(center.notice?.id, notice.id)
-        center.updateAccessibility(voiceOverEnabled: false)
-        try await Task.sleep(for: .milliseconds(40))
-        XCTAssertNil(center.notice)
-    }
-
-    func testInteractionPausesTimerAndReplacementRemainsPaused() async throws {
-        let center = ENoticeCenter(dismissAfter: .milliseconds(10))
-        center.show(.transientSuccess("Saved"))
-        center.updateInteraction(active: true)
-        let replacement = ENotice.transientSuccess("Saved again")
-        center.show(replacement)
-        try await Task.sleep(for: .milliseconds(40))
-        XCTAssertEqual(center.notice?.id, replacement.id)
-        center.updateInteraction(active: false)
-        try await Task.sleep(for: .milliseconds(40))
-        XCTAssertNil(center.notice)
-    }
-
-    func testTransientVerbatimPreservesToneSymbolAndRestartsForIdenticalText() async throws {
-        let center = ENoticeCenter(dismissAfter: .milliseconds(80))
-        let first = ENotice.transient(verbatim: "  copied.key  ", tone: .neutral, systemImage: "arrow.down.to.line")
-        XCTAssertEqual(first.announcement(locale: Locale(identifier: "zh-Hans")), "  copied.key  ")
-        XCTAssertEqual(first.tone, .neutral)
-        XCTAssertEqual(first.systemImage, "arrow.down.to.line")
-        center.show(first)
-        try await Task.sleep(for: .milliseconds(50))
-        let second = ENotice.transient(verbatim: "  copied.key  ")
-        center.show(second)
-        XCTAssertNotEqual(first.id, second.id)
-        try await Task.sleep(for: .milliseconds(50))
-        XCTAssertEqual(center.notice?.id, second.id)
-        try await Task.sleep(for: .milliseconds(80))
-        XCTAssertNil(center.notice)
-    }
-
-    func testFeedbackIsCompactAndGrowsWithoutClippingForAccessibility() {
-        let toast = EToast(Text(verbatim: "已复制"))
-        let toastSize = UIHostingController(rootView: toast).sizeThatFits(in: CGSize(width: 343, height: 500))
-        XCTAssertLessThan(toastSize.width, 180)
-        XCTAssertLessThan(toastSize.height, 60)
-
-        let notice = EInlineNotice(tone: .error) { Text("连接已断开") } actions: {
-            HStack(spacing: 0) {
-                Button {} label: { Text("重连").frame(minWidth: 44, minHeight: 44) }
-                EIconAction(accessibilityLabel: Text("关闭"), action: {}) { Image(systemName: "xmark") }
-            }
-        }
-        let normal = UIHostingController(rootView: notice).sizeThatFits(in: CGSize(width: 343, height: 500))
-        let accessible = UIHostingController(rootView: notice.environment(\.dynamicTypeSize, .accessibility3))
-            .sizeThatFits(in: CGSize(width: 343, height: 1000))
-        XCTAssertLessThanOrEqual(normal.width, 343)
-        XCTAssertLessThan(normal.height, 65)
-        XCTAssertLessThanOrEqual(accessible.width, 343)
-        XCTAssertGreaterThan(accessible.height, normal.height)
-
-        let long = EInlineNotice(tone: .error) {
-            Text(verbatim: String(repeating: "Die Verbindung zum Gerät wurde unterbrochen. ", count: 5))
-        } actions: {
-            Button {} label: { Text("Erneut verbinden").frame(minWidth: 44, minHeight: 44) }
-        }
-        for width: CGFloat in [288, 343] {
-            let size = UIHostingController(rootView: long).sizeThatFits(in: CGSize(width: width, height: 2000))
-            XCTAssertLessThanOrEqual(size.width, width)
-            XCTAssertGreaterThan(size.height, normal.height)
-        }
-    }
-
-    func testNoticeCenterDoesNotRetainItselfThroughTimer() {
-        weak var reference: ENoticeCenter?
-        autoreleasepool {
-            let center = ENoticeCenter()
-            reference = center
-            center.show(.transientSuccess("Saved"))
-        }
-        XCTAssertNil(reference)
+    func testToastIsCompactAndGrowsWithoutClippingForAccessibility() {
+        let toast = EToastCenter()
+        toast.show("Copied")
+        let proposal = CGSize(width: 343, height: 500)
+        let short = UIHostingController(rootView: EToast(toast)).sizeThatFits(in: proposal)
+        XCTAssertGreaterThan(short.height, 0)
+        XCTAssertLessThan(short.width, 180)
+        XCTAssertLessThan(short.height, 60)
+        let solid = UIHostingController(rootView: EToast(toast).eControlPlacement(.content))
+            .sizeThatFits(in: proposal)
+        XCTAssertEqual(solid, short)
+        toast.show(verbatim: String(repeating: "Long feedback. ", count: 4), tone: .error, systemImage: "wifi.slash")
+        let long = UIHostingController(rootView: EToast(toast)).sizeThatFits(in: proposal)
+        let large = UIHostingController(rootView: EToast(toast).environment(\.dynamicTypeSize, .accessibility3))
+            .sizeThatFits(in: proposal)
+        XCTAssertGreaterThan(long.height, short.height)
+        XCTAssertGreaterThan(large.height, long.height)
+        XCTAssertLessThanOrEqual(large.width, proposal.width + 1)
     }
 
     func testLongFormFitsRequiredWidthsAndGrowsForAccessibility() {

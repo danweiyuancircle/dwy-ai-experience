@@ -11,7 +11,8 @@
 ## 当前接口示例
 
 - 字段或操作旁的简短说明使用 `EHelpButton(_:message:)`。按钮负责锚定 popover，包含它的 sheet 保持打开。
-- 当任务独占窗口时，在所属窗口的内容根节点挂载 `.eLoadingSheet(isPresented:title:fraction:onCancel:)`，用任务状态驱动展示与关闭。可取消时提供回调，清理完成后复位状态。页面中的局部任务继续使用 `ETaskProgress`。
+- 行内使用 `ELoading()` 或 `ELoading(Text("正在读取…"))`。局部遮罩用 `.eLoading(isLoading, title: title)`，窗口独占任务在窗口根节点加 `scope: .window`。可传 `progress: 0.65` 和 `onCancel`。任务结束或取消清理完成后由宿主复位。已有弹窗内嵌 `ELoading(title)`，避免叠加弹窗。
+- 破坏性变更：已移除独立的窗口加载组件和修饰符。升级时将原展示绑定改为布尔值，使用 `.eLoading(isLoading, title: title, scope: .window, progress: fraction?.value, onCancel: cancel)`。
 
 ### 可选菜单图标（0.8.0-beta.5）
 
@@ -71,10 +72,12 @@ python3 -m unittest apple/Tests/test_templates.py
 - 基础材质变更集中修改组件；消费项目更新版本后仍验证实际宿主布局和业务路径。
 - 当前展示只验证部分交互；完整键盘、VoiceOver、窗口边缘下拉和 macOS 26 实机验收未完成，参见 Mac 规范的发布门槛。
 
-## 简短提示与持久通知
+## 轻提示 EToast
 
-`EToast` 使用图标加文字的紧凑圆角提示，文字跟随主题正文字号。窗口或面板的内容根视图使用 `.eToast(message:dismissTitle:dismissAfter:)`，提示默认在底部居中，距内容底边 44 pt，卡片宽度最多 360 pt。短文案按内容自然收窄，长文案在宿主可用宽度内换行。普通情况下两秒后自动清除消息；消息替换、取消与宿主销毁不清除后续消息，悬停、键盘/辅助焦点和 VoiceOver 阅读时保留既有暂停策略。
+每个页面或窗口用 `@State private var toast = EToastCenter()` 持有状态，在根视图挂载一次 `.eToast(toast)`。调用 `toast.show("已复制")` 或 `toast.show("已删除", systemImage: "trash")`，动态原文用 `toast.show(verbatim: text)`。支持 `.neutral`（默认）、`.success`、`.warning`、`.error`。图标可替换为 SF Symbol，颜色跟随状态。新消息替换旧消息，重新计时两秒。VoiceOver 下保留提示。持续信息和操作由页面提供。
 
-既有 `dismissTitle` 仍为辅助功能清除动作命名，不增加配置参数。提示获得键盘焦点后可用 Esc、Return 或空格清除；无需点击可见按钮。重要错误及需要用户操作的信息继续使用持久 `ENotice`，不改为短暂提示。
+窗口提示使用标准磨砂圆角矩形和轻阴影，降低透明度时使用实色。提示底部居中，距内容底边 44 pt，宽度最多 360 pt。悬停或聚焦时暂停计时，键盘聚焦后可用 Esc、Return 或空格清除。
+
+破坏性变更：旧消息绑定改为上述调用，移除独立通知组件。状态色枚举 `EStatusTone.failure` 统一改为 `.error`。
 
 `MacControlHostTests` 验证短提示宽高、长文换行、正文字号变化，以及实际窗口宿主中的提示底部间距和内容尺寸。前台键盘与 VoiceOver 仍需交互验收。

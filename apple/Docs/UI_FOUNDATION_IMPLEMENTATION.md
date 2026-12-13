@@ -13,7 +13,7 @@
 | 选择 | EPicker（menu/segmented）、ESwitch | EPicker（menu/segmented）、ESwitch、ECheckbox |
 | 输入 | ETextField、ESecureField、ESearchField、EField、EForm | ETextField、ESecureField、ESearchField、EField、EForm、EComboBox |
 | 内容 | ECard、ESettingsRow、ELabelValue、EStatusBadge、EStateView | ECard、ESettingsRow、ELabelValue、EStatusBadge、EContentState |
-| 反馈 | ENotice、ENoticeCenter、ENoticeHost、EToast、EInlineNotice、EProgressValue、ETaskProgress、EBlockingProgressOverlay | ENotice、EToastMessage、EToast、EProgressFraction、ETaskProgress |
+| 反馈 | EToast、EToastCenter、ELoading、EProgressValue、ETaskProgress、EBlockingProgressOverlay | EToast、EToastCenter、ELoading、EProgressFraction、ETaskProgress |
 | 独立示例 | `apple/Examples/IOSControls/` | `apple/Examples/MacControls/` |
 
 两端共享 EMacUI / EIOSUI 的组件语义，各自实现。外观偏好由 `EThemeManager` 管理，沿用已有持久化键。控件主题只承载值，业务服务和任务由宿主注入。
@@ -44,7 +44,7 @@ EComboBox 改用原生 NSComboBox，关闭自动补全，明确激活提交与�
 
 两端提示均处理消息替换、取消、焦点/交互停留与动态 VoiceOver。非关键成功可计时消失，重要错误持久显示。公告采用宿主 locale 并保留调用方资源 bundle。两端 API 保留各自生命周期模型，不强行合并为共享状态机。
 
-iOS 新代码直接用 `EToast` 显示短暂反馈，由宿主管理展示与消失时机。需要留在页面供用户阅读或处理的信息使用 `EInlineNotice`，动作与关闭同行，辅助字号允许纵向增长。两者共用主题背景、16pt 圆角、物理像素边框和语义图标。`ENotice` 的短暂消息构造器仅供既有调用兼容，新代码禁止通过 `ENotice` 或 `ENoticeCenter` 间接创建 Toast。`ENoticeHost` 的 actions 槽用于持久消息，业务处理完成后关闭或更新提示。
+每个页面或窗口用 `@State private var toast = EToastCenter()` 持有状态，在根视图挂载一次 `.eToast(toast)`。调用 `toast.show("已复制")` 或 `toast.show("已删除", systemImage: "trash")`，动态原文用 `toast.show(verbatim: text)`。支持 `.neutral`（默认）、`.success`、`.warning`、`.error`。图标可替换为 SF Symbol，颜色跟随状态。新消息替换旧消息，重新计时两秒。VoiceOver 下保留提示。持续信息和操作由页面提供。
 
 ## macOS 状态栏
 
@@ -116,7 +116,7 @@ DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodegen generate
 
 ## 0.8.0-beta.2 增量
 
-新增公开字段壳 EFieldShell、支持原文和提示级别的 EToastMessage，以及 EComboBox 的可选双向焦点绑定与原生语义字号。EToastTitle 明确区分本地化资源和用户原文；直接读取旧 title 属性的消费者须适配枚举。
+字段外壳使用 EFieldShell，EComboBox 支持可选双向焦点绑定与原生语义字号。
 
 可选产品 EMacPlayground 单向依赖 EMacUI。目录覆盖 Design 层的可视组件，业务设置可在 ESheet 示例中打开。每项含直接编译的 fixture、双语约束说明与可复制源码。脚本检查源码和复制资源逐字一致，目录使用稳定 ID 和辅助功能标识。统一预览设置位于窗口顶部，切换组件保留。预览通过独立 NSHostingView 局部覆盖环境，宿主偏好由 `EThemeManager` 管理。接入与维护见 `apple/Sources/macOS/emac-playground/README.md`。
 

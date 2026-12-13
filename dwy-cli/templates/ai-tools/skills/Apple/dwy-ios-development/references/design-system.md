@@ -4,7 +4,7 @@
 
 - 团队新 iOS 应用统一接入 AppleAppKit 的 `EIOSUI`（旧名 `DesignKitIOS`），先核对已发布版本、Package.resolved、实际 checkout 与公开接口，不能引用本机源码路径作为正式依赖。App、扩展、独立 scene 按实际使用链接产品并在各自根装配 `EControlTheme`；`EThemeManager` 仍只管理用户明暗偏好。既有项目按授权范围迁移，不因启用本 Skill 自动升级依赖或全量改写页面。
 - 页面使用 `dwy-apple-appkit` 定义的 `E` 组件入口。先直接使用锁定版本已有的组件，缺少组合时先组合现有 `E` 组件；仍无法满足时才在新 `E` 组件内部薄封装 SwiftUI/UIKit。业务组合放在 `BusinessUI/` 或既有同职责目录，通用组件补入基础库。
-- 反馈按 `dwy-apple-appkit` 的反馈组件选型处理。短暂反馈用 `EToast`，页内持续提示用 `EInlineNotice`，确认或必须关闭的错误用对应的 `EConfirm`、`EAlert` 或 `EErrorAlert`。
+- 反馈按 `dwy-apple-appkit` 的反馈组件选型处理。短暂反馈用 `EToast`，页内持续提示及操作由页面实现，确认或必须关闭的错误用对应的 `EConfirm`、`EAlert` 或 `EErrorAlert`。
 - 业务 UI 通过值、Binding、文案和动作回调接入；设备、账号、权益、持久化和任务所有权留在项目业务/装配层。`BizFoundation` 保持纯逻辑。
 - 页面使用锁定版本对应的 `E` 导航、列表、标签页、工具栏、弹窗、分享和文件选择入口。系统导航、键盘、弹窗取消和认证品牌契约由组件保留。原生控件、菜单条目或品牌视图作为组件内部实现；锁定版本没有入口且当前无法封装时，按通用 Skill 记录最小例外。
 - 设计规范应写清默认主题、语义 token、组件变体和状态、输入/选择的绑定契约、可访问性及目标系统矩阵；项目文档保存具体品牌与默认值，Skill 只保存平台约束。

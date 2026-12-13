@@ -39,7 +39,7 @@ public struct EBusinessSyncView: View {
                     EContentState(.loading, title: workflowText("sync.loading")) { EmptyView() }
                 }
             }
-            if failed { EStatusBadge(workflowText("sync.operationFailed"), tone: .failure) }
+            if failed { EStatusBadge(workflowText("sync.operationFailed"), tone: .error) }
         }
         .task {
             streamedState = nil
@@ -93,7 +93,7 @@ public struct EBusinessSyncView: View {
         case .paused: ("sync.paused", .neutral, false)
         case .requiresAuthentication: ("sync.requiresAuthentication", .warning, false)
         case .identityChanged: ("sync.identityChanged", .warning, false)
-        case .failed: ("sync.failed", .failure, true)
+        case .failed: ("sync.failed", .error, true)
         }
     }
 }

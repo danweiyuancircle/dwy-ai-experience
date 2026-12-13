@@ -2,14 +2,28 @@
 import SwiftUI
 import EIOSUI
 
-/// 直接使用 EToast 时，位置与消失时机由宿主管理。
 struct ToastExample: View {
+    @State private var toast = EToastCenter()
+
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            EToast(Text("Copied"))
-            EToast(Text("Upload failed. Check the connection and try again later."), tone: .error)
-            EToast(Text("Added to favorites"), tone: .success, systemImage: "star")
+            HStack {
+                EButton("Copied") { toast.show("Copied") }
+                EButton("Saved") { toast.show("Saved", tone: .success) }
+            }
+            HStack {
+                EButton("Low disk space") { toast.show("Low disk space", tone: .warning) }
+                EButton("Operation failed") { toast.show("Operation failed", tone: .error) }
+            }
+            HStack {
+                EButton("Deleted") { toast.show("Deleted", systemImage: "trash") }
+                EButton("Added to favorites") { toast.show("Added to favorites", tone: .success, systemImage: "star.fill") }
+            }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.bottom, 80)
+        .eToast(toast)
     }
+
 }
 #endif

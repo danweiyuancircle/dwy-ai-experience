@@ -9,8 +9,19 @@ struct EIOSPreviewArea<Content: View>: View {
     @ViewBuilder let content: Content
     @Environment(\.displayScale) private var displayScale
 
+    @Environment(\.eControlTheme) private var inherited
+    @Environment(\.locale) private var locale
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.eControlPlacement) private var placement
+
     var body: some View {
-        let theme = EControlTheme.standard
+        let theme = options.resolvedTheme(inherited)
+        let size: DynamicTypeSize = switch options.scale {
+        case .inherit: typeSize
+        case .standard: .large
+        case .large: .xxxLarge
+        case .accessibility: .accessibility2
+        }
         content
             .padding(theme.spacing.group)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -19,18 +30,26 @@ struct EIOSPreviewArea<Content: View>: View {
                 RoundedRectangle(cornerRadius: theme.radius.card)
                     .strokeBorder(theme.colors.separator, lineWidth: theme.hairline(displayScale: displayScale))
             }
-            .eControlTheme(options.alternateBrand ? Self.alternateTheme : .standard)
-            .eControlPlacement(options.floatingPlacement ? .floating : .content)
-            .dynamicTypeSize(options.largeText ? .accessibility2 : .large)
+            .eControlTheme(theme)
+            .environment(\.locale, options.language == .inherit ? locale : Locale(identifier: options.language == .chinese ? "zh-Hans" : "en"))
+            .eControlPlacement(options.material == .inherit ? placement : options.floatingPlacement ? .floating : .content)
+            .dynamicTypeSize(size)
             .modifier(ESchemeOverride(appearance: options.appearance))
     }
 
-    static var alternateTheme: EControlTheme {
-        EControlTheme(accent: EAccentColors(
+}
+
+extension IOSPreviewOptions {
+    func resolvedTheme(_ inherited: EControlTheme) -> EControlTheme {
+        if brand == .standard { return .standard }
+        guard alternateBrand else { return inherited }
+        var theme = inherited
+        theme.accent = EAccentColors(
             light: .indigo, onLight: .white, dark: .cyan, onDark: .black,
             highContrastLight: .black, onHighContrastLight: .white,
             highContrastDark: .white, onHighContrastDark: .black
-        ))
+        )
+        return theme
     }
 }
 
@@ -70,12 +89,27 @@ struct EIOSPreviewControls: View {
                         }
                     }
                     .accessibilityIdentifier("playground.preview.appearance")
-                    Toggle(text("Larger preview text", "预览大字号"), isOn: $options.largeText)
-                        .accessibilityIdentifier("playground.preview.large-text")
-                    Toggle(text("Alternate brand", "备用品牌色"), isOn: $options.alternateBrand)
-                        .accessibilityIdentifier("playground.preview.brand")
-                    Toggle(text("Floating placement", "浮动材质"), isOn: $options.floatingPlacement)
-                        .accessibilityIdentifier("playground.preview.placement")
+                    Picker(text("Language", "语言"), selection: $options.language) {
+                        Text(text("Inherit", "跟随宿主")).tag(IOSPreviewOptions.Language.inherit)
+                        Text("简体中文").tag(IOSPreviewOptions.Language.chinese)
+                        Text("English").tag(IOSPreviewOptions.Language.english)
+                    }
+                    Picker(text("Text size", "字号"), selection: $options.scale) {
+                        Text(text("Inherit", "跟随宿主")).tag(IOSPreviewOptions.TextScale.inherit)
+                        Text(text("Standard", "标准")).tag(IOSPreviewOptions.TextScale.standard)
+                        Text(text("Large", "大号")).tag(IOSPreviewOptions.TextScale.large)
+                        Text(text("Accessibility", "辅助字号")).tag(IOSPreviewOptions.TextScale.accessibility)
+                    }.accessibilityIdentifier("playground.preview.large-text")
+                    Picker(text("Accent", "主题色"), selection: $options.brand) {
+                        Text(text("Inherit", "跟随宿主")).tag(IOSPreviewOptions.Brand.inherit)
+                        Text(text("Default", "默认蓝")).tag(IOSPreviewOptions.Brand.standard)
+                        Text(text("Indigo / Cyan", "靛蓝 / 青色")).tag(IOSPreviewOptions.Brand.alternate)
+                    }.accessibilityIdentifier("playground.preview.brand")
+                    Picker(text("Material", "材质"), selection: $options.material) {
+                        Text(text("Automatic", "自动")).tag(IOSPreviewOptions.Material.inherit)
+                        Text(text("Content", "普通")).tag(IOSPreviewOptions.Material.content)
+                        Text(text("Floating", "浮动")).tag(IOSPreviewOptions.Material.floating)
+                    }.accessibilityIdentifier("playground.preview.placement")
                 } footer: {
                     Text(verbatim: text("These values only affect the preview area and are not saved.",
                                         "这些值只影响预览区域，不会保存。"))

@@ -41,9 +41,8 @@ public enum IOSPlaygroundComponent: String, CaseIterable, Identifiable, Sendable
     case labelValue = "label-value"
     case statusBadge = "status-badge"
     case stateView = "state-view"
-    case noticeHost = "notice-host"
     case toast = "toast"
-    case inlineNotice = "inline-notice"
+    case loading = "loading"
     case taskProgress = "task-progress"
     case blockingProgressOverlay = "blocking-progress-overlay"
     case videoPlayer = "video-player"
@@ -82,9 +81,8 @@ public enum IOSPlaygroundComponent: String, CaseIterable, Identifiable, Sendable
         case .labelValue: "ELabelValue"
         case .statusBadge: "EStatusBadge"
         case .stateView: "EStateView"
-        case .noticeHost: "ENoticeHost"
         case .toast: "EToast"
-        case .inlineNotice: "EInlineNotice"
+        case .loading: "ELoading"
         case .taskProgress: "ETaskProgress"
         case .blockingProgressOverlay: "EBlockingProgressOverlay"
         case .videoPlayer: "EVideoPlayer"
@@ -105,7 +103,7 @@ public enum IOSPlaygroundComponent: String, CaseIterable, Identifiable, Sendable
         case .picker, .switchControl: .selection
         case .textField, .secureField, .searchField, .fieldShell, .field, .form: .input
         case .icon, .card, .settingsRow, .labelValue, .statusBadge, .stateView, .videoPlayer: .content
-        case .noticeHost, .toast, .inlineNotice, .taskProgress, .blockingProgressOverlay: .feedback
+        case .toast, .loading, .taskProgress, .blockingProgressOverlay: .feedback
         case .alert, .confirm, .errorAlert, .sheet, .popover: .dialogs
         }
     }
@@ -121,10 +119,50 @@ public enum IOSPlaygroundComponent: String, CaseIterable, Identifiable, Sendable
         }
     }
 
-    /// 搜索同时匹配公开符号与稳定 ID；空白查询匹配全部。
+    var chineseName: String {
+        switch self {
+        case .button: "按钮"
+        case .icon: "图标"
+        case .iconAction: "图标按钮"
+        case .keyboardButton: "键盘按钮"
+        case .copyAction: "复制"
+        case .shareButton: "分享"
+        case .menu: "菜单"
+        case .menuItem: "菜单项"
+        case .swipeAction: "侧滑操作"
+        case .actionGroup: "操作组"
+        case .picker: "选择器"
+        case .switchControl: "开关"
+        case .textField: "输入框"
+        case .secureField: "密码框"
+        case .searchField: "搜索框"
+        case .fieldShell: "输入容器"
+        case .field: "表单字段"
+        case .form: "表单"
+        case .card: "卡片"
+        case .settingsRow: "设置行"
+        case .labelValue: "标签与值"
+        case .statusBadge: "状态徽标"
+        case .stateView: "状态页"
+        case .toast: "轻提示"
+        case .loading: "通用加载"
+        case .taskProgress: "任务进度"
+        case .blockingProgressOverlay: "阻断加载进度"
+        case .videoPlayer: "视频播放"
+        case .alert: "提醒弹框"
+        case .confirm: "确认弹框"
+        case .errorAlert: "错误弹框"
+        case .sheet: "半屏弹层"
+        case .popover: "气泡弹层"
+        }
+    }
+
+    /// 支持符号、稳定 ID、中文名称和双语简介，空白匹配全部。
     public func matches(_ query: String) -> Bool {
         let term = query.trimmingCharacters(in: .whitespacesAndNewlines)
         return term.isEmpty || symbol.localizedCaseInsensitiveContains(term) || id.localizedCaseInsensitiveContains(term)
+            || chineseName.contains(term) || documentation.summary.zh.contains(term)
+            || documentation.summary.en.localizedCaseInsensitiveContains(term)
     }
 }
 
@@ -163,7 +201,7 @@ public enum IOSPlaygroundScenario: String, CaseIterable, Identifiable, Sendable 
         switch self {
         case .normal: IOSPlaygroundText(en: "Normal", zh: "正常")
         case .disabled: IOSPlaygroundText(en: "Disabled", zh: "禁用")
-        case .busy: IOSPlaygroundText(en: "Busy", zh: "忙磌")
+        case .busy: IOSPlaygroundText(en: "Busy", zh: "忙碌")
         case .invalid: IOSPlaygroundText(en: "Invalid", zh: "校验失败")
         case .empty: IOSPlaygroundText(en: "No options", zh: "无候选")
         }
@@ -206,9 +244,29 @@ public struct IOSPreviewOptions: Equatable, Sendable {
     }
 
     public var appearance = Appearance.system
-    public var largeText = false
-    public var alternateBrand = false
-    public var floatingPlacement = false
+    /// 局部预览语言，不更改宿主偏好。
+    public enum Language: String, CaseIterable, Sendable { case inherit, chinese, english }
+    public var language = Language.inherit
+    enum TextScale: Sendable { case inherit, standard, large, accessibility }
+    enum Material: Sendable { case inherit, content, floating }
+    enum Brand: Sendable { case inherit, standard, alternate }
+    var scale = TextScale.inherit
+    var material = Material.inherit
+    var brand = Brand.inherit
+
+    /// 沿用旧版开关语义，关闭时恢复宿主设置。
+    public var largeText: Bool {
+        get { scale == .accessibility }
+        set { scale = newValue ? .accessibility : .inherit }
+    }
+    public var alternateBrand: Bool {
+        get { brand == .alternate }
+        set { brand = newValue ? .alternate : .inherit }
+    }
+    public var floatingPlacement: Bool {
+        get { material == .floating }
+        set { material = newValue ? .floating : .inherit }
+    }
 
     public init() {}
 

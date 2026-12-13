@@ -160,7 +160,10 @@ final class EPlaygroundCatalogTests: XCTestCase {
 
     func testSearchIncludesStableIDAndSymbol() {
         XCTAssertTrue(EPlaygroundComponent.helpButton.matches("帮助"))
-        XCTAssertTrue(EPlaygroundComponent.loadingSheet.matches("全局加载"))
+        XCTAssertTrue(EPlaygroundComponent.loading.matches("全局加载"))
+        XCTAssertEqual(EPlaygroundComponent.catalogComponents.filter { $0.matches("ELoading") }, [.loading])
+        XCTAssertTrue(EPlaygroundComponent.loading.matches("局部加载"))
+        XCTAssertEqual(EPlaygroundLaunch(arguments: ["--page", "loading"]).component, .loading)
         XCTAssertTrue(EPlaygroundComponent.secureField.matches("secure"))
         XCTAssertTrue(EPlaygroundComponent.comboBox.matches("designkit.mac.combo-box"))
         XCTAssertFalse(EPlaygroundComponent.button.matches("checkbox"))

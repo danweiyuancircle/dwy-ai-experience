@@ -7,7 +7,7 @@ public struct ERecoveredCompositionsPreview: View {
     @Environment(\.locale) private var locale
     @State private var enabled = true
     @State private var name = "Example"
-    @State private var saved = false
+    @State private var toast = EToastCenter()
     @State private var items = [SampleItem(id: "first"), SampleItem(id: "second"), SampleItem(id: "third")]
 
     public init() {}
@@ -27,12 +27,9 @@ public struct ERecoveredCompositionsPreview: View {
                 EField(text("Name", "名称")) { ETextField(text("Name", "名称"), text: $name) }
                 ELabelValue(text("Current value", "当前值"), value: Text(verbatim: name))
             } actions: {
-                EButton(emphasis: .primary, action: { saved = true }) { text("Save locally", "仅在示例中保存") }
+                EButton(emphasis: .primary, action: { toast.show(verbatim: string("Example state updated", "示例状态已更新"), tone: .success) }) { text("Save locally", "仅在示例中保存") }
             }
             .frame(height: 150)
-            if saved {
-                ENotice(text("Example state updated", "示例状态已更新"), tone: .success) { EmptyView() }
-            }
             EReorderableList(items: items, reorderLabel: string("Drag to reorder", "拖动排序"),
                              moveUpLabel: string("Move up", "上移"), moveDownLabel: string("Move down", "下移"),
                              onMove: move) { item in
@@ -46,6 +43,7 @@ public struct ERecoveredCompositionsPreview: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .eToast(toast)
     }
 
     private func move(_ source: String, _ target: String) -> Bool {

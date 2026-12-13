@@ -100,13 +100,11 @@ struct EActionStyle: ViewModifier {
     let emphasis: EButtonEmphasis
     let role: ButtonRole?
 
-    /// 普通操作沿用系统默认外观，只把强调色交给 tint。
-    /// 导航栏和工具栏的玻璃由系统提供，这里再套样式会盖住它。
-    /// 只有明确标成浮动的操作才用玻璃；页面里的主按钮保持实心强调色。
+    /// 系统栏自行提供材质，低优先级文字操作在自动模式下保持轻量。
     @ViewBuilder func body(content button: Content) -> some View {
         if placement == .navigation {
             button
-        } else if #available(iOS 26, *), placement == .floating, !reduceTransparency {
+        } else if #available(iOS 26, *), placement.usesGlass(for: emphasis), !reduceTransparency {
             if emphasis == .primary {
                 button.buttonStyle(.glassProminent).tint(tint)
             } else {
@@ -151,6 +149,19 @@ public extension EButton where Label == Text {
         action: @escaping @MainActor () async -> Void
     ) {
         self.init(emphasis: emphasis, role: role, isBusy: isBusy, action: .async(action), label: .custom(Text(title)))
+    }
+}
+
+// 原生圆形玻璃仍会为文字按钮预留水平边距，用同行操作的实际高度作为直径。
+private struct EIconButtonLayout: Layout {
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let side = subviews[0].sizeThatFits(.unspecified).height
+        return CGSize(width: side, height: side)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        subviews[0].place(at: CGPoint(x: bounds.midX, y: bounds.midY), anchor: .center,
+                          proposal: ProposedViewSize(bounds.size))
     }
 }
 
@@ -200,13 +211,16 @@ public struct EIconAction<Icon: View>: View {
 
     public var body: some View {
         let busy = isBusy || task.isRunning
-        EButton(emphasis: emphasis, role: role, action: { action.perform(with: task) }) {
-            icon.modifier(ESymbolSlot())
-                .opacity(busy ? 0 : 1)
-                .frame(minWidth: theme.size.actionHeight)
-                .overlay {
-                    if busy { ProgressView().accessibilityHidden(true) }
-                }
+        EIconButtonLayout {
+            EButton(emphasis: emphasis, role: role, action: { action.perform(with: task) }) {
+                icon.modifier(ESymbolSlot())
+                    .opacity(busy ? 0 : 1)
+                    .frame(minWidth: theme.size.actionHeight)
+                    .overlay {
+                        if busy { ProgressView().accessibilityHidden(true) }
+                    }
+            }
+            .buttonBorderShape(.circle)
         }
         .disabled(busy)
         .accessibilityLabel(title)
@@ -324,20 +338,21 @@ public struct EMenu<Label: View, Content: View>: View {
     }
 
     @ViewBuilder public var body: some View {
-        if usesStandardTrigger {
-            Menu { content } label: {
-                Group {
-                    if let iconTitle {
-                        SwiftUI.Label { iconTitle } icon: { label }
-                            .labelStyle(.iconOnly)
-                            .frame(minWidth: theme.size.iconHit)
-                    } else {
-                        label
-                    }
+        if let iconTitle {
+            EIconButtonLayout {
+                Menu { content } label: {
+                    SwiftUI.Label { iconTitle } icon: { label }
+                        .labelStyle(.iconOnly)
+                        .frame(minWidth: theme.size.iconHit, minHeight: theme.size.actionHeight)
                 }
-                .font(theme.typography.body)
-                .frame(minHeight: theme.size.actionHeight)
+                .modifier(EActionStyle(emphasis: .secondary, role: nil))
+                .buttonBorderShape(.circle)
             }
+        } else if usesStandardTrigger {
+            Menu { content } label: {
+                label.font(theme.typography.body).frame(minHeight: theme.size.actionHeight)
+            }
+            .modifier(EActionStyle(emphasis: .secondary, role: nil))
         } else {
             Menu { content } label: { label }
         }

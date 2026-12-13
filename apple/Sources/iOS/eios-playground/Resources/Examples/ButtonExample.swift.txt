@@ -21,8 +21,8 @@ struct ButtonExample: View {
                 try? await Task.sleep(for: .seconds(1))
                 refreshes += 1
             }
-            Text(verbatim: "Refresh count: \(refreshes)")
-            Text(verbatim: "Action count: \(count)")
+            Text("Refresh count: \(refreshes)")
+            Text("Action count: \(count)")
         }
     }
 }

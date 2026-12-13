@@ -22,7 +22,7 @@ struct TaskProgressExample: View {
                     EButton(resource("Cancel task")) { cancelRequested = true }.disabled(cancelRequested)
                 }
             } else {
-                ENotice(resource("Invalid progress"), tone: .failure)
+                EText(resource("Invalid progress"), tone: .error)
             }
             Slider(value: $fraction, in: 0...1)
             if cancelRequested { Text("Cancellation requested; waiting for confirmation", bundle: bundle) }

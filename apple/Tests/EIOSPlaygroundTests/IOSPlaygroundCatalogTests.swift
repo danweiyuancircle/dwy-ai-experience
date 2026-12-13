@@ -4,6 +4,20 @@ import XCTest
 /// 目录、搜索、文档与示例源码一致性均为平台无关逻辑，可在 macOS 上用 `swift test` 执行。
 /// 视图本身仅 iOS 编译，这里不覆盖渲染。
 final class IOSPlaygroundCatalogTests: XCTestCase {
+    func testUnifiedPlaygroundSearchAndResources() throws {
+        XCTAssertTrue(IOSPlaygroundComponent.button.matches("按钮"))
+        XCTAssertTrue(IOSPlaygroundComponent.blockingProgressOverlay.matches("加载"))
+        XCTAssertTrue(IOSPlaygroundComponent.loading.matches("通用加载"))
+        XCTAssertEqual(IOSPlaygroundComponent.loading.category, .feedback)
+        XCTAssertTrue(try EIOSPlaygroundCatalog.exampleSource(for: .loading).contains(".eLoading("))
+        XCTAssertTrue(EIOSDestination.motion.matches("动效"))
+        XCTAssertTrue(EIOSDestination.permissions.matches("通知"))
+        let guides = try EIOSGuide.catalog.get()
+        XCTAssertTrue(guides.contains { $0.source.hasSuffix("IOS_DESIGN_SYSTEM.md") })
+        XCTAssertTrue(guides.contains { $0.source.hasSuffix("EmailPasswordAuthApp.swift") })
+        XCTAssertTrue(guides.allSatisfy { $0.url != nil })
+    }
+
     func testStableIdentitiesAreUniqueAndNamespaced() {
         let components = IOSPlaygroundComponent.allCases
         XCTAssertEqual(Set(components.map(\.id)).count, components.count)
@@ -68,7 +82,7 @@ final class IOSPlaygroundCatalogTests: XCTestCase {
     func testSearchMatchesSymbolAndStableIDCaseInsensitively() {
         XCTAssertTrue(IOSPlaygroundComponent.secureField.matches("secure"))
         XCTAssertTrue(IOSPlaygroundComponent.secureField.matches("SECUREFIELD"))
-        XCTAssertTrue(IOSPlaygroundComponent.noticeHost.matches("designkit.ios.notice-host"))
+        XCTAssertTrue(IOSPlaygroundComponent.toast.matches("designkit.ios.toast"))
         XCTAssertTrue(IOSPlaygroundComponent.button.matches(""))
         XCTAssertTrue(IOSPlaygroundComponent.button.matches("  "))
         XCTAssertFalse(IOSPlaygroundComponent.button.matches("picker"))
@@ -127,7 +141,7 @@ final class IOSPlaygroundCatalogTests: XCTestCase {
     func testFixturesReferenceOnlyPublicEIOSUISymbols() throws {
         let declaration = try NSRegularExpression(pattern: #"public (?:struct|enum|final class|class|typealias) (E\w+)"#)
         var publicSymbols: Set<String> = []
-        for source in try publicSources() {
+        for source in try publicSources(includeSharedDesign: true) {
             let text = source as NSString
             for match in declaration.matches(in: source, range: NSRange(location: 0, length: text.length)) {
                 publicSymbols.insert(text.substring(with: match.range(at: 1)))
@@ -140,7 +154,8 @@ final class IOSPlaygroundCatalogTests: XCTestCase {
             let text = example as NSString
             let used = Set(usage.matches(in: example, range: NSRange(location: 0, length: text.length))
                 .map { text.substring(with: $0.range) })
-            XCTAssertTrue(used.contains(component.symbol), "\(component.id) must demonstrate \(component.symbol)")
+            let demonstratesComponent = used.contains(component.symbol) || (component == .toast && example.contains(".eToast("))
+            XCTAssertTrue(demonstratesComponent, "\(component.id) must demonstrate \(component.symbol)")
             XCTAssertTrue(used.subtracting(allowedLocal).isSubset(of: publicSymbols),
                           "\(component.id): \(used.subtracting(allowedLocal).subtracting(publicSymbols))")
         }
@@ -154,6 +169,10 @@ final class IOSPlaygroundCatalogTests: XCTestCase {
         XCTAssertFalse(options.alternateBrand)
         XCTAssertFalse(options.floatingPlacement)
         options.appearance = .dark
+        XCTAssertEqual(options.scale, .inherit)
+        XCTAssertEqual(options.material, .inherit)
+        XCTAssertEqual(options.brand, .inherit)
+        options.language = .chinese
         options.largeText = true
         options.alternateBrand = true
         options.floatingPlacement = true
@@ -166,9 +185,10 @@ final class IOSPlaygroundCatalogTests: XCTestCase {
         repositoryRoot.appendingPathComponent("apple/Sources/iOS/eios-playground")
     }
 
-    private func publicSources() throws -> [String] {
+    private func publicSources(includeSharedDesign: Bool = false) throws -> [String] {
         // EIOSUI 再导出 ESharedCore，示例可直接使用其中的共享类型（如 ESharedFile）。
-        let directories = ["apple/Sources/iOS/eios-ui/Design", "apple/Sources/Shared/eshared-core/Share"]
+        var directories = ["apple/Sources/iOS/eios-ui/Design", "apple/Sources/Shared/eshared-core/Share"]
+        if includeSharedDesign { directories.append("apple/Sources/Shared/edesign-core") }
         return try directories.flatMap { path in
             try FileManager.default.contentsOfDirectory(at: repositoryRoot.appendingPathComponent(path), includingPropertiesForKeys: nil)
                 .filter { $0.pathExtension == "swift" }

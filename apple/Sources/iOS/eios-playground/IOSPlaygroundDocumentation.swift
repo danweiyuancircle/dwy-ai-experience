@@ -16,7 +16,7 @@ extension IOSPlaygroundComponent {
         case .button:
             IOSPlaygroundDocumentation(
                 summary: t("Trigger an explicit action with native emphasis, role, busy and disabled semantics.",
-                           "用原生层级、角色、忙磌和禁用语义触发明确操作。"),
+                           "用原生层级、角色、忙碌和禁用语义触发明确操作。"),
                 capabilities: [
                     t("Emphasis: primary, secondary, tertiary.", "层级：primary、secondary、tertiary。"),
                     t("Native ButtonRole such as destructive uses the danger color.", "原生 ButtonRole（如 destructive）使用危险色。"),
@@ -25,13 +25,13 @@ extension IOSPlaygroundComponent {
                     t("An async action runs once per tap: the button spins, ignores repeats and recovers when it returns.",
                       "传入 async 动作时按钮代管忙碌：转圈、忽略连点，返回后恢复。"),
                     t("Fills the width inside EActionGroup; 44 pt minimum height.", "在 EActionGroup 中铺满宽度；最小高度 44 pt。"),
-                    t(".eControlPlacement(.floating) uses native glass on iOS 26+.", ".eControlPlacement(.floating) 在 iOS 26+ 使用原生玻璃样式。"),
+                    t("On iOS 26+, primary and secondary actions use native glass by default.", "iOS 26 起主次操作默认使用原生玻璃，低优先级文字操作保持轻量。"),
                 ],
                 constraints: [
                     t("Async actions handle their own failure feedback; use isBusy when several entries share one state.",
                       "异步动作自行处理失败反馈；多个入口共享状态时用 isBusy。"),
-                    t("Ordinary buttons keep the system default. Glass is only for an explicit floating placement.",
-                      "普通按钮保持系统默认。只有明确标成浮动的操作才用玻璃。"),
+                    t("Use .content for plain controls and .navigation in system bars. Reduce Transparency disables custom glass.",
+                      "普通内容可指定 .content，系统栏指定 .navigation。降低透明度时回到常规样式。"),
                 ])
         case .icon:
             IOSPlaygroundDocumentation(
@@ -49,8 +49,8 @@ extension IOSPlaygroundComponent {
                 summary: t("Icon-only action with a mandatory accessibility name.", "必须提供可访问名称的纯图标操作。"),
                 capabilities: [
                     t("Icon slot accepts an SF Symbol or a caller resource.", "图标槽支持 SF Symbol 或调用方资源。"),
-                    t("Emphasis, role and busy match EButton.", "层级、角色和忙磌与 EButton 一致。"),
-                    t("Hit area is at least 44 x 44 pt.", "触点至少 44 x 44 pt。"),
+                    t("Emphasis, role and busy match EButton.", "层级、角色和忙碌与 EButton 一致。"),
+                    t("Circular glass with a square target of at least 44 x 44 pt.", "圆形玻璃底板，正方形触点至少 44 × 44 pt。"),
                 ],
                 constraints: [
                     t("Supply a localized action name with the system symbol or the custom icon.",
@@ -297,41 +297,30 @@ extension IOSPlaygroundComponent {
                     t("Can display an empty player before media is available.", "媒体就绪前可以显示空播放器。"),
                 ],
                 constraints: [t("The preview loads no media. The host manages playback and audio.", "示例不加载媒体。播放和音频由宿主管理。")])
-        case .noticeHost:
-            IOSPlaygroundDocumentation(
-                summary: t("Non-modal notice host driven by an ENoticeCenter.", "由 ENoticeCenter 驱动的非模态提示宿主。"),
-                capabilities: [
-                    t("Persistent notices render as an inline notice with a dismiss button.", "持久消息显示为带关闭按钮的内联提示。"),
-                    t("Transient messages render as a compact toast and auto-dismiss.", "短暂消息显示为紧凑 toast 并自动消失。"),
-                    t("VoiceOver announces messages and pauses the timer.", "VoiceOver 会播报消息并暂停计时。"),
-                    t("Actions slot for persistent notices.", "持久提示可带操作槽。"),
-                ],
-                constraints: [
-                    t("One center per host; place it in safeAreaInset and call cancelPendingDismissal when it disappears.",
-                      "一个 center 对应一个宿主，建议放在 safeAreaInset。"),
-                ])
         case .toast:
             IOSPlaygroundDocumentation(
-                summary: t("Compact short feedback drawn by itself.", "自行绘制的紧凑短反馈。"),
+                summary: t("Show one brief message without buttons.", "展示一条无按钮、不阻塞操作的短提示。"),
                 capabilities: [
-                    t("Tone-driven default icon or a custom SF Symbol.", "默认按语气选图标，也可自定义 SF Symbol。"),
-                    t("Long text wraps and the toast grows in height.", "长文案换行并增高。"),
-                    t("Combined into one accessibility element.", "合并为一个可访问元素。"),
+                    t("Neutral, success, warning or error.", "默认普通，支持成功、警告和错误。"),
+                    t("Override the SF Symbol with systemImage.", "systemImage 自定义图标，保留状态颜色。"),
+                    t("Replacement restarts the two-second timer.", "新消息替换上一条，重新计时两秒。"),
                 ],
                 constraints: [
-                    t("Used directly, the host owns placement and when it disappears.", "直接使用时位置与消失时机由宿主管理。"),
+                    t("Attach .eToast(toast) once. VoiceOver pauses dismissal. Keep actions on the page.",
+                      "根视图挂载一次 .eToast(toast)。VoiceOver 下暂停计时，业务操作由页面提供。"),
                 ])
-        case .inlineNotice:
+        case .loading:
             IOSPlaygroundDocumentation(
-                summary: t("Persistent inline notice that can carry explicit actions.", "可带明确操作的持久内联提示。"),
+                summary: t("Show an inline spinner or block a view while its task runs.", "行内显示加载状态，或在任务期间临时锁定局部内容或整页。"),
                 capabilities: [
-                    t("Tones with matching icons.", "带对应图标的语气。"),
-                    t("Actions share the row when they fit, otherwise move below.", "操作能放下时同行，否则换到下方。"),
-                    t("Accessibility text sizes always use the stacked layout.", "辅助功能字号始终用纵向布局。"),
+                    t("Use ELoading() alone or add a title.", "ELoading() 只显示转圈，也可传入说明文字。"),
+                    t("Attach .eLoading to a section or the root navigation container.", "在局部容器或根导航容器上挂载 .eLoading。"),
+                    t("The panel adapts to a compact capsule in short containers.", "空间充足时上下排列，高度有限时自动切换为紧凑胶囊。"),
+                    t("An optional cancel action stays available while content is disabled.", "加载期间禁用底层操作，可选的取消按钮仍可用。")
                 ],
                 constraints: [
-                    t("No timer and no modal overlay; use it for errors that need a decision.",
-                      "无计时也无模态蒙层，适合需要用户决定的错误。"),
+                    t("Clear the loading flag when the task finishes, including failure and cancellation.", "成功、失败或取消清理完成后由宿主关闭加载。"),
+                    t("Use ETaskProgress for measured progress.", "有明确进度时使用 ETaskProgress。")
                 ])
         case .taskProgress:
             IOSPlaygroundDocumentation(

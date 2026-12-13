@@ -14,7 +14,7 @@ struct FieldShellExample: View {
             EFieldShell(isInvalid: isInvalid) {
                 TextField("Native editor", text: $text)
             }
-            Text(verbatim: "Character count: \(text.count)")
+            Text("Character count: \(text.count)")
         }
     }
 }

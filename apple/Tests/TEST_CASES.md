@@ -88,17 +88,21 @@ macOS `MacControlHostTests.testFileSharingActionUsesTheProvidedTitleAndSkipsMiss
 
 macOS `MacControlHostTests.testAppKitMenuCopiesInheritedItemsAndPreservesNativeAction` 验证原生菜单复制保留既有项目，追加项保留目标、操作、快捷键和图标。
 
-iOS `IOSControlTests` 另覆盖短暂原文与自定义图标、相同文本替换重启计时、紧凑 Toast 宽高、持续通知单行高度及辅助字号增长。示例 UI 回归 `testFeedbackToastAndCompactPersistentNotice` 验证明暗主题真实截图、短反馈自动消失、持续通知保留、同行操作的 44pt 触控范围及操作后关闭。
+iOS `IOSControlTests.testStandaloneIconActionsStaySquare` 检查星标、排序和图标菜单的等宽高及最小触点。
+
+iOS `IOSControlTests.testAutomaticGlassAndSystemBlue` 覆盖普通明暗系统蓝，以及自动、内容、导航和浮动场景的操作层级策略。
+
+iOS `IOSControlTests` 覆盖 Toast 紧凑尺寸、切换实色时尺寸保持、长文案换行和辅助字号。示例 UI 回归 `testFeedbackToastsDismissWithoutActions` 验证明暗主题下短反馈没有操作按钮并自动消失。
 
 `.github/workflows/private-release.yml` 在 macOS 26 runner 执行完整 `swift test`，编译 `arm64-apple-macosx26.0`，并使用真实 iPhoneSimulator SDK 对列出的 iOS 目标执行 `swift build --target "$target" --triple arm64-apple-ios18.0-simulator --sdk "$ios_sdk_path" --scratch-path .build-ios`。iOS 目标清单不包含 Mac 展示 executable；交叉编译不代表目标设备交互通过。
 
 ## Mac 基础组件与 Playground
 
-`HelpButtonTests` 覆盖上下文帮助按钮继承宿主图标尺寸。`LoadingSheetTests` 覆盖不定进度、带取消的确定进度，以及任务状态变化时原生 sheet 挂载到所属窗口和解除。
+`HelpButtonTests` 覆盖上下文帮助按钮继承宿主图标尺寸。`EPlaygroundCatalogTests` 验证加载组件只有一个入口。`LoadingTests` 覆盖行内加载、局部百分比遮罩尺寸保持、不定进度、带取消的确定进度，以及任务状态变化时原生 sheet 挂载到所属窗口和解除。
 
 `EStatusMenuTests` 覆盖真实菜单行的单行/双行高度、注入字号与悬停切换。`SettingsRowsTests` 同时装配带图标及省略图标的标准设置行。独立宿主手动验收入口见 `apple/Examples/MacControls/README.md`。
 
-根 `swift test` 覆盖 `EMacUITests` 与 `DesignKitMacPlaygroundTests`。前者验证主题/布局、公开字段壳与便利字段等价、原生 Combo 字号、可选焦点绑定、候选/标记文本与提交边界、Toast 原文/资源及生命周期，以及短提示自然收窄、相较旧通知卡减少高度、长文案在限定宽度换行增高；后者验证全部 22 个可视组件目录、双语资源、复制源码与 fixture 逐字一致、检索、两种宽度与状态宿主布局、公开独立和项目入口。
+根 `swift test` 覆盖 `EMacUITests` 与 `DesignKitMacPlaygroundTests`。前者验证主题/布局、公开字段壳与便利字段等价、原生 Combo 字号、可选焦点绑定、候选/标记文本与提交边界、Toast 原文、本地化、四种状态、自定义图标、同文案替换和旧计时器隔离，以及短提示自然收窄、长文案在限定宽度换行增高；后者验证全部 22 个可视组件目录、双语资源、复制源码与 fixture 逐字一致、检索、两种宽度与状态宿主布局、公开独立和项目入口。
 
 `MacControlHostTests` 验证 Toast 随主题正文字号增高。窗口浮层测试在 AppKit 宿主截图中测量底部间距，并核对宿主仍保持原有尺寸。
 
@@ -148,12 +152,15 @@ Playground 目录新增 page-header、settings-page、item-row、sidebar-item、
 
 ## iOS Playground
 
-`apple/Tests/DesignKitIOSPlaygroundTests/IOSPlaygroundCatalogTests.swift`，执行 `swift test --filter DesignKitIOSPlaygroundTests`。目录、文档、搜索、预览选项为平台无关代码，macOS 可执行；视图与 fixture 在 `#if os(iOS)`，这些测试不证明它们已编译或渲染。
+`IOSControlTests.testLoadingFitsCompactAndFullPageHosts` 在辅助字号下加载紧凑和全屏容器并检查宿主尺寸。`IOSControlTests.testLoadingOverlayDoesNotResizeHost` 验证通用加载开关不改变容器尺寸，并覆盖无标题与带标题的行内加载。目录测试检查通用加载的中文检索和可复制用法。
+
+`apple/Tests/EIOSPlaygroundTests/IOSPlaygroundCatalogTests.swift`，执行 `swift test --filter EIOSPlaygroundTests`。目录、文档、搜索、预览选项为平台无关代码，macOS 可执行；视图与 fixture 在 `#if os(iOS)`，这些测试不证明它们已编译或渲染。
 
 | 用例 | 实际边界 |
 |---|---|
-| `testStableIdentitiesAreUniqueAndNamespaced` | 24 个组件 id 唯一且为 `designkit.ios.*` |
-| `testCatalogCoversEveryPublicIOSVisualComponent` | 扫描 `apple/Sources/iOS/edesign-kit` 公开 E* `View`/`ViewModifier`，每个都有目录项，目录也无多余符号 |
+| `testUnifiedPlaygroundSearchAndResources` | 中文组件与场景检索、离线指南及示例文件完整性 |
+| `testStableIdentitiesAreUniqueAndNamespaced` | 35 个组件 id 唯一且为 `designkit.ios.*` |
+| `testCatalogCoversEveryPublicIOSVisualComponent` | 扫描 `apple/Sources/iOS/eios-ui/Design` 公开 E* `View`/`ViewModifier`，每个都有目录项，目录也无多余符号 |
 | `testEveryComponentBelongsToExactlyOneNonEmptyCategory` | 每个组件仅属一个分类，分类非空且标题中英文完整 |
 | `testDocumentationIsBilingualAndListsCapabilities` | 中英说明非空单行，至少 3 条能力、至少 1 条约束 |
 | `testTextResolvesChineseOnlyForChineseLocales` | `zh*` 走中文，其他走英文 |

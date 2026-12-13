@@ -16,7 +16,7 @@ struct MenuExample: View {
             } label: {
                 Label("More actions", systemImage: "ellipsis.circle")
             }
-            Text(verbatim: "Action count: \(count)")
+            Text("Action count: \(count)")
         }
     }
 }

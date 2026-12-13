@@ -1,0 +1,9 @@
+<!doctype html><html lang="zh-Hans"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'"><link rel="stylesheet" href="reader.css"><title>嵌入 iOS Playground</title><main><h1>嵌入 iOS Playground</h1><pre><code>import SwiftUI
+import EIOSPlayground
+
+/// 独立入口：只承载组件目录，不影响 IOSControls 的 UITest 界面层级。
+@main
+struct IOSPlaygroundApp: App {
+    var body: some Scene { WindowGroup { EIOSPlayground() } }
+}
+</code></pre></main></html>

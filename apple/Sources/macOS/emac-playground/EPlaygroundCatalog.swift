@@ -34,10 +34,9 @@ public enum EPlaygroundComponent: String, CaseIterable, Identifiable, Sendable {
     case text = "text"
     case statusBadge = "status-badge"
     case contentState = "content-state"
-    case notice = "notice"
     case toast = "toast"
     case taskProgress = "task-progress"
-    case loadingSheet = "loading-sheet"
+    case loading = "loading"
     case form = "form"
     case pageHeader = "page-header"
     case settingsPage = "settings-page"
@@ -85,10 +84,9 @@ public enum EPlaygroundComponent: String, CaseIterable, Identifiable, Sendable {
         case .text: "EText"
         case .statusBadge: "EStatusBadge"
         case .contentState: "EContentState"
-        case .notice: "ENotice"
         case .toast: "EToast"
         case .taskProgress: "ETaskProgress"
-        case .loadingSheet: "ELoadingSheet"
+        case .loading: "ELoading"
         case .form: "EForm"
         case .pageHeader: "EPageHeader"
         case .settingsPage: "ESettingsPage"
@@ -138,10 +136,9 @@ public enum EPlaygroundComponent: String, CaseIterable, Identifiable, Sendable {
         case .text: "TextExample"
         case .statusBadge: "StatusBadgeExample"
         case .contentState: "ContentStateExample"
-        case .notice: "NoticeExample"
         case .toast: "ToastExample"
         case .taskProgress: "TaskProgressExample"
-        case .loadingSheet: "LoadingSheetExample"
+        case .loading: "LoadingExample"
         case .form: "FormExample"
         case .pageHeader: "PageHeaderExample"
         case .settingsPage: "SettingsPageExample"
@@ -161,17 +158,17 @@ public enum EPlaygroundComponent: String, CaseIterable, Identifiable, Sendable {
         case .picker, .switchControl, .checkbox: .selection
         case .textField, .textInput, .secureField, .secureInput, .searchField, .comboBox, .field, .fieldShell: .input
         case .card, .settingsRow, .labelValue, .text, .icon: .content
-        case .statusBadge, .contentState, .notice, .toast, .taskProgress: .feedback
+        case .statusBadge, .contentState, .toast, .taskProgress: .feedback
         case .form: .forms
         case .pageHeader, .settingsPage, .settingsPanel, .itemRow, .sidebarItem, .applicationIcon, .reorderableList, .managementListStyle: .content
-        case .progressPanelContent, .loadingSheet: .feedback
+        case .progressPanelContent, .loading: .feedback
         case .helpButton: .actions
         }
     }
 
     func matches(_ query: String) -> Bool {
         if self == .helpButton, "上下文帮助按钮".localizedStandardContains(query) { return true }
-        if self == .loadingSheet, "窗口全局加载".localizedStandardContains(query) { return true }
+        if self == .loading, "通用加载 行内加载 局部加载 窗口加载 窗口全局加载".localizedStandardContains(query) { return true }
         let components = self == .sheet ? [self, .sheetCloseButton] : [self]
         return query.isEmpty || components.contains {
             $0.symbol.localizedStandardContains(query) || $0.id.localizedStandardContains(query)

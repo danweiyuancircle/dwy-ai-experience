@@ -125,19 +125,21 @@ final class MacControlHostTests: XCTestCase {
     }
 
     func testToastIsCompactForShortFeedbackAndWrapsLongMessages() {
-        let short = measure(EToast(message: .constant(EToastMessage("Copied")), dismissTitle: "Close")
+        let toast = EToastCenter()
+        toast.show("Copied")
+        let short = measure(EToast(toast)
             .fixedSize(horizontal: true, vertical: true), width: nil)
-        let previousCard = measure(ENotice("Copied", tone: .success) { EButton("Close") {} }, width: nil)
         XCTAssertLessThan(short.width, 200)
-        XCTAssertLessThan(short.height, previousCard.height)
-        let long = measure(EToast(message: .constant(EToastMessage(verbatim: String(repeating: "Long feedback message. ", count: 8))),
-                                  dismissTitle: "Close"), width: 180)
+        XCTAssertLessThan(short.height, 50)
+        toast.show(verbatim: String(repeating: "Long feedback message. ", count: 8))
+        let long = measure(EToast(toast), width: 180)
         XCTAssertLessThanOrEqual(long.width, 181)
         XCTAssertGreaterThan(long.height, short.height)
 
         var largeText = EControlTheme.standard
         largeText.typography.body = .system(size: 24)
-        let large = measure(EToast(message: .constant(EToastMessage("Copied")), dismissTitle: "Close")
+        toast.show("Copied")
+        let large = measure(EToast(toast)
             .eControlTheme(largeText).fixedSize(), width: nil)
         XCTAssertGreaterThan(large.height, short.height)
     }
@@ -146,9 +148,11 @@ final class MacControlHostTests: XCTestCase {
         _ = NSApplication.shared
         let size = NSSize(width: 420, height: 240)
         var theme = EControlTheme.standard
-        theme.colors.elevatedSurface = Color(red: 1, green: 0, blue: 1)
+        theme.colors.text = Color(red: 1, green: 0, blue: 1)
+        let toast = EToastCenter()
+        toast.show("Copied")
         let content = Color.white.frame(width: size.width, height: size.height)
-            .eToast(message: .constant(EToastMessage("Copied")), dismissTitle: Text("Close"))
+            .eToast(toast)
             .eControlTheme(theme)
         let host = NSHostingView(rootView: content)
         let window = NSWindow(contentRect: NSRect(origin: .zero, size: size),
@@ -160,27 +164,17 @@ final class MacControlHostTests: XCTestCase {
 
         let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
         host.cacheDisplay(in: host.bounds, to: bitmap)
-        let centerX = bitmap.pixelsWide / 2
-        let bottomPixel = try XCTUnwrap((0..<bitmap.pixelsHigh).last { y in
-            guard let color = bitmap.colorAt(x: centerX, y: y)?.usingColorSpace(.sRGB) else { return false }
-            return color.alphaComponent > 0.95
-                && min(color.redComponent, color.blueComponent) - color.greenComponent > 0.45
-        })
+        // 玻璃背景随环境变化，使用文字像素定位提示中心。
         let scale = CGFloat(bitmap.pixelsHigh) / size.height
-        XCTAssertEqual(CGFloat(bitmap.pixelsHigh - 1 - bottomPixel) / scale, 44, accuracy: 2)
-    }
-
-    func testPersistentNoticeKeepsShortActionInlineAndLongTextReadable() {
-        let short = measure(ENotice(Text("连接已断开"), tone: .failure) {
-            Button("重连") {}.buttonStyle(.plain)
-            Button {} label: { Image(systemName: "xmark") }
-        }, width: 340)
-        let long = measure(ENotice(Text(verbatim: String(repeating: "The device is disconnected. ", count: 12)), tone: .failure) {
-            Button("Reconnect to this device") {}
-        }, width: 240)
-        XCTAssertLessThan(short.height, 50)
-        XCTAssertLessThanOrEqual(long.width, 241)
-        XCTAssertGreaterThan(long.height, short.height)
+        let rows = (0..<bitmap.pixelsHigh).filter { y in
+            (bitmap.pixelsWide / 2 - 40 ..< bitmap.pixelsWide / 2 + 40).contains { x in
+                guard let color = bitmap.colorAt(x: x, y: y)?.usingColorSpace(.sRGB) else { return false }
+                return min(color.redComponent, color.blueComponent) - color.greenComponent > 0.45
+            }
+        }
+        let center = try CGFloat(XCTUnwrap(rows.first) + XCTUnwrap(rows.last)) / (2 * scale)
+        let height = measure(EToast(toast).eControlTheme(theme), width: nil).height
+        XCTAssertEqual(size.height - center, 44 + height / 2, accuracy: 3)
     }
 
     func testPublicFieldShellMatchesConvenienceFieldAndSupportsNativeAccessory() {

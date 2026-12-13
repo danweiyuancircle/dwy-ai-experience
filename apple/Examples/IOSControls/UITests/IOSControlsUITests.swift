@@ -86,16 +86,16 @@ final class IOSControlsUITests: XCTestCase {
         }
     }
 
-    func testFeedbackToastAndCompactPersistentNotice() {
+    func testFeedbackToastsDismissWithoutActions() {
         app.terminate()
         for dark in [false, true] {
             app.launchArguments = ["--feedback-preview", "-AppleLanguages", "(zh-Hans)"]
             if dark { app.launchArguments.append("--feedback-dark") }
             app.launch()
-            let copy = app.buttons["showcase.copyNotice"]
+            let copy = app.buttons["showcase.copyToast"]
             XCTAssertTrue(copy.waitForExistence(timeout: 5))
             copy.tap()
-            let toast = app.descendants(matching: .any)["notice.toast"].firstMatch
+            let toast = app.descendants(matching: .any)["toast"].firstMatch
             XCTAssertTrue(toast.exists, app.debugDescription)
             let copied = XCTAttachment(screenshot: app.screenshot())
             copied.name = dark ? "feedback-toast-dark" : "feedback-toast-light"
@@ -103,17 +103,10 @@ final class IOSControlsUITests: XCTestCase {
             add(copied)
             XCTAssertTrue(toast.waitForNonExistence(timeout: 3))
 
-            app.buttons["showcase.persistentNotice"].tap()
-            let retry = app.buttons["showcase.retryNotice"]
-            XCTAssertTrue(retry.waitForExistence(timeout: 2))
-            XCTAssertGreaterThanOrEqual(retry.frame.height, 44)
-            let persistent = XCTAttachment(screenshot: app.screenshot())
-            persistent.name = dark ? "feedback-persistent-dark" : "feedback-persistent-light"
-            persistent.lifetime = .keepAlways
-            add(persistent)
-            XCTAssertFalse(retry.waitForNonExistence(timeout: 2))
-            retry.tap()
-            XCTAssertTrue(retry.waitForNonExistence(timeout: 2))
+            app.buttons["showcase.errorToast"].tap()
+            XCTAssertTrue(toast.exists, app.debugDescription)
+            XCTAssertEqual(toast.descendants(matching: .button).count, 0)
+            XCTAssertTrue(toast.waitForNonExistence(timeout: 3))
             app.terminate()
         }
     }

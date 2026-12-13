@@ -96,30 +96,18 @@ public struct ELabelValue: View {
     }
 }
 
-/// 非业务状态的视觉语义，状态仍须配有可读文字。
-public enum EStatusTone: Sendable {
-    case neutral, success, warning, failure
-
+extension EStatusTone {
     func color(_ colors: ESemanticColors) -> Color {
         switch self {
         case .neutral: colors.secondaryText
         case .success: colors.success
         case .warning: colors.warning
-        case .failure: colors.danger
-        }
-    }
-
-    var symbol: String {
-        switch self {
-        case .neutral: "info.circle"
-        case .success: "checkmark.circle"
-        case .warning: "exclamationmark.triangle"
-        case .failure: "xmark.octagon"
+        case .error: colors.danger
         }
     }
 }
 
-/// 状态标签保留文字与图标，不仅用颜色区分结果。
+/// 非交互状态标签，图标和文字同时表达状态。
 public struct EStatusBadge: View {
     @Environment(\.eControlTheme) private var theme
     private let title: Text
@@ -135,7 +123,7 @@ public struct EStatusBadge: View {
     }
 
     public var body: some View {
-        Label { title } icon: { Image(systemName: tone.symbol).accessibilityHidden(true) }
+        Label { title } icon: { Image(systemName: tone.symbolName).accessibilityHidden(true) }
             .font(theme.typography.caption)
             .foregroundStyle(tone.color(theme.colors))
             .padding(theme.spacing.inline)

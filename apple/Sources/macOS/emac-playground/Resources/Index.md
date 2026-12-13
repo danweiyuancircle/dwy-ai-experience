@@ -2291,7 +2291,7 @@ struct TextExample: View {
             EText(resource("Secondary text"), role: .secondary)
             EText(resource("Caption text"), role: .caption)
             EText(verbatim: "/Users/example/file.txt", role: .monospaced)
-            EText(resource("Failed"), role: .caption, tone: .failure)
+            EText(resource("Failed"), role: .caption, tone: .error)
             Label("Label with role", systemImage: "tag").eText(.secondary)
         }
     }
@@ -2371,7 +2371,7 @@ struct StatusBadgeExample: View {
             EStatusBadge(resource("Information"), tone: .neutral)
             EStatusBadge(resource("Succeeded"), tone: .success)
             EStatusBadge(resource("Warning"), tone: .warning)
-            EStatusBadge(resource("Failed"), tone: .failure)
+            EStatusBadge(resource("Failed"), tone: .error)
         }
     }
 
@@ -2480,86 +2480,6 @@ struct ContentStateExample: View {
 #endif
 ```
 
-## designkit.mac.notice
-
-Source: `apple/Sources/macOS/emac-playground/Fixtures/NoticeExample.swift`
-
-# ENotice
-
-ID: designkit.mac.notice
-Module: EMacUI
-Platform: macOS 26.0+
-Package: 0.11.0
-
-## Purpose
-Keep important information or failure readable until replaced by the caller.
-
-## Capabilities
-- Tones — neutral, success, warning and failure.
-- Adaptive layout — actions sit beside the text when wide and wrap below when narrow.
-- Actions slot — optional ViewBuilder actions such as dismiss or retry.
-
-## Parameters, state and constraints
-Persistent and non-modal. Actions remain explicit and do not disable unrelated controls.
-
-The fixture owns only local @State and resets on component changes or reset. Its bundle parameter defaults to .main; the catalog explicitly injects its own resource bundle. Copy into an app or resource-bearing SwiftPM consumer. Preview settings live in one window-level popover and persist while switching components, affecting only the preview subtree. System information and full documentation/code start collapsed.
-
-## Validation status and known limits
-Available: compiled fixtures use public APIs. Requires host capabilities: windows, keyboard and accessibility. Resource/source consistency is checked automatically. macOS 26 foreground interaction, IME, VoiceOver, dynamic materials and cross-window edges require separate acceptance; displayed state is not business success.
-
-# ENotice
-
-ID: designkit.mac.notice
-Module: EMacUI
-Platform: macOS 26.0+
-Package: 0.11.0
-
-## 用途
-保留重要信息或错误，直到宿主主动更新。
-
-## 能力
-- 语义 — neutral、success、warning、failure。
-- 自适应布局 — 宽时操作在文字旁，窄时换到下方。
-- 操作插槽 — 可选的 ViewBuilder 操作，如关闭或重试。
-
-## 参数、状态与约束
-持续、非模态。操作必须明确提供，不禁用无关控件。
-
-示例只持局部 @State，切换组件或重置后恢复。bundle 参数默认 .main；目录显式注入所属资源 bundle，可复制到应用或带资源的 SwiftPM 消费方。预览设置集中在 Playground 顶部弹出层，当前窗口切换组件时保留，仅作用预览子树；系统信息与完整说明/代码默认折叠。
-
-## 验证状态与已知限制
-可用：编译示例直接调用公开 API；需宿主能力：窗口、键盘与辅助功能。资源/源码一致性有自动校验；macOS 26 前台交互、IME、VoiceOver、真实材质和跨窗口边缘仍需单独验收，展示状态不代表业务成功。
-
-```swift
-#if os(macOS)
-import SwiftUI
-import EMacUI
-
-/// 独立可复制示例；默认使用应用 bundle，Playground 显式注入其资源 bundle。
-struct NoticeExample: View {
-    private let bundle: Bundle
-    @State private var count = 0
-
-    init(bundle: Bundle = .main) {
-        self.bundle = bundle
-    }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            ENotice(resource("This important error remains until the caller replaces it"), tone: .failure) {
-                EButton(resource("Review details")) { count += 1 }
-            }
-            Text("Action count: \(count)", bundle: bundle)
-        }
-    }
-
-    private func resource(_ value: String.LocalizationValue) -> LocalizedStringResource {
-        LocalizedStringResource(value, bundle: .atURL(bundle.bundleURL))
-    }
-}
-#endif
-```
-
 ## designkit.mac.toast
 
 Source: `apple/Sources/macOS/emac-playground/Fixtures/ToastExample.swift`
@@ -2572,17 +2492,15 @@ Platform: macOS 26.0+
 Package: 0.11.0
 
 ## Purpose
-Show brief non-critical success feedback from an external message Binding.
+Display a single nonblocking message without buttons.
 
 ## Capabilities
-- Transient message — bound to an EToastMessage? and cleared automatically.
-- Auto dismiss — dismissAfter defaults to two seconds; replacing the message restarts the timer.
-- Verbatim or localized — EToastMessage(verbatim:) for runtime text.
-- Announcement — the message is announced to assistive technology; dismissTitle names the dismiss action.
-- Window placement — apply `.eToast` to the content root to show the toast above the bottom edge. The message uses the theme’s body font.
+- Status — neutral by default, success, warning or error.
+- Icon — systemImage overrides the SF Symbol without changing the tone.
+- Replacement — each call replaces the previous message and restarts the two-second timer.
 
 ## Parameters, state and constraints
-Two-second dismissal pauses for hover, focus and VoiceOver; replacements and teardown cancel old work. Important failures belong in ENotice. Each repeated message has a new identity.
+Attach .eToast(toast) once to the root and call toast.show or toast.show(verbatim:) for runtime text. Hover, focus and VoiceOver pause expiry. The page owns persistent content and actions.
 
 The fixture owns only local @State and resets on component changes or reset. Its bundle parameter defaults to .main; the catalog explicitly injects its own resource bundle. Copy into an app or resource-bearing SwiftPM consumer. Preview settings live in one window-level popover and persist while switching components, affecting only the preview subtree. System information and full documentation/code start collapsed.
 
@@ -2597,17 +2515,15 @@ Platform: macOS 26.0+
 Package: 0.11.0
 
 ## 用途
-通过外部消息 Binding 展示简短非关键成功提示。
+展示一条无按钮、不阻塞操作的短提示。
 
 ## 能力
-- 短暂消息 — 绑定 EToastMessage?，自动清除。
-- 自动消失 — dismissAfter 默认两秒，替换消息会重新计时。
-- 原文或本地化 — 运行时文字用 EToastMessage(verbatim:)。
-- 公告 — 消息会向辅助技术播报，dismissTitle 为关闭动作命名。
-- 窗口位置 — 对内容根视图使用 `.eToast`，提示浮在底边上方，文字跟随主题正文字号。
+- 状态 — 默认普通，支持成功、警告和错误。
+- 自定义图标 — systemImage 替换 SF Symbol，保留状态颜色。
+- 连续触发 — 新消息替换上一条，重新计时两秒。
 
 ## 参数、状态与约束
-两秒计时在悬停、焦点或 VoiceOver 时暂停；替换和销毁取消旧任务。重要失败使用 ENotice。相同文字的再次消息也有新身份。
+在根视图挂载一次 .eToast(toast)，调用 toast.show，动态原文用 toast.show(verbatim:)。悬停、聚焦或使用 VoiceOver 时暂停计时。持续信息和操作由页面提供。
 
 示例只持局部 @State，切换组件或重置后恢复。bundle 参数默认 .main；目录显式注入所属资源 bundle，可复制到应用或带资源的 SwiftPM 消费方。预览设置集中在 Playground 顶部弹出层，当前窗口切换组件时保留，仅作用预览子树；系统信息与完整说明/代码默认折叠。
 
@@ -2622,24 +2538,27 @@ import EMacUI
 /// 独立可复制示例；默认使用应用 bundle，Playground 显式注入其资源 bundle。
 struct ToastExample: View {
     private let bundle: Bundle
-    @State private var message: EToastMessage?
-    @State private var count = 0
+    @State private var toast = EToastCenter()
 
-    init(bundle: Bundle = .main) {
-        self.bundle = bundle
-    }
+    init(bundle: Bundle = .main) { self.bundle = bundle }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             EActionGroup {
-                EButton(resource("Show success")) { count += 1; message = EToastMessage(resource("Action completed")) }
-                EButton(resource("Replace message")) { count += 1; message = EToastMessage(resource("Saved")) }
-                EButton(resource("Clear message")) { message = nil }
+                EButton(resource("Copied")) { toast.show(resource("Copied")) }
+                EButton(resource("Saved")) { toast.show(resource("Saved"), tone: .success) }
             }
-            Text("Action count: \(count)", bundle: bundle)
+            EActionGroup {
+                EButton(resource("Low disk space")) { toast.show(resource("Low disk space"), tone: .warning) }
+                EButton(resource("Operation failed")) { toast.show(resource("Operation failed"), tone: .error) }
+            }
+            EActionGroup {
+                EButton(resource("Deleted")) { toast.show(resource("Deleted"), systemImage: "trash") }
+                EButton(resource("Added to favorites")) { toast.show(resource("Added to favorites"), tone: .success, systemImage: "star.fill") }
+            }
         }
-        .frame(maxWidth: .infinity, minHeight: 180, alignment: .topLeading)
-        .eToast(message: $message, dismissTitle: Text(resource("Dismiss notice")))
+        .frame(maxWidth: .infinity, minHeight: 230, alignment: .topLeading)
+        .eToast(toast)
     }
 
     private func resource(_ value: String.LocalizationValue) -> LocalizedStringResource {
@@ -2724,7 +2643,7 @@ struct TaskProgressExample: View {
                     EButton(resource("Cancel task")) { cancelRequested = true }.disabled(cancelRequested)
                 }
             } else {
-                ENotice(resource("Invalid progress"), tone: .failure)
+                EText(resource("Invalid progress"), tone: .error)
             }
             Slider(value: $fraction, in: 0...1)
             if cancelRequested { Text("Cancellation requested; waiting for confirmation", bundle: bundle) }
@@ -2740,81 +2659,123 @@ struct TaskProgressExample: View {
 #endif
 ```
 
-## designkit.mac.loading-sheet
+## designkit.mac.loading
 
-Source: `apple/Sources/macOS/emac-playground/Fixtures/LoadingSheetExample.swift`
+Source: `apple/Sources/macOS/emac-playground/Fixtures/LoadingExample.swift`
 
-# ELoadingSheet
+# ELoading
 
-ID: designkit.mac.loading-sheet
+ID: designkit.mac.loading
 Module: EMacUI
 Platform: macOS 26.0+
 Package: 0.11.0
 
 ## Purpose
-Show progress for work that needs exclusive access to the current window.
+Show progress in the region that owns the task.
 
 ## Capabilities
-- Window modality — `.eLoadingSheet` presents a native sheet above the owning window and keeps other windows available.
-- Progress and cancellation — supply a validated `EProgressFraction` for measurable work. Omit it to show indeterminate progress. An optional cancel action supports the Escape key.
+- Inline — ELoading() shows a spinner with an optional localized Text title.
+- Local — .eLoading blocks only its host and offers optional cancellation. Reduce Transparency uses a solid surface.
+- Window — .eLoading(isLoading, title: title, scope: .window) attaches to the current window and supports Escape to cancel. Play or pause the measured progress demo.
 
 ## Parameters, state and constraints
-Set the presentation binding when work starts and clear it after completion, failure or cancellation. The cancel action requests cancellation. The example runs a five-second timer and supports early cancellation.
+The host clears loading after completion or cancellation cleanup. A cancellation request does not imply completion.
 
-# ELoadingSheet
+# ELoading
 
-ID: designkit.mac.loading-sheet
+ID: designkit.mac.loading
 Module: EMacUI
 Platform: macOS 26.0+
 Package: 0.11.0
 
 ## 用途
-任务需要独占当前窗口时，在原生模态面板中显示进度。
+在任务所属区域显示加载状态，保留其他区域的交互。
 
 ## 能力
-- 窗口模态 — `.eLoadingSheet` 在所属窗口上呈现，执行期间其他窗口仍可操作。
-- 进度与取消 — 可度量的工作传入已校验的 `EProgressFraction`，其余工作显示不定进度。提供取消回调后，可点击取消或按 Esc。
+- 行内加载 — ELoading() 仅显示转圈，可传入本地化 Text 标题。
+- 局部加载 — .eLoading 只禁用当前区域，取消按钮可选，降低透明度时改用实色。
+- 窗口加载 — .eLoading(isLoading, title: title, scope: .window) 附着在当前窗口，支持 Esc 取消。点击演示进度可播放或暂停确定进度。
 
 ## 参数、状态与约束
-宿主在开始任务时打开面板，在成功、失败或取消清理完成后关闭。取消按钮向宿主发出请求。示例运行五秒定时任务，也可以提前取消。
+任务结束后由调用方关闭。取消回调只发出请求，不表示清理已完成。
 
 ```swift
 #if os(macOS)
 import SwiftUI
 import EMacUI
 
-struct LoadingSheetExample: View {
+struct LoadingExample: View {
+    @Environment(\.eControlTheme) private var theme
+    @State private var local = false
+    @State private var window = false
+    @State private var progress = 0.42
+    @State private var playing = false
     private let bundle: Bundle
-    @State private var running = false
-    @State private var result: LocalizedStringKey?
 
-    init(bundle: Bundle = .main) {
-        self.bundle = bundle
-    }
+    init(bundle: Bundle = .main) { self.bundle = bundle }
 
     var body: some View {
-        VStack {
-            EButton(action: {
-                result = nil
-                running = true
-            }) {
-                Text("Run 5-second task", bundle: bundle)
+        VStack(alignment: .leading, spacing: theme.spacing.section) {
+            HStack {
+                ELoading(Text("Reading files", bundle: bundle))
+                Spacer()
+                EButton(action: { local = true }) { Text("Load section", bundle: bundle) }
+                    .disabled(local)
             }
-            if let result {
-                Text(result, bundle: bundle)
+            VStack(spacing: theme.spacing.group) {
+                row("doc.text", "Notes.md", "12 KB")
+                row("photo", "Cover.png", "1.8 MB")
+                row("doc.richtext", "Guide.pdf", "640 KB")
+            }
+            .padding(theme.spacing.cardInset)
+            .background(theme.colors.surface)
+            .eLoading(local, title: Text("Loading", bundle: bundle)) { local = false }
+            .clipShape(RoundedRectangle(cornerRadius: theme.cardRadius))
+            .task(id: local) {
+                guard local else { return }
+                do { try await Task.sleep(for: .seconds(5)) } catch { return }
+                local = false
+            }
+            HStack(spacing: theme.spacing.group) {
+                ETaskProgress(Text("Transferring", bundle: bundle), fraction: EProgressFraction(progress)) { EmptyView() }
+                EButton(action: {
+                    if progress == 1 { progress = 0 }
+                    playing.toggle()
+                }) {
+                    Text(playing ? "Pause demo" : "Play demo", bundle: bundle)
+                }
+            }
+            .task(id: playing) {
+                guard playing else { return }
+                while progress < 1 {
+                    do { try await Task.sleep(for: .milliseconds(100)) } catch { return }
+                    progress = min(1, progress + 0.02)
+                }
+                playing = false
+            }
+            Divider()
+            HStack {
+                Text("Window loading", bundle: bundle).font(theme.typography.body)
+                Spacer()
+                EButton(emphasis: .primary, action: { window = true }) {
+                    Text("Run 5-second task", bundle: bundle)
+                }
             }
         }
-        .eLoadingSheet(isPresented: $running, title: Text("Loading", bundle: bundle)) {
-            result = "Cancelled"
-            running = false
+        .eLoading(window, title: Text("Reading files", bundle: bundle), scope: .window) { window = false }
+        .task(id: window) {
+            guard window else { return }
+            do { try await Task.sleep(for: .seconds(5)) } catch { return }
+            window = false
         }
-        .task(id: running) {
-            guard running else { return }
-            do { try await Task.sleep(for: .seconds(5)) }
-            catch { return }
-            guard !Task.isCancelled, running else { return }
-            result = "Task finished"
-            running = false
+    }
+
+    private func row(_ icon: String, _ name: String, _ size: String) -> some View {
+        HStack(spacing: theme.spacing.controlGroup) {
+            Image(systemName: icon).foregroundStyle(.secondary).frame(width: 16)
+            Text(verbatim: name)
+            Spacer()
+            Text(verbatim: size).font(theme.typography.secondary).foregroundStyle(.secondary)
         }
     }
 }

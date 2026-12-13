@@ -6,7 +6,8 @@
 <h2 id="当前接口示例">当前接口示例</h2>
 <ul>
 <li>字段或操作旁的简短说明使用 <code>EHelpButton(_:message:)</code>。按钮负责锚定 popover，包含它的 sheet 保持打开。</li>
-<li>当任务独占窗口时，在所属窗口的内容根节点挂载 <code>.eLoadingSheet(isPresented:title:fraction:onCancel:)</code>，用任务状态驱动展示与关闭。可取消时提供回调，清理完成后复位状态。页面中的局部任务继续使用 <code>ETaskProgress</code>。</li>
+<li>行内使用 <code>ELoading()</code> 或 <code>ELoading(Text(&quot;正在读取…&quot;))</code>。局部遮罩用 <code>.eLoading(isLoading, title: title)</code>，窗口独占任务在窗口根节点加 <code>scope: .window</code>。可传 <code>progress: 0.65</code> 和 <code>onCancel</code>。任务结束或取消清理完成后由宿主复位。已有弹窗内嵌 <code>ELoading(title)</code>，避免叠加弹窗。</li>
+<li>破坏性变更：已移除独立的窗口加载组件和修饰符。升级时将原展示绑定改为布尔值，使用 <code>.eLoading(isLoading, title: title, scope: .window, progress: fraction?.value, onCancel: cancel)</code>。</li>
 </ul>
 <h3 id="可选菜单图标080-beta5">可选菜单图标（0.8.0-beta.5）</h3>
 <p>EMenu 继续接受原生 Button / Toggle / Section / Menu：选项用 Text 表示纯文字，用 Label 表示图文。组件在原生 Menu 上设置 titleAndIcon 默认策略，兼容 macOS 27 的菜单图标默认隐藏行为；不为纯文字补默认图标。触发器的 Label / Text 由调用方独立提供，需要纯图标触发器时在 label 闭包内对 Label 使用 iconOnly。</p>
@@ -56,8 +57,9 @@ python3 -m unittest apple/Tests/test_templates.py
 <li>基础材质变更集中修改组件；消费项目更新版本后仍验证实际宿主布局和业务路径。</li>
 <li>当前展示只验证部分交互；完整键盘、VoiceOver、窗口边缘下拉和 macOS 26 实机验收未完成，参见 Mac 规范的发布门槛。</li>
 </ul>
-<h2 id="简短提示与持久通知">简短提示与持久通知</h2>
-<p><code>EToast</code> 使用图标加文字的紧凑圆角提示，文字跟随主题正文字号。窗口或面板的内容根视图使用 <code>.eToast(message:dismissTitle:dismissAfter:)</code>，提示默认在底部居中，距内容底边 44 pt，卡片宽度最多 360 pt。短文案按内容自然收窄，长文案在宿主可用宽度内换行。普通情况下两秒后自动清除消息；消息替换、取消与宿主销毁不清除后续消息，悬停、键盘/辅助焦点和 VoiceOver 阅读时保留既有暂停策略。</p>
-<p>既有 <code>dismissTitle</code> 仍为辅助功能清除动作命名，不增加配置参数。提示获得键盘焦点后可用 Esc、Return 或空格清除；无需点击可见按钮。重要错误及需要用户操作的信息继续使用持久 <code>ENotice</code>，不改为短暂提示。</p>
+<h2 id="轻提示-etoast">轻提示 EToast</h2>
+<p>每个页面或窗口用 <code>@State private var toast = EToastCenter()</code> 持有状态，在根视图挂载一次 <code>.eToast(toast)</code>。调用 <code>toast.show(&quot;已复制&quot;)</code> 或 <code>toast.show(&quot;已删除&quot;, systemImage: &quot;trash&quot;)</code>，动态原文用 <code>toast.show(verbatim: text)</code>。支持 <code>.neutral</code>（默认）、<code>.success</code>、<code>.warning</code>、<code>.error</code>。图标可替换为 SF Symbol，颜色跟随状态。新消息替换旧消息，重新计时两秒。VoiceOver 下保留提示。持续信息和操作由页面提供。</p>
+<p>窗口提示使用标准磨砂圆角矩形和轻阴影，降低透明度时使用实色。提示底部居中，距内容底边 44 pt，宽度最多 360 pt。悬停或聚焦时暂停计时，键盘聚焦后可用 Esc、Return 或空格清除。</p>
+<p>破坏性变更：旧消息绑定改为上述调用，移除独立通知组件。状态色枚举 <code>EStatusTone.failure</code> 统一改为 <code>.error</code>。</p>
 <p><code>MacControlHostTests</code> 验证短提示宽高、长文换行、正文字号变化，以及实际窗口宿主中的提示底部间距和内容尺寸。前台键盘与 VoiceOver 仍需交互验收。</p>
 </main></html>

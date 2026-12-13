@@ -31,7 +31,7 @@ final class MacTextStyleTests: XCTestCase {
 
     func testToneOverridesRoleColorWithSemanticColor() {
         let colors = ESemanticColors()
-        XCTAssertEqual(ETextRole.caption.color(colors, tone: .failure), colors.danger)
+        XCTAssertEqual(ETextRole.caption.color(colors, tone: .error), colors.danger)
         XCTAssertEqual(ETextRole.body.color(colors, tone: .success), colors.success)
         XCTAssertEqual(ETextRole.body.color(colors, tone: .warning), colors.warning)
         // neutral 不改变角色原有颜色，避免把正文意外降为次要色。

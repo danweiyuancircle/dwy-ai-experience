@@ -91,17 +91,32 @@ final class MacFoundationComponentsTests: XCTestCase {
         for view in views { XCTAssertGreaterThan(view.fittingSize.width, 0) }
     }
 
-    func testToastChangesIdentityAndCancelsExpiryWhenAssistiveStateChanges() {
-        let id = UUID()
-        let normal = EToastLifetime(id: id, hovering: false, focused: false, voiceOver: false)
-        let reading = EToastLifetime(id: id, hovering: false, focused: false, voiceOver: true)
-        XCTAssertNotEqual(normal, reading)
-        XCTAssertTrue(normal.expiresAutomatically)
-        XCTAssertFalse(reading.expiresAutomatically)
-        XCTAssertFalse(EToastLifetime(id: id, hovering: true, focused: false, voiceOver: false).expiresAutomatically)
-        XCTAssertFalse(EToastLifetime(id: id, hovering: false, focused: true, voiceOver: false).expiresAutomatically)
-        XCTAssertFalse(EToastLifetime(id: nil, hovering: false, focused: false, voiceOver: false).expiresAutomatically)
-        XCTAssertNotEqual(EToastMessage("Done").id, EToastMessage("Done").id)
+    func testToastStateIconsAndIdentity() {
+        let toast = EToastCenter()
+        toast.show("Done")
+        let first = toast.message?.id
+        XCTAssertEqual(toast.message?.tone, .neutral)
+        XCTAssertEqual(toast.message?.systemImage, "info.circle")
+        toast.show("Done", tone: .warning, systemImage: "trash")
+        XCTAssertNotEqual(first, toast.message?.id)
+        XCTAssertEqual(toast.message?.tone, .warning)
+        XCTAssertEqual(toast.message?.systemImage, "trash")
+        XCTAssertEqual(EStatusTone.allCases.map(\.symbolName),
+                       ["info.circle", "checkmark.circle", "exclamationmark.triangle", "exclamationmark.circle"])
+        toast.dismiss()
+        XCTAssertNil(toast.message)
+    }
+
+    func testOldTimerCannotDismissReplacement() async throws {
+        let toast = EToastCenter()
+        toast.show("Saved")
+        let first = try XCTUnwrap(toast.message)
+        toast.show("Saved")
+        await toast.expire(id: first.id, after: .zero)
+        let latest = try XCTUnwrap(toast.message)
+        XCTAssertNotEqual(latest.id, first.id)
+        await toast.expire(id: latest.id, after: .zero)
+        XCTAssertNil(toast.message)
     }
 
     func testVerbatimToastDoesNotTranslateTextThatMatchesAResourceKeyAndPreservesWarningTone() throws {
@@ -118,7 +133,7 @@ final class MacFoundationComponentsTests: XCTestCase {
         XCTAssertEqual(verbatim.announcement(locale: Locale(identifier: "zh-Hans")), "Saved")
         XCTAssertEqual(verbatim.title, .verbatim("Saved"))
         XCTAssertEqual(verbatim.tone, .warning)
-        XCTAssertEqual(verbatim.tone.symbol, "exclamationmark.triangle")
+        XCTAssertEqual(verbatim.systemImage, "exclamationmark.triangle")
     }
 
     func testToastAnnouncementPreservesBundleInterpolationAndInjectedLocale() throws {
@@ -272,8 +287,7 @@ final class MacFoundationComponentsTests: XCTestCase {
                 }
                 ELabelValue("Value", value: Text(verbatim: "User original text"))
             }
-            EStatusBadge("Failure", tone: .failure)
-            ENotice("A persistent error", tone: .failure) { EButton("Retry") {} }
+            EStatusBadge("Failure", tone: .error)
             EContentState(.empty, title: "Empty") { EButton("Add") {} }
             ETaskProgress("Transferring", fraction: EProgressFraction(0.4)) { EButton("Cancel") {} }
             ECheckbox("Remember", isOn: .constant(false))

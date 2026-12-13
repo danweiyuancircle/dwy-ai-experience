@@ -100,7 +100,7 @@ let package = Package(
             dependencies: ["EIOSUI"],
             path: "apple/Sources/iOS/eios-playground",
             exclude: ["Scripts", "README.md"],
-            resources: [.copy("Resources/Examples")]
+            resources: [.copy("Resources/Examples"), .copy("Resources/Guides")]
         ),
         .target(
             name: "EMacPlayground",

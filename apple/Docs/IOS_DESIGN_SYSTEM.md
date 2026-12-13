@@ -15,7 +15,7 @@
 
 | 维度 | iOS 约定 |
 |---|---|
-| 层级 | 系统导航和弹层采用系统外观。列表、表单和弹层内容使用标准控件。自定义操作确实悬浮在内容上方时才局部选择玻璃。见[共享组件规格](./COMPONENT_SPECIFICATIONS.md#liquid-glass-的适用范围)。 |
+| 层级 | 系统导航和弹层采用系统外观。主次操作和短暂浮层可使用原生玻璃，列表、表单和卡片的正文保持清晰。见[共享组件规格](./COMPONENT_SPECIFICATIONS.md#liquid-glass-的适用范围)。 |
 | 字体 | 正文、说明、标题使用可缩放语义字体，允许多行；不全局复制 Mac 的固定字号 |
 | 触点 | 通用主要交互以 44pt 级舒适触点为设计基准，小字形通过外围命中扩展；独立处理布局尺寸与实际触点 |
 | 色彩 | 使用动态语义颜色；品牌强调可注入，错误/危险与禁用保持独立语义；ADBox 的蓝色不是库的固定品牌 |
@@ -135,9 +135,32 @@ struct DialogExample: View {
 - [Adopting Liquid Glass](https://developer.apple.com/documentation/technologyoverviews/adopting-liquid-glass)
 - [Native controls](https://developer.apple.com/documentation/swiftui/controls-and-indicators)
 
+## 轻提示 EToast
+
+每个页面或窗口用 `@State private var toast = EToastCenter()` 持有状态，在根视图挂载一次 `.eToast(toast)`。调用 `toast.show("已复制")` 或 `toast.show("已删除", systemImage: "trash")`，动态原文用 `toast.show(verbatim: text)`。支持 `.neutral`（默认）、`.success`、`.warning`、`.error`。图标可替换为 SF Symbol，颜色跟随状态。新消息替换旧消息，重新计时两秒。VoiceOver 下保留提示。持续信息和操作由页面提供。
+
+单行提示使用胶囊，换行时使用圆角矩形。iOS 26 及以上的自动或浮动位置使用 Liquid Glass。降低透明度、旧系统或不使用玻璃的位置采用实色。旧通知宿主改为根视图挂载。重试、撤销和表单校验由页面自行实现。
+
+## 通用加载
+
+带标题的加载遮罩按可用高度自动布局。宽裕时使用竖排面板和独立取消区，紧凑时使用横向胶囊和带辅助功能名称的关闭按钮。无标题时使用紧凑样式。
+
+行内使用 ELoading() 或 ELoading(Text("加载中…"))。局部加载挂在卡片或内容区域，整页加载挂在 NavigationStack 外层。仅阻止被修饰容器内的交互。加载不跨窗口或已独立呈现的 sheet。
+
+~~~swift
+NavigationStack {
+    LibraryView()
+}
+.eLoading(isLoading, title: Text("加载中…")) {
+    loadTask?.cancel()
+}
+~~~
+
+取消回调仅请求取消。宿主负责在成功、失败和取消清理完成后关闭加载。无需取消时省略回调。有确定进度时使用 ETaskProgress 或 EBlockingProgressOverlay。
+
 ## 按钮图标
 
-标准功能图标统一使用 SF Symbols。纯图标按钮用 `EIconAction(_:systemImage:)` 并提供辅助功能名称；图文按钮用 `EButton(_:systemImage:)`，由系统 Label 排列前置图标和文字。两类按钮共用图标尺寸、字重和 Dynamic Type 缩放，符号等比居中。默认图标区域为 20 × 20 pt，触控区域至少 44 × 44 pt。页面只传操作语义与符号名。
+标准功能图标统一使用 SF Symbols。纯图标按钮用 `EIconAction(_:systemImage:)` 并提供辅助功能名称；图文按钮用 `EButton(_:systemImage:)`，由系统 Label 排列前置图标和文字。两类按钮共用图标尺寸、字重和 Dynamic Type 缩放，符号等比居中。纯图标操作和标准图标菜单使用圆形底板与正方形占位，直径取实际操作高度。图文按钮保留原生形状。默认图标区域为 20 × 20 pt，触控区域至少 44 × 44 pt。页面只传操作语义与符号名。
 
 ## Liquid Glass 的使用位置
 
@@ -145,7 +168,11 @@ struct DialogExample: View {
 |---|---|
 | 系统工具栏、导航栏 | 系统负责整组材质。设置等纯图标操作直接用 `EToolbarIconItem(Text("设置"), systemImage: "gearshape") { … }`，传入本地化名称即可。 |
 | 覆盖在内容上的独立操作区 | 在 EActionGroup 上设置 .eControlPlacement(.floating)。子按钮继承场景，主要操作使用品牌强调色，次要操作使用中性玻璃。 |
-| 列表、表单、设备卡片 | 沿用默认 content 场景，使用内容表面和常规控件。 |
+| 主次操作 | 默认 `.automatic` 下，iOS 26 起主要操作使用强调色玻璃，次要操作使用中性玻璃。标准图标按钮、菜单触发器、分享和操作组复用该规则。低优先级文字操作保持轻量。 |
+| 短暂反馈 | EToast 与 EBlockingProgressOverlay 的进度面板使用玻璃，面板内的取消操作不再叠加玻璃。 |
+| 列表、表单、设备卡片 | 正文使用内容表面。可对局部操作设置 `.eControlPlacement(.content)` 保持常规样式。 |
+
+默认强调色跟随 UIKit 动态系统蓝，品牌入口可替换强调色对。增加对比度时使用独立高对比色对。iOS 18 或降低透明度时，操作回到常规样式，反馈面板使用实色。对 EControlPlacement 做穷举匹配时需包含新增的 automatic。
 
 每个独立场景在根视图注入一次 eControlTheme。品牌色从主题传给标准控件，危险操作仍使用语义色。系统工具栏内无需自绘圆底、模糊或描边。检查浅色、深色、提高对比度和减少透明度下的图标可读性。iOS 18 自动使用兼容的按钮样式。
 

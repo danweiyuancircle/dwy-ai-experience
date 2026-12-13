@@ -16,7 +16,7 @@ struct ActionGroupExample: View {
                 EButton("Cancel") { count += 1 }
                 EButton("Delete", role: .destructive) { count += 1 }
             }
-            Text(verbatim: "Action count: \(count)")
+            Text("Action count: \(count)")
         }
     }
 }

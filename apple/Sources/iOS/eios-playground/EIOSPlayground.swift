@@ -7,11 +7,12 @@ import EIOSUI
 /// 自带 NavigationSplitView：iPhone 折叠为单栏导航，iPad 横屏双栏。不要再嵌到另一个 NavigationStack 里。
 public struct EIOSPlayground: View {
     @Environment(\.locale) private var locale
-    @State private var selection: IOSPlaygroundDestination?
+    @State private var selection: EIOSDestination?
     @State private var query = ""
     @State private var previewOptions = IOSPreviewOptions()
     @State private var showPreviewSettings = false
-    @State private var columnVisibility = NavigationSplitViewVisibility.automatic
+    @Environment(\.horizontalSizeClass) private var widthClass
+    @State private var columnVisibility = NavigationSplitViewVisibility.all
 
     public init() {}
 
@@ -24,6 +25,10 @@ public struct EIOSPlayground: View {
         } detail: {
             detail(text)
         }
+        .navigationSplitViewStyle(.balanced)
+        .onChange(of: widthClass, initial: true) { _, width in
+            if width == .regular && selection == nil { selection = .tokens }
+        }
         .sheet(isPresented: $showPreviewSettings) {
             EIOSPreviewControls(options: $previewOptions)
                 .presentationDetents([.medium, .large])
@@ -32,36 +37,52 @@ public struct EIOSPlayground: View {
 
     private func catalog(_ text: IOSPlaygroundChrome) -> some View {
         List(selection: $selection) {
-            if IOSPlaygroundDestination.tokens.matches(query) {
-                Section {
-                    Text(verbatim: text("Theme and design tokens", "主题与设计令牌"))
-                        .tag(IOSPlaygroundDestination.tokens)
-                        .accessibilityIdentifier("playground.tokens.row")
-                }
-            }
+            entries(EIOSDestination.foundations, title: text("Foundations", "设计基础"), text: text)
+            entries(EIOSDestination.scenes, title: text("App examples", "应用场景"), text: text)
             ForEach(IOSPlaygroundCategory.allCases) { category in
                 let components = IOSPlaygroundComponent.allCases.filter { $0.category == category && $0.matches(query) }
                 if !components.isEmpty {
                     Section {
                         ForEach(components) { component in
-                            Text(verbatim: component.symbol)
-                                .tag(IOSPlaygroundDestination.component(component))
-                                .accessibilityIdentifier("playground.\(component.id).row")
+                            NavigationLink(value: EIOSDestination.component(component)) {
+                                HStack {
+                                    Text(verbatim: component.symbol)
+                                    if locale.language.languageCode?.identifier == "zh" {
+                                        Spacer()
+                                        Text(component.chineseName).font(.subheadline).foregroundStyle(.secondary)
+                                    }
+                                }
+                            }
+                            .accessibilityIdentifier("playground.\(component.id).row")
                         }
                     } header: {
                         Text(verbatim: category.title.resolve(locale))
                     }
                 }
             }
-            Section {
-                Text(verbatim: "EIOSUI \u{00B7} \(EIOSPlaygroundCatalog.version)")
-                    .font(.caption).foregroundStyle(.secondary)
-            }
         }
         .overlay {
-            if !query.isEmpty, !IOSPlaygroundDestination.tokens.matches(query),
+            if !query.isEmpty, !(EIOSDestination.foundations + EIOSDestination.scenes).contains(where: { $0.matches(query) }),
                !IOSPlaygroundComponent.allCases.contains(where: { $0.matches(query) }) {
                 ContentUnavailableView.search(text: query)
+            }
+        }
+    }
+
+    @ViewBuilder private func entries(_ items: [EIOSDestination], title: String, text: IOSPlaygroundChrome) -> some View {
+        let visible = items.filter { $0.matches(query) }
+        if !visible.isEmpty {
+            Section(title) {
+                ForEach(visible, id: \.self) { item in
+                    NavigationLink(value: item) {
+                        Label {
+                            Text(text(item.label.en, item.label.zh))
+                        } icon: {
+                            Image(systemName: item.label.icon).foregroundStyle(.tint)
+                        }
+                    }
+                    .accessibilityIdentifier("playground.\(String(describing: item)).row")
+                }
             }
         }
     }
@@ -74,16 +95,30 @@ public struct EIOSPlayground: View {
                     .id(component)
             case .tokens:
                 EIOSPlaygroundTokens(options: previewOptions)
+            case .guides:
+                EIOSGuides().navigationTitle(text("Integration guides", "集成指南"))
+            case .motion, .workspace, .account, .permissions, .data:
+                if let selection {
+                    ScrollView {
+                        EIOSPreviewArea(options: previewOptions) {
+                            EIOSScenes(page: selection, material: previewOptions.material).id(selection)
+                        }.padding()
+                    }
+                    .navigationTitle(text(selection.label.en, selection.label.zh))
+                    .navigationBarTitleDisplayMode(.inline)
+                }
             case nil:
                 ContentUnavailableView(text("Select a component", "请选择组件"), systemImage: "square.grid.2x2")
             }
         }
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
-                Button { showPreviewSettings = true } label: {
-                    Label(text("Preview settings", "预览设置"), systemImage: "slider.horizontal.3")
+                if selection != .guides {
+                    Button { showPreviewSettings = true } label: {
+                        Label(text("Preview settings", "预览设置"), systemImage: "slider.horizontal.3")
+                    }
+                    .accessibilityIdentifier("playground.preview.settings")
                 }
-                .accessibilityIdentifier("playground.preview.settings")
             }
         }
     }
@@ -104,7 +139,6 @@ private struct EIOSPlaygroundDetail: View {
         let doc = component.documentation
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                Text(verbatim: component.symbol).font(.title2.bold()).accessibilityAddTraits(.isHeader)
                 Text(verbatim: "\(component.id) \u{00B7} \(component.module) \u{00B7} \(component.minimumOS)")
                     .font(.caption).foregroundStyle(.secondary)
                 EIOSPreviewArea(options: options) {
@@ -115,10 +149,12 @@ private struct EIOSPlaygroundDetail: View {
                 .accessibilityIdentifier("playground.\(component.id).preview")
                 stateRow(text)
                 Text(verbatim: doc.summary.resolve(locale)).foregroundStyle(.secondary)
-                bulletSection(text("Supported capabilities", "支持的能力"), items: doc.capabilities,
-                              identifier: "playground.\(component.id).capabilities")
-                bulletSection(text("Usage and constraints", "用法与约束"), items: doc.constraints,
-                              identifier: "playground.\(component.id).constraints")
+                DisclosureGroup(text("Capabilities and usage", "支持的能力与使用约束")) {
+                    bulletSection(text("Supported capabilities", "支持的能力"), items: doc.capabilities,
+                                  identifier: "playground.\(component.id).capabilities")
+                    bulletSection(text("Usage and constraints", "用法与约束"), items: doc.constraints,
+                                  identifier: "playground.\(component.id).constraints")
+                }
                 swiftSection(text)
                 if let copyResult { Text(verbatim: copyResult).font(.caption).accessibilityIdentifier("playground.\(component.id).copy-result") }
             }
@@ -140,11 +176,11 @@ private struct EIOSPlaygroundDetail: View {
             .pickerStyle(.menu)
             .accessibilityIdentifier("playground.\(component.id).state")
             Spacer()
-            Button(text("Reset example", "重置示例")) {
+            EButton {
                 scenario = .normal
                 resetID += 1
-            }
-            .buttonStyle(.bordered)
+            } label: { Text(text("Reset example", "重置示例")) }
+            .eControlPlacement(.floating)
             .accessibilityIdentifier("playground.\(component.id).reset")
         }
     }
@@ -168,11 +204,11 @@ private struct EIOSPlaygroundDetail: View {
     @ViewBuilder private func swiftSection(_ text: IOSPlaygroundChrome) -> some View {
         switch exampleSource {
         case .success(let source):
-            Button(text("Copy Swift example", "复制 Swift 示例")) {
+            EButton(emphasis: .primary) {
                 UIPasteboard.general.string = source
                 copyResult = text("Copied", "已复制")
-            }
-            .buttonStyle(.borderedProminent)
+            } label: { Text(text("Copy Swift example", "复制 Swift 示例")) }
+            .eControlPlacement(.floating)
             .accessibilityIdentifier("playground.\(component.id).copy-swift")
             DisclosureGroup(isExpanded: $showSwift) {
                 ScrollView(.horizontal) {
@@ -197,12 +233,13 @@ private struct EIOSPlaygroundDetail: View {
 
 /// 令牌展示直接读取 EControlTheme 的实际值，不自己维护第二份数字表。
 private struct EIOSPlaygroundTokens: View {
+    @Environment(\.eControlTheme) private var inherited
     @Environment(\.locale) private var locale
     let options: IOSPreviewOptions
 
     var body: some View {
         let text = IOSPlaygroundChrome(locale: locale)
-        let theme = options.alternateBrand ? EIOSPreviewArea<EmptyView>.alternateTheme : EControlTheme.standard
+        let theme = options.resolvedTheme(inherited)
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 Text(verbatim: text("Theme and design tokens", "主题与设计令牌")).font(.title2.bold())

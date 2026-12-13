@@ -48,11 +48,8 @@
 
 | token | 默认值 / 策略 | 覆盖规则 |
 |---|---|---|
-| macOS 普通明暗下的 accent / onAccent | 系统强调色 / 按亮度选择黑色或白色 | 以下四行固定强调色仅适用于 iOS，品牌覆盖时同步定义前景色 |
-| accent，普通浅色 | sRGB #2563EB | 品牌可统一覆盖，须同时定义合适的 onAccent 并验证对比 |
-| onAccent，普通浅色 | #FFFFFF | 用于不透明强调底的内容，不强制覆盖系统玻璃自适应前景 |
-| accent，普通深色 | #3B82F6 | 品牌覆盖须保留明暗语义 |
-| onAccent，普通深色 | #0A1A33 | 深色强调底上的对比前景 |
+| accent，普通明暗 | iOS 使用 UIKit 系统蓝，macOS 使用系统强调色 | 品牌覆盖时同步定义 onAccent 并验证对比 |
+| onAccent，普通明暗 | iOS 默认系统蓝配黑色，macOS 按亮度选择黑色或白色 | 仅用于不透明强调底，原生玻璃保留系统前景 |
 | accent / onAccent，增加对比度浅色 | #1E40AF / #FFFFFF | 自有品牌色的高对比映射，不能关闭系统增加对比度效果 |
 | accent / onAccent，增加对比度深色 | #93C5FD / #0A1A33 | 同上；静态色对目标至少 7:1，实际材质仍单独验收 |
 | text.primary / secondary | SwiftUI .primary / .secondary，对应平台动态文本色 | 不允许产品为了品牌整体覆盖正文或降低对比 |

@@ -15,7 +15,7 @@ struct StatusBadgeExample: View {
             EStatusBadge(resource("Information"), tone: .neutral)
             EStatusBadge(resource("Succeeded"), tone: .success)
             EStatusBadge(resource("Warning"), tone: .warning)
-            EStatusBadge(resource("Failed"), tone: .failure)
+            EStatusBadge(resource("Failed"), tone: .error)
         }
     }
 

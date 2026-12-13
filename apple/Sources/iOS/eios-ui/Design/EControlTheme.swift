@@ -28,11 +28,10 @@ public struct EAccentColors: Sendable {
         self.onHighContrastDark = onHighContrastDark
     }
 
-    /// 默认中性主题的蓝色强调，不表示整套材质已经完成对比验收。
+    /// 普通外观跟随 UIKit 动态蓝，增强对比时沿用独立的高对比色对。
     public static let standard = Self(
-        light: Color(red: 37 / 255, green: 99 / 255, blue: 235 / 255), onLight: .white,
-        dark: Color(red: 59 / 255, green: 130 / 255, blue: 246 / 255),
-        onDark: Color(red: 10 / 255, green: 26 / 255, blue: 51 / 255),
+        light: Color(uiColor: .systemBlue), onLight: .black,
+        dark: Color(uiColor: .systemBlue), onDark: .black,
         highContrastLight: Color(red: 30 / 255, green: 64 / 255, blue: 175 / 255),
         onHighContrastLight: .white,
         highContrastDark: Color(red: 147 / 255, green: 197 / 255, blue: 253 / 255),
@@ -142,11 +141,20 @@ public struct EControlTheme: Sendable {
     }
 }
 
-/// 浮动操作在 iOS 26 使用原生玻璃。导航栏不再套样式，普通内容沿用系统默认外观。
+/// 默认按操作层级选择材质。密集内容可指定 content，系统栏内指定 navigation 避免重复绘制。
 public enum EControlPlacement: Sendable {
+    case automatic
     case content
     case navigation
     case floating
+
+    func usesGlass(for emphasis: EButtonEmphasis) -> Bool {
+        switch self {
+        case .automatic: emphasis != .tertiary
+        case .floating: true
+        case .content, .navigation: false
+        }
+    }
 }
 
 private struct EControlThemeKey: EnvironmentKey {
@@ -154,7 +162,7 @@ private struct EControlThemeKey: EnvironmentKey {
 }
 
 private struct EControlPlacementKey: EnvironmentKey {
-    static let defaultValue = EControlPlacement.content
+    static let defaultValue = EControlPlacement.automatic
 }
 
 public extension EnvironmentValues {

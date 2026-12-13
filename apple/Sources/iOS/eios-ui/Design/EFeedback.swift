@@ -4,300 +4,169 @@ import UIKit
 import ESharedCore
 import EDesignCore
 
-/// 单次非模态消息；重复展示也应创建新实例，方便宿主识别消息世代。
-public struct ENotice: Identifiable {
-    public let id = UUID()
-    public let tone: EStatusTone
-    /// 默认跟随状态语义；仅日志等明确操作反馈使用自己的 SF Symbol。
-    public let systemImage: String
-    private enum Message {
-        case localized(LocalizedStringResource)
-        case verbatim(String)
-    }
-    private let message: Message
-    let isTransient: Bool
-
-    /// 重要错误与需阅读消息保持到主动关闭；本地化资源保留调用方 bundle。
-    public init(_ message: LocalizedStringResource, tone: EStatusTone = .neutral) {
-        self.message = .localized(message)
-        self.tone = tone
-        systemImage = tone.symbolName
-        isTransient = false
-    }
-
-    /// 用户原文/已解析文本不再作为本地化 key 查找。
-    public init(verbatim message: String, tone: EStatusTone = .neutral) {
-        self.message = .verbatim(message)
-        self.tone = tone
-        systemImage = tone.symbolName
-        isTransient = false
-    }
-
-    private init(success message: LocalizedStringResource) {
-        self.message = .localized(message)
-        tone = .success
-        systemImage = EStatusTone.success.symbolName
-        isTransient = true
-    }
-
-    /// 兼容旧调用；新代码直接使用 EToast。VoiceOver 开启时保留消息供用户阅读。
-    public static func transientSuccess(_ message: LocalizedStringResource) -> Self { Self(success: message) }
-
-    private init(transient message: String, tone: EStatusTone, systemImage: String) {
-        self.message = .verbatim(message)
-        self.tone = tone
-        self.systemImage = systemImage
-        isTransient = true
-    }
-
-    /// 兼容旧调用的原文短反馈；新代码直接使用 EToast。
-    public static func transient(verbatim message: String, tone: EStatusTone = .success,
-                                 systemImage: String? = nil) -> Self {
-        Self(transient: message, tone: tone, systemImage: systemImage ?? tone.symbolName)
-    }
-
-    var text: Text {
-        switch message {
-        case .localized(let resource): Text(resource)
-        case .verbatim(let original): Text(verbatim: original)
-        }
-    }
-
-    func announcement(locale: Locale) -> String {
-        switch message {
-        case .localized(var resource):
-            resource.locale = locale
-            return String(localized: resource)
-        case .verbatim(let original): return original
-        }
-    }
-}
-
-/// 每个展示宿主独立持有；仅管理提示，不阻止页面操作，不持有任何业务任务。
-/// 宿主消失时调用 cancelPendingDismissal；重新出现会依据当前消息恢复计时。
-@MainActor
-@Observable
-public final class ENoticeCenter {
-    public private(set) var notice: ENotice?
-    @ObservationIgnored private var dismissTask: Task<Void, Never>?
-    private var voiceOverEnabled = false
-    private var interactionActive = false
-    private let dismissAfter: Duration
-
-    public init() { dismissAfter = .seconds(2) }
-
-    /// 消费方可沿用既有短反馈时长；读屏或交互期间仍暂停计时。
-    public init(dismissAfter: Duration) { self.dismissAfter = dismissAfter }
-
-    deinit { dismissTask?.cancel() }
-
-    /// 替换与重复消息均取消旧计时，旧任务绝不能清掉后续消息。
-    public func show(_ notice: ENotice) {
-        self.notice = notice
-        scheduleDismissal()
-    }
-
-    public func dismiss() {
-        cancelPendingDismissal()
-        notice = nil
-    }
-
-    /// 取消延后更新，保留消息供宿主重新显示；不取消调用方的任务。
-    public func cancelPendingDismissal() {
-        dismissTask?.cancel()
-        dismissTask = nil
-    }
-
-    func updateAccessibility(voiceOverEnabled: Bool) {
-        self.voiceOverEnabled = voiceOverEnabled
-        scheduleDismissal()
-    }
-
-    func updateInteraction(active: Bool) {
-        interactionActive = active
-        scheduleDismissal()
-    }
-
-    private func scheduleDismissal() {
-        cancelPendingDismissal()
-        guard let notice, notice.isTransient, !voiceOverEnabled, !interactionActive else { return }
-        let id = notice.id
-        let delay = dismissAfter
-        dismissTask = Task { [weak self] in
-            do {
-                try await Task.sleep(for: delay)
-            } catch is CancellationError {
-                return
-            } catch {
-                assertionFailure("Unexpected notice clock error: \(error)")
-                return
-            }
-            guard !Task.isCancelled, let self, self.notice?.id == id else { return }
-            self.dismiss()
-        }
-    }
-}
-
-/// 显式挂载的非模态提示宿主，建议放 safeAreaInset。一个 center 对应一个宿主。
-/// 关闭名称由产品本地化提供；VoiceOver 开启时自动公告且不定时移除消息。
-public struct ENoticeHost: View {
-    @Environment(\.eControlTheme) private var theme
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOverEnabled
-    @Environment(\.locale) private var locale
-    @AccessibilityFocusState private var accessibilityFocused: Bool
-    @FocusState private var keyboardFocused: Bool
-    @GestureState private var touchActive = false
-    private let center: ENoticeCenter
-    private let dismissLabel: Text
-    private let actions: AnyView
-
-    /// actions 仅用于持久通知；业务自行决定操作后关闭还是更新消息。
-    public init<Actions: View>(center: ENoticeCenter, dismissLabel: Text, @ViewBuilder actions: () -> Actions) {
-        self.center = center
-        self.dismissLabel = dismissLabel
-        self.actions = AnyView(actions())
-    }
-
-    public init(center: ENoticeCenter, dismissLabel: Text) {
-        self.init(center: center, dismissLabel: dismissLabel) { EmptyView() }
-    }
-
-    public var body: some View {
-        Group {
-            if let notice = center.notice {
-                if notice.isTransient {
-                    EToast(notice.text, tone: notice.tone, systemImage: notice.systemImage)
-                        .accessibilityIdentifier("notice.toast")
-                        .accessibilityAction(named: dismissLabel, center.dismiss)
-                        .accessibilityFocused($accessibilityFocused)
-                        .allowsHitTesting(voiceOverEnabled)
-                        .transition(.opacity)
-                } else {
-                    EInlineNotice(tone: notice.tone) { notice.text } actions: {
-                        HStack(spacing: 0) {
-                            actions
-                            EIconAction(accessibilityLabel: dismissLabel, action: center.dismiss) {
-                                Image(systemName: "xmark")
-                                    .font(theme.typography.secondary)
-                                    .foregroundStyle(theme.colors.secondary)
-                            }
-                            .accessibilityFocused($accessibilityFocused)
-                            .focused($keyboardFocused)
-                        }
-                    }
-                    .simultaneousGesture(DragGesture(minimumDistance: 0).updating($touchActive) { _, active, _ in
-                        active = true
-                    })
-                    .transition(.opacity)
-                }
-            }
-        }
-        .animation(reduceMotion ? nil : EMotionTimings.soft, value: center.notice?.id)
-        .onChange(of: voiceOverEnabled, initial: true) { _, enabled in
-            center.updateAccessibility(voiceOverEnabled: enabled)
-        }
-        .onChange(of: center.notice?.id, initial: true) { _, _ in
-            if voiceOverEnabled, let notice = center.notice {
-                UIAccessibility.post(notification: .announcement, argument: notice.announcement(locale: locale))
-            }
-        }
-        .onChange(of: accessibilityFocused || keyboardFocused || touchActive, initial: true) { _, active in
-            center.updateInteraction(active: active)
-        }
-        .onDisappear { center.cancelPendingDismissal() }
-    }
-}
-
-/// 绘制紧凑短反馈；直接使用时由宿主管理呈现位置与消失时机。
+/// 无操作的短反馈。由 .eToast 挂在页面根部，或在自定义位置直接放置。
 public struct EToast: View {
     @Environment(\.eControlTheme) private var theme
-    @Environment(\.displayScale) private var displayScale
-    private let message: Text
-    private let tone: EStatusTone
-    private let systemImage: String
+    @Environment(\.locale) private var locale
+    private let center: EToastCenter
 
-    public init(_ message: Text, tone: EStatusTone = .success, systemImage: String? = nil) {
-        self.message = message
-        self.tone = tone
-        self.systemImage = systemImage ?? tone.symbolName
+    /// 与调用 show 的页面共用同一实例。
+    public init(_ center: EToastCenter) { self.center = center }
+
+    public var body: some View {
+        ZStack {
+            if let message = center.message {
+                let label = HStack(spacing: theme.spacing.controlGroup) {
+                    Image(systemName: message.systemImage)
+                        .foregroundStyle(message.tone.color(in: theme)).accessibilityHidden(true)
+                    message.title.text(locale: locale)
+                        .foregroundStyle(theme.colors.primary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .font(theme.typography.secondary)
+                .padding(.horizontal, theme.spacing.group)
+                .padding(.vertical, 10)
+                // 长文案换行后收小圆角，避免胶囊两端侵入首尾行。
+                ViewThatFits(in: .horizontal) {
+                    label.modifier(EFeedbackSurface(shape: Capsule()))
+                    label.modifier(EFeedbackSurface(shape: RoundedRectangle(cornerRadius: theme.radius.card)))
+                }
+                .modifier(EToastPresentation(center, message: message))
+            }
+        }
+        .eMotion(.feedback, value: center.message != nil)
     }
+}
+
+public extension View {
+    /// 在底部安全区域内显示一条提示，不改变宿主尺寸。
+    func eToast(_ center: EToastCenter) -> some View {
+        overlay(alignment: .bottom) {
+            EToast(center)
+                .frame(maxWidth: 360)
+                .padding(.horizontal, 16)
+                .padding(.bottom, 16)
+        }
+    }
+}
+
+/// 不定时长的行内加载指示器。省略标题时仅显示系统转圈。
+public struct ELoading: View {
+    @Environment(\.eControlTheme) private var theme
+    private let title: Text?
+
+    /// 标题由宿主本地化，任务生命周期由调用方管理。
+    public init(_ title: Text? = nil) { self.title = title }
 
     public var body: some View {
         HStack(spacing: theme.spacing.controlGroup) {
-            Image(systemName: systemImage)
-                .foregroundStyle(tone.color(in: theme)).accessibilityHidden(true)
-            message.foregroundStyle(theme.colors.primary)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .font(theme.typography.secondary)
-        .padding(.horizontal, theme.spacing.group)
-        .padding(.vertical, 10)
-        .background(theme.colors.surface, in: RoundedRectangle(cornerRadius: theme.radius.card))
-        .overlay {
-            RoundedRectangle(cornerRadius: theme.radius.card)
-                .strokeBorder(theme.colors.separator, lineWidth: theme.hairline(displayScale: displayScale))
+            EProgressView().accessibilityHidden(title != nil)
+            if let title {
+                title.font(theme.typography.secondary.weight(.medium))
+                    .foregroundStyle(theme.colors.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
         .accessibilityElement(children: .combine)
     }
 }
 
-/// 持久内联提示，允许明确操作；没有自动计时或模态蒙层。
-public struct EInlineNotice<Message: View, Actions: View>: View {
-    @Environment(\.eControlTheme) private var theme
-    @Environment(\.displayScale) private var displayScale
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    private let tone: EStatusTone
-    private let message: Message
-    private let actions: Actions
+public extension View {
+    /// 阻止宿主范围内的操作并显示加载面板。覆盖整页时挂在导航容器外层。
+    /// 取消只发送请求，宿主在任务结束或清理完成后将 isLoading 置为 false。
+    func eLoading(_ isLoading: Bool, title: Text? = nil, onCancel: (() -> Void)? = nil) -> some View {
+        disabled(isLoading)
+            .accessibilityHidden(isLoading)
+            .overlay {
+                if isLoading { ELoadingOverlay(title: title, onCancel: onCancel) }
+            }
+    }
+}
 
-    public init(tone: EStatusTone = .neutral, @ViewBuilder message: () -> Message, @ViewBuilder actions: () -> Actions) {
-        self.tone = tone
-        self.message = message()
-        self.actions = actions()
+private struct ELoadingOverlay: View {
+    @Environment(\.eControlTheme) private var theme
+    let title: Text?
+    let onCancel: (() -> Void)?
+
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        ZStack {
+            Color.black.opacity(scheme == .dark ? 0.22 : 0.08).ignoresSafeArea(.container)
+            ViewThatFits(in: .vertical) {
+                if title != nil {
+                    panel.padding(.vertical, theme.spacing.section)
+                }
+                compact
+            }
+            .padding(.horizontal, theme.spacing.group)
+        }
+        .accessibilityAddTraits(.isModal)
     }
 
-    public var body: some View {
-        Group {
-            if dynamicTypeSize.isAccessibilitySize {
-                expanded
-            } else {
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: theme.spacing.controlGroup) {
-                        label
-                        Spacer(minLength: 0)
-                        actions.fixedSize(horizontal: true, vertical: false)
-                    }
-                    expanded
+    private var panel: some View {
+        VStack(spacing: 0) {
+            VStack(spacing: theme.spacing.formRow) {
+                EProgressView().controlSize(.large).accessibilityHidden(true)
+                title?.font(theme.typography.secondary.weight(.medium))
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(.vertical, theme.spacing.section)
+            .padding(.horizontal, theme.spacing.group)
+            if let onCancel {
+                Divider()
+                Button(role: .cancel, action: onCancel) {
+                    Text("cancel", bundle: .module)
+                        .font(theme.typography.secondary.weight(.medium))
+                        .frame(maxWidth: .infinity, minHeight: theme.size.actionHeight)
+                        .contentShape(Rectangle())
                 }
+                .buttonStyle(.borderless)
             }
         }
-        .font(theme.typography.secondary)
-        .frame(minHeight: theme.size.iconHit)
+        .frame(maxWidth: typeSize.isAccessibilitySize ? .infinity : 168)
+        .modifier(EFeedbackSurface(shape: RoundedRectangle(cornerRadius: theme.spacing.section, style: .continuous)))
+    }
+
+    private var compact: some View {
+        HStack(spacing: theme.spacing.controlGroup) {
+            ELoading(title)
+            if let onCancel {
+                Button(role: .cancel, action: onCancel) {
+                    Image(systemName: "xmark.circle.fill")
+                        .font(.title2)
+                        .symbolRenderingMode(.hierarchical)
+                        .foregroundStyle(.secondary)
+                        .frame(minWidth: theme.size.iconHit, minHeight: theme.size.iconHit)
+                        .contentShape(Circle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text("cancel", bundle: .module))
+            }
+        }
         .padding(.leading, theme.spacing.group)
-        .padding(.trailing, theme.spacing.inline)
-        .padding(.vertical, theme.spacing.inline)
-        .background(theme.colors.surface, in: RoundedRectangle(cornerRadius: theme.radius.card))
-        .overlay {
-            RoundedRectangle(cornerRadius: theme.radius.card)
-                .strokeBorder(theme.colors.separator, lineWidth: theme.hairline(displayScale: displayScale))
-        }
+        .padding(.trailing, onCancel == nil ? theme.spacing.group : theme.spacing.inline)
+        .padding(.vertical, onCancel == nil ? theme.spacing.group : theme.spacing.inline)
+        .modifier(EFeedbackSurface(shape: RoundedRectangle(cornerRadius: 28, style: .continuous)))
     }
+}
 
-    private var label: some View {
-        Label {
-            message.foregroundStyle(theme.colors.primary).fixedSize(horizontal: false, vertical: true)
-        } icon: {
-            Image(systemName: tone.symbolName).foregroundStyle(tone.color(in: theme)).accessibilityHidden(true)
-        }
-    }
+private struct EFeedbackSurface<Shape: InsettableShape>: ViewModifier {
+    let shape: Shape
+    @Environment(\.eControlTheme) private var theme
+    @Environment(\.eControlPlacement) private var placement
+    @Environment(\.displayScale) private var displayScale
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
-    private var expanded: some View {
-        VStack(alignment: .leading, spacing: theme.spacing.controlGroup) {
-            label
-            actions.frame(maxWidth: .infinity, alignment: .trailing)
+    func body(content: Content) -> some View {
+        if #available(iOS 26, *), placement.usesGlass(for: .secondary), !reduceTransparency {
+            content.glassEffect(.regular, in: shape)
+        } else {
+            content.background(theme.colors.surface, in: shape)
+                .overlay { shape.strokeBorder(theme.colors.separator, lineWidth: theme.hairline(displayScale: displayScale)) }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
@@ -414,7 +283,11 @@ public struct EBlockingProgressOverlay<CancelLabel: View>: View {
     public var body: some View {
         ZStack {
             theme.colors.background.opacity(0.82).ignoresSafeArea()
-            progressView.padding(theme.spacing.cardInset)
+            progressView
+                .eControlPlacement(.content)
+                .padding(theme.spacing.cardInset)
+                .modifier(EFeedbackSurface(shape: RoundedRectangle(cornerRadius: theme.radius.card, style: .continuous)))
+                .padding(.horizontal, theme.spacing.group)
         }
     }
 }

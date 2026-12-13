@@ -11,7 +11,7 @@ struct TextFieldExample: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             ETextField(Text("Name"), text: $name, prompt: Text("Enter a name"), isInvalid: isInvalid)
-            Text(verbatim: "Character count: \(name.count)")
+            Text("Character count: \(name.count)")
         }
     }
 }

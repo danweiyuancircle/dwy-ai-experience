@@ -13,7 +13,7 @@ struct SecureFieldExample: View {
         VStack(alignment: .leading, spacing: 12) {
             ESecureField(Text("Password"), text: $password, isInvalid: isInvalid)
                 .textContentType(.newPassword)
-            Text(verbatim: "Character count: \(password.count)")
+            Text("Character count: \(password.count)")
         }
     }
 }

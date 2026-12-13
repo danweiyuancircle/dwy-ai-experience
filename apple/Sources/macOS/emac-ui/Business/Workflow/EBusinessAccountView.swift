@@ -42,7 +42,7 @@ public struct EBusinessAccountView: View {
                 }
             }
             if let failure {
-                EStatusBadge(workflowText(failure), tone: .failure)
+                EStatusBadge(workflowText(failure), tone: .error)
             }
         }
         .sheet(isPresented: $showingEmail) {
@@ -118,7 +118,7 @@ private struct EEmailSignInSheet: View {
             ESecureField(workflowText("account.password"), text: $password)
                 .textContentType(.password)
             if failed {
-                EStatusBadge(workflowText("account.signInFailed"), tone: .failure)
+                EStatusBadge(workflowText("account.signInFailed"), tone: .error)
             }
             HStack {
                 Spacer()

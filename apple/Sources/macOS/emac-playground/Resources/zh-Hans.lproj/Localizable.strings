@@ -220,3 +220,12 @@
 "Standard" = "标准";
 "Comfortable" = "宽松";
 "App and system" = "应用与系统";
+"Reading files" = "正在读取文件…";
+"Load section" = "局部加载";
+"Window loading" = "窗口加载";
+"Play demo" = "演示进度";
+"Pause demo" = "暂停演示";
+"Low disk space" = "存储空间不足";
+"Operation failed" = "操作失败";
+"Deleted" = "已删除";
+"Added to favorites" = "已收藏";
