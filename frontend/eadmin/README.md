@@ -184,3 +184,7 @@ cd frontend/eadmin
 pnpm test
 pnpm build
 ```
+
+## 配置中心与公告管理
+
+从 @dwydev/eadmin/config 导入 EConfigCenterPage，传入 ConfigCenterApi 实例。通过 @dwydev/eadmin/announcements 使用 EAnnouncementManager，传入 AnnouncementAdminApi 以及返回起止日期的 initialWindow 函数。宿主负责登录、权限、路由、业务日期和服务端错误转换。接口返回已解包的 data，不能把尚未保存的表单当成服务端结果。

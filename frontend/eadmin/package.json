@@ -1,6 +1,6 @@
 {
   "name": "@dwydev/eadmin",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "type": "module",
   "description": "Vue 3 管理框架与通用组合组件：模块、菜单、路由、数据展示及分页状态；业务与认证由宿主注入",
   "license": "MIT",
@@ -16,6 +16,14 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./config": {
+      "types": "./dist/config/index.d.ts",
+      "import": "./dist/config/index.js"
+    },
+    "./announcements": {
+      "types": "./dist/announcements/index.d.ts",
+      "import": "./dist/announcements/index.js"
     },
     "./components": {
       "types": "./dist/components/index.d.ts",

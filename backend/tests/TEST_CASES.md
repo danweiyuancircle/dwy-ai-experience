@@ -13,3 +13,7 @@ Existing package-wide inventory: `../TEST_CASES.md`. Provider-specific inventory
 - Optional bounded `Accept-Language`: Chinese and Chinese variants select `zh`; missing/other/excluded ranges select `en`; over 512 characters is rejected before delivery.
 - Registration and password-reset HTTP requests pass language through EAuthRuntime and EEmailCodeSender into the Resend subject, HTML, and text payload; SDK delivery is captured without network calls.
 - Changing language cannot bypass the same mailbox/purpose resend cooldown.
+
+## 选择性注册的应用模块
+
+test_business_routers.py 覆盖公告窗口、管理权限和配置原子更新。test_config_contexts.py 验证应用缓存与策略隔离。test_apikey.py 验证签名、重放拒绝、日限额、轮换和撤销。test_s3_storage.py 使用 SDK Stubber 验证对象传输、分页、错误和凭据脱敏。

@@ -1,0 +1,5 @@
+prune tests
+prune packages
+prune docs
+include docs/application-modules.md
+exclude CHANGELOG.md

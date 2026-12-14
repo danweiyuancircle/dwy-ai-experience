@@ -7,11 +7,14 @@ exclude-newer = "2026-10-13T00:00:00Z"
 
 [options.exclude-newer-package]
 apprise = "2026-10-25T00:00:00Z"
+boto3 = "2026-11-18T00:00:00Z"
+botocore = "2026-11-18T00:00:00Z"
+s3transfer = "2026-11-18T00:00:00Z"
 
 [manifest]
 overrides = [
     { name = "dwy-notify", editable = "../backend/packages/enotify" },
-    { name = "dwyeapi", extras = ["dev", "device"], editable = "../backend" },
+    { name = "dwyeapi", extras = ["dev", "device", "storage"], editable = "../backend" },
 ]
 
 [[package]]
@@ -242,6 +245,34 @@ wheels = [
 ]
 
 [[package]]
+name = "boto3"
+version = "1.44.5"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "botocore" },
+    { name = "jmespath" },
+    { name = "s3transfer" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/aa/b8/149e2c2a599a6a3d3818bb7d9c30996be703d6bfc71b2bbe11b7c1a86ecc/boto3-1.44.5.tar.gz", hash = "sha256:667b344e25d2bcbb7c42fcf6b92a07bb1d73ee9d6d12c3a7873ec4c490b6fb64", size = 112787, upload-time = "2026-11-17T20:24:23.125Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/47/b1/89e65362f9409fa3233fa227d1798e3e39012f7461a75b8ca9472c3d3b0b/boto3-1.44.5-py3-none-any.whl", hash = "sha256:70c3e0409794b29ec1900bcaff0695b73234a2d32ffaed35045b94caa26212a5", size = 140158, upload-time = "2026-11-17T20:24:21.741Z" },
+]
+
+[[package]]
+name = "botocore"
+version = "1.44.5"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "jmespath" },
+    { name = "python-dateutil" },
+    { name = "urllib3" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/09/f4/ca9bcb9774e8d0a903b95743abb252c78d05d80faa97eb6ee7f9c7167e0b/botocore-1.44.5.tar.gz", hash = "sha256:a988f39e3a4484def0b8010f41128f71157da0515a4804fccce4739aa8f216da", size = 16859049, upload-time = "2026-11-17T20:24:18.73Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/73/0b/9f5dad3e0acf5307f34e38fa9a3c3e93f3e4da51667a5939846015269587/botocore-1.44.5-py3-none-any.whl", hash = "sha256:8f16a56d1dff125dd65322ae021efa7ba5195a6db5102b96862566055b748921", size = 16555415, upload-time = "2026-11-17T20:24:14.604Z" },
+]
+
+[[package]]
 name = "cattrs"
 version = "26.2.1"
 source = { registry = "https://pypi.org/simple" }
@@ -436,7 +467,7 @@ version = "0.11.0"
 source = { editable = "../backend/packages/eapple-notify" }
 dependencies = [
     { name = "dwy-notify" },
-    { name = "dwyeapi", extra = ["dev", "device"] },
+    { name = "dwyeapi", extra = ["dev", "device", "storage"] },
 ]
 
 [package.optional-dependencies]
@@ -494,7 +525,7 @@ provides-extras = ["iap", "asc", "reviews", "analytics", "ratings", "dev"]
 
 [[package]]
 name = "dwy-auth"
-version = "0.3.0"
+version = "0.4.0"
 source = { editable = "../backend/packages/eauth" }
 dependencies = [
     { name = "anyio" },
@@ -550,7 +581,7 @@ version = "0.2.0"
 source = { editable = "../backend/packages/eemail-notify" }
 dependencies = [
     { name = "dwy-notify" },
-    { name = "dwyeapi", extra = ["dev", "device"] },
+    { name = "dwyeapi", extra = ["dev", "device", "storage"] },
 ]
 
 [package.optional-dependencies]
@@ -578,11 +609,11 @@ provides-extras = ["resend", "dev"]
 
 [[package]]
 name = "dwy-notify"
-version = "0.4.0"
+version = "0.4.1"
 source = { editable = "../backend/packages/enotify" }
 dependencies = [
     { name = "apprise" },
-    { name = "dwyeapi", extra = ["dev", "device"] },
+    { name = "dwyeapi", extra = ["dev", "device", "storage"] },
     { name = "requests" },
 ]
 
@@ -590,7 +621,7 @@ dependencies = [
 requires-dist = [
     { name = "aiosqlite", marker = "extra == 'dev'", specifier = "==0.22.1" },
     { name = "apprise", specifier = "==2.1.0" },
-    { name = "dwyeapi", specifier = "==0.13.0" },
+    { name = "dwyeapi", specifier = "==0.14.0" },
     { name = "pytest", marker = "extra == 'dev'", specifier = "==9.0.3" },
     { name = "pytest-asyncio", marker = "extra == 'dev'", specifier = "==1.3.0" },
     { name = "requests", specifier = "==2.34.2" },
@@ -601,11 +632,11 @@ provides-extras = ["sqlalchemy", "dev"]
 
 [[package]]
 name = "dwy-payment"
-version = "0.4.0"
+version = "0.4.1"
 source = { editable = "../backend/packages/epayment" }
 dependencies = [
     { name = "dwy-wechatpay-notify" },
-    { name = "dwyeapi", extra = ["dev", "device"] },
+    { name = "dwyeapi", extra = ["dev", "device", "storage"] },
     { name = "pydantic" },
     { name = "sqlalchemy", extra = ["asyncio"] },
     { name = "wechatpayv3", extra = ["async"] },
@@ -633,8 +664,8 @@ requires-dist = [
     { name = "alembic", marker = "extra == 'migrations'", specifier = "==1.18.4" },
     { name = "alipay-sdk-python", marker = "extra == 'alipay'", specifier = "==3.7.1397" },
     { name = "asyncpg", marker = "extra == 'dev'", specifier = "==0.31.0" },
-    { name = "dwy-wechatpay-notify", specifier = "==0.2.0" },
-    { name = "dwyeapi", specifier = "==0.13.0" },
+    { name = "dwy-wechatpay-notify", specifier = "==0.2.1" },
+    { name = "dwyeapi", specifier = "==0.14.0" },
     { name = "httpx", marker = "extra == 'dev'", specifier = "==0.28.1" },
     { name = "pycryptodome", marker = "extra == 'alipay'", specifier = "==3.24.1" },
     { name = "pydantic", specifier = "==2.13.4" },
@@ -657,7 +688,7 @@ dependencies = [
     { name = "dwy-notify" },
     { name = "dwy-payment", extra = ["alipay", "dev"] },
     { name = "dwy-wechatpay-notify", extra = ["fastapi"] },
-    { name = "dwyeapi", extra = ["dev", "device"] },
+    { name = "dwyeapi", extra = ["dev", "device", "storage"] },
 ]
 
 [package.metadata]
@@ -668,12 +699,12 @@ requires-dist = [
     { name = "dwy-notify", extras = ["dev", "sqlalchemy"], editable = "../backend/packages/enotify" },
     { name = "dwy-payment", extras = ["dev", "alipay"], editable = "../backend/packages/epayment" },
     { name = "dwy-wechatpay-notify", extras = ["fastapi"], editable = "../backend/packages/ewechatpay-notify" },
-    { name = "dwyeapi", extras = ["dev", "device"], editable = "../backend" },
+    { name = "dwyeapi", extras = ["dev", "device", "storage"], editable = "../backend" },
 ]
 
 [[package]]
 name = "dwy-wechatpay-notify"
-version = "0.2.0"
+version = "0.2.1"
 source = { editable = "../backend/packages/ewechatpay-notify" }
 dependencies = [
     { name = "dwy-notify" },
@@ -688,7 +719,7 @@ fastapi = [
 
 [package.metadata]
 requires-dist = [
-    { name = "dwy-notify", specifier = "==0.4.0" },
+    { name = "dwy-notify", specifier = "==0.4.1" },
     { name = "fastapi", marker = "extra == 'fastapi'", specifier = ">=0.115,<1" },
     { name = "httpx", marker = "extra == 'dev'", specifier = "==0.28.1" },
     { name = "pydantic", specifier = ">=2.10,<3" },
@@ -701,7 +732,7 @@ provides-extras = ["fastapi", "dev"]
 
 [[package]]
 name = "dwyeapi"
-version = "0.13.0"
+version = "0.14.0"
 source = { editable = "../backend" }
 dependencies = [
     { name = "bcrypt" },
@@ -718,6 +749,9 @@ dependencies = [
 dev = [
     { name = "aiosqlite" },
     { name = "arq" },
+    { name = "boto3" },
+    { name = "botocore" },
+    { name = "dwy-device-fingerprint" },
     { name = "fakeredis" },
     { name = "httpx" },
     { name = "pytest" },
@@ -728,6 +762,10 @@ dev = [
 device = [
     { name = "dwy-device-fingerprint" },
 ]
+storage = [
+    { name = "boto3" },
+    { name = "botocore" },
+]
 
 [package.metadata]
 requires-dist = [
@@ -735,9 +773,12 @@ requires-dist = [
     { name = "arq", marker = "extra == 'dev'", specifier = ">=0.26.0" },
     { name = "arq", marker = "extra == 'tasks'", specifier = ">=0.26.0" },
     { name = "bcrypt", specifier = ">=4.0.0" },
+    { name = "boto3", marker = "extra == 'storage'", specifier = ">=1.44.5,<2" },
+    { name = "botocore", marker = "extra == 'storage'" },
     { name = "dwy-auth", marker = "extra == 'auth'", editable = "../backend/packages/eauth" },
     { name = "dwy-device-fingerprint", marker = "extra == 'device'", editable = "../backend/packages/edevice-fingerprint" },
     { name = "dwyeapi", extras = ["email"], marker = "extra == 'auth'" },
+    { name = "dwyeapi", extras = ["storage"], marker = "extra == 'dev'" },
     { name = "fakeredis", marker = "extra == 'dev'", specifier = ">=2.0.0" },
     { name = "fastapi", specifier = ">=0.100.0" },
     { name = "httpx", marker = "extra == 'dev'", specifier = ">=0.27.0" },
@@ -754,7 +795,7 @@ requires-dist = [
     { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.6.0" },
     { name = "sqlalchemy", extras = ["asyncio"], specifier = ">=2.0.0" },
 ]
-provides-extras = ["device", "tasks", "email-resend", "email", "auth", "dev"]
+provides-extras = ["storage", "device", "tasks", "email-resend", "email", "auth", "dev"]
 
 [[package]]
 name = "ecdsa"
@@ -942,6 +983,15 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/01/e1/2069291243c926a2ff1cd706c7f3eeb9b62144bf60f77c9fb9ff2fb26bd3/iniconfig-2.3.1.tar.gz", hash = "sha256:67f4b9c50da0dedf52af349e7749a80a9057a5031199791b906c3bb3ae878960", size = 21209, upload-time = "2026-10-06T22:48:38.076Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/56/43/4ca9e49d27a1fcf6bece6f6aec0ea46bb9112489b93d4b688fb415457bdb/iniconfig-2.3.1-py3-none-any.whl", hash = "sha256:9121e2c1fdb355232495be3194c8dfe87ccc2d5dee45947b78e68f499790d7a7", size = 7552, upload-time = "2026-10-06T22:48:36.959Z" },
+]
+
+[[package]]
+name = "jmespath"
+version = "1.1.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/d3/59/322338183ecda247fb5d1763a6cbe46eff7222eaeebafd9fa65d4bf5cb11/jmespath-1.1.0.tar.gz", hash = "sha256:472c87d80f36026ae83c6ddd0f1d05d4e510134ed462851fd5f754c8c3cbb88d", size = 27377, upload-time = "2026-01-22T16:35:26.279Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/14/2f/967ba146e6d58cf6a652da73885f52fc68001525b4197effc174321d70b4/jmespath-1.1.0-py3-none-any.whl", hash = "sha256:a5663118de4908c91729bea0acadca56526eb2698e83de10cd116ae0f4e97c64", size = 20419, upload-time = "2026-01-22T16:35:24.919Z" },
 ]
 
 [[package]]
@@ -1253,6 +1303,18 @@ wheels = [
 ]
 
 [[package]]
+name = "python-dateutil"
+version = "2.9.0.post0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "six" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/66/c0/0c8b6ad9f17a802ee498c46e004a0eb49bc148f2fd230864601a86dcf6db/python-dateutil-2.9.0.post0.tar.gz", hash = "sha256:37dd54208da7e1cd875388217d5e00ebd4179249f90fb72437e91a35459a0ad3", size = 342432, upload-time = "2024-03-01T18:36:20.211Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/ec/57/56b9bcc3c9c6a792fcbaf139543cee77261f3651ca9da0c93f5c1221264b/python_dateutil-2.9.0.post0-py2.py3-none-any.whl", hash = "sha256:a8b2bc7bffae282281c8140a97d3aa9c14da0b136dfe83f850eea9a5f7470427", size = 229892, upload-time = "2024-03-01T18:36:18.57Z" },
+]
+
+[[package]]
 name = "python-dotenv"
 version = "1.2.4"
 source = { registry = "https://pypi.org/simple" }
@@ -1406,6 +1468,18 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/ea/f9/0ae446942c846b8266059ad8a30702a35afae55f5cdc54c5adf8d7afdc27/ruff-0.15.12-py3-none-win32.whl", hash = "sha256:d0185894e038d7043ba8fd6aee7499ece6462dc0ea9f1e260c7451807c714c20", size = 10657277, upload-time = "2026-04-24T18:17:18.591Z" },
     { url = "https://files.pythonhosted.org/packages/33/f1/9614e03e1cdcbf9437570b5400ced8a720b5db22b28d8e0f1bda429f660d/ruff-0.15.12-py3-none-win_amd64.whl", hash = "sha256:c87a162d61ab3adca47c03f7f717c68672edec7d1b5499e652331780fe74950d", size = 11837758, upload-time = "2026-04-24T18:17:00.113Z" },
     { url = "https://files.pythonhosted.org/packages/c0/98/6beb4b351e472e5f4c4613f7c35a5290b8be2497e183825310c4c3a3984b/ruff-0.15.12-py3-none-win_arm64.whl", hash = "sha256:a538f7a82d061cee7be55542aca1d86d1393d55d81d4fcc314370f4340930d4f", size = 11120821, upload-time = "2026-04-24T18:16:57.979Z" },
+]
+
+[[package]]
+name = "s3transfer"
+version = "0.19.3"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "botocore" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/49/c5/0a5ce655109cb96b8dfad36908a4e108d15f5dc2eff8fbc3146c4312e704/s3transfer-0.19.3.tar.gz", hash = "sha256:8326acc3d056d7f7b8a37110c7d2aea41f67e83f6ae79cd3b5fbcca34c726406", size = 166087, upload-time = "2026-10-19T19:19:49.751Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/e2/a4/88f9e10498759121060b8050a1554753dfc04df39bbbcc7aad9ecc8d9440/s3transfer-0.19.3-py3-none-any.whl", hash = "sha256:24eb7535804306355e31c952a90022bf5b2f9d760f9a11062c7493a217c08553", size = 90252, upload-time = "2026-10-19T19:19:48.309Z" },
 ]
 
 [[package]]

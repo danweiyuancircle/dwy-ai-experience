@@ -24,14 +24,15 @@ from .contracts import (
     VerifiedIdentity,
 )
 from .email_auth import (
+    AuthLimits,
     EmailAuthConfig,
     EmailAuthMixin,
     EmailCodeChallenge,
     EmailCodePurpose,
     EmailCodeSender,
     EmailLanguage,
+    PasswordPolicy,
     normalize_email,
-    validate_password,
 )
 from .models import AuthError
 from .passwords import hash_password, verify_password
@@ -63,6 +64,8 @@ class EAuthRuntime(EmailAuthMixin):
         session_backend: SessionBackend,
         email_sender: EmailCodeSender | None = None,
         email_config: EmailAuthConfig | None = None,
+        limits: AuthLimits | None = None,
+        password_policy: PasswordPolicy | None = None,
         providers: Mapping[str, ExternalIdentityProvider] | None = None,
         methods: frozenset[str] = frozenset({"email", "username", "external"}),
         admission: AuthAdmission | None = None,
@@ -85,7 +88,9 @@ class EAuthRuntime(EmailAuthMixin):
             for name in self.providers
         ):
             raise ValueError("Invalid provider configuration name")
-        self._password_limiter = anyio.CapacityLimiter(4)
+        self.password_policy = password_policy if password_policy is not None else PasswordPolicy()
+        self.limits = limits if limits is not None else AuthLimits()
+        self._password_limiter = anyio.CapacityLimiter(self.limits.password_workers)
         self._password_inflight, self._password_tasks = 0, set()
         self._dummy_password_hash = "$2b$12$s6AXc3y1CJPYmZEr.1nVUOwFXwslhbh3Cv.oA9kHOFJWx3/v2Np22"
 
@@ -110,7 +115,9 @@ class EAuthRuntime(EmailAuthMixin):
         if self.admission is None:
             return None
         # 证明验证有外网成本；独立预算不能被错误密码或无效 refresh 绕过。
-        await self._rate("admission-ip", self._remote(remote_key), 100, 900)
+        await self._rate(
+            "admission-ip", self._remote(remote_key), self.limits.admission_ip, self.limits.window_seconds
+        )
         return await self.admission.prepare(proof)
 
     async def _admit(self, db: AsyncSession, subject: str, prepared: object) -> None:
@@ -190,7 +197,7 @@ class EAuthRuntime(EmailAuthMixin):
         """限制输入并复用密码策略；新密码与兼容登录采用不同长度下限。"""
         if not isinstance(password, str) or len(password) > 72:
             raise AuthError("PASSWORD_INVALID", "密码格式无效", 422)
-        return validate_password(password, new=new)
+        return self.password_policy.validate_password(password, new=new)
 
     def _code(self, code, challenge_id):
         """校验验证码与challenge标识，统一拒绝畸形或过大输入。"""
@@ -474,8 +481,12 @@ class EAuthRuntime(EmailAuthMixin):
         """异步验证密码后锁定并复核凭据版本，只为未变更身份生成短期证明。"""
         value = self._email(identifier) if method == "email" else normalize_username(identifier)
         password = self._password(password, new=False)
-        await self._rate("login-ip", self._remote(remote_key), 100, 900)
-        await self._rate("login-identity:" + method, value, 20, 900)
+        await self._rate(
+            "login-ip", self._remote(remote_key), self.limits.login_ip, self.limits.window_seconds
+        )
+        await self._rate(
+            "login-identity:" + method, value, self.limits.login_identity, self.limits.window_seconds
+        )
         i, p = self.tables.identifiers, self.tables.password_credentials
         query = (
             select(i.c.subject, p.c.password_hash)
@@ -516,7 +527,9 @@ class EAuthRuntime(EmailAuthMixin):
             raise AuthError("AUTH_PURPOSE_INVALID", "认证用途无效", 422)
         if method in {"email", "username"}:
             return await self._password_identity(method, identifier, password, remote_key, purpose, _db)
-        await self._rate("external-ip", self._remote(remote_key), 100, 900)
+        await self._rate(
+            "external-ip", self._remote(remote_key), self.limits.external_ip, self.limits.window_seconds
+        )
         identity = await self._external(method, credential)
         t = self.tables.external_identities
         query = select(t.c.subject, t.c.generation).where(
@@ -644,7 +657,9 @@ class EAuthRuntime(EmailAuthMixin):
     async def _prove_password(self, subject, password):
         """为敏感操作验证当前密码；调用方写事务须再次比较返回的凭据版本。"""
         self._password(password, new=False)
-        await self._rate("sensitive-password", subject, 20, 900)
+        await self._rate(
+            "sensitive-password", subject, self.limits.sensitive_password, self.limits.window_seconds
+        )
         p = self.tables.password_credentials
         async with self.sessions() as db:
             hashed = await db.scalar(

@@ -14,7 +14,14 @@ from dwyeapi.identity import Principal
 from sqlalchemy import and_, delete, func, insert, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from .email_auth import EmailAuthConfig, EmailAuthMixin, EmailCodeSender, SessionPolicy
+from .email_auth import (
+    AuthLimits,
+    EmailAuthConfig,
+    EmailAuthMixin,
+    EmailCodeSender,
+    PasswordPolicy,
+    SessionPolicy,
+)
 from .models import (
     AccountDeletion,
     AuthError,
@@ -51,6 +58,8 @@ class EAuthService(EmailAuthMixin):
         *,
         email_sender: EmailCodeSender | None = None,
         email_config: EmailAuthConfig | None = None,
+        limits: AuthLimits | None = None,
+        password_policy: PasswordPolicy | None = None,
         session_policy: SessionPolicy | None = None,
     ):
         """宿主显式注入邮件传输、密钥和会话策略；默认保留旧Google行为。"""
@@ -64,7 +73,9 @@ class EAuthService(EmailAuthMixin):
         )
         self.email_sender, self.email_config = email_sender, email_config
         self.session_policy = session_policy if session_policy is not None else SessionPolicy()
-        self._password_limiter = anyio.CapacityLimiter(4)
+        self.password_policy = password_policy if password_policy is not None else PasswordPolicy()
+        self.limits = limits if limits is not None else AuthLimits()
+        self._password_limiter = anyio.CapacityLimiter(self.limits.password_workers)
         self._password_inflight = 0
         self._password_tasks: set[asyncio.Task] = set()
         self._dummy_password_hash = "$2b$12$s6AXc3y1CJPYmZEr.1nVUOwFXwslhbh3Cv.oA9kHOFJWx3/v2Np22"

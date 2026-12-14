@@ -32,6 +32,8 @@ export default defineConfig({
     lib: {
       entry: {
         index: resolve(__dirname, 'src/index.ts'),
+        'config/index': resolve(__dirname, 'src/config/index.ts'),
+        'announcements/index': resolve(__dirname, 'src/announcements/index.ts'),
         'components/index': resolve(__dirname, 'src/components/index.ts'),
         'composables/index': resolve(__dirname, 'src/composables/index.ts'),
         'paged-list/index': resolve(__dirname, 'src/paged-list/index.ts'),

@@ -387,6 +387,7 @@ async def test_failed_delivery_does_not_report_success_and_disabled_google_stays
         capabilities = await client.get("/api/v1/auth/capabilities")
         assert capabilities.status_code == 200
         assert capabilities.json()["data"]["providers"] == []
+        assert capabilities.json()["data"]["email_resend_after"] == 60
 
 
 async def test_registered_google_and_generic_external_login_share_application_subject(tmp_path):

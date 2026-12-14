@@ -8,3 +8,7 @@
 - `fixtures/consumer-types.ts`、`fixtures/consumer-smoke.mjs`：实际 tgz 子入口/类型、同一 Vue 作用域及真实 EUI SSR；由 `scripts/smoke-pack.mjs` 执行。
 
 包内测试不证明 registry 已发布、生产已部署或浏览器端所有交互已验收。
+
+## 配置与公告管理
+
+config-page.test.ts 验证分组、编辑与提交。announcements-page.test.ts 验证公告列表、编辑、上下架和删除确认。

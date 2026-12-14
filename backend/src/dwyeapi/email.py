@@ -5,7 +5,7 @@ Gmail / Googlemail 把 plus 别名和点号视为同一收件箱;其它域名只
 
 一次性邮箱会轮换马甲域(如 mail.tm 的 uberip.com),社区黑名单跟不上.
 ``send_code`` 默认走 ``require_common_email_domain``;B2B 设 ``EMAIL__REQUIRE_COMMON_DOMAIN=false``.
-企业 / 机构域用 ``EMAIL__EXTRA_ALLOW_DOMAINS``(如 ``chances.com.cn``),不要把公司域写进 ``COMMON_EMAIL_DOMAINS``.
+企业 / 机构域用 ``EMAIL__EXTRA_ALLOW_DOMAINS``(如 ``company.example``),不要把公司域写进 ``COMMON_EMAIL_DOMAINS``.
 默认放行美国 ``.edu`` 与 ``*.edu.cn``;不放行 ``edu.kg`` 一类国家教育后缀.
 """
 
@@ -68,10 +68,10 @@ def canonicalize_email(email: str) -> str:
     """把邮箱折成唯一收件箱标识.
 
     Args:
-        email (str): 用户输入的邮箱.长度建议 ``[3, 254]``.示例:``Bai.Wen+1@Gmail.com``.
+        email (str): 用户输入的邮箱.长度建议 ``[3, 254]``.示例:``Demo.User+1@Gmail.com``.
 
     Returns:
-        str: 规范化邮箱.Gmail 示例:``baiwen@gmail.com``;其它域名仅 lower.
+        str: 规范化邮箱.Gmail 示例:``demouser@gmail.com``;其它域名仅 lower.
         无 ``@`` 时返回 strip + lower,不抛异常,交给上游格式校验.
     """
     normalized = email.strip().lower()
@@ -113,7 +113,7 @@ def is_common_email_domain(
     Args:
         email (str): 用户输入的邮箱.长度建议 ``[3, 254]``.示例:``user@qq.com``.
         extra_allow (Collection[str]): 业务追加的域名或完整邮箱,大小写不敏感.
-            默认空.示例:``{"chances.com.cn"}``.
+            默认空.示例:``{"company.example"}``.
         allow_edu (bool): 是否放行美国 ``.edu``.默认 ``True``.示例:``False``.
         allow_edu_cn (bool): 是否放行中国高校域.默认 ``True``.示例:``False``.
 
@@ -146,12 +146,12 @@ def require_common_email_domain(
 
     Args:
         email (str): 用户输入的邮箱.长度建议 ``[3, 254]``.示例:``user@163.com``.
-        extra_allow (Collection[str]): 业务追加的域名或完整邮箱.默认空.示例:``{"chances.com.cn"}``.
+        extra_allow (Collection[str]): 业务追加的域名或完整邮箱.默认空.示例:``{"company.example"}``.
         allow_edu (bool): 是否放行美国 ``.edu``.默认 ``True``.示例:``True``.
         allow_edu_cn (bool): 是否放行 ``*.edu.cn``.默认 ``True``.示例:``True``.
 
     Returns:
-        str: 规范化邮箱.示例:``baiwen@gmail.com``.
+        str: 规范化邮箱.示例:``demouser@gmail.com``.
 
     Raises:
         BusinessError: 域名不在白名单.``code`` 为 ``EMAIL_DOMAIN_NOT_ALLOWED``.

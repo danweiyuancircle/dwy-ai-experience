@@ -57,3 +57,7 @@ app = FastAPI(
 engine = create_async_engine_factory(settings.database_url, echo=is_dev())
 ```
 
+## 按需注册的应用模块
+
+参阅 [应用装配指南](docs/application-modules.md)。运行期配置、公告管理与 SDK 鉴权可独立注册。需要 S3 操作时安装 dwyeapi[storage]。认证安装 dwyeapi[auth]，公开的验证码冷却时间和密码规则由当前应用的 Pydantic 模型生成。
+

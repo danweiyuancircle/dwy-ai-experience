@@ -11,10 +11,12 @@ from .contracts import (
     VerifiedIdentity,
 )
 from .email_auth import (
+    AuthLimits,
     EEmailCodeSender,
     EmailAuthConfig,
     EmailCodeChallenge,
     EmailCodeSender,
+    PasswordPolicy,
     SessionPolicy,
 )
 from .google import EOfficialGoogleVerifier
@@ -82,10 +84,12 @@ __all__ = [
     "register_session_tables",
     "AccountDeletion",
     "AuthError",
+    "AuthLimits",
     "EmailAuthConfig",
     "EEmailCodeSender",
     "EmailCodeSender",
     "EmailCodeChallenge",
+    "PasswordPolicy",
     "SessionPolicy",
     "EAuthService",
     "AuthTables",

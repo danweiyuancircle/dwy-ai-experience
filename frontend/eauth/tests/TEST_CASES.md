@@ -6,3 +6,7 @@
 - `tests/fixtures/consumer-smoke.mjs`：由 `scripts/smoke-pack.mjs` 在全新目录安装实际 tgz 后执行；导出/API/会话/组件 SSR smoke，不依赖 workspace 源文件。
 
 单元测试的网络被 mock；不代表真实浏览器 Cookie 属性、服务端 CSRF/OAuth 或线上运行验收。
+
+## 用户模块
+
+account-modules.test.ts 覆盖宿主品牌与登录回调、密码策略和多字节上限、普通用户密钥入口。

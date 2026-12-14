@@ -53,7 +53,7 @@ class EmailProviderBase(ABC):
             support_email: 客服邮箱,展示在邮件正文底部;空串则不显示。
             redis: 可选显式注入的 Redis 连接;为 None 时 fallback 到 dwyeapi.cache.get_redis()。
             require_common_domain: 发码前是否校验常见邮箱域名.默认 True.C 端保持开启.
-            extra_allow_domains: 额外放行域名.默认空.示例:``("chances.com.cn",)``.
+            extra_allow_domains: 额外放行域名.默认空.示例:``("company.example",)``.
             allow_edu: 是否放行美国 ``.edu``.默认 True.
             allow_edu_cn: 是否放行 ``*.edu.cn``.默认 True.
             brand_tagline_en: 英文邮件的品牌副标语;空串时省略,不复用中文配置。

@@ -189,7 +189,8 @@ class ESQLAlchemyDeliveryQueue:
                     break
                 key = (table.c.app_id == row["app_id"], table.c.id == row["id"])
                 claimed = await db.execute(update(table).where(*key, *ready).values(
-                    status="processing", lease_token=token, lease_until=now + self.policy.lease_seconds))
+                    status="processing", lease_token=token,
+                    lease_until=now + self.policy.lease_seconds))
                 if not claimed.rowcount:
                     continue
                 row = dict(row)

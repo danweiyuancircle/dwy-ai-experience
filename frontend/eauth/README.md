@@ -4,7 +4,21 @@
 
 EAuth 0.3.0 起使用新包名。将依赖和导入路径中的 `@dwydev/auth-web` 替换为 `@dwydev/eauth`。
 
-管理员的 Vue 3 登录表单、同源 Cookie API 和内存会话。Google-only 应用用户认证由独立后端/Apple 模块处理；本包没有 Google Web、邮箱验证码、业务用户登录、业务导航或管理数据页面。
+根入口提供管理员登录、同源 Cookie API 与内存会话。账户和密钥模块按需导入。根入口不加载用户站的路由和数据接口。
+
+## 用户账户
+
+从 @dwydev/eauth/account 导入 EAccountLogin、ERegisterPage、EPasswordResetPage 和 EAccountSettings。使用 Vue Router、EUI、EKit 和 EAdmin。页面放在 EConfigProvider 内，样式扫描包含本包 dist 下的 JS。
+
+登录和注册使用宿主提供的品牌、路由和 namespace，持久化域须按应用隔离。宿主提供登录、发码、验证、提交与资料更新函数。onAuthenticated 接受会话，由宿主安全保存并决定登录后去向。注册协议以 consent.terms 和 consent.privacy 注入，对话框与版本同时提供。个人中心只读取当前用户。
+
+验证码冷却秒数和 passwordPolicy 分别使用服务端能力接口的 email_resend_after 和 password_policy。校验组件由宿主提供 verify 和 reset。找回密码页采用先验证、再提交重置凭据的两步协议。后端使用单次 challenge 时需由宿主明确适配，不要将未经验证的验证码当作已验证凭据。
+
+## 密钥管理
+
+从 @dwydev/eauth/api-key 导入 EApiKeyPage 与 EAdminAiKeyCard。宿主提供 SdkKeyApi。只有管理员授权后才在 admin 插槽挂载 EAdminAiKeyCard，并传入独立的 AdminKeyApi。普通用户页面不调用管理员接口。凭据只在签发时交付，禁止在诊断日志和浏览器存储里记录原文。
+
+## 管理员登录
 
 源码仓库公开，安装包通过 `.github/workflows/publish-eauth.yml` 发布到公开 npm；发布后可使用 `pnpm add @dwydev/eauth` 安装，无需源码仓库权限。
 

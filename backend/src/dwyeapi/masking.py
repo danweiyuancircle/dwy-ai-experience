@@ -35,7 +35,7 @@ def mask_email(value: str) -> str:
 
     本地部分不足 2 字符时没有可隐藏的中间，原样返回。
     只留首字符会让 *** 贴住 @，域名开头被看成被吃掉。
-    示例：zhangsan@gmail.com → z***n@gmail.com。
+    示例：sample@example.org → s***e@example.org。
     """
     if not value:
         return value
@@ -88,7 +88,7 @@ def mask_address(value: str) -> str:
 
 
 def mask_ip(value: str) -> str:
-    """脱敏 IPv4 地址,保留前三段,示例:192.168.1.*。"""
+    """脱敏 IPv4 地址,保留前三段,示例:192.0.2.*。"""
     if not value:
         return value
     match = _IPV4_RE.match(value)

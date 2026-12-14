@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.1 - 2026-12-14
+
+- 同步使用 dwyeapi 0.14.0 和 dwy-wechatpay-notify 0.2.1，保持支付接口不变。
+
 ## 0.4.0 - 2026-12-06
 
 - 自有封装改用 E 前缀。升级时同步调整导入和调用，例如 EPaymentService 和 EChannelHub。

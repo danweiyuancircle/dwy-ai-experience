@@ -1,11 +1,11 @@
 [project]
 name = "dwy-wechatpay-notify"
-version = "0.2.0"
+version = "0.2.1"
 description = "微信支付官方回调验证与安全通知事件适配"
 license = { file = "LICENSE" }
 readme = "README.md"
 requires-python = ">=3.11,<3.13"
-dependencies = ["dwy-notify==0.4.0", "pydantic>=2.10,<3", "wechatpayv3[async]==2.0.4"]
+dependencies = ["dwy-notify==0.4.1", "pydantic>=2.10,<3", "wechatpayv3[async]==2.0.4"]
 
 [project.optional-dependencies]
 fastapi = ["fastapi>=0.115,<1"]
@@ -31,3 +31,6 @@ select = ["E", "F", "I", "UP", "B"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["dwy_wechatpay_notify"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src/dwy_wechatpay_notify", "README.md", "LICENSE", "pyproject.toml"]

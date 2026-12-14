@@ -1,6 +1,6 @@
 # dwy-notify
 
-独立多目标异步通知包，基于 `apprise==2.1.0`，公共配置和结果类型由本包拥有。依赖 `dwyeapi==0.13.0` 基础规范，不要求运行 Webhook 服务。
+独立多目标异步通知包，基于 `apprise==2.1.0`，公共配置和结果类型由本包拥有。依赖 `dwyeapi==0.14.0` 基础规范，不要求运行 Webhook 服务。
 
 来源无关的通知集成入口：
 
@@ -17,7 +17,7 @@
 实际 wheel 的发布验收在仓库外执行 `tests/delivery_wheel_smoke.py EXPECTED_VERSION`；需安装 `sqlalchemy` extra 与测试 SQLite 驱动。它核对安装版本、基础导入不加载 ORM/FastAPI/旧业务包，以及队列持久化显式预设和重启去重；不向外部服务发消息。
 
 ```bash
-pip install dwy-notify==0.4.0
+pip install dwy-notify==0.4.1
 ```
 
 ```python

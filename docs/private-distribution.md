@@ -10,6 +10,7 @@ GitHub 源码仓库 `https://github.com/danweiyuancircle/dwy-ai-experience` 公�
 | `@dwydev/ekit` | `frontend/ekit/` | `@dwydev/ekit@VERSION` | `.github/workflows/publish-ekit.yml` |
 | `@dwydev/eadmin` | `frontend/eadmin/` | `@dwydev/eadmin@VERSION` | `.github/workflows/publish-eadmin.yml` |
 | `@dwydev/eauth` | `frontend/eauth/` | `@dwydev/eauth@VERSION` | `.github/workflows/publish-eauth.yml` |
+| `@dwydev/epayment` | `frontend/epayment/` | `@dwydev/epayment@VERSION` | `.github/workflows/publish-epayment.yml` |
 | `create-dwy` | `dwy-cli/` | `create-dwy@VERSION` | `.github/workflows/publish-cli.yml` |
 | `dwyeapi` | `backend/` | `dwyeapi@VERSION` | `.github/workflows/publish-eapi.yml` |
 | `dwy-auth` | `backend/packages/eauth/` | `dwy-auth@VERSION` | `.github/workflows/publish-auth.yml` |

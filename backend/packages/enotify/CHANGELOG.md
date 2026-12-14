@@ -1,5 +1,9 @@
 # dwy-notify
 
+## 0.4.1 - 2026-12-14
+
+- 同步支持 dwyeapi 0.14.0，保持通知投递接口不变。
+
 ## 0.4.0 - 2026-12-06
 
 - 自有封装改用 E 前缀。升级时同步调整导入和调用，例如 ENotifier 和 ESQLAlchemyDeliveryQueue。

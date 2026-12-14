@@ -4,10 +4,12 @@
   "scripts": {
     "build:eui": "pnpm -F @dwydev/eui build",
     "build:ekit": "pnpm -F @dwydev/ekit build",
+    "build:epayment": "pnpm -F @dwydev/epayment build",
+    "test:epayment": "pnpm -F @dwydev/epayment test",
     "build:eauth": "pnpm -F @dwydev/eauth build",
     "build:eadmin": "pnpm -F @dwydev/eadmin build",
     "build:cli": "echo 'cli has no build step'",
-    "build:frontend": "pnpm -F @dwydev/eui build && pnpm -F @dwydev/ekit build && pnpm -F @dwydev/eadmin build && pnpm -F @dwydev/eauth build",
+    "build:frontend": "pnpm -F @dwydev/eui build && pnpm -F @dwydev/ekit build && pnpm -F @dwydev/eadmin build && pnpm -F @dwydev/eauth build && pnpm -F @dwydev/epayment build",
     "test:eapi": "cd backend && pytest tests/ -v",
     "test:eauth": "pnpm -F @dwydev/eauth test",
     "test:eadmin": "pnpm -F @dwydev/eadmin test",

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1 - 2026-12-14
+
+- 适配 dwy-notify 0.4.1，与新版通知和支付组件使用一致的依赖。
+
 ## 0.2.0 - 2026-12-06
 
 - 自有封装改用 E 前缀。升级时同步调整导入和调用，例如 EWechatPayNotificationVerifier。

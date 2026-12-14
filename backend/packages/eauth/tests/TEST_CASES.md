@@ -71,3 +71,7 @@ Review 修补回归：password_reset 发码绑定 subject/凭据代次，改邮�
 - 连续活跃跨多个月清理到期摘要，不累计终身配额；保留同 family 有效证据，不清理其他 family 的记录。
 - 旧 refresh 消费后保留30天，即使超过最初会话到期日，重放仍撤销后继；窗口到期清理后旧摘要不再撤销后继。
 - 固定与滑动两种模式均验证单次消费、真实 SQLite 并发仅一次胜出、重放撤销、4096有效摘要边界；可选 PostgreSQL 并发测试需要 `APP_CLOUD_TEST_POSTGRES_URL`。
+
+## 应用认证策略
+
+test_context_policy.py 验证配置隔离、未知字段、敏感值序列化、新密码复杂度、旧密码登录与 UTF-8 字节上限。

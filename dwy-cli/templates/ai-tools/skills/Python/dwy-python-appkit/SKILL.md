@@ -32,3 +32,7 @@ description: 使用或排查 DWY 自有 Python 基础包，包括 EAPI、认证�
 ## 维护基础包时
 
 公开 API、依赖/extra、初始化与资源释放、错误语义、安全配置或数据库迁移变化时，同步检查该包接入资料和版本记录。发布前对照该包上一发布版本/提交；新增或删除能力标明可证明的版本边界，不把不同包一起升版，也不把未发布代码标为已发布。检查不授权更新消费者、发布或修改全局 Skills。
+
+## 应用配置与按需装配
+
+dwyeapi 0.14.0 的 system_config、announcements、apikey 独立注册，S3 使用 storage 选项。配置按应用构造 Pydantic 模型。dwy-auth 0.4.0 的 PasswordPolicy 只约束新密码强度，AuthLimits、EmailAuthConfig 和 SessionPolicy 分别管理限流、邮件验证和会话。不要把凭据放入管理界面或能力响应，不把请求级用户、连接和权限对象放进全局配置。

@@ -5,7 +5,7 @@ import EDemoBlock from '../components/DemoBlock.vue'
 // 只展示组件外观。禁止向未配置管理后端的文档站提交凭据。
 const session = createAdminSession(createAdminAuthApi({ baseURL: '/api/admin' }))
 const example = `<script setup lang="ts">
-import { useRouter } from 'vue'
+import { useRouter } from 'vue-router'
 import { EAdminLogin, createAdminAuthApi, createAdminSession } from '@dwydev/eauth'
 
 const router = useRouter()
@@ -28,5 +28,7 @@ const session = createAdminSession(api)
     <ETypography variant="h4" as="h2">会话生命周期</ETypography>
     <ETypography>页面刷新后调用 session.restore()，由服务端校验 HttpOnly Cookie。登录成功后再跳转，业务接口返回 401 时调用 session.invalidate()。</ETypography>
     <ETypography>退出时等待 session.logout() 完成，失败时保留身份和重试入口。管理员会话与普通用户会话分开。</ETypography>
+    <ETypography variant="h4" as="h2">用户账户与密钥</ETypography>
+    <ETypography>用户站从 @dwydev/eauth/account 引入登录、注册、密码重置和个人设置页面，按应用传入登录接口、密码策略、品牌与协议。密钥管理从 @dwydev/eauth/api-key 引入，管理凭据单独授权。</ETypography>
   </div>
 </template>

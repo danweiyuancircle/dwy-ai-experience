@@ -66,7 +66,7 @@ class _PasswordReset(_Request):
     """新密码与六位 challenge 证明共同校验。"""
 
     email: str = Field(min_length=3, max_length=254)
-    password: str = Field(min_length=15, max_length=72, repr=False)
+    password: str = Field(min_length=1, max_length=72, repr=False)
     code: str = Field(pattern=r"^[0-9]{6}$", min_length=6, max_length=6, repr=False)
     challenge_id: UUID
 
@@ -129,7 +129,7 @@ class _EmailUpdate(_AdmissionRequest):
     email: str = Field(min_length=3, max_length=254)
     code: str = Field(pattern=r"^[0-9]{6}$", min_length=6, max_length=6, repr=False)
     challenge_id: UUID
-    new_password: str | None = Field(default=None, min_length=15, max_length=72, repr=False)
+    new_password: str | None = Field(default=None, min_length=1, max_length=72, repr=False)
 
 
 class _ExternalBinding(_ExternalLogin):
@@ -152,7 +152,7 @@ class _PasswordChange(_Request):
     """改密需旧密码证明, 新密码遵守注册强度。"""
 
     old_password: str = Field(min_length=1, max_length=72, repr=False)
-    new_password: str = Field(min_length=15, max_length=72, repr=False)
+    new_password: str = Field(min_length=1, max_length=72, repr=False)
 
 
 class _Refresh(_AdmissionRequest):
@@ -361,6 +361,12 @@ def install_runtime_auth(
         return ApiResponse.ok(
             {
                 "methods": sorted(runtime.methods),
+                "password_policy": runtime.password_policy.model_dump(),
+                "email_resend_after": (
+                    runtime.email_config.resend_after
+                    if "email" in runtime.methods and runtime.email_config is not None
+                    else None
+                ),
                 "providers": sorted(runtime.providers) if "external" in runtime.methods else [],
             }
         )

@@ -2,7 +2,7 @@
 
 New integrations use `EAuthRuntime` with application-owned users and a replaceable `SessionBackend`. See [runtime integration](../../../docs/auth-runtime-integration.md). The authentication core is independent of EAPI and FastAPI; the legacy service, HTTP and administrator interfaces below require EAPI when used.
 
-Python distribution `dwy-auth==0.3.0`, import `dwy_auth`. Install the independent core from public PyPI with `pip install "dwy-auth==0.3.0"`. For EAPI integration and compatibility interfaces, install `pip install "dwyeapi[email]==0.13.0" "dwy-auth==0.3.0"`; the older `dwyeapi[auth]==0.13.0` aggregate extra pins authentication to 0.1.1. Source is available in the public repository; registry releases use `.github/workflows/publish-auth.yml` with GitHub Actions OIDC. The Google user entry and administrator Cookie entry are separate. No dependency on app-cloud or cloud-kernel; no environment variables or global database are read by this package.
+Python distribution `dwy-auth==0.4.0`. For FastAPI integration install `dwyeapi[auth]==0.14.0`. The host owns database migrations and account permissions.
 
 Upgrading runtime hosts from 0.1.1 requires a host-owned Alembic revision: add the `auth_runtime_credential_versions` table from `build_runtime_tables`, plus nullable `subject` and `credential_version` columns on `auth_runtime_email_challenges`. Snapshot these definitions in the revision; do not import a future builder inside historical migrations. Existing accounts and sessions remain intact; application admission remains opt-in.
 
@@ -159,3 +159,7 @@ Apple 专用 `EAppleAuthService.login(..., admission_proof=...)` 使用同一准
 `EJWTSessionBackend(..., rolling_refresh=True)` 在每次刷新成功时，把会话期限延到当时起 `refresh_ttl` 秒（默认 30 天）；第 25 天刷新后到期日为第 55 天。默认 `False` 保持签发起固定期限，不影响已有调用方。普通业务请求不会续期；已经过期或撤销的会话不能恢复。客户端继续使用现有刷新接口和返回的轮换凭据，无需修改协议或数据库结构。
 
 滑动模式下，每个已消费 refresh 摘要从消费时起再保留 `refresh_ttl` 秒用于重放撤销，刷新成功时只清理同应用、同 family 的到期摘要。4096 条上限约束有效证据窗口，不再累计终身刷新次数；短时间超额仍返回 `REFRESH_QUOTA_EXCEEDED` 并撤销当前 family，需重新登录。CAS 轮换、期限更新与准入写入共同提交，失败回滚不会消费旧凭据或延长期限。
+
+## Application policy
+
+Use one immutable Pydantic policy per application. Pass EmailAuthConfig for code delivery and verification, AuthLimits for request and password worker limits, PasswordPolicy for new passwords, and SessionPolicy for service-managed refresh sessions. A custom session backend owns its own refresh rules. Use keyword arguments. EmailAuthConfig.challenge_secret is a SecretStr and must never be logged. The default for new passwords is 15 characters. The 72-byte bcrypt bound also applies to existing passwords.

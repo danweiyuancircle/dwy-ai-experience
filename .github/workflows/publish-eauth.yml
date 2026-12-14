@@ -62,6 +62,8 @@ jobs:
       - name: Test
         run: |
           pnpm --dir frontend/eui build
+          pnpm --dir frontend/ekit build
+          pnpm --dir frontend/eadmin build
           pnpm --dir frontend/eauth test
 
       - name: Build

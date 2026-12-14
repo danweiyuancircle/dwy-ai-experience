@@ -10,7 +10,7 @@ from dwy_payment.gateways.wechat_native import EWechatNativeGateway
 from dwy_payment.models import PaymentOrder
 from dwy_payment.refunds.models import RefundRecord
 
-assert version("dwy-payment") == "0.4.0"
+assert version("dwy-payment") == "0.4.1"
 assert importlib.util.find_spec("dwy_shared") is None
 assert importlib.util.find_spec("dwy_auth") is None
 assert importlib.util.find_spec("app") is None

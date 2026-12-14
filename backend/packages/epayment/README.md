@@ -5,9 +5,9 @@
 ## 安装与接入
 
 ```bash
-python -m pip install 'dwy-payment==0.4.0'
+python -m pip install 'dwy-payment==0.4.1'
 # 已有支付宝业务可按需安装，不是微信接入的必需依赖。
-python -m pip install 'dwy-payment[alipay]==0.4.0'
+python -m pip install 'dwy-payment[alipay]==0.4.1'
 ```
 
 安装不初始化数据库、不挂载HTTP、不读取环境变量、不连接微信。商户凭据由宿主安全读取并构造 `WechatPayConfig`；不要在前端或客户端存放私钥。回调地址必须指向宿主提供的公网HTTPS接口，不是企业微信机器人地址。

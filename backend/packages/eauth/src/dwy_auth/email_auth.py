@@ -6,12 +6,11 @@ import hmac
 import re
 import secrets
 import time
-from dataclasses import dataclass, field
 from typing import Literal, Protocol
 from uuid import UUID, uuid4
 
 import anyio
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict, Field, SecretStr, field_validator
 from sqlalchemy import delete, func, insert, select, update
 from sqlalchemy.exc import IntegrityError
 
@@ -42,13 +41,6 @@ def normalize_email(email: str) -> str:
     return value
 
 
-def validate_password(password: str, *, new: bool) -> str:
-    """保留密码原样；bcrypt 只接受最多72字节，禁止静默截断。"""
-    if len(password) < (15 if new else 1) or len(password.encode("utf-8")) > 72:
-        raise AuthError("PASSWORD_INVALID", "密码需至少15个字符，且UTF-8编码不超过72字节", 422)
-    return password
-
-
 class EmailCodeSender(Protocol):
     """邮件传输边界；返回False代表未交付，不应记录验证码到日志。"""
 
@@ -70,30 +62,71 @@ class EEmailCodeSender:
         return await self.provider.send_verification_code(email, code, language=language)
 
 
-@dataclass(frozen=True)
-class EmailAuthConfig:
-    """secret由宿主密钥配置注入；所有实例必须共享，轮换后旧验证码失效。"""
+class _Policy(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid", hide_input_in_errors=True)
 
-    challenge_secret: str = field(repr=False)
-    code_ttl: int = 300
-    resend_after: int = 60
 
-    def __post_init__(self):
-        if len(self.challenge_secret.encode()) < 32 or self.code_ttl < 60 or self.resend_after < 1:
+class PasswordPolicy(_Policy):
+    """新密码强度由应用指定。bcrypt 的输入上限不能由应用放宽。"""
+
+    min_length: int = Field(default=15, ge=8, le=72)
+    min_classes: int = Field(default=0, ge=0, le=4)
+
+    def validate_password(self, password: str, *, new: bool) -> str:
+        """既有密码只校验长度边界,不按新密码规则拒绝登录。"""
+        if not password or len(password.encode("utf-8")) > 72:
+            raise AuthError("PASSWORD_INVALID", "密码不能为空且 UTF-8 编码不得超过 72 字节", 422)
+        if new and len(password) < self.min_length:
+            raise AuthError("PASSWORD_INVALID", f"密码需至少{self.min_length}个字符", 422)
+        if new and self.min_classes:
+            classes = (r"[A-Z]", r"[a-z]", r"[0-9]", r"[^A-Za-z0-9]")
+            if sum(bool(re.search(pattern, password)) for pattern in classes) < self.min_classes:
+                raise AuthError("PASSWORD_INVALID", f"密码需包含至少 {self.min_classes} 类字符", 422)
+        return password
+
+
+class EmailAuthConfig(_Policy):
+    """邮件验证码的密钥与有效期,由应用注入。"""
+
+    challenge_secret: SecretStr = Field(repr=False)
+    code_ttl: int = Field(default=300, ge=60)
+    resend_after: int = Field(default=60, ge=1)
+    max_attempts: int = Field(default=5, ge=1)
+
+    @field_validator("challenge_secret")
+    @classmethod
+    def validate_secret(cls, value: SecretStr) -> SecretStr:
+        """按编码字节数校验,不回显输入。"""
+        if len(value.get_secret_value().encode()) < 32:
             raise ValueError("Invalid email authentication configuration")
+        return value
 
 
-@dataclass(frozen=True)
-class SessionPolicy:
-    """默认保持旧30天固定期限；长期续期由宿主显式启用。"""
+class AuthLimits(_Policy):
+    """按应用限制认证流量。发码按小时计,其他计数使用 window_seconds。"""
 
-    refresh_ttl: int = 30 * 86400
+    send_ip: int = Field(default=50, ge=1)
+    send_global: int = Field(default=1000, ge=1)
+    send_email: int = Field(default=10, ge=1)
+    window_seconds: int = Field(default=900, ge=1)
+    verify_ip: int = Field(default=100, ge=1)
+    verify_email: int = Field(default=20, ge=1)
+    login_ip: int = Field(default=100, ge=1)
+    login_email: int = Field(default=10, ge=1)
+    login_identity: int = Field(default=20, ge=1)
+    admission_ip: int = Field(default=100, ge=1)
+    external_ip: int = Field(default=100, ge=1)
+    sensitive_password: int = Field(default=20, ge=1)
+    password_workers: int = Field(default=4, ge=1)
+    password_inflight: int = Field(default=32, ge=1)
+
+
+class SessionPolicy(_Policy):
+    """会话续期与重放记录保留时长独立于邮件验证码。"""
+
+    refresh_ttl: int = Field(default=30 * 86400, ge=900)
     rolling_refresh: bool = False
-    replay_retention: int = 30 * 86400
-
-    def __post_init__(self):
-        if self.refresh_ttl < 900 or self.replay_retention < 900:
-            raise ValueError("Invalid session policy")
+    replay_retention: int = Field(default=30 * 86400, ge=900)
 
 
 class EmailCodeChallenge(BaseModel):
@@ -113,7 +146,7 @@ class EmailAuthMixin:
     def _code_digest(self, challenge_id, email, purpose, code):
         value = "\0".join((self.app_id, str(challenge_id), email, purpose, code))
         return hmac.new(
-            self.email_config.challenge_secret.encode(), value.encode(), hashlib.sha256
+            self.email_config.challenge_secret.get_secret_value().encode(), value.encode(), hashlib.sha256
         ).hexdigest()
 
     async def _rate(self, action, key, limit, window):
@@ -145,7 +178,7 @@ class EmailAuthMixin:
 
     async def _password_work(self, function, *args):
         # 线程池任务和等待队列都有上限；取消请求不提前释放仍运行的bcrypt并发槽。
-        if self._password_inflight >= 32:
+        if self._password_inflight >= self.limits.password_inflight:
             raise AuthError("EMAIL_RATE_LIMITED", "操作过于频繁，请稍后重试", 429)
         self._password_inflight += 1
         task = asyncio.create_task(anyio.to_thread.run_sync(function, *args, limiter=self._password_limiter))
@@ -177,10 +210,10 @@ class EmailAuthMixin:
         """仅 runtime 的重新认证入口可附带邮箱变更绑定，公开发码入口不能创建该用途。"""
         self._require_email()
         email = normalize_email(email)
-        await self._rate("send-ip", remote_key, 50, 3600)
-        await self._rate("send-global", "app", 1000, 3600)
+        await self._rate("send-ip", remote_key, self.limits.send_ip, 3600)
+        await self._rate("send-global", "app", self.limits.send_global, 3600)
         resend_at = await self._rate("send-cooldown:" + purpose, email, 1, self.email_config.resend_after)
-        await self._rate("send-hour:" + purpose, email, 10, 3600)
+        await self._rate("send-hour:" + purpose, email, self.limits.send_email, 3600)
         t, now, challenge_id = self.tables.email_challenges, int(time.time()), uuid4()
         code = f"{secrets.randbelow(1000000):06d}"
         expires_at = now + self.email_config.code_ttl
@@ -248,8 +281,10 @@ class EmailAuthMixin:
         )
 
     async def _code_attempt(self, email, purpose, code, challenge_id, remote_key):
-        await self._rate("verify-ip", remote_key, 100, 900)
-        await self._rate("verify-email:" + purpose, email, 20, 900)
+        await self._rate("verify-ip", remote_key, self.limits.verify_ip, self.limits.window_seconds)
+        await self._rate(
+            "verify-email:" + purpose, email, self.limits.verify_email, self.limits.window_seconds
+        )
         t, now = self.tables.email_challenges, int(time.time())
         # 失败计数独立提交，业务事务回滚不能恢复试错预算。
         async with self.sessions() as db, db.begin():
@@ -264,7 +299,7 @@ class EmailAuthMixin:
                         t.c.delivered_at.is_not(None),
                         t.c.consumed_at.is_(None),
                         t.c.expires_at > now,
-                        t.c.attempts < 5,
+                        t.c.attempts < self.email_config.max_attempts,
                     )
                     .values(attempts=t.c.attempts + 1)
                     .returning(t.c.code_hash)
@@ -286,7 +321,7 @@ class EmailAuthMixin:
                 t.c.consumed_at.is_(None),
                 t.c.delivered_at.is_not(None),
                 t.c.expires_at > now,
-                t.c.attempts <= 5,
+                t.c.attempts <= self.email_config.max_attempts,
             )
             .values(consumed_at=now)
         )
@@ -329,7 +364,7 @@ class EmailAuthMixin:
         """成功核销与建号/会话同事务；不关联已有Google账户。"""
         self._require_email()
         email = normalize_email(email)
-        validate_password(password, new=True)
+        self.password_policy.validate_password(password, new=True)
         await self._code_attempt(email, "register", code, challenge_id, remote_key)
         password_hash = await self._password_work(hash_password, password)
         u, c, now, user_id = (
@@ -365,9 +400,9 @@ class EmailAuthMixin:
         """密码比较在线程执行，提交前锁账户并重查散列，阻止重置密码前旧请求登录。"""
         self._require_email()
         email = normalize_email(email)
-        validate_password(password, new=False)
-        await self._rate("login-ip", remote_key, 100, 900)
-        await self._rate("login-email", email, 10, 900)
+        self.password_policy.validate_password(password, new=False)
+        await self._rate("login-ip", remote_key, self.limits.login_ip, self.limits.window_seconds)
+        await self._rate("login-email", email, self.limits.login_email, self.limits.window_seconds)
         c, u = self.tables.password_credentials, self.tables.users
         async with self.sessions() as db:
             credential = (
@@ -402,7 +437,7 @@ class EmailAuthMixin:
         """核销、密码更新和撤销旧family同事务；不自动建立新会话。"""
         self._require_email()
         email = normalize_email(email)
-        validate_password(password, new=True)
+        self.password_policy.validate_password(password, new=True)
         await self._code_attempt(email, "password_reset", code, challenge_id, remote_key)
         hashed = await self._password_work(hash_password, password)
         c, s, now = self.tables.password_credentials, self.tables.sessions, int(time.time())

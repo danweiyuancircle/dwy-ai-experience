@@ -1,6 +1,6 @@
 [project]
 name = "dwyeapi"
-version = "0.13.0"
+version = "0.14.0"
 description = "Lightweight FastAPI infrastructure — exceptions, database, config, security, cache, pagination, logger"
 requires-python = ">=3.11"
 license = {text = "MIT"}
@@ -16,6 +16,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+storage = ["boto3>=1.44.5,<2", "botocore"]
 # 核心独立分发, 不将系统采集能力变成所有 eapi 用户的强制依赖.
 device = ["dwy-device-fingerprint==0.1.1"]
 
@@ -31,9 +32,10 @@ email-resend = ["resend[async]>=2.29.0"]
 email = ["resend[async]>=2.29.0"]
 
 # 认证核心不反向依赖 EAPI；聚合安装沿用 email Provider 的现有 SDK。
-auth = ["dwy-auth==0.3.0", "dwyeapi[email]"]
+auth = ["dwy-auth==0.4.0", "dwyeapi[email]"]
 
 dev = [
+    "dwyeapi[storage]",
     "pytest>=8.0.0",
     "pytest-asyncio>=0.24.0",
     "httpx>=0.27.0",

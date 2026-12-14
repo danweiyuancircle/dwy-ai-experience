@@ -1,5 +1,9 @@
 # dwy-auth
 
+## 0.4.0 - 2026-12-14
+
+- 使用分应用的 Pydantic 模型配置邮件验证、登录限额、会话与密码策略。迁移时改用关键字构造，验证码密钥现在使用 SecretStr。
+
 ## 0.3.0 - 2026-12-06
 
 - 自有封装改用 E 前缀。升级时同步调整导入和调用，例如 EAuthService、EAuthRuntime 和 EAdminAuth。
