@@ -268,8 +268,9 @@ const RULE_SKILL_MIGRATIONS = {
   'dwy-prod-branch.md': ['dwy-publish'],
 }
 
-// Vue 引用拆分前的模板原文，用于识别历史托管副本并保留项目自定义内容。
-const LEGACY_VUE_RULE_DIGESTS = {
+// 已移除或改写的规则只按旧模板摘要清理，保留用户自定义内容。
+const LEGACY_RULE_DIGESTS = {
+  'dwy-prod-branch.md': '44f4a76fc638aae2f81dc4f15c8a602927560b4cc6360f0e3e45e741d81bd5f6',
   'dwy-vue-core.md': 'a1d832786e2e9d847ec3fa384c6a0b81ea11a4c41ed5f94395e538cb97836f90',
   'dwy-vue-base-lib.md': 'ab13033a9040c73c4326b367391a1ddab8a7232cf1fa59002631b94171bd91a1',
   'dwy-vue-testing.md': '0d3b0b236f3e4e3f7b7c425073dc4f3fde572d23cd16aea166ce2fb908b3d64f',
@@ -497,7 +498,7 @@ export async function syncAll({
       const skill = scans.skills.find(item => item.name === skills[0])
       return skill ? [[name, {
         reference: path.join(skill.sourcePath, 'references', name),
-        previousDigest: LEGACY_VUE_RULE_DIGESTS[name],
+        previousDigest: LEGACY_RULE_DIGESTS[name],
       }]] : []
     })),
     contentActions,

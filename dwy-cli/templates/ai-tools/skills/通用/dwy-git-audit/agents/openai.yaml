@@ -1,0 +1,4 @@
+interface:
+  display_name: "dwy-git-audit"
+  short_description: "检查主干合入、分支同步与工作树遗留，提醒可清理分支"
+  default_prompt: "使用 $dwy-git-audit 只读检查当前仓库，列出未进入主干的功能、遗留工作树和可清理的本地及远端分支。"

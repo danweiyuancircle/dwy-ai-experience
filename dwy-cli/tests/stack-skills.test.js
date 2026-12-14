@@ -67,7 +67,7 @@ test('多条旧托管规则清理后保留项目手写内容和未知规则', as
   t.after(() => fs.rm(root, { recursive: true, force: true }))
   const projectDir = path.join(root, 'project'), homeDir = path.join(root, 'home')
   await fs.mkdir(projectDir, { recursive: true })
-  const names = ['dwy-android-core.md', 'dwy-android-support-only.md', 'dwy-code-craft.md', 'dwy-git-commit.md']
+  const names = ['dwy-android-core.md', 'dwy-android-support-only.md', 'dwy-code-craft.md', 'dwy-git-commit.md', 'dwy-prod-branch.md']
   const sections = [...names, 'custom.md'].map(name => `<!-- dwy-rule: ${name} -->\n\n# ${name}`)
   const agents = path.join(projectDir, 'AGENTS.md')
   await fs.writeFile(agents, `# 项目手写内容\n\n<!-- DWY-RULES:START 由 dwy 交互式同步生成，请勿手动编辑此区块 -->\n\n${sections.join('\n\n')}\n\n<!-- DWY-RULES:END -->\n`)
