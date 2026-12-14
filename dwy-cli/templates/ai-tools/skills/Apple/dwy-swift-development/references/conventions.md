@@ -118,11 +118,9 @@ Text(loc("home_title"))
 
 ## 国际化
 
-- 项目必须实现国际化。
-- 默认实现必须包含中文和英文。
-- 使用 `localizationBundle + loc()` + `ELocalizationManager` + `AppLanguage` 组合。
-- `loc` 必须走 bundle，不依赖默认 locale 自动解析 key。
-- 语言变更持久化并刷新 `localizationBundle`，`system` 走系统首选。
+- 按发布目标核对语言要求。采用团队 Swift 基线的新项目默认支持中文和英文，已有项目按明确的语言要求和实际支持范围执行。单语言且无多语言要求时，不因普通开发或审查新增语言和依赖。
+- 已要求多语言但尚未接入时，记录缺口。沿用项目的本地化机制，只有已采用 AppleAppKit 对应能力的目标才使用 `ELocalizationManager` 和 `AppLanguage`。
+- 项目支持应用内切换语言时，持久化选择并刷新资源。使用 `loc()` 时从对应的 `localizationBundle` 取值，`system` 跟随系统首选。
 
 ## 资源与时序
 

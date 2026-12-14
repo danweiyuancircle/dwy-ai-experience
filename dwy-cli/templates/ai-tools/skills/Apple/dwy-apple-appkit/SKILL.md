@@ -59,6 +59,8 @@ AppleAppKit 0.16.0 起，双端可直接使用 `EIcon(systemName:)` 和带 `syst
 
 ### 页面 UI 的组件入口
 
+接入 EMacUI 或 EIOSUI 的目标，自有页面、业务组件和基础组件统一使用 `E` + PascalCase。业务组件可组合现有 E 组件或实现产品特有交互。沿 View、内容闭包和修饰器核实真实调用，禁止仅靠类型别名或空壳隐藏原生 UI。系统协议要求的签名保持原名。
+
 从 0.25.0 起，SwiftUI 菜单继续使用 `EMenu` 或 `.eContextMenu`。AppKit 响应者必须返回原生菜单，或需要保留已有系统菜单项时，使用 `EAppKitMenu.make` 构造菜单。调用方负责已本地化标题、动作 target 和呈现位置，并持有 target 直到菜单关闭。
 
 从 0.26.0 起，`EHelpCenter` 的 HTTP 和 HTTPS 文档链接通过系统浏览器打开，FAQ 正文继续在帮助页展开。
