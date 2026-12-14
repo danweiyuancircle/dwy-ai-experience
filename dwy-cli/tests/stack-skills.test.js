@@ -29,6 +29,18 @@ test('语言与基础库技能可发现，引用资料存在，Python 和 Vue �
   assert.deepEqual(rules, [])
 })
 
+test('构建缓存由通用规范触发，覆盖历史清理、只读限制与释放量复测', async () => {
+  const skill = (await scanSkills(source)).find(item => item.name === 'dwy-build-cache')
+  assert.equal(skill?.category, '通用')
+  const baseline = await fs.readFile(path.join(source, 'AGENTS.md'), 'utf8')
+  assert.match(baseline, /必须使用 `dwy-build-cache`/)
+  assert.match(baseline, /仅盘点时不删除/)
+  const content = await fs.readFile(path.join(skill.sourcePath, 'SKILL.md'), 'utf8')
+  assert.match(content, /包括历史遗留项，直接清理/)
+  assert.match(content, /无法排除并发写入时跳过/)
+  assert.match(content, /复测同一卷可用字节/)
+})
+
 test('剩余技术栈和流程规则均有技能替代，模板不再分发 Rules', async () => {
   assert.deepEqual(await scanRules(source), [])
 })
