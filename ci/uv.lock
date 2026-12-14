@@ -525,7 +525,7 @@ provides-extras = ["iap", "asc", "reviews", "analytics", "ratings", "dev"]
 
 [[package]]
 name = "dwy-auth"
-version = "0.4.0"
+version = "0.5.0"
 source = { editable = "../backend/packages/eauth" }
 dependencies = [
     { name = "anyio" },

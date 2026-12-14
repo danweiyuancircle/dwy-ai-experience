@@ -1,5 +1,10 @@
 # dwy-auth
 
+## 0.5.0 - 2026-12-14
+
+- 新增 ERefreshSessions，支持宿主已有会话表上的滑动续期、重放撤销、数量上限及退出。
+- PasswordPolicy.matches_existing 支持在新密码强度升级后继续校验原有 bcrypt 散列。
+
 ## 0.4.0 - 2026-12-14
 
 - 使用分应用的 Pydantic 模型配置邮件验证、登录限额、会话与密码策略。迁移时改用关键字构造，验证码密钥现在使用 SecretStr。

@@ -1,6 +1,6 @@
 [project]
 name = "dwy-auth"
-version = "0.4.0"
+version = "0.5.0"
 description = "Apple, Google and email/password authentication with application-owned sessions and storage"
 readme = "README.md"
 requires-python = ">=3.11,<3.13"

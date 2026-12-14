@@ -72,6 +72,14 @@ class PasswordPolicy(_Policy):
     min_length: int = Field(default=15, ge=8, le=72)
     min_classes: int = Field(default=0, ge=0, le=4)
 
+    def matches_existing(self, password: str, hashed: str) -> bool:
+        """存量 bcrypt 登录与敏感操作共用。只检查协议输入边界，不应用新密码强度。"""
+        try:
+            self.validate_password(password, new=False)
+        except AuthError:
+            return False
+        return verify_password(password, hashed)
+
     def validate_password(self, password: str, *, new: bool) -> str:
         """既有密码只校验长度边界,不按新密码规则拒绝登录。"""
         if not password or len(password.encode("utf-8")) > 72:

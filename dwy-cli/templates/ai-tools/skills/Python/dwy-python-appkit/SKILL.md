@@ -35,4 +35,6 @@ description: 使用或排查 DWY 自有 Python 基础包，包括 EAPI、认证�
 
 ## 应用配置与按需装配
 
+已有 SQLAlchemy 刷新会话表的项目可单独安装 dwy-auth 0.5.0，使用 dwy_auth.refresh.ERefreshSessions 和 RefreshPolicy，宿主提供有效用户查询、表和时钟。保留原 Cookie 和访问令牌协议。已有密码使用 PasswordPolicy.matches_existing 校验。dwyeapi 0.14.0 的 auth 选项固定旧版，直接装新版认证核心时只选所需的邮件等选项。
+
 dwyeapi 0.14.0 的 system_config、announcements、apikey 独立注册，S3 使用 storage 选项。配置按应用构造 Pydantic 模型。dwy-auth 0.4.0 的 PasswordPolicy 只约束新密码强度，AuthLimits、EmailAuthConfig 和 SessionPolicy 分别管理限流、邮件验证和会话。不要把凭据放入管理界面或能力响应，不把请求级用户、连接和权限对象放进全局配置。

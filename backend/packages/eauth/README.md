@@ -2,7 +2,13 @@
 
 New integrations use `EAuthRuntime` with application-owned users and a replaceable `SessionBackend`. See [runtime integration](../../../docs/auth-runtime-integration.md). The authentication core is independent of EAPI and FastAPI; the legacy service, HTTP and administrator interfaces below require EAPI when used.
 
-Python distribution `dwy-auth==0.4.0`. For FastAPI integration install `dwyeapi[auth]==0.14.0`. The host owns database migrations and account permissions.
+Python distribution `dwy-auth==0.5.0`. Applications with existing HTTP routes install this package directly. When using EAPI 0.14.0, select individual extras such as email-resend. Its auth extra pins dwy-auth 0.4.0.
+
+## Existing refresh sessions
+
+Use `dwy_auth.refresh.ERefreshSessions` only for an existing opaque refresh protocol. New runtime hosts can continue using EJWTSessionBackend. Inherit RefreshPolicy in the application's Pydantic settings or instantiate it once per application. Provide an AsyncSession per request with expire_on_commit=False, an active_user query restricted to one eligible user, and a clock matching the existing database timezone. Writes commit the transaction, including family revocation on replay. Map AuthError to the application's authentication failure.
+
+The host model needs an increasing integer id, user_id, family_id (36 characters), unique token_hash (SHA-256 hex), client, created_at, expires_at, nullable revoked_at, replaced_by_id, ip (45) and user_agent (200). The host supplies timestamps, migrations, allowed client types, HTTP cookies and access tokens. Use a database supporting row locks. Never persist the raw credential.
 
 Upgrading runtime hosts from 0.1.1 requires a host-owned Alembic revision: add the `auth_runtime_credential_versions` table from `build_runtime_tables`, plus nullable `subject` and `credential_version` columns on `auth_runtime_email_challenges`. Snapshot these definitions in the revision; do not import a future builder inside historical migrations. Existing accounts and sessions remain intact; application admission remains opt-in.
 

@@ -32,7 +32,7 @@ from dwy_auth.admin import AdminAuthConfig, install_admin_auth
 
 
 async def main():
-    assert importlib.metadata.version("dwy-auth") == "0.4.0"
+    assert importlib.metadata.version("dwy-auth") == "0.5.0"
     assert importlib.metadata.version("dwyeapi") == "0.14.0"
     # 同版本源码不能冒充wheel：两个包必须实际来自新环境的site-packages。
     for module in (dwy_auth, dwyeapi):
