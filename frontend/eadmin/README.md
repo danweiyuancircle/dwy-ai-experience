@@ -1,5 +1,11 @@
 # @dwydev/eadmin
 
+当前源码需要 Vue ^3.5.47。升级时请同步更新应用依赖和锁文件。
+
+成员管理和导入组件从 `@dwydev/eadmin/components` 导入。EAdvancedFilter 只提交已应用的条件，EColumnSettings 将原始 columns 转为当前可见列。EPageTable 开启 selectable 后将 v-model:selectedKeys 与 EBatchActionBar 的 v-model 绑定到同一数组。EWorkspaceSwitcher 只切换标识，宿主负责权限与空间隔离。EActivityLog 只接收可展示的记录。
+
+EImportWizard 使用 v-model:step（1–4）、ready 和 busy。宿主提供文件解析、映射和校验，监听 submit，在写入成功后进入第 4 步。Playground 示例仅解析无引号 UTF-8 CSV，最大 1 MB，数据仅保存在当前页面内存。
+
 EAdmin 0.7.0 起使用新包名。升级时将依赖、导入、样式和扫描路径中的 `@dwydev/admin-kit` 全部替换为 `@dwydev/eadmin`。
 
 Vue 3 **管理框架与通用组合组件**：模块装配菜单与路由，统一壳布局、页头、面包屑、列表状态和管理页面展示。不读取产品 API、store 或领域模型。

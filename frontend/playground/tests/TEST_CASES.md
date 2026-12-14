@@ -1,5 +1,9 @@
 # Playground 验收
 
+`frontend/playground/tests/members.test.mjs` 检查乱序列映射、坏行、重复邮箱、覆盖保留停用状态、预览无副作用及空间数据隔离。
+
+手工验收：在星河科技使用示例文件，跳过重复记录时仅 1 名成员可导入。导入后查看成员，勾选一行并修改部门，操作记录应显示旧值和新值。切到云端工作室，列表和日志都应为空。切回后原记录保留。刷新清空本地演示。
+
 在仓库根目录运行 `pnpm --filter playground test` 和 `pnpm --filter playground build`。目录测试通过 Vite 加载 TypeScript 模块。
 
 ## 自动检查

@@ -40,6 +40,9 @@ const props = withDefaults(
     expandable?: boolean
     /** 当前展开的行 key */
     expandedRowKeys?: (string | number)[]
+    /** 选择状态由页面与批量操作栏共享。 */
+    selectable?: boolean
+    selectedKeys?: (string | number)[]
     /** 当前页，从 1。未分页时可不传 */
     page?: number
     /** 每页条数。未分页时可不传 */
@@ -86,6 +89,7 @@ const emit = defineEmits<{
   'row-click': [row: any, index: number]
   /** 展开行变化 */
   'update:expandedRowKeys': [keys: (string | number)[]]
+  'update:selectedKeys': [keys: (string | number)[]]
 }>()
 
 // 显式约束插槽集合，保证独立构建 d.ts 时不产生循环推断。
@@ -232,6 +236,9 @@ function handleExpanded(keys: (string | number)[]) {
         :loading="loading"
         :row-key="rowKey"
         :row-class-name="rowClassName"
+        :selectable="selectable"
+        :selected-keys="selectedKeys"
+        @update:selected-keys="emit('update:selectedKeys', $event)"
         :expandable="expandable"
         :expanded-row-keys="expandedRowKeys"
         @sort="handleSort"

@@ -4,10 +4,10 @@
  * 底层库不对外泄露（无 dayjs 实例、无 dayjs.Dayjs 类型）
  */
 import dayjs from 'dayjs'
-import relativeTime from 'dayjs/plugin/relativeTime'
-import utcPlugin from 'dayjs/plugin/utc'
-import timezonePlugin from 'dayjs/plugin/timezone'
-import 'dayjs/locale/zh-cn'
+import relativeTime from 'dayjs/plugin/relativeTime.js'
+import utcPlugin from 'dayjs/plugin/utc.js'
+import timezonePlugin from 'dayjs/plugin/timezone.js'
+import 'dayjs/locale/zh-cn.js'
 
 // timezone 依赖 utc；relativeTime 用于 formatRelativeTime
 dayjs.extend(utcPlugin)

@@ -2,10 +2,10 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { formatFileSize, saveBlob, downloadFile } from '@/file'
 
 vi.mock('file-saver', () => ({
-  saveAs: vi.fn(),
+  default: vi.fn(),
 }))
 
-import { saveAs } from 'file-saver'
+import saveAs from 'file-saver'
 
 describe('formatFileSize', () => {
   it('should return "0 B" for 0 bytes', () => {

@@ -1,5 +1,7 @@
 # @dwydev/eadmin 测试用例
 
+`frontend/eadmin/tests/components/business.test.ts` 覆盖筛选草稿、批量选择、分页选择透传、列设置和固定、变更记录、空间及导入校验。
+
 | 用例 | 文件 | 说明 |
 |------|------|------|
 | 相对 path 归一化为绝对 path | `tests/create-admin-shell.test.ts` | `quota` → `/quota` |

@@ -1,6 +1,10 @@
 # @dwydev/eui 测试用例清单
 
-> 回测基准：822 个测试用例，91 个测试文件。版本变更后必须全部通过。
+轮播测试使用 Vue ref 绑定视口；配置测试在 EConfigProvider 默认插槽中挂载消费组件，验证默认尺寸和层级。
+
+> 回测基准：828 个测试用例，92 个测试文件。版本变更后必须全部通过。
+
+`frontend/eui/tests/components/business.test.ts` 覆盖源码转义与行标记、动态追加执行步骤、附件移除事件、问卷保留答案及目录与文件单选。
 >
 > 运行命令：`cd frontend/eui && pnpm vitest run`
 

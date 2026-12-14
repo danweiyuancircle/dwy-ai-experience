@@ -3,7 +3,7 @@
  * 基于 file-saver；支持自动从响应头 Content-Disposition 解析文件名，不需要手动拼接 a[download]
  * 请求器契约由 ekit 自行定义（FileRequester），不依赖具体 HTTP 库
  */
-import { saveAs } from 'file-saver'
+import saveAs from 'file-saver'
 
 /**
  * 文件请求器契约（ekit 对外契约，不直接泄露 axios 类型）

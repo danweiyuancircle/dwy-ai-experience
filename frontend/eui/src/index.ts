@@ -165,6 +165,16 @@ export type { ETransferProps, ETransferEmits, TransferItem } from './components/
 export { EDescriptions } from './components/descriptions'
 export type { EDescriptionsProps, DescriptionItem } from './components/descriptions'
 export { ETimeline } from './components/timeline'
+export { ECodeBlock } from './components/code-block'
+export type { ECodeBlockProps } from './components/code-block'
+export { ETrace } from './components/trace'
+export type { TraceItem, ETraceProps } from './components/trace'
+export { EAttachment } from './components/attachment'
+export type { EAttachmentProps } from './components/attachment'
+export { EQuestionnaire } from './components/questionnaire'
+export type { Question, EQuestionnaireProps } from './components/questionnaire'
+export { EFileTree } from './components/file-tree'
+export type { FileTreeEntry, EFileTreeProps } from './components/file-tree'
 export type { ETimelineProps, TimelineItem } from './components/timeline'
 export { EStatistic } from './components/statistic'
 export type { EStatisticProps } from './components/statistic'
@@ -314,6 +324,11 @@ import { EAutocomplete } from './components/autocomplete'
 import { ETransfer } from './components/transfer'
 import { EDescriptions } from './components/descriptions'
 import { ETimeline } from './components/timeline'
+import { ECodeBlock } from './components/code-block'
+import { ETrace } from './components/trace'
+import { EAttachment } from './components/attachment'
+import { EQuestionnaire } from './components/questionnaire'
+import { EFileTree } from './components/file-tree'
 import { EStatistic } from './components/statistic'
 import { ERate } from './components/rate'
 import { EColorPicker } from './components/color-picker'
@@ -426,6 +441,11 @@ const components: Record<string, any> = {
   ETransfer,
   EDescriptions,
   ETimeline,
+  ECodeBlock,
+  ETrace,
+  EAttachment,
+  EQuestionnaire,
+  EFileTree,
   EStatistic,
   ERate,
   EColorPicker,

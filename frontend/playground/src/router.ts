@@ -20,6 +20,11 @@ const router = createRouter({
     { path: '/eui', component: () => import('./views/EuiOverview.vue') },
     { path: '/eui/integration', component: () => import('./views/EuiIntegrationDoc.vue') },
     { path: '/eui/charts', component: () => import('./views/ChartsDemo.vue') },
+    { path: '/eui/code-block', component: () => import('./views/ECodeBlockDemo.vue') },
+    { path: '/eui/trace', component: () => import('./views/ETraceDemo.vue') },
+    { path: '/eui/attachment', component: () => import('./views/EAttachmentDemo.vue') },
+    { path: '/eui/questionnaire', component: () => import('./views/EQuestionnaireDemo.vue') },
+    { path: '/eui/file-tree', component: () => import('./views/EFileTreeDemo.vue') },
     { path: '/eui/motion', component: () => import('./views/MotionDemo.vue') },
     { path: '/eui/button', component: () => import('./views/ButtonDemo.vue') },
     { path: '/eui/input', component: () => import('./views/InputDemo.vue') },
@@ -164,6 +169,16 @@ const router = createRouter({
               { label: '用户列表' },
             ],
           },
+        },
+        {
+          path: 'ops/members',
+          component: () => import('./views/admin/EMembers.vue'),
+          meta: { title: '成员管理', menuKey: '/admin/ops/members', breadcrumb: [{ label: '运营' }, { label: '成员管理' }] },
+        },
+        {
+          path: 'ops/import',
+          component: () => import('./views/admin/EImport.vue'),
+          meta: { title: '数据导入', menuKey: '/admin/ops/import', breadcrumb: [{ label: '运营' }, { label: '数据导入' }] },
         },
         {
           path: 'ops/plans',

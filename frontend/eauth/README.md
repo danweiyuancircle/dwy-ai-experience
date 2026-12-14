@@ -1,5 +1,7 @@
 # @dwydev/eauth
 
+当前源码需要 Vue ^3.5.47。升级时请同步更新应用依赖和锁文件。
+
 EAuth 0.3.0 起使用新包名。将依赖和导入路径中的 `@dwydev/auth-web` 替换为 `@dwydev/eauth`。
 
 管理员的 Vue 3 登录表单、同源 Cookie API 和内存会话。Google-only 应用用户认证由独立后端/Apple 模块处理；本包没有 Google Web、邮箱验证码、业务用户登录、业务导航或管理数据页面。

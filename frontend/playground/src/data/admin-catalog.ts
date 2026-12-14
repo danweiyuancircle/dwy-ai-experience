@@ -9,6 +9,22 @@ export interface AdminExample {
 /** view 对应真实页面组件，preview 保留可独立访问的后台地址。 */
 export const adminExamples: AdminExample[] = [
   {
+    group: '成员管理', view: 'EMembers', preview: '/admin/ops/members',
+    components: {
+      EAdvancedFilter: ['高级筛选', 'fields 定义字段，v-model 仅在应用和重置时更新。多行同时满足，presets 提供已存方案，save 交由页面保存。'],
+      EBatchActionBar: ['批量操作', '勾选表格后显示，与 EPageTable 的 selectedKeys 共用 v-model。默认插槽提供 keys，取消选择会清空。'],
+      EColumnSettings: ['列设置', 'columns 提供原始列，v-model 绑定当前列。可隐藏、上下移动、固定到左侧和恢复默认。'],
+      EActivityLog: ['操作记录', 'items 传入 id、actor、time、action，可选 before 和 after。调整成员部门后查看差异。'],
+      EWorkspaceSwitcher: ['工作空间切换', 'options 提供 label、value 和 disabled。v-model 绑定当前空间标识，宿主负责切换数据。'],
+    },
+  },
+  {
+    group: '数据导入', view: 'EImport', preview: '/admin/ops/import',
+    components: {
+      EImportWizard: ['导入向导', 'v-model:step 控制 1–4 步。默认插槽展示当前内容，summary 放汇总。ready 允许前进，busy 锁定操作，监听 submit、cancel。成功后由页面进入第 4 步。'],
+    },
+  },
+  {
     group: '框架与导航', view: 'AdminDemoHost', preview: '/admin/ops/users',
     components: {
       EAdminShell: ['管理框架', '通过 createAdminShell 传入菜单和标题，使用 header-extra 放置用户菜单。试试折叠侧栏和切换路由。'],

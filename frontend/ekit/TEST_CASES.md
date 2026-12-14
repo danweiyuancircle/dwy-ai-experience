@@ -1,5 +1,7 @@
 # @dwydev/ekit 测试用例清单
 
+构建完成后用 Node ESM 直接加载公开包入口，验证日期插件和文件下载模块解析。
+
 > 回测基准：233 个测试用例，13 个测试文件。版本变更后必须全部通过。
 >
 > 运行命令：`cd frontend/ekit && pnpm vitest run`
@@ -245,7 +247,7 @@ useClipboard 行为由 @vueuse/core 保证，这里只做再导出的冒烟测�
 | 5 | parse | 自动忽略 `?` 前缀 |
 | 6 | 往返 | stringify → parse 还原一致 |
 | 7 | options | stringify 覆盖 addQueryPrefix |
-| 8 | options | stringify 覆盖 arrayFormat |
+| 8 | options | stringify 使用 comma 时保留分隔逗号，编码元素内部的逗号和空格 |
 | 9 | options | parse 关闭 ignoreQueryPrefix |
 
 ---
@@ -269,7 +271,7 @@ useClipboard 行为由 @vueuse/core 保证，这里只做再导出的冒烟测�
 ### saveBlob（1 个）
 | # | 用例 |
 |---|------|
-| 9 | 调用 file-saver 的 saveAs |
+| 9 | 调用 file-saver 的默认导出 saveAs |
 
 ### downloadFile（7 个）
 | # | 用例 |

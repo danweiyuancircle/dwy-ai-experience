@@ -4,8 +4,8 @@ import ECarousel from '@/components/carousel/ECarousel.vue'
 
 // embla-carousel-vue uses internal DOM APIs that don't exist in jsdom.
 // We mock the entire module so the component can mount without errors.
-vi.mock('embla-carousel-vue', () => {
-  const ref = (val: unknown) => ({ value: val })
+vi.mock('embla-carousel-vue', async () => {
+  const { ref } = await import('vue')
   return {
     default: () => [ref(null), ref(undefined)],
   }

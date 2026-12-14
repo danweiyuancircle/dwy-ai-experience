@@ -314,7 +314,7 @@ my-app/
 {
   "dependencies": {
     "@dwydev/eui": "^1.2.0",
-    "vue": "^3.5.0"
+    "vue": "^3.5.47"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.0.0",

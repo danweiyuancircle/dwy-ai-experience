@@ -27,7 +27,7 @@ const showCode = ref(false)
       </div>
     </header>
     <ETypography v-if="description" variant="muted">{{ description }}</ETypography>
-    <pre v-if="showCode" class="overflow-auto rounded-md bg-muted p-4 text-sm"><code>{{ code }}</code></pre>
+    <ECodeBlock v-if="showCode && code" language="示例代码" :code="code" />
     <slot />
   </section>
   <div v-else class="mb-8 border rounded-lg overflow-hidden">
@@ -45,7 +45,7 @@ const showCode = ref(false)
       >
         {{ showCode ? '隐藏代码' : '查看代码' }}
       </button>
-      <pre v-if="showCode" class="p-4 bg-muted/50 text-sm overflow-x-auto border-t"><code>{{ code }}</code></pre>
+      <ECodeBlock v-if="showCode && code" language="示例代码" :code="code" />
     </div>
   </div>
 </template>

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.8.0 - 2026-12-14
+
+- 支持 EUI 3 和 EKit 0.12。
+
+- 破坏性变更：使用方需将共享依赖升级到 Vue ^3.5.47，再更新本包。
+
+- 组件入口新增 EAdvancedFilter、EBatchActionBar、EColumnSettings、EActivityLog、EWorkspaceSwitcher、EImportWizard。EPageTable 通过 selectable 和 v-model:selectedKeys 支持受控选择。
+
 ## 0.7.1 - 2026-12-13
 
 - ERecordSearch 和 EListToolbar 使用搜索框语义，关闭浏览器自动填充提示，保留统一清空按钮和输入法处理。

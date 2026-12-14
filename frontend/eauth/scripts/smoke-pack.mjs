@@ -10,11 +10,14 @@ const temporary = mkdtempSync(join(tmpdir(), 'eauth-tgz-smoke-'))
 try {
   execFileSync('pnpm', ['pack', '--pack-destination', temporary], { cwd: root, stdio: 'pipe' })
   const name = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version
+  const eui = join(dirname(root), 'eui')
+  const version = JSON.parse(readFileSync(join(eui, 'package.json'), 'utf8')).version
+  execFileSync('pnpm', ['pack', '--pack-destination', temporary], { cwd: eui, stdio: 'pipe' })
   writeFileSync(join(temporary, 'package.json'), JSON.stringify({
     name: 'eauth-consumer-smoke', private: true, type: 'module',
     dependencies: {
       '@dwydev/eauth': `file:./dwydev-eauth-${name}.tgz`,
-      '@dwydev/eui': '2.7.1', 'vue': '3.5.32', 'lucide-vue-next': '1.0.0',
+      '@dwydev/eui': `file:./dwydev-eui-${version}.tgz`, 'vue': '3.5.47', 'lucide-vue-next': '1.0.0',
     },
   }, null, 2))
   execFileSync('pnpm', ['install', '--ignore-scripts', '--no-frozen-lockfile'], { cwd: temporary, stdio: 'pipe' })

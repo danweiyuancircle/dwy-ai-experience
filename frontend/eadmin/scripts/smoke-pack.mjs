@@ -23,9 +23,9 @@ try {
     dependencies: {
       '@dwydev/eadmin': `file:./dwydev-eadmin-${metadata.version}.tgz`,
       ...foundation,
-      vue: '3.5.32', 'vue-router': '4.6.4', 'lucide-vue-next': '1.0.0',
+      vue: '3.5.47', 'vue-router': '4.6.4', 'lucide-vue-next': '1.0.0',
       '@vueuse/core': '14.4.0', tailwindcss: '4.2.3', 'vue-sonner': '2.0.9',
-      zod: '3.25.76', axios: '1.15.1', dayjs: '1.11.20', typescript: '5.9.3',
+      zod: '3.25.76', axios: '1.22.0', dayjs: '1.11.20', typescript: '5.9.3',
       vite: '8.0.3',
     },
   }, null, 2))
@@ -40,7 +40,7 @@ try {
     include: ['consumer-types.ts'],
   }))
   execFileSync('pnpm', ['exec', 'tsc', '--project', 'tsconfig.json'], { cwd: temporary, stdio: 'pipe' })
-  // 按真实 Vue/Vite 消费路径打包 SSR；现有 ekit 的 dayjs 子路径需要 bundler 解析。
+  execFileSync(process.execPath, ['--input-type=module', '-e', "import '@dwydev/ekit'"], { cwd: temporary, stdio: 'pipe' })
   writeFileSync(join(temporary, 'smoke-vite.config.mjs'), `export default {
     ssr: { noExternal: true },
     build: { ssr: 'consumer-smoke.mjs', outDir: 'bundle', minify: false,

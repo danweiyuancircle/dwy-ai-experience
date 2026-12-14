@@ -67,6 +67,8 @@ const { shellProps } = createAdminShell({
         icon: asMenuIcon(Users),
         children: [
           { key: '/admin/ops/users', label: '用户列表' },
+          { key: '/admin/ops/members', label: '成员管理' },
+          { key: '/admin/ops/import', label: '数据导入' },
           { key: '/admin/ops/plans', label: '套餐管理' },
         ],
       },

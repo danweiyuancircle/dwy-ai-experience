@@ -23,15 +23,7 @@ describe('EConfigProvider', () => {
   })
 
   it('provides default size and zIndex', () => {
-    const wrapper = mount(EConfigProvider, {
-      slots: { default: () => [mount(Consumer).vm.$el] },
-    })
-
-    // Mount with consumer to verify injection
-    const combined = mount(defineComponent({
-      components: { EConfigProvider, Consumer },
-      template: '<EConfigProvider><Consumer /></EConfigProvider>',
-    }))
+    const combined = mount(EConfigProvider, { slots: { default: Consumer } })
     expect(combined.find('.consumer').text()).toContain('default')
     expect(combined.find('.consumer').text()).toContain('2000')
   })

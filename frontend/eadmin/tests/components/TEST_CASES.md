@@ -1,5 +1,7 @@
 # 管理组合组件测试
 
+`frontend/eadmin/tests/components/business.test.ts` 验证筛选仅应用后生效、清空选择、分页表格透传行键、固定列不改原始列、操作前后值、当前空间和导入提交禁用。
+
 ERecordEllipsis 用例检查调用方限宽类作用于单元格文字，提示层单独使用 tooltipClass。
 
 EAdminShell 无障碍用例同时核对默认全宽和窄版页头、正文共享居中容器。EPageTable 正式 EUI 用例覆盖堆叠模式移除外框、翻页、改变页容量和首条记录后只复位纵向滚动。

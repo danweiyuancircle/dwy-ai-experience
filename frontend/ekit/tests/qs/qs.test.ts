@@ -54,7 +54,8 @@ describe('qs', () => {
 
     it('stringify 应支持覆盖 arrayFormat', () => {
       const result = stringify({ ids: [1, 2] }, { arrayFormat: 'comma' })
-      expect(result).toBe('ids=1%2C2')
+      expect(result).toBe('ids=1,2')
+      expect(stringify({ ids: ['a,b', 'c d'] }, { arrayFormat: 'comma' })).toBe('ids=a%2Cb,c%20d')
     })
 
     it('parse 应支持关闭 ignoreQueryPrefix', () => {
