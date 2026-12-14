@@ -8,6 +8,8 @@ EAuth 0.3.0 起使用新包名。将依赖和导入路径中的 `@dwydev/auth-we
 
 ## 用户账户
 
+从 @dwydev/eauth/account 导入 EAuthCapabilities，给 loadCapabilities 传入返回能力接口 data 的异步函数。用默认插槽的 v-slot="policy" 和表单上的 v-bind="policy" 传入 passwordPolicy 与 cooldownSeconds。它只适用于已启用邮箱验证码的表单，按组件实例读取，不在应用间共享缓存。加载错误或响应不合规时不挂载表单，用户可以重试。已有账号登录直接使用 EAccountLogin，不依赖此请求。
+
 从 @dwydev/eauth/account 导入 EAccountLogin、ERegisterPage、EPasswordResetPage 和 EAccountSettings。使用 Vue Router、EUI、EKit 和 EAdmin。页面放在 EConfigProvider 内，样式扫描包含本包 dist 下的 JS。
 
 登录和注册使用宿主提供的品牌、路由和 namespace，持久化域须按应用隔离。宿主提供登录、发码、验证、提交与资料更新函数。onAuthenticated 接受会话，由宿主安全保存并决定登录后去向。注册协议以 consent.terms 和 consent.privacy 注入，对话框与版本同时提供。个人中心只读取当前用户。

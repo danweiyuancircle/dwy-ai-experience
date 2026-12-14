@@ -2,10 +2,31 @@ import { describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { EAccountLogin, ERegisterPage, EPasswordResetPage, EAccountSettings } from '../src/account'
+import { EAuthCapabilities } from '../src/account'
 import { EApiKeyPage } from '../src/api-key'
 import { getPasswordValidationMessage } from '../src/account/password'
 
 describe('用户端独立入口', () => {
+  it('策略加载失败或邮箱未启用时不挂载表单，允许重新获取', async () => {
+    const loadCapabilities = vi.fn()
+      .mockRejectedValueOnce(new Error('private diagnostic'))
+      .mockResolvedValueOnce({ password_policy: {min_length: 8, min_classes: 3}, email_resend_after: null })
+      .mockResolvedValueOnce({ password_policy: {min_length: 12, min_classes: 2}, email_resend_after: 45 })
+    const wrapper = mount(EAuthCapabilities, {
+      props: { loadCapabilities },
+      slots: { default: ({ passwordPolicy, cooldownSeconds }) =>
+        [passwordPolicy.min_length, passwordPolicy.min_classes, cooldownSeconds].join('/') },
+    })
+    await flushPromises()
+    expect(wrapper.text()).not.toContain('private diagnostic')
+    for (let i = 0; i < 2; i++) {
+      await wrapper.get('[data-testid="retry"]').trigger('click')
+      await flushPromises()
+    }
+    expect(wrapper.text()).toBe('12/2/45')
+    wrapper.unmount()
+  })
+
   it('注册与重置遵守字节边界,设置页独立导出', () => {
     const policy = {min_length:8,min_classes:3}
     expect(getPasswordValidationMessage('aA1!',policy)).toBeTruthy()
