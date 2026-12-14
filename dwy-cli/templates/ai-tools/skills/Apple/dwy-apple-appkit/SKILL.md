@@ -13,24 +13,24 @@ macOS 主窗口标记、恢复与 Dock 重开共用一个 `EMainWindow` 的 `mar
 
 AppleAppKit 0.28.0 将自有工具和界面统一为 E 前缀，例如 EAppLog、ESyncCoordinator 和 EIOSPlayground。升级时直接替换 Swift 类型引用。
 
-macOS 弹窗显式关闭入口使用 `EMacUI` 的 `ESheetCloseButton`（0.14.1 起）。与标题同行，保留 Esc、扩大的点击区域和本地化辅助功能名称。按锁定版本使用组件提供的外观，页面不补画圆盘或边线。通用浮动操作使用 `EIconAction`。
+macOS 弹窗显式关闭入口使用 `EMacUI` 的 `ESheetCloseButton`（0.14.1 起）。与标题同行，保留 Esc、扩大的点击区域和本地化辅助功能名称。按锁定版本使用组件提供的外观，页面不补画圆盘或边线。普通图标操作使用 `EButton` 并传 `iconOnly: true`。
 
 EMacUI 0.31.0 起，字段旁的简短说明使用 `EHelpButton(_:message:)`，在模态框内也锚定触发按钮。
 
 macOS 菜单栏使用 `EStatusMenu`、`EStatusMenuLayout` 和 `EStatusMenuFooterItem`。0.31.0 起普通操作和子菜单入口用 `EStatusMenuRow`，同级行共用一个 `@State` 持有的 `EStatusMenuSubmenus`，通过 `.eStatusMenuSubmenu(_:in:content:)` 绑定。需要焦点的窗口操作交给环境中的 `eStatusMenuPresentation.perform`。业务侧提供内容、状态标识和动作，避免复制菜单宿主或自行计时。
 
-0.20.0 起，Apple 双端标准功能图标统一使用 SF Symbols。纯图标按钮走 `EIconAction(_:systemImage:)`，图文按钮走 `EButton(_:systemImage:)`。iOS 图标区域随动态字号缩放，触控区域至少 44 pt。
-macOS 内容区纯图标按钮默认透明，悬停保持透明，键盘聚焦或按下时显示反馈。常驻底色显式使用 `.eIconActionStyle(.bordered)`。工具栏、浮动操作与专用遥控按键按场景处理。居中等待态的取消操作放在进度说明下方。
+以下规则适用于 `EButton` 已支持 `iconOnly` 的版本。先查项目锁定版本，旧版本按该版本公开 API 调用。标准图标使用 SF Symbols，传本地化标题和 `systemImage`。iOS 图标随动态字号缩放。
+普通操作默认透明。执行操作统一用 `EButton`，默认显示文字，传 `systemImage` 显示图文，再传 `iconOnly: true` 仅显示图标，弹出操作菜单用 `EMenu`。按钮和菜单共享圆角矩形反馈，只高亮当前操作。macOS 悬停浅亮、按下加深，iOS 触控区域至少 44 × 44 pt。持续选中使用 `.eActionSelected(_:)`，业务层无需指定位置、底色或按压样式。
 
-从 0.20.1 起，macOS 工具栏和弹窗标题区的纯图标操作选用 toolbar 位置，关闭操作直接用 `ESheetCloseButton`。默认圆底 26 × 26 pt、符号框 13 × 13 pt，页面直接继承主题，无需指定尺寸。
+绑定选值用 `EPicker`，承载自定义内容用 `EPopover`，复制用 `ECopyButton`，分享用 `EShareButton`。macOS 弹窗关闭用 `ESheetCloseButton`，帮助用 `EHelpButton`，系统工具栏用 `EToolbarIconItem`。组件名不带 Mac 或 IOS 前缀，平台由模块区分。
 
-macOS 纯图标操作由同一层设置按钮边长与符号边长。同一行使用相同 placement 和主题，SF Symbol 走 `EIconAction(systemImage:)` 或在图标槽传 `EIcon`，保留原始宽高比。标题栏的帮助、新增和关闭共用 toolbar 尺寸。先核对锁定版本是否实现这套固定尺寸规则。
+macOS 纯图标操作由同一层设置按钮边长与符号边长。同一行使用相同 placement 和主题，SF Symbol 走 `EButton("刷新", systemImage: "arrow.clockwise", iconOnly: true) { }` 或在图标槽传 `EIcon`，保留原始宽高比。标题栏的帮助、新增和关闭共用 toolbar 尺寸。先核对锁定版本是否实现这套固定尺寸规则。
 
 从 0.21.0 起，按宿主选择材质：系统工具栏里的纯图标操作使用 `EToolbarIconItem`，由系统提供材质和点击区域；浮动操作区用 `EActionGroup` 配合 `.eControlPlacement(.floating)`；表单、列表和普通卡片沿用内容主题。每个独立 scene 注入一次主题。
 
 macOS 和 iOS 同组同层级的按钮及菜单触发器共用主题、底色或材质与前景色。图文按钮的功能图标继承文字颜色，并排图文控件对齐高度和圆角。主操作、危险角色和不同交互状态使用各自的语义样式。按 `apple/Docs/COMPONENT_SPECIFICATIONS.md` 在浅色和深色下验收。
 
-从 0.27.0 起，iOS 原生工具栏的关闭操作使用 `EToolbarIconItem.close`，继承 scene 的主题强调色。原生菜单用 `EMenuItem`，滑动操作用 `ESwipeAction`。普通菜单项沿用强调色，状态异常传 `tone: .warning`，删除等危险操作传 `role: .destructive` 使用危险色。调用方提供本地化文案和动作，无需设置颜色。需要阻断页面操作时用 `EBlockingProgressOverlay`，内置居中的转圈或进度条，可选取消回调。行内进度继续用 `ETaskProgress`。
+从 0.27.0 起，iOS 原生工具栏的关闭操作使用 `EToolbarIconItem.close`，继承 scene 的主题强调色。原生菜单用 `EMenuItem`，滑动操作用 `ESwipeAction`。普通菜单项沿用强调色，状态异常传 `tone: .warning`，删除等危险操作传 `role: .destructive` 使用危险色。调用方提供本地化文案和动作，无需设置颜色。需要阻断页面操作时用 `.eProgress`，内置转圈或进度条，可选取消回调。行内进度继续用 `EProgress`。
 
 ## 双端组件命名与平台分工
 
@@ -45,7 +45,7 @@ macOS 和 iOS 同组同层级的按钮及菜单触发器共用主题、底色或
 
 ## 在应用项目中使用
 
-- macOS 标准设置使用 `EMacUI` 的 `EBusinessStandardSettings` 和 `.eBusinessSettingsSheet`。项目提供命令、权益、帮助与反馈数据；独有页和 Debug 扩展通过公开入口插入。Debug 一键解锁只绑定本地测试权益。付费弹框使用 `EMacPaywallConfiguration` 的真实商品和 `EPurchaseStore`（0.18.x 及更早为 `MacPaywallStore`）的实时快照。完整接入见 `apple/Docs/Mac-Business-Kit.md` 与 Mac 项目模板。
+- macOS 标准设置使用 `EMacUI` 的 `EBusinessStandardSettings` 和 `.eBusinessSettingsSheet`。项目提供命令、权益、帮助与反馈数据；独有页和 Debug 扩展通过公开入口插入。Debug 一键解锁只绑定本地测试权益。付费弹框使用 `EPaywallConfiguration` 的真实商品和 `EPurchaseStore`（0.18.x 及更早为 `MacPaywallStore`）的实时快照。完整接入见 `apple/Docs/Mac-Business-Kit.md` 与 Mac 项目模板。
 
 AppleAppKit 0.16.0 起，双端可直接使用 `EIcon(systemName:)` 和带 `systemImage` 的动作、图文按钮和图标菜单。在 scene 根注入 `EControlTheme`，控件外观及菜单反馈沿用系统。Mac 的内容区尺寸档使用 `actionControlSize`；iOS 展示产品为 `EIOSPlayground`（0.16.0–0.18.x 名为 `DesignKitIOSPlayground`）。
 
@@ -61,7 +61,7 @@ AppleAppKit 0.16.0 起，双端可直接使用 `EIcon(systemName:)` 和带 `syst
 
 从 0.25.0 起，SwiftUI 菜单继续使用 `EMenu` 或 `.eContextMenu`。AppKit 响应者必须返回原生菜单，或需要保留已有系统菜单项时，使用 `EAppKitMenu.make` 构造菜单。调用方负责已本地化标题、动作 target 和呈现位置，并持有 target 直到菜单关闭。
 
-从 0.26.0 起，`EMacHelpCenter` 的 HTTP 和 HTTPS 文档链接通过系统浏览器打开，FAQ 正文继续在帮助页展开。
+从 0.26.0 起，`EHelpCenter` 的 HTTP 和 HTTPS 文档链接通过系统浏览器打开，FAQ 正文继续在帮助页展开。
 
 应用页面通过 `E` 组件和 `e` 修饰器构建 UI。要求覆盖文本、图片、布局容器、导航、列表、标签页、工具栏、菜单、弹窗、文件选择和进度指示等系统 UI，也覆盖按钮、输入、选择和反馈等交互控件。
 
@@ -70,7 +70,7 @@ AppleAppKit 0.16.0 起，双端可直接使用 `EIcon(systemName:)` 和带 `syst
 3. 现有 `E` 组件确实无法实现所需通用能力时，先由 AppleAppKit 薄封装对应的 SwiftUI、UIKit 或 AppKit 原生 API，页面再接入新入口。封装保留导航、焦点、输入、选择、取消和辅助功能等系统契约。通用主题、默认样式及平台差异由基础库维护，页面传入业务状态、文案和动作。
 4. 原生窗口生命周期、第三方渲染宿主和系统类型签名可在各自的平台适配层直接使用。评审核对页面调用、封装的实际复用关系和原生行为。有现成的组件边界检查时，使用它验证新增调用。
 
-锁定版本已提供系统入口时，文案和图片用 `ETextContent`、`EImage`，布局、导航、列表和标签页使用对应 `E` 容器，工具栏和原生 sheet 的承载可通过 `.eToolbar`、`.eSystemSheet` 接入；需要统一 sheet 内容时用 `ESheet`。macOS 有语义样式的文本继续使用 `EText`。
+锁定版本已提供系统入口时，文案和图片用 `ETextContent`、`EImage`，布局、导航、列表和标签页使用对应 `E` 容器，工具栏和原生 sheet 的承载可通过 `.eToolbar`、`.eSheet` 接入；需要统一 sheet 内容时用 `ESheet`。macOS 有语义样式的文本继续使用 `EText`。
 
 ### 产品结构（0.19.0 起）
 
@@ -111,7 +111,7 @@ AppleAppKit 0.16.0 起，双端可直接使用 `EIcon(systemName:)` 和带 `syst
 - AppleAppKit 0.15.0 移除 macOS 的 `EToolPanel`。确认使用 `EAlert`；可缩放工具窗使用 `EToolWindow`。依赖面板行为的工具由宿主管理原生 `NSPanel`、内容、关闭策略与任务生命周期。
 - `eWindowOverlay` 仅存在于 0.10.0 / 0.10.1，0.11.0 已移除。模态弹框改用 SwiftUI `.sheet` / `.alert` / `.confirmationDialog` 或 AppKit sheet，文件选择用 `EFileDialog`。迁移时删除宿主为页内弹框补的菜单禁用和事件监听阻断，按 sheet 重新验收键盘与焦点。
 
-从 0.9.0 起，iOS UI 产品（0.19.0 起为 `EIOSUI`）的 EAlert、EConfirm、EErrorAlert 是公开 ViewModifier，通过 .modifier(EAlert(...)) 等方式挂载到当前 scene 的稳定视图。标题、说明和按钮使用宿主 Text；确认仅发送用户意图，取消不执行业务操作；列表业务目标在打开时固定。EErrorAlert 接收 Binding<String?>，消息按原文显示，关闭清空，不自动重试。完整示例见 apple/Docs/IOS_DESIGN_SYSTEM.md 与 apple/Examples/IOSControls/。
+当前未发布源码中，SwiftUI 提示、确认和错误统一挂载 `.eAlert`。确认时固定操作目标，错误用 `error: Binding<String?>`，关闭时清空。锁定旧版本的项目先核对可用 API。
 
 团队新 iOS 项目通过 `EIOSUI` 统一消费 UI 基础件；默认模板入口为 `apple/scripts/new-app.sh --platform ios`。控件主题在 App/独立 scene 根装配，系统版本和通用材质差异留组件内部。导航、菜单、工具栏、提示和认证品牌控件经对应组件入口接入，底层保留平台契约。具体边界见 `dwy-ios-development/references/design-system.md`，产品使用与示例查对应版本的 `apple/Docs/UI_FOUNDATION_IMPLEMENTATION.md`、`apple/Examples/IOSControls/`。
 
@@ -126,12 +126,12 @@ AppleAppKit 0.16.0 起，双端可直接使用 `EIcon(systemName:)` 和带 `syst
 | 禁止在业务页面直接写 | 改用 |
 | --- | --- |
 | `.font(.caption)`、`.font(.footnote)`、`.font(.headline)` 等系统字体；`.foregroundStyle(.secondary)`；`.font(.system(size:))` | `EText(_:role:tone:)` 或 `.eText(_:tone:)`，字体与颜色来自 `ETypography` 与 `ESemanticColors`（0.16.0 起） |
-| 裸 `Button`、`Toggle`、`Picker`、`TextField`、`SecureField`、`Menu` | `EButton`、`EIconAction`、`ESwitch`、`EPicker`、`ETextField`、`ESecureField`、`EMenu` |
-| 裸 `ProgressView` 与手写空态、失败态 | `EContentState`、`EProgressPanelContent` |
+| 裸 `Button`、`Toggle`、`Picker`、`TextField`、`SecureField`、`Menu` | `EButton`、`EToggle`、`EPicker`、`ETextField`（密码传 `type: .password`）、`EMenu` |
+| 裸 `ProgressView` 与手写空态、失败态 | `EStateView`、`ELoading`、`EProgress` |
 | `NSOpenPanel`、`NSSavePanel` | `EFileDialog` |
-| 手写 `busy` + `Task` + `defer` 复位来让按钮转圈、防连点 | `EButton` / `EIconAction` 直接传 `async` 动作（0.18.0 起）；多入口共享状态时仍用 `isBusy` |
-| `NSPasteboard` / `UIPasteboard` 直接写入；`NSSharingServicePicker`、`UIActivityViewController` 包装 | `EPasteboard.copy`、`ECopyAction`；`EShareButton`（延迟内容用 `ESharedFile`，0.18.0 起） |
-| `NSAlert`，以及 `.alert` 中手写错误文案 | `EAlert`、`EErrorAlert` |
+| 手写 `busy` + `Task` + `defer` 复位来让按钮转圈、防连点 | `EButton` 直接传 `async` 动作（0.18.0 起）；多入口共享状态时仍用 `isBusy` |
+| `NSPasteboard` / `UIPasteboard` 直接写入；`NSSharingServicePicker`、`UIActivityViewController` 包装 | `EPasteboard.copy`、`ECopyButton`；`EShareButton`（延迟内容用 `ESharedFile`，0.18.0 起） |
+| `NSAlert`，以及 `.alert` 中手写错误文案 | AppKit `EAlert`、SwiftUI `.eAlert` |
 | 无按钮短反馈 | 0.32.0 起使用 `EToast`、`EToastCenter` |
 
 不支持的 AppKit 宿主能力（如特定 `NSToolbar`、`NSTableView` 或 `NSPanel` 配置）按页面 UI 的缺口规则封装。相关组件以所选版本的 `apple/Docs/Mac-Shared-Compositions.md` 与 `apple/Docs/Mac-Platform-Dialogs.md` 为准。

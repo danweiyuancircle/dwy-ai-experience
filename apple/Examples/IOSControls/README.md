@@ -17,7 +17,7 @@ DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodebuild -project app
 
 可访问性验证应覆盖长文本、375/393/430pt、辅助字号、横竖屏、iPad、安全区/键盘、VoiceOver、外接键盘、减少透明度/动态效果与增加对比度。iOS 26 起主次操作默认使用原生玻璃，选择普通材质可对照常规样式。构建与布局测试不能替代输入法、密码 AutoFill、触摸边缘及动态材质的现场验收。
 
-字段继续使用原生 `TextField`/`SecureField`。如需直接配置更复杂编辑器或 FocusState，可把原生编辑器放进 `EFieldShell`/`EField`，不必另写字段外观。宿主拥有键盘收起、提交与取消，组件不替业务校验或 trim 输入。
+字段用 `ETextField`，密码传 `type: .password`，搜索传 `type: .search`，前后附件用 leading 和 trailing。宿主拥有键盘收起、提交与取消，组件不替业务校验或 trim 输入。
 
 每个页面或窗口用 `@State private var toast = EToastCenter()` 持有状态，在根视图挂载一次 `.eToast(toast)`。调用 `toast.show("已复制")` 或 `toast.show("已删除", systemImage: "trash")`，动态原文用 `toast.show(verbatim: text)`。支持 `.neutral`（默认）、`.success`、`.warning`、`.error`。图标可替换为 SF Symbol，颜色跟随状态。新消息替换旧消息，重新计时两秒。VoiceOver 下保留提示。持续信息和操作由页面提供。
 
@@ -25,7 +25,7 @@ DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodebuild -project app
 
 `EProgressValue` 在外部边界拒绝无效值；任务取消请求与真实取消结果分别由业务回写，组件不启动或取消业务任务。
 
-系统弹框使用 `EAlert`、`EConfirm`、`EErrorAlert`，以 `.modifier(...)` 挂载，接收宿主提供的 `Text` 文案。`EConfirm` 仅确认时调用业务回调，取消不操作；`isDestructive: true` 标记危险动作。`EErrorAlert` 接收可选原文消息，关闭清空为 nil，不自动消失或重试。完整用法见 `apple/Docs/IOS_DESIGN_SYSTEM.md`。
+系统提示、确认和错误使用 `.eAlert`，取消不执行业务动作。错误原文通过可选绑定传入，关闭清空。见 `apple/Docs/IOS_DESIGN_SYSTEM.md`。
 
 `--dialogs-preview` 可直接预览三类弹框。UI 回归覆盖中英文提示与关闭再开、确认/取消与调用次数、危险按钮，以及错误原文和关闭后的绑定清理；操作只修改内存计数，不删除文件或调用业务服务。
 

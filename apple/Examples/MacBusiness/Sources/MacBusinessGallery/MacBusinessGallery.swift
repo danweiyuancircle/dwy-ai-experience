@@ -111,11 +111,11 @@ private struct BusinessGalleryHome: View {
                 }
                 Divider()
                 ESettingsRow(Text("File Actions")) {
-                    EMacFileActions(fileName: "example.txt") { .data(Data("Example export\n".utf8)) }
+                    EFileActions(fileName: "example.txt") { .data(Data("Example export\n".utf8)) }
                 }
                 Divider()
                 ESettingsRow(Text("Diagnostics")) {
-                    EMacFileActions.logs(fileNamePrefix: "MacBusinessGallery")
+                    EFileActions.logs(fileNamePrefix: "MacBusinessGallery")
                 }
                 Divider()
                 ESettingsRow(Text("Form Sheet and Shortcut")) {
@@ -145,14 +145,14 @@ private struct BusinessGalleryHome: View {
                             onClose: { showSettings = false })
         }
         .sheet(isPresented: $showHelp) {
-            EMacHelpCenter(
+            EHelpCenter(
                 title: Text("Gallery Help"),
                 topics: [
-                    EMacHelpTopic(id: "privacy", title: Text("What does this example store?"),
+                    EHelpTopic(id: "privacy", title: Text("What does this example store?"),
                                  summary: Text("Appearance and shortcut settings are saved locally. Account and purchases are simulated.")),
                 ],
                 contacts: [
-                    EMacFeedbackContact(id: "reference", title: Text("Copy Example Reference"), action: .copy("gallery-example")),
+                    EFeedbackContact(id: "reference", title: Text("Copy Example Reference"), action: .copy("gallery-example")),
                 ],
                 onClose: { showHelp = false }
             )
@@ -172,17 +172,17 @@ private struct BusinessGalleryHome: View {
             }
             .frame(width: 460, height: 320)
         }
-        .eMacPaywall(
+        .ePaywall(
             isPresented: $showPaywall,
-            configuration: EMacPaywallConfiguration(
+            configuration: EPaywallConfiguration(
                 title: "Unlock the Preview",
                 subtitle: "This is a local simulation. No payment will be made.",
                 plans: [
-                    EMacPaywallPlan(id: "annual", title: "Annual", detail: "Simulated subscription", isRecommended: true, billing: .annual),
-                    EMacPaywallPlan(id: "monthly", title: "Monthly", detail: "Simulated subscription", billing: .monthly),
-                    EMacPaywallPlan(id: "lifetime", title: "Lifetime", detail: "Simulated one-time purchase", billing: .lifetime),
+                    EPaywallPlan(id: "annual", title: "Annual", detail: "Simulated subscription", isRecommended: true, billing: .annual),
+                    EPaywallPlan(id: "monthly", title: "Monthly", detail: "Simulated subscription", billing: .monthly),
+                    EPaywallPlan(id: "lifetime", title: "Lifetime", detail: "Simulated one-time purchase", billing: .lifetime),
                 ],
-                features: [EMacPaywallFeature(title: "Export files", free: "Limited", paid: "Included")]
+                features: [EPaywallFeature(title: "Export files", free: "Limited", paid: "Included")]
             ),
             store: EPurchaseStore(
                 snapshot: { EPurchaseSnapshot(prices: ["annual": "$9.99", "monthly": "$0.99", "lifetime": "$14.99"],
@@ -231,7 +231,7 @@ private func gallerySettings(
         EBusinessSettingsSection(id: "shortcuts", title: Text("Shortcuts"), systemImage: "command") {
             switch shortcuts {
             case .success(let store): EBusinessShortcutsView(store: store)
-            case .failure: EContentState(.failure, title: Text("Shortcuts could not be initialized")) { EmptyView() }
+            case .failure: EStateView(.failure, title: Text("Shortcuts could not be initialized"))
             }
         },
         EBusinessSettingsSection(id: "account", title: Text("Account and Sync"), systemImage: "person.crop.circle") {

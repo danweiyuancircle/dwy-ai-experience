@@ -18,10 +18,20 @@ struct ButtonExample: View {
         VStack(alignment: .leading, spacing: 12) {
             EButton(resource("Primary action"), emphasis: .primary, isBusy: isBusy) { count += 1 }
                 .accessibilityIdentifier("playground.designkit.mac.button.primary")
-            EButton(resource("Secondary action")) { count += 1 }
-            EButton(resource("Plain action"), emphasis: .plain) { count += 1 }
+            EButton(resource("Secondary action"), emphasis: .secondary) { count += 1 }
+            EButton(resource("Plain action")) { count += 1 }
             EButton(resource("Destructive action"), role: .destructive) { count += 1 }
             EButton(resource("Disabled action"), action: {}).disabled(true)
+            EActionGroup {
+                EButton(resource("Add item"), systemImage: "plus", iconOnly: true, isBusy: isBusy) { count += 1 }
+                    .accessibilityIdentifier("playground.designkit.mac.button.icon")
+                EMenu(resource("Actions"), systemImage: "ellipsis") {
+                    Button(resource("Add item")) { count += 1 }
+                }
+                EButton(resource("Add item"), systemImage: "plus") { count += 1 }
+            }
+            EButton(resource("Custom icon"), systemImage: "star", iconOnly: true) { count += 1 }
+                .eActionSelected(count % 2 == 1)
             // 异步动作：按钮自己转圈、忽略连点，结束后恢复。把自己的刷新方法放在闭包里。
             EButton(resource("Refresh"), systemImage: "arrow.clockwise", isBusy: isBusy) {
                 try? await Task.sleep(for: .seconds(1))

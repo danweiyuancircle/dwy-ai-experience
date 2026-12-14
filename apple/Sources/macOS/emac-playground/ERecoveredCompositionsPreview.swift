@@ -20,7 +20,7 @@ public struct ERecoveredCompositionsPreview: View {
                 EApplicationIcon(bundleIdentifier: "com.apple.Terminal", fallbackSymbol: "terminal")
                 text("Application action", "应用操作")
                 Spacer()
-                ESwitch(text("Enabled", "启用"), isOn: $enabled)
+                EToggle(text("Enabled", "启用"), isOn: $enabled)
             }
             ESidebarItem { Label { text("Sidebar item", "侧栏项") } icon: { Image(systemName: "folder") } }
             EForm {
@@ -36,8 +36,8 @@ public struct ERecoveredCompositionsPreview: View {
                 Text(verbatim: item.id)
             }
             .frame(height: 130)
-            EContentState(.empty, title: text("No results", "暂无结果"), systemImage: "folder") { EmptyView() }
-            EProgressPanelContent(title: text("Processing", "正在处理"), fraction: EProgressFraction(0.5),
+            EStateView(.empty, title: text("No results", "暂无结果"), systemImage: "folder")
+            EProgress(text("Processing", "正在处理"), progress: 0.5,
                                   hint: text("Cancellation belongs to the host task.", "取消由宿主任务处理。")) {
                 EButton(action: { enabled = false }) { text("Cancel example", "取消示例") }
             }

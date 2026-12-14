@@ -36,7 +36,7 @@ public struct EBusinessSyncView: View {
                 if let state {
                     content(state)
                 } else {
-                    EContentState(.loading, title: workflowText("sync.loading")) { EmptyView() }
+                    EStateView(.loading, title: workflowText("sync.loading"))
                 }
             }
             if failed { EStatusBadge(workflowText("sync.operationFailed"), tone: .error) }

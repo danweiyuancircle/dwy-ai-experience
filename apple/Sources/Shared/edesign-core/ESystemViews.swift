@@ -52,12 +52,6 @@ public typealias ECommandGroup = CommandGroup
 public typealias EHSplitView = HSplitView
 #endif
 
-/// 用于透明触发区等依赖系统原始布局的菜单；常规菜单使用本端 EMenu。
-public typealias ESystemMenu = Menu
-
-/// 系统菜单项、命令、原生提示框及自定义 ButtonStyle 的按钮入口。标准内容操作使用 EButton。
-public typealias ESystemButton = Button
-
 public extension View {
     /// 交给窗口或导航栏呈现。工具栏条目的位置和可用性由宿主管理。
     func eToolbar<Content: ToolbarContent>(
@@ -71,9 +65,10 @@ public extension View {
         toolbar(removing: item)
     }
 
+    #if os(iOS)
     /// 呈现任意原生 sheet 内容，保留系统尺寸和调用方管理的关闭策略。
     /// 触发器需要保持原位时，由页面持有状态并在页面上调用。
-    func eSystemSheet<Content: View>(
+    func eSheet<Content: View>(
         isPresented: Binding<Bool>,
         onDismiss: (() -> Void)? = nil,
         @ViewBuilder content: @escaping () -> Content
@@ -82,7 +77,7 @@ public extension View {
     }
 
     /// 以模型身份呈现原生 sheet。编辑目标和呈现状态由调用方持有。
-    func eSystemSheet<Item: Identifiable, Content: View>(
+    func eSheet<Item: Identifiable, Content: View>(
         item: Binding<Item?>,
         onDismiss: (() -> Void)? = nil,
         @ViewBuilder content: @escaping (Item) -> Content
@@ -90,8 +85,31 @@ public extension View {
         sheet(item: item, onDismiss: onDismiss, content: content)
     }
 
-    /// 当平台的 EAlert 或 EConfirm 无法表达原生输入或动作组合时，保留系统呈现。
-    func eSystemAlert<Title: StringProtocol, Actions: View, Message: View>(
+    #endif
+
+    /// 消息非空时呈现，按原文显示。关闭后清空绑定，不自动重试。
+    func eAlert(_ title: Text, error: Binding<String?>, dismissTitle: Text) -> some View {
+        alert(title, isPresented: Binding(
+            get: { error.wrappedValue != nil },
+            set: { if !$0 { error.wrappedValue = nil } }
+        )) {
+            Button(role: .cancel, action: {}) { dismissTitle }
+        } message: {
+            if let message = error.wrappedValue { Text(verbatim: message) }
+        }
+    }
+
+    /// 信息、确认及危险操作统一由系统呈现，调用方显式指定按钮角色。
+    func eAlert<Actions: View, Message: View>(
+        _ title: Text, isPresented: Binding<Bool>,
+        @ViewBuilder actions: () -> Actions,
+        @ViewBuilder message: () -> Message = { EmptyView() }
+    ) -> some View {
+        alert(title, isPresented: isPresented, actions: actions, message: message)
+    }
+
+    /// 动态标题按原文显示。
+    func eAlert<Title: StringProtocol, Actions: View, Message: View>(
         _ title: Title,
         isPresented: Binding<Bool>,
         @ViewBuilder actions: () -> Actions,
@@ -101,7 +119,7 @@ public extension View {
     }
 
     /// 保留 SwiftUI 对字符串字面量的本地化查找。
-    func eSystemAlert<Actions: View, Message: View>(
+    func eAlert<Actions: View, Message: View>(
         _ title: LocalizedStringKey,
         isPresented: Binding<Bool>,
         @ViewBuilder actions: () -> Actions,
@@ -111,7 +129,7 @@ public extension View {
     }
 
     /// 使用发起时的模型值生成操作，选中行变化时仍对应原始目标。
-    func eSystemAlert<Title: StringProtocol, Data, Actions: View, Message: View>(
+    func eAlert<Title: StringProtocol, Data, Actions: View, Message: View>(
         _ title: Title,
         isPresented: Binding<Bool>,
         presenting data: Data?,
@@ -122,7 +140,7 @@ public extension View {
     }
 
     /// 使用本地化标题，并保留发起时的数据。
-    func eSystemAlert<Data, Actions: View, Message: View>(
+    func eAlert<Data, Actions: View, Message: View>(
         _ title: LocalizedStringKey,
         isPresented: Binding<Bool>,
         presenting data: Data?,

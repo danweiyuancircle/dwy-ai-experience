@@ -9,6 +9,7 @@ Package: 0.11.0
 Pair a label and explanation with a native setting control.
 
 ## Capabilities
+- Usage — Use value for read-only text, isOn for toggles, action for navigation and control for a custom view.
 - Title and detail — a title with optional secondary detail text.
 - Trailing control — any control (switch, picker, button) placed on the trailing side.
 - Natural growth — long text wraps and the row grows instead of truncating.

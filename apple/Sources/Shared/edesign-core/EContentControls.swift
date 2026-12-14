@@ -1,17 +1,7 @@
 import SwiftUI
 
-/// 在组内保留原生 Section 行、导航与键盘行为；自定义滚动表单使用 EForm。
-public struct EGroupedForm<Content: View>: View {
-    private let form: Form<Content>
-
-    public init(@ViewBuilder content: () -> Content) {
-        form = Form(content: content)
-    }
-
-    public var body: some View {
-        form.formStyle(.grouped)
-    }
-}
+/// .grouped 保留系统分组、导航和键盘行为。
+public enum EFormStyle: Sendable { case plain, grouped }
 
 /// 用户点击时使用宿主的系统 URL 打开行为。
 public struct ELink<Label: View>: View {

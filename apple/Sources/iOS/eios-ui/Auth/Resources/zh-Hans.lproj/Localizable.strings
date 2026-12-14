@@ -42,3 +42,4 @@
 "purchaseVerificationFailed" = "暂时无法验证购买，请稍后重试。";
 "appleSignIn" = "通过 Apple 登录";
 "googleSignIn" = "通过 Google 继续";
+"clear" = "清除";

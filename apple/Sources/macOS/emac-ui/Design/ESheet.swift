@@ -24,7 +24,7 @@ public struct ESheet<Content: View, Footer: View>: View {
 
     public var body: some View {
         VStack(spacing: 0) {
-            ESheetTitleBar(title: title, onClose: onClose)
+            EBusinessSheetHeader(title: title, onClose: onClose)
             ESettingsPage { content }
             footer
                 .frame(maxWidth: .infinity)
@@ -32,30 +32,6 @@ public struct ESheet<Content: View, Footer: View>: View {
                 .padding(.vertical, theme.spacing.group)
         }
         .background(theme.colors.background)
-    }
-}
-
-/// 设置页可以只显示关闭入口，把当前分类标题留在滚动正文。
-struct ESheetTitleBar: View {
-    @Environment(\.eControlTheme) private var theme
-    let title: Text?
-    let onClose: (() -> Void)?
-
-    var body: some View {
-        HStack(spacing: theme.spacing.group) {
-            if let title {
-                title
-                    .font(theme.typography.sectionTitle)
-                    .foregroundStyle(theme.colors.text)
-                    .accessibilityAddTraits(.isHeader)
-            }
-            Spacer(minLength: theme.spacing.group)
-            if let onClose {
-                ESheetCloseButton(Text("Close", tableName: "Settings", bundle: .module), action: onClose)
-            }
-        }
-        .padding(.horizontal, theme.spacing.pageInset)
-        .padding(.vertical, theme.spacing.controlGroup)
     }
 }
 

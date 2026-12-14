@@ -6,14 +6,29 @@ import XCTest
 
 @MainActor
 final class LoadingTests: XCTestCase {
+    func testCancellationOnlyRequestsOnceUntilTheTaskIsReplaced() {
+        var cancellation = ETaskCancellation()
+        var requests = 0
+        cancellation.request { requests += 1 }
+        cancellation.request { requests += 1 }
+        XCTAssertEqual(requests, 1)
+        XCTAssertTrue(cancellation.requested)
+        cancellation = ETaskCancellation()
+        cancellation.request { requests += 1 }
+        XCTAssertEqual(requests, 2)
+    }
+
     func testInlineAndLocalLoadingPreserveLayout() {
         _ = NSApplication.shared
         let spinner = NSHostingView(rootView: ELoading())
         let labeled = NSHostingView(rootView: ELoading(Text("Loading")))
         XCTAssertGreaterThan(labeled.fittingSize.width, spinner.fittingSize.width)
         for loading in [false, true] {
-            let view = Color.clear.frame(width: 250, height: 92)
-                .eLoading(loading, title: Text("Reading files"), progress: 0.42, onCancel: {})
+            let host = Color.clear.frame(width: 250, height: 92)
+            let waiting = host.eLoading(loading, title: Text("Reading files"))
+            XCTAssertEqual(NSHostingView(rootView: waiting).fittingSize, CGSize(width: 250, height: 92))
+            let view = host
+                .eProgress(loading, title: Text("Reading files"), progress: 0.42, onCancel: {})
             XCTAssertEqual(NSHostingView(rootView: view).fittingSize, CGSize(width: 250, height: 92))
         }
     }
@@ -55,8 +70,12 @@ private struct LoadingHost: View {
     let onCancel: (() -> Void)?
 
     var body: some View {
-        Text("Workspace").frame(width: 600, height: 360)
-            .eLoading(state.running, title: Text("Preparing"), scope: .window, progress: progress, onCancel: onCancel)
+        let host = Text("Workspace").frame(width: 600, height: 360)
+        if let progress {
+            host.eProgress(state.running, title: Text("Preparing"), scope: .window, progress: progress, onCancel: onCancel)
+        } else {
+            host.eLoading(state.running, title: Text("Preparing"), scope: .window, onCancel: onCancel)
+        }
     }
 }
 

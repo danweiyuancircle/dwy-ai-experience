@@ -2,15 +2,6 @@
 import SwiftUI
 import EDesignCore
 
-/// 外部进度先通过此边界校验；无效数值由业务转成错误，UI 不截断或伪造百分比。
-public struct EProgressFraction: Equatable, Sendable {
-    public let value: Double
-    public init?(_ value: Double) {
-        guard value.isFinite, (0...1).contains(value) else { return nil }
-        self.value = value
-    }
-}
-
 /// 行内使用 ELoading()，局部或窗口独占任务使用 eLoading 修饰符。
 public struct ELoading: View {
     /// 默认只锁定宿主区域，window 使用所属窗口的原生模态面板。
@@ -24,7 +15,7 @@ public struct ELoading: View {
 
     public var body: some View {
         HStack(spacing: theme.spacing.controlGroup) {
-            EProgressView().controlSize(.small).accessibilityHidden(title != nil)
+            ProgressView().controlSize(.small).accessibilityHidden(title != nil)
             if let title { title.font(theme.typography.body) }
         }
         .accessibilityElement(children: .combine)
@@ -32,11 +23,18 @@ public struct ELoading: View {
 }
 
 public extension View {
-    /// progress 为 0...1 的完成比例，缺失或无效时显示不定进度。取消清理完成后由宿主复位状态。
+    /// 不定时等待，取消后由宿主结束遮罩。
     func eLoading(_ isLoading: Bool, title: Text? = nil, scope: ELoading.Scope = .local,
-                  progress: Double? = nil, onCancel: (() -> Void)? = nil) -> some View {
+                  onCancel: (() -> Void)? = nil) -> some View {
         modifier(ELoadingModifier(isLoading: isLoading, scope: scope, title: title,
-                                  fraction: progress.flatMap(EProgressFraction.init), onCancel: onCancel))
+                                  progress: nil, phase: .running, onCancel: onCancel))
+    }
+
+    /// 局部或所属窗口的任务进度，宿主在清理结束后复位 isPresented。
+    func eProgress(_ isPresented: Bool, title: Text, scope: ELoading.Scope = .local,
+                   progress: Double? = nil, phase: ETaskPhase = .running, onCancel: (() -> Void)? = nil) -> some View {
+        modifier(ELoadingModifier(isLoading: isPresented, scope: scope, title: title,
+                                  progress: progress, phase: phase, onCancel: onCancel))
     }
 }
 
@@ -46,7 +44,9 @@ private struct ELoadingModifier: ViewModifier {
     @Environment(\.eControlTheme) private var theme
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     let title: Text?
-    let fraction: EProgressFraction?
+    let progress: Double?
+    let phase: ETaskPhase
+    @State private var cancellation = ETaskCancellation()
     let onCancel: (() -> Void)?
 
     func body(content: Content) -> some View {
@@ -55,29 +55,19 @@ private struct ELoadingModifier: ViewModifier {
             content.disabled(isLoading)
                 .accessibilityHidden(isLoading)
                 .overlay { if isLoading { localOverlay } }
+                .onChange(of: isLoading && phase == .running) { cancellation = ETaskCancellation() }
         case .window:
             content.eSheet(isPresented: .constant(isLoading)) { windowContent }
         }
     }
 
     private var windowContent: some View {
-        VStack(spacing: 0) {
-            ETaskProgress(title ?? Text("common.loading", tableName: "Workflow", bundle: .module), fraction: fraction) { EmptyView() }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(theme.spacing.pageInset)
-            if let onCancel {
-                Divider()
-                EButton(role: .cancel, action: onCancel) {
-                    Text("common.cancel", tableName: "Workflow", bundle: .module)
-                }
-                .keyboardShortcut(.cancelAction)
-                .frame(maxWidth: .infinity, alignment: .trailing)
-                .padding(.horizontal, theme.spacing.pageInset)
-                .padding(.vertical, theme.spacing.group)
-            }
-        }
-        .frame(width: 320)
-        .interactiveDismissDisabled()
+        EProgress(title ?? Text("common.loading", tableName: "Workflow", bundle: .module),
+                  progress: progress, phase: phase, onCancel: onCancel)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(theme.spacing.pageInset)
+            .frame(width: 320)
+            .interactiveDismissDisabled()
     }
 
     private var localOverlay: some View {
@@ -94,15 +84,19 @@ private struct ELoadingModifier: ViewModifier {
 
     private var indicator: some View {
         HStack(spacing: theme.spacing.controlGroup) {
-            if let fraction {
+            if !phase.isActive {
+                title
+            } else if let fraction = progress.flatMap(EProgressValue.init) {
                 if let title { title.font(theme.typography.body).lineLimit(1).truncationMode(.middle) }
-                Text(fraction.value, format: .percent.precision(.fractionLength(0)).rounded(rule: .down))
+                Text(fraction.fraction, format: .percent.precision(.fractionLength(0)).rounded(rule: .down))
                     .monospacedDigit().fixedSize()
             } else {
                 ELoading(title).lineLimit(1).truncationMode(.middle)
             }
-            if let onCancel {
-                Button(role: .cancel, action: onCancel) {
+            if let onCancel, phase == .running {
+                Button(role: .cancel, action: {
+                    cancellation.request(onCancel)
+                }) {
                     Image(systemName: "xmark.circle.fill")
                         .symbolRenderingMode(.hierarchical)
                         .foregroundStyle(.secondary)
@@ -110,6 +104,7 @@ private struct ELoadingModifier: ViewModifier {
                         .contentShape(Circle())
                 }
                 .buttonStyle(.plain)
+                .disabled(cancellation.requested)
                 .accessibilityLabel(Text("common.cancel", tableName: "Workflow", bundle: .module))
                 .help(Text("common.cancel", tableName: "Workflow", bundle: .module))
             }
@@ -120,51 +115,65 @@ private struct ELoadingModifier: ViewModifier {
     }
 }
 
-/// 外部任务进度；取消只请求业务取消，不代表任务已经结束。
-public struct ETaskProgress<Actions: View>: View {
+/// 任务进度由宿主回写。无有效比例时显示不定进度，取消请求不结束任务。
+public struct EProgress<Actions: View>: View {
     @Environment(\.eControlTheme) private var theme
+    @State private var cancellation = ETaskCancellation()
     private let title: Text
-    private let fraction: EProgressFraction?
+    private let progress: EProgressValue?
+    private let phase: ETaskPhase
+    private let hint: Text?
+    private let onCancel: (() -> Void)?
     private let actions: Actions
 
-    /// fraction=nil 表示不定进度；取消或其他动作在 actions 中明确提供。
-    public init(_ title: LocalizedStringResource, fraction: EProgressFraction? = nil,
-                @ViewBuilder actions: () -> Actions) {
-        self.init(Text(title), fraction: fraction, actions: actions)
+    public init(_ title: LocalizedStringResource, progress: Double? = nil, phase: ETaskPhase = .running,
+                hint: Text? = nil, @ViewBuilder actions: () -> Actions = { EmptyView() },
+                onCancel: (() -> Void)? = nil) {
+        self.init(Text(title), progress: progress, phase: phase, hint: hint, actions: actions, onCancel: onCancel)
     }
 
-    public init(_ title: Text, fraction: EProgressFraction? = nil, @ViewBuilder actions: () -> Actions) {
+    public init(_ title: Text, progress: Double? = nil, phase: ETaskPhase = .running,
+                hint: Text? = nil, @ViewBuilder actions: () -> Actions = { EmptyView() },
+                onCancel: (() -> Void)? = nil) {
         self.title = title
-        self.fraction = fraction
+        self.progress = progress.flatMap(EProgressValue.init)
+        self.phase = phase
+        self.hint = hint
+        self.onCancel = onCancel
         self.actions = actions()
     }
 
     public var body: some View {
-        VStack(spacing: theme.spacing.group) {
-            if let fraction {
-                VStack(alignment: .leading, spacing: theme.spacing.fieldLabel) {
-                    HStack {
-                        title.font(theme.typography.body)
-                        Spacer(minLength: theme.spacing.controlGroup)
-                        Text(fraction.value, format: .percent.precision(.fractionLength(0)).rounded(rule: .down))
-                            .monospacedDigit().foregroundStyle(.secondary).fixedSize()
-                    }
-                    EProgressView(value: fraction.value)
-                        .progressViewStyle(.linear)
-                        .controlSize(.small)
-                        .accessibilityLabel(title)
+        VStack(alignment: .leading, spacing: theme.spacing.controlGroup) {
+            if !phase.isActive {
+                title
+            } else if let progress {
+                HStack {
+                    title
+                    Spacer(minLength: theme.spacing.controlGroup)
+                    Text(progress.fraction, format: .percent.precision(.fractionLength(0)).rounded(rule: .down))
+                        .monospacedDigit().foregroundStyle(.secondary).fixedSize()
                 }
+                ProgressView(value: progress.fraction)
+                    .progressViewStyle(.linear)
+                    .controlSize(.small)
+                    .accessibilityLabel(title)
             } else {
                 ELoading(title)
             }
+            hint?.font(theme.typography.secondary).foregroundStyle(.secondary)
+            if let onCancel, phase == .running {
+                EButton(role: .cancel, action: {
+                    cancellation.request(onCancel)
+                }) { Text("common.cancel", tableName: "Workflow", bundle: .module) }
+                .disabled(cancellation.requested)
+                .keyboardShortcut(.cancelAction)
+            }
             actions
         }
-    }
-}
-
-extension ETaskProgress where Actions == EmptyView {
-    public init(_ title: LocalizedStringResource, fraction: EProgressFraction? = nil) {
-        self.init(title, fraction: fraction) { EmptyView() }
+        .onChange(of: phase) { _, phase in
+            if phase == .running { cancellation = ETaskCancellation() }
+        }
     }
 }
 

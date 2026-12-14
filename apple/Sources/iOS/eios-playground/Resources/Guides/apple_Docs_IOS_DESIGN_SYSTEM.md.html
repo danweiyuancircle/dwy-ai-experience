@@ -124,7 +124,7 @@
 </tr>
 </tbody>
 </table>
-<p>通用组件落在 <code>apple/Sources/iOS/edesign-kit/</code>。建议按 Controls、Feedback、Presentation 分组，随着实际抽取创建，不预先铺空目录。</p>
+<p>通用组件落在 <code>apple/Sources/iOS/eios-ui/Design/</code>。建议按 Controls、Feedback、Presentation 分组，随着实际抽取创建，不预先铺空目录。</p>
 <h2 id="不直接复制的内容">不直接复制的内容</h2>
 <ul>
 <li><code>ios/TVRemote/Features/RemoteControl/Remote/RemoteControls.swift</code> 的 DPad 依赖 <code>RemoteKey</code>，属于 ADBox 遥控业务；可复用的图标按键视觉可用基础按钮表达，方向盘整体不进入通用库。</li>
@@ -135,68 +135,21 @@
 <h2 id="接口约束">接口约束</h2>
 <ul>
 <li><code>EButton</code> 保留 LocalizedStringKey / LocalizedStringResource 或 Text/Label builder 的本地化语义，接收 emphasis、原生 role、isBusy、action；用户原文与已解析 String 用明确路径表达，disabled 与 onSubmit 等继续用原生修饰符。</li>
-<li><code>EIconAction</code> 要求明确可访问名称；SF Symbol 与资源图片都可作为 Label，不在库里加载网络图片。</li>
+<li><code>EButton</code> 隐藏标题时仍要求明确可访问名称；SF Symbol 与资源图片都可作为 Label，不在库里加载网络图片。</li>
 <li><code>EPicker&lt;Selection&gt;</code> 使用强类型 Binding 和原生选项 builder，不把枚举转换成 String/Any；同一组互斥值由一个选择绑定表达。</li>
 <li>文本框不擅自 trim、补默认值或保存历史；输入配置、验证和提交由应用负责，密码继续使用 SecureField。</li>
 <li>组件只负责展示 busy，不执行网络请求或捕获业务异常；购买、权限、设备归属、成功提示的业务判定由调用方负责。</li>
 <li>所有新 API 发布前以实际抽取用例和独立示例验证；不为了两端命名对称增加无实际职责的 wrapper。</li>
 </ul>
-<h2 id="已实现的系统弹框">已实现的系统弹框</h2>
-<p><code>EIOSUI</code> 提供 <code>EAlert</code>、<code>EConfirm</code>、<code>EErrorAlert</code> 三个公开 <code>ViewModifier</code>，均使用 SwiftUI 原生 alert，支持 iOS / iPadOS 18+。以 <code>.modifier(...)</code> 挂载到当前 scene 内的稳定视图；不需要全局弹框管理器，不查找 key window。</p>
-<table>
-<thead>
-<tr>
-<th>组件</th>
-<th>状态与动作</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>EAlert</code></td>
-<td>单按钮提示；宿主持有 <code>Binding&lt;Bool&gt;</code>，关闭后由系统回写 false</td>
-</tr>
-<tr>
-<td><code>EConfirm</code></td>
-<td>确认与取消；仅确认调用 <code>onConfirm</code>，<code>isDestructive: true</code> 使用系统危险按钮语义，默认普通确认</td>
-</tr>
-<tr>
-<td><code>EErrorAlert</code></td>
-<td><code>Binding&lt;String?&gt;</code> 非 nil 时显示；原文消息不作为本地化 key，关闭清空为 nil，不自动重试</td>
-</tr>
-</tbody>
-</table>
-<pre><code class="language-swift">import SwiftUI
-import EIOSUI
-
-struct DialogExample: View {
-    @State private var showInformation = false
-    @State private var showConfirmation = false
-    @State private var errorMessage: String?
-    @State private var items = [&quot;Example&quot;]
-
-    var body: some View {
-        VStack {
-            Button(&quot;Information&quot;) { showInformation = true }
-                .modifier(EAlert(
-                    title: Text(&quot;Information&quot;), message: Text(&quot;Your changes were saved.&quot;),
-                    isPresented: $showInformation, dismissTitle: Text(&quot;OK&quot;)
-                ))
-            Button(&quot;Clear items&quot;) { showConfirmation = true }
-                .modifier(EConfirm(
-                    title: Text(&quot;Clear all items?&quot;), message: Text(&quot;This action cannot be undone.&quot;),
-                    isPresented: $showConfirmation, confirmTitle: Text(&quot;Clear&quot;), cancelTitle: Text(&quot;Cancel&quot;),
-                    isDestructive: true
-                ) { items.removeAll() })
-            Button(&quot;Show error&quot;) { errorMessage = &quot;The request failed.&quot; }
-                .modifier(EErrorAlert(
-                    title: Text(&quot;Error&quot;), message: $errorMessage, dismissTitle: Text(&quot;OK&quot;)
-                ))
-        }
-    }
-}
+<h2 id="系统弹框">系统弹框</h2>
+<p>在当前 scene 的稳定视图挂载 <code>.eAlert</code>，危险操作明确标记角色。打开时固定目标，列表选择改变不能重定向已展示的确认操作。错误绑定为非 nil 时显示原文，关闭清空，不隐式重试。</p>
+<pre><code class="language-swift">EButton(&quot;删除&quot;) { showConfirm = true }
+    .eAlert(&quot;确认删除？&quot;, isPresented: $showConfirm) {
+        Button(&quot;取消&quot;, role: .cancel) {}
+        Button(&quot;删除&quot;, role: .destructive) { deleteSelectedItem() }
+    } message: { Text(&quot;此操作无法撤销。&quot;) }
+    .eAlert(Text(&quot;删除失败&quot;), error: $errorMessage, dismissTitle: Text(&quot;知道了&quot;))
 </code></pre>
-<p>所有标题、说明和按钮文案由宿主提供 <code>Text</code>，保留宿主语言环境和资源 bundle；来自其他 package 的资源使用 <code>Text(LocalizedStringResource(..., bundle: ...))</code>。组件不写死「确认 / 取消」，不修改业务目标，不推断异步操作成功，也不叠加自绘遮罩或玻璃。多个独立弹框使用独立绑定，宿主避免同时触发。列表确认需要在打开时固定目标对象；本组件不是动作列表式 <code>confirmationDialog</code>，后者继续按上文的实际触发源锚点规则使用原生 API。</p>
-<p>独立展示及交互回归位于 <code>apple/Examples/IOSControls</code>，传入 <code>--dialogs-preview</code> 直接展示三类弹框。</p>
 <h2 id="实施与验收">实施与验收</h2>
 <ol>
 <li>提高基础库 iOS 清单、iOS 模板及相关文档到 18.0，保留其他模块已发布接口；iOS 旧兼容版发布策略不在组件库中实现。</li>
@@ -225,9 +178,9 @@ struct DialogExample: View {
     loadTask?.cancel()
 }
 </code></pre>
-<p>取消回调仅请求取消。宿主负责在成功、失败和取消清理完成后关闭加载。无需取消时省略回调。有确定进度时使用 ETaskProgress 或 EBlockingProgressOverlay。</p>
+<p>取消回调仅请求取消。宿主负责在成功、失败和取消清理完成后关闭加载。无需取消时省略回调。有确定进度时使用 EProgress 或 .eProgress。</p>
 <h2 id="按钮图标">按钮图标</h2>
-<p>标准功能图标统一使用 SF Symbols。纯图标按钮用 <code>EIconAction(_:systemImage:)</code> 并提供辅助功能名称；图文按钮用 <code>EButton(_:systemImage:)</code>，由系统 Label 排列前置图标和文字。两类按钮共用图标尺寸、字重和 Dynamic Type 缩放，符号等比居中。纯图标操作和标准图标菜单使用圆形底板与正方形占位，直径取实际操作高度。图文按钮保留原生形状。默认图标区域为 20 × 20 pt，触控区域至少 44 × 44 pt。页面只传操作语义与符号名。</p>
+<p>标准功能图标统一使用 SF Symbols。图文按钮用 <code>EButton</code> 并传 <code>systemImage</code>，仅显示图标时再传 <code>iconOnly: true</code>，标题保留为辅助功能名称。两类按钮共用图标尺寸、字重和 Dynamic Type 缩放，符号等比居中。纯图标操作和标准图标菜单使用正方形占位，与图文操作共享透明静态外观和按下反馈。默认图标区域为 20 × 20 pt，触控区域至少 44 × 44 pt。页面只传操作语义与符号名。</p>
 <h2 id="liquid-glass-的使用位置">Liquid Glass 的使用位置</h2>
 <table>
 <thead>
@@ -247,11 +200,11 @@ struct DialogExample: View {
 </tr>
 <tr>
 <td>主次操作</td>
-<td>默认 <code>.automatic</code> 下，iOS 26 起主要操作使用强调色玻璃，次要操作使用中性玻璃。标准图标按钮、菜单触发器、分享和操作组复用该规则。低优先级文字操作保持轻量。</td>
+<td>默认 <code>.automatic</code> 下，iOS 26 起主要操作使用强调色玻璃，次要操作使用中性玻璃。普通按钮、菜单触发器和分享默认使用 plain。</td>
 </tr>
 <tr>
 <td>短暂反馈</td>
-<td>EToast 与 EBlockingProgressOverlay 的进度面板使用玻璃，面板内的取消操作不再叠加玻璃。</td>
+<td>EToast 与 .eProgress 的进度面板使用玻璃，面板内的取消操作不再叠加玻璃。</td>
 </tr>
 <tr>
 <td>列表、表单、设备卡片</td>

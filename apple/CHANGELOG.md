@@ -25,6 +25,35 @@ Apple App Kit（统一公开仓库中的 Apple 产品）版本记录。
 
 ---
 
+## 未发布 · Apple UI 双端入口统一
+
+- 普通操作默认透明。文字、图文和纯图标统一用 `EButton`，传 `systemImage` 和 `iconOnly: true` 仅显示图标，展开命令用 `EMenu`。绑定选值用 `EPicker`，系统工具栏继续用 `EToolbarIconItem`。macOS 保留拆分菜单的系统箭头及独立命中区。持续选中使用 `.eActionSelected(_:)`。
+- 关闭、帮助、复制、分享、搜索清除和弹出内容触发器共用普通操作反馈。主、次表单按钮分别显式指定 `.primary` 和 `.secondary`，危险操作传 `role: .destructive`。
+- Skill 同步检查覆盖 `dwy-cli/templates/ai-tools/skills/Apple/dwy-apple-appkit/SKILL.md`、`dwy-cli/templates/ai-tools/skills/Apple/dwy-apple-appkit/references/ui.md`、`dwy-cli/templates/ai-tools/skills/Apple/dwy-macos-development/SKILL.md`、`dwy-cli/templates/ai-tools/skills/Apple/dwy-macos-development/references/design-system.md`、`dwy-cli/templates/ai-tools/skills/Apple/dwy-ios-development/references/design-system.md` 和 `dwy-cli/templates/ai-tools/skills/Apple/dwy-ios-development/references/appearance.md`，另核对 `dwy-cli/templates/ai-tools/skills/Apple/dwy-macos-development/references/presentations.md`。
+
+### 破坏性迁移
+
+当前源码不提供旧入口或兼容别名。接入项目升级时自行迁移，双端示例见 `apple/Docs/UI_FOUNDATION_IMPLEMENTATION.md`。`apple/Templates/` 由 `apple/scripts/new_app.py` 固定使用已发布的 0.28.0，升级该版本时同步迁移模板和 `apple/Tests/test_templates.py`。
+
+| 已移除或改变的入口 | 新用法 |
+|---|---|
+| ETextInput、ESecureInput、ESecureField、ESearchField、EFieldShell | ETextField 提供 type、axis、leading、trailing，密码和搜索分别传 .password 和 .search |
+| ESwitch、ECheckbox、EGroupedForm | EToggle，macOS 勾选框传 style: .checkbox。分组表单用 EForm(style: .grouped) |
+| EBusinessInfoRow、EBusinessToggleRow、EBusinessMenuRow、EBusinessNavRow | ESettingsRow 的 value、isOn、control、action。iOS 自定义尾部槽 content 改为 control |
+| Mac EContentPhase 和 EContentState 视图、iOS EStateView(state:) | 状态为 EContentState，显示用 EStateView(.empty, title: ...) |
+| EProgressView、ETaskProgress、EProgressPanelContent、EBlockingProgressOverlay、带 progress 的 .eLoading | 等待用 ELoading 或 .eLoading，任务用 EProgress 或 .eProgress，传入 0...1 的 Double。自定义总量先换算比例。取消用 onCancel，其他操作用 actions |
+| EProgressFraction、抛错的 EProgressValue(fraction:) | 可失败的 EProgressValue(_:) 和 fraction 属性 |
+| iOS EAlert、EConfirm、双端 EErrorAlert、.eSystemAlert、.eSystemSheet | .eAlert、.eAlert(_:error:dismissTitle:)、.eSheet。macOS 的 AppKit EAlert 保留 |
+| ESystemButton、ESystemMenu | 内容操作用 EButton、EMenu，原生菜单项或系统动作槽直接使用 SwiftUI 控件 |
+| Playground 的 switch、task-progress、content-state 和被合并的独立样例 | toggle、progress、state-view，输入变体归入 text-field，确认和错误归入 alert |
+
+### 兼容性
+
+- 源码为破坏性变更。双端 `EIconAction` 改为 `EButton("刷新", systemImage: "arrow.clockwise", iconOnly: true) { }`，没有独立图标按钮类型，`ECopyAction` 改为 `ECopyButton`。移除 `EIconActionStyle` 和 `.eIconActionStyle`。iOS 的 `.tertiary` 改为 `.plain`，自定义图片改用 `EButton(Text("刷新"), iconOnly: true, action: refresh) { image }`。按钮和分享默认从 secondary 改为 plain。
+- 业务存储不变。Playground 独立图标按钮示例已并入按钮页，旧的 icon-action 入口移除。
+- 系统最低 iOS 18、macOS 26，权限不变。
+- 升级时将 macOS 业务组件及关联模型的 `EMac` 前缀改为 `E`，覆盖 BusinessSheetHeader、FileActions、FileExportSource、FeedbackContact、FeedbackContacts、HelpCenter、HelpTopic、PaywallConfiguration、PaywallFeature、PaywallPlan 和 PaywallView。修饰器 `.eMacPaywall` 改为 `.ePaywall`。模块名保留。脚手架仍固定旧版，升级版本时同步迁移购买模板和 iOS 设置模板。
+
 ## 0.32.0 - 2026-12-13
 
 - iOS 和 macOS 统一使用 EToastCenter 和 EToast。普通、成功、警告、错误四种状态支持自定义 SF Symbol，默认两秒消失，连续消息相互替换。iOS 单行使用胶囊，macOS 使用标准磨砂。持续信息与操作留在页面。

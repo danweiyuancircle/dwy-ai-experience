@@ -74,21 +74,21 @@ public struct EBusinessGeneralSettings<Language: Hashable & Identifiable>: View 
 
     public var body: some View {
         EBusinessSettingsGroup {
-            EBusinessMenuRow(title: appearanceTitle) {
+            ESettingsRow(appearanceTitle) {
                 EPicker(appearanceTitle, selection: $appearance, selectedLabel: appearanceName) {
                     ForEach(ThemeMode.allCases) { mode in
                         appearanceName(mode).tag(mode)
                     }
                 }
             }
-            EBusinessMenuRow(title: languageTitle) {
+            ESettingsRow(languageTitle) {
                 EPicker(languageTitle, selection: $language, selectedLabel: languageName, maxLabelWidth: 100) {
                     ForEach(languages) { candidate in
                         languageName(candidate).tag(candidate)
                     }
                 }
             }
-            EBusinessMenuRow(title: sizeTitle) {
+            ESettingsRow(sizeTitle) {
                 EPicker(sizeTitle, selection: $textSize, selectedLabel: sizeName) {
                     ForEach(EBusinessTextSize.allCases) { size in
                         sizeName(size).tag(size)
@@ -141,7 +141,7 @@ public struct EBusinessAboutSettings: View {
 
     public var body: some View {
         EBusinessSettingsGroup {
-            EBusinessInfoRow(title: versionTitle, value: Text(verbatim: version))
+            ESettingsRow(versionTitle, value: Text(verbatim: version))
             if let rating { rating.row("star.bubble.fill") }
             if let privacyURL {
                 Link(destination: privacyURL) {

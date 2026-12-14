@@ -18,7 +18,7 @@ struct PopoverExample: View {
             EPopover("Quality", systemImage: "slider.horizontal.3", compactAdaptation: .popover) { dismiss in
                 VStack(alignment: .leading) {
                     ForEach(Quality.allCases, id: \.self) { option in
-                        EButton(emphasis: .tertiary, action: {
+                        EButton(emphasis: .plain, action: {
                             quality = option
                             dismiss()
                         }) {

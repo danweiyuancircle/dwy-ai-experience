@@ -28,7 +28,7 @@ struct HelpButtonExample: View {
 
     private var settingsRow: some View {
         HStack {
-            ESwitch(Text("Show details", bundle: bundle), isOn: $showDetails)
+            EToggle(Text("Show details", bundle: bundle), isOn: $showDetails)
             EHelpButton(resource("About showing details"),
                         message: resource("Displays additional information below each item."))
                 .accessibilityIdentifier("playground.designkit.mac.help-button.trigger")

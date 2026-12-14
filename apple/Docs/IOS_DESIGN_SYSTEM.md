@@ -56,7 +56,7 @@
 | 进度遮罩 | `apple/Sources/Foundation/DesignKit/BlockingProgressOverlay.swift` | 显示进度和可选取消动作，不启动任务、不自行设置超时、不把取消显示成成功 |
 | 分享/收键盘/触觉 | `apple/Sources/Foundation/DesignKit/ShareSheet.swift`、`apple/Sources/Foundation/DesignKit/KeyboardDismiss.swift`、`apple/Sources/Foundation/DesignKit/Haptics.swift` | UIKit 适配留本端；分享锚点、多 scene、滚动不被手势拦截、偏好注入须验证 |
 
-通用组件落在 `apple/Sources/iOS/edesign-kit/`。建议按 Controls、Feedback、Presentation 分组，随着实际抽取创建，不预先铺空目录。
+通用组件落在 `apple/Sources/iOS/eios-ui/Design/`。建议按 Controls、Feedback、Presentation 分组，随着实际抽取创建，不预先铺空目录。
 
 ## 不直接复制的内容
 
@@ -68,57 +68,24 @@
 ## 接口约束
 
 - `EButton` 保留 LocalizedStringKey / LocalizedStringResource 或 Text/Label builder 的本地化语义，接收 emphasis、原生 role、isBusy、action；用户原文与已解析 String 用明确路径表达，disabled 与 onSubmit 等继续用原生修饰符。
-- `EIconAction` 要求明确可访问名称；SF Symbol 与资源图片都可作为 Label，不在库里加载网络图片。
+- `EButton` 隐藏标题时仍要求明确可访问名称；SF Symbol 与资源图片都可作为 Label，不在库里加载网络图片。
 - `EPicker<Selection>` 使用强类型 Binding 和原生选项 builder，不把枚举转换成 String/Any；同一组互斥值由一个选择绑定表达。
 - 文本框不擅自 trim、补默认值或保存历史；输入配置、验证和提交由应用负责，密码继续使用 SecureField。
 - 组件只负责展示 busy，不执行网络请求或捕获业务异常；购买、权限、设备归属、成功提示的业务判定由调用方负责。
 - 所有新 API 发布前以实际抽取用例和独立示例验证；不为了两端命名对称增加无实际职责的 wrapper。
 
-## 已实现的系统弹框
+## 系统弹框
 
-`EIOSUI` 提供 `EAlert`、`EConfirm`、`EErrorAlert` 三个公开 `ViewModifier`，均使用 SwiftUI 原生 alert，支持 iOS / iPadOS 18+。以 `.modifier(...)` 挂载到当前 scene 内的稳定视图；不需要全局弹框管理器，不查找 key window。
-
-| 组件 | 状态与动作 |
-|---|---|
-| `EAlert` | 单按钮提示；宿主持有 `Binding<Bool>`，关闭后由系统回写 false |
-| `EConfirm` | 确认与取消；仅确认调用 `onConfirm`，`isDestructive: true` 使用系统危险按钮语义，默认普通确认 |
-| `EErrorAlert` | `Binding<String?>` 非 nil 时显示；原文消息不作为本地化 key，关闭清空为 nil，不自动重试 |
+在当前 scene 的稳定视图挂载 `.eAlert`，危险操作明确标记角色。打开时固定目标，列表选择改变不能重定向已展示的确认操作。错误绑定为非 nil 时显示原文，关闭清空，不隐式重试。
 
 ```swift
-import SwiftUI
-import EIOSUI
-
-struct DialogExample: View {
-    @State private var showInformation = false
-    @State private var showConfirmation = false
-    @State private var errorMessage: String?
-    @State private var items = ["Example"]
-
-    var body: some View {
-        VStack {
-            Button("Information") { showInformation = true }
-                .modifier(EAlert(
-                    title: Text("Information"), message: Text("Your changes were saved."),
-                    isPresented: $showInformation, dismissTitle: Text("OK")
-                ))
-            Button("Clear items") { showConfirmation = true }
-                .modifier(EConfirm(
-                    title: Text("Clear all items?"), message: Text("This action cannot be undone."),
-                    isPresented: $showConfirmation, confirmTitle: Text("Clear"), cancelTitle: Text("Cancel"),
-                    isDestructive: true
-                ) { items.removeAll() })
-            Button("Show error") { errorMessage = "The request failed." }
-                .modifier(EErrorAlert(
-                    title: Text("Error"), message: $errorMessage, dismissTitle: Text("OK")
-                ))
-        }
-    }
-}
+EButton("删除") { showConfirm = true }
+    .eAlert("确认删除？", isPresented: $showConfirm) {
+        Button("取消", role: .cancel) {}
+        Button("删除", role: .destructive) { deleteSelectedItem() }
+    } message: { Text("此操作无法撤销。") }
+    .eAlert(Text("删除失败"), error: $errorMessage, dismissTitle: Text("知道了"))
 ```
-
-所有标题、说明和按钮文案由宿主提供 `Text`，保留宿主语言环境和资源 bundle；来自其他 package 的资源使用 `Text(LocalizedStringResource(..., bundle: ...))`。组件不写死「确认 / 取消」，不修改业务目标，不推断异步操作成功，也不叠加自绘遮罩或玻璃。多个独立弹框使用独立绑定，宿主避免同时触发。列表确认需要在打开时固定目标对象；本组件不是动作列表式 `confirmationDialog`，后者继续按上文的实际触发源锚点规则使用原生 API。
-
-独立展示及交互回归位于 `apple/Examples/IOSControls`，传入 `--dialogs-preview` 直接展示三类弹框。
 
 ## 实施与验收
 
@@ -156,11 +123,11 @@ NavigationStack {
 }
 ~~~
 
-取消回调仅请求取消。宿主负责在成功、失败和取消清理完成后关闭加载。无需取消时省略回调。有确定进度时使用 ETaskProgress 或 EBlockingProgressOverlay。
+取消回调仅请求取消。宿主负责在成功、失败和取消清理完成后关闭加载。无需取消时省略回调。有确定进度时使用 EProgress 或 .eProgress。
 
 ## 按钮图标
 
-标准功能图标统一使用 SF Symbols。纯图标按钮用 `EIconAction(_:systemImage:)` 并提供辅助功能名称；图文按钮用 `EButton(_:systemImage:)`，由系统 Label 排列前置图标和文字。两类按钮共用图标尺寸、字重和 Dynamic Type 缩放，符号等比居中。纯图标操作和标准图标菜单使用圆形底板与正方形占位，直径取实际操作高度。图文按钮保留原生形状。默认图标区域为 20 × 20 pt，触控区域至少 44 × 44 pt。页面只传操作语义与符号名。
+标准功能图标统一使用 SF Symbols。图文按钮用 `EButton` 并传 `systemImage`，仅显示图标时再传 `iconOnly: true`，标题保留为辅助功能名称。两类按钮共用图标尺寸、字重和 Dynamic Type 缩放，符号等比居中。纯图标操作和标准图标菜单使用正方形占位，与图文操作共享透明静态外观和按下反馈。默认图标区域为 20 × 20 pt，触控区域至少 44 × 44 pt。页面只传操作语义与符号名。
 
 ## Liquid Glass 的使用位置
 
@@ -168,8 +135,8 @@ NavigationStack {
 |---|---|
 | 系统工具栏、导航栏 | 系统负责整组材质。设置等纯图标操作直接用 `EToolbarIconItem(Text("设置"), systemImage: "gearshape") { … }`，传入本地化名称即可。 |
 | 覆盖在内容上的独立操作区 | 在 EActionGroup 上设置 .eControlPlacement(.floating)。子按钮继承场景，主要操作使用品牌强调色，次要操作使用中性玻璃。 |
-| 主次操作 | 默认 `.automatic` 下，iOS 26 起主要操作使用强调色玻璃，次要操作使用中性玻璃。标准图标按钮、菜单触发器、分享和操作组复用该规则。低优先级文字操作保持轻量。 |
-| 短暂反馈 | EToast 与 EBlockingProgressOverlay 的进度面板使用玻璃，面板内的取消操作不再叠加玻璃。 |
+| 主次操作 | 默认 `.automatic` 下，iOS 26 起主要操作使用强调色玻璃，次要操作使用中性玻璃。普通按钮、菜单触发器和分享默认使用 plain。 |
+| 短暂反馈 | EToast 与 .eProgress 的进度面板使用玻璃，面板内的取消操作不再叠加玻璃。 |
 | 列表、表单、设备卡片 | 正文使用内容表面。可对局部操作设置 `.eControlPlacement(.content)` 保持常规样式。 |
 
 默认强调色跟随 UIKit 动态系统蓝，品牌入口可替换强调色对。增加对比度时使用独立高对比色对。iOS 18 或降低透明度时，操作回到常规样式，反馈面板使用实色。对 EControlPlacement 做穷举匹配时需包含新增的 automatic。

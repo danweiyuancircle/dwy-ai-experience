@@ -9,6 +9,7 @@ Package: 0.11.0
 Edit a single line while preserving native input, submit and focus behavior.
 
 ## Capabilities
+- Usage — Use type: .password for SecureField and .search for clearable search. Add accessories with leading and trailing.
 - Single-line text — plain text field inside the shared field chrome.
 - Title as placeholder — the title is both placeholder and accessibility name.
 - Rich title — accepts LocalizedStringResource or Text.

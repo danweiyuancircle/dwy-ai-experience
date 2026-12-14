@@ -111,11 +111,11 @@ private struct BusinessGalleryHome: View {
                 }
                 Divider()
                 ESettingsRow(Text(&quot;File Actions&quot;)) {
-                    EMacFileActions(fileName: &quot;example.txt&quot;) { .data(Data(&quot;Example export\n&quot;.utf8)) }
+                    EFileActions(fileName: &quot;example.txt&quot;) { .data(Data(&quot;Example export\n&quot;.utf8)) }
                 }
                 Divider()
                 ESettingsRow(Text(&quot;Diagnostics&quot;)) {
-                    EMacFileActions.logs(fileNamePrefix: &quot;MacBusinessGallery&quot;)
+                    EFileActions.logs(fileNamePrefix: &quot;MacBusinessGallery&quot;)
                 }
                 Divider()
                 ESettingsRow(Text(&quot;Form Sheet and Shortcut&quot;)) {
@@ -145,14 +145,14 @@ private struct BusinessGalleryHome: View {
                             onClose: { showSettings = false })
         }
         .sheet(isPresented: $showHelp) {
-            EMacHelpCenter(
+            EHelpCenter(
                 title: Text(&quot;Gallery Help&quot;),
                 topics: [
-                    EMacHelpTopic(id: &quot;privacy&quot;, title: Text(&quot;What does this example store?&quot;),
+                    EHelpTopic(id: &quot;privacy&quot;, title: Text(&quot;What does this example store?&quot;),
                                  summary: Text(&quot;Appearance and shortcut settings are saved locally. Account and purchases are simulated.&quot;)),
                 ],
                 contacts: [
-                    EMacFeedbackContact(id: &quot;reference&quot;, title: Text(&quot;Copy Example Reference&quot;), action: .copy(&quot;gallery-example&quot;)),
+                    EFeedbackContact(id: &quot;reference&quot;, title: Text(&quot;Copy Example Reference&quot;), action: .copy(&quot;gallery-example&quot;)),
                 ],
                 onClose: { showHelp = false }
             )
@@ -172,17 +172,17 @@ private struct BusinessGalleryHome: View {
             }
             .frame(width: 460, height: 320)
         }
-        .eMacPaywall(
+        .ePaywall(
             isPresented: $showPaywall,
-            configuration: EMacPaywallConfiguration(
+            configuration: EPaywallConfiguration(
                 title: &quot;Unlock the Preview&quot;,
                 subtitle: &quot;This is a local simulation. No payment will be made.&quot;,
                 plans: [
-                    EMacPaywallPlan(id: &quot;annual&quot;, title: &quot;Annual&quot;, detail: &quot;Simulated subscription&quot;, isRecommended: true, billing: .annual),
-                    EMacPaywallPlan(id: &quot;monthly&quot;, title: &quot;Monthly&quot;, detail: &quot;Simulated subscription&quot;, billing: .monthly),
-                    EMacPaywallPlan(id: &quot;lifetime&quot;, title: &quot;Lifetime&quot;, detail: &quot;Simulated one-time purchase&quot;, billing: .lifetime),
+                    EPaywallPlan(id: &quot;annual&quot;, title: &quot;Annual&quot;, detail: &quot;Simulated subscription&quot;, isRecommended: true, billing: .annual),
+                    EPaywallPlan(id: &quot;monthly&quot;, title: &quot;Monthly&quot;, detail: &quot;Simulated subscription&quot;, billing: .monthly),
+                    EPaywallPlan(id: &quot;lifetime&quot;, title: &quot;Lifetime&quot;, detail: &quot;Simulated one-time purchase&quot;, billing: .lifetime),
                 ],
-                features: [EMacPaywallFeature(title: &quot;Export files&quot;, free: &quot;Limited&quot;, paid: &quot;Included&quot;)]
+                features: [EPaywallFeature(title: &quot;Export files&quot;, free: &quot;Limited&quot;, paid: &quot;Included&quot;)]
             ),
             store: EPurchaseStore(
                 snapshot: { EPurchaseSnapshot(prices: [&quot;annual&quot;: &quot;$9.99&quot;, &quot;monthly&quot;: &quot;$0.99&quot;, &quot;lifetime&quot;: &quot;$14.99&quot;],
@@ -231,7 +231,7 @@ private func gallerySettings(
         EBusinessSettingsSection(id: &quot;shortcuts&quot;, title: Text(&quot;Shortcuts&quot;), systemImage: &quot;command&quot;) {
             switch shortcuts {
             case .success(let store): EBusinessShortcutsView(store: store)
-            case .failure: EContentState(.failure, title: Text(&quot;Shortcuts could not be initialized&quot;)) { EmptyView() }
+            case .failure: EStateView(.failure, title: Text(&quot;Shortcuts could not be initialized&quot;))
             }
         },
         EBusinessSettingsSection(id: &quot;account&quot;, title: Text(&quot;Account and Sync&quot;), systemImage: &quot;person.crop.circle&quot;) {

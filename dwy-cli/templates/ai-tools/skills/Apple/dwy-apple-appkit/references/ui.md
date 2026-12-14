@@ -12,14 +12,16 @@
 
 在 App 或独立 scene 根注入 `EControlTheme`。通用颜色、字号、间距、圆角由主题提供。iOS 与 macOS 对齐组件名和通用参数，各自保留触控或键鼠交互、字号和控件密度。工具栏与导航优先使用系统材质，正文和内容卡保持清晰。
 
+当前源码下，输入统一选 `ETextField`（type 为 .text、.password 或 .search），布尔选择用 `EToggle`，分组用 `EForm(style: .grouped)`，设置行用 `ESettingsRow`，内容状态用 `EStateView`。版本差异见 `apple/CHANGELOG.md`。
+
 | 用户任务 | 入口与约束 |
 |---|---|
-| 单个按钮等待操作完成 | `EButton` 或 `EIconAction` 传异步动作。只有多个入口共享忙碌状态时才外置状态。 |
+| 单个按钮等待操作完成 | `EButton` 传异步动作。只有多个入口共享忙碌状态时才外置状态。 |
 | 行内、局部或整页加载 | 行内 `ELoading()`，局部 `.eLoading(isLoading, title: title)`。iOS 整页挂到导航容器，macOS 窗口独占加 `scope: .window`。已有弹窗直接嵌入 `ELoading(title)`。取消只请求停止，宿主清理结束再复位。 |
-| 确定进度 | `ETaskProgress` 接收真实任务进度。macOS 的 `.eLoading` 也可传 `progress`。不要把 macOS 的 scope 或 progress 参数复制到 iOS。 |
+| 任务进度 | `EProgress` 或 `.eProgress`，传 0...1 的 progress，未知可省略。onCancel 只请求取消，清理完成后再复位。 |
 | 可错过的短反馈 | 根视图持有 `@State private var toast = EToastCenter()` 并挂载一次 `.eToast(toast)`。子视图复用所属宿主的实例，独立窗口各自持有。 |
 | 需要持续阅读、撤销或重试 | 页面持有状态，使用已有字段、内容状态和操作控件。不能把必须处理的错误放进自动消失的提示。 |
-| 必须确认或关闭 | macOS 确认用 `EAlert`，iOS 确认用 `EConfirm`、单按钮提示用 `EAlert`。必须关闭的错误由宿主持有，按平台挂载 `.modifier(EErrorAlert(...))`。 |
+| 必须确认或关闭 | SwiftUI 用 `.eAlert`，错误传 error 绑定。仅 AppKit 模态返回码用 `EAlert`。 |
 | macOS 设置、帮助、菜单栏 | `EBusinessStandardSettings` 配合 `.eBusinessSettingsSheet`，简短说明用 `EHelpButton`。菜单栏用 `EStatusMenu` 系列，操作和状态由应用提供。 |
 
 短反馈示例：`toast.show("已保存", tone: .success)`、`toast.show("已删除", systemImage: "trash")`。已解析原文用 `toast.show(verbatim: text)`。默认 `.neutral`，另有 `.success`、`.warning`、`.error`。自定义 SF Symbol 仅替换图标。新消息替换上一条并重新计时两秒，VoiceOver 下保留，macOS 悬停和聚焦也暂停。页面不再另设计时器。
@@ -28,7 +30,7 @@
 
 ## 从 0.31.0 升到 0.32.0
 
-- 旧版没有统一的 `ELoading` 入口。升级时把 `ELoadingSheet` 和 `.eLoadingSheet` 按上表迁移，展示绑定改传布尔值，已校验进度传 `fraction?.value`。
+- 旧版没有统一的 `ELoading` 入口。升级时把 `ELoadingSheet` 和 `.eLoadingSheet` 按上表迁移，展示绑定改传布尔值，任务进度改用 `.eProgress`。
 - 移除旧 Toast 消息绑定、`ENotice`、`ENoticeCenter`、`ENoticeHost` 和 `EInlineNotice`。逐处判断能否自动消失，保留页面必须展示的信息和业务动作。macOS 的 `EStatusTone.failure` 改为 `.error`，不要批量改写其他枚举的 failure。
 - iOS 穷举 `EControlPlacement` 时处理 `.automatic`。升级前继续使用已锁定版本的公开接口。基础库不保留旧名转发，业务迁移由接入项目负责。
 

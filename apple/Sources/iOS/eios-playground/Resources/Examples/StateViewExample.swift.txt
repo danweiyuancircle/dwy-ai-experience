@@ -16,7 +16,7 @@ struct StateViewExample: View {
             } label: {
                 Text("Content state")
             }
-            EStateView(state: state, title: Text("Explicit content state"), detail: Text("The component never infers success from the data")) {
+            EStateView(state, title: Text("Explicit content state"), detail: Text("The component never infers success from the data")) {
                 EButton("Retry") { state = .loading }
             }
         }

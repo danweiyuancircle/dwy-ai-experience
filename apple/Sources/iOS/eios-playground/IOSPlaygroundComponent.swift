@@ -20,7 +20,6 @@ public struct IOSPlaygroundText: Sendable, Hashable {
 public enum IOSPlaygroundComponent: String, CaseIterable, Identifiable, Sendable {
     case button = "button"
     case icon = "icon"
-    case iconAction = "icon-action"
     case keyboardButton = "keyboard-button"
     case copyAction = "copy-action"
     case shareButton = "share-button"
@@ -29,11 +28,8 @@ public enum IOSPlaygroundComponent: String, CaseIterable, Identifiable, Sendable
     case swipeAction = "swipe-action"
     case actionGroup = "action-group"
     case picker = "picker"
-    case switchControl = "switch"
+    case toggle = "toggle"
     case textField = "text-field"
-    case secureField = "secure-field"
-    case searchField = "search-field"
-    case fieldShell = "field-shell"
     case field = "field"
     case form = "form"
     case card = "card"
@@ -43,12 +39,9 @@ public enum IOSPlaygroundComponent: String, CaseIterable, Identifiable, Sendable
     case stateView = "state-view"
     case toast = "toast"
     case loading = "loading"
-    case taskProgress = "task-progress"
-    case blockingProgressOverlay = "blocking-progress-overlay"
+    case progress = "progress"
     case videoPlayer = "video-player"
     case alert = "alert"
-    case confirm = "confirm"
-    case errorAlert = "error-alert"
     case sheet = "sheet"
     case popover = "popover"
 
@@ -60,20 +53,16 @@ public enum IOSPlaygroundComponent: String, CaseIterable, Identifiable, Sendable
         switch self {
         case .button: "EButton"
         case .icon: "EIcon"
-        case .iconAction: "EIconAction"
         case .keyboardButton: "EKeyboardButton"
-        case .copyAction: "ECopyAction"
+        case .copyAction: "ECopyButton"
         case .shareButton: "EShareButton"
         case .menu: "EMenu"
         case .menuItem: "EMenuItem"
         case .swipeAction: "ESwipeAction"
         case .actionGroup: "EActionGroup"
         case .picker: "EPicker"
-        case .switchControl: "ESwitch"
+        case .toggle: "EToggle"
         case .textField: "ETextField"
-        case .secureField: "ESecureField"
-        case .searchField: "ESearchField"
-        case .fieldShell: "EFieldShell"
         case .field: "EField"
         case .form: "EForm"
         case .card: "ECard"
@@ -83,12 +72,9 @@ public enum IOSPlaygroundComponent: String, CaseIterable, Identifiable, Sendable
         case .stateView: "EStateView"
         case .toast: "EToast"
         case .loading: "ELoading"
-        case .taskProgress: "ETaskProgress"
-        case .blockingProgressOverlay: "EBlockingProgressOverlay"
+        case .progress: "EProgress"
         case .videoPlayer: "EVideoPlayer"
-        case .alert: "EAlert"
-        case .confirm: "EConfirm"
-        case .errorAlert: "EErrorAlert"
+        case .alert: "eAlert"
         case .sheet: "ESheet"
         case .popover: "EPopover"
         }
@@ -99,20 +85,20 @@ public enum IOSPlaygroundComponent: String, CaseIterable, Identifiable, Sendable
 
     public var category: IOSPlaygroundCategory {
         switch self {
-        case .button, .iconAction, .keyboardButton, .copyAction, .shareButton, .menu, .menuItem, .swipeAction, .actionGroup: .actions
-        case .picker, .switchControl: .selection
-        case .textField, .secureField, .searchField, .fieldShell, .field, .form: .input
+        case .button, .keyboardButton, .copyAction, .shareButton, .menu, .menuItem, .swipeAction, .actionGroup: .actions
+        case .picker, .toggle: .selection
+        case .textField, .field, .form: .input
         case .icon, .card, .settingsRow, .labelValue, .statusBadge, .stateView, .videoPlayer: .content
-        case .toast, .loading, .taskProgress, .blockingProgressOverlay: .feedback
-        case .alert, .confirm, .errorAlert, .sheet, .popover: .dialogs
+        case .toast, .loading, .progress: .feedback
+        case .alert, .sheet, .popover: .dialogs
         }
     }
 
     /// 示例在 Playground 中可切换的状态。第一项必须是 normal；实际改变示例内容的状态（busy/invalid/empty）必须有对应 fixture 参数。
     public var scenarios: [IOSPlaygroundScenario] {
         switch self {
-        case .button, .iconAction, .actionGroup: [.normal, .disabled, .busy]
-        case .textField, .secureField, .fieldShell, .field: [.normal, .disabled, .invalid]
+        case .button, .actionGroup: [.normal, .disabled, .busy]
+        case .textField, .field: [.normal, .disabled, .invalid]
         case .form: [.normal, .disabled, .busy, .invalid]
         case .picker: [.normal, .disabled, .empty]
         default: [.normal, .disabled]
@@ -123,7 +109,6 @@ public enum IOSPlaygroundComponent: String, CaseIterable, Identifiable, Sendable
         switch self {
         case .button: "按钮"
         case .icon: "图标"
-        case .iconAction: "图标按钮"
         case .keyboardButton: "键盘按钮"
         case .copyAction: "复制"
         case .shareButton: "分享"
@@ -132,11 +117,8 @@ public enum IOSPlaygroundComponent: String, CaseIterable, Identifiable, Sendable
         case .swipeAction: "侧滑操作"
         case .actionGroup: "操作组"
         case .picker: "选择器"
-        case .switchControl: "开关"
+        case .toggle: "开关"
         case .textField: "输入框"
-        case .secureField: "密码框"
-        case .searchField: "搜索框"
-        case .fieldShell: "输入容器"
         case .field: "表单字段"
         case .form: "表单"
         case .card: "卡片"
@@ -146,12 +128,9 @@ public enum IOSPlaygroundComponent: String, CaseIterable, Identifiable, Sendable
         case .stateView: "状态页"
         case .toast: "轻提示"
         case .loading: "通用加载"
-        case .taskProgress: "任务进度"
-        case .blockingProgressOverlay: "阻断加载进度"
+        case .progress: "任务进度"
         case .videoPlayer: "视频播放"
         case .alert: "提醒弹框"
-        case .confirm: "确认弹框"
-        case .errorAlert: "错误弹框"
         case .sheet: "半屏弹层"
         case .popover: "气泡弹层"
         }

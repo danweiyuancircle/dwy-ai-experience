@@ -308,7 +308,8 @@ extension View {
 struct EFieldChrome: ViewModifier {
     @Environment(\.eControlTheme) private var theme
     @Environment(\.displayScale) private var displayScale
-    var isSearch = false
+    let isSearch: Bool
+    let isInvalid: Bool
 
     func body(content: Content) -> some View {
         content
@@ -317,7 +318,7 @@ struct EFieldChrome: ViewModifier {
             .background(theme.colors.surface, in: RoundedRectangle(cornerRadius: theme.fieldRadius))
             .overlay {
                 RoundedRectangle(cornerRadius: theme.fieldRadius)
-                    .strokeBorder(theme.colors.separator, lineWidth: 1 / displayScale)
+                    .strokeBorder(isInvalid ? theme.colors.danger : theme.colors.separator, lineWidth: 1 / displayScale)
             }
     }
 }

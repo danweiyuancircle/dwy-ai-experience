@@ -32,11 +32,11 @@ public struct EBusinessAccountView: View {
             EPageHeader(title: workflowText("account.title"))
             ECard {
                 if busy || session.isSigningIn {
-                    EContentState(.loading, title: workflowText("account.loading")) { EmptyView() }
+                    EStateView(.loading, title: workflowText("account.loading"))
                 } else if let user = session.session?.user {
                     signedIn(user)
                 } else {
-                    EContentState(.empty, title: workflowText("account.signedOut"), systemImage: "person.crop.circle") {
+                    EStateView(.empty, title: workflowText("account.signedOut"), systemImage: "person.crop.circle") {
                         EButton(emphasis: .primary, action: beginSignIn) { workflowText("account.signIn") }
                     }
                 }
@@ -45,10 +45,10 @@ public struct EBusinessAccountView: View {
                 EStatusBadge(workflowText(failure), tone: .error)
             }
         }
-        .sheet(isPresented: $showingEmail) {
+        .eSheet(isPresented: $showingEmail) {
             EEmailSignInSheet(session: session).eControlTheme(theme)
         }
-        .confirmationDialog(workflowText("account.signOutPrompt"), isPresented: $confirmingSignOut) {
+        .eConfirmationDialog(workflowText("account.signOutPrompt"), isPresented: $confirmingSignOut) {
             Button(role: .destructive) {
                 perform(signOut, failure: "account.signOutFailed")
             } label: {
@@ -115,7 +115,7 @@ private struct EEmailSignInSheet: View {
             EPageHeader(title: workflowText("account.signIn"))
             ETextField(workflowText("account.email"), text: $email)
                 .textContentType(.emailAddress)
-            ESecureField(workflowText("account.password"), text: $password)
+            ETextField(workflowText("account.password"), text: $password, type: .password)
                 .textContentType(.password)
             if failed {
                 EStatusBadge(workflowText("account.signInFailed"), tone: .error)

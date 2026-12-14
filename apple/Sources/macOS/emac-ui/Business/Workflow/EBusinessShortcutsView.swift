@@ -95,7 +95,7 @@ public struct EBusinessShortcutsView: View {
                 if !visible.isEmpty { resetRow }
             }
         }
-        .confirmationDialog(workflowText("shortcuts.resetTitle"), isPresented: $confirmingReset) {
+        .eConfirmationDialog(workflowText("shortcuts.resetTitle"), isPresented: $confirmingReset) {
             Button(role: .destructive) {
                 switch source {
                 case .store(let store): update { try store.resetAll() }
@@ -107,12 +107,12 @@ public struct EBusinessShortcutsView: View {
     }
 
     private var emptyState: some View {
-        EContentState(.empty, title: workflowText("shortcuts.empty"), systemImage: "keyboard") { EmptyView() }
+        EStateView(.empty, title: workflowText("shortcuts.empty"), systemImage: "keyboard")
     }
 
     private var resetRow: some View {
         EBusinessSettingsGroup {
-            EBusinessNavRow(systemImage: "arrow.counterclockwise", title: resetTitle) { confirmingReset = true }
+            ESettingsRow(resetTitle, systemImage: "arrow.counterclockwise", action: { confirmingReset = true })
         }
     }
 
@@ -126,7 +126,7 @@ public struct EBusinessShortcutsView: View {
     }
 
     private func row(_ setting: EBusinessShortcutSetting) -> some View {
-        EBusinessMenuRow(systemImage: setting.systemImage, title: setting.title) {
+        ESettingsRow(setting.title, systemImage: setting.systemImage) {
             KeyboardShortcuts.Recorder(shortcut: setting.shortcut)
                 .shortcutValidation(setting.validate)
                 .fixedSize()
@@ -162,7 +162,7 @@ public struct EBusinessShortcutsView: View {
             if let saved, native == nil {
                 // 当前输入源可能没有旧映射对应的物理键。仍显示原值，并允许更换或明确清除。
                 Text(verbatim: saved.keyCap)
-                Button { update { try store.assign(nil, to: action.id) } } label: { workflowText("shortcuts.clear") }
+                EButton { update { try store.assign(nil, to: action.id) } } label: { workflowText("shortcuts.clear") }
             }
             if unavailable {
                 workflowText("shortcuts.globalUnavailable").font(theme.typography.secondary)

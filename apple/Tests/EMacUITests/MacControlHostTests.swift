@@ -6,6 +6,37 @@ import EMacUI
 
 @MainActor
 final class MacControlHostTests: XCTestCase {
+    func testIconOnlyHidesTheTitleAndPreservesTheSquareHitTarget() {
+        func size<V: View>(_ view: V) -> CGSize {
+            NSHostingView(rootView: view.fixedSize()).fittingSize
+        }
+        let text = size(EButton("Refresh files", systemImage: "arrow.clockwise") {})
+        let explicit = size(EButton("Refresh files", systemImage: "arrow.clockwise", iconOnly: false) {})
+        let icon = size(EButton("Refresh files", systemImage: "arrow.clockwise", iconOnly: true) {})
+        XCTAssertEqual(text, explicit)
+        XCTAssertGreaterThan(text.width, icon.width)
+        XCTAssertEqual(icon.width, icon.height, accuracy: 0.5)
+        XCTAssertGreaterThanOrEqual(icon.width, EControlTheme.standard.iconSide)
+    }
+
+    func testSelectionHighlightsOnlyTheRequestedButton() throws {
+        let row = HStack(spacing: 0) {
+            EButton("First", systemImage: "plus", iconOnly: true) {}.eActionSelected(true)
+            EButton("Second", systemImage: "plus", iconOnly: true) {}
+        }
+        .environment(\.colorScheme, .light)
+        .background(Color.white)
+        let renderer = ImageRenderer(content: row)
+        renderer.scale = 2
+        let image = try XCTUnwrap(renderer.cgImage)
+        let bitmap = NSBitmapImageRep(cgImage: image)
+        func red(_ x: Int) throws -> CGFloat {
+            try XCTUnwrap(bitmap.colorAt(x: x, y: 6)?.usingColorSpace(.sRGB)).redComponent
+        }
+        XCTAssertLessThan(try red(image.width / 4), 0.98)
+        XCTAssertGreaterThan(try red(image.width * 3 / 4), 0.99)
+    }
+
     func testAppKitMenuCopiesInheritedItemsAndPreservesNativeAction() {
         let original = NSMenu()
         let action = #selector(NSView.removeFromSuperview)
@@ -27,12 +58,12 @@ final class MacControlHostTests: XCTestCase {
         XCTAssertNotNil(menu.items.last?.image)
     }
 
-    func testContentActionsFollowNativeControlSizeAndGroupSpacing() throws {
+    func testOrdinaryActionsShareTransparentGlyphsAndGroupSpacing() throws {
         _ = NSApplication.shared
         func render(_ theme: EControlTheme, scheme: ColorScheme = .light, size: ControlSize = .regular) throws -> [CGRect] {
             let row = EActionGroup {
-                EIconAction("Record", systemImage: "record.circle") {}
-                EMenu("Options", systemImage: "slider.horizontal.3") { Button("Option") {} }
+                EButton("Record", systemImage: "record.circle", iconOnly: true) {}
+                EMenu("Options", systemImage: "record.circle") { Button("Option") {} }
                 EMenu(Text("Screenshot"), systemImage: "camera", primaryAction: {}) { Button("Copy frame") {} }
                 EButton("Stop", systemImage: "stop.fill") {}
             }
@@ -93,24 +124,28 @@ final class MacControlHostTests: XCTestCase {
         var dark = EControlTheme.standard
         dark.accent = .pink
         for surfaces in [smallSurfaces, standardSurfaces, largeSurfaces, try render(dark, scheme: .dark)] {
-            guard surfaces.count == 4 else { return XCTFail("Expected four distinct native action surfaces") }
-            let menu = try XCTUnwrap(surfaces.dropFirst().first)
-            XCTAssertEqual(menu.height, surfaces[2].height, accuracy: 1)
-            // 菜单宽度随标签变化，不再强制统一底板宽度。
-            XCTAssertGreaterThan(menu.width, 24)
-            for rect in surfaces {
+            // 透明背景下文字按字形分成多段，前四段依次为普通图标、菜单图标、拆分菜单和图文按钮图标。
+            guard surfaces.count >= 5 else { return XCTFail("Missing action glyph or label") }
+            let icon = surfaces[0], menu = surfaces[1], split = surfaces[2]
+            XCTAssertEqual(menu.size, icon.size)
+            XCTAssertEqual(surfaces[3].height, icon.height, accuracy: 1)
+            XCTAssertGreaterThan(split.width, EControlTheme.standard.iconSide)
+            XCTAssertGreaterThan(split.height, icon.height)
+            for rect in surfaces.prefix(4) {
                 XCTAssertEqual(rect.midY, menu.midY, accuracy: 1)
             }
+            let title = surfaces.dropFirst(4).reduce(CGRect.null) { $0.union($1) }
+            XCTAssertLessThan(title.height, EControlTheme.standard.iconSide)
+            XCTAssertGreaterThan(title.width, icon.width)
         }
         // 透明按钮的着色像素只覆盖字形；独立测量宿主布局以验证完整按钮尺寸。
         XCTAssertEqual(standardSurfaces[0].height, EControlTheme.standard.iconGlyph, accuracy: 1)
-        let icon = NSHostingView(rootView: EIconAction("Record", systemImage: "record.circle") {}.fixedSize())
+        let icon = NSHostingView(rootView: EButton("Record", systemImage: "record.circle", iconOnly: true) {}.fixedSize())
         XCTAssertEqual(icon.fittingSize.height, EControlTheme.standard.iconSide, accuracy: 1)
         XCTAssertEqual(icon.fittingSize.width, EControlTheme.standard.iconSide, accuracy: 1)
         XCTAssertEqual(largeSurfaces[0].height, standardSurfaces[0].height, accuracy: 1)
-        for (standard, large) in zip(standardSurfaces.dropFirst(), largeSurfaces.dropFirst()) {
-            XCTAssertGreaterThan(large.height, standard.height)
-        }
+        XCTAssertEqual(largeSurfaces[1].size, standardSurfaces[1].size)
+        XCTAssertGreaterThan(largeSurfaces[2].height, smallSurfaces[2].height)
         XCTAssertGreaterThan(largeSurfaces[2].minX - largeSurfaces[1].maxX,
                              standardSurfaces[2].minX - standardSurfaces[1].maxX)
     }
@@ -177,21 +212,16 @@ final class MacControlHostTests: XCTestCase {
         XCTAssertEqual(size.height - center, 44 + height / 2, accuracy: 3)
     }
 
-    func testPublicFieldShellMatchesConvenienceFieldAndSupportsNativeAccessory() {
+    func testTextFieldAccessoriesMatchesConvenienceFieldAndSupportsNativeAccessory() {
         let title = Text(verbatim: "Name")
-        // 两层使用相同的原生字段构造，避免 SwiftUI 按便利初始化重载选择不同的标签布局。
-        let direct = measure(EFieldShell { TextField(text: .constant("Text")) { title }.textFieldStyle(.plain) })
-        let convenience = measure(ETextField(title, text: .constant("Text")))
-        let composite = measure(EFieldShell { ETextInput(title, text: .constant("Text")) })
-        XCTAssertEqual(direct.height, convenience.height, accuracy: 0.5)
-        XCTAssertEqual(composite.height, convenience.height, accuracy: 0.5)
-        let accessory = HStack {
-            ESecureInput(Text("Password"), text: .constant("secret"))
-            Button("Reveal") {}
-        }
-        let wrapped = measure(EFieldShell { accessory })
+        let plain = measure(ETextField(title, text: .constant("Text")))
+        let composite = measure(ETextField(title, text: .constant("Text"), leading: { Image(systemName: "person") }))
+        XCTAssertEqual(composite.height, plain.height, accuracy: 0.5)
+        let accessory = Button("Reveal") {}
+        let wrapped = measure(ETextField(Text("Password"), text: .constant("secret"), type: .password,
+                                         trailing: { accessory }))
         XCTAssertGreaterThanOrEqual(wrapped.height, max(EControlTheme.standard.fieldHeight, measure(accessory).height))
-        let search = measure(EFieldShell(isSearch: true) { TextField("Search", text: .constant("")) }
+        let search = measure(ETextField("Search", text: .constant(""), type: .search)
             .eControlTheme(EControlTheme(searchHeight: 52)))
         XCTAssertGreaterThanOrEqual(search.height, 52)
     }
@@ -239,7 +269,7 @@ final class MacControlHostTests: XCTestCase {
 
     func testThemeAppliesToSearchAndComboWithoutAdboxDependencies() {
         let theme = EControlTheme(searchHeight: 52)
-        let search = measure(ESearchField("Search", text: .constant(""), clearTitle: "Clear").eControlTheme(theme))
+        let search = measure(ETextField("Search", text: .constant(""), type: .search, clearTitle: Text("Clear")).eControlTheme(theme))
         let combo = measure(EComboBox("Choose", text: .constant(""), suggestions: ["One"]) { _ in }
             .eControlTheme(theme))
         XCTAssertGreaterThanOrEqual(search.height, 52)
@@ -298,13 +328,13 @@ final class MacControlHostTests: XCTestCase {
             EMenu { Button("Alternative") {} } label: {
                 Text("Custom split trigger")
             } primaryAction: {}
-            ESwitch("Enabled", isOn: .constant(true))
+            EToggle("Enabled", isOn: .constant(true))
             EActionGroup {
                 EButton("Save", emphasis: .primary) {}
-                EIconAction("Camera", systemImage: "camera") {}
+                EButton("Camera", systemImage: "camera", iconOnly: true) {}
                 EButton("Busy", isBusy: true) {}
             }.eControlPlacement(.floating)
-            ESecureField("Password", text: .constant(""))
+            ETextField("Password", text: .constant(""), type: .password)
         })
         XCTAssertTrue(size.width.isFinite && size.height.isFinite)
         XCTAssertGreaterThan(size.height, 100)

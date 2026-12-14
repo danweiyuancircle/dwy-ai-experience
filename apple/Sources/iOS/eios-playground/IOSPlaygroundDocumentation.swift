@@ -18,7 +18,8 @@ extension IOSPlaygroundComponent {
                 summary: t("Trigger an explicit action with native emphasis, role, busy and disabled semantics.",
                            "用原生层级、角色、忙碌和禁用语义触发明确操作。"),
                 capabilities: [
-                    t("Emphasis: primary, secondary, tertiary.", "层级：primary、secondary、tertiary。"),
+                    t("Use iconOnly: true to hide the title while keeping the accessible name.", "传入 iconOnly: true 隐藏标题并保留辅助功能名称。"),
+                    t("Emphasis: primary, secondary, plain.", "层级：primary、secondary、plain。"),
                     t("Native ButtonRole such as destructive uses the danger color.", "原生 ButtonRole（如 destructive）使用危险色。"),
                     t("isBusy blocks repeat taps and shows progress in place of a system image.",
                       "isBusy 阻止重复点击，图文按钮在原图标位置显示进度。"),
@@ -43,18 +44,6 @@ extension IOSPlaygroundComponent {
                 ],
                 constraints: [
                     t("Give meaningful standalone symbols an accessibility name.", "独立表达含义的图标应提供辅助功能名称。"),
-                ])
-        case .iconAction:
-            IOSPlaygroundDocumentation(
-                summary: t("Icon-only action with a mandatory accessibility name.", "必须提供可访问名称的纯图标操作。"),
-                capabilities: [
-                    t("Icon slot accepts an SF Symbol or a caller resource.", "图标槽支持 SF Symbol 或调用方资源。"),
-                    t("Emphasis, role and busy match EButton.", "层级、角色和忙碌与 EButton 一致。"),
-                    t("Circular glass with a square target of at least 44 x 44 pt.", "圆形玻璃底板，正方形触点至少 44 × 44 pt。"),
-                ],
-                constraints: [
-                    t("Supply a localized action name with the system symbol or the custom icon.",
-                      "系统图标与自定义图标都要传本地化操作名称。"),
                 ])
         case .keyboardButton:
             IOSPlaygroundDocumentation(
@@ -146,7 +135,7 @@ extension IOSPlaygroundComponent {
                       "候选变化时不替调用方改选值，失效值需自行提示。"),
                     t("Each option needs a stable tag whose type matches the selection.", "每个选项需稳定且类型匹配的 tag。"),
                 ])
-        case .switchControl:
+        case .toggle:
             IOSPlaygroundDocumentation(
                 summary: t("Native switch bound to a Boolean, tinted by the brand accent.", "绑定 Boolean 的原生开关，用品牌强调色着色。"),
                 capabilities: [
@@ -160,7 +149,7 @@ extension IOSPlaygroundComponent {
                 ])
         case .textField:
             IOSPlaygroundDocumentation(
-                summary: t("Single-line native text field inside the shared field shell.", "共享字段外壳中的单行原生文本框。"),
+                summary: t("Text, secure password and search input with leading and trailing accessories.", "统一文本、密码和搜索输入，支持前后附件。"),
                 capabilities: [
                     t("Title and optional prompt are separate Text values.", "标题和可选 prompt 是独立的 Text。"),
                     t("isInvalid draws the danger border.", "isInvalid 绘制危险色边框。"),
@@ -168,40 +157,6 @@ extension IOSPlaygroundComponent {
                 ],
                 constraints: [
                     t("It does not trim, truncate, validate or store history.", "不 trim、截断、校验或保存历史。"),
-                ])
-        case .secureField:
-            IOSPlaygroundDocumentation(
-                summary: t("Password input that always uses the native SecureField.", "始终使用原生 SecureField 的密码输入。"),
-                capabilities: [
-                    t("Keeps secure entry and AutoFill via textContentType.", "通过 textContentType 保留安全输入与 AutoFill。"),
-                    t("isInvalid draws the danger border.", "isInvalid 绘制危险色边框。"),
-                    t("Same shell, height and typography as ETextField.", "外壳、高度和字体与 ETextField 一致。"),
-                ],
-                constraints: [
-                    t("Never echo or log the bound value; AutoFill needs a real device check.",
-                      "不要回显或记录绑定值；AutoFill 需真机验证。"),
-                ])
-        case .searchField:
-            IOSPlaygroundDocumentation(
-                summary: t("Search input that reads and writes only the current string.", "只读写当前字符串的搜索输入。"),
-                capabilities: [
-                    t("Leading magnifier icon hidden from VoiceOver.", "前置放大镜图标对 VoiceOver 隐藏。"),
-                    t("Clear button appears only when text is non-empty.", "仅在有文本时显示清空按钮。"),
-                    t("Clear button has a 44 pt hit area and a localized name.", "清空按钮触点 44 pt 且有本地化名称。"),
-                ],
-                constraints: [
-                    t("Clearing does not run a request or delete history.", "清空不会发起请求或删除历史。"),
-                ])
-        case .fieldShell:
-            IOSPlaygroundDocumentation(
-                summary: t("Visual shell for a native editor you configure yourself.", "供自行配置的原生编辑器使用的视觉外壳。"),
-                capabilities: [
-                    t("Surface fill with a one-pixel hairline border.", "表面填充加一物理像素发丝边框。"),
-                    t("isInvalid switches the border to the danger color.", "isInvalid 将边框切为危险色。"),
-                    t("Hosts TextField, SecureField or any native editor.", "可承载 TextField、SecureField 或任意原生编辑器。"),
-                ],
-                constraints: [
-                    t("Composition input and focus stay with the native editor inside.", "组合输入与焦点仍由内部原生编辑器负责。"),
                 ])
         case .field:
             IOSPlaygroundDocumentation(
@@ -222,7 +177,7 @@ extension IOSPlaygroundComponent {
                 capabilities: [
                     t("Insets are 16 pt compact and 24 pt regular.", "页边距 compact 16 pt、regular 24 pt。"),
                     t("Keyboard dismisses interactively when scrolling.", "滚动时键盘可交互收起。"),
-                    t("Uses the grouped background and standard section spacing.", "使用分组背景和标准分区间距。"),
+                    t("Use style: .grouped for system sections.", "使用 style: .grouped 呈现系统分组。"),
                 ],
                 constraints: [
                     t("Do not give it a fixed height; the host owns FocusState and keyboard toolbar.",
@@ -248,8 +203,8 @@ extension IOSPlaygroundComponent {
                     t("Optional secondary detail text.", "可选的次级说明文字。"),
                 ],
                 constraints: [
-                    t("It adds no navigation or tap gesture; the trailing control handles input.",
-                      "不附加导航或点击手势，由尾部控件处理输入。"),
+                    t("Use value, isOn, action or a custom control. Only action makes the entire row interactive.",
+                      "用 value、isOn、action 或自定义控件。仅 action 让整行可点击。"),
                 ])
         case .labelValue:
             IOSPlaygroundDocumentation(
@@ -320,56 +275,32 @@ extension IOSPlaygroundComponent {
                 ],
                 constraints: [
                     t("Clear the loading flag when the task finishes, including failure and cancellation.", "成功、失败或取消清理完成后由宿主关闭加载。"),
-                    t("Use ETaskProgress for measured progress.", "有明确进度时使用 ETaskProgress。")
+                    t("Use EProgress for measured progress.", "有明确进度时使用 EProgress。")
                 ])
-        case .taskProgress:
+        case .progress:
             IOSPlaygroundDocumentation(
                 summary: t("Task progress with optional determinate value and cancel action.", "带可选定量值和取消操作的任务进度。"),
                 capabilities: [
-                    t("Determinate progress via a validated EProgressValue.", "通过已校验的 EProgressValue 展示定量进度。"),
+                    t("Pass progress in 0...1. Use .eProgress to block interaction.", "传入 0...1 的 progress，用 .eProgress 阻断操作。"),
                     t("Indeterminate when progress is nil.", "progress 为 nil 时不定量。"),
                     t("Phases: running, cancelling, cancelled, succeeded, failed.", "阶段：running、cancelling、cancelled、succeeded、failed。"),
                     t("Cancel button only while running.", "取消按钮仅在 running 时显示。"),
                 ],
                 constraints: [
-                    t("EProgressValue rejects NaN, infinity and out-of-range fractions; handle the thrown error.",
-                      "EProgressValue 拒绝 NaN、无穷和越界值，需处理抛出的错误。"),
+                    t("EProgressValue rejects NaN, infinity and out-of-range fractions and returns nil.",
+                      "EProgressValue 拒绝 NaN、无穷和越界值，返回 nil。"),
                     t("The component never starts or cancels work; a cancel request is not a cancelled result.",
                       "组件不启动或取消任务；取消请求不等于已取消。"),
                 ])
-        case .blockingProgressOverlay:
-            IOSPlaygroundDocumentation(
-                summary: t("Centered progress for operations that temporarily block the page.", "用于临时阻断页面的居中进度。"),
-                capabilities: [
-                    t("Shows a spinner when no valid fraction is available.", "没有有效进度时显示转圈。"),
-                    t("A fraction from zero to one renders a centered progress bar.", "零到一的进度值显示居中的进度条。"),
-                    t("The cancel button appears when a callback is provided.", "提供取消回调时显示取消按钮。"),
-                ],
-                constraints: [t("The host owns task execution and dismissal.", "任务执行和遮罩收起由宿主管理。")])
         case .alert:
             IOSPlaygroundDocumentation(
-                summary: t("Single-button native alert mounted with .modifier.", "用 .modifier 挂载的单按钮原生提示框。"),
+                summary: t("Native alerts and confirmations via .eAlert.", "使用 .eAlert 呈现提示、确认和错误。"),
                 capabilities: [
-                    t("Title, message and dismiss title are host Text values.", "标题、消息和关闭文案由宿主提供。"),
-                    t("Closing writes false back to the presentation binding.", "关闭时将 false 写回呈现绑定。"),
-                    t("Native alert accessibility and focus handling.", "原生提示框的可访问性与焦点处理。"),
+                    t("Use isPresented for visibility.", "用 isPresented 控制显示。"),
+                    t("Specify cancel and destructive roles.", "显式指定取消和危险角色。"),
+                    t("Dismissing clears the error binding.", "关闭后清空错误绑定。"),
                 ],
-                constraints: [
-                    t("Mount it on a view in the current scene; only one alert can show at a time.",
-                      "挂在当前 scene 的视图上，同一时刻只能显示一个。"),
-                ])
-        case .confirm:
-            IOSPlaygroundDocumentation(
-                summary: t("Native confirmation alert with cancel and confirm.", "带取消和确认的原生确认框。"),
-                capabilities: [
-                    t("Cancel runs no business action.", "取消不执行任何业务动作。"),
-                    t("isDestructive marks the confirm button as destructive.", "isDestructive 将确认按钮标为危险。"),
-                    t("onConfirm only reports the user's intent.", "onConfirm 只表达用户意图。"),
-                ],
-                constraints: [
-                    t("Capture the business target when opening so a selection change cannot redirect the confirm.",
-                      "打开时固定业务目标，避免选择变化后确认到另一对象。"),
-                ])
+                constraints: [t("Capture the target before presenting.", "展示前固定操作目标。")])
         case .popover:
             IOSPlaygroundDocumentation(
                 summary: t("Native popover anchored to a button.", "锚定到按钮的原生浮层。"),
@@ -392,19 +323,7 @@ extension IOSPlaygroundComponent {
                     t("Saving can disable both the close button and swipe dismissal.", "保存期间可同时禁用关闭按钮和下拉关闭。"),
                 ],
                 constraints: [
-                    t("Present it with SwiftUI sheet and let the caller own the data and save result.", "通过 SwiftUI sheet 呈现，数据和保存结果由调用方管理。"),
-                ])
-        case .errorAlert:
-            IOSPlaygroundDocumentation(
-                summary: t("Native error alert driven by an optional message.", "由可选消息驱动的原生错误提示。"),
-                capabilities: [
-                    t("Shown whenever the message binding is non-nil.", "消息绑定非 nil 时即显示。"),
-                    t("Message is displayed verbatim.", "消息按原文显示。"),
-                    t("Dismissing clears the binding to nil.", "关闭时把绑定清为 nil。"),
-                ],
-                constraints: [
-                    t("No auto-dismiss and no implicit retry; do not pass secrets or raw server payloads.",
-                      "不自动消失、不隐式重试；不要传入密钥或原始服务端负载。"),
+                    t("Present it with SwiftUI sheet and let the caller own the data and save result.", "通过 .eSheet 呈现，数据和保存结果由调用方管理。"),
                 ])
         }
     }

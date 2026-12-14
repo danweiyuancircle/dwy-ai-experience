@@ -6,7 +6,7 @@ import XCTest
 final class IOSPlaygroundCatalogTests: XCTestCase {
     func testUnifiedPlaygroundSearchAndResources() throws {
         XCTAssertTrue(IOSPlaygroundComponent.button.matches("按钮"))
-        XCTAssertTrue(IOSPlaygroundComponent.blockingProgressOverlay.matches("加载"))
+        XCTAssertTrue(IOSPlaygroundComponent.progress.matches("进度"))
         XCTAssertTrue(IOSPlaygroundComponent.loading.matches("通用加载"))
         XCTAssertEqual(IOSPlaygroundComponent.loading.category, .feedback)
         XCTAssertTrue(try EIOSPlaygroundCatalog.exampleSource(for: .loading).contains(".eLoading("))
@@ -26,7 +26,7 @@ final class IOSPlaygroundCatalogTests: XCTestCase {
             XCTAssertTrue(component.id.hasPrefix("designkit.ios."), component.id)
             XCTAssertEqual(component.module, "EIOSUI")
             XCTAssertEqual(component.minimumOS, "iOS 18.0")
-            XCTAssertTrue(component.symbol.hasPrefix("E"))
+            XCTAssertTrue(component.symbol.hasPrefix("E") || component.symbol == "eAlert")
             XCTAssertEqual(component.fixtureName, String(component.symbol.dropFirst()) + "Example")
         }
     }
@@ -41,7 +41,7 @@ final class IOSPlaygroundCatalogTests: XCTestCase {
             }
         }
         XCTAssertFalse(symbols.isEmpty)
-        XCTAssertEqual(Set(IOSPlaygroundComponent.allCases.map(\.symbol)), symbols)
+        XCTAssertEqual(Set(IOSPlaygroundComponent.allCases.map(\.symbol)), symbols.union(["eAlert"]))
     }
 
     func testEveryComponentBelongsToExactlyOneNonEmptyCategory() {
@@ -80,8 +80,8 @@ final class IOSPlaygroundCatalogTests: XCTestCase {
     }
 
     func testSearchMatchesSymbolAndStableIDCaseInsensitively() {
-        XCTAssertTrue(IOSPlaygroundComponent.secureField.matches("secure"))
-        XCTAssertTrue(IOSPlaygroundComponent.secureField.matches("SECUREFIELD"))
+        XCTAssertTrue(IOSPlaygroundComponent.textField.matches("secure"))
+        XCTAssertTrue(IOSPlaygroundComponent.textField.matches("PASSWORD"))
         XCTAssertTrue(IOSPlaygroundComponent.toast.matches("designkit.ios.toast"))
         XCTAssertTrue(IOSPlaygroundComponent.button.matches(""))
         XCTAssertTrue(IOSPlaygroundComponent.button.matches("  "))
@@ -154,7 +154,9 @@ final class IOSPlaygroundCatalogTests: XCTestCase {
             let text = example as NSString
             let used = Set(usage.matches(in: example, range: NSRange(location: 0, length: text.length))
                 .map { text.substring(with: $0.range) })
-            let demonstratesComponent = used.contains(component.symbol) || (component == .toast && example.contains(".eToast("))
+            let demonstratesComponent = used.contains(component.symbol)
+                || (component == .alert && example.contains(".eAlert("))
+                || (component == .toast && example.contains(".eToast("))
             XCTAssertTrue(demonstratesComponent, "\(component.id) must demonstrate \(component.symbol)")
             XCTAssertTrue(used.subtracting(allowedLocal).isSubset(of: publicSymbols),
                           "\(component.id): \(used.subtracting(allowedLocal).subtracting(publicSymbols))")

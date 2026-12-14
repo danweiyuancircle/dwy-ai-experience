@@ -21,34 +21,122 @@ public struct ECard<Content: View>: View {
     }
 }
 
-/// 通用设置行；辅助字号时纵排，避免长标签挤掉控件。不附加导航或点击手势。
-public struct ESettingsRow<Label: View, Content: View>: View {
+/// 设置行按尾部内容选择交互。仅 action 让整行可点击，其他控件保留自己的焦点。
+public struct ESettingsRow<Label: View, Control: View>: View {
     @Environment(\.eControlTheme) private var theme
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     private let label: Label
     private let detail: Text?
-    private let content: Content
+    private enum Accessory {
+        case custom(Control, Text?)
+        case value(Text)
+        case toggle(Text, Binding<Bool>)
+        case navigation(() -> Void)
+    }
+    private let trailing: Accessory
+    private let systemImage: String?
 
-    public init(detail: Text? = nil, @ViewBuilder label: () -> Label, @ViewBuilder content: () -> Content) {
+    private init(label: Label, systemImage: String?, detail: Text?, trailing: Accessory) {
+        self.label = label
+        self.systemImage = systemImage
         self.detail = detail
-        self.label = label()
-        self.content = content()
+        self.trailing = trailing
+    }
+
+    /// 自定义标题和控件时，由调用方提供控件的可访问名称。
+    public init(detail: Text? = nil, @ViewBuilder label: () -> Label, @ViewBuilder control: () -> Control) {
+        self.init(label: label(), systemImage: nil, detail: detail, trailing: .custom(control(), nil))
+    }
+
+    public init(_ title: Text, systemImage: String? = nil, detail: Text? = nil,
+                @ViewBuilder control: () -> Control) where Label == Text {
+        self.init(label: title, systemImage: systemImage, detail: detail, trailing: .custom(control(), title))
+    }
+
+    public init(_ title: LocalizedStringResource, systemImage: String? = nil, detail: LocalizedStringResource? = nil,
+                @ViewBuilder control: () -> Control) where Label == Text {
+        self.init(Text(title), systemImage: systemImage, detail: detail.map { Text($0) }, control: control)
+    }
+
+    public init(_ title: LocalizedStringResource, systemImage: String? = nil, detail: LocalizedStringResource? = nil,
+                value: Text) where Label == Text, Control == EmptyView {
+        self.init(Text(title), systemImage: systemImage, detail: detail.map { Text($0) }, value: value)
+    }
+
+    public init(_ title: LocalizedStringResource, systemImage: String? = nil, detail: LocalizedStringResource? = nil,
+                isOn: Binding<Bool>) where Label == Text, Control == EmptyView {
+        self.init(Text(title), systemImage: systemImage, detail: detail.map { Text($0) }, isOn: isOn)
+    }
+
+    public init(_ title: LocalizedStringResource, systemImage: String? = nil, detail: LocalizedStringResource? = nil,
+                action: @escaping () -> Void) where Label == Text, Control == EmptyView {
+        self.init(Text(title), systemImage: systemImage, detail: detail.map { Text($0) }, action: action)
+    }
+
+    /// 只读值允许选择和复制。
+    public init(_ title: Text, systemImage: String? = nil, detail: Text? = nil, value: Text)
+    where Label == Text, Control == EmptyView {
+        self.init(label: title, systemImage: systemImage, detail: detail, trailing: .value(value))
+    }
+
+    public init(_ title: Text, systemImage: String? = nil, detail: Text? = nil, isOn: Binding<Bool>)
+    where Label == Text, Control == EmptyView {
+        self.init(label: title, systemImage: systemImage, detail: detail, trailing: .toggle(title, isOn))
+    }
+
+    /// 打开二级页面或面板，不能在按钮中再嵌入交互控件。
+    public init(_ title: Text, systemImage: String? = nil, detail: Text? = nil, action: @escaping () -> Void)
+    where Label == Text, Control == EmptyView {
+        self.init(label: title, systemImage: systemImage, detail: detail, trailing: .navigation(action))
     }
 
     public var body: some View {
-        if dynamicTypeSize.isAccessibilitySize {
-            VStack(alignment: .leading, spacing: theme.spacing.controlGroup) { heading; content }
-                .frame(maxWidth: .infinity, minHeight: theme.size.row, alignment: .leading)
+        if case .navigation(let action) = trailing {
+            EButton(emphasis: .plain, action: action) { row.contentShape(Rectangle()) }
         } else {
-            HStack(spacing: theme.spacing.formRow) { heading; Spacer(minLength: theme.spacing.controlGroup); content }
-                .frame(minHeight: theme.size.row)
+            row.accessibilityElement(children: .contain)
+        }
+    }
+
+    private var row: some View {
+        Group {
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: theme.spacing.controlGroup) { heading; accessory }
+            } else {
+                HStack(spacing: theme.spacing.formRow) {
+                    heading
+                    Spacer(minLength: theme.spacing.controlGroup)
+                    accessory
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, minHeight: theme.size.row, alignment: .leading)
+    }
+
+    @ViewBuilder private var accessory: some View {
+        switch trailing {
+        case .navigation:
+            Image(systemName: "chevron.forward").font(theme.typography.secondary)
+                .foregroundStyle(.secondary).accessibilityHidden(true)
+        case .value(let value):
+            value.foregroundStyle(.secondary).textSelection(.enabled)
+        case .toggle(let title, let isOn):
+            EToggle(title, isOn: isOn).labelsHidden()
+        case .custom(let control, let title):
+            if let title { control.accessibilityLabel(title) } else { control }
         }
     }
 
     private var heading: some View {
-        VStack(alignment: .leading, spacing: theme.spacing.inline) {
-            label.font(theme.typography.body)
-            if let detail { detail.font(theme.typography.secondary).foregroundStyle(.secondary) }
+        HStack(spacing: theme.spacing.group) {
+            if let systemImage {
+                Image(systemName: systemImage).foregroundStyle(.secondary).accessibilityHidden(true)
+            }
+            VStack(alignment: .leading, spacing: theme.spacing.inline) {
+                label.font(theme.typography.body)
+                detail?.font(theme.typography.secondary).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
     }
 }
@@ -60,12 +148,8 @@ public struct ELabelValue<Label: View, Value: View>: View {
     private let value: Value
     private let presentation: ELabelValuePresentation
 
-    public init(@ViewBuilder label: () -> Label, @ViewBuilder value: () -> Value) {
-        self.init(presentation: .standard, label: label, value: value)
-    }
-
     public init(
-        presentation: ELabelValuePresentation,
+        presentation: ELabelValuePresentation = .standard,
         @ViewBuilder label: () -> Label,
         @ViewBuilder value: () -> Value
     ) {
@@ -89,6 +173,10 @@ public struct ELabelValue<Label: View, Value: View>: View {
 }
 
 public extension ELabelValue where Label == Text, Value == Text {
+    init(_ label: LocalizedStringResource, value: Text, presentation: ELabelValuePresentation = .standard) {
+        self.init(Text(label), value: value, presentation: presentation)
+    }
+
     /// 保留调用方提供的本地化标签和原文值。
     init(_ label: Text, value: Text, presentation: ELabelValuePresentation = .standard) {
         self.init(presentation: presentation, label: { label }, value: { value })
@@ -112,6 +200,10 @@ public struct EStatusBadge: View {
     private let title: Text
     private let tone: EStatusTone
 
+    public init(_ title: LocalizedStringResource, tone: EStatusTone = .neutral) {
+        self.init(Text(title), tone: tone)
+    }
+
     public init(_ title: Text, tone: EStatusTone = .neutral) {
         self.title = title
         self.tone = tone
@@ -126,53 +218,35 @@ public struct EStatusBadge: View {
     }
 }
 
-/// 内容结果必须由业务明确提供，不能根据空集合推断加载或成功。
-public enum EContentState: Hashable, Sendable {
-    case idle
-    case loading
-    case success
-    case empty
-    case failure
-}
-
-/// 空/错误/加载等通用占位；后续动作完全由调用方提供，不自动重试。
+/// 首屏加载、空态与错误共用的展示组合；动作由调用方提供，不隐式启动或重试任务。
 public struct EStateView<Actions: View>: View {
     @Environment(\.eControlTheme) private var theme
-    private let state: EContentState
+    private let phase: EContentState
     private let title: Text
     private let detail: Text?
     private let actions: Actions
     private let systemImage: String?
 
-    public init(
-        state: EContentState,
-        title: Text,
-        detail: Text? = nil,
-        @ViewBuilder actions: () -> Actions
-    ) {
-        self.init(state: state, title: title, detail: detail, systemImage: nil, actions: actions)
+    public init(_ phase: EContentState, title: LocalizedStringResource,
+                detail: LocalizedStringResource? = nil, systemImage: String? = nil, @ViewBuilder actions: () -> Actions = { EmptyView() }) {
+        self.init(phase, title: Text(title), detail: detail.map { Text($0) }, systemImage: systemImage, actions: actions)
     }
 
-    public init(
-        state: EContentState,
-        title: Text,
-        detail: Text? = nil,
-        systemImage: String?,
-        @ViewBuilder actions: () -> Actions
-    ) {
-        self.state = state
+    public init(_ phase: EContentState, title: Text, detail: Text? = nil, systemImage: String? = nil,
+                @ViewBuilder actions: () -> Actions = { EmptyView() }) {
+        self.phase = phase
         self.title = title
         self.detail = detail
-        self.systemImage = systemImage
         self.actions = actions()
+        self.systemImage = systemImage
     }
 
     public var body: some View {
         VStack(spacing: theme.spacing.group) {
-            if state == .loading {
+            if phase == .loading {
                 ProgressView().accessibilityHidden(true)
             } else {
-                Image(systemName: systemImage ?? symbol).font(.title).foregroundStyle(.secondary).accessibilityHidden(true)
+                Image(systemName: systemImage ?? phase.symbol).font(.title).foregroundStyle(.secondary).accessibilityHidden(true)
             }
             title.font(theme.typography.sectionTitle)
             if let detail { detail.font(theme.typography.secondary).foregroundStyle(.secondary) }
@@ -183,21 +257,5 @@ public struct EStateView<Actions: View>: View {
         .padding(theme.spacing.section)
     }
 
-    private var symbol: String {
-        switch state {
-        case .idle: "circle.dashed"
-        case .loading: "hourglass"
-        case .success: "checkmark.circle"
-        case .empty: "tray"
-        case .failure: "exclamationmark.triangle"
-        }
-    }
 }
-
-public extension EStateView where Actions == EmptyView {
-    init(state: EContentState, title: Text, detail: Text? = nil) {
-        self.init(state: state, title: title, detail: detail) { EmptyView() }
-    }
-}
-
 #endif

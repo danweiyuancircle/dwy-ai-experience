@@ -95,36 +95,4 @@ public struct EManagementListStyle: ViewModifier {
             .toggleStyle(.switch).controlSize(.small).buttonStyle(.borderless)
     }
 }
-
-/// 工具任务进度与取消区的通用布局；动作只请求取消，任务生命周期由宿主管理。
-public struct EProgressPanelContent<Actions: View>: View {
-    @Environment(\.eControlTheme) private var theme
-    private let title: Text
-    private let fraction: EProgressFraction?
-    private let hint: Text?
-    private let actions: Actions
-
-    public init(title: Text, fraction: EProgressFraction? = nil, hint: Text? = nil,
-                @ViewBuilder actions: () -> Actions) {
-        self.title = title
-        self.fraction = fraction
-        self.hint = hint
-        self.actions = actions()
-    }
-
-    public var body: some View {
-        VStack(alignment: .leading, spacing: theme.spacing.group) {
-            ETaskProgress(title, fraction: fraction) { EmptyView() }
-                .lineLimit(2).truncationMode(.middle)
-                .help(title)
-            if let hint {
-                hint.font(theme.typography.secondary).foregroundStyle(theme.colors.secondaryText)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            HStack { Spacer(minLength: 0); actions }
-        }
-        .padding(theme.spacing.pageInset)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-    }
-}
 #endif

@@ -81,7 +81,7 @@ public struct EPlayground<ProjectContent: View>: View {
     private var catalog: some View {
         HSplitView {
             VStack(spacing: 0) {
-                ESearchField(resource("Search components"), text: $query, clearTitle: resource("Clear search"))
+                ETextField(resource("Search components"), text: $query, type: .search, clearTitle: Text(resource("Clear search")))
                     .accessibilityIdentifier("playground.catalog.search")
                     .padding(12)
                 List(selection: $selection) {
@@ -352,7 +352,7 @@ extension EPlaygroundLaunch {
 extension EPlaygroundComponent {
     var scenarios: [EPlaygroundScenario] {
         switch self {
-        case .button, .iconAction, .actionGroup: [.normal, .disabled, .busy]
+        case .button, .actionGroup: [.normal, .disabled, .busy]
         case .field: [.normal, .disabled, .invalid]
         case .form: [.normal, .disabled, .busy, .invalid]
         case .picker, .comboBox: [.normal, .disabled, .empty]
@@ -368,37 +368,30 @@ struct EPlaygroundFixture: View {
     @ViewBuilder var body: some View {
         switch component {
         case .button: ButtonExample(bundle: .module, isBusy: scenario == .busy)
-        case .iconAction: IconActionExample(bundle: .module, isBusy: scenario == .busy)
         case .icon: IconExample(bundle: .module)
         case .sheet, .sheetCloseButton: SheetExample(bundle: .module)
         case .popover: PopoverExample()
         case .helpButton: HelpButtonExample(bundle: .module)
         case .loading: LoadingExample(bundle: .module)
-        case .copyAction: CopyActionExample(bundle: .module)
+        case .copyAction: CopyButtonExample(bundle: .module)
         case .shareButton: ShareButtonExample(bundle: .module)
         case .menu: MenuExample(bundle: .module)
         case .statusMenuLayout: StatusMenuLayoutExample()
         case .statusMenuRow: StatusMenuRowExample()
         case .actionGroup: ActionGroupExample(bundle: .module, isBusy: scenario == .busy)
         case .picker: PickerExample(bundle: .module, isEmpty: scenario == .empty)
-        case .switchControl: SwitchExample(bundle: .module)
-        case .checkbox: CheckboxExample(bundle: .module)
-        case .textInput: TextInputExample(bundle: .module)
+        case .toggle: ToggleExample(bundle: .module)
         case .textField: TextFieldExample(bundle: .module)
-        case .secureInput: SecureInputExample(bundle: .module)
-        case .secureField: SecureFieldExample(bundle: .module)
-        case .searchField: SearchFieldExample(bundle: .module)
         case .comboBox: ComboBoxExample(bundle: .module, isEmpty: scenario == .empty)
         case .field: FieldExample(bundle: .module, isInvalid: scenario == .invalid)
-        case .fieldShell: FieldShellExample(bundle: .module)
         case .card: CardExample(bundle: .module)
         case .settingsRow: SettingsRowExample(bundle: .module)
         case .labelValue: LabelValueExample(bundle: .module)
         case .text: TextExample(bundle: .module)
         case .statusBadge: StatusBadgeExample(bundle: .module)
-        case .contentState: ContentStateExample(bundle: .module)
+        case .stateView: StateViewExample(bundle: .module)
         case .toast: ToastExample(bundle: .module)
-        case .taskProgress: TaskProgressExample(bundle: .module)
+        case .progress: ProgressExample(bundle: .module)
         case .form: FormExample(bundle: .module, isBusy: scenario == .busy, isInvalid: scenario == .invalid)
         case .pageHeader: PageHeaderExample()
         case .settingsPage: SettingsPageExample()
@@ -406,7 +399,6 @@ struct EPlaygroundFixture: View {
         case .itemRow: ItemRowExample()
         case .sidebarItem: SidebarItemExample()
         case .applicationIcon: ApplicationIconExample()
-        case .progressPanelContent: ProgressPanelContentExample()
         case .reorderableList: ReorderableListExample()
         case .managementListStyle: ManagementListStyleExample()
         }

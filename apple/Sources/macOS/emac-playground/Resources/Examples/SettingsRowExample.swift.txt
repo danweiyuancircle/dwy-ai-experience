@@ -12,10 +12,10 @@ struct SettingsRowExample: View {
     }
 
     var body: some View {
-        ESettingsRow(resource("Background work"), detail: resource("This long explanation wraps and the control moves below the title when space is limited")) {
-            ESwitch(resource("Enabled"), isOn: $enabled).labelsHidden()
-                .accessibilityIdentifier("playground.designkit.mac.settings-row.control")
-        }
+        ESettingsRow(resource("Background work"),
+                     detail: resource("This long explanation wraps and the control moves below the title when space is limited"),
+                     isOn: $enabled)
+            .accessibilityIdentifier("playground.designkit.mac.settings-row.control")
     }
 
     private func resource(_ value: String.LocalizationValue) -> LocalizedStringResource {

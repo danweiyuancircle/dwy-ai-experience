@@ -1,108 +1,66 @@
 #if os(macOS)
 import SwiftUI
 
-/// 原生编辑器与附属操作的字段外壳。内容可增长，焦点、输入法和编辑器配置仍由调用方拥有。
-/// 已经使用 ETextField/ESecureField 的内容不要再套此壳，以免重复内边距。
-public struct EFieldShell<Content: View>: View {
-    private let isSearch: Bool
-    private let content: Content
-
-    /// 搜索场景使用主题 searchHeight；普通单行字段使用 fieldHeight，不固定裁剪内容。
-    public init(isSearch: Bool = false, @ViewBuilder content: () -> Content) {
-        self.isSearch = isSearch
-        self.content = content()
-    }
-
-    public var body: some View {
-        content.modifier(EFieldChrome(isSearch: isSearch))
-    }
-}
-
-/// 供组合字段使用的原生编辑器。外壳、焦点和输入校验由宿主提供。
-public struct ETextInput: View {
+/// 统一文本、密码和搜索输入。前后操作放在同一个字段内，焦点、提交和校验由宿主管理。
+public struct ETextField<Leading: View, Trailing: View>: View {
+    @Environment(\.eControlTheme) private var theme
     private let title: Text
     @Binding private var text: String
+    private let type: ETextFieldType
+    private let prompt: Text?
+    private let isInvalid: Bool
     private let axis: Axis
+    private let clearTitle: Text?
+    private let leading: Leading
+    private let trailing: Trailing
 
-    public init(_ title: Text, text: Binding<String>, axis: Axis = .horizontal) {
+    /// 默认使用单行输入。搜索清除仅清空绑定，密码始终使用原生安全编辑器。
+    public init(_ title: LocalizedStringResource, text: Binding<String>, type: ETextFieldType = .text,
+                prompt: Text? = nil, isInvalid: Bool = false, axis: Axis = .horizontal, clearTitle: Text? = nil,
+                @ViewBuilder leading: () -> Leading = { EmptyView() },
+                @ViewBuilder trailing: () -> Trailing = { EmptyView() }) {
+        self.init(Text(title), text: text, type: type, prompt: prompt, isInvalid: isInvalid, axis: axis,
+                  clearTitle: clearTitle, leading: leading, trailing: trailing)
+    }
+
+    /// 已解析的标题可显式传 Text。axis 只对普通文本生效，clearTitle 只用于搜索。
+    public init(_ title: Text, text: Binding<String>, type: ETextFieldType = .text,
+                prompt: Text? = nil, isInvalid: Bool = false, axis: Axis = .horizontal, clearTitle: Text? = nil,
+                @ViewBuilder leading: () -> Leading = { EmptyView() },
+                @ViewBuilder trailing: () -> Trailing = { EmptyView() }) {
         self.title = title
-        self._text = text
+        _text = text
+        self.type = type
+        self.prompt = prompt
+        self.isInvalid = isInvalid
         self.axis = axis
+        self.clearTitle = clearTitle
+        self.leading = leading()
+        self.trailing = trailing()
     }
 
     public var body: some View {
-        Group {
-            if axis == .vertical {
-                TextField(text: $text, axis: .vertical) { title }
-            } else {
-                TextField(text: $text) { title }
+        HStack(spacing: theme.spacing.fieldLabel) {
+            leading
+            if type == .search {
+                Image(systemName: "magnifyingglass").foregroundStyle(.secondary).accessibilityHidden(true)
             }
+            if type == .password {
+                SecureField(text: $text, prompt: prompt) { title }
+            } else if type == .text && axis == .vertical {
+                TextField(text: $text, prompt: prompt, axis: .vertical) { title }
+            } else {
+                TextField(text: $text, prompt: prompt) { title }
+            }
+            if type == .search && !text.isEmpty {
+                EButton(clearTitle ?? Text("shortcuts.clear", tableName: "Workflow", bundle: .module), iconOnly: true, action: { text = "" }) {
+                    EIcon(systemName: "xmark.circle.fill")
+                }
+            }
+            trailing
         }
         .textFieldStyle(.plain)
-    }
-}
-
-/// 供组合字段使用的安全编辑器。调用方配置 AutoFill、焦点和提交行为。
-public struct ESecureInput: View {
-    private let title: Text
-    @Binding private var text: String
-
-    public init(_ title: Text, text: Binding<String>) {
-        self.title = title
-        self._text = text
-    }
-
-    public var body: some View {
-        SecureField(text: $text) { title }.textFieldStyle(.plain)
-    }
-}
-
-/// 原生文本框。垂直输入的行数、焦点和内容校验由调用方管理。
-public struct ETextField: View {
-    private let title: Text
-    @Binding private var text: String
-    private let axis: Axis
-
-    public init(_ title: LocalizedStringResource, text: Binding<String>) {
-        self.init(Text(title), text: text)
-    }
-
-    public init(_ title: LocalizedStringResource, text: Binding<String>, axis: Axis) {
-        self.init(Text(title), text: text, axis: axis)
-    }
-
-    /// Text 保留调用方的 bundle、插值及 verbatim 语义。
-    public init(_ title: Text, text: Binding<String>) {
-        self.init(title, text: text, axis: .horizontal)
-    }
-
-    public init(_ title: Text, text: Binding<String>, axis: Axis) {
-        self.title = title
-        self._text = text
-        self.axis = axis
-    }
-
-    public var body: some View {
-        EFieldShell { ETextInput(title, text: $text, axis: axis) }
-    }
-}
-
-/// 原生安全输入，密码仅通过绑定回写，库不记录或转成普通文本展示。
-public struct ESecureField: View {
-    private let title: Text
-    @Binding private var text: String
-
-    public init(_ title: LocalizedStringResource, text: Binding<String>) {
-        self.init(Text(title), text: text)
-    }
-
-    public init(_ title: Text, text: Binding<String>) {
-        self.title = title
-        self._text = text
-    }
-
-    public var body: some View {
-        EFieldShell { ESecureInput(title, text: $text) }
+        .modifier(EFieldChrome(isSearch: type == .search, isInvalid: isInvalid))
     }
 }
 
@@ -143,60 +101,35 @@ public struct EField<Content: View>: View {
     }
 }
 
-/// 搜索输入仅即时回写绑定，清空不等于提交或删除历史。
-public struct ESearchField: View {
-    @Environment(\.eControlTheme) private var theme
-    private let title: Text
-    private let clearTitle: Text
-    @Binding private var text: String
-
-    public init(_ title: LocalizedStringResource, text: Binding<String>, clearTitle: LocalizedStringResource) {
-        self.init(Text(title), text: text, clearTitle: Text(clearTitle))
-    }
-
-    public init(_ title: Text, text: Binding<String>, clearTitle: Text) {
-        self.title = title
-        self._text = text
-        self.clearTitle = clearTitle
-    }
-
-    public var body: some View {
-        EFieldShell(isSearch: true) {
-            HStack(spacing: theme.spacing.fieldLabel) {
-                Image(systemName: "magnifyingglass").foregroundStyle(.secondary).accessibilityHidden(true)
-                TextField(text: $text) { title }.textFieldStyle(.plain)
-                if !text.isEmpty {
-                    Button { text = "" } label: {
-                        Image(systemName: "xmark.circle.fill")
-                    }
-                    .accessibilityLabel(clearTitle)
-                    .help(clearTitle)
-                    .buttonStyle(.borderless)
-                }
-            }
-        }
-    }
-}
-
 /// 可滚动表单正文和保持可达的右对齐动作；不注册 Enter/Esc 或执行业务校验。
 public struct EForm<Content: View, Actions: View>: View {
     @Environment(\.eControlTheme) private var theme
+    private let style: EFormStyle
     private let content: Content
     private let actions: Actions
 
-    public init(@ViewBuilder content: () -> Content, @ViewBuilder actions: () -> Actions) {
+    public init(style: EFormStyle = .plain, @ViewBuilder content: () -> Content,
+                @ViewBuilder actions: () -> Actions = { EmptyView() }) {
+        self.style = style
         self.content = content()
         self.actions = actions()
     }
 
     public var body: some View {
         VStack(spacing: theme.spacing.group) {
-            ScrollView {
-                VStack(alignment: .leading, spacing: theme.spacing.formRow) { content }
-                    .frame(maxWidth: .infinity, alignment: .leading)
+            switch style {
+            case .grouped:
+                Form { content }.formStyle(.grouped)
+            case .plain:
+                ScrollView {
+                    VStack(alignment: .leading, spacing: theme.spacing.formRow) { content }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
             }
-            Divider()
-            HStack { Spacer(minLength: 0); actions }
+            if Actions.self != EmptyView.self {
+                Divider()
+                HStack { Spacer(minLength: 0); actions }
+            }
         }
     }
 }

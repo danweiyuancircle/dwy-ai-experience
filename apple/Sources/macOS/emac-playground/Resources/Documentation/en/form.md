@@ -9,6 +9,7 @@ Package: 0.11.0
 Keep form content scrollable while its action area remains reachable.
 
 ## Capabilities
+- Usage — Use style: .grouped for system groups. Actions are optional.
 - Content plus actions — two slots: fields on top, action buttons below.
 - Group spacing — spacing comes from the theme group role.
 - State owned by caller — validation and submit state are passed in by the host.

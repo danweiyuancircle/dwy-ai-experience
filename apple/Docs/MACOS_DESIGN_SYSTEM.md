@@ -84,9 +84,9 @@
 目前公共库已写入：
 
 - `apple/Sources/macOS/emac-ui/Design/EControlTheme.swift`：主题、场景、输入外壳。
-- `apple/Sources/macOS/emac-ui/Design/EButtons.swift`：EButton、EIconAction、EActionGroup。
-- `apple/Sources/macOS/emac-ui/Design/ESelectionControls.swift`：EMenu、EPicker、ESwitch。
-- `apple/Sources/macOS/emac-ui/Design/EFields.swift`：ETextField、ESecureField、ESearchField、EField。
+- `apple/Sources/macOS/emac-ui/Design/EButtons.swift`：EButton、EActionGroup。
+- `apple/Sources/macOS/emac-ui/Design/ESelectionControls.swift`：EMenu、EPicker、EToggle。
+- `apple/Sources/macOS/emac-ui/Design/EFields.swift`：ETextField、EField。
 - `apple/Sources/macOS/emac-ui/Design/EComboBox.swift`：建议下拉与输入法键盘守卫。
 
 业务示例用于说明来源；组件接口和实际行为以应用锁定的 EMacUI 版本为准。
@@ -125,7 +125,9 @@
 
 ## 纯图标按钮尺寸
 
-同一组操作使用相同的 EIconAction 位置和主题。内容区按钮固定为 iconSide 正方形，SF Symbol 在 iconGlyph 正方形内居中等比缩放。自绘标题区（例如标签旁的新增、弹窗标题行）的纯图标操作统一使用 toolbar 位置，默认圆底 26 × 26 pt、符号框 13 × 13 pt。关闭、新增和帮助按钮直接继承 chromeIconSide 和 toolbarGlyph，页面无需指定尺寸或 controlSize。符号最长边对齐，短边保留原比例。自定义图像使用可缩放的 Image，保留按钮的操作名称与危险角色。
+普通操作默认透明。执行操作统一用 `EButton`，默认显示文字，传 `systemImage` 显示图文，再传 `iconOnly: true` 仅显示图标，弹出操作菜单用 `EMenu`。按钮和菜单共享圆角矩形反馈，只高亮当前操作。macOS 悬停浅亮、按下加深，iOS 触控区域至少 44 × 44 pt。持续选中使用 `.eActionSelected(_:)`，业务层无需指定位置、底色或按压样式。
+
+纯图标菜单与按钮共用主题边长和符号槽。标题栏整组继承同一尺寸，关闭用 `ESheetCloseButton`，帮助用 `EHelpButton`，无需逐个指定样式。
 
 ## Liquid Glass 的使用位置
 

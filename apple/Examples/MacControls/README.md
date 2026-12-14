@@ -18,6 +18,6 @@
 
 每个页面或窗口用 `@State private var toast = EToastCenter()` 持有状态，在根视图挂载一次 `.eToast(toast)`。调用 `toast.show("已复制")` 或 `toast.show("已删除", systemImage: "trash")`，动态原文用 `toast.show(verbatim: text)`。支持 `.neutral`（默认）、`.success`、`.warning`、`.error`。图标可替换为 SF Symbol，颜色跟随状态。新消息替换旧消息，重新计时两秒。VoiceOver 下保留提示。持续信息和操作由页面提供。
 
-任务进度必须先通过 `EProgressFraction` 校验，非法外部值由业务转成错误，不显示伪造百分比。
+任务进度必须先通过 `EProgressValue` 校验，非法外部值由业务转成错误，不显示伪造百分比。
 
 当前定向测试覆盖原生配置、输入/提交/失焦边界、候选稳定性、长文案、四种外观的静态品牌对比、进度边界、提示生命周期策略与带插值的独立资源bundle/locale。macOS 26 运行、真实 VoiceOver、输入法、屏幕边缘、颜色合成与完整示例 GUI 验收仍需单独记录。

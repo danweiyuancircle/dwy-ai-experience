@@ -60,7 +60,7 @@ public struct EBusinessSettingsPanel: View {
             }
             VStack(spacing: 0) {
                 if let onClose {
-                    EMacBusinessSheetHeader(onClose: onClose)
+                    EBusinessSheetHeader(onClose: onClose)
                 }
                 if let section {
                     ESettingsPage {

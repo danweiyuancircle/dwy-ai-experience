@@ -41,7 +41,7 @@ public struct EPopover<Trigger: View, Content: View>: View {
     }
 }
 
-public extension EPopover where Trigger == EIconAction<Image> {
+public extension EPopover where Trigger == EButton<EIcon> {
     /// Uses a themed icon button. `title` supplies its accessible name.
     /// SwiftUI respects `arrowEdge` on iOS 18.1 and later.
     init(
@@ -56,7 +56,7 @@ public extension EPopover where Trigger == EIconAction<Image> {
         self.init(
             isPresented: isPresented, attachmentAnchor: attachmentAnchor, arrowEdge: arrowEdge,
             compactAdaptation: compactAdaptation,
-            trigger: { EIconAction(title, systemImage: systemImage, action: $0) }, content: content
+            trigger: { EButton(title, systemImage: systemImage, iconOnly: true, action: $0) }, content: content
         )
     }
 }

@@ -36,12 +36,12 @@ struct MacControlsGallery: App {
                     },
                     EBusinessSettingsSection(id: "shortcuts", title: Text("Shortcuts", bundle: .module), systemImage: "keyboard") {
                         EBusinessSettingsGroup {
-                            EBusinessInfoRow(title: Text("Settings", bundle: .module), value: Text(verbatim: "⌘,"))
+                            ESettingsRow(Text("Settings", bundle: .module), value: Text(verbatim: "⌘,"))
                         }
                     },
                     EBusinessSettingsSection(id: "about", title: Text("About", bundle: .module), systemImage: "info.circle") {
                         EBusinessSettingsGroup {
-                            EBusinessInfoRow(title: Text("Component library", bundle: .module), value: Text(verbatim: "EMacUI"))
+                            ESettingsRow(Text("Component library", bundle: .module), value: Text(verbatim: "EMacUI"))
                         }
                     }
                 ], onClose: { showsSettings = false })

@@ -7,7 +7,7 @@ import XCTest
 @MainActor
 final class MacFoundationComponentsTests: XCTestCase {
     func testTaskActionsSitBelowTheProgress() {
-        let view = ETaskProgress("Loading") {
+        let view = EProgress("Loading") {
             Color.clear.frame(width: 180, height: 70)
         }
         let size = NSHostingView(rootView: view).fittingSize
@@ -20,18 +20,20 @@ final class MacFoundationComponentsTests: XCTestCase {
         theme.iconSide = 30
         theme.iconGlyph = 15
         for name in ["pencil", "trash", "info.circle", "plus", "xmark"] {
-            let button = EIconAction("Action", systemImage: name) {}.eControlTheme(theme)
+            let button = EButton("Action", systemImage: name, iconOnly: true) {}.eControlTheme(theme)
             XCTAssertEqual(NSHostingView(rootView: button).fittingSize, CGSize(width: 30, height: 30))
-            XCTAssertEqual(NSHostingView(rootView: button.eIconActionStyle(.inline)).fittingSize,
+            XCTAssertEqual(NSHostingView(rootView: EMenu("Action", systemImage: name) { Button("Choose") {} }.eControlTheme(theme)).fittingSize,
                            CGSize(width: 30, height: 30))
             let icon = EIcon(systemName: name).eControlTheme(theme)
             XCTAssertEqual(NSHostingView(rootView: icon).fittingSize, CGSize(width: 15, height: 15))
         }
-        let add = EIconAction("Add", systemImage: "plus") {}.eControlPlacement(.toolbar)
+        let add = EButton("Add", systemImage: "plus", iconOnly: true) {}.eControlPlacement(.toolbar)
         XCTAssertEqual(NSHostingView(rootView: add).fittingSize, CGSize(width: 26, height: 26))
-        let close = ESheetCloseButton(Text("Close")) {}.eControlTheme(theme)
-        XCTAssertEqual(NSHostingView(rootView: close).fittingSize,
-                       CGSize(width: theme.chromeIconSide, height: theme.chromeIconSide))
+        for placement in [EControlPlacement.content, .toolbar] {
+            let close = ESheetCloseButton(Text("Close")) {}.eControlPlacement(placement).eControlTheme(theme)
+            let add = EButton("Add", systemImage: "plus", iconOnly: true) {}.eControlPlacement(placement).eControlTheme(theme)
+            XCTAssertEqual(NSHostingView(rootView: close).fittingSize, NSHostingView(rootView: add).fittingSize)
+        }
     }
 
     func testSymbolInkFitsTheSameSquareWithoutStretching() throws {
@@ -39,7 +41,7 @@ final class MacFoundationComponentsTests: XCTestCase {
         for placement in [EControlPlacement.content, .toolbar] {
             let glyphSide = placement == .toolbar ? theme.toolbarGlyph : theme.iconGlyph
             for name in ["pencil", "trash", "info.circle", "plus", "xmark"] {
-                let icon = EIconAction(Text("Action"), action: {}) {
+                let icon = EButton(Text("Action"), iconOnly: true, action: {}) {
                     EIcon(systemName: name).foregroundStyle(.red)
                 }.eControlPlacement(placement).eControlTheme(theme)
                     .environment(\.colorScheme, .light)
@@ -76,9 +78,9 @@ final class MacFoundationComponentsTests: XCTestCase {
         _ = EButton("Refresh") { await Task.yield() }
         _ = EButton("Refresh", systemImage: "arrow.clockwise") { await Task.yield() }
         _ = EButton(emphasis: .primary, action: { await Task.yield() }) { Text("Sync") }
-        _ = EIconAction("Refresh", systemImage: "arrow.clockwise") {}
-        _ = EIconAction("Refresh", systemImage: "arrow.clockwise") { await Task.yield() }
-        _ = EIconAction(Text("Refresh"), action: { await Task.yield() }) { Image(systemName: "arrow.clockwise") }
+        _ = EButton("Refresh", systemImage: "arrow.clockwise", iconOnly: true) {}
+        _ = EButton("Refresh", systemImage: "arrow.clockwise", iconOnly: true) { await Task.yield() }
+        _ = EButton(Text("Refresh"), iconOnly: true, action: { await Task.yield() }) { Image(systemName: "arrow.clockwise") }
     }
 
     func testShareAndCopyActionsBuildFromPublicAPI() {
@@ -86,7 +88,7 @@ final class MacFoundationComponentsTests: XCTestCase {
         let views: [NSView] = [
             NSHostingView(rootView: EShareButton("Share", url: URL(string: "https://example.com")!)),
             NSHostingView(rootView: EShareButton("Share logs", file: file, emphasis: .primary)),
-            NSHostingView(rootView: ECopyAction("value", title: "Copy", confirmation: "Copied")),
+            NSHostingView(rootView: ECopyButton("value", title: "Copy", confirmation: "Copied")),
         ]
         for view in views { XCTAssertGreaterThan(view.fittingSize.width, 0) }
     }
@@ -150,11 +152,11 @@ final class MacFoundationComponentsTests: XCTestCase {
 
     func testProgressRejectsInvalidExternalValuesInsteadOfClamping() {
         for value in [Double.nan, .infinity, -.infinity, -0.01, 1.01] {
-            XCTAssertNil(EProgressFraction(value))
+            XCTAssertNil(EProgressValue(value))
         }
-        XCTAssertEqual(EProgressFraction(0)?.value, 0)
-        XCTAssertEqual(EProgressFraction(1)?.value, 1)
-        XCTAssertEqual(EProgressFraction(0.4)?.value, 0.4)
+        XCTAssertEqual(EProgressValue(0)?.fraction, 0)
+        XCTAssertEqual(EProgressValue(1)?.fraction, 1)
+        XCTAssertEqual(EProgressValue(0.4)?.fraction, 0.4)
     }
 
     func testDensityPreservesBrandAndType() {
@@ -283,14 +285,14 @@ final class MacFoundationComponentsTests: XCTestCase {
         let host = NSHostingView(rootView: VStack {
             ECard {
                 ESettingsRow("A long localized setting title", detail: "Description can wrap across lines") {
-                    ESwitch("Enabled", isOn: .constant(true))
+                    EToggle("Enabled", isOn: .constant(true))
                 }
                 ELabelValue("Value", value: Text(verbatim: "User original text"))
             }
             EStatusBadge("Failure", tone: .error)
-            EContentState(.empty, title: "Empty") { EButton("Add") {} }
-            ETaskProgress("Transferring", fraction: EProgressFraction(0.4)) { EButton("Cancel") {} }
-            ECheckbox("Remember", isOn: .constant(false))
+            EStateView(.empty, title: "Empty") { EButton("Add") {} }
+            EProgress("Transferring", progress: 0.4) { EButton("Cancel") {} }
+            EToggle("Remember", isOn: .constant(false), style: .checkbox)
         }.frame(width: 280))
         let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 280, height: 1000),
                               styleMask: [.titled], backing: .buffered, defer: false)

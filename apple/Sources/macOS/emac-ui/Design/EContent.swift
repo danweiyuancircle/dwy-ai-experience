@@ -21,47 +21,119 @@ public struct ECard<Content: View>: View {
     }
 }
 
-/// 设置行的说明与原生控件槽，宽度不足时纵向排列，不固定整行高度。
-public struct ESettingsRow<Control: View>: View {
+/// 设置行按尾部内容选择交互。仅 action 让整行可点击，其他控件保留自己的焦点。
+public struct ESettingsRow<Label: View, Control: View>: View {
     @Environment(\.eControlTheme) private var theme
-    private let title: Text
+    private let label: Label
     private let detail: Text?
-    private let control: Control
-
-    public init(_ title: LocalizedStringResource, detail: LocalizedStringResource? = nil,
-                @ViewBuilder control: () -> Control) {
-        self.init(Text(title), detail: detail.map { Text($0) }, control: control)
+    private enum Accessory {
+        case custom(Control, Text?)
+        case value(Text)
+        case toggle(Text, Binding<Bool>)
+        case navigation(() -> Void)
     }
+    private let trailing: Accessory
+    private let systemImage: String?
 
-    public init(_ title: Text, detail: Text? = nil, @ViewBuilder control: () -> Control) {
-        self.title = title
+    private init(label: Label, systemImage: String?, detail: Text?, trailing: Accessory) {
+        self.label = label
+        self.systemImage = systemImage
         self.detail = detail
-        self.control = control()
+        self.trailing = trailing
     }
 
-    private var label: some View {
-        VStack(alignment: .leading, spacing: theme.spacing.inline) {
-            title.font(theme.typography.body).foregroundStyle(theme.colors.text)
-            if let detail {
-                detail.font(theme.typography.secondary).foregroundStyle(theme.colors.secondaryText)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        }
+    /// 自定义标题和控件时，由调用方提供控件的可访问名称。
+    public init(detail: Text? = nil, @ViewBuilder label: () -> Label, @ViewBuilder control: () -> Control) {
+        self.init(label: label(), systemImage: nil, detail: detail, trailing: .custom(control(), nil))
+    }
+
+    public init(_ title: Text, systemImage: String? = nil, detail: Text? = nil,
+                @ViewBuilder control: () -> Control) where Label == Text {
+        self.init(label: title, systemImage: systemImage, detail: detail, trailing: .custom(control(), title))
+    }
+
+    public init(_ title: LocalizedStringResource, systemImage: String? = nil, detail: LocalizedStringResource? = nil,
+                @ViewBuilder control: () -> Control) where Label == Text {
+        self.init(Text(title), systemImage: systemImage, detail: detail.map { Text($0) }, control: control)
+    }
+
+    public init(_ title: LocalizedStringResource, systemImage: String? = nil, detail: LocalizedStringResource? = nil,
+                value: Text) where Label == Text, Control == EmptyView {
+        self.init(Text(title), systemImage: systemImage, detail: detail.map { Text($0) }, value: value)
+    }
+
+    public init(_ title: LocalizedStringResource, systemImage: String? = nil, detail: LocalizedStringResource? = nil,
+                isOn: Binding<Bool>) where Label == Text, Control == EmptyView {
+        self.init(Text(title), systemImage: systemImage, detail: detail.map { Text($0) }, isOn: isOn)
+    }
+
+    public init(_ title: LocalizedStringResource, systemImage: String? = nil, detail: LocalizedStringResource? = nil,
+                action: @escaping () -> Void) where Label == Text, Control == EmptyView {
+        self.init(Text(title), systemImage: systemImage, detail: detail.map { Text($0) }, action: action)
+    }
+
+    /// 只读值允许选择和复制。
+    public init(_ title: Text, systemImage: String? = nil, detail: Text? = nil, value: Text)
+    where Label == Text, Control == EmptyView {
+        self.init(label: title, systemImage: systemImage, detail: detail, trailing: .value(value))
+    }
+
+    public init(_ title: Text, systemImage: String? = nil, detail: Text? = nil, isOn: Binding<Bool>)
+    where Label == Text, Control == EmptyView {
+        self.init(label: title, systemImage: systemImage, detail: detail, trailing: .toggle(title, isOn))
+    }
+
+    /// 打开二级页面或面板，不能在按钮中再嵌入交互控件。
+    public init(_ title: Text, systemImage: String? = nil, detail: Text? = nil, action: @escaping () -> Void)
+    where Label == Text, Control == EmptyView {
+        self.init(label: title, systemImage: systemImage, detail: detail, trailing: .navigation(action))
     }
 
     public var body: some View {
+        if case .navigation(let action) = trailing {
+            EButton(emphasis: .plain, action: action) { row.contentShape(Rectangle()) }
+        } else {
+            row.accessibilityElement(children: .contain)
+        }
+    }
+
+    private var row: some View {
         ViewThatFits(in: .horizontal) {
             HStack(spacing: theme.spacing.group) {
-                label
+                heading
                 Spacer(minLength: theme.spacing.group)
-                control.accessibilityLabel(title)
+                accessory
             }
-            VStack(alignment: .leading, spacing: theme.spacing.formRow) {
-                label
-                control.accessibilityLabel(title)
+            VStack(alignment: .leading, spacing: theme.spacing.formRow) { heading; accessory }
+        }
+        .frame(minHeight: theme.fieldHeight)
+    }
+
+    @ViewBuilder private var accessory: some View {
+        switch trailing {
+        case .navigation:
+            Image(systemName: "chevron.forward").font(theme.typography.secondary)
+                .foregroundStyle(.secondary).accessibilityHidden(true)
+        case .value(let value):
+            value.foregroundStyle(.secondary).textSelection(.enabled)
+        case .toggle(let title, let isOn):
+            EToggle(title, isOn: isOn).labelsHidden().controlSize(.small).fixedSize()
+        case .custom(let control, let title):
+            if let title { control.accessibilityLabel(title) } else { control }
+        }
+    }
+
+    private var heading: some View {
+        HStack(spacing: theme.spacing.group) {
+            if let systemImage {
+                Image(systemName: systemImage).foregroundStyle(.secondary).accessibilityHidden(true)
+            }
+            VStack(alignment: .leading, spacing: theme.spacing.inline) {
+                label.font(theme.typography.body)
+                detail?.font(theme.typography.secondary).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .accessibilityElement(children: .contain)
     }
 }
 
@@ -71,16 +143,12 @@ public struct ELabelValue: View {
     private let value: Text
     private let presentation: ELabelValuePresentation
 
-    public init(_ title: LocalizedStringResource, value: Text) {
-        self.init(Text(title), value: value)
+    public init(_ title: LocalizedStringResource, value: Text, presentation: ELabelValuePresentation = .standard) {
+        self.init(Text(title), value: value, presentation: presentation)
     }
 
     /// 已解析应用文案或原文通过 Text 保留其本地化语义。
-    public init(_ title: Text, value: Text) {
-        self.init(title, value: value, presentation: .standard)
-    }
-
-    public init(_ title: Text, value: Text, presentation: ELabelValuePresentation) {
+    public init(_ title: Text, value: Text, presentation: ELabelValuePresentation = .standard) {
         self.title = title
         self.value = value
         self.presentation = presentation
@@ -132,25 +200,22 @@ public struct EStatusBadge: View {
     }
 }
 
-/// 内容状态由业务显式指定，不以空数组推断加载或失败。
-public enum EContentPhase: Sendable { case idle, loading, empty, failure, success }
-
 /// 首屏加载、空态与错误共用的展示组合；动作由调用方提供，不隐式启动或重试任务。
-public struct EContentState<Actions: View>: View {
+public struct EStateView<Actions: View>: View {
     @Environment(\.eControlTheme) private var theme
-    private let phase: EContentPhase
+    private let phase: EContentState
     private let title: Text
     private let detail: Text?
     private let actions: Actions
     private let systemImage: String?
 
-    public init(_ phase: EContentPhase, title: LocalizedStringResource,
-                detail: LocalizedStringResource? = nil, systemImage: String? = nil, @ViewBuilder actions: () -> Actions) {
+    public init(_ phase: EContentState, title: LocalizedStringResource,
+                detail: LocalizedStringResource? = nil, systemImage: String? = nil, @ViewBuilder actions: () -> Actions = { EmptyView() }) {
         self.init(phase, title: Text(title), detail: detail.map { Text($0) }, systemImage: systemImage, actions: actions)
     }
 
-    public init(_ phase: EContentPhase, title: Text, detail: Text? = nil, systemImage: String? = nil,
-                @ViewBuilder actions: () -> Actions) {
+    public init(_ phase: EContentState, title: Text, detail: Text? = nil, systemImage: String? = nil,
+                @ViewBuilder actions: () -> Actions = { EmptyView() }) {
         self.phase = phase
         self.title = title
         self.detail = detail
@@ -163,7 +228,7 @@ public struct EContentState<Actions: View>: View {
             if phase == .loading {
                 ProgressView().accessibilityHidden(true)
             } else {
-                Image(systemName: systemImage ?? (phase == .failure ? "exclamationmark.triangle" : phase == .success ? "checkmark.circle" : "tray"))
+                Image(systemName: systemImage ?? phase.symbol)
                     .foregroundStyle(phase == .failure ? theme.colors.danger : theme.colors.secondaryText)
                     .accessibilityHidden(true)
             }
@@ -177,13 +242,6 @@ public struct EContentState<Actions: View>: View {
         .padding(theme.spacing.pageInset)
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .contain)
-    }
-}
-
-extension EContentState where Actions == EmptyView {
-    public init(_ phase: EContentPhase, title: LocalizedStringResource,
-                detail: LocalizedStringResource? = nil) {
-        self.init(phase, title: title, detail: detail) { EmptyView() }
     }
 }
 #endif

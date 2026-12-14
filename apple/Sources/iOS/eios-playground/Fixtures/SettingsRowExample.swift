@@ -7,11 +7,7 @@ struct SettingsRowExample: View {
     @State private var enabled = true
 
     var body: some View {
-        ESettingsRow(detail: Text("Changes remain local to this demonstration")) {
-            Text("Preference")
-        } content: {
-            ESwitch(isOn: $enabled) { Text("Enabled") }
-        }
+        ESettingsRow(Text("Preference"), detail: Text("Changes remain local to this demonstration"), isOn: $enabled)
     }
 }
 #endif

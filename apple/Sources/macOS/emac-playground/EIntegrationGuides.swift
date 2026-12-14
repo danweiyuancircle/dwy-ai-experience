@@ -73,7 +73,7 @@ struct EIntegrationGuides: View {
         let filtered = guides.filter { $0.matches(search) }
         return VStack(alignment: .leading, spacing: theme.spacing.group) {
             EPageHeader(title: Text("Integration guides", bundle: .module))
-            ESearchField(Text("Search guides and examples", bundle: .module), text: $query,
+            ETextField(Text("Search guides and examples", bundle: .module), text: $query, type: .search,
                          clearTitle: Text("Clear search", bundle: .module))
             if filtered.isEmpty {
                 ContentUnavailableView {

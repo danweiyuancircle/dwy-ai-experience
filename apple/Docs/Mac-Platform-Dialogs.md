@@ -6,7 +6,7 @@
 
 `EAlert` 接受宿主已解析的标题、说明与操作数组，返回原生 `NSApplication.ModalResponse`。按钮顺序不变；`.destructive` 不绑定 Return，`.cancel` 使用 Escape。表单内容放 `accessoryView`，校验通过 `setActionEnabled(_:at:)` 更新，密码在对话框结束后由宿主清空。
 
-SwiftUI 错误弹框使用 `.modifier(EErrorAlert(title:message:dismissTitle:))`。传入非 nil 消息后显示原生弹框，关闭时清空绑定，重试由业务另行发起。
+SwiftUI 错误弹框使用 `.eAlert(_:error:dismissTitle:)`。传入非 nil 消息后显示原生弹框，关闭时清空绑定，重试由业务另行发起。
 
 ## 模态弹框与侧栏
 

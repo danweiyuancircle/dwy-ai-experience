@@ -4,19 +4,19 @@
 
 ## 按钮着色
 
-悬浮在内容上方的一组操作才使用 floating。组内次要 EButton / EIconAction 使用原生中性玻璃，主要操作可用 glassProminent，危险角色保留 danger 语义色。实际主题与材质下须核对图标对比度。适用范围见 [共享组件规格](./COMPONENT_SPECIFICATIONS.md#liquid-glass-的适用范围)。
+悬浮在内容上方的一组操作才使用 floating。组内显式 secondary 的 EButton 使用原生中性玻璃，普通操作继续透明，主要操作可用 glassProminent，危险角色保留 danger 语义色。实际主题与材质下须核对图标对比度。适用范围见 [共享组件规格](./COMPONENT_SPECIFICATIONS.md#liquid-glass-的适用范围)。
 
 带取消和确认按钮的对话框，打开上下文帮助文档时优先采用系统帮助按钮，放在底部与操作按钮相对的一侧。需要独立关闭入口时，采用与宿主相称的标准控件，保留可访问名称和 Esc 语义。紧凑布局应分别核对可见外形与点击范围。[Apple HIG · Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons#Help-buttons)
 
 ## 当前接口示例
 
 - 字段或操作旁的简短说明使用 `EHelpButton(_:message:)`。按钮负责锚定 popover，包含它的 sheet 保持打开。
-- 行内使用 `ELoading()` 或 `ELoading(Text("正在读取…"))`。局部遮罩用 `.eLoading(isLoading, title: title)`，窗口独占任务在窗口根节点加 `scope: .window`。可传 `progress: 0.65` 和 `onCancel`。任务结束或取消清理完成后由宿主复位。已有弹窗内嵌 `ELoading(title)`，避免叠加弹窗。
-- 破坏性变更：已移除独立的窗口加载组件和修饰符。升级时将原展示绑定改为布尔值，使用 `.eLoading(isLoading, title: title, scope: .window, progress: fraction?.value, onCancel: cancel)`。
+- 行内使用 `ELoading()` 或 `ELoading(Text("正在读取…"))`。局部遮罩用 `.eLoading(isLoading, title: title)`，窗口独占任务在窗口根节点加 `scope: .window`。等待可传 `onCancel`，任务进度单独使用 `EProgress` 或 `.eProgress`。任务结束或取消清理完成后由宿主复位。已有弹窗内嵌 `ELoading(title)`，避免叠加弹窗。
+- 破坏性变更：已移除独立的窗口加载组件和修饰符。升级时将原展示绑定改为布尔值，使用 `.eProgress(isLoading, title: title, scope: .window, progress: ratio, onCancel: cancel)`。
 
 ### 可选菜单图标（0.8.0-beta.5）
 
-EMenu 继续接受原生 Button / Toggle / Section / Menu：选项用 Text 表示纯文字，用 Label 表示图文。组件在原生 Menu 上设置 titleAndIcon 默认策略，兼容 macOS 27 的菜单图标默认隐藏行为；不为纯文字补默认图标。触发器的 Label / Text 由调用方独立提供，需要纯图标触发器时在 label 闭包内对 Label 使用 iconOnly。
+EMenu 继续接受原生 Button / Toggle / Section / Menu：选项用 Text 表示纯文字，用 Label 表示图文。组件在原生 Menu 上设置 titleAndIcon 默认策略，兼容 macOS 27 的菜单图标默认隐藏行为；不为纯文字补默认图标。触发器的 Label / Text 由调用方独立提供，纯图标触发器直接使用 `EMenu(_:systemImage:content:)`。
 
 EPicker 仅在 menu 分支使用图文策略，原生 tag、选中勾号、禁用与 Binding 保留；带图标选项的闭合选中值也遵循原生展示。segmented 分支不变。实际示例位于 `apple/Sources/macOS/edesign-kit-mac-playground/Fixtures/MenuExample.swift` 与 `apple/Sources/macOS/edesign-kit-mac-playground/Fixtures/PickerExample.swift`。
 
@@ -42,10 +42,10 @@ struct ControlsExample: View {
                 Text("标准").tag("standard")
                 Text("紧凑").tag("compact")
             }
-            ESwitch("启用", isOn: $enabled)
+            EToggle("启用", isOn: $enabled)
             EActionGroup {
                 EButton("保存", emphasis: .primary) { print(name) }
-                EIconAction("刷新", systemImage: "arrow.clockwise") {}
+                EButton("刷新", systemImage: "arrow.clockwise", iconOnly: true) {}
                 EMenu("更多") {
                     Button("重置") { name = "" }
                 }

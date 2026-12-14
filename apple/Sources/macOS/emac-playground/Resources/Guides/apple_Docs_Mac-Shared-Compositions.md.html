@@ -37,11 +37,11 @@
 <td>从本机 Launch Services 或显式路径读取原色 Logo，缺失时使用指定 SF Symbol</td>
 </tr>
 <tr>
-<td><code>EProgressPanelContent</code></td>
+<td><code>EProgress</code></td>
 <td>任务进度、说明和动作区布局；取消不会伪装为任务已经结束</td>
 </tr>
 <tr>
-<td><code>EContentState</code></td>
+<td><code>EStateView</code></td>
 <td>加载/空态/失败组合；<code>systemImage</code> 只指定展示图标，状态与动作由业务提供</td>
 </tr>
 <tr>
@@ -65,7 +65,7 @@ struct SharedSettingsExample: View {
             EItemRow {
                 Label(&quot;Enabled&quot;, systemImage: &quot;checkmark.circle&quot;)
                 Spacer()
-                ESwitch(&quot;Enabled&quot;, isOn: $enabled)
+                EToggle(&quot;Enabled&quot;, isOn: $enabled)
             }
         }
         .eControlTheme(.standard)

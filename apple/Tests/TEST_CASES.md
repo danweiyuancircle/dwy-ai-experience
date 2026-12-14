@@ -80,7 +80,7 @@ iOS `IOSControlTests` 与 macOS `MacControlHostTests` 的 `testVerticalTextField
 
 macOS `MacControlHostTests.testPublicNativeSelectionAndMenuCompositionBuildInAHost` 同时挂载内联与单选按钮样式，验证可在原生宿主中布局。
 
-macOS `MacControlHostTests.testLabelValueFormRowKeepsNativeSizing` 比较共享键值行和同内容原生表单行的宿主尺寸。`testPublicFieldShellMatchesConvenienceFieldAndSupportsNativeAccessory` 覆盖标准字段和复合字段使用的 `ETextInput`、`ESecureInput`。
+macOS `MacControlHostTests.testLabelValueFormRowKeepsNativeSizing` 比较共享键值行和同内容原生表单行的宿主尺寸。`testTextFieldAccessoriesMatchesConvenienceFieldAndSupportsNativeAccessory` 覆盖普通、搜索、密码和带附件的 `ETextField`。
 
 macOS `SystemMacTests` 的 `testMixedLocationPanelCanShowHiddenFilesAndTreatPackagesAsDirectories` 验证混合选择及显示规则，`testSavePanelKeepsSuggestedNameAndType` 验证保存名称和类型，`testCancelledDirectorySelectionDoesNotOpenPanel` 验证已取消任务提前结束。
 
@@ -140,7 +140,7 @@ Playground 目录新增 page-header、settings-page、item-row、sidebar-item、
 
 ## iOS 原生弹框
 
-公开组件为 `EAlert`、`EConfirm`、`EErrorAlert`，源码 `apple/Sources/iOS/edesign-kit/EAlerts.swift`。独立宿主 `apple/Examples/IOSControls/IOSControlsApp.swift` 通过公开产品导入并挂载，`--dialogs-preview` 直接展示；用例位于 `apple/Examples/IOSControls/UITests/IOSControlsUITests.swift`。
+公开修饰符为 `.eAlert`，源码 `apple/Sources/Shared/edesign-core/ESystemViews.swift`。独立宿主 `apple/Examples/IOSControls/IOSControlsApp.swift` 通过公开产品导入并挂载，`--dialogs-preview` 直接展示；用例位于 `apple/Examples/IOSControls/UITests/IOSControlsUITests.swift`。
 
 | 用例 | 实际边界 |
 |---|---|

@@ -82,7 +82,7 @@ public struct EWorkspacePreview: View {
                         Text(LocalizedStringKey(filter.rawValue), bundle: .module)
                             .font(theme.typography.title)
                         Spacer()
-                        ESearchField(text("Search devices"), text: $query, clearTitle: text("Clear search"))
+                        ETextField(text("Search devices"), text: $query, type: .search, clearTitle: text("Clear search"))
                             .frame(maxWidth: 190)
                         addButton
                     }
@@ -101,7 +101,7 @@ public struct EWorkspacePreview: View {
                     .padding(.horizontal, theme.spacing.group * 2)
                     Divider()
                     if matches.isEmpty {
-                        EContentState(.empty, title: text("No matching devices"), systemImage: "magnifyingglass") {}
+                        EStateView(.empty, title: text("No matching devices"), systemImage: "magnifyingglass") {}
                         Spacer()
                     } else {
                         List(selection: Binding(get: { device?.id }, set: { selection = $0 })) {
@@ -192,7 +192,7 @@ public struct EWorkspacePreview: View {
 
     private var addButton: some View {
         EPopover(isPresented: $adding) { show in
-            EIconAction(text("Add sample device"), action: show) { EIcon(systemName: "plus") }
+            EButton(text("Add sample device"), iconOnly: true, action: show) { EIcon(systemName: "plus") }
         } content: { dismiss in
             VStack(alignment: .leading) {
                 ETextField(text("Device name"), text: $name)

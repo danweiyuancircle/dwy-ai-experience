@@ -9,6 +9,7 @@ Package: 0.11.0
 编辑单行文本，保留原生输入、提交与焦点行为。
 
 ## 能力
+- 用法 — 密码使用 type: .password，搜索使用 .search。前后附件用 leading 和 trailing。
 - 单行文本 — 在统一字段外观内的纯文本输入。
 - 标题即占位 — title 同时是占位文字和辅助功能名称。
 - 标题形式 — 支持 LocalizedStringResource 或 Text。

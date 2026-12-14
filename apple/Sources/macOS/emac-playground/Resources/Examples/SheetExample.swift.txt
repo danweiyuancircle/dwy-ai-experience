@@ -69,13 +69,13 @@ struct SheetExample: View {
         return EBusinessStandardSettings(
             general: {
                 EBusinessSettingsGroup {
-                    EBusinessToggleRow(systemImage: "list.bullet", title: Text("Show details", bundle: bundle),
+                    ESettingsRow(Text("Show details", bundle: bundle), systemImage: "list.bullet",
                                       isOn: $showDetails)
                 }
             },
             shortcuts: {
                 EBusinessSettingsGroup {
-                    EBusinessInfoRow(systemImage: "command", title: Text("Example shortcut", bundle: bundle),
+                    ESettingsRow(Text("Example shortcut", bundle: bundle), systemImage: "command",
                                     value: Text(verbatim: "⇧⌘K"))
                 }
             },

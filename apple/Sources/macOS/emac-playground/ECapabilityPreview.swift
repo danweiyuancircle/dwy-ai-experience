@@ -49,11 +49,11 @@ struct ECapabilityPreview: View {
         case .account: EAccountCapability()
         case .purchase: EPurchaseCapability()
         case .help:
-            EMacHelpCenter(title: capText("Frequently asked questions"), topics: [
-                EMacHelpTopic(id: "settings", title: capText("How do I open settings?"),
+            EHelpCenter(title: capText("Frequently asked questions"), topics: [
+                EHelpTopic(id: "settings", title: capText("How do I open settings?"),
                               summary: capText("Use the toolbar gear or press Command–Comma."))
             ], contacts: [
-                EMacFeedbackContact(id: "component", title: capText("Copy library name"), action: .copy("EMacUI"))
+                EFeedbackContact(id: "component", title: capText("Copy library name"), action: .copy("EMacUI"))
             ])
         case .review: EReviewCapability()
         case .sync:
@@ -64,7 +64,7 @@ struct ECapabilityPreview: View {
         case .permissions: EPermissionCapability()
         case .files:
             capText("Save or share a UTF-8 sample file using the system panel.")
-            EMacFileActions(fileName: "playground.txt") { .data(Data("EMacUI Playground\n".utf8)) }
+            EFileActions(fileName: "playground.txt") { .data(Data("EMacUI Playground\n".utf8)) }
         case .windows: EPlatformHostPreview()
         case .logs: ELogCapability()
         case .cache: ECacheCapability()
@@ -189,7 +189,7 @@ private struct ELogCapability: View {
                 result = "Diagnostic entry submitted"
             }) { capText("Write diagnostic entry") }
             if let result { capText(result) }
-            EMacFileActions.logs(fileNamePrefix: "EMacUI-Playground")
+            EFileActions.logs(fileNamePrefix: "EMacUI-Playground")
         } else {
             capText("Initialize the app logger at startup to enable diagnostic logs.")
         }

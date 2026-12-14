@@ -11,8 +11,8 @@
 | `EManagementListStyle` | 管理列表的紧凑控件密度与原生列表样式 |
 | `EReorderableList` | 拖拽和辅助功能等效排序；宿主提供稳定 ID 和持久化回调 |
 | `EApplicationIcon` | 从本机 Launch Services 或显式路径读取原色 Logo，缺失时使用指定 SF Symbol |
-| `EProgressPanelContent` | 任务进度、说明和动作区布局；取消不会伪装为任务已经结束 |
-| `EContentState` | 加载/空态/失败组合；`systemImage` 只指定展示图标，状态与动作由业务提供 |
+| `EProgress` | 任务进度、说明和动作区布局；取消不会伪装为任务已经结束 |
+| `EStateView` | 加载/空态/失败组合；`systemImage` 只指定展示图标，状态与动作由业务提供 |
 | `EText`、`.eText(_:tone:)` | 文本语义角色（`body`、`secondary`、`caption`、`title`、`sectionTitle`、`pageTitle`、`monospaced`）。字体读 `ETypography`，颜色读 `ESemanticColors`，`tone` 复用 `EStatusTone` 表达成功/警告/失败色，状态仍须配有文字。修饰符可用于 `Text`、`Label` 等任意视图，业务页面不再裸写 `.font(.caption)`、`.foregroundStyle(.secondary)` |
 
 新页面通过 `@Environment(\.eControlTheme)` 读取根主题。标准页面令牌 `EPalette`、`ETypeScale`、`ESpace`、`ERadius` 为已有静态消费方提供标准主题映射；它们不读取某个 View 子树的自定义环境。需要品牌或密度覆盖的组件应读取环境，不在项目复制静态数值表。
@@ -34,7 +34,7 @@ struct SharedSettingsExample: View {
             EItemRow {
                 Label("Enabled", systemImage: "checkmark.circle")
                 Spacer()
-                ESwitch("Enabled", isOn: $enabled)
+                EToggle("Enabled", isOn: $enabled)
             }
         }
         .eControlTheme(.standard)

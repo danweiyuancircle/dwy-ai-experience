@@ -19,7 +19,7 @@ struct SheetExample: View {
             Text(verbatim: name)
                 .foregroundStyle(.secondary)
         }
-        .sheet(item: $presented) { sample in
+        .eSheet(item: $presented) { sample in
             switch sample {
             case .browse:
                 ESheet(title: Text("Nearby devices"), dismissTitle: Text("Close"), detents: [.medium, .large]) {

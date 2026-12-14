@@ -65,7 +65,7 @@ private struct IOSControlsShowcase: View {
         ECard {
             VStack(alignment: .leading) {
                 Text("Appearance").font(.headline)
-                ESwitch(isOn: $useAlternateBrand) { Text("Alternate brand") }
+                EToggle(isOn: $useAlternateBrand) { Text("Alternate brand") }
                     .accessibilityIdentifier("showcase.alternateBrand")
                 EActionGroup {
                     EButton("System") { theme.mode = .system }
@@ -80,7 +80,7 @@ private struct IOSControlsShowcase: View {
         ECard {
             VStack(alignment: .leading) {
                 Text("Actions").font(.headline)
-                ESwitch(isOn: $busy) { Text("Busy state") }
+                EToggle(isOn: $busy) { Text("Busy state") }
                 Text("Action count: \(actionCount)")
                     .accessibilityIdentifier("showcase.actionCount")
                     .accessibilityValue(Text(verbatim: String(actionCount)))
@@ -90,15 +90,15 @@ private struct IOSControlsShowcase: View {
                         toast.show("Action completed", tone: .success)
                     }
                     .accessibilityIdentifier("showcase.primary")
-                    EButton("Secondary action", isBusy: busy) {}
-                    EButton("Tertiary action", emphasis: .tertiary) {}
+                    EButton("Secondary action", emphasis: .secondary, isBusy: busy) {}
+                    EButton("Plain action") {}
                     EButton("Dangerous action", role: .destructive) {
                         toast.show("No data was deleted", tone: .warning)
                     }
                     EButton("Disabled action") {}.disabled(true)
                 }
                 HStack {
-                    EIconAction("Add item", systemImage: "plus") { actionCount += 1 }
+                    EButton("Add item", systemImage: "plus", iconOnly: true) { actionCount += 1 }
                         .accessibilityIdentifier("showcase.addItem")
                     EMenu("More actions", systemImage: "ellipsis.circle") {
                         Button("First action") { toast.show("First action completed", tone: .success) }
@@ -125,7 +125,7 @@ private struct IOSControlsShowcase: View {
                     Text("Disabled option").tag(2 as Int?).disabled(true)
                     if showThirdOption { Text("Third option").tag(3 as Int?) }
                 } label: { Text("Choose an option") }
-                ESwitch(isOn: $showThirdOption) { Text("Include third option") }
+                EToggle(isOn: $showThirdOption) { Text("Include third option") }
                 if selected == 3 && !showThirdOption {
                     EStatusBadge(Text("The current option was removed. Choose another option."), tone: .warning)
                 }
@@ -144,9 +144,7 @@ private struct IOSControlsShowcase: View {
     private var fields: some View {
         VStack(alignment: .leading) {
             Text("Fields").font(.headline)
-            EField(hint: Text("Whitespace is preserved"), error: failure ? Text("Enter a value before saving") : nil) {
-                Text("Name")
-            } content: {
+            EField(Text("Name"), hint: Text("Whitespace is preserved"), error: failure ? Text("Enter a value before saving") : nil) {
                 ETextField(Text("Name"), text: $name, isInvalid: failure)
                     .focused($nameFocused)
                     .submitLabel(.done)
@@ -155,8 +153,8 @@ private struct IOSControlsShowcase: View {
             }
             Text(verbatim: name)
                 .accessibilityIdentifier("showcase.nameValue")
-            ESecureField(Text("Password"), text: $password).textContentType(.newPassword)
-            ESearchField(Text("Search"), text: $search, clearLabel: Text("Clear search"))
+            ETextField(Text("Password"), text: $password, type: .password).textContentType(.newPassword)
+            ETextField(Text("Search"), text: $search, type: .search, clearTitle: Text("Clear search"))
             ETextField(Text("Read only"), text: .constant("Original value")).disabled(true)
             EActionGroup {
                 EButton("Save", emphasis: .primary) {
@@ -184,7 +182,7 @@ private struct IOSControlsShowcase: View {
                 Slider(value: $progress, in: 0...1)
                 EButton("Confirm cancellation") { phase = .cancelled }
                 EButton("Restart task") { phase = .running }
-                ETaskProgress(title: Text("Indeterminate task"), phase: .running)
+                EProgress(Text("Indeterminate task"), phase: .running)
             }
         }
     }
@@ -195,16 +193,18 @@ private struct IOSControlsShowcase: View {
                 Text("Dialogs").font(.headline)
                 EButton("Show alert") { showAlert = true }
                     .accessibilityIdentifier("showcase.alert")
-                    .modifier(EAlert(title: Text("Information"), message: Text("Changes remain local to this demonstration"),
-                                     isPresented: $showAlert, dismissTitle: Text("Got it")))
+                    .eAlert("Information", isPresented: $showAlert) {
+                        Button("Got it", role: .cancel) {}
+                    } message: { Text("Changes remain local to this demonstration") }
                 EButton("Show confirmation") { showConfirm = true }
                     .accessibilityIdentifier("showcase.confirm")
-                    .modifier(EConfirm(title: Text("Delete item?"), message: Text("This action cannot be undone."),
-                                       isPresented: $showConfirm, confirmTitle: Text("Delete"), cancelTitle: Text("Cancel"),
-                                       isDestructive: true) { confirmCount += 1 })
+                    .eAlert("Delete item?", isPresented: $showConfirm) {
+                        Button("Cancel", role: .cancel) {}
+                        Button("Delete", role: .destructive) { confirmCount += 1 }
+                    } message: { Text("This action cannot be undone.") }
                 EButton("Show error alert") { dialogError = "server.error.key" }
                     .accessibilityIdentifier("showcase.errorAlert")
-                    .modifier(EErrorAlert(title: Text("Failure"), message: $dialogError, dismissTitle: Text("Got it")))
+                    .eAlert(Text("Failure"), error: $dialogError, dismissTitle: Text("Got it"))
                 Text(verbatim: String(confirmCount))
                     .accessibilityIdentifier("showcase.confirmCount")
                     .accessibilityValue(Text(verbatim: String(confirmCount)))
@@ -225,9 +225,7 @@ private struct IOSControlsShowcase: View {
         ECard {
             VStack(alignment: .leading) {
                 Text("Compositions").font(.headline)
-                ESettingsRow(detail: Text("Changes remain local to this demonstration")) { Text("Preference") } content: {
-                    ESwitch(isOn: $enabled) { Text("Enabled") }
-                }
+                ESettingsRow(Text("Preference"), detail: Text("Changes remain local to this demonstration"), isOn: $enabled)
                 ELabelValue { Text("Original text") } value: { Text(verbatim: name) }
                 EPicker(selection: $contentState) {
                     Text("Idle").tag(EContentState.idle)
@@ -236,7 +234,7 @@ private struct IOSControlsShowcase: View {
                     Text("Empty").tag(EContentState.empty)
                     Text("Failure").tag(EContentState.failure)
                 } label: { Text("Content state") }
-                EStateView(state: contentState, title: Text("Explicit content state"), detail: Text("The component never infers success from the data")) {
+                EStateView(contentState, title: Text("Explicit content state"), detail: Text("The component never infers success from the data")) {
                     EButton("Retry") { contentState = .loading }
                 }
             }
@@ -254,13 +252,10 @@ private struct IOSControlsShowcase: View {
     }
 
     @ViewBuilder private var taskProgress: some View {
-        switch Result(catching: { try EProgressValue(fraction: progress) }) {
-        case .success(let value):
-            ETaskProgress(title: taskTitle, phase: phase, progress: value, cancel: {
-                phase = .cancelling
-            }) { Text("Cancel task") }
-        case .failure:
-            EStateView(state: .failure, title: Text("Invalid progress"))
+        if EProgressValue(progress) != nil {
+            EProgress(taskTitle, progress: progress, phase: phase, onCancel: { phase = .cancelling })
+        } else {
+            EStateView(.failure, title: Text("Invalid progress"))
         }
     }
 

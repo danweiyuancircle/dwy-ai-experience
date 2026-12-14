@@ -43,7 +43,7 @@ struct EIOSScenes: View {
             HStack {
                 Text(t("Selection and ordering", "选中与排序")).font(.headline)
                 Spacer()
-                EIconAction(accessibilityLabel: Text(t("Reverse", "反转顺序")), emphasis: .secondary) {
+                EButton(Text(t("Reverse", "反转顺序")), iconOnly: true) {
                     withAnimation(EMotionPreset.reorder.animation(reduceMotion: reduceMotion)) { reversed.toggle() }
                 } icon: {
                     Image(systemName: "arrow.up.arrow.down").resizable()
@@ -84,7 +84,7 @@ struct EIOSScenes: View {
         let names = [t("Travel notes", "旅行手记"), t("Design references", "设计参考"), t("Reading list", "阅读清单")]
         let ids = names.indices.filter { (!favoritesOnly || favorites.contains($0)) && (query.isEmpty || names[$0].localizedStandardContains(query)) }
         return VStack(alignment: .leading, spacing: 16) {
-            ESearchField(Text(t("Search library", "搜索资料库")), text: $query, clearLabel: Text(t("Clear", "清空")))
+            ETextField(Text(t("Search library", "搜索资料库")), text: $query, type: .search, clearTitle: Text(t("Clear", "清空")))
             Picker(t("Filter", "筛选"), selection: $favoritesOnly) {
                 Text(t("All", "全部")).tag(false)
                 Text(t("Favorites", "收藏")).tag(true)
@@ -95,14 +95,14 @@ struct EIOSScenes: View {
                     Label(names[i], systemImage: ["map", "swatchpalette", "books.vertical"][i])
                     Spacer()
                     let saved = favorites.contains(i)
-                    EIconAction(accessibilityLabel: Text(saved ? t("Unfavorite", "取消收藏") : t("Favorite", "收藏")),
-                                emphasis: .secondary) {
+                    EButton(Text(saved ? t("Unfavorite", "取消收藏") : t("Favorite", "收藏")), iconOnly: true) {
                         withAnimation(EMotionPreset.feedback.animation(reduceMotion: reduceMotion)) {
                             if saved { favorites.remove(i) } else { favorites.insert(i) }
                         }
                     } icon: {
                         Image(systemName: saved ? "star.fill" : "star").resizable()
                     }
+                    .eActionSelected(saved)
                     .eControlPlacement(actionPlacement)
                 }
             }

@@ -16,12 +16,12 @@ final class BusinessSettingsRowsTests: XCTestCase {
         var isOn = true
         let binding = Binding(get: { isOn }, set: { isOn = $0 })
         let rows: [AnyView] = [
-            AnyView(EBusinessInfoRow(systemImage: "info.circle", title: Text(verbatim: "Version"), value: Text(verbatim: "1.0"))),
-            AnyView(EBusinessToggleRow(systemImage: "ladybug", title: Text(verbatim: "Debug"),
+            AnyView(ESettingsRow(Text(verbatim: "Version"), systemImage: "info.circle", value: Text(verbatim: "1.0"))),
+            AnyView(ESettingsRow(Text(verbatim: "Debug"), systemImage: "ladybug",
                                        detail: Text(verbatim: "Show extra diagnostics"), isOn: binding)),
-            AnyView(EBusinessNavRow(systemImage: "envelope", title: Text(verbatim: "Feedback"),
+            AnyView(ESettingsRow(Text(verbatim: "Feedback"), systemImage: "envelope",
                                     detail: Text(verbatim: "Email, Discord"), action: {})),
-            AnyView(EBusinessMenuRow(systemImage: "globe", title: Text(verbatim: "Language")) {
+            AnyView(ESettingsRow(Text(verbatim: "Language"), systemImage: "globe") {
                 Text(verbatim: "English")
             }),
         ]
@@ -35,22 +35,22 @@ final class BusinessSettingsRowsTests: XCTestCase {
 
     func testOrdinarySettingsRowsCanOmitTheirLeadingIcon() {
         let rows = EBusinessSettingsGroup {
-            EBusinessInfoRow(title: Text("Version"), value: Text("1.0"))
-            EBusinessToggleRow(title: Text("Enabled"), isOn: .constant(true))
-            EBusinessMenuRow(title: Text("Language")) { Text("English") }
-            EBusinessNavRow(title: Text("Help")) {}
+            ESettingsRow(Text("Version"), value: Text("1.0"))
+            ESettingsRow(Text("Enabled"), isOn: .constant(true))
+            ESettingsRow(Text("Language")) { Text("English") }
+            ESettingsRow(Text("Help"), action: {})
         }
         XCTAssertGreaterThan(fittingSize(rows).height, 4 * 20)
     }
 
     func testGroupSeparatesRowsWithAnInsetDividerButNotAroundThem() {
         let one = EBusinessSettingsGroup {
-            EBusinessInfoRow(systemImage: "info.circle", title: Text(verbatim: "A"), value: Text(verbatim: "1"))
+            ESettingsRow(Text(verbatim: "A"), systemImage: "info.circle", value: Text(verbatim: "1"))
         }
         let three = EBusinessSettingsGroup {
-            EBusinessInfoRow(systemImage: "info.circle", title: Text(verbatim: "A"), value: Text(verbatim: "1"))
-            EBusinessInfoRow(systemImage: "info.circle", title: Text(verbatim: "B"), value: Text(verbatim: "2"))
-            EBusinessInfoRow(systemImage: "info.circle", title: Text(verbatim: "C"), value: Text(verbatim: "3"))
+            ESettingsRow(Text(verbatim: "A"), systemImage: "info.circle", value: Text(verbatim: "1"))
+            ESettingsRow(Text(verbatim: "B"), systemImage: "info.circle", value: Text(verbatim: "2"))
+            ESettingsRow(Text(verbatim: "C"), systemImage: "info.circle", value: Text(verbatim: "3"))
         }
         let singleHeight = fittingSize(one).height
         let tripleHeight = fittingSize(three).height
@@ -62,13 +62,13 @@ final class BusinessSettingsRowsTests: XCTestCase {
     func testGroupHidesConditionalRowsWithoutLeavingDividers() {
         let show = false
         let group = EBusinessSettingsGroup {
-            EBusinessInfoRow(systemImage: "info.circle", title: Text(verbatim: "A"), value: Text(verbatim: "1"))
+            ESettingsRow(Text(verbatim: "A"), systemImage: "info.circle", value: Text(verbatim: "1"))
             if show {
-                EBusinessInfoRow(systemImage: "info.circle", title: Text(verbatim: "B"), value: Text(verbatim: "2"))
+                ESettingsRow(Text(verbatim: "B"), systemImage: "info.circle", value: Text(verbatim: "2"))
             }
         }
         let single = EBusinessSettingsGroup {
-            EBusinessInfoRow(systemImage: "info.circle", title: Text(verbatim: "A"), value: Text(verbatim: "1"))
+            ESettingsRow(Text(verbatim: "A"), systemImage: "info.circle", value: Text(verbatim: "1"))
         }
         XCTAssertEqual(fittingSize(group).height, fittingSize(single).height, accuracy: 1)
     }

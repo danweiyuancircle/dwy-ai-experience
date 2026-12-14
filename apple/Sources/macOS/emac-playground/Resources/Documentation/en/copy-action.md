@@ -1,4 +1,4 @@
-# ECopyAction
+# ECopyButton
 
 ID: designkit.mac.copy-action
 Module: EMacUI

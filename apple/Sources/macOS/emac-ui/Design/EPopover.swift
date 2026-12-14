@@ -36,7 +36,7 @@ public struct EPopover<Trigger: View, Content: View>: View {
     }
 }
 
-public extension EPopover where Trigger == EIconAction<Image> {
+public extension EPopover where Trigger == EButton<EIcon> {
     /// Uses a themed icon button. `title` supplies its accessible name and tooltip.
     init(
         _ title: LocalizedStringResource,
@@ -48,7 +48,7 @@ public extension EPopover where Trigger == EIconAction<Image> {
     ) {
         self.init(
             isPresented: isPresented, attachmentAnchor: attachmentAnchor, arrowEdge: arrowEdge,
-            trigger: { EIconAction(title, systemImage: systemImage, action: $0) }, content: content
+            trigger: { EButton(title, systemImage: systemImage, iconOnly: true, action: $0) }, content: content
         )
     }
 }

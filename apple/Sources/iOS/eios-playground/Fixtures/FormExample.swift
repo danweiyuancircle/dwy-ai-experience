@@ -16,9 +16,7 @@ struct FormExample: View {
 
     var body: some View {
         EForm {
-            EField(error: isInvalid ? Text("Name is required") : nil) {
-                Text("Name")
-            } content: {
+            EField(Text("Name"), error: isInvalid ? Text("Name is required") : nil) {
                 ETextField(Text("Name"), text: $name, isInvalid: isInvalid)
             }
             EActionGroup {

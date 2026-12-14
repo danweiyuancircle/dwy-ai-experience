@@ -9,8 +9,14 @@ struct TextFieldExample: View {
 
     init(isInvalid: Bool = false) { self.isInvalid = isInvalid }
 
+    @State private var password = ""
+    @State private var query = ""
+
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
+            ETextField("Password", text: $password, type: .password, isInvalid: isInvalid)
+                .textContentType(.newPassword)
+            ETextField("Search", text: $query, type: .search)
             ETextField(Text("Name"), text: $name, prompt: Text("Enter a name"), isInvalid: isInvalid)
             Text("Character count: \(name.count)")
         }

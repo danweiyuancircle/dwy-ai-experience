@@ -150,8 +150,7 @@ public enum EControlPlacement: Sendable {
 
     func usesGlass(for emphasis: EButtonEmphasis) -> Bool {
         switch self {
-        case .automatic: emphasis != .tertiary
-        case .floating: true
+        case .automatic, .floating: emphasis != .plain
         case .content, .navigation: false
         }
     }

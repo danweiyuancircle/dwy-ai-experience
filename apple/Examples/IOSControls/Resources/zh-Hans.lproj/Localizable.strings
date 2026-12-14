@@ -11,7 +11,7 @@
 "Primary action" = "主要操作";
 "Action completed" = "操作完成";
 "Secondary action" = "次要操作";
-"Tertiary action" = "低优先级操作";
+"Plain action" = "普通操作";
 "Dangerous action" = "危险操作";
 "No data was deleted" = "没有删除数据";
 "Disabled action" = "已禁用操作";

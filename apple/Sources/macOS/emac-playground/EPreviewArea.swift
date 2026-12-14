@@ -52,7 +52,7 @@ struct EPreviewControls: View {
                 Text("Standard", bundle: .module).tag(EControlTheme.Density.standard)
                 Text("Comfortable", bundle: .module).tag(EControlTheme.Density.comfortable)
             }.accessibilityIdentifier("playground.preview.density")
-            ESwitch(resource("Larger preview text"), isOn: $options.largeText)
+            EToggle(resource("Larger preview text"), isOn: $options.largeText)
                 .accessibilityIdentifier("playground.preview.large-text")
             EPicker(resource("Material placement"), selection: $options.placement) {
                 Text("Inherit", bundle: .module).tag(0)

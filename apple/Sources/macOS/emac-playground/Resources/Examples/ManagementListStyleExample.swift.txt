@@ -4,7 +4,7 @@ import EMacUI
 
 struct ManagementListStyleExample: View {
     var body: some View {
-        List { ESettingsRow("Application") { ESwitch("Enabled", isOn: .constant(true)) } }
+        List { ESettingsRow("Application") { EToggle("Enabled", isOn: .constant(true)) } }
             .modifier(EManagementListStyle()).frame(height: 140)
     }
 }

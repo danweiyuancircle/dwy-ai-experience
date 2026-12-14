@@ -42,3 +42,4 @@
 "purchaseVerificationFailed" = "Your purchase could not be verified. Try again later.";
 "appleSignIn" = "Sign in with Apple";
 "googleSignIn" = "Continue with Google";
+"clear" = "Clear";

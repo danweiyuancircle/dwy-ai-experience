@@ -27,7 +27,7 @@ struct PickerExample: View {
                     if includeOption { Text("Dynamic option", bundle: bundle).tag("dynamic" as String?) }
                 }
             }.accessibilityIdentifier("playground.designkit.mac.picker.menu")
-            ECheckbox(resource("Include dynamic option"), isOn: $includeOption)
+            EToggle(resource("Include dynamic option"), isOn: $includeOption, style: .checkbox)
             EPicker(resource("Segment"), selection: $segment, presentation: .segmented) {
                 Text("First", bundle: bundle).tag(0)
                 Text("Second", bundle: bundle).tag(1)

@@ -6,10 +6,10 @@
 
 - AppleAppKit 0.32.0 起，短反馈使用标准磨砂的 `EToast`，操作留在页面。窗口加载使用 `.eLoading(isLoading, title: title, scope: .window)`，局部加载省略 scope。
 
-- AppleAppKit 0.31.0 起，设置组使用 `EBusinessInfoRow`、`EBusinessToggleRow`、`EBusinessMenuRow`、`EBusinessNavRow`。无图标时省略 `systemImage`，不要用空图标占位。标准主题已使用标准密度，仅在确需调整布局时调用 `applyingDensity`，不把字号偏好映射成密度。
+- 当前源码的设置组统一用 `ESettingsRow`，按 value、isOn、action 或 control 选择内容。无图标时省略 `systemImage`，不要用空图标占位。标准主题已使用标准密度，仅在确需调整布局时调用 `applyingDensity`，不把字号偏好映射成密度。
 - 菜单栏按 `dwy-apple-appkit` 的 `EStatusMenu` 系列组合。0.31.0 的子菜单默认移入立即打开、移出延迟 280 ms 关闭。验证从设备行移入子菜单、键盘操作、关闭菜单后激活窗口。业务状态可叠加在菜单行上，保留辅助功能说明。
 
-- 0.17.0 起，通用设置优先使用 `EBusinessStandardSettings` 与 `.eBusinessSettingsSheet`，购买使用 `.eMacPaywall` 或同一 `EMacPaywallView` 嵌入宿主。页面读取 `EControlTheme` 的语义色与字号。项目只装配业务数据和动作，使用自定义分类和开发者扩展入口加入产品专属设置。
+- 0.17.0 起，通用设置优先使用 `EBusinessStandardSettings` 与 `.eBusinessSettingsSheet`，购买使用 `.ePaywall` 或同一 `EPaywallView` 嵌入宿主。页面读取 `EControlTheme` 的语义色与字号。项目只装配业务数据和动作，使用自定义分类和开发者扩展入口加入产品专属设置。
 
 - 评审自定义 `.glass`、`.glassEffect` 或 `.floating` 时，先确认它悬浮在哪块可见内容上，并检查父容器是否把样式传给无关子控件。系统导航、工具栏和 sheet 采用平台外观；表单、列表和弹窗内部操作使用标准控件。分别验证可见外形与命中范围。使用 AppleAppKit 时参照其 `apple/Docs/COMPONENT_SPECIFICATIONS.md` 的 Liquid Glass 适用范围。[Apple HIG · Materials](https://developer.apple.com/design/human-interface-guidelines/materials)
 
@@ -18,7 +18,8 @@
 - 与 iOS 同用途的组件遵循 `dwy-apple-appkit` 的双端命名约定。`EMacUI` 负责桌面窗口、工具栏、控件尺寸、键鼠与焦点行为，优先采用 macOS 原生能力。系统已有玻璃背景的区域避免重复叠加材质。
 - 控件保留原生 ButtonRole、Binding、键盘与可访问名称。尺寸明确区分字形和命中；忙碌时保留名称，危险语义不被品牌 tint 覆盖，focus 与 selected 可共存。
 - 并排操作按钮和菜单触发器按 `dwy-apple-appkit` 的同组配色规则验收。系统窗口工具栏使用原生整组外观。
-- 内容区普通图标按钮使用 `EIconAction`，默认和鼠标悬停时保持透明，保留按下与键盘焦点反馈；持续选中由调用方明确传入。列表行选中和悬停分别使用主题 `selection` 和 `hover`。系统窗口工具栏、原生菜单和浮动控件使用各自的宿主样式。「…」有菜单项时常驻，为空时移除入口和关联分隔线。
+- 普通操作默认透明。执行操作统一用 `EButton`，默认显示文字，传 `systemImage` 显示图文，再传 `iconOnly: true` 仅显示图标，弹出操作菜单用 `EMenu`。按钮和菜单共享圆角矩形反馈，只高亮当前操作。macOS 悬停浅亮、按下加深，iOS 触控区域至少 44 × 44 pt。持续选中使用 `.eActionSelected(_:)`，业务层无需指定位置、底色或按压样式。
+- 执行动作用按钮，列出命令用 `EMenu`，绑定选值用 `EPicker`，显示自定义内容用 `EPopover`。只有系统 `.toolbar` 使用 `EToolbarIconItem`。
 - 公共文案保留原生可本地化类型或 Text/Label builder，库资源使用所属 target 的 bundle。主题使用稳定值配置；Environment、本地化与更新策略按可用的 Apple SwiftUI Skill 查证，不把闭包或高频业务更新塞入全局主题。
 - 自绘建议框、popover 和确认呈现需验证滚动裁剪、窗口移动/缩放、屏幕边缘、首次点击、焦点恢复与取消；平台窗/应用生命周期留明确宿主，不由通用控件查找全局首个窗口。
 - 页面按 `dwy-apple-appkit` 的顺序使用 `E` 组件。先直接使用锁定版本已有的组件，缺少组合时先组合现有 `E` 组件；仍无法满足时才在新 `E` 组件内部薄封装 SwiftUI/AppKit。通用能力进基础库，产品专属组合进 `BusinessUI/` 或既有同职责目录。悬停样式可以由动作组件内部的共用修饰器实现，页面使用组件入口。

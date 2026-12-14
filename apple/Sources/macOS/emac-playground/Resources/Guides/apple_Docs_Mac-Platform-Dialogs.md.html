@@ -2,7 +2,7 @@
 <p><code>EMacUI</code> 提供 <code>ESheet</code>、<code>EAlert</code>、<code>EFileDialog</code>、<code>EToolWindow</code> 和 <code>ESettingsWindowChrome</code>。系统适配在 <code>apple/Sources/macOS/emac-ui/Design/</code> 集中维护。</p>
 <h2 id="对话框">对话框</h2>
 <p><code>EAlert</code> 接受宿主已解析的标题、说明与操作数组，返回原生 <code>NSApplication.ModalResponse</code>。按钮顺序不变；<code>.destructive</code> 不绑定 Return，<code>.cancel</code> 使用 Escape。表单内容放 <code>accessoryView</code>，校验通过 <code>setActionEnabled(_:at:)</code> 更新，密码在对话框结束后由宿主清空。</p>
-<p>SwiftUI 错误弹框使用 <code>.modifier(EErrorAlert(title:message:dismissTitle:))</code>。传入非 nil 消息后显示原生弹框，关闭时清空绑定，重试由业务另行发起。</p>
+<p>SwiftUI 错误弹框使用 <code>.eAlert(_:error:dismissTitle:)</code>。传入非 nil 消息后显示原生弹框，关闭时清空绑定，重试由业务另行发起。</p>
 <h2 id="模态弹框与侧栏">模态弹框与侧栏</h2>
 <p>需要独占输入的弹框使用系统模态：SwiftUI <code>.sheet</code>、<code>.alert</code>、<code>.confirmationDialog</code>，或 AppKit <code>beginSheet</code> / <code>runModal</code>。macOS sheet 附着在所属窗口上，系统负责窗口级输入隔离、焦点和辅助功能；确认按钮用 <code>.keyboardShortcut(.defaultAction)</code>，取消按钮用 <code>.keyboardShortcut(.cancelAction)</code>。应用级 <code>Commands</code> 中会修改底页数据的命令，由宿主按同一呈现状态禁用。</p>
 <p>表单在窗口内容上用 <code>.eSheet(isPresented:)</code> 或 <code>.eSheet(item:)</code> 呈现，正文可用 <code>ESheet</code> 统一标题、滚动区和底部操作。底部已有取消按钮时可省略标题栏关闭入口；需要在取消时放弃修改的表单由宿主维护草稿。设置使用 <code>.eBusinessSettingsSheet</code> 复用原生呈现和标题栏，由 <code>EBusinessSettingsPanel</code> 管理侧栏和分类正文。</p>

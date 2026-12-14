@@ -87,7 +87,7 @@ public struct EBusinessDeveloperSettings: View {
     public var body: some View {
         VStack(alignment: .leading, spacing: theme.spacing.section) {
             EBusinessSettingsGroup {
-                EBusinessToggleRow(systemImage: "lock.open.fill", title: title, detail: detail, isOn: unlockAll)
+                ESettingsRow(title, systemImage: "lock.open.fill", detail: detail, isOn: unlockAll)
             }
             extra()
         }
@@ -111,7 +111,7 @@ public struct EBusinessSettingsAction {
     }
 
     @MainActor func row(_ image: String) -> some View {
-        EBusinessNavRow(systemImage: image, title: title, detail: detail, action: perform)
+        ESettingsRow(title, systemImage: image, detail: detail, action: perform)
     }
 }
 
@@ -138,9 +138,9 @@ public struct EBusinessUnlockSettings: View {
     public var body: some View {
         EBusinessSettingsGroup {
             if let openUpgrade {
-                EBusinessNavRow(systemImage: "star.fill", title: title, detail: status, action: openUpgrade)
+                ESettingsRow(title, systemImage: "star.fill", detail: status, action: openUpgrade)
             } else {
-                EBusinessInfoRow(systemImage: "star.fill", title: title, value: status)
+                ESettingsRow(title, systemImage: "star.fill", value: status)
             }
             if let manageSubscription { manageSubscription.row("calendar") }
             if let lifetimeUpgrade { lifetimeUpgrade.row("star.circle") }

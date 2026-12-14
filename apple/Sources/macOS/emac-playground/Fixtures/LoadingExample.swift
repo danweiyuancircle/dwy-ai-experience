@@ -6,8 +6,6 @@ struct LoadingExample: View {
     @Environment(\.eControlTheme) private var theme
     @State private var local = false
     @State private var window = false
-    @State private var progress = 0.42
-    @State private var playing = false
     private let bundle: Bundle
 
     init(bundle: Bundle = .main) { self.bundle = bundle }
@@ -33,23 +31,6 @@ struct LoadingExample: View {
                 guard local else { return }
                 do { try await Task.sleep(for: .seconds(5)) } catch { return }
                 local = false
-            }
-            HStack(spacing: theme.spacing.group) {
-                ETaskProgress(Text("Transferring", bundle: bundle), fraction: EProgressFraction(progress)) { EmptyView() }
-                EButton(action: {
-                    if progress == 1 { progress = 0 }
-                    playing.toggle()
-                }) {
-                    Text(playing ? "Pause demo" : "Play demo", bundle: bundle)
-                }
-            }
-            .task(id: playing) {
-                guard playing else { return }
-                while progress < 1 {
-                    do { try await Task.sleep(for: .milliseconds(100)) } catch { return }
-                    progress = min(1, progress + 0.02)
-                }
-                playing = false
             }
             Divider()
             HStack {

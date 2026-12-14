@@ -35,7 +35,7 @@ public struct EPlatformHostPreview: View {
                 window?.close()
                 let window = EToolWindow(title: "Shared tool window", size: NSSize(width: 400, height: 180))
                 window.setContent {
-                    EProgressPanelContent(title: Text("Preview only")) {
+                    EProgress(Text("Preview only")) {
                         EButton("Close") { [weak window] in window?.close() }
                     }
                 }

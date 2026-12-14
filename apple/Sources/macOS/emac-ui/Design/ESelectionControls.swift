@@ -9,6 +9,7 @@ public struct EMenu<Label: View, Content: View>: View {
     }
 
     @Environment(\.eControlPlacement) private var placement
+    @Environment(\.eControlTheme) private var theme
     private let trigger: Trigger
     private let content: Content
     private let primaryAction: (() -> Void)?
@@ -56,15 +57,19 @@ public struct EMenu<Label: View, Content: View>: View {
     }
 
     public var body: some View {
-        Group {
-            if placement == .content {
-                // 内容区用系统菜单按钮，宽度随标签变化，不强制统一底板。
-                menu.menuStyle(.button).tint(nil)
-            } else {
-                menu
-            }
+        // 拆分菜单保留原生展开箭头和独立的主操作命中区。
+        if primaryAction != nil {
+            menu.menuStyle(.button).tint(nil).fixedSize()
+        } else if case .systemImage = trigger {
+            let side = placement == .content ? theme.iconSide : theme.chromeIconSide
+            menu.menuStyle(.button)
+                .menuIndicator(.hidden)
+                .modifier(EButtonChrome(emphasis: .plain, iconOnly: true))
+                .frame(width: side, height: side)
+        } else {
+            menu.menuStyle(.button)
+                .modifier(EButtonChrome(emphasis: .plain))
         }
-        .modifier(EButtonChrome(emphasis: .secondary))
     }
 
     @ViewBuilder private var menu: some View {
@@ -72,8 +77,11 @@ public struct EMenu<Label: View, Content: View>: View {
         switch trigger {
         case let .systemImage(title, name):
             nativeMenu {
-                SwiftUI.Label { title } icon: { Image(systemName: name) }
-                    .labelStyle(.iconOnly)
+                if primaryAction == nil {
+                    EIcon(systemName: name).frame(maxWidth: .infinity, maxHeight: .infinity)
+                } else {
+                    SwiftUI.Label { title } icon: { EIcon(systemName: name) }.labelStyle(.iconOnly)
+                }
             }
             .labelStyle(.titleAndIcon)
             .accessibilityLabel(title)
@@ -147,13 +155,11 @@ public struct EPicker<Selection: Hashable, Content: View>: View {
         let picker = Picker(selection: $selection) { content } label: { title }
         if let selectedLabel {
             let value = selectedLabel(selection)
-            Menu {
+            EMenu {
                 picker.pickerStyle(.inline).labelsHidden()
             } label: {
                 value
             }
-            .menuStyle(.button)
-            .modifier(EButtonChrome(emphasis: .secondary))
             .labelStyle(.titleAndIcon)
             .frame(maxWidth: maxLabelWidth)
             .fixedSize(horizontal: true, vertical: false)
@@ -170,42 +176,37 @@ public struct EPicker<Selection: Hashable, Content: View>: View {
     }
 }
 
-/// Mac 原生开关，显式采用 switch 呈现，防止无标签时变为难辨认的 checkbox。
-public struct ESwitch: View {
-    private let title: Text
+/// 布尔选择使用原生 Toggle，绑定只负责传递状态，提交由宿主管理。
+public struct EToggle<Label: View>: View {
     @Binding private var isOn: Bool
+    private let label: Label
+    /// 默认开关。桌面勾选项显式选择 checkbox。
+    public enum Style { case `switch`, checkbox }
+    private let style: Style
 
-    /// title 保留可访问名称，隐藏可见标题时可在调用处使用 labelsHidden。
-    public init(_ title: LocalizedStringResource, isOn: Binding<Bool>) {
-        self.init(Text(title), isOn: isOn)
+    /// 自定义标签仍需有可访问名称。
+    public init(isOn: Binding<Bool>, style: Style = .switch, @ViewBuilder label: () -> Label) {
+        _isOn = isOn
+        self.label = label()
+        self.style = style
     }
 
-    public init(_ title: Text, isOn: Binding<Bool>) {
-        self.title = title
-        self._isOn = isOn
+    /// 本地化标题直接用作辅助功能名称。
+    public init(_ title: LocalizedStringResource, isOn: Binding<Bool>, style: Style = .switch) where Label == Text {
+        self.init(Text(title), isOn: isOn, style: style)
+    }
+
+    /// 使用已经解析的标题。
+    public init(_ title: Text, isOn: Binding<Bool>, style: Style = .switch) where Label == Text {
+        self.init(isOn: isOn, style: style) { title }
     }
 
     public var body: some View {
-        Toggle(isOn: $isOn) { title }.toggleStyle(.switch)
-    }
-}
-/// 桌面复选框；菜单内仍使用原生 Toggle 的菜单勾选语义。
-public struct ECheckbox: View {
-    private let title: Text
-    @Binding private var isOn: Bool
-
-    /// 标题兼作可访问名称，隐藏视觉标签时仍须保留有意义的名称。
-    public init(_ title: LocalizedStringResource, isOn: Binding<Bool>) {
-        self.init(Text(title), isOn: isOn)
-    }
-
-    public init(_ title: Text, isOn: Binding<Bool>) {
-        self.title = title
-        self._isOn = isOn
-    }
-
-    public var body: some View {
-        Toggle(isOn: $isOn) { title }.toggleStyle(.checkbox)
+        let toggle = Toggle(isOn: $isOn) { label }
+        switch style {
+        case .switch: toggle.toggleStyle(.switch)
+        case .checkbox: toggle.toggleStyle(.checkbox)
+        }
     }
 }
 #endif

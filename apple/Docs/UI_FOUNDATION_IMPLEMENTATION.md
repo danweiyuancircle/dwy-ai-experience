@@ -1,19 +1,34 @@
-# Apple UI 首批组件实现与验证
+# Apple UI 组件选用与验证
 
-日期：2026-11-12。0.8.0-beta.1 已发布，Apple CI 的 macOS 26 arm64 测试与 iOS 18 平台构建通过；本地 macOS 26 真实交互验收仍未完成。本文首批验证记录保留当时边界，后续接入以文末增量记录为准。总方案见 `apple/Docs/UI_FOUNDATION_PLAN.md`。
+日期：2026-11-12。0.8.0-beta.1 已发布，Apple CI 的 macOS 26 arm64 测试与 iOS 18 平台构建通过；本地 macOS 26 真实交互验收仍未完成。本文首批验证记录保留当时边界，当前接口以双端组件选用规则和对应版本源码为准。总方案见 `apple/Docs/UI_FOUNDATION_PLAN.md`。
+
+## 双端组件选用规则
+
+适用于当前未发布源码。先核对应用锁定版本，升级时按 `apple/CHANGELOG.md` 迁移。平台由导入的模块决定，业务只表达操作意图。
+
+| 意图 | 入口 |
+|---|---|
+| 立即执行 | `EButton`。图文用 `systemImage`，纯图标加 `iconOnly: true`，保留本地化标题。自定义图片放在 label 中。单个操作等待用异步 action 或 `isBusy`。 |
+| 展开命令、绑定选项、切换布尔值 | 分别使用 `EMenu`、`EPicker`、`EToggle`。macOS 勾选框传 `style: .checkbox`。 |
+| 输入 | `ETextField` 默认文本，密码传 `type: .password`，搜索传 `type: .search`。多行文本传 `axis: .vertical`，附件用 leading 和 trailing。标签、提示和错误用 `EField`。 |
+| 表单、设置 | `EForm` 默认滚动布局，系统分组用 `style: .grouped`。设置用 `ESettingsRow`，只读传 value，开关传 isOn，跳转传 action，自定义控件用 control。 |
+| 页面状态 | `EStateView(.empty, title: "暂无内容")`。状态由 `EContentState` 提供，业务决定重试和结果。 |
+| 等待 | 行内 `ELoading()`，阻断宿主用 `.eLoading(isLoading)`。 |
+| 任务进度 | `EProgress("上传", progress: 0.65, onCancel: cancel)`，阻断用 `.eProgress(running, title: Text("上传"), progress: ratio, onCancel: cancel)`。macOS 窗口独占加 `scope: .window`。比例未知或无效时显示不定进度。取消只发请求，宿主更新 phase 并在清理后关闭。 |
+| 反馈和弹层 | 短反馈用 `EToast`。SwiftUI 提示、确认、错误统一用 `.eAlert`，编辑或浏览用 `.eSheet`。仅需 AppKit 模态返回码时使用 macOS `EAlert`。 |
 
 ## 产品与实现
 
 | 范围 | iOS 18+ | macOS 26+ Apple Silicon |
 |---|---|---|
 | 产品 | EIOSUI | EMacUI |
-| 源码 | `apple/Sources/iOS/edesign-kit/` | `apple/Sources/macOS/edesign-kit/` |
+| 源码 | `apple/Sources/iOS/eios-ui/Design/` | `apple/Sources/macOS/emac-ui/Design/` |
 | 主题 | EControlTheme、EAccentColors | EControlTheme、ESemanticColors、ETypography、ESpacing |
-| 操作 | EButton、EIconAction、EMenu、EMenuItem、EActionGroup、EToolbarIconItem | EButton、EIconAction、EMenu、EActionGroup |
-| 选择 | EPicker（menu/segmented）、ESwitch | EPicker（menu/segmented）、ESwitch、ECheckbox |
-| 输入 | ETextField、ESecureField、ESearchField、EField、EForm | ETextField、ESecureField、ESearchField、EField、EForm、EComboBox |
-| 内容 | ECard、ESettingsRow、ELabelValue、EStatusBadge、EStateView | ECard、ESettingsRow、ELabelValue、EStatusBadge、EContentState |
-| 反馈 | EToast、EToastCenter、ELoading、EProgressValue、ETaskProgress、EBlockingProgressOverlay | EToast、EToastCenter、ELoading、EProgressFraction、ETaskProgress |
+| 操作 | EButton、EMenu、EMenuItem、EActionGroup、EToolbarIconItem | EButton、EMenu、EActionGroup |
+| 选择 | EPicker（menu/segmented）、EToggle | EPicker（menu/segmented）、EToggle（switch/checkbox） |
+| 输入 | ETextField、EField、EForm | ETextField、EField、EForm、EComboBox |
+| 内容 | ECard、ESettingsRow、ELabelValue、EStatusBadge、EStateView | ECard、ESettingsRow、ELabelValue、EStatusBadge、EStateView |
+| 反馈 | EToast、EToastCenter、ELoading、EProgressValue、EProgress、.eProgress | EToast、EToastCenter、ELoading、EProgressValue、EProgress、.eProgress |
 | 独立示例 | `apple/Examples/IOSControls/` | `apple/Examples/MacControls/` |
 
 两端共享 EMacUI / EIOSUI 的组件语义，各自实现。外观偏好由 `EThemeManager` 管理，沿用已有持久化键。控件主题只承载值，业务服务和任务由宿主注入。
@@ -22,7 +37,7 @@
 
 当前公开的 `EMacUI`、`EIOSUI` 类型统一使用大写 `E` 前缀，视图修饰器使用小写 `e` 前缀。业务设置、帮助反馈、关于、权限说明、登录页面和外观选择也遵循同一规则。命名调整沿用原组件实现和持久化键。
 
-已有调用方升级到包含本次更名的版本后，把旧组件和配置类型加 `E`，例如 `BusinessStandardSettings` 改为 `EBusinessStandardSettings`，`ThemeManager` 改为 `EThemeManager`。把 `businessSettingsSheet`、`businessPreferences`、`macPaywall` 分别改为 `eBusinessSettingsSheet`、`eBusinessPreferences`、`eMacPaywall`。原 `MacBusinessSheet` 直接使用 `ESheet`。
+已有调用方升级到包含本次更名的版本后，把旧组件和配置类型加 `E`，例如 `BusinessStandardSettings` 改为 `EBusinessStandardSettings`，`ThemeManager` 改为 `EThemeManager`。把 `businessSettingsSheet`、`businessPreferences`、`macPaywall` 分别改为 `eBusinessSettingsSheet`、`eBusinessPreferences`、`ePaywall`。原 `MacBusinessSheet` 直接使用 `ESheet`。
 
 新工程模板使用 0.22.0 的 API。已有项目增补平台时，生成器保留现有依赖版本，并为 0.22.0 之前的依赖使用旧 UI 名称。
 
@@ -116,7 +131,7 @@ DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodegen generate
 
 ## 0.8.0-beta.2 增量
 
-字段外壳使用 EFieldShell，EComboBox 支持可选双向焦点绑定与原生语义字号。
+字段附件使用 ETextField 的 leading 和 trailing，EComboBox 支持可选双向焦点绑定与原生语义字号。
 
 可选产品 EMacPlayground 单向依赖 EMacUI。目录覆盖 Design 层的可视组件，业务设置可在 ESheet 示例中打开。每项含直接编译的 fixture、双语约束说明与可复制源码。脚本检查源码和复制资源逐字一致，目录使用稳定 ID 和辅助功能标识。统一预览设置位于窗口顶部，切换组件保留。预览通过独立 NSHostingView 局部覆盖环境，宿主偏好由 `EThemeManager` 管理。接入与维护见 `apple/Sources/macOS/emac-playground/README.md`。
 

@@ -9,6 +9,7 @@ Package: 0.11.0
 触发明确操作，保留原生主次、危险、忙碌和禁用语义。
 
 ## 能力
+- 标签 — 只传标题显示文字，传 systemImage 显示图文，增加 iconOnly: true 仅显示图标。标题保留为辅助功能名称和悬停提示。
 - 强调度 — primary 是唯一的实心强调色。secondary 保持系统默认。plain 无边框。浮动位置才用玻璃。
 - 角色 — ButtonRole.destructive 将着色切换为危险色。
 - 忙碌 — 显示小型进度并仅禁用当前按钮。使用 systemImage 的按钮在原图标位置转圈，保持按钮尺寸。

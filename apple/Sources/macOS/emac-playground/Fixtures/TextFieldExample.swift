@@ -12,8 +12,14 @@ struct TextFieldExample: View {
         self.bundle = bundle
     }
 
+    @State private var password = ""
+    @State private var query = ""
+
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
+            ETextField(resource("Password"), text: $password, type: .password)
+                .textContentType(.newPassword)
+            ETextField(resource("Search"), text: $query, type: .search)
             ETextField(resource("Name"), text: $value)
                 .onSubmit { submits += 1 }.accessibilityIdentifier("playground.designkit.mac.text-field.input")
             Text(verbatim: value).textSelection(.enabled).accessibilityIdentifier("playground.designkit.mac.text-field.result")

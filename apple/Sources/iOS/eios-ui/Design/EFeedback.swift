@@ -60,7 +60,7 @@ public struct ELoading: View {
 
     public var body: some View {
         HStack(spacing: theme.spacing.controlGroup) {
-            EProgressView().accessibilityHidden(title != nil)
+            ProgressView().accessibilityHidden(title != nil)
             if let title {
                 title.font(theme.typography.secondary.weight(.medium))
                     .foregroundStyle(theme.colors.secondary)
@@ -84,6 +84,8 @@ public extension View {
 }
 
 private struct ELoadingOverlay: View {
+    @State private var cancellation = ETaskCancellation()
+
     @Environment(\.eControlTheme) private var theme
     let title: Text?
     let onCancel: (() -> Void)?
@@ -108,7 +110,7 @@ private struct ELoadingOverlay: View {
     private var panel: some View {
         VStack(spacing: 0) {
             VStack(spacing: theme.spacing.formRow) {
-                EProgressView().controlSize(.large).accessibilityHidden(true)
+                ProgressView().controlSize(.large).accessibilityHidden(true)
                 title?.font(theme.typography.secondary.weight(.medium))
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
@@ -117,13 +119,14 @@ private struct ELoadingOverlay: View {
             .padding(.horizontal, theme.spacing.group)
             if let onCancel {
                 Divider()
-                Button(role: .cancel, action: onCancel) {
+                Button(role: .cancel, action: { cancellation.request(onCancel) }) {
                     Text("cancel", bundle: .module)
                         .font(theme.typography.secondary.weight(.medium))
                         .frame(maxWidth: .infinity, minHeight: theme.size.actionHeight)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.borderless)
+                .disabled(cancellation.requested)
             }
         }
         .frame(maxWidth: typeSize.isAccessibilitySize ? .infinity : 168)
@@ -134,7 +137,7 @@ private struct ELoadingOverlay: View {
         HStack(spacing: theme.spacing.controlGroup) {
             ELoading(title)
             if let onCancel {
-                Button(role: .cancel, action: onCancel) {
+                Button(role: .cancel, action: { cancellation.request(onCancel) }) {
                     Image(systemName: "xmark.circle.fill")
                         .font(.title2)
                         .symbolRenderingMode(.hierarchical)
@@ -143,6 +146,7 @@ private struct ELoadingOverlay: View {
                         .contentShape(Circle())
                 }
                 .buttonStyle(.plain)
+                .disabled(cancellation.requested)
                 .accessibilityLabel(Text("cancel", bundle: .module))
             }
         }
@@ -170,133 +174,96 @@ private struct EFeedbackSurface<Shape: InsettableShape>: ViewModifier {
     }
 }
 
-/// 定量进度的外部边界校验；拒绝 NaN/无穷大/越界，不伪造百分比。
-public struct EProgressValue: Equatable, Sendable {
-    public let fraction: Double
-
-    public enum ValidationError: Error, Equatable { case invalidFraction }
-
-    public init(fraction: Double) throws {
-        guard fraction.isFinite, (0...1).contains(fraction) else { throw ValidationError.invalidFraction }
-        self.fraction = fraction
-    }
-}
-
-/// 真实任务阶段由业务回写；取消请求不等于取消完成。
-public enum ETaskPhase: Sendable {
-    case running
-    case cancelling
-    case cancelled
-    case succeeded
-    case failed
-}
-
-/// 原生进度与可取消任务展示。nil 表示不定量，不启动任务、不超时、不隐式重试。
-public struct ETaskProgress<CancelLabel: View>: View {
-    fileprivate enum Layout {
-        case inline
-        case centered
-    }
-
+/// 任务进度由宿主回写。无有效比例时显示不定进度，取消请求不结束任务。
+public struct EProgress<Actions: View>: View {
     @Environment(\.eControlTheme) private var theme
+    @State private var cancellation = ETaskCancellation()
     private let title: Text
-    private let phase: ETaskPhase
     private let progress: EProgressValue?
-    private let layout: Layout
-    private let cancel: (() -> Void)?
-    private let cancelLabel: CancelLabel
+    private let phase: ETaskPhase
+    private let hint: Text?
+    private let onCancel: (() -> Void)?
+    private let actions: Actions
 
-    public init(
-        title: Text,
-        phase: ETaskPhase,
-        progress: EProgressValue? = nil,
-        cancel: (() -> Void)?,
-        @ViewBuilder cancelLabel: () -> CancelLabel
-    ) {
-        self.init(title: title, phase: phase, progress: progress, layout: .inline, cancel: cancel, cancelLabel: cancelLabel)
+    public init(_ title: LocalizedStringResource, progress: Double? = nil, phase: ETaskPhase = .running,
+                hint: Text? = nil, @ViewBuilder actions: () -> Actions = { EmptyView() },
+                onCancel: (() -> Void)? = nil) {
+        self.init(Text(title), progress: progress, phase: phase, hint: hint, actions: actions, onCancel: onCancel)
     }
 
-    fileprivate init(
-        title: Text,
-        phase: ETaskPhase,
-        progress: EProgressValue?,
-        layout: Layout,
-        cancel: (() -> Void)?,
-        @ViewBuilder cancelLabel: () -> CancelLabel
-    ) {
+    public init(_ title: Text, progress: Double? = nil, phase: ETaskPhase = .running,
+                hint: Text? = nil, @ViewBuilder actions: () -> Actions = { EmptyView() },
+                onCancel: (() -> Void)? = nil) {
         self.title = title
+        self.progress = progress.flatMap(EProgressValue.init)
         self.phase = phase
-        self.progress = progress
-        self.layout = layout
-        self.cancel = cancel
-        self.cancelLabel = cancelLabel()
+        self.hint = hint
+        self.onCancel = onCancel
+        self.actions = actions()
     }
 
     public var body: some View {
-        VStack(alignment: layout == .centered ? .center : .leading, spacing: theme.spacing.controlGroup) {
-            if layout == .centered {
-                indicator
-                title.font(theme.typography.body).multilineTextAlignment(.center)
-            } else {
-                title.font(theme.typography.body)
-                indicator
-            }
-            if let cancel, phase == .running {
-                EButton(action: cancel) { cancelLabel }
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: layout == .centered ? .center : .leading)
-    }
-
-    @ViewBuilder private var indicator: some View {
-        if phase == .running || phase == .cancelling {
-            if let progress {
-                EProgressView(value: progress.fraction)
-                    .frame(maxWidth: layout == .centered ? 240 : .infinity)
+        VStack(alignment: .leading, spacing: theme.spacing.controlGroup) {
+            if !phase.isActive {
+                title
+            } else if let progress {
+                HStack {
+                    title
+                    Spacer(minLength: theme.spacing.controlGroup)
+                    Text(progress.fraction, format: .percent.precision(.fractionLength(0)).rounded(rule: .down))
+                        .monospacedDigit().foregroundStyle(.secondary).fixedSize()
+                }
+                ProgressView(value: progress.fraction)
+                    .progressViewStyle(.linear)
                     .accessibilityLabel(title)
             } else {
-                EProgressView().accessibilityLabel(title)
+                ELoading(title)
             }
+            hint?.font(theme.typography.secondary).foregroundStyle(.secondary)
+            if let onCancel, phase == .running {
+                EButton(role: .cancel, action: {
+                    cancellation.request(onCancel)
+                }) { Text("cancel", bundle: .module) }
+                .disabled(cancellation.requested)
+            }
+            actions
+        }
+        .onChange(of: phase) { _, phase in
+            if phase == .running { cancellation = ETaskCancellation() }
         }
     }
 }
 
-public extension ETaskProgress where CancelLabel == EmptyView {
-    init(title: Text, phase: ETaskPhase, progress: EProgressValue? = nil) {
-        self.init(title: title, phase: phase, progress: progress, cancel: nil) { EmptyView() }
+public extension View {
+    /// 阻断宿主操作直到任务清理完毕，宿主负责复位 isPresented。
+    func eProgress(_ isPresented: Bool, title: Text, progress: Double? = nil, phase: ETaskPhase = .running,
+                   onCancel: (() -> Void)? = nil) -> some View {
+        disabled(isPresented)
+            .accessibilityHidden(isPresented)
+            .overlay {
+                if isPresented {
+                    EProgressOverlay {
+                        EProgress(title, progress: progress, phase: phase, onCancel: onCancel)
+                    }
+                }
+            }
     }
 }
 
-/// 覆盖正在执行阻断式操作的页面。等待与取消的任务生命周期由调用方持有。
-public struct EBlockingProgressOverlay<CancelLabel: View>: View {
+private struct EProgressOverlay<Content: View>: View {
     @Environment(\.eControlTheme) private var theme
-    private let progressView: ETaskProgress<CancelLabel>
+    @ViewBuilder let content: Content
 
-    /// 放在宿主内容的 overlay 上。进度用 0...1 表示；缺少有效进度时显示转圈。
-    public init(title: Text, progress: Double? = nil, cancel: (() -> Void)? = nil,
-                @ViewBuilder cancelLabel: () -> CancelLabel) {
-        progressView = ETaskProgress(title: title, phase: .running,
-                                     progress: progress.flatMap { try? EProgressValue(fraction: $0) },
-                                     layout: .centered, cancel: cancel, cancelLabel: cancelLabel)
-    }
-
-    public var body: some View {
+    var body: some View {
         ZStack {
             theme.colors.background.opacity(0.82).ignoresSafeArea()
-            progressView
+            content
                 .eControlPlacement(.content)
                 .padding(theme.spacing.cardInset)
                 .modifier(EFeedbackSurface(shape: RoundedRectangle(cornerRadius: theme.radius.card, style: .continuous)))
                 .padding(.horizontal, theme.spacing.group)
         }
+        .accessibilityAddTraits(.isModal)
     }
 }
-
-public extension EBlockingProgressOverlay where CancelLabel == EmptyView {
-    /// 适用于不可取消的阻断式任务。
-    init(title: Text, progress: Double? = nil) {
-        self.init(title: title, progress: progress) { EmptyView() }
-    }
-}
-
 #endif
