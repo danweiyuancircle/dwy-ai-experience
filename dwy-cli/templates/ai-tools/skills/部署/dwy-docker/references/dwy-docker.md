@@ -17,9 +17,9 @@ paths:
 
 ## 一、Docker 镜像固定版本
 
-- **必须**使用固定版本 tag
+- 使用完整 SHA256 摘要，或使用至少包含 major.minor 的固定版本 tag。以下浮动标签限制适用于未钉摘要的引用。
 - **禁止** `latest`
-- **禁止**省略 tag。省略 tag 等同于 `latest`
+- 未钉摘要时禁止省略 tag。显式 `latest` 即使带摘要也禁止。
 - **禁止**浮动 tag：`stable`、`mainline`、`current`、`release`、`lts`、`rolling`、`main`、`master`、`head`、`edge`、`nightly`
 - **禁止**只写环境或发行版 tag：`alpine`、`slim`、`bookworm`、`bullseye`、`buster`、`jammy`、`focal`、`noble`、`trixie`
 - 数据库、缓存、网关、消息队列等关键基础设施，优先固定到 `tag@sha256:...`

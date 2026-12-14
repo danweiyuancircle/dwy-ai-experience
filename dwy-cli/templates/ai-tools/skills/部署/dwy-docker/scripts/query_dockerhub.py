@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 查询 DockerHub 上某镜像的版本列表，自动剔除 latest / rc / beta / alpha / preview / nightly
-等不稳定标签和浮动 tag，并推荐使用「最新稳定 minor 的上一个 minor」（N-1）。
+等不稳定标签和浮动 tag。Node.js 和 OpenJDK 需另查 LTS 支持周期。
 
 用法：
     python3 query_dockerhub.py <image> [--namespace library] [--top 20]
@@ -43,7 +43,7 @@ def fetch_tags(namespace: str, image: str, page_size: int = 100, max_pages: int 
     page = 1
     while url and page <= max_pages:
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": "dwy-docker-image-skill/1.0"})
+            req = urllib.request.Request(url, headers={"User-Agent": "dwy-docker-skill/1.0"})
             with urllib.request.urlopen(req, timeout=15) as resp:
                 data = json.loads(resp.read().decode("utf-8"))
         except HTTPError as e:
@@ -168,11 +168,9 @@ def main():
     latest_minor = sorted_minors[0]
     latest_item = minor_latest[latest_minor]
 
-    # N-1：跳过仅有少量 patch 的快速被弃用版本，找真正的"上一个 minor"
-    n_minus_1_item = None
-    if len(sorted_minors) >= 2:
-        n_minus_1_minor = sorted_minors[1]
-        n_minus_1_item = minor_latest[n_minus_1_minor]
+    # 仅凭标签无法判断哪个 major 仍在 LTS 支持期内。
+    check_lts = args.image.split("/")[-1] in {"node", "openjdk"}
+    n_minus_1_key = sorted_minors[1] if not check_lts and len(sorted_minors) >= 2 else None
 
     # 输出
     print("=" * 60)
@@ -183,7 +181,10 @@ def main():
     print(f"  最新 patch: {latest_item['name']}  ({format_date(latest_item['last_updated'])})")
     print()
 
-    if n_minus_1_item:
+    if check_lts:
+        print("请核对官方 LTS 支持周期，优先选择仍受支持的上一个 LTS major 的最新 patch。")
+    elif n_minus_1_key:
+        n_minus_1_item = minor_latest[n_minus_1_key]
         n_major, n_minor, n_patch, _ = n_minus_1_item["version"]
         # 偏好不是落盘结论：tag 须仍在本次列表，且未 EOL、发布满 7 天。
         print(f"偏好 (N-1，须核对仍在本次列表且未 EOL): {args.image}:{n_minus_1_item['name']}")
@@ -194,7 +195,6 @@ def main():
     print()
 
     print(f"最近 {args.top} 个稳定 tag（每个 minor 取最新 patch）:")
-    n_minus_1_key = sorted_minors[1] if len(sorted_minors) >= 2 else None
     for key in sorted_minors[:args.top]:
         item = minor_latest[key]
         marker = ""

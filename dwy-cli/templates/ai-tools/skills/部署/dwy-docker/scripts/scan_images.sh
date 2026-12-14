@@ -2,21 +2,28 @@
 # 扫描项目中所有 Docker 镜像引用，输出违规清单（latest / 浮动 tag / 缺 tag）。
 #
 # 用法：
-#     bash scan_images.sh [project-path]
+#     bash scan_images.sh [project-path] [--production]
 #
 # 不传路径则扫描当前目录。脚本只读不写，仅输出报告，不修改任何文件。
 
 set -euo pipefail
 
-ROOT="${1:-.}"
+ROOT=.
+production=false
+for arg in "$@"; do
+    if [[ "$arg" == --production ]]; then
+        production=true
+    else
+        ROOT="$arg"
+    fi
+done
 
 if [ ! -d "$ROOT" ]; then
     echo "错误：路径不存在或不是目录：$ROOT" >&2
     exit 2
 fi
 
-# 浮动 tag 黑名单（不含版本号的纯字符串 tag）
-FLOATING_TAGS_RE='^(latest|stable|mainline|current|release|lts|rolling|main|master|head|edge|nightly|alpine|slim|bookworm|bullseye|buster|jammy|focal|noble|trixie)$'
+VERSION_RE='^v?[0-9]+\.[0-9]+(\.[0-9]+)?([-_][A-Za-z0-9][A-Za-z0-9._-]*)?$'
 
 # 临时输出文件
 TMP_OUT="$(mktemp)"
@@ -50,12 +57,11 @@ analyze_image() {
     local line="$3"
     local raw_line="$4"
 
-    # 去掉 digest 部分（@sha256:...）参与 tag 分析
-    local without_digest="${image_ref%@sha256:*}"
+    local without_digest="${image_ref%%@*}"
 
     # 拆分 image 和 tag
     local image_part tag_part
-    if [[ "$without_digest" == *:* ]]; then
+    if [[ "${without_digest##*/}" == *:* ]]; then
         # 注意 registry 可能含端口（如 registry.example.com:5000/image:tag）
         # 用最后一个冒号分隔
         image_part="${without_digest%:*}"
@@ -65,48 +71,46 @@ analyze_image() {
         tag_part=""
     fi
 
-    # 1. 缺 tag（等同于 latest）
+    if [[ "$image_ref" == *@* && "$tag_part" != latest ]]; then
+        if [[ ! "$image_ref" =~ ^[^@]+@sha256:[a-f0-9]{64}$ ]]; then
+            record "high" "$file" "$line" "$raw_line" "摘要待核实，需要完整的 SHA256 摘要"
+        fi
+        return
+    fi
+
     if [ -z "$tag_part" ]; then
         record "critical" "$file" "$line" "$raw_line" "镜像 $image_part 未指定 tag（等同于 latest），改为固定版本如 $image_part:<N-1-minor>"
         return
     fi
 
-    # 2. 显式 latest
     if [ "$tag_part" = "latest" ]; then
         record "critical" "$file" "$line" "$raw_line" "禁止使用 latest，改为具体版本。版本从当次 tag 列表里选，query_dockerhub.py 只是 Docker Hub 先验"
         return
     fi
 
-    # 3. 浮动 tag（不含数字）
-    if [[ "$tag_part" =~ $FLOATING_TAGS_RE ]]; then
-        record "high" "$file" "$line" "$raw_line" "tag '$tag_part' 是浮动 tag，会随上游更新漂移，改为带版本号的具体 tag"
+    if [[ ! "$tag_part" =~ $VERSION_RE ]]; then
+        record "high" "$file" "$line" "$raw_line" "tag '$tag_part' 待核实，需固定到至少 major.minor 或使用完整 SHA256 摘要"
         return
     fi
 
-    # 4. 单段数字（如 redis:7、postgres:17）
-    if [[ "$tag_part" =~ ^v?[0-9]+$ ]]; then
-        record "high" "$file" "$line" "$raw_line" "单段版本号 '$tag_part' 实际是浮动 tag（指向该 major 最新），钉到 minor 或 patch"
-        return
-    fi
-
-    # 5. 看起来固定但没有 digest（仅作为低优先级提醒）
-    if [[ "$tag_part" =~ ^v?[0-9]+\.[0-9]+ ]] && [[ ! "$image_ref" =~ @sha256: ]]; then
-        # 不是所有 image 都需要 digest，这里只对常见生产关键服务提醒
-        if [[ "$image_part" =~ (postgres|mysql|mariadb|mongo|redis|kafka|rabbitmq|elasticsearch|nginx|envoyproxy)$ ]]; then
-            record "low" "$file" "$line" "$raw_line" "生产关键服务建议追加 @sha256:... digest，让 image 完全不可篡改"
-        fi
+    if [[ "$production" == true && "${image_part##*/}" =~ ^(postgres|mysql|mariadb|mongo|redis|kafka|rabbitmq|elasticsearch|nginx|envoyproxy)$ ]]; then
+        record "low" "$file" "$line" "$raw_line" "生产关键服务建议追加 SHA256 摘要，固定部署内容"
     fi
 }
 
 # 扫描 Dockerfile 风格文件
 scan_dockerfiles() {
+    local from_re='^[[:space:]]*[Ff][Rr][Oo][Mm][[:space:]]+(--platform=[^[:space:]]+[[:space:]]+)?([^[:space:]]+)([[:space:]]+[Aa][Ss][[:space:]]+([^[:space:]]+))?'
     while IFS= read -r -d '' f; do
-        local lineno=0
-        while IFS= read -r line; do
+        local lineno=0 stages=" "
+        while IFS= read -r line || [[ -n "$line" ]]; do
             lineno=$((lineno + 1))
             # 匹配 FROM 指令，去掉 AS 别名
-            if [[ "$line" =~ ^[[:space:]]*FROM[[:space:]]+([^[:space:]]+) ]]; then
-                local image_ref="${BASH_REMATCH[1]}"
+            if [[ "$line" =~ $from_re ]]; then
+                local image_ref="${BASH_REMATCH[2]}" alias_name="${BASH_REMATCH[4]:-}"
+                local previous="$stages"
+                if [[ -n "$alias_name" ]]; then stages+="$alias_name "; fi
+                if [[ "$previous" == *" $image_ref "* ]]; then continue; fi
                 # 跳过参数化的 FROM（如 FROM ${BASE_IMAGE}）
                 if [[ "$image_ref" =~ ^\$\{ ]] || [[ "$image_ref" =~ ^\$[A-Z_] ]]; then
                     continue
@@ -129,7 +133,7 @@ scan_dockerfiles() {
 scan_yaml_files() {
     while IFS= read -r -d '' f; do
         local lineno=0
-        while IFS= read -r line; do
+        while IFS= read -r line || [[ -n "$line" ]]; do
             lineno=$((lineno + 1))
             # 匹配 image: xxx 或 image: "xxx"
             if [[ "$line" =~ ^[[:space:]]*image:[[:space:]]*[\"\']?([^[:space:]\"\'#]+) ]]; then
@@ -162,7 +166,7 @@ scan_yaml_files
 total=$((count_critical + count_high + count_low))
 
 if [ "$total" -eq 0 ]; then
-    echo "✅ 未发现违规：所有镜像都已固定到具体版本。"
+    echo "已识别的静态镜像引用未发现版本问题。"
     exit 0
 fi
 
@@ -171,7 +175,7 @@ cat "$TMP_OUT"
 echo "----------------------------------------"
 echo "汇总: $total 项问题"
 echo "  critical: $count_critical  (latest / 缺 tag)"
-echo "  high:     $count_high      (浮动 tag / 单段版本号)"
+echo "  high:     $count_high      (浮动或待核实的标签与摘要)"
 echo "  low:      $count_low       (建议补 digest)"
 echo ""
 echo "下一步："

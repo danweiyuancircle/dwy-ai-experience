@@ -264,11 +264,11 @@ FROM gcr.m.daocloud.io/distroless/python3:nonroot
 
 ## 与其他 skill 的关系
 
-- **dwy-docker-image**：固定镜像版本（FROM 指令的 tag）
+- **dwy-docker**：固定镜像版本（FROM 指令的 tag）
 - **本 skill**：配置 docker pull 时走哪个 registry mirror
 - **dwy-deploy-audit**：检查生产服务器的镜像源配置
 
-三者协作：本地用 dwy-mirror-source 配好镜像加速 → 写代码用 dwy-docker-image 固定 tag → 部署后用 dwy-deploy-audit 检查线上
+三者协作：本地用 dwy-mirror-source 配好镜像加速 → 写代码用 dwy-docker 固定镜像版本 → 部署后用 dwy-deploy-audit 检查线上
 
 ---
 

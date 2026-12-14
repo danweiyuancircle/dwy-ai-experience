@@ -55,7 +55,9 @@ AI 看到下列情况之一，立即进入「检查清单」：
 
 | 检测 | 严重度 | 触发 AskUserQuestion |
 |---|---|---|
-| `xxx:latest` 或 `xxx`（无 tag） | critical | ✓ 必须 |
+| 显式 `:latest`，或既无 tag 也无摘要 | critical | ✓ 必须 |
+| 完整 `@sha256:` 加 64 位小写十六进制摘要（显式 latest 除外） | — | 已固定，可省略 tag |
+| 无完整摘要且标签无法确认具体版本，如 `dev`、`7-alpine`，或摘要格式异常 | high | 核实后处理 |
 | 浮动 tag：`stable` / `mainline` / `current` / `release` / `lts` / `rolling` / `main` / `master` / `head` / `edge` / `nightly` / `alpine` / `slim` / `bookworm` / `bullseye` / `buster` / `jammy` / `focal` / `noble` / `trixie` 单独使用 | high | ✓ 必须 |
 | 单段版本号（如 `redis:7`，不到 minor） | high | ✓ 必须 |
 | codename 不带版本号（如 `:bookworm`） | high | ✓ 必须 |
@@ -146,7 +148,7 @@ AI 看到下列情况之一，立即进入「检查清单」：
 
 例：用户说"扫描 latest" / "检查 docker 配置"。
 
-1. `bash {scripts}/scan_images.sh <project-path>`
+1. `bash {scripts}/scan_images.sh <project-path>`，仅用户明确指定生产环境时追加 `--production`。
 2. 收集违规清单
 3. 对每个 `critical` / `high` 违规：按「版本探测」拿本次 tag 列表 + AskUserQuestion
 4. 用户选完批量 Edit
@@ -156,10 +158,10 @@ AI 看到下列情况之一，立即进入「检查清单」：
 
 ## 镜像版本核心规则（速查）
 
-1. **禁止 `latest`** — 任何位置不允许，省略 tag 等同于 `latest`。**为什么**：镜像漂移会让"昨天能跑今天炸"，CI 和 prod 跑不一样的内容
-2. **必须固定 tag** — 必须是具体版本号，禁止浮动 tag（`stable` / `alpine` / `bookworm` 等）
+1. **禁止显式 `latest`**，未钉摘要时不可省略 tag。
+2. **固定镜像版本**。未钉摘要时至少指定 major.minor，可带 patch、前缀 v 和变体后缀，如 `1.26.2-alpine`。只有 major 的变体仍会漂移。
 3. **偏好 N-1 minor** — 当前最新稳定 minor 的前一个 minor 系列最新 patch。**为什么**：避开新版刚发布时未暴露的回归 bug。这是偏好，不是写死的版本号；探测结果对不上就重选
-4. **生产关键服务用 digest** — 数据库、消息队列、网关钉 `@sha256:...`，让 image 100% 不可篡改
+4. **生产关键服务建议固定摘要**。数据库、消息队列、网关未钉摘要时仅提示。
 
 **完整选法（含 4 类镜像表 + LTS 例外 + 具体例子）**：见 `references/version-rules.md`。
 
@@ -173,15 +175,15 @@ AI 看到下列情况之一，立即进入「检查清单」：
 python3 {scripts}/query_dockerhub.py <image> [--namespace library] [--top 20]
 ```
 
-输出 Docker Hub 上最近的稳定 tag，并标出 N-1 偏好。私有命名空间用 `org/image`。退出非 0 表示这条先验失效，不是「镜像不存在」。
+输出 Docker Hub 上的稳定标签候选。Node.js 和 OpenJDK 需另查官方 LTS 周期，不按 minor 推荐。其他镜像标出 N-1 偏好。私有命名空间用 `--namespace org image`。退出非 0 时换入口核实。
 
 ### `scan_images.sh`
 
 ```bash
-bash {scripts}/scan_images.sh [project-path]
+bash {scripts}/scan_images.sh [project-path] [--production]
 ```
 
-扫描项目所有 Dockerfile / docker-compose / k8s yaml / CI 配置中的镜像引用，输出违规清单。**只读，不改文件**。
+只读扫描 Dockerfile 的单行 FROM 和 YAML 的单行 image 字段。脚本只检查静态引用格式，变量、模板及跨行写法需核对渲染结果。仅明确指定生产环境时传 `--production`。critical 或 high 返回 1，只有 low 时返回 0。
 
 ### 先验失效之后
 

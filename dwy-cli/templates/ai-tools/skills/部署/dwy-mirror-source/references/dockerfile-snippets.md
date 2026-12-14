@@ -224,7 +224,7 @@ COPY --from=builder /app/dist /usr/share/nginx/html
 
 ## 注意事项
 
-1. **不要在 Dockerfile 里写 `latest` 镜像 tag** — 见 `dwy-docker-image` skill
+1. **不要在 Dockerfile 里写 `latest` 镜像 tag** — 见 `dwy-docker` skill
 2. **`--trusted-host` 仅在 http 镜像源时需要** — https 镜像不需要这个参数，但加上无害
 3. **多阶段构建复制配置** — 如果 builder 阶段配了源，runtime 阶段需要再配一次（不会自动继承）
 4. **生产构建不要把 token / 私服密码写进 Dockerfile** — 用 BuildKit secrets 或 build-args

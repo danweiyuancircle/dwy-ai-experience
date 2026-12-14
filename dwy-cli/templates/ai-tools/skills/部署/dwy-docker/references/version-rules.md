@@ -12,10 +12,10 @@
 
 ## 强制规则
 
-1. **禁止 `latest`** — FROM / image / containers.image / services.image 任何位置都不允许，省略 tag 等同于 `latest`
-2. **必须固定 tag** — 必须是具体版本号（如 `17.1`、`1.26.2`、`3.20`），禁止浮动 tag
+1. **禁止显式 `latest`**。完整 SHA256 摘要可以单独固定镜像，也可附在非 latest 的 tag 后。
+2. **未钉摘要时必须固定 tag**。至少指定 major.minor（如 `17.1`、`1.26.2-alpine`），单段版本变体和无法识别的标签需核实。
 3. **偏好 N-1 minor** — 当前最新稳定 minor 的前一个 minor 系列最新 patch。该 tag 不在本次列表、已 EOL、或发布不满 7 天时，从本次列表重选
-4. **生产关键服务用 digest** — 数据库、消息队列、网关在 tag 后再钉 `@sha256:...`，让 image 100% 不可篡改
+4. **生产关键服务建议固定摘要**。只有明确生产环境时才提示数据库、消息队列、网关缺少摘要。
 
 ---
 
@@ -71,10 +71,10 @@ LTS 镜像（如 Node.js 偶数 major 是 LTS）选**上一个 LTS major** 的�
 
 ## 例外情况（极少）
 
-以下情况可以**短暂**使用浮动 tag，必须在 commit body 或代码注释中说明原因：
+本地临时排查可以拉取浮动标签。写入项目配置时遵循以下规则：
 
 1. **临时调试** — 本地排查时拉一下 `latest` 看新版行为，**禁止**进入 commit
-2. **官方明确推荐使用 codename** — 极少数镜像（如某些 ML 框架）只发 codename tag
+2. **官方只发布 codename** — 保留代号并钉完整 SHA256 摘要。
 3. **基础镜像本身就是浮动的** — 如 `gcr.io/distroless/static:nonroot`（distroless 没有版本号），这类镜像必须钉 digest
 
 **禁止以"为了拿安全补丁"为由用 `latest`**。安全补丁应该通过定期升级 N-1 minor 实现，不是放任 image 漂移。

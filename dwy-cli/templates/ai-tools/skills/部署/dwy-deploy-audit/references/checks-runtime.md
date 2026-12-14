@@ -19,11 +19,11 @@
 | `/var/run/docker.sock` 挂载到容器 | 仅可信容器 | **critical** |
 | 容器以 root 运行 | 应使用非 root user | high |
 | 端口绑定 | DB/Redis 等内部服务**不应** `0.0.0.0:5432` 暴露 | **critical** |
-| 镜像 tag = `:latest` 或省略 tag | 固定到具体 patch | **critical** |
+| 显式 `:latest` 或既无 tag 也无摘要 | 固定到具体 patch 或使用完整摘要 | **critical** |
+| 其他引用已钉完整 SHA256 摘要 | 已固定，跳过以下标签检查 | OK |
 | 镜像 tag = 浮动 tag(`:stable` `:mainline` `:alpine` `:bookworm` `:slim` `:edge` `:nightly` 等) | 固定到具体 patch | high |
-| 镜像 tag = 仅 major(`:7` `:16`) | 至少到 minor,推荐到 patch | high |
+| 镜像 tag 仅 major、仅 major 的变体或版本待核实（如 `:7`、`:7-alpine`、`:dev`） | 至少到 minor，推荐到 patch | high |
 | 镜像 tag = `major.minor`(`:7.4`)| 固定到 patch(`:7.4.9`) | medium |
-| 镜像 tag = `@sha256:...` digest | — | OK 加分 |
 | `--privileged` 容器 | 无 | **critical** |
 | Docker 版本 | 非已知 CVE 版本 | medium |
 | Docker daemon 远程 API | 未暴露 2375/2376 公网 | **critical** |
