@@ -1,6 +1,6 @@
 {
   "name": "@dwydev/eadmin",
-  "version": "0.9.0",
+  "version": "0.9.1",
   "type": "module",
   "description": "Vue 3 管理框架与通用组合组件：模块、菜单、路由、数据展示及分页状态；业务与认证由宿主注入",
   "license": "MIT",

@@ -21,7 +21,7 @@ it('无选择隐藏，取消清空', async () => {
 
 it('分页壳透传实际行选择', async () => {
   const w = mount(EPageTable, { props: { columns: [{ key: 'name', title: '姓名' }], data: [{ id: 7, name: '李' }], selectable: true, total: 1, page: 1, pageSize: 10 } })
-  await w.get('tbody input[type=checkbox]').setValue(true)
+  await w.get('tbody [role="checkbox"]').trigger('click')
   expect(w.emitted('update:selectedKeys')?.[0]).toEqual([[7]])
 })
 

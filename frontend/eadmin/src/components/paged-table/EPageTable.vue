@@ -42,6 +42,12 @@ const props = withDefaults(
     expandedRowKeys?: (string | number)[]
     /** 选择状态由页面与批量操作栏共享。 */
     selectable?: boolean
+    /** 当前页全选短文字，空串隐藏文字。 */
+    selectAllLabel?: string
+    /** 保存等操作期间禁止修改选择。 */
+    selectionDisabled?: boolean
+    /** 行选择的无障碍名称。 */
+    rowSelectionLabel?: (row: any) => string
     selectedKeys?: (string | number)[]
     /** 当前页，从 1。未分页时可不传 */
     page?: number
@@ -237,6 +243,9 @@ function handleExpanded(keys: (string | number)[]) {
         :row-key="rowKey"
         :row-class-name="rowClassName"
         :selectable="selectable"
+        :select-all-label="selectAllLabel"
+        :selection-disabled="selectionDisabled"
+        :row-selection-label="rowSelectionLabel"
         :selected-keys="selectedKeys"
         @update:selected-keys="emit('update:selectedKeys', $event)"
         :expandable="expandable"

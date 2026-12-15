@@ -5,6 +5,19 @@ import { describe, expect, it } from 'vitest'
 import { EPageTable } from '../../../src/components'
 
 describe('EPageTable 正式 EUI 交互', () => {
+  it('透传表头文字、行名称、禁用状态和当前页选择', async () => {
+    const wrapper = mount(EPageTable, {
+      props: { columns: [{ key: 'id', title: '编号' }], data: [{ id: 1 }], selectable: true,
+        selectAllLabel: '全部', selectionDisabled: true, rowSelectionLabel: row => '选择用户 ' + row.id },
+    })
+    expect(wrapper.get('th').text()).toBe('全部')
+    expect(wrapper.get('tbody label').attributes('aria-label')).toBe('选择用户 1')
+    expect(wrapper.findAll('[role="checkbox"]:disabled')).toHaveLength(2)
+    await wrapper.setProps({ selectionDisabled: false })
+    await wrapper.get('th [role="checkbox"]').trigger('click')
+    expect(wrapper.emitted('update:selectedKeys')).toEqual([[[1]]])
+  })
+
   it('页码、每页数量或筛选结果变化后从首行阅读，保留横向位置', async () => {
     const wrapper = mount(EPageTable, {
       props: { columns: [{ key: 'id', title: '编号' }], data: [{ id: 1 }], page: 1, pageSize: 20 },

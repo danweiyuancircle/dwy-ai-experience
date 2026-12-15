@@ -406,6 +406,8 @@
 
 ## 14. useFormField / ETable P0P1
 
+`frontend/eui/tests/components/table.test.ts` 覆盖表头文字点击、全选与半选、加载禁用、隐藏文字、固定列偏移和定宽表格的剩余宽度分配。
+
 | # | 用例 | 测试要点 |
 |---|------|---------|
 | 1 | 表单外 useFormField 为 null | `tests/composables/useFormField.test.ts` 不抛错 |

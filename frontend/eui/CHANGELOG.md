@@ -1,5 +1,9 @@
 # @dwydev/eui
 
+## 3.1.0 - 2026-12-15
+
+- ETable 开启 selectable 时使用 ECheckbox，表头默认显示「全选」，点击文字可选中当前数据。selectAllLabel 传空串可隐藏文字。支持 selectionDisabled 和 rowSelectionLabel。
+
 ## 3.0.0 - 2026-12-14
 
 - 修正轮播模板引用和配置注入测试的挂载方式，消除 Vue 警告。

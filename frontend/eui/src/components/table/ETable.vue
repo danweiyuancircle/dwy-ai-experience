@@ -5,6 +5,7 @@
   mobileLayout=stack 且窄屏时改渲染卡片，不藏列。
 -->
 <script setup lang="ts">
+import ECheckbox from '../checkbox/ECheckbox.vue'
 import { computed, ref } from 'vue'
 import { LoaderCircle, ArrowUpDown, ArrowUp, ArrowDown, ChevronRight } from 'lucide-vue-next'
 import {
@@ -29,6 +30,7 @@ const props = withDefaults(defineProps<ETableProps>(), {
   bordered: false,
   emptyText: '暂无数据',
   selectable: false,
+  selectAllLabel: '全选',
   selectedKeys: () => [],
   expandable: false,
   expandedRowKeys: () => [],
@@ -128,6 +130,15 @@ function getSortDirection(column: TableColumn): 'asc' | 'desc' | null {
   return sortState.value.direction
 }
 
+const selectionWidth = computed(() => props.selectable ? (props.selectAllLabel ? 80 : 40) : 0)
+const selectionStyle = computed(() => ({
+  width: `${selectionWidth.value}px`,
+  minWidth: `${selectionWidth.value}px`,
+  position: 'sticky' as const,
+  left: '0px',
+  zIndex: 1,
+}))
+
 const isAllSelected = computed(() => {
   if (!props.data || props.data.length === 0) return false
   return props.data.every((row, index) =>
@@ -193,11 +204,7 @@ const fixedOffsets = computed(() => {
   const map: Record<string, { side: 'left' | 'right'; offset: number }> = {}
 
   // 左固定列：从左到右累加偏移
-  let leftAcc = 0
-  // 选择列宽度 40px，需计入偏移
-  if (props.selectable) {
-    leftAcc += 40
-  }
+  let leftAcc = selectionWidth.value
   // 展开列宽度 40px，需计入偏移
   if (props.expandable) {
     leftAcc += 40
@@ -337,6 +344,21 @@ function getColumnWidth(column: TableColumn): number | string | undefined {
   return column.width
 }
 
+// 所有列定宽时浏览器会按比例拉宽选择列，让最宽的非固定内容列接收余量。
+const flexibleColumn = computed(() => {
+  if (!props.selectable || props.resizable) return
+  let widest: TableColumn | undefined
+  let maxWidth = 0
+  for (const column of props.columns) {
+    if (typeof column.width !== 'number') return
+    if (!column.fixed && column.width > maxWidth) {
+      widest = column
+      maxWidth = column.width
+    }
+  }
+  return widest
+})
+
 function getColumnStyle(column: TableColumn): Record<string, string | undefined> {
   const w = getColumnWidth(column)
   const widthPx = typeof w === 'number' ? `${w}px` : w || undefined
@@ -344,7 +366,7 @@ function getColumnStyle(column: TableColumn): Record<string, string | undefined>
     ? `${column.minWidth}px`
     : (typeof w === 'number' ? `${w}px` : undefined)
   // 手机不锁 width/maxWidth。定宽再叠加 table-fixed，长邮箱画不进滚动宽度，会盖住右侧列。
-  if (isMobileScroll.value) {
+  if (isMobileScroll.value || column === flexibleColumn.value) {
     return {
       minWidth,
       ...getFixedStyle(column),
@@ -370,7 +392,7 @@ const tableMinWidth = computed(() => {
     const w = getColumnWidth(column)
     if (typeof w === 'number') sum += w
   }
-  return sum > 0 ? `${sum}px` : undefined
+  return sum > 0 ? `${sum + selectionWidth.value + (props.selectable && props.expandable ? 40 : 0)}px` : undefined
 })
 
 /**
@@ -475,15 +497,17 @@ function onResizeMouseUp() {
           <th
             v-if="selectable"
             data-slot="table-head"
-            :class="cn('text-muted-foreground h-10 w-10 px-2 text-center align-middle font-medium whitespace-nowrap bg-background')"
-            :style="expandable ? undefined : { position: 'sticky', left: '0px', zIndex: 1 }"
+            class="text-muted-foreground h-10 px-2 text-left align-middle font-medium whitespace-nowrap bg-background"
+            :style="selectionStyle"
           >
-            <input
-              type="checkbox"
-              :checked="isAllSelected"
+            <ECheckbox
+              title="全选当前页"
+              :label="selectAllLabel"
+              :aria-label="selectAllLabel || '全选当前页'"
+              :disabled="loading || selectionDisabled || !data.length"
+              :model-value="isAllSelected"
               :indeterminate="isIndeterminate"
-              class="size-4 rounded border border-primary accent-primary"
-              @change="handleSelectAll"
+              @update:model-value="handleSelectAll"
             />
           </th>
 
@@ -492,7 +516,7 @@ function onResizeMouseUp() {
             v-if="expandable"
             data-slot="table-head"
             :class="cn('text-muted-foreground h-10 w-10 px-2 text-center align-middle font-medium whitespace-nowrap bg-background')"
-            :style="{ position: 'sticky', left: selectable ? '40px' : '0px', zIndex: 1 }"
+            :style="{ position: 'sticky', left: `${selectionWidth}px`, zIndex: 1 }"
           />
 
           <th
@@ -583,15 +607,15 @@ function onResizeMouseUp() {
             <td
               v-if="selectable"
               data-slot="table-cell"
-              :class="cn('w-10 px-2 text-center align-middle whitespace-nowrap bg-background')"
-              :style="expandable ? undefined : { position: 'sticky', left: '0px', zIndex: 1 }"
+              class="p-2 align-middle bg-background"
+              :style="selectionStyle"
               @click.stop
             >
-              <input
-                type="checkbox"
-                :checked="isRowSelected(row, dataIndex(idx))"
-                class="size-4 rounded border border-primary accent-primary"
-                @change="handleSelectRow(row, dataIndex(idx))"
+              <ECheckbox
+                :aria-label="rowSelectionLabel?.(row) ?? `选择行 ${getRowKey(row, dataIndex(idx))}`"
+                :disabled="loading || selectionDisabled"
+                :model-value="isRowSelected(row, dataIndex(idx))"
+                @update:model-value="handleSelectRow(row, dataIndex(idx))"
               />
             </td>
 
@@ -600,7 +624,7 @@ function onResizeMouseUp() {
               v-if="expandable"
               data-slot="table-cell"
               :class="cn('w-10 px-2 text-center align-middle whitespace-nowrap bg-background')"
-              :style="{ position: 'sticky', left: selectable ? '40px' : '0px', zIndex: 1 }"
+              :style="{ position: 'sticky', left: `${selectionWidth}px`, zIndex: 1 }"
               @click.stop="toggleRowExpand(row, dataIndex(idx))"
             >
               <button
@@ -682,7 +706,8 @@ function onResizeMouseUp() {
           <td
             v-if="selectable"
             data-slot="table-cell"
-            :class="cn('w-10 px-2 text-center align-middle whitespace-nowrap')"
+            class="px-2 align-middle"
+            :style="selectionStyle"
           />
 
           <!-- Expandable placeholder -->
@@ -745,11 +770,11 @@ function onResizeMouseUp() {
           class="mb-3"
           @click.stop
         >
-          <input
-            type="checkbox"
-            :checked="isRowSelected(row, dataIndex(idx))"
-            class="size-4 rounded border border-primary accent-primary"
-            @change="handleSelectRow(row, dataIndex(idx))"
+          <ECheckbox
+            :aria-label="rowSelectionLabel?.(row) ?? `选择行 ${getRowKey(row, dataIndex(idx))}`"
+            :disabled="loading || selectionDisabled"
+            :model-value="isRowSelected(row, dataIndex(idx))"
+            @update:model-value="handleSelectRow(row, dataIndex(idx))"
           />
         </div>
         <div class="flex flex-col gap-2">

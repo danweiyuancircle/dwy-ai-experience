@@ -24,6 +24,12 @@ export interface ETableProps {
   emptyText?: string
   /** 是否开启行选择（复选框列） */
   selectable?: boolean
+  /** 表头短文字，默认“全选”，空串仅显示复选框。 */
+  selectAllLabel?: string
+  /** 禁用表头及所有行的选择，加载时自动禁用。 */
+  selectionDisabled?: boolean
+  /** 供读屏使用的行选择名称，默认包含行键。 */
+  rowSelectionLabel?: (row: Record<string, any>) => string
   /** 当前选中的行 key 列表，v-model:selectedKeys */
   selectedKeys?: (string | number)[]
   /** 是否支持行展开 */

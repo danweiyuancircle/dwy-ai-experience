@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.1 - 2026-12-15
+
+- EPageTable 透传 selectAllLabel、selectionDisabled 和 rowSelectionLabel。表头全选需要搭配 EUI 3.1.0 或更高版本。
+
 ## 0.9.0 - 2026-12-14
 
 - 新增配置中心与公告管理子路径，宿主提供数据接口和业务日期。

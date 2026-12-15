@@ -119,9 +119,40 @@ describe('ETable', () => {
     const wrapper = mount(ETable, {
       props: { columns, data, selectable: true, selectedKeys: [] },
     })
-    const checkboxes = wrapper.findAll('input[type="checkbox"]')
-    // 1 header checkbox + 3 row checkboxes
-    expect(checkboxes.length).toBe(4)
+    expect(wrapper.findAll('[role="checkbox"]')).toHaveLength(4)
+    expect(wrapper.get('th').text()).toBe('全选')
+    expect(wrapper.get('th label').attributes('title')).toBe('全选当前页')
+  })
+
+  it('全数字列宽时由内容列吸收余量，避免宽屏拉伸选择列', () => {
+    const wrapper = mount(ETable, {
+      props: { selectable: true, class: 'table-fixed', data, columns: [
+        { key: 'name', title: '姓名', width: 160 }, { key: 'age', title: '年龄', width: 120 },
+      ] },
+    })
+    expect(wrapper.get('table').attributes('style')).toContain('min-width: 360px')
+    const headers = wrapper.findAll('th')
+    expect(headers[0].element.style.width).toBe('80px')
+    expect(headers[1].element.style.width).toBe('')
+    expect(headers[2].element.style.width).toBe('120px')
+  })
+
+  it('表头文字全选、半选、取消和禁用，选择列宽度计入固定列偏移', async () => {
+    const wrapper = mount(ETable, {
+      props: { columns: [{ key: 'name', title: '姓名', fixed: 'left', width: 120 }], data, selectable: true, selectedKeys: [1] },
+    })
+    const header = () => wrapper.get('th [role="checkbox"]')
+    expect(header().attributes('aria-checked')).toBe('mixed')
+    expect(wrapper.findAll('th')[1].attributes('style')).toContain('left: 80px')
+    await wrapper.get('th label span').trigger('click')
+    expect(wrapper.emitted('update:selectedKeys')).toEqual([[[1, 2, 3]]])
+    await wrapper.setProps({ selectedKeys: [1, 2, 3], selectAllLabel: '' })
+    expect(wrapper.get('th').text()).toBe('')
+    expect(wrapper.findAll('th')[1].attributes('style')).toContain('left: 40px')
+    await header().trigger('click')
+    expect(wrapper.emitted('update:selectedKeys')?.at(-1)).toEqual([[]])
+    await wrapper.setProps({ loading: true })
+    expect(wrapper.findAll('[role="checkbox"]:disabled')).toHaveLength(4)
   })
 
   it('applies striped class to alternate rows', () => {
