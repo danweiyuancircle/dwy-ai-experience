@@ -130,4 +130,4 @@
 
 ## 项目经验
 
-开发或排查前查阅当前项目 `.dwy/dwy-project-learning/lessons.md` 中相关经验；同类问题反复出现时，按 `dwy-project-learning` Skill 沉淀和去重。Skill 不可用时仍查阅现有经验，不创建其他项目或全局记录。
+开发、排查或执行项目操作前，按需先查当前项目 `.dwy/dwy-project-learning/notes.md` 中的关键信息和 `.dwy/dwy-project-learning/lessons.md` 中的相关经验。按 `dwy-project-learning` Skill 主动维护本地笔记，响应手动记录请求，同类问题反复出现时沉淀经验。笔记不提交。Skill 不可用时仍查阅已有记录，不创建其他项目或全局记录。

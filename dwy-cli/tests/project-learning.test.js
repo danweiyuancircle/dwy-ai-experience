@@ -10,8 +10,14 @@ test('项目经验技能可被发现，基线引导按项目读取和保存经�
   assert.ok(skill)
   const content = await fs.readFile(path.join(skill.sourcePath, 'SKILL.md'), 'utf8')
   assert.match(content, /\.dwy\/dwy-project-learning\/lessons\.md/)
+  assert.match(content, /\.dwy\/dwy-project-learning\/notes\.md/)
+  assert.match(content, /git rev-parse --git-path info\/exclude/)
+  assert.match(content, /git check-ignore/)
+  assert.match(content, /至少两次/)
   assert.match(content, /AGENTS\.md/)
   const baseline = await fs.readFile(path.join(source, 'AGENTS.md'), 'utf8')
-  assert.match(baseline, /dwy-project-learning/)
+  for (const file of ['notes.md', 'lessons.md']) {
+    assert.ok(baseline.includes('.dwy/dwy-project-learning/' + file))
+  }
   assert.doesNotMatch(baseline, /追加到 `project-rules\.md`/)
 })
