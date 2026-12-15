@@ -366,6 +366,12 @@ final class MacControlHostTests: XCTestCase {
             Text(verbatim: "System")
         }.menuIndicator(.visible).fixedSize(), width: nil)
         XCTAssertEqual(short, native.width, accuracy: 1)
+        let automatic = measure(EPicker(Text("Language"), selection: .constant(0)) {
+            ForEach([0, 1], id: \.self) { id in
+                Text(verbatim: id == 0 ? "System" : longName).tag(id)
+            }
+        }.labelsHidden().fixedSize(), width: nil)
+        XCTAssertEqual(automatic.width, short, accuracy: 1)
         XCTAssertEqual(width(candidate: longName, selected: 0), short, accuracy: 1)
         XCTAssertEqual(width(candidate: longName, selected: 0, maximum: 100), short, accuracy: 1)
         let capped = width(candidate: longName, selected: 1, maximum: 100)

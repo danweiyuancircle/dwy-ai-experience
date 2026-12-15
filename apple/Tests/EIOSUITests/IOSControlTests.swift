@@ -210,6 +210,21 @@ final class IOSControlTests: XCTestCase {
         }
     }
 
+    func testMenuPickerUsesTextMenuTriggerWithOptionalSelection() {
+        func size(_ view: some View) -> CGSize {
+            UIHostingController(rootView: view.fixedSize())
+                .sizeThatFits(in: CGSize(width: 320, height: 200))
+        }
+        let menu = EMenu { Button("Other") {} } label: { Text(verbatim: "Default") }
+        let picker = EPicker(selection: .constant(nil as Int?)) {
+            Text(verbatim: "Default").tag(nil as Int?)
+            Text(verbatim: "Long unselected option").tag(1 as Int?)
+        } label: { Text("Language") }
+        let expected = size(menu)
+        XCTAssertGreaterThan(expected.width, size(Text(verbatim: "Default")).width)
+        XCTAssertEqual(size(picker.labelsHidden()).width, expected.width, accuracy: 1)
+    }
+
     func testCustomMenuUsesSharedActionHeight() {
         func measure(_ theme: EControlTheme) -> CGSize {
             let menu = EMenu { Button("Open", action: {}) } label: { Text("Options") }

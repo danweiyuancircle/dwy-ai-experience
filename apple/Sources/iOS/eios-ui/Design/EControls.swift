@@ -314,10 +314,26 @@ public struct EMenu<Label: View, Content: View>: View {
             }
         } else {
             Menu { content } label: {
-                label.font(theme.typography.body).frame(minHeight: theme.size.actionHeight)
+                Group {
+                    // 自定义布局（包括透明点击层）自行决定指示器的位置。
+                    if Label.self == Text.self {
+                        menuValueLabel(label)
+                    } else {
+                        label
+                    }
+                }
+                .font(theme.typography.body).frame(minHeight: theme.size.actionHeight)
             }
+            .menuIndicator(.hidden)
             .modifier(EActionStyle(emphasis: .plain, role: nil))
         }
+    }
+}
+
+private func menuValueLabel(_ value: some View) -> some View {
+    HStack(spacing: 6) {
+        value
+        Image(systemName: "chevron.down").imageScale(.small).accessibilityHidden(true)
     }
 }
 
@@ -365,7 +381,16 @@ public struct EPicker<Selection: Hashable, Label: View, Content: View>: View {
     public var body: some View {
         Group {
             switch presentation {
-            case .menu: picker.pickerStyle(.menu)
+            case .menu:
+                LabeledContent {
+                    Group(subviews: content) { options in
+                        EMenu {
+                            picker.pickerStyle(.inline).labelsHidden()
+                        } label: {
+                            menuValueLabel(options.first { $0.containerValues.hasTag(selection) })
+                        }
+                    }
+                } label: { label }
             case .segmented: picker.pickerStyle(.segmented)
             }
         }

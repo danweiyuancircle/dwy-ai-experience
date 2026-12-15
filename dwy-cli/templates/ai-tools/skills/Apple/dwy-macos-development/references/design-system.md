@@ -18,7 +18,7 @@
 - 与 iOS 同用途的组件遵循 `dwy-apple-appkit` 的双端命名约定。`EMacUI` 负责桌面窗口、工具栏、控件尺寸、键鼠与焦点行为，优先采用 macOS 原生能力。系统已有玻璃背景的区域避免重复叠加材质。
 - 控件保留原生 ButtonRole、Binding、键盘与可访问名称。尺寸明确区分字形和命中；忙碌时保留名称，危险语义不被品牌 tint 覆盖，focus 与 selected 可共存。
 - 并排操作按钮和菜单触发器按 `dwy-apple-appkit` 的同组配色规则验收。系统窗口工具栏使用原生整组外观。
-- 普通操作默认透明。执行操作统一用 `EButton`，默认显示文字，传 `systemImage` 显示图文，再传 `iconOnly: true` 仅显示图标，弹出操作菜单用 `EMenu`。按钮和纯图标菜单共享圆角矩形反馈。macOS 文字菜单与下拉式 `EPicker` 保留系统箭头，使用 `selectedLabel` 时也无需手动添加箭头。macOS 悬停浅亮、按下加深，iOS 触控区域至少 44 × 44 pt。持续选中使用 `.eActionSelected(_:)`，业务层无需指定位置、底色或按压样式。
+- 普通操作默认透明。执行操作统一用 `EButton`，默认显示文字，传 `systemImage` 显示图文，再传 `iconOnly: true` 仅显示图标，弹出操作菜单用 `EMenu`。按钮和纯图标菜单共享圆角矩形反馈。macOS 和 iOS 的文字菜单与下拉式 `EPicker` 统一使用单向下箭头。选项逐项设置与绑定类型一致的 `tag`。iOS 自定义复合标签自行布局指示器，纯图标菜单无需添加箭头。macOS 悬停浅亮、按下加深，iOS 触控区域至少 44 × 44 pt。持续选中使用 `.eActionSelected(_:)`，业务层无需指定位置、底色或按压样式。
 - 执行动作用按钮，列出命令用 `EMenu`，绑定选值用 `EPicker`，显示自定义内容用 `EPopover`。只有系统 `.toolbar` 使用 `EToolbarIconItem`。
 - 公共文案保留原生可本地化类型或 Text/Label builder，库资源使用所属 target 的 bundle。主题使用稳定值配置；Environment、本地化与更新策略按可用的 Apple SwiftUI Skill 查证，不把闭包或高频业务更新塞入全局主题。
 - 自绘建议框、popover 和确认呈现需验证滚动裁剪、窗口移动/缩放、屏幕边缘、首次点击、焦点恢复与取消；平台窗/应用生命周期留明确宿主，不由通用控件查找全局首个窗口。

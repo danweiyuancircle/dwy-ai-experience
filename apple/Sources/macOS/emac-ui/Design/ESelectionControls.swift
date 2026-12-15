@@ -166,7 +166,17 @@ public struct EPicker<Selection: Hashable, Content: View>: View {
             .accessibilityValue(value)
         } else {
             switch presentation {
-            case .menu: picker.pickerStyle(.menu).labelStyle(.titleAndIcon)
+            case .menu:
+                LabeledContent {
+                    Group(subviews: content) { options in
+                        // 仅复用选中项的标签，勾选、禁用与选择仍由原生 Picker 管理。
+                        EMenu {
+                            picker.pickerStyle(.inline).labelsHidden()
+                        } label: {
+                            options.first { $0.containerValues.hasTag(selection) }
+                        }
+                    }
+                } label: { title }
             case .segmented: picker.pickerStyle(.segmented)
             case .inline: picker.pickerStyle(.inline)
             case .radioGroup: picker.pickerStyle(.radioGroup)

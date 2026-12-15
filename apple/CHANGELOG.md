@@ -25,6 +25,18 @@ Apple App Kit（统一公开仓库中的 Apple 产品）版本记录。
 
 ---
 
+## 0.33.3 - 2026-12-15
+
+- macOS 和 iOS 的文字菜单、下拉单选均显示单向下箭头。选中值按选项的 tag 读取，原生 Picker 继续处理勾选、禁用与选择。分段、单选按钮组、内联选择、纯图标菜单不变。
+- Skill 同步检查：已更新 `dwy-cli/templates/ai-tools/skills/Apple/dwy-apple-appkit/SKILL.md`、`dwy-cli/templates/ai-tools/skills/Apple/dwy-macos-development/references/design-system.md` 和 `dwy-cli/templates/ai-tools/skills/Apple/dwy-ios-development/references/design-system.md`。Swift 调用方式不变。
+
+### 兼容性
+
+- 源码兼容 0.33.2，保留 `EPicker` 和 `EMenu` 的公开接口。
+- 持久化格式和业务存储不变。
+- 最低 iOS 18、macOS 26（Apple Silicon），权限不变。
+- 按既有约定为每个选项提供类型匹配的 tag。iOS 自定义复合菜单标签仍自行决定箭头位置。
+
 ## 0.33.2 - 2026-12-15
 
 - 修复 macOS 通用设置中外观、语言、字号缺少下拉箭头的问题。文字菜单和自定义选中值使用系统菜单指示器，长标签限宽仅作用于文字。纯图标菜单与带主操作的菜单保持原样。
