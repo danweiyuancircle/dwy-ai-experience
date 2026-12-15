@@ -10,6 +10,8 @@ pip install dwyeapi
 
 ## Modules
 
+- [Metered downloads](docs/downloads.md) — scoped, expiring links and idempotent access-log reconciliation.
+
 - `config` — BaseSettings with required fields (database_url, redis_url, secret_key) + runtime environment API (`is_dev()` / `is_prod()` / `get_environment()`)
 - `exceptions` — AppError hierarchy + FastAPI exception handlers
 - `database` — Async SQLAlchemy engine/session factory + Base + TimestampMixin

@@ -1,21 +1,29 @@
 """基于 Boto3 的同步 S3 对象操作。"""
 
+import hashlib
 from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
 from os import PathLike, fspath
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from types import TracebackType
-from typing import Literal, Self
-from urllib.parse import urlsplit
+from typing import TYPE_CHECKING, Literal, Self
+from urllib.parse import parse_qs, quote, urlsplit
 
 from boto3.exceptions import RetriesExceededError, S3UploadFailedError
 from boto3.s3.transfer import TransferConfig
 from boto3.session import Session
+from botocore.auth import S3SigV4QueryAuth
+from botocore.awsrequest import AWSRequest
 from botocore.config import Config
+from botocore.credentials import Credentials
 from botocore.exceptions import BotoCoreError, ClientError
 from pydantic import BaseModel, ConfigDict, SecretStr, model_validator
+
+if TYPE_CHECKING:
+    from .downloads import SignedLink
 
 
 class S3Config(BaseModel):
@@ -137,6 +145,7 @@ class S3Storage:
 
     def __init__(self, config: S3Config) -> None:
         self._bucket = config.bucket
+        self._config = config
         self._client = Session().client(
             "s3",
             endpoint_url=config.endpoint_url,
@@ -187,6 +196,33 @@ class S3Storage:
             staged = Path(directory) / "object"
             self._client.download_file(self._bucket, key, str(staged), Config=self._transfer_config)
             staged.replace(target)
+
+    @property
+    def bucket(self) -> str:
+        """日志和签名使用同一存储桶标识。"""
+        return self._bucket
+
+    def presign_download(self, key: str, qid: str, ttl_seconds: int) -> "SignedLink":
+        """S3 路径式 HTTPS GET,签名覆盖 qid,允许客户端自行分段。"""
+        from .downloads import SignedLink
+
+        cfg = self._config
+        endpoint = urlsplit(cfg.endpoint_url)
+        if cfg.addressing_style != "path" or endpoint.scheme != "https" or endpoint.path not in ("", "/"):
+            raise ValueError("下载需使用 HTTPS 区域端点和 path 寻址")
+        _validate_key(key)
+        if any(p in ("", ".", "..") for p in key.split("/")) or "/" in cfg.bucket:
+            raise ValueError("非法下载路径")
+        if not qid or not 1 <= ttl_seconds <= 3600:
+            raise ValueError("无效下载编号或有效期")
+        url = f"{cfg.endpoint_url.rstrip('/')}/{quote(cfg.bucket)}/{quote(key)}?qid={quote(qid, safe='')}"
+        request = AWSRequest(method="GET", url=url)
+        creds = Credentials(cfg.access_key.get_secret_value(), cfg.secret_key.get_secret_value())
+        S3SigV4QueryAuth(creds, "s3", cfg.region, expires=ttl_seconds).add_auth(request)
+        query = parse_qs(urlsplit(request.url).query)
+        issued = datetime.strptime(query["X-Amz-Date"][0], "%Y%m%dT%H%M%SZ").replace(tzinfo=UTC)
+        digest = hashlib.sha256(query["X-Amz-Signature"][0].encode()).hexdigest()
+        return SignedLink(qid, issued + timedelta(seconds=ttl_seconds), request.url, digest)
 
     def stat(self, key: str) -> ObjectInfo:
         """用 HeadObject 查询元数据,保留服务端对 403 和 404 的区分。"""

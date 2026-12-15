@@ -1,5 +1,9 @@
 # dwyeapi 测试用例清单
 
+## 下载签名与对账
+
+`backend/tests/test_downloads.py` 使用本地 SQLite 及注入的 Provider。验证路径转义、有效期、拒绝越权、按请求去重、迟到补扣和超时解冻。重复扫描同一批日志不得重复计费。
+
 > 本文件列出 eapi 核心模块和本轮 environment 机制相关的用例。providers 模块的完整用例清单暂未全量纳入。
 >
 > 运行命令：`cd backend && python -m pytest tests/ -v`
