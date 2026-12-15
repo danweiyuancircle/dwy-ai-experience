@@ -1,6 +1,6 @@
 # AppleAppKit 组件选型与迁移
 
-先读消费项目的 `Package.resolved`，核对实际 checkout 的 revision。下表按 0.32.0 编写。维护基础库时使用当前源码，维护应用时使用锁定版本的示例和公开声明。发现版本不符时先说明差异，不擅自升级应用。
+先读消费项目的 `Package.resolved`，核对实际 checkout 的 revision。下表按 0.33.0 编写。维护基础库时使用当前源码，维护应用时使用锁定版本的示例和公开声明。发现版本不符时先说明差异，不擅自升级应用。
 
 ## 从 Playground 查到真实调用
 
@@ -9,6 +9,8 @@
 3. 应用只引入所需 UI 产品，Playground 仅供开发。按 `apple/Docs/COMPONENT_SPECIFICATIONS.md` 和 `apple/Docs/DESIGN_TOKENS.md` 核对主题、字号、命中区域与交互状态。
 
 ## 先按任务选入口
+
+macOS 0.33.0 起，整卡点击用 `ECard(action:)`，移除外层按钮、透明底色与间距补偿。含独立控件时继续用 `ECard { … }`。
 
 在 App 或独立 scene 根注入 `EControlTheme`。通用颜色、字号、间距、圆角由主题提供。iOS 与 macOS 对齐组件名和通用参数，各自保留触控或键鼠交互、字号和控件密度。工具栏与导航优先使用系统材质，正文和内容卡保持清晰。
 

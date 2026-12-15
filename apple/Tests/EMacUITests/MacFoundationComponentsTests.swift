@@ -280,6 +280,31 @@ final class MacFoundationComponentsTests: XCTestCase {
         }
     }
 
+    func testCardFeedbackCoversCenterAndEdgesWithoutChangingInsets() throws {
+        var theme = EControlTheme.standard
+        theme.colors.surface = .white
+        theme.accent = .blue
+        theme.spacing.controlGroup = 16
+        let content = Color.clear.frame(width: 72, height: 36)
+        let plain = ECard { content }.eControlTheme(theme)
+        let button = ECard(action: {}) { content }.eControlTheme(theme)
+        XCTAssertEqual(NSHostingView(rootView: plain.fixedSize()).fittingSize,
+                       NSHostingView(rootView: button.fixedSize()).fittingSize)
+
+        let renderer = ImageRenderer(content: HStack(spacing: 0) {
+            plain.frame(width: 120)
+            button.eActionSelected(true).frame(width: 120)
+        })
+        renderer.scale = 1
+        let image = try XCTUnwrap(renderer.cgImage)
+        let bitmap = NSBitmapImageRep(cgImage: image)
+        let y = image.height / 2
+        let center = try XCTUnwrap(bitmap.colorAt(x: 180, y: y))
+        XCTAssertNotEqual(center, bitmap.colorAt(x: 60, y: y))
+        XCTAssertEqual(center, bitmap.colorAt(x: 124, y: y))
+        XCTAssertEqual(center, bitmap.colorAt(x: 235, y: y))
+    }
+
     func testPublicCompositionsKeepLongMessagesAndActionsMeasurable() {
         _ = NSApplication.shared
         let host = NSHostingView(rootView: VStack {

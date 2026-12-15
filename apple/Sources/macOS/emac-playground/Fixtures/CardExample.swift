@@ -12,18 +12,17 @@ struct CardExample: View {
     }
 
     var body: some View {
-        ECard {
-            VStack(alignment: .leading, spacing: 12) {
-                Text("Content card", bundle: bundle).font(.headline)
+        VStack(spacing: 12) {
+            ECard {
                 Text("Cards do not own navigation or glass effects", bundle: bundle)
-                EButton(resource("Run action")) { count += 1 }
-                Text("Action count: \(count)", bundle: bundle)
+            }
+            ECard(action: { count += 1 }) {
+                VStack(alignment: .leading, spacing: 12) {
+                    Text("Run action", bundle: bundle).font(.headline)
+                    Text("Action count: \(count)", bundle: bundle)
+                }
             }
         }
-    }
-
-    private func resource(_ value: String.LocalizationValue) -> LocalizedStringResource {
-        LocalizedStringResource(value, bundle: .atURL(bundle.bundleURL))
     }
 }
 #endif

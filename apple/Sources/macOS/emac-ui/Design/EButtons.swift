@@ -188,19 +188,20 @@ public extension EButton where Label == EIcon {
 }
 
 /// 普通按钮和菜单共用命中形状。原生 Button 负责键盘激活与焦点环。
-private struct EActionButtonStyle: ButtonStyle {
+struct EActionButtonStyle: ButtonStyle {
+    enum Layout { case label, icon, card }
     @Environment(\.eControlTheme) private var theme
     @Environment(\.isEnabled) private var enabled
     @Environment(\.eActionIsSelected) private var selected
     @State private var hovered = false
-    let iconOnly: Bool
+    let layout: Layout
 
     func makeBody(configuration: Configuration) -> some View {
-        let shape = RoundedRectangle(cornerRadius: theme.fieldRadius)
+        let shape = RoundedRectangle(cornerRadius: layout == .card ? theme.cardRadius : theme.fieldRadius)
         configuration.label
             .foregroundStyle(configuration.role == .destructive ? theme.colors.danger : (selected ? theme.accent : Color.primary))
-            .padding(.horizontal, iconOnly ? 0 : theme.spacing.controlGroup)
-            .frame(minHeight: iconOnly ? nil : theme.iconSide)
+            .padding(.horizontal, layout == .label ? theme.spacing.controlGroup : 0)
+            .frame(minHeight: layout == .label ? theme.iconSide : nil)
             .contentShape(shape)
             .background {
                 if enabled && configuration.isPressed {
@@ -252,7 +253,7 @@ struct EButtonChrome: ViewModifier {
 
     @ViewBuilder private func styled(_ content: Content) -> some View {
         switch (placement, emphasis) {
-        case (_, .plain): content.buttonStyle(EActionButtonStyle(iconOnly: iconOnly))
+        case (_, .plain): content.buttonStyle(EActionButtonStyle(layout: iconOnly ? .icon : .label))
         case (.floating, .primary): content.buttonStyle(.glassProminent)
         case (.floating, .secondary): content.buttonStyle(.glass)
         case (_, .primary): content.buttonStyle(.borderedProminent)

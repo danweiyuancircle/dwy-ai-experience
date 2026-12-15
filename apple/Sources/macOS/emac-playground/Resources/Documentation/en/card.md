@@ -14,7 +14,7 @@ Group content on a semantic opaque surface.
 - No navigation or glass — the card does not own navigation or glass effects.
 
 ## Parameters, state and constraints
-A content card is not a glass control or a navigation action. Supply any actions explicitly.
+Use `ECard(action:)` for one action across the entire card. Hover, press and selection share the card bounds. Use `.disabled(true)` to disable interaction. If the content has its own controls, omit the action.
 
 The fixture owns only local @State and resets on component changes or reset. Its bundle parameter defaults to .main; the catalog explicitly injects its own resource bundle. Copy into an app or resource-bearing SwiftPM consumer. Preview settings live in one window-level popover and persist while switching components, affecting only the preview subtree. System information and full documentation/code start collapsed.
 

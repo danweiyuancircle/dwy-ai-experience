@@ -1488,7 +1488,7 @@ Group content on a semantic opaque surface.
 - No navigation or glass — the card does not own navigation or glass effects.
 
 ## Parameters, state and constraints
-A content card is not a glass control or a navigation action. Supply any actions explicitly.
+Use `ECard(action:)` for one action across the entire card. Hover, press and selection share the card bounds. Use `.disabled(true)` to disable interaction. If the content has its own controls, omit the action.
 
 The fixture owns only local @State and resets on component changes or reset. Its bundle parameter defaults to .main; the catalog explicitly injects its own resource bundle. Copy into an app or resource-bearing SwiftPM consumer. Preview settings live in one window-level popover and persist while switching components, affecting only the preview subtree. System information and full documentation/code start collapsed.
 
@@ -1511,7 +1511,7 @@ Package: 0.11.0
 - 不含导航和玻璃 — 卡片不拥有导航或玻璃效果。
 
 ## 参数、状态与约束
-内容卡不是玻璃控件或导航动作；操作必须明确提供。
+整张卡片执行同一操作时用 `ECard(action:)`。悬停、按下和选中反馈覆盖整张卡片，用 `.disabled(true)` 禁用。内容含独立控件时省略 action。
 
 示例只持局部 @State，切换组件或重置后恢复。bundle 参数默认 .main；目录显式注入所属资源 bundle，可复制到应用或带资源的 SwiftPM 消费方。预览设置集中在 Playground 顶部弹出层，当前窗口切换组件时保留，仅作用预览子树；系统信息与完整说明/代码默认折叠。
 
@@ -1533,18 +1533,17 @@ struct CardExample: View {
     }
 
     var body: some View {
-        ECard {
-            VStack(alignment: .leading, spacing: 12) {
-                Text("Content card", bundle: bundle).font(.headline)
+        VStack(spacing: 12) {
+            ECard {
                 Text("Cards do not own navigation or glass effects", bundle: bundle)
-                EButton(resource("Run action")) { count += 1 }
-                Text("Action count: \(count)", bundle: bundle)
+            }
+            ECard(action: { count += 1 }) {
+                VStack(alignment: .leading, spacing: 12) {
+                    Text("Run action", bundle: bundle).font(.headline)
+                    Text("Action count: \(count)", bundle: bundle)
+                }
             }
         }
-    }
-
-    private func resource(_ value: String.LocalizationValue) -> LocalizedStringResource {
-        LocalizedStringResource(value, bundle: .atURL(bundle.bundleURL))
     }
 }
 #endif

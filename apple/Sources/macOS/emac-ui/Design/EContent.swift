@@ -1,23 +1,36 @@
 #if os(macOS)
 import SwiftUI
 
-/// 内容卡使用稳定不透明语义底色；不是玻璃操作层，也不自行决定点击或导航。
+/// 内容卡可承载独立控件，也可作为一个整体执行操作。
 public struct ECard<Content: View>: View {
     @Environment(\.eControlTheme) private var theme
     @Environment(\.displayScale) private var scale
     private let content: Content
 
-    public init(@ViewBuilder content: () -> Content) { self.content = content() }
+    private let action: (() -> Void)?
+
+    /// 传入 action 时整张卡片是一个按钮，内容中不要再嵌套交互控件。
+    public init(action: (() -> Void)? = nil, @ViewBuilder content: () -> Content) {
+        self.action = action
+        self.content = content()
+    }
 
     public var body: some View {
-        content
+        let shape = RoundedRectangle(cornerRadius: theme.cardRadius)
+        let label = content
             .padding(theme.spacing.cardInset)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(theme.colors.surface, in: RoundedRectangle(cornerRadius: theme.cardRadius))
-            .overlay {
-                RoundedRectangle(cornerRadius: theme.cardRadius)
-                    .strokeBorder(theme.colors.separator, lineWidth: 1 / scale)
+        // 底色放在按钮反馈下方，避免遮住悬停和按下效果。
+        Group {
+            if let action {
+                Button(action: action) { label }
+                    .buttonStyle(EActionButtonStyle(layout: .card))
+            } else {
+                label
             }
+        }
+        .background(theme.colors.surface, in: shape)
+        .overlay { shape.strokeBorder(theme.colors.separator, lineWidth: 1 / scale).allowsHitTesting(false) }
     }
 }
 

@@ -25,7 +25,13 @@ Apple App Kit（统一公开仓库中的 Apple 产品）版本记录。
 
 ---
 
-## 未发布 · Apple UI 双端入口统一
+## 0.33.0 - 2026-12-15
+
+### Apple UI 双端入口统一
+
+- 本地验证通过 91 项 EMacUI 和 18 项 EMacPlayground 测试。卡片渲染测试覆盖选中态中心与两侧、静态和可点击卡片尺寸。未做真实鼠标悬停验收。
+
+- macOS 新增 `ECard(action:)`，整卡点击共用普通按钮反馈，消除悬停色仅露在两侧的问题。静态卡片用法不变。迁移说明已同步至 `dwy-cli/templates/ai-tools/skills/Apple/dwy-apple-appkit/references/ui.md`。
 
 - 普通操作默认透明。文字、图文和纯图标统一用 `EButton`，传 `systemImage` 和 `iconOnly: true` 仅显示图标，展开命令用 `EMenu`。绑定选值用 `EPicker`，系统工具栏继续用 `EToolbarIconItem`。macOS 保留拆分菜单的系统箭头及独立命中区。持续选中使用 `.eActionSelected(_:)`。
 - 关闭、帮助、复制、分享、搜索清除和弹出内容触发器共用普通操作反馈。主、次表单按钮分别显式指定 `.primary` 和 `.secondary`，危险操作传 `role: .destructive`。
