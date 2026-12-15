@@ -6,6 +6,13 @@
 - 默认直接在仓库主工作目录的 `develop` 上修改，不另建功能分支或额外 worktree；用户明确要求时例外。
 - 分支整合不重写已交付的语义化标签，也不自动删除既有分支或 worktree。
 
+## macOS 与 iOS 本地验证
+
+- 本仓库的 macOS、iOS 修改（含 AppleAppKit 共享代码）统一使用本机 Apple Silicon 和完整 Xcode 27 编译、测试、打包和验收。此规则优先于通用的多平台打包要求，禁止通过 GitHub Actions 执行或补跑 Apple 构建与验证。
+- macOS 修改运行 `bash apple/scripts/verify-macos.sh`，iOS 修改运行 `bash apple/scripts/verify-ios.sh`。共享代码修改及 AppleAppKit 发版前两项都要运行。
+- 按改动在本机、模拟器或真机验证实际行为。分别报告编译、签名、安装和运行结果，真机 SDK 编译通过不代表真机验收通过。本地验证受阻时说明原因和未验证项。
+- GitHub 继续托管源码和 SwiftPM 语义化标签。npm、PyPI 发布及其他非 AppleAppKit 工作流沿用原流程。
+
 ## 源码与公开包分发
 
 GitHub 源码仓库公开；npm 与 PyPI 安装包公开发布，允许任何人安装使用。所有 registry 发布必须由 `.github/workflows/publish-*.yml` 使用 OIDC 完成，不使用长期发布 token。发布前验证实际仓库可访问；根工作区保留 `private: true`，可发布 npm 包使用公开 access，Python 包不得包含禁止上传的 Private classifier。`.github/workflows/private-release.yml` 保留跨包 CI 与可选 GitHub 快照，不作为唯一分发渠道。SwiftPM 继续通过同一 Git 仓库的语义化标签消费。不得在 URL、包配置或提交文件中写入私有凭据。
