@@ -17,7 +17,7 @@ concurrency:
 jobs:
   packages:
     # 同一作业直接上传实际构建的字节，避开账号 Actions 中转产物配额。
-    needs: [apple, device]
+    needs: [ios, device]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -104,8 +104,8 @@ jobs:
   device:
     uses: ./.github/workflows/device-fingerprint.yml
 
-  apple:
-    name: Apple (macOS ${{ matrix.macos }})
+  ios:
+    name: iOS Simulator SDK (macOS ${{ matrix.macos }})
     strategy:
       fail-fast: false
       matrix:
@@ -122,7 +122,6 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       # 分别固定工具链；包的最低系统仍为 macOS 26 Apple Silicon。
       DEVELOPER_DIR: ${{ matrix.developer-dir }}
-      APPLE_TEMPLATE_TOOL_TESTS: '1'
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
       - name: Report Apple runner and toolchain
@@ -131,24 +130,6 @@ jobs:
           uname -m
           xcodebuild -version
           swift --version
-      - name: Prepare verified XcodeGen for template regression
-        run: |
-          xcodegen_dir="$RUNNER_TEMP/xcodegen-2.46.0"
-          mkdir -p "$xcodegen_dir"
-          gh release download 2.46.0 --repo yonaskolb/XcodeGen --pattern xcodegen.zip --dir "$xcodegen_dir"
-          echo "4d9e34b62172d645eed6457cac13fc222569974098ef4ee9c3368bedf0196806  $xcodegen_dir/xcodegen.zip" | shasum -a 256 --check
-          ditto -xk "$xcodegen_dir/xcodegen.zip" "$xcodegen_dir"
-          echo "$xcodegen_dir/xcodegen/bin" >> "$GITHUB_PATH"
-      - name: Verify repository access and Swift package
-        run: |
-          xcodegen --version
-          python3 scripts/private_release.py check
-          swift package dump-package > /tmp/ios-package.json
-          python3 -m unittest discover -s apple/Tests -p 'test_*.py'
-          swift test
-      - name: Build Apple package for Apple Silicon
-        run: |
-          swift build --triple arm64-apple-macosx26.0
       - name: Build all products against real iOS simulator SDK
         run: |
           ios_sdk_path="$(xcrun --sdk iphonesimulator --show-sdk-path)"

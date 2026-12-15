@@ -94,7 +94,7 @@ iOS `IOSControlTests.testAutomaticGlassAndSystemBlue` 覆盖普通明暗系统�
 
 iOS `IOSControlTests` 覆盖 Toast 紧凑尺寸、切换实色时尺寸保持、长文案换行和辅助字号。示例 UI 回归 `testFeedbackToastsDismissWithoutActions` 验证明暗主题下短反馈没有操作按钮并自动消失。
 
-`.github/workflows/private-release.yml` 在 macOS 26 runner 执行完整 `swift test`，编译 `arm64-apple-macosx26.0`，并使用真实 iPhoneSimulator SDK 对列出的 iOS 目标执行 `swift build --target "$target" --triple arm64-apple-ios18.0-simulator --sdk "$ios_sdk_path" --scratch-path .build-ios`。iOS 目标清单不包含 Mac 展示 executable；交叉编译不代表目标设备交互通过。
+发布前在本机执行 `apple/scripts/verify-macos.sh`，运行模板回归与完整 Swift 测试，编译 `arm64-apple-macosx26.0`。`.github/workflows/private-release.yml` 使用真实 iPhoneSimulator SDK 对列出的 iOS 目标执行 `swift build --target "$target" --triple arm64-apple-ios18.0-simulator --sdk "$ios_sdk_path" --scratch-path .build-ios`。iOS 目标清单不包含 Mac 展示 executable；交叉编译不代表目标设备交互通过。
 
 ## Mac 基础组件与 Playground
 
