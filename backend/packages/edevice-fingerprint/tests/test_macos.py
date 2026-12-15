@@ -19,7 +19,7 @@ def launch(monkeypatch):
     calls = []
 
     def install(script):
-        provider = importlib.import_module("dwy_device.providers.macos")
+        provider = importlib.import_module("dwyeapi.device.providers.macos")
 
         def spawn(command, **kwargs):
             calls.append((command, kwargs))
@@ -45,7 +45,7 @@ def _output_script(payload):
 def test_reads_uuid_from_bounded_plist_command(launch):
     """只运行固定参数、禁用 shell。舍弃不使用的标准输入与错误输出。"""
     install, children, calls = launch
-    from dwy_device.models import DeviceSource
+    from dwyeapi.device.models import DeviceSource
 
     uuid = "01234567-89AB-CDEF-0123-456789ABCDEF"
     provider = install(_output_script(plistlib.dumps([{"IOPlatformUUID": uuid}])))
@@ -77,8 +77,8 @@ def test_reads_uuid_from_bounded_plist_command(launch):
 def test_rejects_invalid_plist_or_identity_without_leaking_output(launch, payload):
     """结构或字段无效时仅返回安全码。不将 plist 载荷放入异常。"""
     install, children, _ = launch
-    from dwy_device.models import DeviceErrorCode
-    from dwy_device.providers._errors import CollectionError
+    from dwyeapi.device.models import DeviceErrorCode
+    from dwyeapi.device.providers._errors import CollectionError
 
     provider = install(_output_script(payload))
     with pytest.raises(CollectionError) as failure:
@@ -91,8 +91,8 @@ def test_rejects_invalid_plist_or_identity_without_leaking_output(launch, payloa
 def test_nonzero_exit_has_safe_error_code(launch):
     """命令退出失败优先于载荷解析。不泄露 stderr。"""
     install, children, _ = launch
-    from dwy_device.models import DeviceErrorCode
-    from dwy_device.providers._errors import CollectionError
+    from dwyeapi.device.models import DeviceErrorCode
+    from dwyeapi.device.providers._errors import CollectionError
 
     provider = install("import sys; sys.stderr.write('private-guid'); sys.exit(7)")
     with pytest.raises(CollectionError) as failure:
@@ -105,8 +105,8 @@ def test_nonzero_exit_has_safe_error_code(launch):
 def test_timeout_kills_and_reaps_child(launch):
     """无输出且不退出的命令也必须在总时限内回收。"""
     install, children, _ = launch
-    from dwy_device.models import DeviceErrorCode
-    from dwy_device.providers._errors import CollectionError
+    from dwyeapi.device.models import DeviceErrorCode
+    from dwyeapi.device.providers._errors import CollectionError
 
     provider = install("import time; time.sleep(30)")
     started = time.monotonic()
@@ -120,8 +120,8 @@ def test_timeout_kills_and_reaps_child(launch):
 def test_timeout_applies_after_stdout_is_closed(launch):
     """管道 EOF 不能使仍在运行的子进程越过总时限。"""
     install, children, _ = launch
-    from dwy_device.models import DeviceErrorCode
-    from dwy_device.providers._errors import CollectionError
+    from dwyeapi.device.models import DeviceErrorCode
+    from dwyeapi.device.providers._errors import CollectionError
 
     provider = install("import os,time; os.close(1); time.sleep(30)")
     with pytest.raises(CollectionError) as failure:
@@ -133,8 +133,8 @@ def test_timeout_applies_after_stdout_is_closed(launch):
 def test_excess_output_is_stopped_before_child_finishes(launch):
     """输出上限在读取期间生效。不能先 communicate 全量收集。"""
     install, children, _ = launch
-    from dwy_device.models import DeviceErrorCode
-    from dwy_device.providers._errors import CollectionError
+    from dwyeapi.device.models import DeviceErrorCode
+    from dwyeapi.device.providers._errors import CollectionError
 
     provider = install(
         "import sys,time; sys.stdout.buffer.write(b'x'*1048576); sys.stdout.buffer.flush(); time.sleep(30)"
@@ -155,9 +155,9 @@ def test_excess_output_is_stopped_before_child_finishes(launch):
 )
 def test_process_start_errors_have_safe_codes(monkeypatch, error, code):
     """原生命令不可启动时不传播带环境内容的 OSError。"""
-    provider = importlib.import_module("dwy_device.providers.macos")
-    from dwy_device.models import DeviceErrorCode
-    from dwy_device.providers._errors import CollectionError
+    provider = importlib.import_module("dwyeapi.device.providers.macos")
+    from dwyeapi.device.models import DeviceErrorCode
+    from dwyeapi.device.providers._errors import CollectionError
 
     def fail_start(*args, **kwargs):
         raise error

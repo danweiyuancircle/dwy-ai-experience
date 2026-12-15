@@ -8,9 +8,9 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
-from dwy_apple_notify.analytics import AppleSalesTotals, PaidUserSummary, SalesHistoryConfig
-from dwy_apple_notify.analytics.models import AnalyticsApp, AnalyticsCollectionError, AppleBusinessSnapshot
-from dwy_apple_notify.analytics.service import EAnalyticsMonitor
+from dwyeapi.notify.apple.analytics import AppleSalesTotals, PaidUserSummary, SalesHistoryConfig
+from dwyeapi.notify.apple.analytics.models import AnalyticsApp, AnalyticsCollectionError, AppleBusinessSnapshot
+from dwyeapi.notify.apple.analytics.service import EAnalyticsMonitor
 
 
 def monitor(day="2026-10-26T08:30:00"):
@@ -260,7 +260,7 @@ async def test_failed_or_cancelled_collection_releases_without_partial_writes(fa
 )
 async def test_collection_failure_logs_safe_reason_without_exception_details(monkeypatch, failure, reason):
     messages = []
-    monkeypatch.setattr("dwy_apple_notify.analytics.service.get_logger",
+    monkeypatch.setattr("dwyeapi.notify.apple.analytics.service.get_logger",
                         lambda name: SimpleNamespace(error=messages.append, info=lambda *args: None))
     worker, store, client = monitor()
     client.collect.side_effect = failure
@@ -273,7 +273,7 @@ async def test_collection_failure_logs_safe_reason_without_exception_details(mon
 
 async def test_collection_diagnostics_identify_failed_day_and_elapsed_time(monkeypatch):
     """七日采集中途失败要留下具体统计日，不只记录最终目标日期。"""
-    import dwy_apple_notify.analytics.service as module
+    import dwyeapi.notify.apple.analytics.service as module
 
     messages = []
     logger = SimpleNamespace(
@@ -313,7 +313,7 @@ async def test_optional_feedback_failure_does_not_block_core_analytics():
 
 
 async def test_daily_uses_previous_week_same_date_from_store():
-    from dwy_apple_notify.analytics.models import AnalyticsValue
+    from dwyeapi.notify.apple.analytics.models import AnalyticsValue
 
     worker, store, client = monitor("2026-10-27T08:30:00")
     store.load.return_value = [
@@ -346,7 +346,7 @@ async def test_real_store_restart_refreshes_corrections_without_historical_send_
     from dwyeapi.database import create_async_engine_factory, create_session_factory
     from sqlalchemy import MetaData, select
 
-    from dwy_apple_notify.analytics.storage import EAnalyticsStore, build_analytics_tables
+    from dwyeapi.notify.apple.analytics.storage import EAnalyticsStore, build_analytics_tables
 
     engine = create_async_engine_factory(f"sqlite+aiosqlite:///{tmp_path / 'real.db'}")
     metadata, clock = (

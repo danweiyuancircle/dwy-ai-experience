@@ -8,7 +8,7 @@ import pytest
 import requests
 from pydantic import SecretStr, ValidationError
 
-from dwy_notify import ENotifier, NotificationConfig, NotificationDelivery, NotificationResult
+from dwyeapi.notify import ENotifier, NotificationConfig, NotificationDelivery, NotificationResult
 
 DISCORD = "discord://123456789012345678/" + "secret-token-" * 6
 WECOM = "wecombot://secret-wecom-key"
@@ -31,7 +31,7 @@ def response(status=200, payload=None, headers=None):
 @pytest.fixture
 def post(monkeypatch):
     mocked = Mock(return_value=response(payload={"id": "123456789012345679"}))
-    monkeypatch.setattr("dwy_notify._transport.post", mocked)
+    monkeypatch.setattr("dwyeapi.notify._transport.post", mocked)
     return mocked
 
 
@@ -252,7 +252,7 @@ async def test_different_targets_send_concurrently_and_preserve_config_order(pos
 
 async def test_unexpected_sdk_response_errors_are_safe_delivery_failures(monkeypatch, post):
     monkeypatch.setattr(
-        "dwy_notify._plugins._Discord.notify", Mock(side_effect=ValueError("private " + DISCORD))
+        "dwyeapi.notify._plugins._Discord.notify", Mock(side_effect=ValueError("private " + DISCORD))
     )
     result = await ENotifier(notification_config(targets={"ops": DISCORD})).send("body")
     assert not result.success

@@ -6,10 +6,10 @@ import pytest
 from dwyeapi.database import create_async_engine_factory, create_session_factory
 from sqlalchemy import MetaData, select, update
 
-from dwy_notify.delivery import DeliveryPolicy
-from dwy_notify.delivery import NotificationDeliveryError as WebhookDeliveryError
-from dwy_notify.events import NotificationEvent as WebhookEvent
-from dwy_notify.sqlalchemy import ESQLAlchemyDeliveryQueue, build_delivery_table
+from dwyeapi.notify.delivery import DeliveryPolicy
+from dwyeapi.notify.delivery import NotificationDeliveryError as WebhookDeliveryError
+from dwyeapi.notify.events import NotificationEvent as WebhookEvent
+from dwyeapi.notify.sqlalchemy import ESQLAlchemyDeliveryQueue, build_delivery_table
 
 
 @pytest.fixture
@@ -57,7 +57,7 @@ async def test_injected_queue_deduplicates_and_isolates_applications(storage):
 async def test_event_appearance_is_snapshotted_at_enqueue_and_reused_on_retry(storage):
     from types import SimpleNamespace
 
-    from dwy_notify import NotificationAppearance
+    from dwyeapi.notify import NotificationAppearance
 
     calls = []
     async def send(body, *, targets, default_appearance=None):
@@ -86,8 +86,8 @@ async def test_event_appearance_is_snapshotted_at_enqueue_and_reused_on_retry(st
 async def test_relay_uses_event_appearance_over_its_module_default():
     from types import SimpleNamespace
 
-    from dwy_notify import NotificationAppearance
-    from dwy_notify.relay import ENotificationRelay
+    from dwyeapi.notify import NotificationAppearance
+    from dwyeapi.notify.relay import ENotificationRelay
 
     calls = []
     async def send(body, *, targets, default_appearance=None):

@@ -12,7 +12,7 @@ from cryptography.hazmat.primitives.asymmetric import ec, rsa
 from jose import jwk, jwt
 from pydantic import ValidationError
 
-from dwy_auth.models import AuthError
+from dwyeapi.auth.models import AuthError
 
 NOW = 1_800_000_000
 CLIENT = "com.example.app"
@@ -21,7 +21,7 @@ ISSUER = "https://appleid.apple.com"
 
 @pytest.fixture
 def apple():
-    from dwy_auth.apple import EAppleGateway, AppleSignInConfig
+    from dwyeapi.auth.apple import EAppleGateway, AppleSignInConfig
 
     signing = rsa.generate_private_key(public_exponent=65537, key_size=2048)
     client_key = ec.generate_private_key(ec.SECP256R1())
@@ -169,7 +169,7 @@ async def test_failed_exchange_compensation_preserves_secret_for_durable_retry(a
 
 
 async def test_cancellation_after_exchange_compensates_obtained_refresh(apple):
-    from dwy_auth.apple import EAppleGateway
+    from dwyeapi.auth.apple import EAppleGateway
 
     gateway, token, _, calls, config, _ = apple
     transport = gateway._request
@@ -258,7 +258,7 @@ async def test_initial_jwks_fetch_is_single_flight(apple):
 
 
 async def test_timeout_and_remote_error_are_sanitized(apple):
-    from dwy_auth.apple import EAppleGateway
+    from dwyeapi.auth.apple import EAppleGateway
 
     gateway, token, state, _, config, _ = apple
     state["error"] = "private upstream data"
@@ -323,7 +323,7 @@ async def test_notification_rejects_invalid_claims_and_events(apple, changes):
 
 
 def test_config_rejects_bad_encryption_and_signing_keys_without_echoing_secrets(apple):
-    from dwy_auth.apple import AppleSignInConfig
+    from dwyeapi.auth.apple import AppleSignInConfig
 
     *_, config, _ = apple
     for field in ["private_key", "token_encryption_key"]:
@@ -336,7 +336,7 @@ def test_config_rejects_bad_encryption_and_signing_keys_without_echoing_secrets(
 
 
 async def test_default_transport_rejects_redirect_and_oversized_body(apple, monkeypatch):
-    from dwy_auth.apple import EAppleGateway
+    from dwyeapi.auth.apple import EAppleGateway
 
     *_, config, _ = apple
     timeouts = []

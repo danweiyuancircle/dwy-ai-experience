@@ -7,10 +7,10 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from dwy_apple_notify.reviews.delivery import ReviewDeliveryQueue
-from dwy_apple_notify.reviews.formatting import baseline_content, review_content
-from dwy_apple_notify.reviews.models import ReviewApp
-from dwy_apple_notify.reviews.service import EReviewMonitor
+from dwyeapi.notify.apple.reviews.delivery import ReviewDeliveryQueue
+from dwyeapi.notify.apple.reviews.formatting import baseline_content, review_content
+from dwyeapi.notify.apple.reviews.models import ReviewApp
+from dwyeapi.notify.apple.reviews.service import EReviewMonitor
 
 
 def review(**changes):

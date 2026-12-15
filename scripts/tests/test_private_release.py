@@ -43,12 +43,6 @@ class PrivateReleaseTests(unittest.TestCase):
             "publish-eauth.yml": "npm publish --access public",
             "publish-cli.yml": "npm publish --access public",
             "publish-eapi.yml": "pypa/gh-action-pypi-publish@",
-            "publish-auth.yml": "pypa/gh-action-pypi-publish@",
-            "publish-payment.yml": "pypa/gh-action-pypi-publish@",
-            "publish-notify.yml": "pypa/gh-action-pypi-publish@",
-            "publish-apple-notify.yml": "pypa/gh-action-pypi-publish@",
-            "publish-email-notify.yml": "pypa/gh-action-pypi-publish@",
-            "publish-device-fingerprint.yml": "pypa/gh-action-pypi-publish@",
         }
         for filename, publish in workflows.items():
             path = ROOT / ".github/workflows" / filename
@@ -63,12 +57,9 @@ class PrivateReleaseTests(unittest.TestCase):
 
     def test_python_packages_allow_public_uploads(self):
         """在用 Python 分发包都允许上传公开 PyPI。"""
-        for directory in ("backend", "backend/packages/eauth", "backend/packages/edevice-fingerprint",
-                          "backend/packages/enotify", "backend/packages/eapple-notify",
-                          "backend/packages/eemail-notify", "backend/packages/epayment"):
-            with self.subTest(directory=directory):
-                value = tomllib.loads((ROOT / directory / "pyproject.toml").read_text())
-                self.assertNotIn("Private :: Do Not Upload", value["project"].get("classifiers", []))
+        value = tomllib.loads((ROOT / "backend/pyproject.toml").read_text())
+        self.assertNotIn("Private :: Do Not Upload", value["project"].get("classifiers", []))
+        self.assertEqual(value["project"]["name"], "dwyeapi")
 
     def test_apple_builds_stay_local(self):
         workflow = (ROOT / ".github/workflows/private-release.yml").read_text()
@@ -82,13 +73,17 @@ class PrivateReleaseTests(unittest.TestCase):
         """共享轮包必须经过同一验收与构建，不能只在业务项目本地存在。"""
         workflow = (ROOT / ".github/workflows/private-release.yml").read_text()
         manifest = tomllib.loads((ROOT / "ci/pyproject.toml").read_text())
-        for directory, name in (("enotify", "dwy-notify"), ("eapple-notify", "dwy-apple-notify"),
-                                ("eemail-notify", "dwy-email-notify"), ("epayment", "dwy-payment")):
-            with self.subTest(package=name):
-                self.assertIn(f"backend/packages/{directory}/tests", workflow)
-                self.assertIn(f"uv build --project backend/packages/{directory}", workflow)
-                self.assertTrue(any(value.startswith(name + "[")
-                                    for value in manifest["project"]["dependencies"]))
+        public = (ROOT / ".github/workflows/publish-eapi.yml").read_text()
+        for directory in ("eauth", "enotify", "eapple-notify", "eemail-notify", "epayment",
+                          "ewechatpay-notify", "edevice-fingerprint"):
+            for run in (workflow, public):
+                self.assertIn(f"backend/packages/{directory}/tests", run)
+                self.assertNotIn("uv build --project backend/packages/", run)
+            self.assertFalse((ROOT / "backend/packages" / directory / "pyproject.toml").exists())
+        self.assertIn("scripts/check_eapi_extras.py", public)
+        self.assertNotIn("override-dependencies", manifest["tool"]["uv"])
+        self.assertEqual(len(manifest["project"]["dependencies"]), 1)
+        self.assertTrue(manifest["project"]["dependencies"][0].startswith("dwyeapi[dev]"))
         self.assertNotIn("backend/packages/ewebhooks", workflow)
         self.assertFalse((ROOT / ".github/workflows/publish-webhooks.yml").exists())
 

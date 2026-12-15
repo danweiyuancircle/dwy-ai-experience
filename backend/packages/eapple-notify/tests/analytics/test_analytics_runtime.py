@@ -8,12 +8,12 @@ from unittest.mock import AsyncMock
 import pytest
 from fastapi import FastAPI
 
-from dwy_apple_notify.analytics.runtime import install_analytics_monitor
+from dwyeapi.notify.apple.analytics.runtime import install_analytics_monitor
 
 
 @pytest.mark.parametrize("owned", [False, True])
 async def test_lifespan_ownership_shutdown_order_and_public_state(monkeypatch, owned):
-    import dwy_apple_notify.analytics.runtime as module
+    import dwyeapi.notify.apple.analytics.runtime as module
 
     order, started = [], [asyncio.Event(), asyncio.Event()]
 

@@ -13,7 +13,7 @@ from fastapi import FastAPI
 from sqlalchemy import MetaData, select, update
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
-from dwy_auth import (
+from dwyeapi.auth import (
     AuthError,
     EAuthService,
     GoogleConfig,

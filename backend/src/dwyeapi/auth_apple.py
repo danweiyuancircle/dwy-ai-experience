@@ -4,12 +4,12 @@ from collections.abc import Awaitable, Callable
 from typing import Annotated, Literal
 from uuid import UUID
 
-from dwy_auth.contracts import AuthPrincipal
-from dwy_auth.models import AuthError
+from dwyeapi.auth.contracts import AuthPrincipal
+from dwyeapi.auth.models import AuthError
 from fastapi import APIRouter, Body, Depends, FastAPI, Request
 from pydantic import BaseModel, Field
 
-from dwyeapi.auth import AuthBinding, _AdmissionRequest, _reauthenticate, _Reauthentication, _Request, _token_payload
+from dwyeapi.auth.routes import AuthBinding, _AdmissionRequest, _reauthenticate, _Reauthentication, _Request, _token_payload
 from dwyeapi.response import ApiResponse
 
 

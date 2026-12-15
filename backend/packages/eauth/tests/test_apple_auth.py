@@ -13,14 +13,14 @@ from cryptography.hazmat.primitives.asymmetric import ec
 from sqlalchemy import Boolean, Column, MetaData, String, Table, func, insert, select, update
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
-from dwy_auth.apple import AppleAuthorization, AppleRevocationRequired, AppleSignInConfig
-from dwy_auth.contracts import AuthPrincipal
-from dwy_auth.models import AuthError
-from dwy_auth.providers import ExternalIdentity
-from dwy_auth.runtime import EAuthRuntime
-from dwy_auth.runtime_storage import build_runtime_tables
-from dwy_auth.session_backend import EJWTSessionBackend
-from dwy_auth.session_storage import register_session_tables
+from dwyeapi.auth.apple import AppleAuthorization, AppleRevocationRequired, AppleSignInConfig
+from dwyeapi.auth.contracts import AuthPrincipal
+from dwyeapi.auth.models import AuthError
+from dwyeapi.auth.providers import ExternalIdentity
+from dwyeapi.auth.runtime import EAuthRuntime
+from dwyeapi.auth.runtime_storage import build_runtime_tables
+from dwyeapi.auth.session_backend import EJWTSessionBackend
+from dwyeapi.auth.session_storage import register_session_tables
 
 
 class Gateway:
@@ -59,8 +59,8 @@ class Gateway:
 
 @pytest.fixture
 async def env(tmp_path):
-    from dwy_auth.apple_auth import EAppleAuthService
-    from dwy_auth.apple_storage import build_apple_tables
+    from dwyeapi.auth.apple_auth import EAppleAuthService
+    from dwyeapi.auth.apple_storage import build_apple_tables
 
     metadata = MetaData()
     runtime_tables = build_runtime_tables(metadata)
@@ -305,7 +305,7 @@ async def test_delete_rollback_durable_outbox_and_retry(env):
 async def test_notification_revokes_only_apple_and_deduplicates(env):
     tokens = await login(env)
     async with env.sessions() as db, db.begin():
-        from dwy_auth.contracts import VerifiedIdentity
+        from dwyeapi.auth.contracts import VerifiedIdentity
 
         other = await env.runtime.session_backend.issue(
             VerifiedIdentity("alpha", tokens.principal.subject, "google"), device_id=None, db=db

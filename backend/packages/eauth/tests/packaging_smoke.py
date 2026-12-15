@@ -18,8 +18,8 @@ from fastapi import FastAPI
 from sqlalchemy import MetaData, inspect, select
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
-import dwy_auth
-from dwy_auth import (
+import dwyeapi.auth
+from dwyeapi.auth import (
     EAuthService,
     EEmailCodeSender,
     EmailAuthConfig,
@@ -28,14 +28,13 @@ from dwy_auth import (
     build_auth_tables,
     install_auth_routes,
 )
-from dwy_auth.admin import AdminAuthConfig, install_admin_auth
+from dwyeapi.auth.admin import AdminAuthConfig, install_admin_auth
 
 
 async def main():
-    assert importlib.metadata.version("dwy-auth") == "0.5.0"
-    assert importlib.metadata.version("dwyeapi") == "0.14.0"
-    # 同版本源码不能冒充wheel：两个包必须实际来自新环境的site-packages。
-    for module in (dwy_auth, dwyeapi):
+    assert importlib.metadata.version("dwyeapi") == sys.argv[1]
+    # 同版本源码不能冒充wheel：两个入口必须实际来自新环境的site-packages。
+    for module in (dwyeapi.auth, dwyeapi):
         assert Path(module.__file__).resolve().is_relative_to(Path(sys.prefix).resolve())
     assert callable(getattr(EmailProviderBase, "send_verification_code", None))
     for name in (
@@ -213,7 +212,7 @@ async def main():
             assert (await client.get("/api/v1/devices", headers=headers)).status_code == 401
         await engine.dispose()
     print(
-        "dwy-auth wheel: isolated imports, EAPI identity, Google sessions, "
+        "dwyeapi auth wheel: isolated imports, EAPI identity, Google sessions, "
         "fixed six-table contract, email transport/register/login/reset revocation, rolling policy, "
         "admin Cookie isolation, deletion verified"
     )

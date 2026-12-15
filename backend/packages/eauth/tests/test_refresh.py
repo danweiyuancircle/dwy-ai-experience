@@ -9,9 +9,9 @@ from sqlalchemy import DateTime, String, select
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
-from dwy_auth import AuthError, PasswordPolicy
-from dwy_auth.passwords import hash_password
-from dwy_auth.refresh import ERefreshSessions, RefreshPolicy
+from dwyeapi.auth import AuthError, PasswordPolicy
+from dwyeapi.auth.passwords import hash_password
+from dwyeapi.auth.refresh import ERefreshSessions, RefreshPolicy
 
 
 class Base(DeclarativeBase):

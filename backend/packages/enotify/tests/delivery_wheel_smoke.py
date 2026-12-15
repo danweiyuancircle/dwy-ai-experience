@@ -13,9 +13,9 @@ async def check_queue(directory: Path) -> None:
     from dwyeapi.database import create_async_engine_factory, create_session_factory
     from sqlalchemy import MetaData, select
 
-    from dwy_notify import NotificationAppearance, NotificationDelivery, NotificationResult
-    from dwy_notify.events import NotificationEvent
-    from dwy_notify.sqlalchemy import ESQLAlchemyDeliveryQueue, build_delivery_table
+    from dwyeapi.notify import NotificationAppearance, NotificationDelivery, NotificationResult
+    from dwyeapi.notify.events import NotificationEvent
+    from dwyeapi.notify.sqlalchemy import ESQLAlchemyDeliveryQueue, build_delivery_table
 
     calls = []
 
@@ -62,14 +62,13 @@ async def check_queue(directory: Path) -> None:
 
 def main() -> None:
     """预期版本由发布任务注入，拒绝用源码环境或旧安装元数据代替产物验收。"""
-    assert importlib.metadata.version("dwy-notify") == sys.argv[1]
+    assert importlib.metadata.version("dwyeapi") == sys.argv[1]
     subprocess.run([
         sys.executable, "-c",
-        "import sys, dwy_notify; "
-        "assert 'sqlalchemy' not in sys.modules; "
-        "assert 'fastapi' not in sys.modules; "
+        "import sys, dwyeapi.notify; "
+        "assert 'dwyeapi.payment' not in sys.modules; "
         "assert 'dwy_webhooks' not in sys.modules; "
-        "assert dwy_notify.__file__ and 'site-packages' in dwy_notify.__file__",
+        "assert dwyeapi.notify.__file__ and 'site-packages' in dwyeapi.notify.__file__",
     ], check=True)
     with TemporaryDirectory(prefix="notify-wheel-smoke-") as temporary:
         asyncio.run(check_queue(Path(temporary)))

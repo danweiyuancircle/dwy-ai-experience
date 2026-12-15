@@ -4,9 +4,9 @@ import pytest_asyncio
 from dwyeapi.database import Base
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
-from dwy_payment.events import PaymentEvent  # noqa: F401
-from dwy_payment.models import PaymentOrder  # noqa: F401
-from dwy_payment.refunds.models import RefundRecord  # noqa: F401
+from dwyeapi.payment.events import PaymentEvent  # noqa: F401
+from dwyeapi.payment.models import PaymentOrder  # noqa: F401
+from dwyeapi.payment.refunds.models import RefundRecord  # noqa: F401
 
 
 @pytest_asyncio.fixture

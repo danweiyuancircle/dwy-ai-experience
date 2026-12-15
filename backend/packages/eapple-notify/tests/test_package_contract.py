@@ -8,8 +8,8 @@ from pydantic import ValidationError
 
 
 def test_apple_package_has_independent_configuration():
-    from dwy_apple_notify.config import AppleNotifyConfig
-    from dwy_apple_notify.fastapi import AppleNotifySinks, install_apple_notifications
+    from dwyeapi.notify.apple.config import AppleNotifyConfig
+    from dwyeapi.notify.apple.fastapi import AppleNotifySinks, install_apple_notifications
 
     assert set(AppleNotifyConfig.model_fields) >= {"app_store_connect", "apple_notifications"}
     assert "resend" not in AppleNotifyConfig.model_fields
@@ -20,7 +20,7 @@ def test_apple_package_has_independent_configuration():
 
 
 def test_analytics_does_not_accept_external_lag_days():
-    from dwy_apple_notify.analytics import AppleAnalyticsConfig
+    from dwyeapi.notify.apple.analytics import AppleAnalyticsConfig
 
     assert "lag_days" not in AppleAnalyticsConfig.model_fields
     with pytest.raises(ValidationError) as error:
@@ -30,9 +30,9 @@ def test_analytics_does_not_accept_external_lag_days():
 
 
 def test_domain_source_does_not_import_legacy_webhook_or_email_package():
-    import dwy_apple_notify
+    import dwyeapi.notify.apple
 
-    root = Path(dwy_apple_notify.__file__).parent
+    root = Path(dwyeapi.notify.apple.__file__).parent
     for source in root.rglob("*.py"):
         tree = ast.parse(source.read_text())
         for node in ast.walk(tree):
@@ -42,5 +42,5 @@ def test_domain_source_does_not_import_legacy_webhook_or_email_package():
                 modules = [node.module or ""]
             else:
                 continue
-            assert all(not module.startswith(("dwy_webhooks", "dwy_email_notify", "resend"))
+            assert all(not module.startswith(("dwy_webhooks", "dwyeapi.notify.email", "resend"))
                        for module in modules), source

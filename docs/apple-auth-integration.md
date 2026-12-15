@@ -1,13 +1,13 @@
 # Apple 登录：各应用独立配置，共享实现
 
-Python 固定版本：`dwy-auth==0.1.1`、`dwyeapi[auth]==0.12.1`。SwiftPM 标签：`0.6.0`，链接 `AuthCore` 与 `AuthAppleIOS`。同时使用 Webhook 时安装 `dwy-webhooks==0.4.2`，避免旧包对 EAPI 的精确版本冲突。
+Python 安装 dwyeapi[auth]==0.16.0。SwiftPM 标签为 0.6.0，链接 AuthCore 与 AuthAppleIOS。Apple 事件按需添加 apple。
 
 ```sh
 python3.11 -m venv .venv
 .venv/bin/python -m pip install 'dwyeapi[auth]==0.12.1'
 ```
 
-不需要 App Cloud、某个产品源码、本机 wheel 或开发机路径。纯核心消费者只装 `dwy-auth==0.1.1`，自行选择 HTTP 框架；`dwy_auth.apple`、`dwy_auth.apple_auth`、`dwy_auth.apple_storage` 都是公开模块。
+不需要 App Cloud、某个产品源码、本机 wheel 或开发机路径。认证模块使用 `dwyeapi[auth]==0.16.0`，自行选择 HTTP 框架；`dwyeapi.auth.apple`、`dwyeapi.auth.apple_auth`、`dwyeapi.auth.apple_storage` 都是公开模块。
 
 ## 每个新应用提供什么
 
@@ -28,9 +28,9 @@ python3.11 -m venv .venv
 以下变量均由宿主已有的应用工厂提供。`runtime` 已注册本应用的业务主体、数据库会话和 SessionBackend；`profile_loader` 返回本应用资料。
 
 ```python
-from dwy_auth.apple import EAppleGateway, AppleSignInConfig
-from dwy_auth.apple_auth import EAppleAuthService
-from dwy_auth.apple_storage import build_apple_tables
+from dwyeapi.auth.apple import EAppleGateway, AppleSignInConfig
+from dwyeapi.auth.apple_auth import EAppleAuthService
+from dwyeapi.auth.apple_storage import build_apple_tables
 from dwyeapi.auth import install_runtime_auth
 from dwyeapi.auth_apple import install_apple_auth
 
@@ -64,7 +64,7 @@ install_apple_auth(app, apple, binding=binding, profile_loader=profile_loader)
 
 ## 复现验收
 
-- 在仓库外新建虚拟环境，从正式 PyPI 安装以上精确版本；导入 `dwy_auth.apple`、`dwy_auth.apple_auth`、`dwyeapi.auth_apple`，确认导入来自该环境的 site-packages。
+- 在仓库外新建虚拟环境，从正式 PyPI 安装以上精确版本；导入 `dwyeapi.auth.apple`、`dwyeapi.auth.apple_auth`、`dwyeapi.auth_apple`，确认导入来自该环境的 site-packages。
 - 用自己的逻辑 app_id、Bundle ID、用户模型和数据库运行挑战、登录、重复挑战拒绝、撤销通知、删号及 worker 重试；另一应用的挑战与凭据必须被拒绝。
 - iOS 按 [原生接入说明](../apple/Docs/APPLE_AUTH.md) 使用自己的 URL/namespace/窗口；nonce 原样交给 Apple，后端兑换后才建立业务会话。
 - 最后用真实 Apple ID 和签名真机验收。单测中的受控 Apple 响应、包安装成功或模拟器编译均不能代替这一步。

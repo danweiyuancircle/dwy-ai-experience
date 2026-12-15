@@ -7,9 +7,9 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from dwy_apple_notify.analytics.client import EAppleAnalyticsClient
-from dwy_apple_notify.analytics.download_history import EDownloadHistory
-from dwy_apple_notify.analytics.models import AnalyticsCollectionError
+from dwyeapi.notify.apple.analytics.client import EAppleAnalyticsClient
+from dwyeapi.notify.apple.analytics.download_history import EDownloadHistory
+from dwyeapi.notify.apple.analytics.models import AnalyticsCollectionError
 
 D = date.fromisoformat
 

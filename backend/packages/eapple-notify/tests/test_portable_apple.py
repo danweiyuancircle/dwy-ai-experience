@@ -10,9 +10,9 @@ import httpx
 import pytest
 from fastapi import FastAPI
 
-from dwy_apple_notify.config import AppleNotificationApp, AppleNotificationsConfig
-from dwy_apple_notify.errors import WebhookVerificationError
-from dwy_apple_notify.providers.apple import EAppleNotificationVerifier, create_apple_router
+from dwyeapi.notify.apple.config import AppleNotificationApp, AppleNotificationsConfig
+from dwyeapi.notify.apple.errors import WebhookVerificationError
+from dwyeapi.notify.apple.providers.apple import EAppleNotificationVerifier, create_apple_router
 
 
 async def test_injected_certificate_bytes_do_not_read_project_files(monkeypatch):

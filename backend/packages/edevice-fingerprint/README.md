@@ -1,25 +1,25 @@
-# dwy-device-fingerprint
+# dwyeapi[device]
 
-eapi 体系下独立的跨平台设备指纹核心，Python 3.9+，零运行时依赖。只采集并返回结果，不联网、不记录设备日志、不执行限制策略。
+设备指纹模块仅使用标准库，统一版要求 Python 3.11+。只采集并返回结果，不联网、不记录设备日志。
 
 ## 安装与使用
 
 源码仓库根目录安装：
 
 ```bash
-uv pip install ./backend/packages/edevice-fingerprint
+uv pip install "./backend[device]"
 ```
 
 安装公开 PyPI 已发布版本：
 
 ```bash
-python -m pip install dwy-device-fingerprint
+python -m pip install dwyeapi[device]
 ```
 
 完整示例只打印采集状态，不把设备指纹写入日志：
 
 ```python
-from dwy_device import collect_device
+from dwyeapi.device import collect_device
 
 
 def device_headers() -> dict[str, str]:

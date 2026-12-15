@@ -1,6 +1,6 @@
-# dwy-wechatpay-notify
+# dwyeapi[wechatpay]
 
-独立微信支付来源包（0.2.0）：复用 `wechatpayv3[async]==2.0.4` 的公开 `callback(headers, body)` 验签解密，把付款和退款结果转成 `dwy_notify.events.NotificationEvent`。不依赖宿主支付模块，不实现 RSA/AES、业务账本、权益变更或群消息发送。
+微信支付通知模块：复用 `wechatpayv3[async]==2.0.4` 的公开 `callback(headers, body)` 验签解密，把付款和退款结果转成 `dwyeapi.notify.events.NotificationEvent`。不依赖宿主支付模块，不实现 RSA/AES、业务账本、权益变更或群消息发送。
 
 本包采用 [MIT License](LICENSE)。微信支付 SDK `wechatpayv3==2.0.4` 同样采用 MIT，具体版权声明以各发行包为准。
 
@@ -9,7 +9,7 @@
 已有官方回调入口的项目直接使用 verifier，不重复注册本包路由。SDK 客户端、商户私钥、APIv3 密钥、公钥/平台证书全部由宿主配置；在 SDK 客户端有效上下文内注入它的同步公开 callback。本包不读取环境变量、不复制密钥、不调用 SDK 私有 core。
 
 ```python
-from dwy_wechatpay_notify import (
+from dwyeapi.notify.wechatpay import (
     PaymentNotificationContext,
     EWechatPayNotificationVerifier,
     WechatPayNotifyConfig,
@@ -40,7 +40,7 @@ async def handle_callback(headers, raw_body, sdk_client, payment_service, durabl
 安装包的 `[fastapi]` extra 后调用以下装配函数；生产必须传入持久化 `EventSink`，不得用只发 HTTP 群消息的函数替代持久接受。`sink(event)` 返回 True 表示新接受，False 表示之前已接受的重复，二者均确认；异常返回 HTTP 503，微信可重试。本模块不在验签前用内存 receipt 吞掉业务重试。
 
 ```python
-from dwy_wechatpay_notify import (
+from dwyeapi.notify.wechatpay import (
     EWechatPayNotificationVerifier,
     WechatPayNotifyConfig,
     install_wechatpay_notifications,
@@ -65,8 +65,8 @@ def configure_callbacks(app, sdk_client, durable_sink):
 0.1.1 起，外部项目可以通过 `PaymentNotificationContext.extra_fields` 提供自定义展示字段：
 
 ```python
-from dwy_notify import NotificationField
-from dwy_wechatpay_notify import ConfirmedWechatPayResult, PaymentNotificationContext, wechatpay_notification_event
+from dwyeapi.notify import NotificationField
+from dwyeapi.notify.wechatpay import ConfirmedWechatPayResult, PaymentNotificationContext, wechatpay_notification_event
 
 result = ConfirmedWechatPayResult(
     event_type="TRANSACTION.SUCCESS", order_no="order123", transaction_id="wx123",

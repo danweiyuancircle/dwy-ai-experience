@@ -13,16 +13,16 @@ from jose import jwt
 from sqlalchemy import MetaData, func, insert, select, update
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
-from dwy_auth.models import AuthError
+from dwyeapi.auth.models import AuthError
 
 SECRET = "session-test-secret-at-least-32-bytes"
 
 
 @pytest.fixture
 async def environment(tmp_path):
-    contracts = importlib.import_module("dwy_auth.contracts")
-    backend_module = importlib.import_module("dwy_auth.session_backend")
-    storage = importlib.import_module("dwy_auth.session_storage")
+    contracts = importlib.import_module("dwyeapi.auth.contracts")
+    backend_module = importlib.import_module("dwyeapi.auth.session_backend")
+    storage = importlib.import_module("dwyeapi.auth.session_storage")
     metadata = MetaData()
     tables = storage.register_session_tables(metadata)
     engine = create_async_engine(f"sqlite+aiosqlite:///{tmp_path}/sessions.db")
@@ -269,7 +269,7 @@ async def test_expired_family_cannot_verify_or_refresh_and_rotation_preserves_de
 async def test_rolling_refresh_extends_30_days_from_each_success(environment, monkeypatch):
     _, _, tables, sessions = environment
     now = [2_000_000_000]
-    monkeypatch.setattr("dwy_auth.session_backend.time.time", lambda: now[0])
+    monkeypatch.setattr("dwyeapi.auth.session_backend.time.time", lambda: now[0])
     backend, tokens = await issue(environment, rolling_refresh=True)
     for day in (25, 50):
         now[0] = 2_000_000_000 + day * 86400
@@ -284,7 +284,7 @@ async def test_rolling_refresh_extends_30_days_from_each_success(environment, mo
 async def test_rolling_refresh_never_restores_expired_or_revoked_session(environment, monkeypatch, state):
     _, _, tables, sessions = environment
     now = [2_000_000_000]
-    monkeypatch.setattr("dwy_auth.session_backend.time.time", lambda: now[0])
+    monkeypatch.setattr("dwyeapi.auth.session_backend.time.time", lambda: now[0])
     backend, tokens = await issue(environment, rolling_refresh=True)
     if state == "expired":
         now[0] += 30 * 86400
@@ -303,7 +303,7 @@ async def test_rolling_refresh_never_restores_expired_or_revoked_session(environ
 async def test_rolling_refresh_prunes_expired_history_without_lifetime_quota(environment, monkeypatch):
     _, _, tables, sessions = environment
     now = [2_000_000_000]
-    monkeypatch.setattr("dwy_auth.session_backend.time.time", lambda: now[0])
+    monkeypatch.setattr("dwyeapi.auth.session_backend.time.time", lambda: now[0])
     backend, tokens = await issue(environment, rolling_refresh=True)
     backend.MAX_REFRESH_HISTORY = 2
     for _ in range(8):
@@ -318,7 +318,7 @@ async def test_rolling_refresh_prunes_expired_history_without_lifetime_quota(env
 
 async def test_rolling_replay_after_original_deadline_still_revokes_successor(environment, monkeypatch):
     now = [2_000_000_000]
-    monkeypatch.setattr("dwy_auth.session_backend.time.time", lambda: now[0])
+    monkeypatch.setattr("dwyeapi.auth.session_backend.time.time", lambda: now[0])
     backend, original = await issue(environment, rolling_refresh=True)
     now[0] += 25 * 86400
     fresh = await backend.refresh(original.refresh_token)
@@ -332,7 +332,7 @@ async def test_rolling_replay_after_original_deadline_still_revokes_successor(en
 async def test_rolling_cleanup_keeps_other_family_and_bounds_replay_retention(environment, monkeypatch):
     _, _, tables, sessions = environment
     now = [2_000_000_000]
-    monkeypatch.setattr("dwy_auth.session_backend.time.time", lambda: now[0])
+    monkeypatch.setattr("dwyeapi.auth.session_backend.time.time", lambda: now[0])
     backend, original = await issue(environment, rolling_refresh=True)
     _, independent = await issue(environment, subject="43", rolling_refresh=True)
     await backend.refresh(independent.refresh_token)
@@ -358,7 +358,7 @@ async def test_rolling_cleanup_keeps_other_family_and_bounds_replay_retention(en
 async def test_rolling_extension_rolls_back_when_admission_rejects(environment, monkeypatch):
     _, _, tables, sessions = environment
     now = [2_000_000_000]
-    monkeypatch.setattr("dwy_auth.session_backend.time.time", lambda: now[0])
+    monkeypatch.setattr("dwyeapi.auth.session_backend.time.time", lambda: now[0])
     backend, tokens = await issue(environment, rolling_refresh=True)
     now[0] += 25 * 86400
 
@@ -418,8 +418,8 @@ async def test_identity_lengths_and_control_characters_rejected_before_write(env
     "kwargs", [{"secret": "short"}, {"issuer": ""}, {"audience": "x" * 513}, {"app_id": "wrong_app"}]
 )
 def test_unsafe_signing_configuration_rejected(kwargs):
-    backend_module = importlib.import_module("dwy_auth.session_backend")
-    storage = importlib.import_module("dwy_auth.session_storage")
+    backend_module = importlib.import_module("dwyeapi.auth.session_backend")
+    storage = importlib.import_module("dwyeapi.auth.session_storage")
     config = dict(
         app_id="adbox",
         issuer="https://auth.example.test",
@@ -439,9 +439,9 @@ def test_unsafe_signing_configuration_rejected(kwargs):
 async def test_postgres_refresh_has_single_winner_and_replay_revokes_winner(rolling_refresh):
     from sqlalchemy.schema import CreateSchema, DropSchema
 
-    contracts = importlib.import_module("dwy_auth.contracts")
-    backend_module = importlib.import_module("dwy_auth.session_backend")
-    storage = importlib.import_module("dwy_auth.session_storage")
+    contracts = importlib.import_module("dwyeapi.auth.contracts")
+    backend_module = importlib.import_module("dwyeapi.auth.session_backend")
+    storage = importlib.import_module("dwyeapi.auth.session_storage")
     schema = "session_test_" + uuid4().hex
     base = create_async_engine(os.environ["APP_CLOUD_TEST_POSTGRES_URL"])
     engine = base.execution_options(schema_translate_map={None: schema})

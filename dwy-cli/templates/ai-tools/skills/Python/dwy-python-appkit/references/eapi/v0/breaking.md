@@ -2,6 +2,10 @@
 
 0.x 的 minor 也可以不兼容。整条线仍用 `v0/`，破坏点记在这里。细节 clone `dwyeapi@x.y.z`，不要另开 `v0.10/` 目录。
 
+## 0.16.0
+
+统一安装 dwyeapi，按需选择 auth、payment、alipay、notify、wechatpay、apple、email-notify、device、storage、tasks。原 dwy_auth 和 dwy_payment 等独立模块迁移到 dwyeapi.auth、dwyeapi.payment 和 dwyeapi.notify 的对应子模块。移除旧发行包和版本覆盖，重新锁定依赖。完整导入表见该版本 backend/docs/unified.md。
+
 完整段落以该 tag 的 `backend/CHANGELOG.md` 为准。
 
 | 版本 | 破坏点 |

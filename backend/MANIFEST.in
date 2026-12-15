@@ -1,5 +1,5 @@
 prune tests
 prune packages
 prune docs
-include docs/application-modules.md
+include docs/application-modules.md docs/unified.md docs/downloads.md
 exclude CHANGELOG.md

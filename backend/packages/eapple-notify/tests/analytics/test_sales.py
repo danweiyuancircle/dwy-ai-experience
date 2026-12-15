@@ -8,8 +8,8 @@ import httpx
 import pytest
 from pydantic import ValidationError
 
-from dwy_apple_notify.analytics import sales
-from dwy_apple_notify.analytics.models import AppleSalesTotals, SalesHistoryConfig
+from dwyeapi.notify.apple.analytics import sales
+from dwyeapi.notify.apple.analytics.models import AppleSalesTotals, SalesHistoryConfig
 
 _BUY = "Parent Identifier\tSKU\tProduct Type Identifier\tUnits\tCustomer Price\tCustomer Currency"
 _SUB = "App Apple ID\tSubscriber ID\tUnits\tCustomer Price\tCustomer Currency\tRefund"

@@ -4,7 +4,7 @@ import httpx
 import pytest
 from pydantic import ValidationError
 
-from dwy_apple_notify.ratings import (
+from dwyeapi.notify.apple.ratings import (
     AppleRating,
     AppleRatingsConfig,
     EAppleRatingClient,

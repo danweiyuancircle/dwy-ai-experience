@@ -5,9 +5,9 @@ from dataclasses import FrozenInstanceError, asdict
 
 import pytest
 
-from dwy_device import DeviceErrorCode, DeviceSource, DeviceStatus, collect_device
-from dwy_device.providers import linux
-from dwy_device.providers._errors import CollectionError
+from dwyeapi.device import DeviceErrorCode, DeviceSource, DeviceStatus, collect_device
+from dwyeapi.device.providers import linux
+from dwyeapi.device.providers._errors import CollectionError
 
 MACHINE_ID = "0123456789abcdef0123456789abcdef"
 
@@ -15,7 +15,7 @@ MACHINE_ID = "0123456789abcdef0123456789abcdef"
 @pytest.fixture
 def linux_device(monkeypatch):
     """隔离宿主机器, 避免测试读取真实机器身份。"""
-    monkeypatch.setattr("dwy_device.collector.platform.system", lambda: "Linux")
+    monkeypatch.setattr("dwyeapi.device.collector.platform.system", lambda: "Linux")
     monkeypatch.setattr(linux, "read_machine_id", lambda: (MACHINE_ID, DeviceSource.LINUX_MACHINE_ID))
 
 
@@ -37,9 +37,9 @@ def test_known_vector_and_public_result_do_not_expose_raw_identity(linux_device)
 
 def test_namespace_and_system_metadata_are_separate(linux_device, monkeypatch):
     first = collect_device("quantzone")
-    monkeypatch.setattr("dwy_device.collector.platform.release", lambda: "new-release")
-    monkeypatch.setattr("dwy_device.collector.platform.version", lambda: "new-version")
-    monkeypatch.setattr("dwy_device.collector.platform.machine", lambda: "other-architecture")
+    monkeypatch.setattr("dwyeapi.device.collector.platform.release", lambda: "new-release")
+    monkeypatch.setattr("dwyeapi.device.collector.platform.version", lambda: "new-version")
+    monkeypatch.setattr("dwyeapi.device.collector.platform.machine", lambda: "other-architecture")
     assert collect_device("quantzone").fingerprint == first.fingerprint
     assert collect_device("other-product").fingerprint != first.fingerprint
 
@@ -75,7 +75,7 @@ def test_expected_collection_failure_is_safe(linux_device, monkeypatch, code):
 
 
 def test_unsupported_platform_is_explicit(monkeypatch):
-    monkeypatch.setattr("dwy_device.collector.platform.system", lambda: "Plan9")
+    monkeypatch.setattr("dwyeapi.device.collector.platform.system", lambda: "Plan9")
     result = collect_device("quantzone")
     assert result.status is DeviceStatus.UNSUPPORTED
     assert result.error_code is DeviceErrorCode.UNSUPPORTED_PLATFORM
@@ -107,8 +107,8 @@ def test_identity_normalization_and_no_cache(linux_device, monkeypatch):
     ],
 )
 def test_uuid_sources_share_normalization(platform_name, module_name, source, monkeypatch):
-    module = importlib.import_module("dwy_device.providers." + module_name)
-    monkeypatch.setattr("dwy_device.collector.platform.system", lambda: platform_name)
+    module = importlib.import_module("dwyeapi.device.providers." + module_name)
+    monkeypatch.setattr("dwyeapi.device.collector.platform.system", lambda: platform_name)
     calls = []
 
     def read(*args):
@@ -123,9 +123,9 @@ def test_uuid_sources_share_normalization(platform_name, module_name, source, mo
 
 
 def test_metadata_limits(linux_device, monkeypatch):
-    monkeypatch.setattr("dwy_device.collector.platform.release", lambda: "r" * 500)
-    monkeypatch.setattr("dwy_device.collector.platform.version", lambda: "v" * 500)
-    monkeypatch.setattr("dwy_device.collector.platform.machine", lambda: "m" * 100)
+    monkeypatch.setattr("dwyeapi.device.collector.platform.release", lambda: "r" * 500)
+    monkeypatch.setattr("dwyeapi.device.collector.platform.version", lambda: "v" * 500)
+    monkeypatch.setattr("dwyeapi.device.collector.platform.machine", lambda: "m" * 100)
     system = collect_device("quantzone").system
     assert len(system.system_name) <= 32
     assert len(system.system_release) == 128

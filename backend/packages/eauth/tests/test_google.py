@@ -4,7 +4,7 @@ import time
 
 import pytest
 
-from dwy_auth import AuthError, GoogleConfig, EOfficialGoogleVerifier
+from dwyeapi.auth import AuthError, GoogleConfig, EOfficialGoogleVerifier
 
 CLIENT_ID = "12345-sample.apps.googleusercontent.com"
 

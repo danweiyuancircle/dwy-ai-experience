@@ -13,8 +13,8 @@
 | `dwy-cli/templates/project/` | 项目脚手架模板 |
 | [`assets/notification-icons/`](assets/notification-icons/README.md) | 共享通知图标：购买、订阅、退款、告警、审核、报表、邮件与普通通知，提供 SVG / PNG |
 | `backend/src/dwyeapi/` | `dwyeapi`：FastAPI 基础设施 |
-| `backend/packages/edevice-fingerprint/` | `dwy-device-fingerprint`：独立设备指纹包 |
-| `backend/packages/eauth/` | `dwy-auth`：应用认证与独立管理员会话 |
+| `backend/src/dwyeapi/device/` | `dwyeapi[device]`：设备指纹模块 |
+| `backend/src/dwyeapi/auth/` | `dwyeapi[auth]`：应用认证与独立管理员会话 |
 | `frontend/eui/` | `@dwydev/eui`：Vue 组件库 |
 | `frontend/ekit/` | `@dwydev/ekit`：前端工具库 |
 | `frontend/eadmin/` | `@dwydev/eadmin`：管理端基础框架 |
@@ -46,7 +46,7 @@ Python 锁定开发环境统一位于 `ci/`，其中引用本仓库的 EAPI、�
 ## 验证
 
 ```bash
-uv run --project ci --frozen pytest backend/tests backend/packages/eauth/tests scripts/tests -q -o asyncio_mode=auto
+uv run --project ci --frozen pytest backend/tests backend/src/dwyeapi/auth/tests scripts/tests -q -o asyncio_mode=auto
 pnpm --dir frontend/eui test
 pnpm --dir frontend/ekit test
 pnpm --dir frontend/eadmin test

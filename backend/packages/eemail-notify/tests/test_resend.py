@@ -11,14 +11,14 @@ from contextlib import asynccontextmanager
 
 import pytest
 import requests
-from dwy_notify import NotificationAppearance, NotificationConfig
-from dwy_notify.delivery import NotificationDeliveryError
+from dwyeapi.notify import NotificationAppearance, NotificationConfig
+from dwyeapi.notify.delivery import NotificationDeliveryError
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
-from dwy_email_notify import EmailNotifyConfig, ResendWebhookConfig, install_email_notifications
-from dwy_email_notify.providers.resend.appearance import DEFAULT_APPEARANCE
+from dwyeapi.notify.email import EmailNotifyConfig, ResendWebhookConfig, install_email_notifications
+from dwyeapi.notify.email.providers.resend.appearance import DEFAULT_APPEARANCE
 
 SECRET = "whsec_" + base64.b64encode(b"portable-resend-secret-32-bytes!!").decode()
 
@@ -142,7 +142,7 @@ def notification_http(monkeypatch):
         response.headers["Content-Type"] = "application/json"
         return response
 
-    monkeypatch.setattr("dwy_notify._transport.post", post)
+    monkeypatch.setattr("dwyeapi.notify._transport.post", post)
     return payloads, statuses
 
 
@@ -233,7 +233,7 @@ def test_default_preset_is_a_public_immutable_value():
 def test_root_import_does_not_load_any_supplier_sdk_or_old_package(tmp_path):
     result = subprocess.run([sys.executable, "-c", """
 import sys
-from dwy_email_notify import EmailNotifyConfig
+from dwyeapi.notify.email import EmailNotifyConfig
 assert EmailNotifyConfig().resend is None
 assert not any(name == 'resend' or name.startswith(('appstoreserverlibrary', 'dwy_webhooks'))
                for name in sys.modules)

@@ -5,7 +5,7 @@ from uuid import uuid4
 
 import httpx
 import pytest
-from dwy_auth.contracts import AuthPrincipal, SessionTokens
+from dwyeapi.auth.contracts import AuthPrincipal, SessionTokens
 from fastapi import FastAPI
 
 from dwyeapi.auth import install_runtime_auth
@@ -25,14 +25,14 @@ async def environment():
             self.providers = {"apple": object()}
 
         async def verify(self, token):
-            from dwy_auth.models import AuthError
+            from dwyeapi.auth.models import AuthError
 
             if token != "current-session":
                 raise AuthError("SESSION_INVALID", "会话无效")
             return AuthPrincipal("test", user, uuid4(), "google", None)
 
         async def authenticate(self, method, **kwargs):
-            from dwy_auth.contracts import VerifiedIdentity
+            from dwyeapi.auth.contracts import VerifiedIdentity
 
             assert method == "email" and kwargs["purpose"] == "bind"
             return VerifiedIdentity("test", user, "email", purpose="bind")
@@ -117,7 +117,7 @@ async def test_apple_reauthentication_challenges_require_current_session(purpose
 
 
 async def test_email_update_routes_apple_reauthentication_through_dedicated_service():
-    from dwy_auth.contracts import VerifiedIdentity
+    from dwyeapi.auth.contracts import VerifiedIdentity
 
     async with environment() as (client, apple):
 

@@ -8,7 +8,7 @@ import pytest
 import requests
 from pydantic import ValidationError
 
-from dwy_notify import ENotifier, NotificationAppearance, NotificationConfig
+from dwyeapi.notify import ENotifier, NotificationAppearance, NotificationConfig
 
 DISCORD = "discord://123456789012345678/offline-appearance-token"
 ICON = "https://example.com/purchase.png"
@@ -20,7 +20,7 @@ def post(monkeypatch):
     response.status_code = 200
     response._content = json.dumps({"id": "123456789012345679"}).encode()
     mocked = Mock(return_value=response)
-    monkeypatch.setattr("dwy_notify._transport.post", mocked)
+    monkeypatch.setattr("dwyeapi.notify._transport.post", mocked)
     return mocked
 
 

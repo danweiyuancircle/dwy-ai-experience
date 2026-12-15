@@ -3,8 +3,8 @@
 import pytest
 from pydantic import BaseModel, ValidationError
 
-from dwy_auth import AuthLimits, EmailAuthConfig, PasswordPolicy, SessionPolicy
-from dwy_auth.models import AuthError
+from dwyeapi.auth import AuthLimits, EmailAuthConfig, PasswordPolicy, SessionPolicy
+from dwyeapi.auth.models import AuthError
 
 
 def test_policy_boundaries():

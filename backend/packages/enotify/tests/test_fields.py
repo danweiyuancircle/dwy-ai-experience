@@ -4,7 +4,7 @@ import pytest
 import requests
 from pydantic import ValidationError
 
-from dwy_notify import (
+from dwyeapi.notify import (
     ENotifier,
     NotificationAppearance,
     NotificationConfig,
@@ -115,7 +115,7 @@ async def test_wecom_text_keeps_markdown_and_mentions_as_plain_content(monkeypat
         response._content = b'{"errcode": 0}'
         return response
 
-    monkeypatch.setattr("dwy_notify._transport.post", post)
+    monkeypatch.setattr("dwyeapi.notify._transport.post", post)
     notifier = ENotifier(NotificationConfig(
         targets={"ops": "wecombot://offline-key"}, appearance=NotificationAppearance(username="通知"),
     ))

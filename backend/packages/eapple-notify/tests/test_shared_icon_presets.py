@@ -17,7 +17,7 @@ import pytest
     ("ratings.appearance", "DEFAULT_APPEARANCE", "report"),
 ])
 def test_all_apple_presets_use_published_shared_icons(module, name, icon):
-    preset = getattr(import_module(f"dwy_apple_notify.{module}"), name)
+    preset = getattr(import_module(f"dwyeapi.notify.apple.{module}"), name)
     assert preset.avatar_url == (
         "https://raw.githubusercontent.com/danweiyuancircle/dwy-ai-experience/"
         f"8c86735ec6bcfeee24f101fdccbc900b9d7bc2dd/assets/notification-icons/{icon}.png"
@@ -42,7 +42,7 @@ def test_renewal_icon_matches_subscription_style():
 
 
 def test_renewal_preset_uses_published_shared_icon():
-    from dwy_apple_notify.providers.apple_appearance import RENEWAL_APPEARANCE
+    from dwyeapi.notify.apple.providers.apple_appearance import RENEWAL_APPEARANCE
 
     assert RENEWAL_APPEARANCE.avatar_url == (
         "https://raw.githubusercontent.com/danweiyuancircle/dwy-ai-experience/"

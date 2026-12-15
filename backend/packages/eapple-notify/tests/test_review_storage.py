@@ -8,14 +8,14 @@ from unittest.mock import AsyncMock
 
 import httpx
 import pytest
-from dwy_notify import ENotifier, NotificationAppearance, NotificationConfig
+from dwyeapi.notify import ENotifier, NotificationAppearance, NotificationConfig
 from dwyeapi.database import create_async_engine_factory, create_session_factory
 from fastapi import FastAPI
 from sqlalchemy import MetaData, event, insert, select
 
-from dwy_apple_notify.reviews.models import AppleReview, AppleReviewsConfig
-from dwy_apple_notify.reviews.runtime import install_review_monitor
-from dwy_apple_notify.reviews.storage import EReviewStore, build_review_tables
+from dwyeapi.notify.apple.reviews.models import AppleReview, AppleReviewsConfig
+from dwyeapi.notify.apple.reviews.runtime import install_review_monitor
+from dwyeapi.notify.apple.reviews.storage import EReviewStore, build_review_tables
 
 DAY = 86400
 NOW = 1800000000

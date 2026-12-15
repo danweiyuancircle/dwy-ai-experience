@@ -8,9 +8,9 @@ from sqlalchemy import update
 from test_delivery_queue import event, read
 from test_delivery_queue import storage as storage
 
-from dwy_notify.delivery import DeliveryPolicy
-from dwy_notify.models import NotificationAppearance
-from dwy_notify.sqlalchemy import ESQLAlchemyDeliveryQueue
+from dwyeapi.notify.delivery import DeliveryPolicy
+from dwyeapi.notify.models import NotificationAppearance
+from dwyeapi.notify.sqlalchemy import ESQLAlchemyDeliveryQueue
 
 
 def delivery(target):

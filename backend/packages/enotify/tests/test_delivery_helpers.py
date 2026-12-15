@@ -6,8 +6,8 @@ from types import SimpleNamespace
 import pytest
 from test_target_delivery import FakeNotifier, delivery
 
-from dwy_notify.delivery import DeliveryPolicy, deliver_notifications, delivery_failure
-from dwy_notify.delivery import NotificationDeliveryError as WebhookDeliveryError
+from dwyeapi.notify.delivery import DeliveryPolicy, deliver_notifications, delivery_failure
+from dwyeapi.notify.delivery import NotificationDeliveryError as WebhookDeliveryError
 
 
 def checkpoint_for(persisted, *, fail_at=None):

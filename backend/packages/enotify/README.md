@@ -1,14 +1,14 @@
-# dwy-notify
+# dwyeapi[notify]
 
 独立多目标异步通知包，基于 `apprise==2.1.0`，公共配置和结果类型由本包拥有。依赖 `dwyeapi==0.14.0` 基础规范，不要求运行 Webhook 服务。
 
 来源无关的通知集成入口：
 
-- `dwy_notify.events.NotificationEvent`、`EventSink`：已验证事件的接收合同，不包含原始签名或邮件正文。
-- `dwy_notify.relay.ENotificationRelay`：单次转发和有界成功去重；调用方通过 `appearance` 注入模块名称与可选头像，不按来源猜测业务预设。
-- `dwy_notify.delivery`：`DeliveryPolicy`、`NotificationDeliveryError`、`deliver_notifications`、`delivery_failure`，复用逐目标检查点和安全退避；不创建数据库。
-- `dwy_notify.sqlalchemy`：通过 `dwy-notify[sqlalchemy]` 安装的 `build_delivery_table`、`ESQLAlchemyDeliveryQueue`；会话、表、生命周期、迁移均归宿主，队列显式接收 `appearance`。
-- `dwy_notify.integration`：`NotificationSettings`、`configured_notifier` 等目标选择与历史 Discord 配置适配，保留旧 URL 指纹；新集成优先使用 `NotificationConfig`。
+- `dwyeapi.notify.events.NotificationEvent`、`EventSink`：已验证事件的接收合同，不包含原始签名或邮件正文。
+- `dwyeapi.notify.relay.ENotificationRelay`：单次转发和有界成功去重；调用方通过 `appearance` 注入模块名称与可选头像，不按来源猜测业务预设。
+- `dwyeapi.notify.delivery`：`DeliveryPolicy`、`NotificationDeliveryError`、`deliver_notifications`、`delivery_failure`，复用逐目标检查点和安全退避；不创建数据库。
+- `dwyeapi.notify.sqlalchemy`：通过 `dwyeapi[notify]` 安装的 `build_delivery_table`、`ESQLAlchemyDeliveryQueue`；会话、表、生命周期、迁移均归宿主，队列显式接收 `appearance`。
+- `dwyeapi.notify.integration`：`NotificationSettings`、`configured_notifier` 等目标选择与历史 Discord 配置适配，保留旧 URL 指纹；新集成优先使用 `NotificationConfig`。
 
 基础发送器不依赖 Apple、邮件或 Webhook 业务包。新模块使用自己的展示预设；历史兼容字段的旧名称仅为保证已有队列目标指纹稳定，不作为新业务的默认名称。
 
@@ -17,14 +17,14 @@
 实际 wheel 的发布验收在仓库外执行 `tests/delivery_wheel_smoke.py EXPECTED_VERSION`；需安装 `sqlalchemy` extra 与测试 SQLite 驱动。它核对安装版本、基础导入不加载 ORM/FastAPI/旧业务包，以及队列持久化显式预设和重启去重；不向外部服务发消息。
 
 ```bash
-pip install dwy-notify==0.4.1
+pip install dwyeapi[notify]==0.16.0
 ```
 
 ```python
 import asyncio
 import os
 
-from dwy_notify import NotificationAppearance, NotificationConfig, ENotifier
+from dwyeapi.notify import NotificationAppearance, NotificationConfig, ENotifier
 
 
 async def main() -> None:
@@ -73,10 +73,10 @@ asyncio.run(main())
 
 ## 追加公开展示字段
 
-`NotificationField` 与 `render_notification_fields` 从 `dwy_notify` 根导出，用于给正文追加少量业务标签。宿主先从用户、订单等对象中筛选公开字符串，再构造字段；不要传完整对象、凭据或个人敏感信息。它们不读取数据库或网络，不修改官方回调数据，也不改变 `send` 和队列接口。
+`NotificationField` 与 `render_notification_fields` 从 `dwyeapi.notify` 根导出，用于给正文追加少量业务标签。宿主先从用户、订单等对象中筛选公开字符串，再构造字段；不要传完整对象、凭据或个人敏感信息。它们不读取数据库或网络，不修改官方回调数据，也不改变 `send` 和队列接口。
 
 ```python
-from dwy_notify import NotificationField, render_notification_fields
+from dwyeapi.notify import NotificationField, render_notification_fields
 
 body = "支付成功"
 fields = (
@@ -96,10 +96,10 @@ content = f"{body}\n{extra}" if extra else body
 
 ## 与业务共用事务及失败重放
 
-`ESQLAlchemyDeliveryQueue` 通过 `dwy-notify[sqlalchemy]` 使用 PostgreSQL 或 SQLite。`enqueue` 继续创建并提交独立事务；需要与支付、订单等业务状态同时提交时，调用 `enqueue_in_session(db, app_id, event_id, event_type, content)`。`db` 是宿主的 `AsyncSession`，队列不会 begin、commit、rollback 或 close 它。返回 `True` 表示新入队，`False` 表示同一 `(app_id, event_id)` 已存在；冲突忽略不会使外层事务失效。
+`ESQLAlchemyDeliveryQueue` 通过 `dwyeapi[notify]` 使用 PostgreSQL 或 SQLite。`enqueue` 继续创建并提交独立事务；需要与支付、订单等业务状态同时提交时，调用 `enqueue_in_session(db, app_id, event_id, event_type, content)`。`db` 是宿主的 `AsyncSession`，队列不会 begin、commit、rollback 或 close 它。返回 `True` 表示新入队，`False` 表示同一 `(app_id, event_id)` 已存在；冲突忽略不会使外层事务失效。
 
 ```python
-from dwy_notify.sqlalchemy import ESQLAlchemyDeliveryQueue
+from dwyeapi.notify.sqlalchemy import ESQLAlchemyDeliveryQueue
 from sqlalchemy.ext.asyncio import AsyncSession
 
 

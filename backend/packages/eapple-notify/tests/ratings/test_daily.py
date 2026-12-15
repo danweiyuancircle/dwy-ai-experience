@@ -9,12 +9,12 @@ from zoneinfo import ZoneInfo
 
 import httpx
 import pytest
-from dwy_notify import ENotifier, NotificationConfig
+from dwyeapi.notify import ENotifier, NotificationConfig
 from fastapi import FastAPI
 from sqlalchemy import MetaData, event, insert, select
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
-from dwy_apple_notify.ratings import (
+from dwyeapi.notify.apple.ratings import (
     AppleRating,
     AppleRatingsConfig,
     EAppleRatingClient,
@@ -26,7 +26,7 @@ from dwy_apple_notify.ratings import (
     install_rating_monitor,
     rating_report_summary,
 )
-from dwy_apple_notify.ratings.formatting import comparison_dates, digest_content, split_content
+from dwyeapi.notify.apple.ratings.formatting import comparison_dates, digest_content, split_content
 
 
 @pytest.fixture
@@ -563,7 +563,7 @@ async def test_runtime_requires_a_destination_and_closes_owned_client(storage, m
     with pytest.raises(ValueError, match="requires notifications"):
         install_rating_monitor(FastAPI(), config, storage[0], storage[1])
     client.aclose = AsyncMock()
-    monkeypatch.setattr("dwy_apple_notify.ratings.runtime.EAppleRatingClient", lambda options: client)
+    monkeypatch.setattr("dwyeapi.notify.apple.ratings.runtime.EAppleRatingClient", lambda options: client)
     app = FastAPI()
     runtime = install_rating_monitor(
         app, config, storage[0], storage[1], sender=AsyncMock(), clock=lambda: storage[2].value

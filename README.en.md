@@ -12,8 +12,8 @@ A public source monorepo for shared libraries and development tools, with public
 | `dwy-cli/templates/ai-tools/` | Distributable skills, rules, hooks, and hook manifests |
 | `dwy-cli/templates/project/` | Project scaffolding templates |
 | `backend/src/dwyeapi/` | `dwyeapi`: FastAPI infrastructure |
-| `backend/packages/edevice-fingerprint/` | `dwy-device-fingerprint`: standalone device identity |
-| `backend/packages/eauth/` | `dwy-auth`: application authentication and separate admin sessions |
+| `backend/src/dwyeapi/device/` | `dwyeapi[device]`: device identity |
+| `backend/src/dwyeapi/auth/` | `dwyeapi[auth]`: application authentication and separate admin sessions |
 | `frontend/eui/` | `@dwydev/eui`: Vue components |
 | `frontend/ekit/` | `@dwydev/ekit`: frontend utilities |
 | `frontend/eadmin/` | `@dwydev/eadmin`: administrator application framework |
@@ -45,7 +45,7 @@ The locked Python development environment under `ci/` references the local EAPI,
 ## Validation
 
 ```bash
-uv run --project ci --frozen pytest backend/tests backend/packages/eauth/tests scripts/tests -q -o asyncio_mode=auto
+uv run --project ci --frozen pytest backend/tests backend/src/dwyeapi/auth/tests scripts/tests -q -o asyncio_mode=auto
 pnpm --dir frontend/eui test
 pnpm --dir frontend/ekit test
 pnpm --dir frontend/eadmin test

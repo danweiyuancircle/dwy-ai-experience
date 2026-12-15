@@ -10,17 +10,17 @@ import httpx
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import ec
 
-import dwy_apple_notify
-from dwy_apple_notify.config import AppStoreConnectAPIConfig
-from dwy_apple_notify.providers.app_store_connect import StatusEvent, message
-from dwy_apple_notify.providers.asc_versions import EAppStoreVersionClient
+import dwyeapi.notify.apple
+from dwyeapi.notify.apple.config import AppStoreConnectAPIConfig
+from dwyeapi.notify.apple.providers.app_store_connect import StatusEvent, message
+from dwyeapi.notify.apple.providers.asc_versions import EAppStoreVersionClient
 
 
 async def main(expected_version: str) -> None:
     """网络始终模拟；确认实际 wheel 的独立依赖、版本详情和事件状态契约。"""
-    assert importlib.metadata.version("dwy-apple-notify") == expected_version
-    assert Path(dwy_apple_notify.__file__).resolve().is_relative_to(Path(sys.prefix).resolve())
-    for name in ("app_cloud", "resend", "appstoreserverlibrary", "discord_webhook"):
+    assert importlib.metadata.version("dwyeapi") == expected_version
+    assert Path(dwyeapi.notify.apple.__file__).resolve().is_relative_to(Path(sys.prefix).resolve())
+    for name in ("app_cloud", "resend",  "discord_webhook"):
         assert importlib.util.find_spec(name) is None, name
     key = ec.generate_private_key(ec.SECP256R1())
     config = AppStoreConnectAPIConfig(

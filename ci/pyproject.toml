@@ -2,12 +2,10 @@
 name = "dwy-shared-ci"
 version = "0.0.0"
 requires-python = ">=3.11,<3.13"
-dependencies = ["dwyeapi[dev,device,storage]==0.15.0", "dwy-auth[dev]==0.5.0", "dwy-notify[dev,sqlalchemy]==0.4.1", "dwy-wechatpay-notify[fastapi]==0.2.1", "dwy-apple-notify[iap,asc,reviews,analytics,ratings,dev]==0.11.0", "dwy-email-notify[resend,dev]==0.2.0", "dwy-payment[dev,alipay]==0.4.1"]
+dependencies = ["dwyeapi[dev]==0.16.0"]
 
 [tool.uv]
 package = false
-# CI 源码兼容矩阵使用新通知内核；不修改其他已发布来源包的运行时固定依赖。
-override-dependencies = ["dwy-notify==0.4.1", "dwyeapi[dev,device,storage]==0.15.0"]
 # 固定发布时间上界，避免重建锁文件时引入发布不足七天的新依赖。
 exclude-newer = "2026-10-13T00:00:00Z"
 # 通知能力已确认使用 2026-10-24 发布的 Apprise 2.1.0，其余依赖继续冻结。
@@ -15,10 +13,3 @@ exclude-newer-package = { boto3 = "2026-11-18T00:00:00Z", botocore = "2026-11-18
 
 [tool.uv.sources]
 dwyeapi = { path = "../backend", editable = true }
-dwy-device-fingerprint = { path = "../backend/packages/edevice-fingerprint", editable = true }
-dwy-auth = { path = "../backend/packages/eauth", editable = true }
-dwy-notify = { path = "../backend/packages/enotify", editable = true }
-dwy-wechatpay-notify = { path = "../backend/packages/ewechatpay-notify", editable = true }
-dwy-apple-notify = { path = "../backend/packages/eapple-notify", editable = true }
-dwy-email-notify = { path = "../backend/packages/eemail-notify", editable = true }
-dwy-payment = { path = "../backend/packages/epayment", editable = true }

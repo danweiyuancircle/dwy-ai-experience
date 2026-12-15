@@ -10,9 +10,9 @@ from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import ec
 from pydantic import ValidationError
 
-from dwy_apple_notify.analytics import AppleSalesTotals, SalesHistoryConfig
-from dwy_apple_notify.analytics.client import EAppleAnalyticsClient
-from dwy_apple_notify.analytics.models import AnalyticsApp, AnalyticsCollectionError, AppleAnalyticsConfig
+from dwyeapi.notify.apple.analytics import AppleSalesTotals, SalesHistoryConfig
+from dwyeapi.notify.apple.analytics.client import EAppleAnalyticsClient
+from dwyeapi.notify.apple.analytics.models import AnalyticsApp, AnalyticsCollectionError, AppleAnalyticsConfig
 
 DAY = date(2026, 10, 20)
 ORIGIN = "https://api.appstoreconnect.apple.com"
@@ -51,7 +51,7 @@ async def test_sales_client_requires_vendor_and_reuses_authenticated_http(monkey
     settings = AppleAnalyticsConfig.model_validate({**values, "vendor_number": "012345"})
     result = AppleSalesTotals(buyout_units=0, paid_subscribers=None)
     read = AsyncMock(return_value=result)
-    monkeypatch.setattr("dwy_apple_notify.analytics.client.collect_sales_totals", read)
+    monkeypatch.setattr("dwyeapi.notify.apple.analytics.client.collect_sales_totals", read)
     async with httpx.AsyncClient() as http:
         client = EAppleAnalyticsClient(settings, client=http)
         deadline = asyncio.get_running_loop().time() + 10
@@ -352,8 +352,8 @@ async def test_monitor_only_alerts_after_request_retries_are_exhausted(
     from dwyeapi.database import create_async_engine_factory, create_session_factory
     from sqlalchemy import MetaData, select
 
-    from dwy_apple_notify.analytics.service import EAnalyticsMonitor
-    from dwy_apple_notify.analytics.storage import EAnalyticsStore, build_analytics_tables
+    from dwyeapi.notify.apple.analytics.service import EAnalyticsMonitor
+    from dwyeapi.notify.apple.analytics.storage import EAnalyticsStore, build_analytics_tables
 
     monkeypatch.setattr(asyncio, "sleep", AsyncMock())
     attempts = 0
@@ -393,7 +393,7 @@ async def test_monitor_only_alerts_after_request_retries_are_exhausted(
 )
 async def test_request_diagnostics_keep_failure_stage_and_redact_trace_details(monkeypatch, event, failure):
     """阶段与类型要能定位首次故障，trace 的敏感参数和异常正文不得进入日志。"""
-    import dwy_apple_notify.analytics.client as module
+    import dwyeapi.notify.apple.analytics.client as module
 
     messages = []
     logger = SimpleNamespace(info=lambda message, *args: messages.append(message % args))
@@ -429,7 +429,7 @@ async def test_request_diagnostics_keep_failure_stage_and_redact_trace_details(m
 @pytest.mark.asyncio
 async def test_request_diagnostics_log_recovery_status_without_response_body(monkeypatch):
     """成功重试也应留存同一请求的尝试序号和状态码，便于确认恢复。"""
-    import dwy_apple_notify.analytics.client as module
+    import dwyeapi.notify.apple.analytics.client as module
 
     messages = []
     monkeypatch.setattr(module, "get_logger", lambda name: SimpleNamespace(
@@ -503,7 +503,7 @@ async def test_download_strips_injected_headers_and_cookies_and_rejects_redirect
 @pytest.mark.asyncio
 @pytest.mark.parametrize("kind", ["compressed", "decompressed", "gzip"])
 async def test_download_bounds_and_bad_gzip_are_safe(monkeypatch, kind):
-    import dwy_apple_notify.analytics.client as module
+    import dwyeapi.notify.apple.analytics.client as module
 
     compressed = gzip.compress(b"a" * 1000)
     if kind == "compressed":
@@ -533,14 +533,14 @@ async def test_download_bounds_and_bad_gzip_are_safe(monkeypatch, kind):
     ],
 )
 def test_tsv_invalid_columns_unicode_and_row_width_fail_safely(raw):
-    from dwy_apple_notify.analytics.metrics import DISCOVERY
+    from dwyeapi.notify.apple.analytics.metrics import DISCOVERY
 
     with pytest.raises(AnalyticsCollectionError, match="^analytics_invalid_report$"):
         EAppleAnalyticsClient._rows(raw, DISCOVERY)
 
 
 def test_tsv_future_columns_are_ignored():
-    from dwy_apple_notify.analytics.metrics import DISCOVERY
+    from dwyeapi.notify.apple.analytics.metrics import DISCOVERY
 
     raw = (
         b"Date\tApp Apple Identifier\tEvent\tPage Type\tCounts\tFuture Field\n"
@@ -594,7 +594,7 @@ async def test_all_paginated_requests_reports_instances_and_segments_are_read():
 @pytest.mark.asyncio
 @pytest.mark.parametrize("kind", ["cycle", "total", "cursor", "page-cap"])
 async def test_pagination_cannot_hide_partial_results(kind, monkeypatch):
-    import dwy_apple_notify.analytics.client as module
+    import dwyeapi.notify.apple.analytics.client as module
 
     async def transport(request):
         item = {
@@ -643,7 +643,7 @@ def test_config_rejects_invalid_boundaries(field, value):
 
 @pytest.mark.asyncio
 async def test_huge_api_response_rejected_without_content_length(monkeypatch):
-    import dwy_apple_notify.analytics.client as module
+    import dwyeapi.notify.apple.analytics.client as module
 
     monkeypatch.setattr(module, "_MAX_PAGE_BYTES", 5)
 
@@ -733,7 +733,7 @@ async def test_collect_matches_literal_report_names_returned_by_apple(report_nam
 
 
 def test_event_header_aliases_cannot_hide_duplicate_columns():
-    from dwy_apple_notify.analytics.metrics import EVENTS
+    from dwyeapi.notify.apple.analytics.metrics import EVENTS
 
     raw = ("Event Date\tApp Apple Identifier\tEvent Group\tEvent Grouping\tEvent Sub Type\tCounts\n"
            f"{DAY}\t123\tPaid subscription start\tRenewals\tFull price subscription start activation\t7\n")

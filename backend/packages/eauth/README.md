@@ -1,25 +1,25 @@
-# dwy-auth
+# dwyeapi[auth]
 
 New integrations use `EAuthRuntime` with application-owned users and a replaceable `SessionBackend`. See [runtime integration](../../../docs/auth-runtime-integration.md). The authentication core is independent of EAPI and FastAPI; the legacy service, HTTP and administrator interfaces below require EAPI when used.
 
-Python distribution `dwy-auth==0.5.0`. Applications with existing HTTP routes install this package directly. When using EAPI 0.14.0, select individual extras such as email-resend. Its auth extra pins dwy-auth 0.4.0.
+Install dwyeapi[auth]==0.16.0. The host owns its authentication routes and session policies.
 
 ## Existing refresh sessions
 
-Use `dwy_auth.refresh.ERefreshSessions` only for an existing opaque refresh protocol. New runtime hosts can continue using EJWTSessionBackend. Inherit RefreshPolicy in the application's Pydantic settings or instantiate it once per application. Provide an AsyncSession per request with expire_on_commit=False, an active_user query restricted to one eligible user, and a clock matching the existing database timezone. Writes commit the transaction, including family revocation on replay. Map AuthError to the application's authentication failure.
+Use `dwyeapi.auth.refresh.ERefreshSessions` only for an existing opaque refresh protocol. New runtime hosts can continue using EJWTSessionBackend. Inherit RefreshPolicy in the application's Pydantic settings or instantiate it once per application. Provide an AsyncSession per request with expire_on_commit=False, an active_user query restricted to one eligible user, and a clock matching the existing database timezone. Writes commit the transaction, including family revocation on replay. Map AuthError to the application's authentication failure.
 
 The host model needs an increasing integer id, user_id, family_id (36 characters), unique token_hash (SHA-256 hex), client, created_at, expires_at, nullable revoked_at, replaced_by_id, ip (45) and user_agent (200). The host supplies timestamps, migrations, allowed client types, HTTP cookies and access tokens. Use a database supporting row locks. Never persist the raw credential.
 
 Upgrading runtime hosts from 0.1.1 requires a host-owned Alembic revision: add the `auth_runtime_credential_versions` table from `build_runtime_tables`, plus nullable `subject` and `credential_version` columns on `auth_runtime_email_challenges`. Snapshot these definitions in the revision; do not import a future builder inside historical migrations. Existing accounts and sessions remain intact; application admission remains opt-in.
 
-When upgrading a preview integration, update both the dependency name and Python imports. The new wheel exports only `dwy_auth`; no legacy namespace alias is shipped. The source package is `backend/packages/eauth` and release tags use `dwy-auth@VERSION`.
+Use dwyeapi.auth from backend/src/dwyeapi/auth. Release tags use dwyeapi@VERSION.
 
 User authentication uses the existing Google subject identity, app-scoped SQL tables, 15-minute opaque access tokens, rotating refresh families, device revocation and transactional account deletion. The application owns its engine/session factory, metadata and Alembic history. No migrations are created or run automatically. Google configuration accepts one explicit Web OAuth audience; a missing configuration closes login.
 
 ```python
 from fastapi import FastAPI
 from dwyeapi.exceptions import register_exception_handlers
-from dwy_auth import EAuthService, GoogleConfig, EOfficialGoogleVerifier, build_auth_tables, install_auth_routes
+from dwyeapi.auth import EAuthService, GoogleConfig, EOfficialGoogleVerifier, build_auth_tables, install_auth_routes
 
 # metadata and sessions are owned by this application.
 service = EAuthService("myapp", sessions, build_auth_tables(metadata), EOfficialGoogleVerifier(
@@ -33,7 +33,7 @@ install_auth_routes(app, service, authorization_limit=8192)
 `dwyeapi.identity.Principal` and `IdentityVerifier` are the canonical identity contract. `create_identity_dependency(app_id, verifier, authorization_limit=...)` binds business routes to an explicitly chosen application/verifier. `install_auth_routes` uses its EAuthService by default and accepts an explicitly injected trusted `identity_verifier` for existing host adapters. The host must apply request-body limits before parsing (the Google token schema separately limits token length to 16384 characters). Validation errors installed by this package omit submitted credentials.
 
 ```python
-from dwy_auth.admin import AdminAuthConfig, install_admin_auth
+from dwyeapi.auth.admin import AdminAuthConfig, install_admin_auth
 
 admin = install_admin_auth(app, AdminAuthConfig(
     username=admin_username,
@@ -56,7 +56,7 @@ Run `pytest tests` from this directory with the dev extra installed. `tests/pack
 Email/password is opt-in. Email accounts have stable random UUIDs and an independent unique `(app_id,email)` credential; email normalization only trims and lowercases. A Google account with the same email is never merged. New/reset passwords require at least 15 Unicode code points and at most 72 UTF-8 bytes; login accepts nonempty existing passwords up to 72 bytes. Passwords are never trimmed or truncated. EAPI bcrypt executes in a bounded worker pool (4 concurrent, at most 32 queued/running per service); cancellation keeps running work charged to this budget.
 
 ```python
-from dwy_auth import EmailAuthConfig, EEmailCodeSender, SessionPolicy
+from dwyeapi.auth import EmailAuthConfig, EEmailCodeSender, SessionPolicy
 from dwyeapi.providers.email import make_email_provider
 
 # email_settings and challenge_secret come from the host's validated settings.
@@ -96,7 +96,7 @@ Fresh applications include all six auth tables via `build_auth_tables(metadata)`
 
 ```python
 from alembic import op
-from dwy_auth.migrations import upgrade_email_auth
+from dwyeapi.auth.migrations import upgrade_email_auth
 
 # revision/down_revision belong to the host migration history.
 def upgrade():
@@ -105,11 +105,11 @@ def upgrade():
 
 The helper makes `auth_users.google_subject` nullable and creates `auth_password_credentials`, `auth_email_challenges`, `auth_rate_limits`; existing UUIDs, sessions and Google subjects remain untouched. PostgreSQL alters the column in place. SQLite uses Alembic batch mode; hosts with foreign keys enabled must follow Alembic's SQLite foreign-key PRAGMA procedure outside the transaction. Downgrade is intentionally host-owned: email-only users have null Google subjects, so restoring NOT NULL requires an explicit data-retention decision. Do not run this helper at application startup. `tests/test_email_auth.py` migrates a populated legacy Google schema and verifies both existing sessions and new email registration afterward.
 
-## Apple 原生登录（dwy-auth 0.1.1 / dwyeapi 0.12.1）
+## Apple 原生登录（dwyeapi[auth]==0.16.0 / dwyeapi 0.12.1）
 
 已通过 GitHub Actions OIDC 发布到公开 PyPI；独立配置与迁移步骤见 [Apple 后端接入](../../../docs/apple-auth-integration.md)。
 
-使用 `dwy_auth.apple.AppleSignInConfig`、`EAppleGateway`、`dwy_auth.apple_auth.EAppleAuthService` 和 `dwy_auth.apple_storage.build_apple_tables(metadata)`。多步骤 Apple 授权使用独立挑战/登录接口；不能把 Apple ID token 塞进通用 external credential 接口绕过 nonce 和授权码验证。
+使用 `dwyeapi.auth.apple.AppleSignInConfig`、`EAppleGateway`、`dwyeapi.auth.apple_auth.EAppleAuthService` 和 `dwyeapi.auth.apple_storage.build_apple_tables(metadata)`。多步骤 Apple 授权使用独立挑战/登录接口；不能把 Apple ID token 塞进通用 external credential 接口绕过 nonce 和授权码验证。
 
 宿主提供自己的 EAuthRuntime、业务主体、会话撤销回调及 Alembic 迁移，并在现有 `install_runtime_auth` 后安装 `dwyeapi.auth_apple.install_apple_auth`。把 service 注册为 runtime 的 apple provider，驱动 `process_revocations()`，在业务删号事务内调用 `prepare_delete(db, subject)`；其返回值为撤销任务 ID，可用于区分本地删除完成与上游撤销 pending。签名 Key 与 Fernet token_encryption_key 只保留服务端，不能复用内购配置或按邮箱合并账号。
 

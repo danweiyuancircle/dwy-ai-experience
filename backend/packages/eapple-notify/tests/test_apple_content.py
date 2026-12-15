@@ -10,7 +10,7 @@ import pytest
 
 def notification(kind="ONE_TIME_CHARGE", **changes):
     """构造其他项目的安全通知对象，复用原八字段构造方式。"""
-    from dwy_apple_notify.apple import VerifiedAppleNotification
+    from dwyeapi.notify.apple.apple import VerifiedAppleNotification
 
     return VerifiedAppleNotification(
         notification_id="portable-notice", bundle_id="com.example.portable", environment="Sandbox",
@@ -19,7 +19,7 @@ def notification(kind="ONE_TIME_CHARGE", **changes):
 
 
 def test_original_app_platform_is_labeled_and_absence_preserves_existing_output():
-    from dwy_apple_notify.apple import apple_notification_content
+    from dwyeapi.notify.apple.apple import apple_notification_content
 
     assert "首次获取 App 平台：iOS" in apple_notification_content(notification(original_platform="iOS"))
     assert "首次获取 App 平台" not in apple_notification_content(notification())
@@ -33,7 +33,7 @@ def test_original_app_platform_is_labeled_and_absence_preserves_existing_output(
 ])
 def test_portable_price_is_exact_and_has_no_product_brand(price, currency, expected):
     """整毫单位只换算一次，不猜币种，不将家庭共享或交易价格写成收入。"""
-    from dwy_apple_notify.apple import AppleTransactionDetails, apple_notification_content
+    from dwyeapi.notify.apple.apple import AppleTransactionDetails, apple_notification_content
 
     notice = notification(transaction_details=AppleTransactionDetails(
         transaction_id="tx", product_id="portable.lifetime", price_milliunits=price, currency=currency,
@@ -51,7 +51,7 @@ def test_portable_price_is_exact_and_has_no_product_brand(price, currency, expec
 @pytest.mark.parametrize("ownership", ["FAMILY_SHARED", "PURCHASED", None, "UNKNOWN"])
 def test_shared_subscription_access_is_distinct_from_a_purchase(subtype, ownership):
     """首次共享和重新共享都不算新付款；仅明确的家庭共享归属改变文案。"""
-    from dwy_apple_notify.apple import AppleTransactionDetails, apple_notification_content
+    from dwyeapi.notify.apple.apple import AppleTransactionDetails, apple_notification_content
 
     notice = notification("SUBSCRIBED", subtype=subtype, transaction_details=AppleTransactionDetails(
         ownership_type=ownership, price_milliunits=12000, currency="CNY",
@@ -79,7 +79,7 @@ def test_shared_subscription_access_is_distinct_from_a_purchase(subtype, ownersh
 ])
 def test_shared_subscription_keeps_lifecycle_events(kind, subtype, label):
     """家庭共享只改写获权和续期标题，不覆盖到期、退款或撤销事实。"""
-    from dwy_apple_notify.apple import AppleTransactionDetails, apple_notification_content
+    from dwyeapi.notify.apple.apple import AppleTransactionDetails, apple_notification_content
 
     notice = notification(kind, subtype=subtype, transaction_details=AppleTransactionDetails(
         ownership_type="FAMILY_SHARED", price_milliunits=12000, currency="CNY",
@@ -97,7 +97,7 @@ def test_shared_subscription_keeps_lifecycle_events(kind, subtype, label):
 ])
 def test_refund_application_reason_is_not_a_refund_result(reason, expected):
     """未知分类、缺失值和 OTHER 不混淆；文案不冒充用户自由文本或已完成退款。"""
-    from dwy_apple_notify.apple import apple_notification_content
+    from dwyeapi.notify.apple.apple import apple_notification_content
 
     content = apple_notification_content(notification("CONSUMPTION_REQUEST",
                                         consumption_request_reason=reason))
@@ -112,7 +112,7 @@ def test_refund_application_reason_is_not_a_refund_result(reason, expected):
 ])
 def test_refund_result_uses_apple_classification_and_original_price(reason, expected):
     """0 是有效分类，原交易价格不能展示成实际退款金额。"""
-    from dwy_apple_notify.apple import AppleTransactionDetails, apple_notification_content
+    from dwyeapi.notify.apple.apple import AppleTransactionDetails, apple_notification_content
 
     content = apple_notification_content(notification("REFUND", transaction_details=AppleTransactionDetails(
         revocation_reason=reason, price_milliunits=14990, currency="AUD",
@@ -123,7 +123,7 @@ def test_refund_result_uses_apple_classification_and_original_price(reason, expe
 
 def test_renewal_and_old_notice_construction_remain_portable():
     """旧八字段及安全数据白名单保持兼容；续订设置不冒充权益变化。"""
-    from dwy_apple_notify.apple import AppleRenewalDetails, apple_notification_content
+    from dwyeapi.notify.apple.apple import AppleRenewalDetails, apple_notification_content
 
     notice = notification("DID_CHANGE_RENEWAL_STATUS", subtype="AUTO_RENEW_DISABLED",
                           product_id="monthly", transaction_id="tx", renewal_details=AppleRenewalDetails(
@@ -144,7 +144,7 @@ def test_renewal_and_old_notice_construction_remain_portable():
 @pytest.mark.parametrize("name", ["", "x" * 101, "line\nbreak"])
 def test_direct_formatter_rejects_invalid_brand_name(name):
     """独立调用同样约束注入名称，错误不回显输入。"""
-    from dwy_apple_notify.apple import apple_notification_content
+    from dwyeapi.notify.apple.apple import apple_notification_content
 
     with pytest.raises(ValueError, match="^Invalid Apple application name$"):
         apple_notification_content(notification(), app_name=name)
@@ -153,7 +153,7 @@ def test_direct_formatter_rejects_invalid_brand_name(name):
 @pytest.mark.parametrize("name", ["   ", "line\nbreak", "control\x7f"])
 def test_application_config_rejects_names_that_cannot_be_formatted(name):
     """错误名称应在配置时失败，不等收到有效 Apple 回调才变成 500。"""
-    from dwy_apple_notify.config import AppleNotificationApp
+    from dwyeapi.notify.apple.config import AppleNotificationApp
 
     with pytest.raises(ValueError, match="Invalid Apple application name"):
         AppleNotificationApp(name=name, bundle_id="com.example.other", environment="Sandbox",
@@ -162,9 +162,9 @@ def test_application_config_rejects_names_that_cannot_be_formatted(name):
 
 async def test_shared_sender_receives_portable_content_and_username_override(capture_notification_http):
     """真实 Discord HTTP JSON 可独立使用，既不导入 App Cloud，也不需要其数据库。"""
-    from dwy_notify import ENotifier, NotificationAppearance, NotificationConfig
+    from dwyeapi.notify import ENotifier, NotificationAppearance, NotificationConfig
 
-    from dwy_apple_notify.apple import apple_notification_content
+    from dwyeapi.notify.apple.apple import apple_notification_content
 
     requests = []
 
@@ -189,7 +189,7 @@ async def test_shared_sender_receives_portable_content_and_username_override(cap
 
 def test_content_respects_utf16_limit_and_keeps_reason():
     """业务无关长标识也必须符合 Discord 的消息限制。"""
-    from dwy_apple_notify.apple import (
+    from dwyeapi.notify.apple.apple import (
         AppleRenewalDetails,
         AppleTransactionDetails,
         apple_notification_content,

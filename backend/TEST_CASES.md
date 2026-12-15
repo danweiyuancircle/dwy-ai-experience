@@ -1,5 +1,11 @@
 # dwyeapi 测试用例清单
 
+## 统一发行验收
+
+- 执行发布工作流中的全量 pytest 命令，认证、支付、通知、设备、存储和脚本用例须全部通过，需外部环境的跳过项单列。
+- 构建一个 wheel 后运行 `python scripts/check_eapi_extras.py backend/dist/*.whl`。每组使用全新虚拟环境，核心不安装可选 SDK，单项和组合的导入及依赖检查通过，且不能安装任何旧的 dwy-* 组件。
+- 对实际安装的 wheel 执行认证会话、支付模型、通知队列、Apple、Resend 与微信事件验证。检查版本和导入来源，防止工作区源码遮蔽已发布模块。
+
 ## 下载签名与对账
 
 `backend/tests/test_downloads.py` 使用本地 SQLite 及注入的 Provider。验证路径转义、有效期、拒绝越权、按请求去重、迟到补扣和超时解冻。重复扫描同一批日志不得重复计费。

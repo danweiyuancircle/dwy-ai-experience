@@ -9,15 +9,15 @@ import sqlalchemy as sa
 from alembic.migration import MigrationContext
 from alembic.operations import Operations
 
-from dwy_payment.events import PaymentEvent
-from dwy_payment.migrations import (
+from dwyeapi.payment.events import PaymentEvent
+from dwyeapi.payment.migrations import (
     create_payment_tables,
     downgrade_payment_tables,
     upgrade_payment_tables,
     validate_payment_tables,
 )
-from dwy_payment.models import PaymentOrder
-from dwy_payment.refunds.models import RefundRecord
+from dwyeapi.payment.models import PaymentOrder
+from dwyeapi.payment.refunds.models import RefundRecord
 
 _ORDER_NO = "a" * 32
 _NOW = datetime(2026, 11, 2, 12)
@@ -237,13 +237,13 @@ import importlib.abc
 import sys
 class NoHost(importlib.abc.MetaPathFinder):
     def find_spec(self, fullname, path=None, target=None):
-        if fullname.split('.')[0] in {'app', 'quant_billing', 'dwy_shared', 'dwy_auth'}:
+        if fullname.split('.')[0] in {'app', 'quant_billing', 'dwy_shared', 'dwyeapi.auth'}:
             raise ImportError('host modules are unavailable')
 sys.meta_path.insert(0, NoHost())
 import sqlalchemy as sa
 from alembic.migration import MigrationContext
 from alembic.operations import Operations
-from dwy_payment.migrations import create_payment_tables, validate_payment_tables
+from dwyeapi.payment.migrations import create_payment_tables, validate_payment_tables
 engine = sa.create_engine('sqlite://')
 with engine.begin() as connection:
     create_payment_tables(Operations(MigrationContext.configure(connection)))

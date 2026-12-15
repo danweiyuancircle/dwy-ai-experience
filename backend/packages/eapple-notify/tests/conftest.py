@@ -23,6 +23,6 @@ def capture_notification_http(monkeypatch):
             result.headers.update(response.headers)
             return result
 
-        monkeypatch.setattr("dwy_notify._transport.post", post)
+        monkeypatch.setattr("dwyeapi.notify._transport.post", post)
 
     return install

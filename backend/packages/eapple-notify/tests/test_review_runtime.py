@@ -7,14 +7,14 @@ from unittest.mock import AsyncMock
 import pytest
 from fastapi import FastAPI
 
-from dwy_apple_notify.reviews.runtime import install_review_monitor
+from dwyeapi.notify.apple.reviews.runtime import install_review_monitor
 
 
 async def test_runtime_stops_tasks_before_host_database_is_disposed(monkeypatch):
     """关闭顺序错误会让仍在发送的任务使用已释放会话。"""
     import asyncio
 
-    import dwy_apple_notify.reviews.runtime as module
+    import dwyeapi.notify.apple.reviews.runtime as module
 
     order = []
     started = [asyncio.Event(), asyncio.Event()]

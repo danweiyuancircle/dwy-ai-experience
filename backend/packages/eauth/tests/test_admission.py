@@ -7,8 +7,8 @@ from sqlalchemy import func, select
 from test_runtime import PASSWORD
 from test_runtime import runtime_env as runtime_env_fixture
 
-from dwy_auth.models import AuthError
-from dwy_auth.providers import ExternalIdentity
+from dwyeapi.auth.models import AuthError
+from dwyeapi.auth.providers import ExternalIdentity
 
 # 复用真实应用数据库 fixture, 不复制账号/凭据初始化。
 runtime_env = runtime_env_fixture
@@ -94,7 +94,7 @@ async def test_admission_configured_low_level_login_cannot_bypass_gate(runtime_e
             "person@example.com", PASSWORD, mailbox.messages[-1][1], challenge.challenge_id
         )
     assert denied.value.code == "AUTH_ADMISSION_REQUIRED"
-    from dwy_auth.contracts import VerifiedIdentity
+    from dwyeapi.auth.contracts import VerifiedIdentity
 
     with pytest.raises(AuthError) as denied:
         await runtime.issue(VerifiedIdentity("alpha", "injected-subject", "email"))
@@ -189,8 +189,8 @@ async def test_refresh_admits_before_rotation_and_denial_keeps_old_token(runtime
     runtime, _, sessions, _, mailbox, _ = runtime_env
     from sqlalchemy import MetaData
 
-    from dwy_auth.session_backend import EJWTSessionBackend
-    from dwy_auth.session_storage import register_session_tables
+    from dwyeapi.auth.session_backend import EJWTSessionBackend
+    from dwyeapi.auth.session_storage import register_session_tables
 
     tables = register_session_tables(MetaData())
     async with sessions.kw["bind"].begin() as connection:

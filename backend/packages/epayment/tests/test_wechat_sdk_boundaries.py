@@ -7,9 +7,9 @@ from unittest.mock import AsyncMock, Mock
 
 import pytest
 
-from dwy_payment.config import WechatPayConfig
-from dwy_payment.errors import PaymentChannelError
-from dwy_payment.gateways.wechat_native import EWechatNativeGateway
+from dwyeapi.payment.config import WechatPayConfig
+from dwyeapi.payment.errors import PaymentChannelError
+from dwyeapi.payment.gateways.wechat_native import EWechatNativeGateway
 
 
 async def invoke_sdk_failure(monkeypatch, operation, error):
@@ -35,7 +35,7 @@ async def test_sdk_failures_are_safe_channel_errors(monkeypatch, operation, erro
     """SDK 超时和通用验签异常不能绕过服务的渠道恢复分支或泄露原文。"""
     marker = "sdk-sensitive-response-test-only"
     logger = Mock()
-    monkeypatch.setattr("dwy_payment.gateways.wechat_native.logger", logger)
+    monkeypatch.setattr("dwyeapi.payment.gateways.wechat_native.logger", logger)
     with pytest.raises(PaymentChannelError) as caught:
         await invoke_sdk_failure(monkeypatch, operation, error_type(marker))
     assert marker not in str(caught.value)

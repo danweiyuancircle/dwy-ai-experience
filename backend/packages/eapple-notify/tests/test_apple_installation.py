@@ -7,13 +7,13 @@ from contextlib import asynccontextmanager
 
 import httpx
 import pytest
-from dwy_notify import NotificationAppearance, NotificationConfig
-from dwy_notify.delivery import NotificationDeliveryError
+from dwyeapi.notify import NotificationAppearance, NotificationConfig
+from dwyeapi.notify.delivery import NotificationDeliveryError
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
-from dwy_apple_notify import AppleNotifyConfig, AppleNotifySinks, install_apple_notifications
+from dwyeapi.notify.apple import AppleNotifyConfig, AppleNotifySinks, install_apple_notifications
 
 URL = "https://discord.com/api/webhooks/123456789/apple-notify-test-token"
 APP_ID = "6777080682"

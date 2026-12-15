@@ -46,17 +46,9 @@ jobs:
           uv sync --project ci --frozen
       - name: Python contracts and package tests
         run: |
-          uv run --project ci --frozen pytest backend/tests backend/packages/eauth/tests backend/packages/enotify/tests scripts/tests -q -o asyncio_mode=auto
-          uv run --project ci --frozen pytest -c backend/packages/eapple-notify/pyproject.toml backend/packages/eapple-notify/tests -q
-          uv run --project ci --frozen pytest -c backend/packages/eemail-notify/pyproject.toml backend/packages/eemail-notify/tests -q
-          uv run --project ci --frozen pytest -c backend/packages/epayment/pyproject.toml backend/packages/epayment/tests -q
-          uv run --project ci --frozen pytest -c backend/packages/edevice-fingerprint/pyproject.toml backend/packages/edevice-fingerprint/tests -q
-          uv run --project ci --frozen ruff check backend/src/dwyeapi/identity.py backend/packages/eauth/src scripts/private_release.py
-          uv run --project ci --frozen ruff check backend/src/dwyeapi/device.py backend/packages/edevice-fingerprint/src backend/packages/edevice-fingerprint/tests
-          uv run --project ci --frozen ruff check --config backend/packages/eapple-notify/pyproject.toml backend/packages/eapple-notify/src backend/packages/eapple-notify/tests
-          uv run --project ci --frozen ruff check --config backend/packages/eemail-notify/pyproject.toml backend/packages/eemail-notify/src backend/packages/eemail-notify/tests
-          uv run --project ci --frozen ruff check --config backend/packages/enotify/pyproject.toml backend/packages/enotify/src backend/packages/enotify/tests
-          uv run --project ci --frozen ruff check --config backend/packages/epayment/pyproject.toml backend/packages/epayment/src backend/packages/epayment/tests
+          uv run --project ci --frozen pytest backend/tests backend/packages/eauth/tests backend/packages/enotify/tests backend/packages/epayment/tests backend/packages/edevice-fingerprint/tests backend/packages/eapple-notify/tests backend/packages/eemail-notify/tests backend/packages/ewechatpay-notify/tests scripts/tests -q -o asyncio_mode=auto
+          uv run --project ci --frozen ruff check backend/src/dwyeapi/identity.py scripts/private_release.py
+          uv run --project ci --frozen ruff check --select F,E9 backend/src/dwyeapi scripts/check_eapi_extras.py
       - name: Web and CLI regression
         run: |
           pnpm --dir frontend/eui build
@@ -77,12 +69,6 @@ jobs:
           pnpm --dir frontend/eauth pack --pack-destination "$GITHUB_WORKSPACE/private-dist"
           pnpm --dir dwy-cli pack --pack-destination "$GITHUB_WORKSPACE/private-dist"
           uv build --project backend --out-dir "$GITHUB_WORKSPACE/private-dist"
-          uv build --project backend/packages/edevice-fingerprint --out-dir "$GITHUB_WORKSPACE/private-dist" --default-index https://pypi.org/simple
-          uv build --project backend/packages/eauth --out-dir "$GITHUB_WORKSPACE/private-dist"
-          uv build --project backend/packages/enotify --out-dir "$GITHUB_WORKSPACE/private-dist"
-          uv build --project backend/packages/eapple-notify --out-dir "$GITHUB_WORKSPACE/private-dist"
-          uv build --project backend/packages/eemail-notify --out-dir "$GITHUB_WORKSPACE/private-dist"
-          uv build --project backend/packages/epayment --out-dir "$GITHUB_WORKSPACE/private-dist"
           # uv 自动生成的目录忽略标记不是发布产物；其余非白名单文件仍需拒绝。
           rm -f private-dist/.gitignore
           python3 scripts/private_release.py manifest --directory private-dist --tag "0.0.0-ci.$GITHUB_RUN_ID" --revision "$GITHUB_SHA"

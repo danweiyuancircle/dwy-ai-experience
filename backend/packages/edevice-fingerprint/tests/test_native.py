@@ -7,7 +7,7 @@ import sys
 
 import pytest
 
-from dwy_device import DeviceStatus, collect_device
+from dwyeapi.device import DeviceStatus, collect_device
 
 
 @pytest.mark.skipif(os.environ.get("DWY_DEVICE_NATIVE_TEST") != "1", reason="native OS acceptance is opt-in")
@@ -17,7 +17,7 @@ def test_native_fingerprint_stable_across_processes():
     assert info.status is DeviceStatus.AVAILABLE, (info.status.value, info.error_code)
     script = """
 import json
-from dwy_device import collect_device
+from dwyeapi.device import collect_device
 info = collect_device("dwy.native.test")
 print(json.dumps({"status": info.status.value, "fingerprint": info.fingerprint}))
 """

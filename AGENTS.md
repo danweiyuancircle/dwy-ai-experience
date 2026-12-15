@@ -25,8 +25,8 @@ Compact instructions for OpenCode sessions working in `dwy-shared`.
 | `frontend/playground/` | pnpm | — | Docs portal (Vite SPA) |
 | `dwy-cli/` | pnpm | `create-dwy` | CLI scaffold + Claude config sync |
 | `backend/` | uv | `dwyeapi` | FastAPI infrastructure (Python 3.11+) |
-| `backend/packages/edevice-fingerprint/` | uv | `dwy-device-fingerprint` | Standalone native device fingerprint package |
-| `backend/packages/eauth/` | uv | `dwy-auth` | Application authentication and independent administrator sessions |
+| `backend/src/dwyeapi/device/` | uv | `dwyeapi[device]` | native device fingerprint package |
+| `backend/src/dwyeapi/auth/` | uv | `dwyeapi[auth]` | Application authentication and independent administrator sessions |
 | `apple/` | SwiftPM (root `Package.swift`) | `AppleAppKit` | iOS/macOS frameworks, authentication, tests, and templates |
 
 `pnpm-workspace.yaml` only covers `frontend/*` and `dwy-cli`. Python backend is managed separately by uv and **not** in the pnpm workspace.

@@ -1,20 +1,20 @@
-# dwy-payment
+# dwyeapi[payment]
 
 业务无关的服务端支付与退款能力。Python 3.11/3.12，微信普通商户APIv3 Native支付、回调核验、支付和退款资金记录；支付宝订单码作为可选extra保留。审核、管理员密码、业务订单、流量和权益由宿主实现。
 
 ## 安装与接入
 
 ```bash
-python -m pip install 'dwy-payment==0.4.1'
+python -m pip install 'dwyeapi[payment]==0.16.0'
 # 已有支付宝业务可按需安装，不是微信接入的必需依赖。
-python -m pip install 'dwy-payment[alipay]==0.4.1'
+python -m pip install 'dwyeapi[payment,alipay]==0.16.0'
 ```
 
 安装不初始化数据库、不挂载HTTP、不读取环境变量、不连接微信。商户凭据由宿主安全读取并构造 `WechatPayConfig`；不要在前端或客户端存放私钥。回调地址必须指向宿主提供的公网HTTPS接口，不是企业微信机器人地址。
 
 ```python
-from dwy_payment import PaymentConfig, WechatPayConfig, create_payment
-from dwy_payment.gateways.wechat_native import EWechatNativeGateway
+from dwyeapi.payment import PaymentConfig, WechatPayConfig, create_payment
+from dwyeapi.payment.gateways.wechat_native import EWechatNativeGateway
 
 
 async def checkout(session_factory, *, merchant: WechatPayConfig, business_key: str):
@@ -36,7 +36,7 @@ async def checkout(session_factory, *, merchant: WechatPayConfig, business_key: 
 
 ## 退款与资金安全
 
-`dwy_payment.refunds.commands.request_refund` 接受已持久支付记录、固定退款号和整数金额，显式提供独立会话工厂与微信网关。调用前业务方完成审核、密码确认、权益预留并提交；不要持有父业务锁跨独立资金命令。命令不接收管理员密码，也不判断退款政策。
+`dwyeapi.payment.refunds.commands.request_refund` 接受已持久支付记录、固定退款号和整数金额，显式提供独立会话工厂与微信网关。调用前业务方完成审核、密码确认、权益预留并提交；不要持有父业务锁跨独立资金命令。命令不接收管理员密码，也不判断退款政策。
 
 金额占用包含已成功、处理中和待核对退款，仅明确关闭后释放；同一支付的本库退款意图串行核算，不能并发超退。网络超时保留同号查询，只有渠道明确不存在才同号同参数恢复发送，不能以新退款号重试。资金占用不能阻止商户后台在本库之外发起退款；外部退款观察后保守占用并查证，最终以渠道事实为准。
 
@@ -56,13 +56,13 @@ async def checkout(session_factory, *, merchant: WechatPayConfig, business_key: 
 
 ## 存储与迁移
 
-使用SQLAlchemy异步会话，资金模型复用 `dwyeapi.database.Base`，无需 `dwy-shared`、`dwy-auth`、`app` 或 `quant_billing`。宿主通过Alembic显式安装/升级资金表，包内迁移入口与现有数据库升级说明随版本交付；不在导入或启动时自动改表。数据库连接取宿主配置，文档及日志不得写入凭据。
+使用SQLAlchemy异步会话，资金模型复用 `dwyeapi.database.Base`，无需 `dwy-shared`、`dwyeapi[auth]`、`app` 或 `quant_billing`。宿主通过Alembic显式安装/升级资金表，包内迁移入口与现有数据库升级说明随版本交付；不在导入或启动时自动改表。数据库连接取宿主配置，文档及日志不得写入凭据。
 
 宿主在自己的Alembic revision中调用版本固定的辅助；Alembic只需安装在迁移环境，不是支付运行时强依赖：
 
 ```python
 from alembic import op
-from dwy_payment.migrations import downgrade_payment_tables, upgrade_payment_tables
+from dwyeapi.payment.migrations import downgrade_payment_tables, upgrade_payment_tables
 
 
 def upgrade():
@@ -85,4 +85,4 @@ def downgrade():
 
 ## 验收边界
 
-包测试和独立wheel验证使用模拟渠道及隔离数据库，不执行真实收款或退款。Native验收不代表JSAPI、App、小程序等产品已实现。发布由 `.github/workflows/publish-payment.yml` 使用GitHub Actions OIDC完成，包标签为 `dwy-payment@0.3.0`。
+包测试和独立wheel验证使用模拟渠道及隔离数据库，不执行真实收款或退款。Native验收不代表JSAPI、App、小程序等产品已实现。统一由 .github/workflows/publish-eapi.yml 发布。

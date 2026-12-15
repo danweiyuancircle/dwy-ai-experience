@@ -5,15 +5,15 @@ import importlib.util
 import sys
 from pathlib import Path
 
-import dwy_apple_notify
-from dwy_apple_notify import AppleNotifyConfig, AppleNotifySinks, install_apple_notifications
+import dwyeapi.notify.apple
+from dwyeapi.notify.apple import AppleNotifyConfig, AppleNotifySinks, install_apple_notifications
 
 
 def main(expected_version: str) -> None:
     """要求实际 wheel 位于当前隔离环境中，依赖元数据不得指回旧包。"""
-    distribution = importlib.metadata.distribution("dwy-apple-notify")
+    distribution = importlib.metadata.distribution("dwyeapi")
     assert distribution.version == expected_version
-    assert Path(dwy_apple_notify.__file__).resolve().is_relative_to(Path(sys.prefix).resolve())
+    assert Path(dwyeapi.notify.apple.__file__).resolve().is_relative_to(Path(sys.prefix).resolve())
     assert not any("dwy-webhooks" in requirement.lower().replace("_", "-")
                    for requirement in distribution.requires or ())
     for name in ("dwy_webhooks", "dwy_email_notify", "resend", "appstoreserverlibrary", "app_cloud"):

@@ -10,17 +10,17 @@ import pytest
 from dwyeapi.database import create_async_engine_factory, create_session_factory
 from sqlalchemy import MetaData, event, select
 
-from dwy_apple_notify.analytics import AppleSalesTotals, PaidUserSummary, SalesHistoryConfig
-from dwy_apple_notify.analytics.formatting import _app_report_parts
-from dwy_apple_notify.analytics.models import (
+from dwyeapi.notify.apple.analytics import AppleSalesTotals, PaidUserSummary, SalesHistoryConfig
+from dwyeapi.notify.apple.analytics.formatting import _app_report_parts
+from dwyeapi.notify.apple.analytics.models import (
     AnalyticsApp,
     AnalyticsCollectionError,
     AnalyticsValue,
     AppleBusinessSnapshot,
 )
-from dwy_apple_notify.analytics.runtime import _AnalyticsDeliveryQueue
-from dwy_apple_notify.analytics.service import EAnalyticsMonitor
-from dwy_apple_notify.analytics.storage import REVENUE_SCOPE, EAnalyticsStore, build_analytics_tables
+from dwyeapi.notify.apple.analytics.runtime import _AnalyticsDeliveryQueue
+from dwyeapi.notify.apple.analytics.service import EAnalyticsMonitor
+from dwyeapi.notify.apple.analytics.storage import REVENUE_SCOPE, EAnalyticsStore, build_analytics_tables
 
 
 @pytest.fixture
@@ -345,8 +345,8 @@ async def test_revenue_retries_only_the_delayed_app(storage, failure, order, mon
     config = SimpleNamespace(issuer_id="issuer", apps={app_id: apps[app_id] for app_id in order})
     ready = False
     if failure == "timeout":
-        monkeypatch.setattr("dwy_apple_notify.analytics.service._REVENUE_RUN_BUDGET", 2)
-        monkeypatch.setattr("dwy_apple_notify.analytics.service._REVENUE_HISTORY_RESERVE", 1.9)
+        monkeypatch.setattr("dwyeapi.notify.apple.analytics.service._REVENUE_RUN_BUDGET", 2)
+        monkeypatch.setattr("dwyeapi.notify.apple.analytics.service._REVENUE_HISTORY_RESERVE", 1.9)
 
     async def collect(app_id, start, period):
         assert period in ("weekly", "monthly")
@@ -508,7 +508,7 @@ async def test_concurrent_workers_claim_once_and_cleanup_is_account_scoped(stora
 
 
 async def test_queue_orders_deterministic_message_parts(storage):
-    from dwy_notify.sqlalchemy import ESQLAlchemyDeliveryQueue
+    from dwyeapi.notify.sqlalchemy import ESQLAlchemyDeliveryQueue
 
     store = EAnalyticsStore(*storage[:2], clock=lambda: 1000)
     token = await store.claim("issuer", "123", date(2026, 10, 25))

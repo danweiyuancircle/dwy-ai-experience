@@ -6,7 +6,7 @@ import pytest
 
 @pytest.mark.asyncio
 async def test_original_platform_uses_verified_app_transaction():
-    from dwy_apple_notify.apple import apple_original_platform
+    from dwyeapi.notify.apple.apple import apple_original_platform
 
     client = SimpleNamespace(get_app_transaction_info=AsyncMock(
         return_value=SimpleNamespace(signedAppTransactionInfo="signed")

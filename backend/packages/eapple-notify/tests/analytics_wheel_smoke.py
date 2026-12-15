@@ -14,13 +14,13 @@ from unittest.mock import patch
 import requests
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import ec
-from dwy_notify import ENotifier, NotificationConfig
-from dwy_notify.sqlalchemy import ESQLAlchemyDeliveryQueue
+from dwyeapi.notify import ENotifier, NotificationConfig
+from dwyeapi.notify.sqlalchemy import ESQLAlchemyDeliveryQueue
 from dwyeapi.database import create_async_engine_factory, create_session_factory
 from sqlalchemy import MetaData, select
 
-import dwy_apple_notify.analytics as analytics
-from dwy_apple_notify.analytics import (
+import dwyeapi.notify.apple.analytics as analytics
+from dwyeapi.notify.apple.analytics import (
     AnalyticsValue,
     AppleAnalyticsConfig,
     AppleBusinessSnapshot,
@@ -29,16 +29,16 @@ from dwy_apple_notify.analytics import (
     apple_business_digest_content,
     build_analytics_tables,
 )
-from dwy_apple_notify.analytics.appearance import DEFAULT_APPEARANCE
-from dwy_apple_notify.analytics.metrics import aggregate_reports
+from dwyeapi.notify.apple.analytics.appearance import DEFAULT_APPEARANCE
+from dwyeapi.notify.apple.analytics.metrics import aggregate_reports
 
 
 async def main(expected_version: str) -> None:
     """检查实际导入来源、默认时间、独立存储和真实发送器的离线链路。"""
-    assert importlib.metadata.version("dwy-apple-notify") == expected_version
+    assert importlib.metadata.version("dwyeapi") == expected_version
     assert Path(analytics.__file__).resolve().is_relative_to(Path(sys.prefix).resolve())
     for name in (
-        "app_cloud", "apple_iap", "cloud_kernel", "adbox_server", "resend", "appstoreserverlibrary",
+        "app_cloud", "apple_iap", "cloud_kernel", "adbox_server", "resend",
         "discord_webhook",
     ):
         assert importlib.util.find_spec(name) is None, name
@@ -112,7 +112,7 @@ async def main(expected_version: str) -> None:
             queue = ESQLAlchemyDeliveryQueue(sessions, tables.deliveries,
                 notifier=ENotifier(NotificationConfig(targets={"daily": "discord://123456789/wheel-test-token"})),
                 source="app_store_analytics", appearance=DEFAULT_APPEARANCE, clock=lambda: 1800000000)
-            with patch("dwy_notify._transport.post", receive):
+            with patch("dwyeapi.notify._transport.post", receive):
                 assert await queue.process_pending() == len(parts)
             async with sessions() as db:
                 assert set((await db.execute(select(tables.deliveries.c.status))).scalars()) == {"sent"}

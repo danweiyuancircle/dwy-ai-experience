@@ -2,9 +2,9 @@
 
 此包已拆分，新接入使用：
 
-- `dwy-notify==0.4.0`：通用通知投递。
-- `dwy-apple-notify[iap,asc,reviews,analytics]==0.10.0`：Apple 通知。
-- `dwy-email-notify[resend]==0.2.0`：Resend 官方 Webhook 事件通知，不发送业务邮件。
+- `dwyeapi[notify]==0.16.0`：通用通知投递。
+- `dwyeapi[apple]==0.16.0`：Apple 通知。
+- `dwyeapi[email-notify]==0.16.0`：Resend 官方 Webhook 事件通知，不发送业务邮件。
 
 以上为本轮目标版本，实际可用性以对应 GitHub Actions 发布结果及公共 PyPI 安装验收为准。迁移说明、当前入口与发布顺序见[通知包](../../../docs/notification-packages.md)。
 

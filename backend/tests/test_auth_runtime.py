@@ -17,7 +17,7 @@ async def test_admission_proof_transport_bounds_and_hidden_errors(tmp_path):
     """完整大小证明能进入准入层;字符数和 UTF-8 字节数分别拒绝超额输入。"""
     import json
 
-    from dwy_auth.models import AuthError
+    from dwyeapi.auth.models import AuthError
 
     class Admission:
         """只记录预算,不接受任何业务资格,避免测试触发外部认证。"""
@@ -110,11 +110,11 @@ async def environment(
     authorization_limit=8192,
     admission=None,
 ):
-    from dwy_auth.email_auth import EmailAuthConfig
-    from dwy_auth.runtime import EAuthRuntime
-    from dwy_auth.runtime_storage import build_runtime_tables
-    from dwy_auth.session_backend import EJWTSessionBackend
-    from dwy_auth.session_storage import register_session_tables
+    from dwyeapi.auth.email_auth import EmailAuthConfig
+    from dwyeapi.auth.runtime import EAuthRuntime
+    from dwyeapi.auth.runtime_storage import build_runtime_tables
+    from dwyeapi.auth.session_backend import EJWTSessionBackend
+    from dwyeapi.auth.session_storage import register_session_tables
 
     from dwyeapi.auth import install_runtime_auth
 
@@ -183,7 +183,7 @@ async def environment(
         return {"id": principal.subject, "email": email, "display_name": "Application profile"}
 
     binding = install_runtime_auth(app, runtime, profile_loader=profile, authorization_limit=authorization_limit)
-    from dwy_auth.contracts import AuthPrincipal
+    from dwyeapi.auth.contracts import AuthPrincipal
 
     optional_principal = Annotated[AuthPrincipal | None, Depends(binding.optional_principal)]
     required_principal = Annotated[AuthPrincipal, Depends(binding.require_principal)]
@@ -272,7 +272,7 @@ async def test_request_language_selects_resend_mail_contents(tmp_path, monkeypat
     """真实 HTTP、运行时和通道适配器一起决定主题、HTML 与纯文本语言。"""
     from unittest.mock import AsyncMock
 
-    from dwy_auth.email_auth import EEmailCodeSender
+    from dwyeapi.auth.email_auth import EEmailCodeSender
 
     from dwyeapi.providers.email.resend import EResendEmailProvider
 
@@ -391,8 +391,8 @@ async def test_failed_delivery_does_not_report_success_and_disabled_google_stays
 
 
 async def test_registered_google_and_generic_external_login_share_application_subject(tmp_path):
-    from dwy_auth import GoogleIdentity
-    from dwy_auth.providers import EGoogleIdentityProvider
+    from dwyeapi.auth import GoogleIdentity
+    from dwyeapi.auth.providers import EGoogleIdentityProvider
 
     class VerifiedGoogle:
         async def verify(self, token):
@@ -410,8 +410,8 @@ async def test_registered_google_and_generic_external_login_share_application_su
 
 
 async def test_username_password_change_and_external_binding_require_current_credentials(tmp_path):
-    from dwy_auth import GoogleIdentity
-    from dwy_auth.providers import EGoogleIdentityProvider
+    from dwyeapi.auth import GoogleIdentity
+    from dwyeapi.auth.providers import EGoogleIdentityProvider
 
     class VerifiedGoogle:
         async def verify(self, token):
@@ -481,8 +481,8 @@ async def test_username_password_change_and_external_binding_require_current_cre
 
 
 async def test_application_can_replace_jwt_with_complete_opaque_session_backend(tmp_path):
-    from dwy_auth.contracts import AuthPrincipal, SessionTokens
-    from dwy_auth.models import AuthError
+    from dwyeapi.auth.contracts import AuthPrincipal, SessionTokens
+    from dwyeapi.auth.models import AuthError
 
     class ApplicationSessions:
         """Small host-owned session store proves the HTTP integration never parses JWT itself."""

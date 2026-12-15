@@ -9,7 +9,7 @@
 | `apple/Sources/Shared/eauth-core` | SwiftPM `ESharedCore` | 邮箱密码与 Google 用户会话、HTTP 协议、刷新凭据 Keychain 存储；iOS/macOS 共用 |
 | `apple/Sources/iOS/eauth-ui` | SwiftPM `EIOSUI` | 邮箱密码登录、验证码注册自动登录、密码重置；自带中英文 SwiftUI 页面 |
 | `apple/Sources/iOS/eauth-google-ios` | SwiftPM `ESocialSignInGoogle` | iOS Google SDK 呈现与 ID token 获取 |
-| `backend/packages/eauth` | Python `dwy-auth` / `dwy_auth` | 基于 EAPI 的邮箱密码/Google 用户认证、可选滚动续期与独立管理员 Cookie 认证 |
+| `backend/packages/eauth` | Python `dwyeapi[auth]` / `dwyeapi.auth` | 基于 EAPI 的邮箱密码/Google 用户认证、可选滚动续期与独立管理员 Cookie 认证 |
 | `frontend/eauth` | npm `@dwydev/eauth` | 现有管理员登录组件、会话与同源 Cookie API |
 
 用户 token 与管理员 Cookie 不互相接受。邮箱验证码由应用数据库原子核销、eapi 邮件通道发送；本轮未增加 Apple 登录或 Google Web 登录。邮件密钥、验证码HMAC密钥、会话策略与 Google OAuth client ID 等运行配置由各宿主注入，不能放入可复用默认配置。

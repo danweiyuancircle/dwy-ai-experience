@@ -6,9 +6,9 @@ import pytest
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import async_sessionmaker
 
-from dwy_payment import PaymentConfig, create_payment
-from dwy_payment.errors import PaymentChannelError
-from dwy_payment.models import PaymentOrder
+from dwyeapi.payment import PaymentConfig, create_payment
+from dwyeapi.payment.errors import PaymentChannelError
+from dwyeapi.payment.models import PaymentOrder
 
 
 class Gateway:

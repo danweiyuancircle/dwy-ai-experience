@@ -9,13 +9,13 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 import httpx
-from dwy_notify.delivery import NotificationDeliveryError
+from dwyeapi.notify.delivery import NotificationDeliveryError
 from dwyeapi.database import create_async_engine_factory, create_session_factory
 from fastapi import FastAPI
 from sqlalchemy import MetaData, insert, select
 
-import dwy_apple_notify.ratings as ratings
-from dwy_apple_notify.ratings import (
+import dwyeapi.notify.apple.ratings as ratings
+from dwyeapi.notify.apple.ratings import (
     AppleRatingsConfig,
     EAppleRatingClient,
     RatingApp,
@@ -26,7 +26,7 @@ from dwy_apple_notify.ratings import (
 
 async def main(expected_version: str) -> None:
     """验证安装来源、09:30 调度、完整变化日报和持久重试，不访问外部网络。"""
-    assert importlib.metadata.version("dwy-apple-notify") == expected_version
+    assert importlib.metadata.version("dwyeapi") == expected_version
     assert Path(ratings.__file__).resolve().is_relative_to(Path(sys.prefix).resolve())
     for name in (
         "app_cloud",
@@ -35,7 +35,6 @@ async def main(expected_version: str) -> None:
         "adbox_server",
         "dwy_webhooks",
         "resend",
-        "appstoreserverlibrary",
         "discord_webhook",
     ):
         assert importlib.util.find_spec(name) is None, name

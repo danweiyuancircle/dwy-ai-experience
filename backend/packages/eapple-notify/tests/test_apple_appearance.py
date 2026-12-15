@@ -7,7 +7,7 @@ import httpx
 import pytest
 from fastapi import FastAPI
 
-from dwy_apple_notify.apple import AppleTransactionDetails, VerifiedAppleNotification
+from dwyeapi.notify.apple.apple import AppleTransactionDetails, VerifiedAppleNotification
 
 
 def notice(event="SUBSCRIBED", subtype="INITIAL_BUY", *, environment="Production", **changes):
@@ -47,7 +47,7 @@ def notice(event="SUBSCRIBED", subtype="INITIAL_BUY", *, environment="Production
     ("FUTURE_EVENT", None, "Non-Consumable", "内购动态", "general.png"),
 ])
 def test_appearances_follow_event_and_product_type(event, subtype, product_type, name, icon):
-    from dwy_apple_notify.apple import apple_notification_appearance
+    from dwyeapi.notify.apple.apple import apple_notification_appearance
 
     verified = notice(event, subtype, product_type=product_type)
     result = apple_notification_appearance(verified)
@@ -67,20 +67,20 @@ def test_appearances_follow_event_and_product_type(event, subtype, product_type,
 ])
 @pytest.mark.parametrize("event,subtype", [("SUBSCRIBED", "INITIAL_BUY"), ("DID_RENEW", None)])
 def test_shared_free_missing_or_revoked_facts_are_not_payment(changes, event, subtype):
-    from dwy_apple_notify.apple import apple_notification_appearance
+    from dwyeapi.notify.apple.apple import apple_notification_appearance
 
     assert apple_notification_appearance(notice(event, subtype, **changes)).username == "内购动态"
 
 
 @pytest.mark.parametrize("event", ["SUBSCRIBED", "DID_RENEW", "REFUND", "TEST"])
 def test_sandbox_never_uses_payment_or_refund_appearance(event):
-    from dwy_apple_notify.apple import apple_notification_appearance
+    from dwyeapi.notify.apple.apple import apple_notification_appearance
 
     assert apple_notification_appearance(notice(event, environment="Sandbox")).username == "内购动态"
 
 
 def test_refund_does_not_require_price_and_missing_transaction_is_neutral():
-    from dwy_apple_notify.apple import apple_notification_appearance
+    from dwyeapi.notify.apple.apple import apple_notification_appearance
 
     assert apple_notification_appearance(notice("REFUND", price_milliunits=None)).username == "退款通知"
     unknown = VerifiedAppleNotification("id", "bundle", "Production", "SUBSCRIBED", datetime.now(UTC))
@@ -96,8 +96,8 @@ def test_refund_does_not_require_price_and_missing_transaction_is_neutral():
 async def test_router_attaches_event_appearance_without_expanding_public_data(
     event, subtype, name, notification_name,
 ):
-    from dwy_apple_notify.config import AppleNotificationApp, AppleNotificationsConfig
-    from dwy_apple_notify.providers.apple import create_apple_router
+    from dwyeapi.notify.apple.config import AppleNotificationApp, AppleNotificationsConfig
+    from dwyeapi.notify.apple.providers.apple import create_apple_router
 
     events = []
     async def verified(signed):
@@ -126,7 +126,7 @@ def test_sdk_type_is_preserved_as_public_fact():
     from appstoreserverlibrary.models.JWSTransactionDecodedPayload import JWSTransactionDecodedPayload
     from appstoreserverlibrary.models.Type import Type
 
-    from dwy_apple_notify.apple import apple_transaction_details
+    from dwyeapi.notify.apple.apple import apple_transaction_details
 
     facts = apple_transaction_details(JWSTransactionDecodedPayload(type=Type.NON_CONSUMABLE))
     assert facts.product_type == "Non-Consumable"
@@ -137,7 +137,7 @@ def test_new_icons_ship_as_svg_and_256_pixel_png(name):
     import struct
     from importlib.resources import files
 
-    assets = files("dwy_apple_notify").joinpath("assets")
+    assets = files("dwyeapi.notify.apple").joinpath("assets")
     png = assets.joinpath(name + ".png").read_bytes()
     assert png[:8] == b"\x89PNG\r\n\x1a\n"
     assert struct.unpack(">II", png[16:24]) == (256, 256)

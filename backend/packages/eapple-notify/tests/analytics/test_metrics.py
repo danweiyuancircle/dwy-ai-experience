@@ -4,8 +4,8 @@ from decimal import Decimal
 import pytest
 from pydantic import ValidationError
 
-from dwy_apple_notify.analytics.metrics import aggregate_reports
-from dwy_apple_notify.analytics.models import AnalyticsValue, AppleBusinessSnapshot
+from dwyeapi.notify.apple.analytics.metrics import aggregate_reports
+from dwyeapi.notify.apple.analytics.models import AnalyticsValue, AppleBusinessSnapshot
 
 DAY = date(2026, 10, 20)
 
@@ -88,7 +88,7 @@ def test_official_download_and_purchase_fields_partial_refunds_and_sources():
 
 @pytest.mark.parametrize("bad", ["NaN", "Infinity", "1e99999", "garbage"])
 def test_invalid_decimal_is_a_safe_collection_error(bad):
-    from dwy_apple_notify.analytics.models import AnalyticsCollectionError
+    from dwyeapi.notify.apple.analytics.models import AnalyticsCollectionError
 
     with pytest.raises(AnalyticsCollectionError, match="analytics_invalid_report"):
         aggregate_reports(
@@ -110,7 +110,7 @@ def test_invalid_decimal_is_a_safe_collection_error(bad):
 
 
 def test_verified_subscription_stocks_and_events_and_discovery_counts():
-    from dwy_apple_notify.analytics.metrics import DISCOVERY, EVENTS, STATE
+    from dwyeapi.notify.apple.analytics.metrics import DISCOVERY, EVENTS, STATE
 
     def state(label, group, count):
         return {
@@ -201,7 +201,7 @@ def test_verified_subscription_stocks_and_events_and_discovery_counts():
     ],
 )
 def test_subscription_stocks_use_state_metric_without_requiring_grouping(state, metric):
-    from dwy_apple_notify.analytics.metrics import STATE
+    from dwyeapi.notify.apple.analytics.metrics import STATE
 
     snapshot = aggregate_reports("123", DAY, {STATE: [{
         "Date": str(DAY), "App Apple Identifier": "123", "State Metric": state, "Counts": "4",
@@ -214,7 +214,7 @@ def test_subscription_stocks_use_state_metric_without_requiring_grouping(state, 
 
 @pytest.mark.parametrize("duration", ["1 Year", "", "unknown"])
 def test_active_paid_duration_counts_only_paid_plans_and_offers(duration):
-    from dwy_apple_notify.analytics.metrics import STATE
+    from dwyeapi.notify.apple.analytics.metrics import STATE
 
     rows = [
         {"State Metric": state, "Subscription Duration": term, "Counts": str(count),
@@ -232,7 +232,7 @@ def test_active_paid_duration_counts_only_paid_plans_and_offers(duration):
 
 
 def test_unknown_subscription_state_is_unavailable_without_grouping():
-    from dwy_apple_notify.analytics.metrics import STATE
+    from dwyeapi.notify.apple.analytics.metrics import STATE
 
     snapshot = aggregate_reports("123", DAY, {STATE: [{
         "Date": str(DAY), "App Apple Identifier": "123", "State Metric": "Future state", "Counts": "4",
@@ -246,7 +246,7 @@ def test_unknown_subscription_state_is_unavailable_without_grouping():
     [("Auto-renew on", 15), ("Auto-renew off", 11), ("", None), ("Unknown", None), (None, None)],
 )
 def test_active_and_auto_renewing_subscriptions_use_apple_state_rows(renewal, expected):
-    from dwy_apple_notify.analytics.metrics import STATE
+    from dwyeapi.notify.apple.analytics.metrics import STATE
 
     def row(state, count, status=None):
         return {
@@ -274,7 +274,7 @@ def test_active_and_auto_renewing_subscriptions_use_apple_state_rows(renewal, ex
 
 
 def test_unknown_event_category_does_not_claim_zero_and_missing_rows_stay_unknown():
-    from dwy_apple_notify.analytics.metrics import DOWNLOADS, EVENTS
+    from dwyeapi.notify.apple.analytics.metrics import DOWNLOADS, EVENTS
 
     snapshot = aggregate_reports(
         "123",
@@ -298,7 +298,7 @@ def test_unknown_event_category_does_not_claim_zero_and_missing_rows_stay_unknow
 
 
 def test_product_page_views_exclude_developer_privacy_and_event_pages():
-    from dwy_apple_notify.analytics.metrics import DISCOVERY
+    from dwyeapi.notify.apple.analytics.metrics import DISCOVERY
 
     rows = [
         {

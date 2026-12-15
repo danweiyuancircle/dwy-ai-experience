@@ -6,8 +6,8 @@ import pytest
 from sqlalchemy import Boolean, Column, MetaData, String, Table, insert, select, update
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
-from dwy_auth.email_auth import EmailAuthConfig
-from dwy_auth.models import AuthError
+from dwyeapi.auth.email_auth import EmailAuthConfig
+from dwyeapi.auth.models import AuthError
 
 PASSWORD = "a safe registration password"
 REPLACEMENT = "a different safe password"
@@ -53,7 +53,7 @@ class ApplicationSessions:
         self.table = table
 
     async def issue(self, identity, *, device_id, db):
-        from dwy_auth.contracts import AuthPrincipal, SessionTokens
+        from dwyeapi.auth.contracts import AuthPrincipal, SessionTokens
 
         principal = AuthPrincipal(identity.app_id, identity.subject, uuid4(), identity.method, device_id)
         return SessionTokens("application-access", "application-refresh", 900, principal)
@@ -64,8 +64,8 @@ class ApplicationSessions:
 
 @pytest.fixture
 async def runtime_env(tmp_path):
-    from dwy_auth.runtime import EAuthRuntime
-    from dwy_auth.runtime_storage import build_runtime_tables
+    from dwyeapi.auth.runtime import EAuthRuntime
+    from dwyeapi.auth.runtime_storage import build_runtime_tables
 
     metadata = MetaData()
     tables = build_runtime_tables(metadata)
@@ -104,7 +104,7 @@ async def register(runtime, mailbox, email="person@example.com"):
 
 async def test_verified_external_identity_joins_application_transaction_and_rolls_back(runtime_env):
     """Apple 等多步骤授权必须与挑战、上游令牌和业务主体在同一事务落库。"""
-    from dwy_auth.providers import ExternalIdentity
+    from dwyeapi.auth.providers import ExternalIdentity
 
     runtime, tables, sessions, subjects, _, _ = runtime_env
     runtime.providers["apple"] = object()
@@ -126,7 +126,7 @@ async def test_verified_external_identity_joins_application_transaction_and_roll
 
 
 async def test_verified_external_identity_rejects_disabled_provider_and_unknown_reauthentication(runtime_env):
-    from dwy_auth.providers import ExternalIdentity
+    from dwyeapi.auth.providers import ExternalIdentity
 
     runtime, _, sessions, _, _, _ = runtime_env
     external = ExternalIdentity("https://appleid.apple.com", "unknown-person")
@@ -213,7 +213,7 @@ async def test_reset_consumes_code_and_revokes_custom_sessions_atomically(runtim
 
 
 async def test_app_scope_and_delivery_failure(runtime_env):
-    from dwy_auth.runtime import EAuthRuntime
+    from dwyeapi.auth.runtime import EAuthRuntime
 
     runtime, tables, sessions, subjects, mailbox, backend = runtime_env
     challenge = await runtime.send_email_code("person@example.com", "register")
@@ -245,7 +245,7 @@ async def test_app_scope_and_delivery_failure(runtime_env):
 
 
 async def test_external_provider_uses_issuer_subject_never_email_and_explicit_binding(runtime_env):
-    from dwy_auth.providers import ExternalIdentity
+    from dwyeapi.auth.providers import ExternalIdentity
 
     runtime, _, _, _, mailbox, _ = runtime_env
 
@@ -319,7 +319,7 @@ async def test_login_proof_is_short_lived_one_use_and_password_change_invalidate
 
 
 async def test_external_binding_requires_scoped_single_use_reauthentication(runtime_env):
-    from dwy_auth.providers import ExternalIdentity
+    from dwyeapi.auth.providers import ExternalIdentity
 
     runtime, _, _, _, _, _ = runtime_env
 
@@ -380,7 +380,7 @@ async def test_reset_backend_failure_rolls_back_password_and_challenge(runtime_e
 
 
 async def test_provider_configuration_and_issuer_both_scope_external_identity(runtime_env):
-    from dwy_auth.providers import ExternalIdentity
+    from dwyeapi.auth.providers import ExternalIdentity
 
     runtime, _, _, _, _, _ = runtime_env
 
@@ -419,7 +419,7 @@ async def test_runtime_input_boundaries(runtime_env, method, fields):
 async def test_google_adapter_reuses_existing_verified_identity(runtime_env):
     from test_auth import VerifiedGoogle
 
-    from dwy_auth.providers import EGoogleIdentityProvider
+    from dwyeapi.auth.providers import EGoogleIdentityProvider
 
     runtime, _, _, _, _, _ = runtime_env
     runtime.providers["google"] = EGoogleIdentityProvider(VerifiedGoogle())
@@ -434,7 +434,7 @@ async def test_google_adapter_reuses_existing_verified_identity(runtime_env):
 async def test_authentication_proofs_expire_and_outstanding_budget_is_bounded(runtime_env):
     import time
 
-    from dwy_auth.providers import ExternalIdentity
+    from dwyeapi.auth.providers import ExternalIdentity
 
     runtime, tables, sessions, _, _, _ = runtime_env
 
@@ -476,7 +476,7 @@ async def test_issue_failure_rolls_back_one_time_proof(runtime_env):
 
 @pytest.mark.parametrize("name", ["email", "username", "external"])
 async def test_provider_configuration_rejects_reserved_method_names(runtime_env, name):
-    from dwy_auth.runtime import EAuthRuntime
+    from dwyeapi.auth.runtime import EAuthRuntime
 
     runtime, tables, sessions, subjects, mailbox, backend = runtime_env
     with pytest.raises(ValueError):
@@ -529,7 +529,7 @@ async def test_delete_account_cleanup_failure_rolls_back_every_authentication_re
 def test_table_prefix_cannot_exceed_postgres_identifier_budget():
     from sqlalchemy.dialects.postgresql import dialect
 
-    from dwy_auth.runtime_storage import build_runtime_tables
+    from dwyeapi.auth.runtime_storage import build_runtime_tables
 
     metadata = MetaData()
     build_runtime_tables(metadata, prefix="a" * 40)
@@ -541,7 +541,7 @@ def test_table_prefix_cannot_exceed_postgres_identifier_budget():
 
 async def email_update(runtime, mailbox, identity, email="updated@example.com"):
     """使用真实短期证明，避免测试绕过重新认证边界。"""
-    from dwy_auth.contracts import AuthPrincipal
+    from dwyeapi.auth.contracts import AuthPrincipal
 
     principal = AuthPrincipal("alpha", identity.subject, uuid4(), identity.method, uuid4())
     if identity.method == "email":
@@ -575,7 +575,7 @@ async def test_email_update_keeps_subject_replaces_login_and_rotates_session(run
 
 
 async def test_google_adds_email_password_without_changing_external_identity(runtime_env):
-    from dwy_auth.providers import ExternalIdentity
+    from dwyeapi.auth.providers import ExternalIdentity
 
     runtime, tables, sessions, subjects, mailbox, _ = runtime_env
 
@@ -662,7 +662,7 @@ async def test_email_update_conflict_and_backend_failure_roll_back_challenge(run
 async def test_email_update_reauth_is_subject_bound_expiring_and_single_use(runtime_env):
     from dataclasses import replace
 
-    from dwy_auth.contracts import AuthPrincipal
+    from dwyeapi.auth.contracts import AuthPrincipal
 
     runtime, _, _, _, mailbox, _ = runtime_env
     identity = await register(runtime, mailbox)
@@ -735,7 +735,7 @@ async def test_email_update_concurrent_consumption_has_one_winner(runtime_env):
 async def test_email_update_reauthentication_expiry_and_wrong_purpose_do_not_send(runtime_env):
     import time
 
-    from dwy_auth.contracts import AuthPrincipal
+    from dwyeapi.auth.contracts import AuthPrincipal
 
     runtime, tables, sessions, _, mailbox, _ = runtime_env
     identity = await register(runtime, mailbox)
@@ -754,8 +754,8 @@ async def test_email_update_reauthentication_expiry_and_wrong_purpose_do_not_sen
 
 
 async def test_identity_listing_is_scoped_and_excludes_disabled_or_secret_data(runtime_env):
-    from dwy_auth.contracts import AuthPrincipal
-    from dwy_auth.providers import ExternalIdentity
+    from dwyeapi.auth.contracts import AuthPrincipal
+    from dwyeapi.auth.providers import ExternalIdentity
 
     runtime, _, _, _, mailbox, _ = runtime_env
     identity = await register(runtime, mailbox)
@@ -785,7 +785,7 @@ async def test_identity_listing_is_scoped_and_excludes_disabled_or_secret_data(r
 @pytest.mark.parametrize("mutation", ["email", "password", "reset", "username", "external", "unlink"])
 async def test_credential_mutations_permanently_invalidate_outstanding_email_updates(runtime_env, mutation):
     """凭据状态恢复成旧值也不能复活旧挑战，失效必须持久化。"""
-    from dwy_auth.providers import ExternalIdentity
+    from dwyeapi.auth.providers import ExternalIdentity
 
     runtime, tables, sessions, _, mailbox, _ = runtime_env
     identity = await register(runtime, mailbox)
@@ -796,7 +796,7 @@ async def test_credential_mutations_permanently_invalidate_outstanding_email_upd
 
     runtime.providers["google"] = Provider()
     if mutation == "unlink":
-        from dwy_auth.contracts import AuthPrincipal
+        from dwyeapi.auth.contracts import AuthPrincipal
 
         principal = AuthPrincipal("alpha", identity.subject, uuid4(), "email", uuid4())
         await runtime.bind_username(principal, "second.login", PASSWORD)
@@ -841,7 +841,7 @@ async def test_credential_mutations_permanently_invalidate_outstanding_email_upd
 
 async def test_inflight_email_update_cannot_revive_after_credentials_restore(runtime_env):
     """发码插入前发生绑定再解绑，内容恢复但代次已变化，旧请求仍须拒绝。"""
-    from dwy_auth.contracts import AuthPrincipal
+    from dwyeapi.auth.contracts import AuthPrincipal
 
     runtime, _, _, _, mailbox, _ = runtime_env
     identity = await register(runtime, mailbox)
@@ -942,7 +942,7 @@ async def test_reset_rejects_changed_generation_even_if_email_is_unchanged(runti
     identity = await register(runtime, mailbox)
     reset = await runtime.send_email_code("person@example.com", "password_reset")
     code = mailbox.messages[-1][1]
-    from dwy_auth.contracts import AuthPrincipal
+    from dwyeapi.auth.contracts import AuthPrincipal
 
     principal = AuthPrincipal("alpha", identity.subject, uuid4(), "email", uuid4())
     await runtime.change_password(principal, PASSWORD, REPLACEMENT)
@@ -957,8 +957,8 @@ async def test_postgres_reset_waiting_for_email_update_lock_cannot_revoke_rotate
 
     from sqlalchemy.schema import CreateSchema, DropSchema
 
-    from dwy_auth.runtime import EAuthRuntime
-    from dwy_auth.runtime_storage import build_runtime_tables
+    from dwyeapi.auth.runtime import EAuthRuntime
+    from dwyeapi.auth.runtime_storage import build_runtime_tables
 
     url = os.getenv("APP_CLOUD_TEST_POSTGRES_URL")
     if not url:

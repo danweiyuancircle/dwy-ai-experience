@@ -15,26 +15,26 @@ import requests
 from appstoreserverlibrary.models.Data import Data
 from appstoreserverlibrary.models.JWSTransactionDecodedPayload import JWSTransactionDecodedPayload
 from appstoreserverlibrary.models.ResponseBodyV2DecodedPayload import ResponseBodyV2DecodedPayload
-from dwy_notify import NotificationConfig
+from dwyeapi.notify import NotificationConfig
 from fastapi import FastAPI
 
-from dwy_apple_notify import AppleNotifyConfig, install_apple_notifications
-from dwy_apple_notify.apple import (
+from dwyeapi.notify.apple import AppleNotifyConfig, install_apple_notifications
+from dwyeapi.notify.apple.apple import (
     AppleTransactionDetails,
     VerifiedAppleNotification,
     apple_notification_appearance,
     apple_notification_content,
     apple_original_platform,
 )
-from dwy_apple_notify.config import AppleNotificationApp, AppleNotificationsConfig
+from dwyeapi.notify.apple.config import AppleNotificationApp, AppleNotificationsConfig
 
 
 async def main(expected_version: str):
     """仅在官方 SDK 验签方法边界注入离线对象，其余装配、映射和 HTTP JSON 均真实执行。"""
-    assert importlib.metadata.version("dwy-apple-notify") == expected_version
+    assert importlib.metadata.version("dwyeapi") == expected_version
     assert callable(apple_notification_appearance)
     for icon in ("subscription", "refund"):
-        asset = files("dwy_apple_notify").joinpath("assets", icon + ".png").read_bytes()
+        asset = files("dwyeapi.notify.apple").joinpath("assets", icon + ".png").read_bytes()
         assert asset[:8] == b"\x89PNG\r\n\x1a\n"
     class Client:
         async def get_app_transaction_info(self, transaction_id):
@@ -100,7 +100,7 @@ async def main(expected_version: str):
 
     original = httpx.AsyncClient
     with patch("appstoreserverlibrary.signed_data_verifier.SignedDataVerifier", Verifier), patch(
-        "dwy_notify._transport.post", receive,
+        "dwyeapi.notify._transport.post", receive,
     ):
         app = FastAPI()
         config = AppleNotifyConfig(

@@ -4,16 +4,16 @@ import pytest
 from dwyeapi.exceptions import BusinessError
 from sqlalchemy import func, select
 
-from dwy_payment import ENoOpPaymentHook, EPaymentService, PaymentConfig
-from dwy_payment.config import WechatPayConfig
-from dwy_payment.errors import PaymentChannelError
-from dwy_payment.events import (
+from dwyeapi.payment import ENoOpPaymentHook, EPaymentService, PaymentConfig
+from dwyeapi.payment.config import WechatPayConfig
+from dwyeapi.payment.errors import PaymentChannelError
+from dwyeapi.payment.events import (
     PaymentEvent,
     acknowledge_payment_event,
     pending_payment_events,
 )
-from dwy_payment.models import PaymentOrder
-from dwy_payment.protocols import ChannelNotify
+from dwyeapi.payment.models import PaymentOrder
+from dwyeapi.payment.protocols import ChannelNotify
 
 
 class Gateway:

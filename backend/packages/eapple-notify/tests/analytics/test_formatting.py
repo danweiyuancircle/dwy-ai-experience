@@ -5,8 +5,8 @@ from decimal import Decimal
 
 import pytest
 
-from dwy_apple_notify.analytics.formatting import apple_business_digest_content
-from dwy_apple_notify.analytics.models import AnalyticsValue, AppleBusinessSnapshot
+from dwyeapi.notify.apple.analytics.formatting import apple_business_digest_content
+from dwyeapi.notify.apple.analytics.models import AnalyticsValue, AppleBusinessSnapshot
 
 
 def daily(day=date(2026, 10, 25), **metrics):
@@ -50,7 +50,7 @@ def test_daily_keeps_values_and_safe_comparison_without_source_noise():
 
 
 def test_acquisition_totals_share_daily_rows_and_omit_missing_values():
-    from dwy_apple_notify.analytics.formatting import _daily_metrics
+    from dwyeapi.notify.apple.analytics.formatting import _daily_metrics
 
     source = "App Store Discovery and Engagement Standard"
     current = daily(first_downloads=3, redownloads=4, impressions=AnalyticsValue(
@@ -112,7 +112,7 @@ def test_comparisons_require_matching_sources_and_contiguous_periods():
 
 
 def test_paid_summary_preserves_complete_lines_and_existing_pages():
-    from dwy_apple_notify.analytics.formatting import with_paid_user_summary
+    from dwyeapi.notify.apple.analytics.formatting import with_paid_user_summary
 
     header = "经营月报\n2026-10-01 至 2026-10-31（UTC）"
     rows = [f"APP-{i}｜" + "测" * 40 + "𠀀" * 64 for i in range(100)]

@@ -14,15 +14,15 @@ from sqlalchemy.engine import make_url
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from sqlalchemy.pool import NullPool
 
-from dwy_payment import ENoOpPaymentHook, EPaymentService, PaymentConfig, create_payment
-from dwy_payment.errors import PaymentChannelError
-from dwy_payment.events import PaymentEvent, acknowledge_payment_event, pending_payment_events
-from dwy_payment.models import PaymentOrder
-from dwy_payment.protocols import ChannelNotify
-from dwy_payment.refunds.commands import request_refund
-from dwy_payment.refunds.models import RefundRecord
-from dwy_payment.refunds.protocols import RefundChannelResult
-from dwy_payment.refunds.service import ERefundResultService
+from dwyeapi.payment import ENoOpPaymentHook, EPaymentService, PaymentConfig, create_payment
+from dwyeapi.payment.errors import PaymentChannelError
+from dwyeapi.payment.events import PaymentEvent, acknowledge_payment_event, pending_payment_events
+from dwyeapi.payment.models import PaymentOrder
+from dwyeapi.payment.protocols import ChannelNotify
+from dwyeapi.payment.refunds.commands import request_refund
+from dwyeapi.payment.refunds.models import RefundRecord
+from dwyeapi.payment.refunds.protocols import RefundChannelResult
+from dwyeapi.payment.refunds.service import ERefundResultService
 
 PG_TEST_URL = os.environ.get("TEST_PAYMENT_POSTGRES_URL")
 pytestmark = pytest.mark.skipif(not PG_TEST_URL, reason="未显式启用本机 payment_test PostgreSQL 测试库")

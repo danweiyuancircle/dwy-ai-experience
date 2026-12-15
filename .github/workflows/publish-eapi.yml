@@ -69,14 +69,16 @@ jobs:
       - name: Test
         run: |
           uv sync --project ci --frozen
-          uv run --project ci --frozen pytest backend/tests -q -o asyncio_mode=auto
+          uv run --project ci --frozen pytest backend/tests backend/packages/eauth/tests backend/packages/enotify/tests backend/packages/epayment/tests backend/packages/edevice-fingerprint/tests backend/packages/eapple-notify/tests backend/packages/eemail-notify/tests backend/packages/ewechatpay-notify/tests scripts/tests -q -o asyncio_mode=auto
 
       - name: Build
         working-directory: backend
         run: uv build --out-dir dist --default-index https://pypi.org/simple
 
       - name: Verify installable distributions
-        run: python scripts/check_python_distribution.py backend --module dwyeapi --extras auth,device,email,tasks --import-module dwyeapi.auth_apple
+        run: |
+          python scripts/check_python_distribution.py backend --module dwyeapi
+          python scripts/check_eapi_extras.py backend/dist/*.whl
 
       - name: Publish
         uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086

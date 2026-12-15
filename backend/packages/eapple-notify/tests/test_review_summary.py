@@ -6,8 +6,8 @@ import pytest
 from dwyeapi.database import create_async_engine_factory, create_session_factory
 from sqlalchemy import MetaData
 
-from dwy_apple_notify.reviews.models import AppleReview
-from dwy_apple_notify.reviews.storage import EReviewStore, build_review_tables
+from dwyeapi.notify.apple.reviews.models import AppleReview
+from dwyeapi.notify.apple.reviews.storage import EReviewStore, build_review_tables
 
 
 @pytest.fixture

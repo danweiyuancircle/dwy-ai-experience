@@ -4,9 +4,9 @@ from pathlib import Path
 
 import pytest
 
-from dwy_device import DeviceErrorCode, DeviceSource, DeviceStatus, collect_device
-from dwy_device.providers import linux
-from dwy_device.providers._errors import CollectionError
+from dwyeapi.device import DeviceErrorCode, DeviceSource, DeviceStatus, collect_device
+from dwyeapi.device.providers import linux
+from dwyeapi.device.providers._errors import CollectionError
 
 
 @pytest.fixture
@@ -37,7 +37,7 @@ def test_invalid_primary_never_falls_back(machine_paths, monkeypatch, content):
     primary, dbus = machine_paths
     primary.write_text(content)
     dbus.write_text("b" * 32)
-    monkeypatch.setattr("dwy_device.collector.platform.system", lambda: "Linux")
+    monkeypatch.setattr("dwyeapi.device.collector.platform.system", lambda: "Linux")
     result = collect_device("quantzone")
     assert result.status is DeviceStatus.UNAVAILABLE
     assert result.error_code is DeviceErrorCode.INVALID_VALUE

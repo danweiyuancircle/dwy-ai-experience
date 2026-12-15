@@ -8,12 +8,12 @@ import requests
 from sqlalchemy import select
 from test_delivery_queue import storage as storage
 
-from dwy_notify import ENotifier, NotificationAppearance, NotificationConfig
-from dwy_notify.delivery import NotificationDeliveryError
-from dwy_notify.events import NotificationEvent
-from dwy_notify.integration import DiscordUsername, NotificationSettings, configured_notifier
-from dwy_notify.relay import ENotificationRelay
-from dwy_notify.sqlalchemy import ESQLAlchemyDeliveryQueue
+from dwyeapi.notify import ENotifier, NotificationAppearance, NotificationConfig
+from dwyeapi.notify.delivery import NotificationDeliveryError
+from dwyeapi.notify.events import NotificationEvent
+from dwyeapi.notify.integration import DiscordUsername, NotificationSettings, configured_notifier
+from dwyeapi.notify.relay import ENotificationRelay
+from dwyeapi.notify.sqlalchemy import ESQLAlchemyDeliveryQueue
 
 DISCORD = "discord://123456789012345678/offline-integration-token"
 WEBHOOK = "https://discord.com/api/webhooks/123456789012345678/offline-integration-token"
@@ -25,7 +25,7 @@ def post(monkeypatch):
     response.status_code = 200
     response._content = b'{"id": "123456789012345679"}'
     mocked = Mock(return_value=response)
-    monkeypatch.setattr("dwy_notify._transport.post", mocked)
+    monkeypatch.setattr("dwyeapi.notify._transport.post", mocked)
     return mocked
 
 

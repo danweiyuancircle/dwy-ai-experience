@@ -27,8 +27,8 @@ def registry(monkeypatch):
 
 def test_reads_machine_guid_from_64bit_view(registry):
     """32 位 Python 也必须使用同一注册表视图。"""
-    provider = importlib.import_module("dwy_device.providers.windows")
-    from dwy_device.models import DeviceSource
+    provider = importlib.import_module("dwyeapi.device.providers.windows")
+    from dwyeapi.device.models import DeviceSource
 
     value, source = provider.read_machine_id()
 
@@ -49,9 +49,9 @@ def test_reads_machine_guid_from_64bit_view(registry):
 )
 def test_rejects_wrong_registry_type_or_size(registry, value, value_type):
     """注册表属于外部边界。不将任意类型或无限长值传入核心。"""
-    provider = importlib.import_module("dwy_device.providers.windows")
-    from dwy_device.models import DeviceErrorCode
-    from dwy_device.providers._errors import CollectionError
+    provider = importlib.import_module("dwyeapi.device.providers.windows")
+    from dwyeapi.device.models import DeviceErrorCode
+    from dwyeapi.device.providers._errors import CollectionError
 
     registry.QueryValueEx.return_value = (value, value_type)
     with pytest.raises(CollectionError) as failure:
@@ -70,9 +70,9 @@ def test_rejects_wrong_registry_type_or_size(registry, value, value_type):
 )
 def test_registry_errors_have_safe_codes(registry, operation, error, code):
     """缺失、权限和其他系统错误不得将底层内容带给调用者。"""
-    provider = importlib.import_module("dwy_device.providers.windows")
-    from dwy_device.models import DeviceErrorCode
-    from dwy_device.providers._errors import CollectionError
+    provider = importlib.import_module("dwyeapi.device.providers.windows")
+    from dwyeapi.device.models import DeviceErrorCode
+    from dwyeapi.device.providers._errors import CollectionError
 
     getattr(registry, operation).side_effect = error
     with pytest.raises(CollectionError) as failure:
@@ -84,7 +84,7 @@ def test_registry_errors_have_safe_codes(registry, operation, error, code):
 
 def test_import_does_not_require_winreg(monkeypatch):
     """非 Windows 导入时不访问平台专属注册表模块。"""
-    provider = importlib.import_module("dwy_device.providers.windows")
+    provider = importlib.import_module("dwyeapi.device.providers.windows")
     original = builtins.__import__
 
     def prohibit_winreg(name, *args, **kwargs):

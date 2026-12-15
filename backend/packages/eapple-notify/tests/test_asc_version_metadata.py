@@ -11,9 +11,9 @@ from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import ec
 from fastapi import FastAPI
 
-from dwy_apple_notify import config as configs
-from dwy_apple_notify.config import AppStoreConnectWebhookConfig
-from dwy_apple_notify.providers.app_store_connect import create_asc_router
+from dwyeapi.notify.apple import config as configs
+from dwyeapi.notify.apple.config import AppStoreConnectWebhookConfig
+from dwyeapi.notify.apple.providers.app_store_connect import create_asc_router
 
 APP_ID = "6777080682"
 VERSION_ID = "3fae277f-6076-425d-935e-7aca631a2a3b"
@@ -76,7 +76,7 @@ async def post_event(lookup=None, *, api=None, raw=None, headers=None):
 
 @pytest.mark.parametrize("platform,label", [("MAC_OS", "macOS"), ("IOS", "iOS"), ("VISION_OS", "visionOS")])
 async def test_review_notice_uses_exact_version_metadata_and_original_state(api_config, platform, label):
-    from dwy_apple_notify.providers.asc_versions import EAppStoreVersionClient
+    from dwyeapi.notify.apple.providers.asc_versions import EAppStoreVersionClient
 
     calls = []
 
@@ -134,7 +134,7 @@ async def test_without_api_credentials_marks_missing_metadata_without_guessing()
 @pytest.mark.parametrize("mode", ["http", "redirect", "network", "json", "wrong_app", "wrong_version",
                                   "missing_version", "invalid_platform", "too_large"])
 async def test_lookup_failure_is_safe_retryable_and_never_acknowledged(api_config, mode):
-    from dwy_apple_notify.providers.asc_versions import EAppStoreVersionClient
+    from dwyeapi.notify.apple.providers.asc_versions import EAppStoreVersionClient
 
     calls = []
 

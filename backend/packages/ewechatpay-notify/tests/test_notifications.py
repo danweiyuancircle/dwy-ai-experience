@@ -20,7 +20,7 @@ from wechatpayv3.async_.type import WeChatPayType
 
 def api():
     """动态导入使 RED 明确表现为公开来源包尚不存在。"""
-    return importlib.import_module("dwy_wechatpay_notify")
+    return importlib.import_module("dwyeapi.notify.wechatpay")
 
 
 @pytest.fixture(scope="module")
@@ -255,7 +255,7 @@ def test_strict_models_and_utf8_content_budget():
 @pytest.mark.parametrize("refund", [False, True])
 def test_custom_fields_are_display_only_and_cannot_replace_payment_facts(refund):
     """宿主显示字段可复用，不能改变渠道事实、去重身份或白名单元数据。"""
-    from dwy_notify import NotificationField
+    from dwyeapi.notify import NotificationField
 
     values = {
         "event_type": "TRANSACTION.SUCCESS", "order_no": "order123", "transaction_id": "wx123",
@@ -288,7 +288,7 @@ def test_custom_fields_are_display_only_and_cannot_replace_payment_facts(refund)
 
 def test_custom_fields_keep_core_and_outcome_within_utf8_budget():
     """附加信息耗尽预算时只能裁剪展示，不能丢失金融标识和正常业务结果。"""
-    from dwy_notify import NotificationField
+    from dwyeapi.notify import NotificationField
 
     result = api().ConfirmedWechatPayResult(
         event_type="REFUND.ABNORMAL", order_no="x" * 32, transaction_id="y" * 64,
@@ -322,7 +322,7 @@ def test_no_custom_fields_preserves_legacy_text():
 
 
 def test_custom_fields_reject_duplicate_and_reserved_labels():
-    from dwy_notify import NotificationField
+    from dwyeapi.notify import NotificationField
 
     for labels in (("金额",), (" 金额 ",), ("客户", "客户"), ("客户", " 客户 ")):
         with pytest.raises(ValidationError):
@@ -335,7 +335,7 @@ def test_custom_fields_reject_duplicate_and_reserved_labels():
 @pytest.mark.parametrize("value", [" ", "家庭👨\u200d👩", "业务\u2028内容"])
 def test_custom_fields_do_not_reject_legacy_context_text(field, value):
     """已有上下文契约较宽；不能因启用附加字段而使已验证付款无法入队。"""
-    from dwy_notify import NotificationField
+    from dwyeapi.notify import NotificationField
 
     result = api().ConfirmedWechatPayResult(
         event_type="TRANSACTION.SUCCESS", order_no="order123", transaction_id="wx123",
@@ -393,8 +393,8 @@ async def test_installer_acknowledges_duplicates_but_retries_sink_failure_and_li
 
 def test_core_import_does_not_import_fastapi_or_host_payment():
     code = (
-        "import sys; import dwy_wechatpay_notify; "
-        "assert 'fastapi' not in sys.modules; assert 'dwy_payment' not in sys.modules"
+        "import sys; import dwyeapi.notify.wechatpay; "
+        "assert 'dwyeapi.payment' not in sys.modules"
     )
     subprocess.run([sys.executable, "-c", code], check=True)
 

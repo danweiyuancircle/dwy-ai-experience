@@ -1,23 +1,23 @@
-# dwy-apple-notify
+# dwyeapi[apple]
 
-Apple 通知集成：购买通知验签与文案、App Store Connect 审核事件、评论监控、经营日报和周报。通知投递统一使用 `dwy-notify`；本包不处理应用账户与权益。
+Apple 通知集成：购买通知验签与文案、App Store Connect 审核事件、评论监控、经营日报和周报。通知投递统一使用 `dwyeapi[notify]`；本包不处理应用账户与权益。
 
 ## 按需安装
 
 ```bash
-pip install 'dwy-apple-notify[iap,asc,reviews,analytics,ratings]==0.11.0'
+pip install 'dwyeapi[apple]==0.16.0'
 ```
 
 `iap` 安装 Apple Server SDK；`asc`、`reviews`、`analytics` 分别安装现有 ASC HTTP/JWT/加密依赖。只使用审核、评论或报表时不需要 Apple Server SDK，也不需要 Resend。
 
 ## 模块入口
 
-- `dwy_apple_notify.apple`：已验签通知与交易模型、购买文案。
-- `dwy_apple_notify.config`：`AppleNotifyConfig`、各 Apple 来源配置。
-- `dwy_apple_notify.fastapi`：`install_apple_notifications`、`AppleNotifySinks`、`AppleNotifyRuntime`。
-- `dwy_apple_notify.analytics`：官方报表客户端、快照、存储与 monitor。
-- `dwy_apple_notify.reviews`：评论客户端、存储与 monitor。
-- `dwy_apple_notify.ratings`：公开 Lookup 评分采集、独立每日调度、日周月变化与持久日报。
+- `dwyeapi.notify.apple.apple`：已验签通知与交易模型、购买文案。
+- `dwyeapi.notify.apple.config`：`AppleNotifyConfig`、各 Apple 来源配置。
+- `dwyeapi.notify.apple.fastapi`：`install_apple_notifications`、`AppleNotifySinks`、`AppleNotifyRuntime`。
+- `dwyeapi.notify.apple.analytics`：官方报表客户端、快照、存储与 monitor。
+- `dwyeapi.notify.apple.reviews`：评论客户端、存储与 monitor。
+- `dwyeapi.notify.apple.ratings`：公开 Lookup 评分采集、独立每日调度、日周月变化与持久日报。
 
 配置由宿主显式注入，本包不读取环境变量、不建数据库、不执行迁移。数据库会话、表和生命周期由宿主管理，已有队列表名、来源标识与目标指纹保持兼容。
 
@@ -25,15 +25,15 @@ pip install 'dwy-apple-notify[iap,asc,reviews,analytics,ratings]==0.11.0'
 
 ## 购买通知图标（0.1.7）
 
-`dwy_apple_notify.apple.apple_notification_appearance(notice)` 接收已验签通知，返回五类默认展示：订阅购买、订阅续订、买断购买、退款通知、内购动态。商品类型来自 `AppleTransactionDetails.product_type`（官方 Apple `type`）；不按商品名或有效期猜测。
+`dwyeapi.notify.apple.apple.apple_notification_appearance(notice)` 接收已验签通知，返回五类默认展示：订阅购买、订阅续订、买断购买、退款通知、内购动态。商品类型来自 `AppleTransactionDetails.product_type`（官方 Apple `type`）；不按商品名或有效期猜测。
 
 `DID_RENEW`（无 subtype 或 `BILLING_RECOVERY`）在满足下述生产付费交易条件时显示“订阅续订”，使用独立的 Lucide `refresh-cw` 图标，沿用订阅购买的绿色底、白色线框和尺寸规格。首次订阅、重新订阅和立即升级继续显示“订阅购买”。续订图标固定引用素材提交 `d6c1b5145ee0a3a13e0a919463d56a0a1469100d` 下的 `assets/notification-icons/renewal.png`。
 
 购买要求生产环境、本人购买、金额大于零、交易编号／购买时间／币种齐全且未撤销，并且通知确实表达购买、续费或立即升级。非消耗型 `ONE_TIME_CHARGE` 才作为买断；共享、免费、Sandbox、缺字段、未知类型和普通状态更新使用通用图标。生产 `REFUND` 使用退款图标，申请／驳回／撤销退款仍为动态。购买不代表银行到账，退款保留正文中的原交易金额与归属。
 
-默认 router 已将展示放进 `NotificationEvent.appearance`，配合 `dwy-notify 0.3.3` 的 relay 或 SQLAlchemy 队列传递并保存快照。宿主自有队列可直接调用该函数，把结果传给 `deliver_notifications(..., appearance=...)`；显式应用／URL 展示仍优先，重试沿用已有快照。
+默认 router 已将展示放进 `NotificationEvent.appearance`，配合 `dwyeapi[notify]==0.16.0` 的 relay 或 SQLAlchemy 队列传递并保存快照。宿主自有队列可直接调用该函数，把结果传给 `deliver_notifications(..., appearance=...)`；显式应用／URL 展示仍优先，重试沿用已有快照。
 
-订阅和退款 SVG／256px PNG／Lucide 许可继续随 wheel 放在 `dwy_apple_notify/assets`，作为历史兼容快照。自 `0.1.9` 起，全部默认头像统一引用仓库根 `assets/notification-icons/` 的固定公开提交；分类规则和应用显式覆盖保持不变。
+订阅和退款 SVG／256px PNG／Lucide 许可继续随 wheel 放在 `dwyeapi.notify.apple/assets`，作为历史兼容快照。自 `0.1.9` 起，全部默认头像统一引用仓库根 `assets/notification-icons/` 的固定公开提交；分类规则和应用显式覆盖保持不变。
 
 ## 经营统计日期
 
@@ -64,7 +64,7 @@ Apple 下载报表通常在两天内定稿，曝光和产品页访问报表通�
 ```python
 from datetime import date
 
-from dwy_apple_notify.analytics import AnalyticsApp, SalesHistoryConfig
+from dwyeapi.notify.apple.analytics import AnalyticsApp, SalesHistoryConfig
 
 app = AnalyticsApp(
     name="示例应用",
@@ -78,7 +78,7 @@ app = AnalyticsApp(
 
 `start_date` 填写应用开始销售的太平洋日期，`subscription_start_date` 填写订阅开始销售的太平洋日期。买断按配置的商品 SKU 汇总付费销售笔数；无买断时传空元组。付费订阅人数按应用内付费订阅者标识去重；未配置订阅起点时省略此项。历史报表不足时省略受影响的指标，日报省略缺项，其他报表在两项都缺失时显示「暂无可用数据」，已确认的零值照常显示。同轮相同应用和期末只采集一次，再次预览会重新向 Apple 读取。
 
-`install_analytics_monitor(..., paid_users=...)` 可接入宿主记录的 Apple 账号统计。异步回调 `paid_users(app_id: str, end: date)` 按应用和 UTC 统计期末（含当日）返回 `dwy_apple_notify.analytics.PaidUserSummary`。日报列在对应应用下，周报、月报及独立收入周报和月报在顶部逐应用展示。
+`install_analytics_monitor(..., paid_users=...)` 可接入宿主记录的 Apple 账号统计。异步回调 `paid_users(app_id: str, end: date)` 按应用和 UTC 统计期末（含当日）返回 `dwyeapi.notify.apple.analytics.PaidUserSummary`。日报列在对应应用下，周报、月报及独立收入周报和月报在顶部逐应用展示。
 
 - `current=(买断, 仅订阅)` 表示期末仍持有权益的账号数。宿主按账号去重，两类互斥，报告展示总数和明细。旧回调返回的二元组沿用此口径。
 - `cumulative=(买断, 订阅)` 表示截至期末，宿主曾记录的两类付费账号数。每类分别去重，同一账号可同时计入两类，报告分项展示。例如 `PaidUserSummary(cumulative=(0, None))` 只显示累计买断 0 人。
@@ -112,7 +112,7 @@ pip install './backend/packages/eapple-notify[ratings]'
 宿主提供会话工厂、通知发送器和迁移，库不读取 `.env`、不创建数据库，不需要 Apple 账号或私钥：
 
 ```python
-from dwy_apple_notify.ratings import (
+from dwyeapi.notify.apple.ratings import (
     AppleRatingsConfig,
     RatingApp,
     build_rating_tables,
@@ -134,7 +134,7 @@ def configure_ratings(app, sessions, metadata, sender):
     return install_rating_monitor(app, config, sessions, tables, sender=sender)
 ```
 
-也可配置 `notifications` 使用 `dwy-notify` 的已有目标。默认展示名称为“评分日报”。运行时位于 `app.state.dwy_rating_monitor`，公开 `monitor.run_once()` 与 `queue.process_pending()`；可注入 `client`、`sender` 和 `clock` 离线运行。采集器协议为 `async get_rating(app_id, territory) -> AppleRating(count=..., average=...)`，预期采集失败抛 `RatingCollectionError`；外部客户端由宿主关闭。
+也可配置 `notifications` 使用 `dwyeapi[notify]` 的已有目标。默认展示名称为“评分日报”。运行时位于 `app.state.dwy_rating_monitor`，公开 `monitor.run_once()` 与 `queue.process_pending()`；可注入 `client`、`sender` 和 `clock` 离线运行。采集器协议为 `async get_rating(app_id, territory) -> AppleRating(count=..., average=...)`，预期采集失败抛 `RatingCollectionError`；外部客户端由宿主关闭。
 
 默认表为 `app_store_ratings_state`、`app_store_ratings_snapshots`、`app_store_ratings_deliveries`；`build_rating_tables(metadata, prefix=...)` 支持同库独立监控器。三表必须在同一数据库，保证有效租约下快照与 outbox 原子提交。独立评分每日按应用发送，长文按 2000 UTF-16 单位分段。宿主可传异步 `collect_only_app_ids` 回调指定由经营日报展示评分的应用，仍会为它们采集评分。
 

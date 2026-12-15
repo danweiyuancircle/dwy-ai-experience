@@ -10,8 +10,8 @@ from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import ec
 from pydantic import ValidationError
 
-from dwy_apple_notify.reviews.client import EAppleReviewClient
-from dwy_apple_notify.reviews.models import (
+from dwyeapi.notify.apple.reviews.client import EAppleReviewClient
+from dwyeapi.notify.apple.reviews.models import (
     AppleReview,
     AppleReviewsConfig,
     ReviewApp,
@@ -266,7 +266,7 @@ async def test_owned_client_is_closed_and_does_not_trust_host_proxy_environment(
         options.append(kwargs)
         return http
 
-    monkeypatch.setattr("dwy_apple_notify.reviews.client.httpx.AsyncClient", factory)
+    monkeypatch.setattr("dwyeapi.notify.apple.reviews.client.httpx.AsyncClient", factory)
     client = EAppleReviewClient(config)
     assert await client.list_reviews(APP_ID) == []
     await client.aclose()
@@ -344,7 +344,7 @@ def test_unsupported_private_key_algorithm_is_sanitized(config, monkeypatch):
     def load(*args, **kwargs):
         raise UnsupportedAlgorithm("sensitive provider details")
 
-    monkeypatch.setattr("dwy_apple_notify.reviews.client.serialization.load_pem_private_key", load)
+    monkeypatch.setattr("dwyeapi.notify.apple.reviews.client.serialization.load_pem_private_key", load)
     with pytest.raises(ReviewCollectionError) as error:
         EAppleReviewClient(config)
     assert error.value.code == "review_invalid_credentials"
