@@ -11,6 +11,7 @@
 
 - 0.17.0 起，通用设置优先使用 `EBusinessStandardSettings` 与 `.eBusinessSettingsSheet`，购买使用 `.ePaywall` 或同一 `EPaywallView` 嵌入宿主。页面读取 `EControlTheme` 的语义色与字号。项目只装配业务数据和动作，使用自定义分类和开发者扩展入口加入产品专属设置。
 
+- 使用 EMacUI 0.34.0 及以上时，弹窗采用 `ESheet` 的正文、`toolbar` 和 `footer`。切换加载、结果和错误时验证标题、关闭和底部操作位置不变，长内容仅在正文滚动。
 - 评审自定义 `.glass`、`.glassEffect` 或 `.floating` 时，先确认它悬浮在哪块可见内容上，并检查父容器是否把样式传给无关子控件。系统导航、工具栏和 sheet 采用平台外观；表单、列表和弹窗内部操作使用标准控件。分别验证可见外形与命中范围。使用 AppleAppKit 时参照其 `apple/Docs/COMPONENT_SPECIFICATIONS.md` 的 Liquid Glass 适用范围。[Apple HIG · Materials](https://developer.apple.com/design/human-interface-guidelines/materials)
 
 - 先核对项目采用的设计规范、基础库产品及锁定版本。组件满足需求时必须直接复用。抽取时按架构 Skill 区分通用控件、可复用业务与应用窗口状态。

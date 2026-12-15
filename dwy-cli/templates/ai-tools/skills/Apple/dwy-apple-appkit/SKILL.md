@@ -13,6 +13,8 @@ macOS 主窗口标记、恢复与 Dock 重开共用一个 `EMainWindow` 的 `mar
 
 AppleAppKit 0.28.0 将自有工具和界面统一为 E 前缀，例如 EAppLog、ESyncCoordinator 和 EIOSPlayground。升级时直接替换 Swift 类型引用。
 
+AppleAppKit 0.34.0 起，macOS 使用 `.eSheet` 呈现，`ESheet` 固定标题、可选工具栏和底部操作。表单用 `.scroll`、状态用 `.center`、预览用 `.fill`。宿主保持尺寸稳定，仅在正文切换加载与结果。见 `apple/Docs/Mac-Platform-Dialogs.md`。
+
 macOS 弹窗显式关闭入口使用 `EMacUI` 的 `ESheetCloseButton`（0.14.1 起）。与标题同行，保留 Esc、扩大的点击区域和本地化辅助功能名称。按锁定版本使用组件提供的外观，页面不补画圆盘或边线。普通图标操作使用 `EButton` 并传 `iconOnly: true`。
 
 EMacUI 0.31.0 起，字段旁的简短说明使用 `EHelpButton(_:message:)`，在模态框内也锚定触发按钮。

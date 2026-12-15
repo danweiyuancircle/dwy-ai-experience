@@ -25,6 +25,12 @@ Apple App Kit（统一公开仓库中的 Apple 产品）版本记录。
 
 ---
 
+## 0.34.0 - 2026-12-15
+
+- macOS 的 `ESheet` 支持 `.scroll`、`.center`、`.fill` 正文布局，工具栏和底栏可省略。宿主给定稳定尺寸后，内容切换和滚动不移动标题和操作。
+- 破坏性变更：`ESheet` 和 `EBusinessSheetHeader` 增加 Toolbar 泛型。显式类型改为推断，或在 Content 和 Footer 之间补 Toolbar，无工具栏时使用 EmptyView。普通表单调用保持默认滚动。iOS 无变化。
+- Skill 同步检查：已更新 `dwy-cli/templates/ai-tools/skills/Apple/dwy-apple-appkit/SKILL.md` 和 `dwy-cli/templates/ai-tools/skills/Apple/dwy-macos-development/references/design-system.md`。iOS 和 Swift 通用开发规则不变。
+
 ## 0.33.3 - 2026-12-15
 
 - macOS 和 iOS 的文字菜单、下拉单选均显示单向下箭头。选中值按选项的 tag 读取，原生 Picker 继续处理勾选、禁用与选择。分段、单选按钮组、内联选择、纯图标菜单不变。

@@ -496,9 +496,9 @@ struct HelpButtonExample: View {
                 .accessibilityIdentifier("playground.designkit.mac.help-button.sheet")
         }
         .eSheet(isPresented: $showsSheet) {
-            ESheet(title: Text("Show details", bundle: bundle), onClose: { showsSheet = false }) {
+            ESheet(title: Text("Show details", bundle: bundle), layout: .center, onClose: { showsSheet = false }) {
                 settingsRow
-            } footer: { EmptyView() }
+            }
             .frame(width: 340, height: 160)
         }
     }

@@ -14,6 +14,8 @@ SwiftUI 错误弹框使用 `.eAlert(_:error:dismissTitle:)`。传入非 nil 消�
 
 表单在窗口内容上用 `.eSheet(isPresented:)` 或 `.eSheet(item:)` 呈现，正文可用 `ESheet` 统一标题、滚动区和底部操作。底部已有取消按钮时可省略标题栏关闭入口；需要在取消时放弃修改的表单由宿主维护草稿。设置使用 `.eBusinessSettingsSheet` 复用原生呈现和标题栏，由 `EBusinessSettingsPanel` 管理侧栏和分类正文。
 
+从 0.34.0 起，弹窗宿主给同一流程指定稳定尺寸。用 `ESheet(title:layout:onClose:)` 的正文闭包切换状态，可选 `toolbar` 和 `footer` 留在正文之外。默认 `.scroll` 给表单提供滚动和边距，`.center` 用于状态提示，高度不足时滚动，`.fill` 用于预览和自带滚动的内容。首屏加载保留标题和关闭入口，在正文使用 `ELoading`。
+
 不用 overlay、ZStack 或透明拦截层在内容区叠加模拟模态。AppleAppKit 0.10.0 / 0.10.1 的 `eWindowOverlay` 已在 0.11.0 移除：页内叠加须自行拦截鼠标、键盘、快捷键、菜单与焦点，范围难以完整覆盖。迁移时把面板内容放入 `.sheet`，删除宿主为页内弹框补的菜单阻断与事件监听。
 
 在 SwiftUI 原生分栏的侧栏内容上使用 `.ePreventsSidebarCollapse()`，让所属分栏项保持展开。侧栏宽度和工具栏入口仍由宿主管理。

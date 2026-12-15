@@ -388,5 +388,42 @@ final class MacControlHostTests: XCTestCase {
         host.layoutSubtreeIfNeeded()
         return host.fittingSize
     }
+
+    func testSheetKeepsToolbarAndFooterWhenContentChanges() {
+        for layout in [ESheetLayout.center, .scroll, .fill] {
+            let top = NSView()
+            let bottom = NSView()
+            func sheet(_ height: CGFloat) -> some View {
+                ESheet(title: Text("Task"), layout: layout, onClose: {}) {
+                    Color.blue.frame(height: height)
+                } toolbar: {
+                    SheetMarker(view: top).frame(width: 24, height: 24)
+                } footer: {
+                    SheetMarker(view: bottom).frame(width: 80, height: 24)
+                }
+                .frame(width: 360, height: 270)
+            }
+            let host = NSHostingView(rootView: sheet(20))
+            host.frame = NSRect(x: 0, y: 0, width: 360, height: 270)
+            host.layoutSubtreeIfNeeded()
+            let header = top.convert(top.bounds, to: host)
+            let footer = bottom.convert(bottom.bounds, to: host)
+            XCTAssertTrue(top.isDescendant(of: host))
+            XCTAssertTrue(bottom.isDescendant(of: host))
+            XCTAssertGreaterThan(abs(header.midY - footer.midY), 180)
+            for height: CGFloat in [140, 600, 20] {
+                host.rootView = sheet(height)
+                host.layoutSubtreeIfNeeded()
+                XCTAssertEqual(top.convert(top.bounds, to: host), header)
+                XCTAssertEqual(bottom.convert(bottom.bounds, to: host), footer)
+            }
+        }
+    }
+
+    private struct SheetMarker: NSViewRepresentable {
+        let view: NSView
+        func makeNSView(context: Context) -> NSView { view }
+        func updateNSView(_ nsView: NSView, context: Context) {}
+    }
 }
 #endif

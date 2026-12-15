@@ -1,22 +1,38 @@
 #if os(macOS)
 import SwiftUI
 
-/// 原生 sheet 的通用内容布局。标题和底部操作留在滚动区外，宿主管理提交与关闭。
-public struct ESheet<Content: View, Footer: View>: View {
+/// 仅控制正文，标题、工具栏和底部操作不随正文滚动。
+public enum ESheetLayout: Sendable {
+    /// 表单自动添加边距和滚动区。
+    case scroll
+    /// 状态内容居中，高度不足时允许滚动。
+    case center
+    /// 预览或自带滚动的内容使用全部可用空间。
+    case fill
+}
+
+/// 宿主提供稳定的窗口尺寸，状态切换只替换正文。
+public struct ESheet<Content: View, Toolbar: View, Footer: View>: View {
     @Environment(\.eControlTheme) private var theme
     private let title: Text
     private let onClose: (() -> Void)?
+    private let layout: ESheetLayout
+    private let toolbar: Toolbar
     private let content: Content
     private let footer: Footer
 
     /// 有取消按钮时可省略 onClose。需提供右上角关闭入口时，onClose 负责执行关闭策略。
     public init(
         title: Text,
+        layout: ESheetLayout = .scroll,
         onClose: (() -> Void)? = nil,
         @ViewBuilder content: () -> Content,
-        @ViewBuilder footer: () -> Footer
+        @ViewBuilder toolbar: () -> Toolbar = { EmptyView() },
+        @ViewBuilder footer: () -> Footer = { EmptyView() }
     ) {
         self.title = title
+        self.layout = layout
+        self.toolbar = toolbar()
         self.onClose = onClose
         self.content = content()
         self.footer = footer()
@@ -24,14 +40,35 @@ public struct ESheet<Content: View, Footer: View>: View {
 
     public var body: some View {
         VStack(spacing: 0) {
-            EBusinessSheetHeader(title: title, onClose: onClose)
-            ESettingsPage { content }
-            footer
-                .frame(maxWidth: .infinity)
-                .padding(.horizontal, theme.spacing.pageInset)
-                .padding(.vertical, theme.spacing.group)
+            EBusinessSheetHeader(title: title, onClose: onClose) { toolbar }
+                .fixedSize(horizontal: false, vertical: true)
+            bodyContent
+                .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
+                .clipped()
+            if Footer.self != EmptyView.self {
+                footer
+                    .frame(maxWidth: .infinity)
+                    .padding(.horizontal, theme.spacing.pageInset)
+                    .padding(.vertical, theme.spacing.group)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
         .background(theme.colors.background)
+    }
+
+    @ViewBuilder private var bodyContent: some View {
+        switch layout {
+        case .scroll:
+            ESettingsPage { content }
+        case .center:
+            ViewThatFits(in: .vertical) {
+                content.fixedSize(horizontal: false, vertical: true)
+                ScrollView { content.frame(maxWidth: .infinity) }
+            }
+            .padding(.horizontal, theme.spacing.pageInset)
+        case .fill:
+            content
+        }
     }
 }
 
