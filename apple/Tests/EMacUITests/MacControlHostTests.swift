@@ -362,6 +362,10 @@ final class MacControlHostTests: XCTestCase {
         }
 
         let short = width(candidate: "French", selected: 0)
+        let native = measure(Menu { Button("French") {} } label: {
+            Text(verbatim: "System")
+        }.menuIndicator(.visible).fixedSize(), width: nil)
+        XCTAssertEqual(short, native.width, accuracy: 1)
         XCTAssertEqual(width(candidate: longName, selected: 0), short, accuracy: 1)
         XCTAssertEqual(width(candidate: longName, selected: 0, maximum: 100), short, accuracy: 1)
         let capped = width(candidate: longName, selected: 1, maximum: 100)

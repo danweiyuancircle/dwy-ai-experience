@@ -47,7 +47,7 @@
 
 ## 2. 操作按钮与图标按钮
 
-普通操作默认透明。执行操作统一用 `EButton`，默认显示文字，传 `systemImage` 显示图文，再传 `iconOnly: true` 仅显示图标，弹出操作菜单用 `EMenu`。按钮和菜单共享圆角矩形反馈，只高亮当前操作。macOS 悬停浅亮、按下加深，iOS 触控区域至少 44 × 44 pt。持续选中使用 `.eActionSelected(_:)`，业务层无需指定位置、底色或按压样式。
+普通操作默认透明。执行操作统一用 `EButton`，默认显示文字，传 `systemImage` 显示图文，再传 `iconOnly: true` 仅显示图标，弹出操作菜单用 `EMenu`。按钮和纯图标菜单共享圆角矩形反馈。macOS 文字菜单与下拉式 `EPicker` 保留系统箭头，使用 `selectedLabel` 时也无需手动添加箭头。macOS 悬停浅亮、按下加深，iOS 触控区域至少 44 × 44 pt。持续选中使用 `.eActionSelected(_:)`，业务层无需指定位置、底色或按压样式。
 
 **结构**：可本地化 Label（文字、SF Symbol 或调用方图片）、可选进度展示、原生 Button。Pro 锁标和购买判断仍由产品组合。
 

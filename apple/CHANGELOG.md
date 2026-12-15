@@ -25,6 +25,18 @@ Apple App Kit（统一公开仓库中的 Apple 产品）版本记录。
 
 ---
 
+## 0.33.2 - 2026-12-15
+
+- 修复 macOS 通用设置中外观、语言、字号缺少下拉箭头的问题。文字菜单和自定义选中值使用系统菜单指示器，长标签限宽仅作用于文字。纯图标菜单与带主操作的菜单保持原样。
+- Skill 同步检查：已更新 `dwy-cli/templates/ai-tools/skills/Apple/dwy-apple-appkit/SKILL.md`、`dwy-cli/templates/ai-tools/skills/Apple/dwy-macos-development/references/design-system.md` 和 `dwy-cli/templates/ai-tools/skills/Apple/dwy-ios-development/references/design-system.md` 的双端菜单说明。Swift 使用方式不变。
+
+### 兼容性
+
+- 源码兼容 0.33.1，保留 `EPicker` 和 `EMenu` 的公开接口。
+- 持久化格式和业务存储不变。
+- 最低 iOS 18、macOS 26（Apple Silicon），权限不变。
+- 应用升级后无需迁移。自定义文字触发器使用原生菜单外观，已有手绘箭头的调用方应去掉重复指示器。
+
 ## 0.33.1 - 2026-12-15
 
 - 新增本机验证入口。发布前在 Apple Silicon 和完整 Xcode 环境依次运行 `apple/scripts/verify-macos.sh`、`apple/scripts/verify-ios.sh`，覆盖模板、Swift 测试、macOS arm64 和 iOS 模拟器与真机 SDK 编译。

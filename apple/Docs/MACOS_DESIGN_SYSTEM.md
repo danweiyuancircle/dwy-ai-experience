@@ -125,7 +125,7 @@
 
 ## 纯图标按钮尺寸
 
-普通操作默认透明。执行操作统一用 `EButton`，默认显示文字，传 `systemImage` 显示图文，再传 `iconOnly: true` 仅显示图标，弹出操作菜单用 `EMenu`。按钮和菜单共享圆角矩形反馈，只高亮当前操作。macOS 悬停浅亮、按下加深，iOS 触控区域至少 44 × 44 pt。持续选中使用 `.eActionSelected(_:)`，业务层无需指定位置、底色或按压样式。
+普通操作默认透明。执行操作统一用 `EButton`，默认显示文字，传 `systemImage` 显示图文，再传 `iconOnly: true` 仅显示图标，弹出操作菜单用 `EMenu`。按钮和纯图标菜单共享圆角矩形反馈。macOS 文字菜单与下拉式 `EPicker` 保留系统箭头，使用 `selectedLabel` 时也无需手动添加箭头。macOS 悬停浅亮、按下加深，iOS 触控区域至少 44 × 44 pt。持续选中使用 `.eActionSelected(_:)`，业务层无需指定位置、底色或按压样式。
 
 纯图标菜单与按钮共用主题边长和符号槽。标题栏整组继承同一尺寸，关闭用 `ESheetCloseButton`，帮助用 `EHelpButton`，无需逐个指定样式。
 

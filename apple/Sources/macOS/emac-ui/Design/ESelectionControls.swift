@@ -67,8 +67,8 @@ public struct EMenu<Label: View, Content: View>: View {
                 .modifier(EButtonChrome(emphasis: .plain, iconOnly: true))
                 .frame(width: side, height: side)
         } else {
-            menu.menuStyle(.button)
-                .modifier(EButtonChrome(emphasis: .plain))
+            // 自定义按钮样式会吞掉原生菜单指示器，文字触发器保留系统外观。
+            menu.menuIndicator(.visible)
         }
     }
 
@@ -158,10 +158,9 @@ public struct EPicker<Selection: Hashable, Content: View>: View {
             EMenu {
                 picker.pickerStyle(.inline).labelsHidden()
             } label: {
-                value
+                value.lineLimit(1).frame(maxWidth: maxLabelWidth)
             }
             .labelStyle(.titleAndIcon)
-            .frame(maxWidth: maxLabelWidth)
             .fixedSize(horizontal: true, vertical: false)
             .accessibilityLabel(title)
             .accessibilityValue(value)
