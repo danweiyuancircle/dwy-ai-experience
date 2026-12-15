@@ -46,6 +46,6 @@ swift build --force-resolved-versions --triple arm64-apple-ios17.0-simulator --s
 | 依赖锁定 | `Package.resolved` 未改动；复验使用 `--force-resolved-versions`。 |
 | 旧目录依赖 | RightFlow、Quadrant、ADBox 的包配置没有指向旧目录的本地依赖；新构建缓存不借用旧目录对象。 |
 
-全产品模拟器编译发现并修复 macOS 主题监听缺少平台判断的问题；`.github/workflows/private-release.yml` 现持续编译全部产品，覆盖该回归。
+全产品模拟器编译发现并修复 macOS 主题监听缺少平台判断的问题。发布前在本机执行 `apple/scripts/verify-ios.sh`，覆盖该回归。
 
 初次网络拉取超时后，复验以 `--skip-update` 使用本地完整 Git 缓存；缓存中的锁定源码已独立复制，未修改依赖版本。本节为本地验证结果，不代表远端 CI 或新版本发布。

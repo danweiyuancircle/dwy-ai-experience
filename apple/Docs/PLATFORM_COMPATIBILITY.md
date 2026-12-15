@@ -50,7 +50,7 @@
 | `0.8.0-beta.3` / `08ed1525a57aeb6297f5e1e7e563fcc39f6735d5` | [发布 CI](https://github.com/danweiyuancircle/dwy-ai-experience/actions/runs/43187343657) 全部成功，同一 Mac / iOS 18 编译基线 | 本机 macOS 27.2.1 全量 227 项，Mac 组件 18 项、Playground 7 项 | 修正 floating secondary 的显式 tint，保留 primary / destructive；消费 App 非活动窗口截图不能证明前台颜色通过。macOS 26 前台及 iOS 本版 UI 运行回归未验 |
 | `0.8.0-beta.4` / `3922dfa1ece726aff0906bcc1e2b00b224181038` | [发布 CI](https://github.com/danweiyuancircle/dwy-ai-experience/actions/runs/43192292098) 11 jobs 全部成功；Apple job 使用同一 Mac / iOS 18 编译基线 | 本机 macOS 27.2.1 全量 228 项，Mac 组件 19 项；短 Toast 尺寸、长文换行、Playground 同源及双语版本检查通过 | 消费宿主 ADBox 在 macOS 27.2.1 的真实活动 Playground 窗口已确认：EToast 紧凑、无可见关闭按钮并自动消失；floating EButton 主操作蓝色、次操作中性、危险操作红色。这些局部场景通过不覆盖其他状态；macOS 26 实机、完整 VoiceOver / IME 未验，未新增 iOS / iPad 全场景运行结论 |
 
-CI 的 iOS 编译使用真实 iPhone simulator SDK，目标 triple 为 `arm64-apple-ios18.0-simulator`；这是 deployment target 为 18 的编译，不是 iOS 18 模拟器运行测试。macOS 发布前在本机执行 `apple/scripts/verify-macos.sh`，包括根 `swift test` 和 macOS 26 arm64 编译。Mac host 下条件排除的 iOS 测试不计入运行覆盖。配置依据：`.github/workflows/private-release.yml`。
+发布前在本机执行 `apple/scripts/verify-macos.sh` 和 `apple/scripts/verify-ios.sh`。前者运行模板回归、Swift 测试和 macOS 26 arm64 编译，后者使用 iPhoneSimulator 与 iPhoneOS SDK 编译以 iOS 18 为最低系统的 arm64 库。编译不代表模拟器或真机运行通过。
 
 ### iOS 组件工程历史模拟器记录
 

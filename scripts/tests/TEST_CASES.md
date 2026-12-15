@@ -18,4 +18,4 @@
 
 发布 SwiftPM 标签前，在 Apple Silicon 本机从仓库根执行 `apple/scripts/verify-macos.sh`。检查实际系统和工具链、模板生成、Swift 全量测试、macOS 26 arm64 编译，任一步失败都应停止发布。非原生 arm64 环境应直接失败。当前系统的运行结果不代表在最低支持系统运行通过。
 
-`.github/workflows/private-release.yml` 仅对 Apple 库执行 iOS 18 模拟器 SDK 编译。联合快照仍等待 iOS 和设备指纹任务，设备指纹的跨平台构建独立于 AppleAppKit。
+继续执行 `apple/scripts/verify-ios.sh`，核对 SwiftPM 清单中每个 iOS 公开库目标均通过 iOS 18 模拟器和真机 SDK 的 arm64 编译。联合快照不再运行 Apple 编译，设备指纹的跨平台任务独立保留。

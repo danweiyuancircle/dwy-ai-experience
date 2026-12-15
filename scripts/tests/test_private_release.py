@@ -70,14 +70,13 @@ class PrivateReleaseTests(unittest.TestCase):
                 value = tomllib.loads((ROOT / directory / "pyproject.toml").read_text())
                 self.assertNotIn("Private :: Do Not Upload", value["project"].get("classifiers", []))
 
-    def test_macos_build_stays_local_and_ios_sdk_check_remains_in_ci(self):
+    def test_apple_builds_stay_local(self):
         workflow = (ROOT / ".github/workflows/private-release.yml").read_text()
-        local = ROOT / "apple/scripts/verify-macos.sh"
-        subprocess.run(["bash", "-n", local], check=True)
-        self.assertIn("arm64-apple-macosx26.0", local.read_text())
-        self.assertNotIn("apple-macosx", workflow)
+        for platform in ("macos", "ios"):
+            subprocess.run(["bash", "-n", ROOT / f"apple/scripts/verify-{platform}.sh"], check=True)
+        self.assertNotIn("swift build", workflow)
         self.assertNotIn("swift test", workflow)
-        self.assertIn("arm64-apple-ios18.0-simulator", workflow)
+        self.assertNotIn("xcodebuild", workflow)
 
     def test_notification_packages_are_tested_and_built_in_the_shared_release(self):
         """共享轮包必须经过同一验收与构建，不能只在业务项目本地存在。"""
