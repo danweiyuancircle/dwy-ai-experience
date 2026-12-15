@@ -25,6 +25,18 @@ Apple App Kit（统一公开仓库中的 Apple 产品）版本记录。
 
 ---
 
+## 0.33.1 - 2026-12-15
+
+- 新增本机验证入口。发布前在 Apple Silicon 和完整 Xcode 环境依次运行 `apple/scripts/verify-macos.sh`、`apple/scripts/verify-ios.sh`，覆盖模板、Swift 测试、macOS arm64 和 iOS 模拟器与真机 SDK 编译。
+- Skill 同步检查：无需更新。对照 0.33.0 核对 Apple 组件选型、Swift、macOS 与 iOS 开发指引，本次仅调整维护者的编译流程和验证文档，消费端 API 与组件选型不变。
+
+### 兼容性
+
+- 源码兼容 0.33.0，EMacUI 继续提供 `ECard(action:)`，静态卡片调用不变。
+- 持久化格式和业务存储不变。
+- 最低 iOS 18、macOS 26（Apple Silicon），权限不变。
+- 已接入 0.33.0 的应用无需改代码。仍在 0.32.0 的应用按下节完成破坏性迁移。
+
 ## 0.33.0 - 2026-12-15
 
 ### Apple UI 双端入口统一
