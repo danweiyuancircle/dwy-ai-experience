@@ -1,5 +1,17 @@
 # create-dwy
 
+## [0.47.0] - 2026-12-16
+
+### Changed
+
+- 9 个通用 Skill 改名，开源依赖选型与工具发现统一到 `dwy-technology-selection`。升级 CLI 后运行 `dwy refresh` 迁移已启用的入口。手动调用的名称对照见 [AI 模板变更记录](https://github.com/danweiyuancircle/dwy-ai-experience/blob/create-dwy@0.47.0/dwy-cli/templates/ai-tools/CHANGELOG.md)。项目笔记和版本计划继续使用原数据目录。
+- Git 提交检查与分支审计合并到 `dwy-git-commit`，迁移旧版受管 Hook，提交时检查版本记录格式。
+- 随包更新项目知识、构建缓存、对外交付文档和技术方案等模板，iOS 与 iPadOS 开发基线提高到 26。
+
+### Removed
+
+- 移除 `dwy-whiteboard-prototype` 及配套 HTML 模板。刷新时清理已移除的受管入口。
+
 ## [0.46.0] - 2026-12-12
 
 ### Added
