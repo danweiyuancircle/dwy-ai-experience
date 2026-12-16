@@ -193,7 +193,13 @@ export async function refreshAll({
       const selected = { skills: scans.skills.filter(item => skillNames.has(item.name)),
         rules: scans.rules.filter(item => names('rules').has(platform === 'cursor' ? buildCursorRuleName(item.name) : item.name)
           || (state?.rules || []).includes(item.name)) }
-      const hooks = scans.hooks.filter(item => names('hooks').has(item.name))
+      const hookNames = names('hooks')
+      const mergedHook = 'pre-git-commit-check.sh'
+      const replacedHooks = scans.hooks.some(item => item.name === mergedHook)
+        ? (state?.hooks || []).filter(name => /^pre-git-commit-(backtick|ai-signature|testcode|changelog)-check\.sh$/.test(name))
+        : []
+      if (replacedHooks.length) hookNames.add(mergedHook)
+      const hooks = scans.hooks.filter(item => hookNames.has(item.name))
       const baselinePath = global ? globalBaselinePath(platform, homeDir, codexHome) : path.join(projectDir, 'AGENTS.md')
       const managedBaseline = PLATFORM_SYNC_TYPES[platform].includes('baseline') && await hasManagedBaseline(baselinePath)
       const contentTypes = PLATFORM_SYNC_TYPES[platform].filter(type => type === 'baseline'
@@ -203,7 +209,7 @@ export async function refreshAll({
       const plan = await buildSyncPlan({ scope, platforms: [platform], contentTypes, selected,
         scans: { ...scans, hooks }, sourceDir, projectDir, homeDir, codexHome, projectState, globalState, baseline,
         staleEntries: staleEntries(scans, global ? globalState : projectState, existing, [platform]),
-        staleRemovals: { [platform]: { skills: removedSkills } },
+        staleRemovals: { [platform]: { skills: removedSkills, hooks: replacedHooks } },
         retiredCopies,
       })
       const paths = plan.operations.flatMap(operation => operation.paths)

@@ -6,7 +6,7 @@ import path from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 
-const hook = fileURLToPath(new URL('../templates/ai-tools/hooks/Git/pre-git-commit-testcode-check.sh', import.meta.url))
+const hook = fileURLToPath(new URL('../templates/ai-tools/hooks/Git/pre-git-commit-check.sh', import.meta.url))
 
 test('TESTCODE 根据暂存内容拦截，确认只适用于同一棵树', t => {
   const cwd = mkdtempSync(path.join(tmpdir(), 'dwy-testcode-'))
@@ -16,6 +16,10 @@ test('TESTCODE 根据暂存内容拦截，确认只适用于同一棵树', t => 
     cwd, encoding: 'utf8', input: JSON.stringify({ cwd, tool_input: { command } }),
   })
   git('init', '-q')
+  assert.equal(check('git commit -m "fix `word`"').status, 2)
+  assert.equal(check('git commit -m "fix $(word)"').status, 2)
+  assert.equal(check("git commit -m 'fix `word`'").status, 0)
+  assert.equal(check('git commit -m "Generated with AI"').status, 2)
   const file = path.join(cwd, 'Sample Activity.java')
   const marker = '// TESTCODE: liuyongjie 2026/11/26'
   writeFileSync(file, [marker, 'ToastUtil.show(this, "patch success", true);', marker].join('\n'))
@@ -27,6 +31,7 @@ test('TESTCODE 根据暂存内容拦截，确认只适用于同一棵树', t => 
   assert.match(blocked.stderr, /Sample Activity\.java:1:/)
   const approved = 'git -c dwy.testcodeConfirmed=' + git('write-tree') + ' commit -m fix'
   assert.equal(check(approved).status, 0)
+  assert.equal(check(approved + ' -m "Co-Authored-By: Claude"').status, 2)
   writeFileSync(path.join(cwd, 'other'), 'change')
   git('add', 'other')
   assert.equal(check(approved).status, 2)

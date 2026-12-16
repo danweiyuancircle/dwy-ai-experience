@@ -9,7 +9,7 @@ import { scanSkills } from '../src/sync.js'
 import { copySkillsToProjectPlatforms } from '../src/sync-global-skills.js'
 
 const source = fileURLToPath(new URL('../templates/ai-tools', import.meta.url))
-const script = path.join(source, 'skills/通用/dwy-git-audit/scripts/audit.mjs')
+const script = path.join(source, 'skills/通用/dwy-git-commit/scripts/audit.mjs')
 
 function fixture(t) {
   const root = mkdtempSync(path.join(tmpdir(), 'dwy git '))
@@ -106,13 +106,16 @@ test('远端失联不把缓存当成最新，非标准主干按明确指定识�
   assert.equal(audit('--base', 'trunk').base, 'trunk')
 })
 
-test('新 Skill 可发现并随 Codex 同步脚本', async t => {
+test('仅安装 dwy-git-commit 即可同步审计规则和脚本', async t => {
   const { root } = fixture(t)
   const skills = await scanSkills(source)
-  const skill = skills.find(item => item.name === 'dwy-git-audit')
+  assert.equal(skills.some(item => item.name === 'dwy-git-audit'), false)
+  const skill = skills.find(item => item.name === 'dwy-git-commit')
   assert.ok(skill)
   await copySkillsToProjectPlatforms({ projectDir: root, homeDir: path.join(root, 'home'), platforms: ['codex'], skills: [skill] })
-  assert.ok(existsSync(path.join(root, '.agents/skills/dwy-git-audit/scripts/audit.mjs')))
+  const installed = path.join(root, '.agents/skills/dwy-git-commit')
+  assert.ok(existsSync(path.join(installed, 'scripts/audit.mjs')))
+  assert.ok(existsSync(path.join(installed, 'references/audit.md')))
   const publish = skills.find(item => item.name === 'dwy-publish')
   assert.equal(existsSync(path.join(publish.sourcePath, 'references/dwy-prod-branch.md')), false)
 })

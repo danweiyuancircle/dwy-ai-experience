@@ -105,6 +105,31 @@ test('单选 Antigravity 不写其他配置，刷新不会把项目入口登记�
   assert.equal(await fs.readFile(path.join(opts.projectDir, '.agents/skills/sample/SKILL.md'), 'utf8'), '# v1')
 })
 
+test('refresh 将已启用的旧提交检查合并为一个，保留个人脚本', async t => {
+  const opts = await fixture(t)
+  const old = ['backtick', 'ai-signature', 'testcode', 'changelog'].map(name => 'pre-git-commit-' + name + '-check.sh')
+  const manifest = path.join(opts.sourceDir, 'hook-manifests/hooks.json')
+  const scripts = path.join(opts.sourceDir, 'hooks/通用')
+  await fs.remove(scripts)
+  for (const name of old) await fs.outputFile(path.join(scripts, name), '#!/bin/bash\nexit 0')
+  await fs.outputJson(manifest, old.map(name => ({ name, event: 'PreToolUse', matcher: 'Bash' })))
+  const selectedPlatforms = ['claude', 'codex', 'antigravity']
+  await syncAll({ ...opts, selectedPlatforms, scope: 'project', contentTypes: ['hooks'] })
+  const roots = ['.claude', '.codex', '.agents'].map(name => path.join(opts.projectDir, name))
+  for (const root of roots) await fs.outputFile(path.join(root, 'hooks/personal.sh'), '# personal')
+  await fs.remove(scripts)
+  const name = 'pre-git-commit-check.sh'
+  await fs.outputFile(path.join(scripts, name), '#!/bin/bash\nexit 0')
+  await fs.outputJson(manifest, [{ name, event: 'PreToolUse', matcher: 'Bash' }])
+  await refreshAll(opts)
+  for (const root of roots) {
+    assert.deepEqual((await fs.readdir(path.join(root, 'hooks'))).sort(), ['personal.sh', name])
+    const config = await fs.readFile(path.join(root, root.endsWith('.claude') ? 'settings.json' : 'hooks.json'), 'utf8')
+    assert.ok(config.includes(name))
+    for (const previous of old) assert.ok(!config.includes(previous))
+  }
+})
+
 test('Antigravity 项目和全局通用规范、真实提交检查、刷新与移除', async t => {
   const opts = await fixture(t)
   const sourceDir = path.resolve(import.meta.dirname, '../templates/ai-tools')
@@ -117,7 +142,7 @@ test('Antigravity 项目和全局通用规范、真实提交检查、刷新与�
   await fs.outputJson(config, custom)
   await fs.outputFile(baseline, 'personal\n')
   await sync('project')
-  assert.equal(Object.keys(await fs.readJson(local)).length, 4)
+  assert.equal(Object.keys(await fs.readJson(local)).length, 2)
   assert.match(await fs.readFile(path.join(opts.projectDir, 'AGENTS.md'), 'utf8'), /DWY-BASELINE/)
   await sync('global')
   assert.equal(await fs.pathExists(local), false)
@@ -126,12 +151,14 @@ test('Antigravity 项目和全局通用规范、真实提交检查、刷新与�
   await sync('project')
   assert.equal(await fs.pathExists(local), false)
   const groups = await fs.readJson(config)
-  assert.equal(Object.keys(groups).length, 5)
+  assert.equal(Object.keys(groups).length, 3)
   const git = (...args) => execFileSync('git', args, { cwd: opts.projectDir })
   git('init', '-q')
   const fixtureValue = 'example-only'
   await fs.outputFile(path.join(opts.projectDir, 'example.js'), `// TESTCODE: fixture\nconst password = ${JSON.stringify(fixtureValue)}\n`)
   git('add', 'example.js')
+  await fs.outputFile(path.join(opts.projectDir, 'CHANGELOG.md'), '## 未发布\n')
+  git('add', 'CHANGELOG.md')
   for (const [key, group] of Object.entries(groups)) {
     if (key === 'personal') continue
     const [{ matcher, hooks }] = group.PreToolUse
@@ -140,14 +167,16 @@ test('Antigravity 项目和全局通用规范、真实提交检查、刷新与�
       cwd: opts.projectDir, input: JSON.stringify({ cwd: opts.projectDir, toolCall: { name: 'run_command', args: { CommandLine } } }),
     }))
     assert.equal(run('git status').decision, 'allow')
-    if (key.includes('testcode')) assert.equal(run('git commit -m check').decision, 'deny')
+    if (key === 'dwy-pre-git-commit-check.sh') {
+      assert.match(run('git commit -m "fix `word`"').reason, /命令替换/)
+      assert.match(run('git commit -m "Co-Authored-By: Claude <noreply@anthropic.com>"').reason, /署名/)
+      assert.equal(run('git commit -m check').decision, 'deny')
+    }
     if (key.includes('sensitive')) {
       const result = run('git commit -m check')
       assert.equal(result.decision, 'force_ask')
       assert.doesNotMatch(result.reason, /example-only/)
     }
-    if (key.includes('backtick')) assert.equal(run('git commit -m "fix `word`"').decision, 'deny')
-    if (key.includes('ai-signature')) assert.equal(run('git commit -m "Co-Authored-By: Claude <noreply@anthropic.com>"').decision, 'deny')
   }
   await sync('global', { hooks: 'remove', baseline: 'remove' })
   assert.deepEqual(await fs.readJson(config), custom)
@@ -301,10 +330,8 @@ test('内置 Codex Hooks 在全局和项目注册中显示 dwy 功能描述', as
   for (const global of [true, false]) {
     const config = buildCodexHooksJson(manifests, names, global, '/test/.codex')
     assert.deepEqual(config.hooks.PreToolUse.flatMap(group => group.hooks.map(hook => hook.statusMessage)), [
-      'dwy：检查提交中的临时测试代码',
+      'dwy：检查提交命令、AI 署名、临时测试代码和版本记录',
       'dwy：检查提交中的敏感信息',
-      'dwy：检查提交命令中的反引号',
-      'dwy：检查提交信息中的 AI 签名',
     ])
   }
 })

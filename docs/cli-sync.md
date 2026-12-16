@@ -38,7 +38,14 @@ Python 基础库统一选择 `dwy-python-appkit`，覆盖 EAPI、认证、支付
 
 项目 Skills 与 Codex 共用，同名 Skill 只建一个链接。只要其中一个平台仍需项目入口，另一个平台改用全局时就会保留该链接。
 
-四个 Git 提交检查通过 [PreToolUse](https://antigravity.google/docs/hooks/) 匹配 `run_command`，依赖 Bash、Python 3 和 Git。临时测试代码、反引号和 AI 署名命中时拒绝执行，疑似敏感信息要求人工确认。Hooks 使用本机脚本路径，移动项目后重新执行 `dwy sync`。只选择 Antigravity 不会新增独立 Rules。
+两个 Git 提交 Hook 依赖 Bash、Python 3 和 Git。Antigravity 通过 [PreToolUse](https://antigravity.google/docs/hooks/) 匹配 `run_command`。Hooks 使用本机脚本路径，移动项目后重新执行 `dwy sync`。只选择 Antigravity 不会新增独立 Rules。
+
+- `pre-git-commit-check.sh` 检查命令替换、AI 署名、暂存区的临时测试标记和版本记录。临时测试代码需单独确认，确认只对同一暂存树生效，不能跳过其他检查。
+- `pre-git-commit-sensitive-check.sh` 独立检查疑似敏感信息，保留各平台的人工确认流程。
+
+使用包含合并逻辑的 CLI 执行 `dwy refresh` 时，已登记的旧提交检查会迁移到合并脚本，个人 Hook 保留。
+
+Changelog 检查只读取暂存区。新增或修改的二级版本标题及其正文必须归属带版本号和有效日期的条目，例如 `## [1.2.3] - 2026-12-16`。拦截后由执行提交的助手按任务范围修正并重新暂存，Hook 不改文件、不决定版本。可将 `dwy-cli/templates/ai-tools/hooks/Git/pre-git-commit-check.sh` 链接为仓库的可执行 `pre-commit`，已有钩子时保留原有检查。原生入口只能检查暂存区的临时测试标记和版本记录，命令替换和署名检查依赖执行前的 AI 工具入口。
 
 不再单独选择内容类型。Skills 用左右键切分类、上下键移动、Space 勾选、`a` 全选或清空当前分类；Enter 确认当前步骤，Esc 或 Ctrl+C 取消。
 
