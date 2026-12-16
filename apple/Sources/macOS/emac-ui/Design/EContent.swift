@@ -36,6 +36,7 @@ public struct ECard<Content: View>: View {
 /// 设置行按尾部内容选择交互。仅 action 让整行可点击，其他控件保留自己的焦点。
 public struct ESettingsRow<Label: View, Control: View>: View {
     @Environment(\.eControlTheme) private var theme
+    @Environment(\.eSettingsRowInset) private var rowInset
     private let label: Label
     private let detail: Text?
     private enum Accessory {
@@ -103,7 +104,17 @@ public struct ESettingsRow<Label: View, Control: View>: View {
 
     public var body: some View {
         if case .navigation(let action) = trailing {
-            EButton(emphasis: .plain, action: action) { row.contentShape(Rectangle()) }
+            Button(action: action) {
+                HStack(spacing: theme.spacing.group) {
+                    heading.frame(maxWidth: .infinity, alignment: .leading)
+                    accessory.fixedSize()
+                }
+                .frame(minHeight: theme.fieldHeight)
+                .padding(.vertical, rowInset)
+            }
+            .buttonStyle(EActionButtonStyle(layout: .settingsRow))
+            // 将分组给任意子视图的上下留白纳入按钮命中范围，不重复增加行高。
+            .padding(.vertical, -rowInset)
         } else {
             row.accessibilityElement(children: .contain)
         }
@@ -138,7 +149,9 @@ public struct ESettingsRow<Label: View, Control: View>: View {
     private var heading: some View {
         HStack(spacing: theme.spacing.group) {
             if let systemImage {
-                Image(systemName: systemImage).foregroundStyle(.secondary).accessibilityHidden(true)
+                Image(systemName: systemImage)
+                    .frame(width: theme.iconGlyph, alignment: .leading)
+                    .foregroundStyle(.secondary).accessibilityHidden(true)
             }
             VStack(alignment: .leading, spacing: theme.spacing.inline) {
                 label.font(theme.typography.body)

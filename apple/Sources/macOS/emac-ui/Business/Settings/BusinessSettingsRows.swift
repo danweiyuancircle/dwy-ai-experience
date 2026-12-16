@@ -1,6 +1,10 @@
 #if os(macOS)
 import SwiftUI
 
+extension EnvironmentValues {
+    @Entry var eSettingsRowInset: CGFloat = 0
+}
+
 /// 设置分组卡片。行之间自动加缩进分隔线，条件行不显示时不会留下多余分隔线。
 /// 必须放进 `ECard` 之外的设置页内容中使用，卡片由本类型自带。
 public struct EBusinessSettingsGroup<Content: View>: View {
@@ -27,6 +31,7 @@ public struct EBusinessSettingsGroup<Content: View>: View {
                 }
             }
         }
+        .environment(\.eSettingsRowInset, theme.spacing.formRow)
     }
 }
 #endif

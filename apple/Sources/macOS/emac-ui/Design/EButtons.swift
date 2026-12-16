@@ -189,7 +189,7 @@ public extension EButton where Label == EIcon {
 
 /// 普通按钮和菜单共用命中形状。原生 Button 负责键盘激活与焦点环。
 struct EActionButtonStyle: ButtonStyle {
-    enum Layout { case label, icon, card }
+    enum Layout { case label, icon, card, settingsRow }
     @Environment(\.eControlTheme) private var theme
     @Environment(\.isEnabled) private var enabled
     @Environment(\.eActionIsSelected) private var selected

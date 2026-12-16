@@ -7,6 +7,73 @@ import XCTest
 
 @MainActor
 final class BusinessSettingsRowsTests: XCTestCase {
+    func testNavigationAlignsIconsAndKeepsChevronBesideWrappedText() throws {
+        func ink<V: View>(_ view: V, in range: Range<Int>) throws -> Range<Int> {
+            let image = try XCTUnwrap(ImageRenderer(content: view.frame(width: 320)).cgImage)
+            let bitmap = NSBitmapImageRep(cgImage: image)
+            let columns = range.filter { x in
+                (0..<image.height).contains { y in
+                    (bitmap.colorAt(x: x, y: y)?.alphaComponent ?? 0) > 0.1
+                }
+            }
+            return try XCTUnwrap(columns.first)..<(XCTUnwrap(columns.last) + 1)
+        }
+        let value = ESettingsRow(Text("Version"), systemImage: "star.fill", value: Text("1"))
+        let action = ESettingsRow(Text("Rate"), systemImage: "star.fill", action: {})
+        let wrapped = ESettingsRow(Text("Upgrade"), systemImage: "star.fill",
+                                   detail: Text(String(repeating: "Long description ", count: 5)), action: {})
+        XCTAssertEqual(try ink(value, in: 0..<20), try ink(action, in: 0..<20))
+        let calendar = ESettingsRow(Text("Version"), systemImage: "calendar", action: {})
+        XCTAssertEqual(try ink(value, in: 20..<100), try ink(calendar, in: 20..<100))
+        let plain = ESettingsRow(Text("Version"), value: Text("1"))
+        let rating = ESettingsRow(Text("Rate"), systemImage: "star.bubble.fill", action: {})
+        XCTAssertEqual(try ink(plain, in: 0..<20).lowerBound, try ink(rating, in: 0..<20).lowerBound, accuracy: 2)
+        XCTAssertEqual(try ink(action, in: 304..<320), try ink(wrapped, in: 304..<320))
+    }
+
+    func testAdjacentRowsReceiveClicksInsideTheirVerticalInsets() async throws {
+        var hits = [Int]()
+        let host = NSHostingView(rootView: EBusinessSettingsGroup {
+            ESettingsRow(Text("Help"), action: { hits.append(1) })
+            ESettingsRow(Text("Privacy"), action: { hits.append(2) })
+        }.frame(width: 320))
+        let window = NSWindow(contentRect: CGRect(origin: .zero, size: host.fittingSize),
+                              styleMask: [.titled], backing: .buffered, defer: false)
+        window.contentView = host
+        window.setFrameOrigin(NSPoint(x: -10000, y: -10000))
+        window.makeKeyAndOrderFront(nil)
+        defer { window.orderOut(nil) }
+        host.layoutSubtreeIfNeeded()
+        await Task.yield()
+        for offset: CGFloat in [-22, -4, 4, 22] {
+            let point = host.convert(CGPoint(x: 160, y: host.bounds.midY + offset), to: nil)
+            for type: NSEvent.EventType in [.leftMouseDown, .leftMouseUp] {
+                let event = try XCTUnwrap(NSEvent.mouseEvent(with: type, location: point, modifierFlags: [],
+                    timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
+                    context: nil, eventNumber: 0, clickCount: 1, pressure: 1))
+                window.sendEvent(event)
+                await Task.yield()
+            }
+        }
+        XCTAssertEqual(hits, [1, 1, 2, 2])
+    }
+
+    func testGroupHighlightCoversTheFullRowBetweenDividers() throws {
+        let group = EBusinessSettingsGroup {
+            ESettingsRow(Text("Privacy"), systemImage: "hand.raised.fill", action: {}).eActionSelected(true)
+        }
+        .frame(width: 320)
+        .environment(\.colorScheme, .light)
+        .environment(\.eControlTheme, EControlTheme(accent: .blue))
+        let bitmap = NSBitmapImageRep(cgImage: try XCTUnwrap(ImageRenderer(content: group).cgImage))
+        let highlighted = try (0..<bitmap.pixelsHigh).filter { y in
+            let color = try XCTUnwrap(bitmap.colorAt(x: 160, y: y)?.usingColorSpace(.sRGB))
+            return color.blueComponent - color.redComponent > 0.08
+        }
+        let theme = EControlTheme.standard
+        XCTAssertEqual(CGFloat(highlighted.count), theme.fieldHeight + 2 * theme.spacing.formRow, accuracy: 1)
+    }
+
     private func fittingSize<V: View>(_ view: V, width: CGFloat = 480) -> CGSize {
         _ = NSApplication.shared
         return NSHostingView(rootView: view.frame(width: width)).fittingSize

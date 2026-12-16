@@ -25,6 +25,20 @@ Apple App Kit（统一公开仓库中的 Apple 产品）版本记录。
 
 ---
 
+## 0.36.0 - 2026-12-16
+
+- macOS 设置分组的操作行与只读行左对齐。长说明在箭头左侧换行，悬停和点击覆盖整行高度。
+- iOS 正文文字按钮的最小宽度为 80 pt。两端自绘描边统一使用主题宽度，默认 1 pt。
+
+### 兼容性
+
+- 设置行公开接口不变。升级后复查自定义主题描边与紧凑按钮布局，移除业务侧为设置行额外添加的偏移。
+- 持久化格式和业务存储不变。
+- iOS、iPadOS 最低版本提高至 26.0，macOS 仍为 26.0（Apple Silicon），权限不变。
+- 升级前对齐应用、扩展、测试宿主及本地包的系统基线。需要支持旧版 iOS 的应用保留 0.35.0。
+
+Skill 同步检查：相对 0.35.0 已更新 dwy-cli/templates/ai-tools/skills/Apple/dwy-apple-appkit/SKILL.md 和 dwy-cli/templates/ai-tools/skills/Apple/dwy-apple-appkit/references/ui.md 中的系统基线与描边规范。设置行沿用既有接口和调用方式，无需新增迁移规则。
+
 ## 0.35.0 - 2026-12-16
 
 - 双端 `ESheet` 可传 `task: ESheetTask?`。加载时可显示进度、取消，失败时可关闭或重试。宿主取消后立即退出等待，成功后清空任务展示业务内容。iOS 可通过 `dismissIdentifier` 保留关闭入口的辅助功能标识。
