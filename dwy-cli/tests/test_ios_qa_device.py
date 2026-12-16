@@ -59,22 +59,32 @@ class IOSQADeviceTests(unittest.TestCase):
             26, [target], {}, "IOS26-QA", TYPE_PREFIX + "17", target["identifier"],
         ), (UDID, "26.5", True))
 
+    def test_cli_rejects_ios_18_before_device_lookup(self):
+        with (
+            patch("sys.argv", [str(SCRIPT), "18"]),
+            patch("sys.stderr"),
+            patch("subprocess.run", side_effect=AssertionError("unexpected simctl call")),
+            self.assertRaises(SystemExit) as error,
+        ):
+            runpy.run_path(str(SCRIPT), run_name="__main__")
+        self.assertEqual(error.exception.code, 2)
+
     def test_rejects_conflicting_or_unavailable_devices_without_creating(self):
-        right, wrong = runtime("18.6", "16"), runtime("26.5", "16")
-        device = {"name": "IOS18-QA", "udid": UDID, "isAvailable": True}
+        right, wrong = runtime("26.5", "16"), runtime("27.2", "16")
+        device = {"name": "IOS26-QA", "udid": UDID, "isAvailable": True}
         for devices, message in [
             ({right["identifier"]: [device, device]}, "同名"),
-            ({wrong["identifier"]: [device]}, "不属于 iOS 18"),
+            ({wrong["identifier"]: [device]}, "不属于 iOS 26"),
             ({right["identifier"]: [dict(device, isAvailable=False)]}, "不可用"),
         ]:
             with self.subTest(message=message), self.assertRaisesRegex(ValueError, message):
-                self.resolve(18, [right, wrong], devices)
+                self.resolve(26, [right, wrong], devices)
 
     def test_explains_missing_runtime_and_missing_standard_model(self):
-        with self.assertRaisesRegex(ValueError, "缺少可用的 iOS 18 runtime"):
-            self.resolve(18, [runtime("18.6", "16", available=False)], {})
+        with self.assertRaisesRegex(ValueError, "缺少可用的 iOS 26 runtime"):
+            self.resolve(26, [runtime("26.5", "16", available=False)], {})
         with self.assertRaisesRegex(ValueError, "没有兼容的标准版 iPhone"):
-            self.resolve(18, [runtime("18.6", "16 Pro")], {})
+            self.resolve(26, [runtime("26.5", "16 Pro")], {})
 
 
 if __name__ == "__main__":

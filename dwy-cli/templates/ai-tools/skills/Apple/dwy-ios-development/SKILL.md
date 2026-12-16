@@ -1,6 +1,6 @@
 ---
 name: dwy-ios-development
-description: 开发、排查、评审或适配 iOS 18+、iPadOS 18+ 应用时使用，涵盖设计规范、组件复用、界面、系统版本、弹层、Liquid Glass 和目标设备验证。
+description: 开发、排查、评审或适配 iOS 26+、iPadOS 26+ 应用时使用，涵盖设计规范、组件复用、界面、系统版本、弹层、Liquid Glass 和目标设备验证。
 ---
 
 # iOS 开发
@@ -9,9 +9,9 @@ description: 开发、排查、评审或适配 iOS 18+、iPadOS 18+ 应用时使
 
 开发前必须同时核对官方 Skill、可用 MCP、Xcode/CLI 与实际 iOS SDK；遵循 `dwy-swift-development` 的 `references/official-tooling.md`，即使该 Skill 未安装也不能省略四项核对。确认项目选中的 Xcode、SDK、deployment target 和目标设备/runtime，不把本机装有 Xcode、MCP 配置存在或新版 SDK 能编译当作目标系统验证。
 
-默认最低支持 iOS 18+ / iPadOS 18+，不再支持 iOS 17 及以下版本；新项目 deployment target 设为 18.0。具体支持范围按实际项目上下文决定；现有项目先读取实际 deployment target，低于基线时说明差异及迁移范围，不因启用 Skill 自动修改工程配置。新 API 按 SDK 与运行时版本判断，保留 iOS 18 起的可用体验，不为 iOS 17 添加兼容分支。
+默认最低支持 iOS 26.0 和 iPadOS 26.0。新项目的 deployment target 设为 26.0，应用、扩展、测试宿主及项目自有包保持一致。现有项目先核对实际下限，低于基线时说明迁移范围，获得授权后再修改。达到基线的项目直接使用 iOS 26 API，更新的 API 按可用性判断。
 
-系统回归默认覆盖 iOS 18 和当前最新支持的大版本；仅在受影响功能存在明确系统差异时增加中间版本，不再安排 iOS 17 的构建、设备或模拟器测试。屏幕尺寸、可访问性及关键业务验证仍按改动影响范围执行。
+系统回归默认覆盖 iOS 26 和当前最新支持的大版本。仅在功能存在明确系统差异时增加中间版本。iOS 18 及更早版本退出常规适配和回归。屏幕尺寸、可访问性及关键业务验证按改动范围执行。
 
 在本机模拟器安装、更新或启动 Debug 应用时，使用 Apple 本地调试 Skill（`dwy-apple-local-debug`）选择并复用固定 QA 设备。
 

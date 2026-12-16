@@ -64,7 +64,7 @@ def resolve_device(major):
 def main():
     """仅将有效 UDID 写入 stdout，供后续构建、安装和启动使用。"""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("major", type=int, choices=(18, 26, 27))
+    parser.add_argument("major", type=int, choices=(26, 27))
     args = parser.parse_args()
     lock_dir = Path.home() / "Library" / "Caches" / "DWY iOS QA"
     try:

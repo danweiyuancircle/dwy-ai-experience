@@ -1,5 +1,11 @@
 # ai-tools 内部版本
 
+## 0.44.0 - 2026-12-16
+
+### Changed
+
+- dwy-ios-development 将 iOS 和 iPadOS 的最低支持版本提高到 26.0。dwy-apple-local-debug 的 QA 脚本仅接受 26、27，保留已有低版本模拟器及数据。
+
 ## 0.43.0 - 2026-12-15
 
 ### Changed
