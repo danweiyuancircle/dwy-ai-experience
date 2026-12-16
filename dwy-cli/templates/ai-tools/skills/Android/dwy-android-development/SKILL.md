@@ -5,6 +5,8 @@ description: 处理 Android 的工程配置、设备验证、系统适配和跨�
 
 # Android 通用开发
 
+布局、间距、圆角、描边和字号统一用 `dp`，禁止用 `sp` 声明字号，数值统一放在 `dimens.xml`。禁止用 `px` 定义 UI 尺寸。检查 XML、Compose 和 View 调用，尤其是未标单位的 `setPadding`、`LayoutParams` 参数。
+
 先检查项目现有语言、SDK、Gradle、依赖与设备目标。已有项目沿用当前依赖体系与 UI 框架。需要架构设计时同时使用可用的 `dwy-android-architecture`。
 
 涉及具体代码时，按改动文件选用已启用的 `dwy-android-java`、`dwy-android-kotlin`、`dwy-android-xml` 或 `dwy-android-compose`。

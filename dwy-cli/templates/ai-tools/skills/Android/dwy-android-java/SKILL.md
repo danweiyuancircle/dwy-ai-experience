@@ -5,6 +5,8 @@ description: 编写、修改、排查或评审 Android 项目中的 Java 代码�
 
 # Android Java 开发
 
+- 设置 View 尺寸时，布局与字号均用 `dp` 资源，禁止用 `sp` 声明字号，禁止硬编码 `px`。`setPadding`、`LayoutParams` 等接收像素的 API 使用 `getDimensionPixelSize` 读取布局资源，不直接传非零数字。
+
 - 先定位目标模块、构建变体与调用方，核对 `compileOptions`、Gradle 所用 JDK、`minSdk` 和 desugaring 配置。分别判断语言语法、Java 标准库及 Android API 是否可用，沿用模块的工具链和现有依赖。
 - 根据模块依赖和实际 import 选择平台或兼容类。Support 项目使用已采用的 `android.support.*` 类与注解，AndroidX 项目使用已采用的 `androidx.*` 类与注解。修改 API 或引入库时核对调用方与传递依赖。技术栈迁移由明确的迁移任务处理。
 - 保留 Java 与 Kotlin 调用方的类型、可空性和回调契约。使用具体的泛型类型及模块现有的空值注解，外部数据进入业务逻辑前验证。对导出的类和方法用 Javadoc 说明用途以及调用方必须遵守的线程、生命周期等约束。
