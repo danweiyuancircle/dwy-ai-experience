@@ -6,6 +6,8 @@
 
 Vue 3 组件库，基于 Reka UI、Tailwind CSS 4 和 vee-validate。应用根节点必须配置 `EConfigProvider`；样式接入见仓库 `docs/eui-integration-guide.md`。
 
+ETable 开启 `selectable` 后默认显示 48px 居中复选框，表头只切换当前页。需要表头文字时传入 `selectAllLabel="全选"`，跨页合并由调用方处理。
+
 ## 图表与动效
 
 | 入口 | 组件 | 安装 |

@@ -76,7 +76,7 @@ const propsData = [
   { name: 'bordered', type: 'boolean', default: 'false', description: '是否显示完整边框' },
   { name: 'emptyText', type: 'string', default: '-', description: '数据为空时的提示文案' },
   { name: 'selectable', type: 'boolean', default: 'false', description: '是否启用多行选择' },
-  { name: 'selectAllLabel', type: 'string', default: '全选', description: '表头短文字，空串仅显示复选框' },
+  { name: 'selectAllLabel', type: 'string', default: "''", description: '默认仅显示复选框，可配置表头短文字' },
   { name: 'selectionDisabled', type: 'boolean', default: 'false', description: '禁用表头和行选择，加载时自动禁用' },
   { name: 'rowSelectionLabel', type: '(row) => string', default: '—', description: '行复选框的无障碍名称' },
   { name: 'selectedKeys', type: '(string | number)[]', default: '[]', description: '当前选中的行 key 数组（v-model）' },
@@ -142,7 +142,7 @@ const slotsData = [
     <section id="selection">
       <DemoBlock
         title="行选择"
-        description="点击表头「全选」选择当前页，部分选中时显示半选状态"
+        description="点击表头复选框选择当前页，部分选中时显示半选状态"
         code='<ETable :data="data" :columns="columns" selectable v-model:selectedKeys="selectedKeys" />'
       >
         <ETable :data="data" :columns="columns" :selectable="true" v-model:selectedKeys="selectedKeys" row-key="id" />

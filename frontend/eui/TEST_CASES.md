@@ -406,7 +406,7 @@
 
 ## 14. useFormField / ETable P0P1
 
-`frontend/eui/tests/components/table.test.ts` 覆盖表头文字点击、全选与半选、加载禁用、隐藏文字、固定列偏移和定宽表格的剩余宽度分配。
+`frontend/eui/tests/components/table.test.ts` 覆盖默认无文字、48px 选择列、动态提示、选中行背景、自定义文字点击、全选与半选、加载禁用、固定列偏移和定宽表格的剩余宽度分配。
 
 | # | 用例 | 测试要点 |
 |---|------|---------|

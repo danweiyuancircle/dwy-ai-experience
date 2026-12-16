@@ -30,7 +30,7 @@ const props = withDefaults(defineProps<ETableProps>(), {
   bordered: false,
   emptyText: '暂无数据',
   selectable: false,
-  selectAllLabel: '全选',
+  selectAllLabel: '',
   selectedKeys: () => [],
   expandable: false,
   expandedRowKeys: () => [],
@@ -130,7 +130,7 @@ function getSortDirection(column: TableColumn): 'asc' | 'desc' | null {
   return sortState.value.direction
 }
 
-const selectionWidth = computed(() => props.selectable ? (props.selectAllLabel ? 80 : 40) : 0)
+const selectionWidth = computed(() => props.selectable ? (props.selectAllLabel ? 80 : 48) : 0)
 const selectionStyle = computed(() => ({
   width: `${selectionWidth.value}px`,
   minWidth: `${selectionWidth.value}px`,
@@ -145,6 +145,8 @@ const isAllSelected = computed(() => {
     props.selectedKeys.includes(getRowKey(row, index)),
   )
 })
+
+const selectionAction = computed(() => isAllSelected.value ? '取消全选当前页' : '全选当前页')
 
 const isIndeterminate = computed(() => {
   if (!props.data || props.data.length === 0) return false
@@ -244,13 +246,13 @@ function getFixedClass(column: TableColumn): string {
     // 最后一个左固定列加右侧阴影，提示可滚动内容
     const leftCols = leftFixedColumns.value
     const isLast = leftCols[leftCols.length - 1]?.key === column.key
-    return cn('bg-background', isLast && 'shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)]')
+    return cn('bg-background group-data-[state=selected]/row:bg-muted', isLast && 'shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)]')
   }
 
   // 第一个右固定列加左侧阴影，提示左侧存在被遮挡内容
   const rightCols = rightFixedColumns.value
   const isFirst = rightCols[0]?.key === column.key
-  return cn('bg-background', isFirst && 'shadow-[-2px_0_5px_-2px_rgba(0,0,0,0.1)]')
+  return cn('bg-background group-data-[state=selected]/row:bg-muted', isFirst && 'shadow-[-2px_0_5px_-2px_rgba(0,0,0,0.1)]')
 }
 
 // --- 行展开 ---
@@ -498,12 +500,13 @@ function onResizeMouseUp() {
             v-if="selectable"
             data-slot="table-head"
             class="text-muted-foreground h-10 px-2 text-left align-middle font-medium whitespace-nowrap bg-background"
+            :class="{ '[&>label]:justify-center': !selectAllLabel }"
             :style="selectionStyle"
           >
             <ECheckbox
-              title="全选当前页"
+              :title="selectionAction"
               :label="selectAllLabel"
-              :aria-label="selectAllLabel || '全选当前页'"
+              :aria-label="selectAllLabel || selectionAction"
               :disabled="loading || selectionDisabled || !data.length"
               :model-value="isAllSelected"
               :indeterminate="isIndeterminate"
@@ -596,7 +599,7 @@ function onResizeMouseUp() {
             data-slot="table-row"
             :data-state="isRowSelected(row, dataIndex(idx)) ? 'selected' : undefined"
             :class="cn(
-              'hover:bg-muted/50 data-[state=selected]:bg-muted border-b transition-colors',
+              'group/row hover:bg-muted/50 data-[state=selected]:bg-muted border-b transition-colors',
               striped && (dataIndex(idx)) % 2 === 1 && 'bg-muted/40',
               getRowClassName(row, dataIndex(idx)),
             )"
@@ -607,7 +610,8 @@ function onResizeMouseUp() {
             <td
               v-if="selectable"
               data-slot="table-cell"
-              class="p-2 align-middle bg-background"
+              class="p-2 align-middle bg-background group-data-[state=selected]/row:bg-muted"
+              :class="{ '[&>label]:justify-center': !selectAllLabel }"
               :style="selectionStyle"
               @click.stop
             >
@@ -623,7 +627,7 @@ function onResizeMouseUp() {
             <td
               v-if="expandable"
               data-slot="table-cell"
-              :class="cn('w-10 px-2 text-center align-middle whitespace-nowrap bg-background')"
+              :class="cn('w-10 px-2 text-center align-middle whitespace-nowrap bg-background group-data-[state=selected]/row:bg-muted')"
               :style="{ position: 'sticky', left: `${selectionWidth}px`, zIndex: 1 }"
               @click.stop="toggleRowExpand(row, dataIndex(idx))"
             >

@@ -1,5 +1,10 @@
 # @dwydev/eui
 
+## 3.1.1 - 2026-12-16
+
+- ETable 选择列默认宽 48px，表头与行复选框居中，悬停和读屏提示随全选状态变化。固定列选中背景与整行一致。
+- 需要保留原有文字时显式传入 selectAllLabel="全选"。
+
 ## 3.1.0 - 2026-12-15
 
 - ETable 开启 selectable 时使用 ECheckbox，表头默认显示「全选」，点击文字可选中当前数据。selectAllLabel 传空串可隐藏文字。支持 selectionDisabled 和 rowSelectionLabel。

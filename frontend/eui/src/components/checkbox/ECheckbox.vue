@@ -124,6 +124,7 @@ function onGroupItemUpdate(optionValue: string | number, checked: boolean | 'ind
   >
     <CheckboxRoot
       data-slot="checkbox"
+      :aria-label="$attrs['aria-label']"
       :model-value="checked"
       :disabled="disabled"
       :class="cn(
