@@ -25,6 +25,7 @@
 "Copy Swift example" = "Copy Swift example";
 "Could not write to the clipboard" = "Could not write to the clipboard";
 "Custom icon" = "Custom icon";
+"Favorite" = "Favorite";
 "Dark" = "Dark";
 "EMacUI · %@" = "EMacUI · %@";
 "Destructive action" = "Destructive action";
@@ -69,7 +70,6 @@
 "On" = "On";
 "Original text" = "Original text";
 "Password" = "Password";
-"Plain action" = "Plain action";
 "Preparing" = "Preparing";
 "Primary action" = "Primary action";
 "Project compositions" = "Project compositions";

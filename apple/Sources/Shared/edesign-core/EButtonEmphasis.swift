@@ -1,10 +1,12 @@
 import SwiftUI
 
-/// 普通操作默认 plain。表单主、次操作显式传 primary 或 secondary，危险操作另传 ButtonRole。
+/// macOS 默认 secondary，iOS 默认 plain。主操作显式传 primary，危险操作另传 ButtonRole。
 public enum EButtonEmphasis: Sendable {
     case primary
     case secondary
+    #if !os(macOS)
     case plain
+    #endif
 }
 
 extension EnvironmentValues {

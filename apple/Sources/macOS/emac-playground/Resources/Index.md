@@ -20,7 +20,7 @@ Trigger an explicit action with native primary, secondary, plain, destructive, b
 
 ## Capabilities
 - Label — pass a title for text, add systemImage for an icon and text, or set iconOnly to true to show only the icon. The title remains the accessibility name and tooltip.
-- Emphasis — primary is the only filled accent. Secondary keeps the system default. Plain is borderless. Floating placement uses glass.
+- Emphasis — text and labeled buttons default to secondary and follow the system style. Use primary for the main action. Standard icon-only content buttons are transparent until hovered, when they show a neutral gray background. The star is an independent native Toggle.
 - Role — ButtonRole.destructive switches the tint to the danger color.
 - Busy — shows a small spinner and disables this button. For a systemImage button, the spinner replaces the icon and keeps the button size stable.
 - Async action — pass an async closure and the button spins, ignores repeated clicks and recovers when the action returns.
@@ -46,7 +46,7 @@ Package: 0.11.0
 
 ## 能力
 - 标签 — 只传标题显示文字，传 systemImage 显示图文，增加 iconOnly: true 仅显示图标。标题保留为辅助功能名称和悬停提示。
-- 强调度 — primary 是唯一的实心强调色。secondary 保持系统默认。plain 无边框。浮动位置才用玻璃。
+- 强调度 — 文字和图文按钮默认使用 secondary，跟随系统样式。主操作用 primary。内容区普通纯图标按钮默认透明，悬停显示中性灰底。星标使用独立的原生 Toggle。
 - 角色 — ButtonRole.destructive 将着色切换为危险色。
 - 忙碌 — 显示小型进度并仅禁用当前按钮。使用 systemImage 的按钮在原图标位置转圈，保持按钮尺寸。
 - 异步动作 — 传入 async 闭包时按钮自动转圈、忽略连点，动作返回后恢复。
@@ -70,6 +70,7 @@ struct ButtonExample: View {
     private let bundle: Bundle
     private let isBusy: Bool
     @State private var count = 0
+    @State private var isFavorite = false
     @State private var refreshes = 0
 
     init(bundle: Bundle = .main, isBusy: Bool = false) {
@@ -82,7 +83,6 @@ struct ButtonExample: View {
             EButton(resource("Primary action"), emphasis: .primary, isBusy: isBusy) { count += 1 }
                 .accessibilityIdentifier("playground.designkit.mac.button.primary")
             EButton(resource("Secondary action"), emphasis: .secondary) { count += 1 }
-            EButton(resource("Plain action")) { count += 1 }
             EButton(resource("Destructive action"), role: .destructive) { count += 1 }
             EButton(resource("Disabled action"), action: {}).disabled(true)
             EActionGroup {
@@ -93,8 +93,13 @@ struct ButtonExample: View {
                 }
                 EButton(resource("Add item"), systemImage: "plus") { count += 1 }
             }
-            EButton(resource("Custom icon"), systemImage: "star", iconOnly: true) { count += 1 }
-                .eActionSelected(count % 2 == 1)
+            Toggle(isOn: $isFavorite) {
+                Label { Text(resource("Favorite")) } icon: { Image(systemName: "star") }
+            }
+            .toggleStyle(.button)
+            .labelStyle(.iconOnly)
+            .help(Text(resource("Favorite")))
+            .accessibilityIdentifier("playground.designkit.mac.button.favorite")
             // 异步动作：按钮自己转圈、忽略连点，结束后恢复。把自己的刷新方法放在闭包里。
             EButton(resource("Refresh"), systemImage: "arrow.clockwise", isBusy: isBusy) {
                 try? await Task.sleep(for: .seconds(1))
@@ -178,12 +183,13 @@ Source: `apple/Sources/macOS/emac-playground/Fixtures/SheetExample.swift`
 ID: designkit.mac.sheet
 Module: EMacUI
 Platform: macOS 26.0+
-Package: 0.11.0
+Playground Package: 0.11.0
 
 ## Purpose
 Present a short task or custom settings in the current window’s native sheet.
 
 ## Capabilities
+- In AppleAppKit 0.35.0 or later, pass a running or failed task to replace the body and actions. Clear it to show the result.
 - Native presentation — eSheet accepts a Boolean or item binding and fits the presentation to its content.
 - Shared layout — ESheet keeps the title and footer outside the scrollable body.
 - Close button — `onClose` adds `ESheetCloseButton` to the title bar. The button has a localized accessible name and responds to Escape.
@@ -200,12 +206,13 @@ The preview uses local state. Foreground keyboard, cancel and settings selection
 ID: designkit.mac.sheet
 Module: EMacUI
 Platform: macOS 26.0+
-Package: 0.11.0
+Playground Package: 0.11.0
 
 ## 用途
 在当前窗口用原生 Sheet 承载短任务或自定义设置。
 
 ## 能力
+- 从 0.35.0 起，耗时操作给 `ESheet` 传 `task: ESheetTask?`。`.running` 可传进度和取消回调，`.failed` 提供关闭与可选重试。传 `nil` 恢复正文和操作区。宿主负责取消任务、立即关闭或恢复上次结果，并忽略旧任务回调。
 - 原生呈现 — eSheet 接收布尔值或条目绑定，随内容决定弹窗尺寸。
 - 统一布局 — ESheet 将标题和底部操作留在滚动正文之外。
 - 关闭按钮 — 传入 `onClose` 后，标题栏显示 `ESheetCloseButton`，支持 Escape 和本地化辅助功能名称。
@@ -1488,7 +1495,7 @@ Group content on a semantic opaque surface.
 - No navigation or glass — the card does not own navigation or glass effects.
 
 ## Parameters, state and constraints
-Use `ECard(action:)` for one action across the entire card. Hover, press and selection share the card bounds. Use `.disabled(true)` to disable interaction. If the content has its own controls, omit the action.
+Use `ECard(action:)` for one action across the entire card. The system provides button feedback. Use `.disabled(true)` to disable interaction. If the content has its own controls, omit the action.
 
 The fixture owns only local @State and resets on component changes or reset. Its bundle parameter defaults to .main; the catalog explicitly injects its own resource bundle. Copy into an app or resource-bearing SwiftPM consumer. Preview settings live in one window-level popover and persist while switching components, affecting only the preview subtree. System information and full documentation/code start collapsed.
 
@@ -1511,7 +1518,7 @@ Package: 0.11.0
 - 不含导航和玻璃 — 卡片不拥有导航或玻璃效果。
 
 ## 参数、状态与约束
-整张卡片执行同一操作时用 `ECard(action:)`。悬停、按下和选中反馈覆盖整张卡片，用 `.disabled(true)` 禁用。内容含独立控件时省略 action。
+整张卡片执行同一操作时用 `ECard(action:)`。整卡可点击，交互反馈由系统提供，用 `.disabled(true)` 禁用。内容含独立控件时省略 action。
 
 示例只持局部 @State，切换组件或重置后恢复。bundle 参数默认 .main；目录显式注入所属资源 bundle，可复制到应用或带资源的 SwiftPM 消费方。预览设置集中在 Playground 顶部弹出层，当前窗口切换组件时保留，仅作用预览子树；系统信息与完整说明/代码默认折叠。
 

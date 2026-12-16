@@ -19,11 +19,11 @@ public struct ECard<Content: View>: View {
         let label = content
             .padding(theme.spacing.cardInset)
             .frame(maxWidth: .infinity, alignment: .leading)
-        // 底色放在按钮反馈下方，避免遮住悬停和按下效果。
         Group {
             if let action {
-                Button(action: action) { label }
-                    .buttonStyle(EActionButtonStyle(layout: .card))
+                Button(action: action) { label.contentShape(shape) }
+                    .buttonStyle(.plain)
+                    .modifier(EActionSelection(radius: theme.cardRadius))
             } else {
                 label
             }
@@ -111,8 +111,10 @@ public struct ESettingsRow<Label: View, Control: View>: View {
                 }
                 .frame(minHeight: theme.fieldHeight)
                 .padding(.vertical, rowInset)
+                .contentShape(Rectangle())
             }
-            .buttonStyle(EActionButtonStyle(layout: .settingsRow))
+            .buttonStyle(.plain)
+            .modifier(EActionSelection(radius: theme.fieldRadius))
             // 将分组给任意子视图的上下留白纳入按钮命中范围，不重复增加行高。
             .padding(.vertical, -rowInset)
         } else {

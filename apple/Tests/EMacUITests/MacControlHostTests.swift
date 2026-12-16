@@ -124,19 +124,16 @@ final class MacControlHostTests: XCTestCase {
         var dark = EControlTheme.standard
         dark.accent = .pink
         for surfaces in [smallSurfaces, standardSurfaces, largeSurfaces, try render(dark, scheme: .dark)] {
-            // 透明背景下文字按字形分成多段，前四段依次为普通图标、菜单图标、拆分菜单和图文按钮图标。
-            guard surfaces.count >= 5 else { return XCTFail("Missing action glyph or label") }
+            guard surfaces.count == 4 else { return XCTFail("Expected two glyphs and two native button surfaces: \(surfaces)") }
             let icon = surfaces[0], menu = surfaces[1], split = surfaces[2]
             XCTAssertEqual(menu.size, icon.size)
-            XCTAssertEqual(surfaces[3].height, icon.height, accuracy: 1)
+            XCTAssertGreaterThan(surfaces[3].height, icon.height)
             XCTAssertGreaterThan(split.width, EControlTheme.standard.iconSide)
             XCTAssertGreaterThan(split.height, icon.height)
             for rect in surfaces.prefix(4) {
                 XCTAssertEqual(rect.midY, menu.midY, accuracy: 1)
             }
-            let title = surfaces.dropFirst(4).reduce(CGRect.null) { $0.union($1) }
-            XCTAssertLessThan(title.height, EControlTheme.standard.iconSide)
-            XCTAssertGreaterThan(title.width, icon.width)
+            XCTAssertGreaterThan(surfaces[3].width, EControlTheme.standard.iconSide)
         }
         // 透明按钮的着色像素只覆盖字形；独立测量宿主布局以验证完整按钮尺寸。
         XCTAssertEqual(standardSurfaces[0].height, EControlTheme.standard.iconGlyph, accuracy: 1)
@@ -148,6 +145,12 @@ final class MacControlHostTests: XCTestCase {
         XCTAssertGreaterThan(largeSurfaces[2].height, smallSurfaces[2].height)
         XCTAssertGreaterThan(largeSurfaces[2].minX - largeSurfaces[1].maxX,
                              standardSurfaces[2].minX - standardSurfaces[1].maxX)
+    }
+
+    func testDefaultTextButtonMatchesNativeButtonSize() {
+        let title = LocalizedStringResource("Refresh")
+        let native = Button {} label: { Text(title).font(EControlTheme.standard.typography.body) }
+        XCTAssertEqual(measure(EButton(title) {}, width: nil), measure(native, width: nil))
     }
 
     func testBusySystemImageButtonKeepsItsIntrinsicSize() {

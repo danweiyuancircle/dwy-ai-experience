@@ -21,7 +21,7 @@ public struct EIcon: View {
     }
 }
 
-/// 通用 Mac 操作按钮。原生 Button 保留键盘、角色及辅助功能行为。
+/// 文字和图文操作默认沿用所在容器的按钮样式。内容区普通纯图标按钮仅在悬停时显示中性底色。
 ///
 /// 两种忙碌来源：传 `async` 动作时由按钮代管执行状态，执行中忽略重复点击、离开界面时发出取消；
 /// 多个入口共享同一状态时传 `isBusy`。两者任一为真都会转圈并禁用。失败反馈由动作自己处理。
@@ -50,7 +50,7 @@ public struct EButton<Label: View>: View {
 
     /// 自定义标签可放 SF Symbol、资源图片或进度文案；图标独占时须提供可访问名称。
     public init(
-        emphasis: EButtonEmphasis = .plain,
+        emphasis: EButtonEmphasis = .secondary,
         role: ButtonRole? = nil,
         isBusy: Bool = false,
         action: @escaping () -> Void,
@@ -61,7 +61,7 @@ public struct EButton<Label: View>: View {
 
     /// 异步动作由按钮代管忙碌态；动作应在内部处理失败并响应取消。
     public init(
-        emphasis: EButtonEmphasis = .plain,
+        emphasis: EButtonEmphasis = .secondary,
         role: ButtonRole? = nil,
         isBusy: Bool = false,
         action: @escaping @MainActor () async -> Void,
@@ -73,7 +73,7 @@ public struct EButton<Label: View>: View {
     /// 文字按钮；title 由调用方本地化，组件不绑定应用的本地化单例。
     public init(
         _ title: LocalizedStringResource,
-        emphasis: EButtonEmphasis = .plain,
+        emphasis: EButtonEmphasis = .secondary,
         role: ButtonRole? = nil,
         isBusy: Bool = false,
         action: @escaping () -> Void
@@ -84,7 +84,7 @@ public struct EButton<Label: View>: View {
     /// 异步文字按钮。
     public init(
         _ title: LocalizedStringResource,
-        emphasis: EButtonEmphasis = .plain,
+        emphasis: EButtonEmphasis = .secondary,
         role: ButtonRole? = nil,
         isBusy: Bool = false,
         action: @escaping @MainActor () async -> Void
@@ -93,7 +93,7 @@ public struct EButton<Label: View>: View {
     }
 
     /// 自定义图片与标题共用同一个按钮。iconOnly 隐藏标题时仍保留辅助功能名称。
-    public init(_ title: Text, iconOnly: Bool, emphasis: EButtonEmphasis = .plain,
+    public init(_ title: Text, iconOnly: Bool, emphasis: EButtonEmphasis = .secondary,
                 role: ButtonRole? = nil, isBusy: Bool = false, action: @escaping () -> Void,
                 @ViewBuilder icon: () -> Label) {
         self.init(emphasis: emphasis, role: role, isBusy: isBusy, action: .sync(action),
@@ -101,7 +101,7 @@ public struct EButton<Label: View>: View {
     }
 
     /// 自定义图片与标题共用同一个按钮。iconOnly 隐藏标题时仍保留辅助功能名称。
-    public init(_ title: Text, iconOnly: Bool, emphasis: EButtonEmphasis = .plain,
+    public init(_ title: Text, iconOnly: Bool, emphasis: EButtonEmphasis = .secondary,
                 role: ButtonRole? = nil, isBusy: Bool = false, action: @escaping @MainActor () async -> Void,
                 @ViewBuilder icon: () -> Label) {
         self.init(emphasis: emphasis, role: role, isBusy: isBusy, action: .async(action),
@@ -111,6 +111,7 @@ public struct EButton<Label: View>: View {
     public var body: some View {
         let busy = isBusy || task.isRunning
         control(busy: busy)
+            .modifier(EActionSelection(radius: theme.fieldRadius))
             .tint(tint)
             .disabled(busy)
             .onDisappear { task.cancel() }
@@ -125,6 +126,7 @@ public struct EButton<Label: View>: View {
                     .scaledToFit()
                     .frame(width: glyph, height: glyph)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .contentShape(Rectangle())
                     .opacity(busy ? 0 : 1)
                     .overlay { if busy { busyIndicator } }
             }
@@ -171,50 +173,33 @@ public struct EButton<Label: View>: View {
     }
 }
 
+struct EActionSelection: ViewModifier {
+    @Environment(\.eActionIsSelected) private var selected
+    @Environment(\.eControlTheme) private var theme
+    let radius: CGFloat
+
+    func body(content: Content) -> some View {
+        content.background {
+            if selected {
+                RoundedRectangle(cornerRadius: radius).fill(theme.accent.opacity(0.14))
+            }
+        }
+    }
+}
+
 public extension EButton where Label == EIcon {
     /// 默认显示图标和文字。iconOnly 保留本地化名称，忙碌时进度占用原图标位置。
-    init(_ title: LocalizedStringResource, systemImage: String, iconOnly: Bool = false, emphasis: EButtonEmphasis = .plain,
+    init(_ title: LocalizedStringResource, systemImage: String, iconOnly: Bool = false, emphasis: EButtonEmphasis = .secondary,
          role: ButtonRole? = nil, isBusy: Bool = false, action: @escaping () -> Void) {
         self.init(emphasis: emphasis, role: role, isBusy: isBusy, action: .sync(action),
                   label: .image(title: Text(title), icon: EIcon(systemName: systemImage), iconOnly: iconOnly))
     }
 
     /// 异步按钮与同步按钮共用图标布局，执行期间禁止重复点击。
-    init(_ title: LocalizedStringResource, systemImage: String, iconOnly: Bool = false, emphasis: EButtonEmphasis = .plain,
+    init(_ title: LocalizedStringResource, systemImage: String, iconOnly: Bool = false, emphasis: EButtonEmphasis = .secondary,
          role: ButtonRole? = nil, isBusy: Bool = false, action: @escaping @MainActor () async -> Void) {
         self.init(emphasis: emphasis, role: role, isBusy: isBusy, action: .async(action),
                   label: .image(title: Text(title), icon: EIcon(systemName: systemImage), iconOnly: iconOnly))
-    }
-}
-
-/// 普通按钮和菜单共用命中形状。原生 Button 负责键盘激活与焦点环。
-struct EActionButtonStyle: ButtonStyle {
-    enum Layout { case label, icon, card, settingsRow }
-    @Environment(\.eControlTheme) private var theme
-    @Environment(\.isEnabled) private var enabled
-    @Environment(\.eActionIsSelected) private var selected
-    @State private var hovered = false
-    let layout: Layout
-
-    func makeBody(configuration: Configuration) -> some View {
-        let shape = RoundedRectangle(cornerRadius: layout == .card ? theme.cardRadius : theme.fieldRadius)
-        configuration.label
-            .foregroundStyle(configuration.role == .destructive ? theme.colors.danger : (selected ? theme.accent : Color.primary))
-            .padding(.horizontal, layout == .label ? theme.spacing.controlGroup : 0)
-            .frame(minHeight: layout == .label ? theme.iconSide : nil)
-            .contentShape(shape)
-            .background {
-                if enabled && configuration.isPressed {
-                    shape.fill(theme.colors.hover)
-                        .overlay { shape.fill(.primary.opacity(0.06)) }
-                } else if selected {
-                    shape.fill(theme.accent.opacity(enabled && hovered ? 0.20 : 0.14))
-                } else if enabled && hovered {
-                    shape.fill(theme.accent.opacity(0.10))
-                }
-            }
-            .opacity(enabled ? 1 : 0.45)
-            .onHover { hovered = $0 }
     }
 }
 
@@ -240,6 +225,9 @@ struct EButtonChrome: ViewModifier {
     @Environment(\.eControlPlacement) private var placement
     @Environment(\.eControlTheme) private var theme
     let emphasis: EButtonEmphasis
+    @Environment(\.isEnabled) private var enabled
+    @Environment(\.eActionIsSelected) private var selected
+    @State private var hovered = false
     var iconOnly = false
 
     @ViewBuilder
@@ -253,13 +241,18 @@ struct EButtonChrome: ViewModifier {
 
     @ViewBuilder private func styled(_ content: Content) -> some View {
         switch (placement, emphasis) {
-        case (_, .plain): content.buttonStyle(EActionButtonStyle(layout: iconOnly ? .icon : .label))
+        case (.content, .secondary) where iconOnly:
+            content.buttonStyle(.plain)
+                .background {
+                    if enabled && hovered && !selected {
+                        RoundedRectangle(cornerRadius: theme.fieldRadius).fill(theme.colors.hover)
+                    }
+                }
+                .onHover { hovered = $0 }
         case (.floating, .primary): content.buttonStyle(.glassProminent)
         case (.floating, .secondary): content.buttonStyle(.glass)
         case (_, .primary): content.buttonStyle(.borderedProminent)
-        case (.toolbar, .secondary): content.buttonStyle(.borderless)
-        // 内容区普通按钮不套样式，交给系统默认按钮外观。
-        case (.content, .secondary): content
+        case (.toolbar, .secondary), (.content, .secondary): content
         }
     }
 }

@@ -25,6 +25,19 @@ Apple App Kit（统一公开仓库中的 Apple 产品）版本记录。
 
 ---
 
+## 0.38.0 - 2026-12-16
+
+- macOS 文字和图文 `EButton` 默认使用系统次要操作样式。破坏性变更：macOS 移除 `EButtonEmphasis.plain`，原调用删除 `emphasis: .plain` 即可。内容区普通纯图标按钮和纯图标菜单默认透明，悬停显示中性灰底。可点击卡片和设置行保留完整命中区域，悬停和按下反馈交给系统。
+
+### 兼容性
+
+- macOS 的 EButton 和 EShareButton 使用 primary 或 secondary，普通操作省略 emphasis。iOS 保留 plain。
+- 未变更持久化键、交易存储或试用数据。
+- 最低 macOS 26.0（Apple Silicon）、iOS 和 iPadOS 26.0，权限不变。
+- 接入方需移除 macOS 的 plain 参数，检查原先无底色按钮的布局。星标示例使用独立的原生 Toggle。
+
+Skill 同步检查：更新 `dwy-cli/templates/ai-tools/skills/Apple/dwy-apple-appkit/SKILL.md`、`dwy-cli/templates/ai-tools/skills/Apple/dwy-macos-development/SKILL.md` 以及 dwy-cli/templates/ai-tools/skills/Apple/dwy-macos-development/references/design-system.md 和 dwy-cli/templates/ai-tools/skills/Apple/dwy-ios-development/references/design-system.md。iOS 行为不变。
+
 ## 0.37.0 - 2026-12-16
 
 - 通过 EPurchaseConfiguration 配置买断和可选月付、年付。统一商品加载、购买、恢复、续订、到期和退款处理，隔离单笔验签失败。
@@ -216,7 +229,15 @@ Skill 同步检查：已更新 `dwy-cli/templates/ai-tools/skills/Apple/dwy-appl
 - `ESwipeAction` 让滑动删除使用主题危险色，危险角色优先于可选的状态色。
 - 增加 iOS `EBlockingProgressOverlay`，统一居中展示转圈或进度条及可选的取消按钮。`ETaskProgress` 的行内布局仍为默认。
 - iOS Playground 可预览阻断进度、菜单项和滑动操作，并补齐现有视频播放器示例。新应用模板精确依赖 0.27.0。
-- Skill 同步检查：更新 `dwy-cli/templates/ai-tools/skills/Apple/dwy-apple-appkit/SKILL.md` 和 `apple/Docs/UI_FOUNDATION_IMPLEMENTATION.md`。
+
+### 兼容性
+
+- macOS 的 EButton 和 EShareButton 使用 primary 或 secondary，普通操作省略 emphasis。iOS 保留 plain。
+- 未变更持久化键、交易存储或试用数据。
+- 最低 macOS 26.0（Apple Silicon）、iOS 和 iPadOS 26.0，权限不变。
+- 接入方需移除 macOS 的 plain 参数，检查原先无底色按钮的布局。星标示例使用独立的原生 Toggle。
+
+Skill 同步检查：更新 `dwy-cli/templates/ai-tools/skills/Apple/dwy-apple-appkit/SKILL.md` 和 `apple/Docs/UI_FOUNDATION_IMPLEMENTATION.md`。
 
 ### 兼容性
 
@@ -231,7 +252,15 @@ Skill 同步检查：已更新 `dwy-cli/templates/ai-tools/skills/Apple/dwy-appl
 
 - macOS 帮助中心的网页文档改由系统浏览器打开，并移除内置 WebKit 阅读视图及相关资源。FAQ 仍可直接在帮助中心展开。
 - 新应用模板精确依赖 0.26.0。
-- Skill 同步检查：更新 `dwy-cli/templates/ai-tools/skills/Apple/dwy-apple-appkit/SKILL.md` 的帮助链接行为，并同步 `apple/Docs/Mac-Business-Kit.md`。
+
+### 兼容性
+
+- macOS 的 EButton 和 EShareButton 使用 primary 或 secondary，普通操作省略 emphasis。iOS 保留 plain。
+- 未变更持久化键、交易存储或试用数据。
+- 最低 macOS 26.0（Apple Silicon）、iOS 和 iPadOS 26.0，权限不变。
+- 接入方需移除 macOS 的 plain 参数，检查原先无底色按钮的布局。星标示例使用独立的原生 Toggle。
+
+Skill 同步检查：更新 `dwy-cli/templates/ai-tools/skills/Apple/dwy-apple-appkit/SKILL.md` 的帮助链接行为，并同步 `apple/Docs/Mac-Business-Kit.md`。
 
 ### 兼容性
 
@@ -248,7 +277,15 @@ Skill 同步检查：已更新 `dwy-cli/templates/ai-tools/skills/Apple/dwy-appl
 
 - macOS 新增 `EAppKitMenu`，统一构造带系统图标、快捷键和 AppKit 动作目标的原生菜单。支持复制既有系统菜单并追加操作。
 - 新应用模板精确依赖 0.25.0。
-- Skill 同步检查：更新 `dwy-cli/templates/ai-tools/skills/Apple/dwy-apple-appkit/SKILL.md`，明确原生菜单入口和动作目标的生命周期。
+
+### 兼容性
+
+- macOS 的 EButton 和 EShareButton 使用 primary 或 secondary，普通操作省略 emphasis。iOS 保留 plain。
+- 未变更持久化键、交易存储或试用数据。
+- 最低 macOS 26.0（Apple Silicon）、iOS 和 iPadOS 26.0，权限不变。
+- 接入方需移除 macOS 的 plain 参数，检查原先无底色按钮的布局。星标示例使用独立的原生 Toggle。
+
+Skill 同步检查：更新 `dwy-cli/templates/ai-tools/skills/Apple/dwy-apple-appkit/SKILL.md`，明确原生菜单入口和动作目标的生命周期。
 
 ### 兼容性
 
@@ -267,7 +304,15 @@ Skill 同步检查：已更新 `dwy-cli/templates/ai-tools/skills/Apple/dwy-appl
 - 双端补充弹出层、右键菜单、文件导入导出及系统布局入口。iOS 补充全屏呈现、原生文件分享和系统视频播放器。
 - macOS 文件对话框覆盖可取消的目录选择、同时选择文件或目录以及保存位置。共享文件操作和应用可通过同一组件呈现系统分享面板。原生字段编辑器由标准输入和复合输入共用。
 - 新应用模板精确依赖 0.24.0。
-- Skill 同步检查：更新 `dwy-cli/templates/ai-tools/skills/Apple/dwy-apple-appkit/SKILL.md`，明确通用组件缺口应补入 AppleAppKit，组合优先使用已有 `E` 组件。
+
+### 兼容性
+
+- macOS 的 EButton 和 EShareButton 使用 primary 或 secondary，普通操作省略 emphasis。iOS 保留 plain。
+- 未变更持久化键、交易存储或试用数据。
+- 最低 macOS 26.0（Apple Silicon）、iOS 和 iPadOS 26.0，权限不变。
+- 接入方需移除 macOS 的 plain 参数，检查原先无底色按钮的布局。星标示例使用独立的原生 Toggle。
+
+Skill 同步检查：更新 `dwy-cli/templates/ai-tools/skills/Apple/dwy-apple-appkit/SKILL.md`，明确通用组件缺口应补入 AppleAppKit，组合优先使用已有 `E` 组件。
 
 ### 兼容性
 
@@ -302,7 +347,15 @@ Skill 同步检查：已更新 `dwy-cli/templates/ai-tools/skills/Apple/dwy-appl
 - 双端 `ETextField` 新增 `axis: .vertical`，复用标准字段外观和原生多行输入。macOS `EFileDialog.chooseFiles` 支持多选及文件类型过滤，取消返回空数组。
 - macOS `EPicker` 支持系统内联和单选按钮呈现。
 - 新项目模板精确依赖 0.23.0。
-- Skill 同步检查：更新 `dwy-cli/templates/ai-tools/skills/Apple/dwy-apple-appkit/SKILL.md` 和双平台 `references/design-system.md`。页面直接使用可用的 `E` 组件，缺少组合时先复用现有 `E`，确有行为缺口时在组件内部封装原生能力。
+
+### 兼容性
+
+- macOS 的 EButton 和 EShareButton 使用 primary 或 secondary，普通操作省略 emphasis。iOS 保留 plain。
+- 未变更持久化键、交易存储或试用数据。
+- 最低 macOS 26.0（Apple Silicon）、iOS 和 iPadOS 26.0，权限不变。
+- 接入方需移除 macOS 的 plain 参数，检查原先无底色按钮的布局。星标示例使用独立的原生 Toggle。
+
+Skill 同步检查：更新 `dwy-cli/templates/ai-tools/skills/Apple/dwy-apple-appkit/SKILL.md` 和双平台 `references/design-system.md`。页面直接使用可用的 `E` 组件，缺少组合时先复用现有 `E`，确有行为缺口时在组件内部封装原生能力。
 
 ### 兼容性
 

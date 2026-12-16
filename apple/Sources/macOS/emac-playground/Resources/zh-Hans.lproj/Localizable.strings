@@ -25,6 +25,7 @@
 "Copy Swift example" = "复制 Swift 示例";
 "Could not write to the clipboard" = "无法写入剪贴板";
 "Custom icon" = "自定义图标";
+"Favorite" = "收藏";
 "Dark" = "深色";
 "EMacUI · %@" = "EMacUI · %@";
 "Destructive action" = "危险操作";
@@ -69,7 +70,6 @@
 "On" = "开启";
 "Original text" = "原文";
 "Password" = "密码";
-"Plain action" = "低优先级操作";
 "Preparing" = "准备中";
 "Primary action" = "主要操作";
 "Project compositions" = "项目业务组合";

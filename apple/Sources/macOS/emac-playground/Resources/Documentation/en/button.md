@@ -10,7 +10,7 @@ Trigger an explicit action with native primary, secondary, plain, destructive, b
 
 ## Capabilities
 - Label — pass a title for text, add systemImage for an icon and text, or set iconOnly to true to show only the icon. The title remains the accessibility name and tooltip.
-- Emphasis — primary is the only filled accent. Secondary keeps the system default. Plain is borderless. Floating placement uses glass.
+- Emphasis — text and labeled buttons default to secondary and follow the system style. Use primary for the main action. Standard icon-only content buttons are transparent until hovered, when they show a neutral gray background. The star is an independent native Toggle.
 - Role — ButtonRole.destructive switches the tint to the danger color.
 - Busy — shows a small spinner and disables this button. For a systemImage button, the spinner replaces the icon and keeps the button size stable.
 - Async action — pass an async closure and the button spins, ignores repeated clicks and recovers when the action returns.

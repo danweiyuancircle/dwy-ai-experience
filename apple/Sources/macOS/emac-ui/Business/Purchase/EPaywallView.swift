@@ -159,7 +159,7 @@ private struct EPaywallContent<Summary: View, Details: View>: View {
             }
             if let plan, plan.billing == .monthly || plan.billing == .annual,
                let text = configuration.subscriptionDetails {
-                EButton(emphasis: .plain) { showsSubscriptionDetails = true } label: {
+                EButton { showsSubscriptionDetails = true } label: {
                     Text("Subscription details", tableName: "Purchase", bundle: .module)
                 }
                 .popover(isPresented: $showsSubscriptionDetails) {
@@ -292,7 +292,7 @@ private struct EPaywallContent<Summary: View, Details: View>: View {
     }
 
     private var retryButton: some View {
-        EButton(emphasis: .plain) {
+        EButton {
             Task { await flow.load(store: store) }
         } label: {
             Text("Retry loading products", tableName: "Purchase", bundle: .module)
@@ -344,7 +344,7 @@ private struct EPaywallContent<Summary: View, Details: View>: View {
     }
 
     private var restoreButton: some View {
-        EButton(emphasis: .plain, isBusy: flow.operation == .restoring) {
+        EButton(isBusy: flow.operation == .restoring) {
             let requestSession = session
             Task {
                 guard flow.isCurrent(requestSession) else { return }

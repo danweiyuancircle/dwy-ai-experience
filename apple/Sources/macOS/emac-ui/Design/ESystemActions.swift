@@ -47,7 +47,7 @@ public struct EShareButton<Item: Transferable>: View {
     private let emphasis: EButtonEmphasis
 
     /// preview 是分享面板里显示的内容名称。
-    public init(_ title: LocalizedStringResource, item: Item, preview: String, emphasis: EButtonEmphasis = .plain) {
+    public init(_ title: LocalizedStringResource, item: Item, preview: String, emphasis: EButtonEmphasis = .secondary) {
         self.title = title
         self.item = item
         self.preview = SharePreview(preview)
@@ -60,20 +60,20 @@ public struct EShareButton<Item: Transferable>: View {
                 .font(theme.typography.body)
         }
         .modifier(EButtonChrome(emphasis: emphasis))
-        .tint(theme.accent)
+        .tint(emphasis == .primary ? theme.accent : nil)
     }
 }
 
 public extension EShareButton where Item == URL {
     /// 分享链接或已存在的本地文件；文件须保持可读到分享完成。
-    init(_ title: LocalizedStringResource, url: URL, emphasis: EButtonEmphasis = .plain) {
+    init(_ title: LocalizedStringResource, url: URL, emphasis: EButtonEmphasis = .secondary) {
         self.init(title, item: url, preview: url.isFileURL ? url.lastPathComponent : url.absoluteString, emphasis: emphasis)
     }
 }
 
 public extension EShareButton where Item == ESharedFile {
     /// 用户选择分享目标后才生成文件内容。
-    init(_ title: LocalizedStringResource, file: ESharedFile, emphasis: EButtonEmphasis = .plain) {
+    init(_ title: LocalizedStringResource, file: ESharedFile, emphasis: EButtonEmphasis = .secondary) {
         self.init(title, item: file, preview: file.fileName, emphasis: emphasis)
     }
 }

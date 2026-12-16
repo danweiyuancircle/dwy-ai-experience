@@ -47,11 +47,11 @@
 
 ## 2. 操作按钮与图标按钮
 
-普通操作默认透明。执行操作统一用 `EButton`，默认显示文字，传 `systemImage` 显示图文，再传 `iconOnly: true` 仅显示图标，弹出操作菜单用 `EMenu`。按钮和纯图标菜单共享圆角矩形反馈。macOS 和 iOS 的文字菜单与下拉式 `EPicker` 统一使用单向下箭头。选项逐项设置与绑定类型一致的 `tag`。iOS 自定义复合标签自行布局指示器，纯图标菜单无需添加箭头。macOS 悬停浅亮、按下加深，iOS 触控区域至少 44 × 44 pt。持续选中使用 `.eActionSelected(_:)`，业务层无需指定位置、底色或按压样式。
+执行操作统一用 `EButton`，默认显示文字，传 `systemImage` 显示图文，再传 `iconOnly: true` 仅显示图标，弹出操作菜单用 `EMenu`。macOS 文字和图文按钮使用系统按钮背景。内容区普通纯图标按钮和纯图标菜单默认透明，悬停显示中性灰底。iOS 普通操作默认透明。macOS 和 iOS 的文字菜单与下拉式 `EPicker` 统一使用单向下箭头。选项逐项设置与绑定类型一致的 `tag`。iOS 自定义复合标签自行布局指示器，纯图标菜单无需添加箭头。macOS 其余悬停、按下和焦点反馈由系统处理，iOS 触控区域至少 44 × 44 pt。持续选中使用 `.eActionSelected(_:)`，业务层无需指定位置、底色或按压样式。
 
 **结构**：可本地化 Label（文字、SF Symbol 或调用方图片）、可选进度展示、原生 Button。Pro 锁标和购买判断仍由产品组合。
 
-**变体**：primary / secondary / plain；危险动作通过原生 destructive role，不增加一套颜色枚举。默认 plain；文字自然宽度。iOS 表单主动作可由明确组合层铺满，Mac 默认 hug 标题。
+**变体**：primary / secondary / plain；危险动作通过原生 destructive role，不增加一套颜色枚举。macOS 默认 secondary，iOS 默认 plain，文字自然宽度。iOS 表单主动作可由明确组合层铺满，Mac 默认 hug 标题。
 
 **几何与外观**：引用 size.iconHit / action、typography.body、spacing.controlGroup；图标只引用 glyph 规格，实际命中按外部边界验证。iOS 主次操作默认按平台使用玻璃，macOS 内容区使用标准控件，浮动操作用适用玻璃样式，系统 toolbar 避免再叠一层玻璃。
 
@@ -72,7 +72,7 @@
 
 **结构**：明确触发 Label + 原生 Menu 内容 builder。菜单内使用原生 Button、Section、Divider、Toggle/子菜单，保留原生角色和当前值语义。
 
-**默认**：普通菜单与按钮共享 plain 样式。纯图标菜单传入本地化标题和 systemImage。macOS 同时提供 primaryAction 时保留系统拆分区域和箭头。
+**默认**：macOS 文字菜单使用系统菜单样式，iOS 普通菜单使用 plain。纯图标菜单传入本地化标题和 systemImage。macOS 同时提供 primaryAction 时保留系统拆分区域和箭头。
 
 **事件**：打开菜单不执行选项动作，只有有效选择才调用对应动作；取消不调用动作。菜单项禁用继续保留禁用语义。菜单不持有应用路由或设备会话。
 

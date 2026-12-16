@@ -64,7 +64,7 @@ public struct EMenu<Label: View, Content: View>: View {
             let side = placement == .content ? theme.iconSide : theme.chromeIconSide
             menu.menuStyle(.button)
                 .menuIndicator(.hidden)
-                .modifier(EButtonChrome(emphasis: .plain, iconOnly: true))
+                .modifier(EButtonChrome(emphasis: .secondary, iconOnly: true))
                 .frame(width: side, height: side)
         } else {
             // 自定义按钮样式会吞掉原生菜单指示器，文字触发器保留系统外观。
