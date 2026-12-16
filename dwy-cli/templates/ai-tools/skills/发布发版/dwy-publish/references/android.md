@@ -24,6 +24,8 @@
 - `github-action` → 引 `../dwy-github-action-publish`（先过通用检查）
 - `local` → 缓存的本地构建/发布命令
 
+按用户授权和实际分发渠道判定正式交付。仅构建、签名或验证 Release APK 不等于生产发布，预览和联调渠道使用普通标签。
+
 ## changelog / tag / 安全检查 / 监控
 
 - changelog → `changelog.md`（使用该工程既有路径和格式）
