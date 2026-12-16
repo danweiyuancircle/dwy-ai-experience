@@ -57,6 +57,23 @@ async function fixture(t) {
     selected: { skills: [{ name: 'sample' }], rules: [{ name: 'sample.md' }], hooks: [] } }
 }
 
+test('再次同步只按 Enter 即保留本范围曾同步的平台，全局与项目互不串选', async t => {
+  const opts = await fixture(t)
+  const sync = (scope, ...selectedPlatforms) => syncAll({ ...opts, scope, selectedPlatforms, contentTypes: ['skills'] })
+  await sync('global', 'opencode')
+  await sync('global', 'claude')
+  await sync('project', 'antigravity')
+
+  for (const [scope, expected] of [['global', 'Codex、Claude Code、OpenCode'], ['project', 'Codex、Antigravity']]) {
+    // 子进程隔离终端输入，只给平台多选页发送一次回车。
+    const args = { ...opts, scope, selectedPlatforms: undefined, contentTypes: ['skills'] }
+    const output = execFileSync(process.execPath, ['--input-type=module', '-e',
+      "import { syncAll } from './src/sync-all.js'; await syncAll(JSON.parse(process.argv[1]))",
+      JSON.stringify(args)], { cwd: path.resolve(import.meta.dirname, '..'), input: '\r', encoding: 'utf8', timeout: 10000 })
+    assert.ok(output.includes(`平台：${expected}\n`), output)
+  }
+})
+
 test('Antigravity 仅同步 Skills，和 Codex 共用项目入口，独立继承全局配置', async t => {
   const opts = await fixture(t)
   const local = path.join(opts.projectDir, '.agents/skills/sample')
