@@ -19,6 +19,7 @@ extension IOSPlaygroundComponent {
                            "用原生层级、角色、忙碌和禁用语义触发明确操作。"),
                 capabilities: [
                     t("Use iconOnly: true to hide the title while keeping the accessible name.", "传入 iconOnly: true 隐藏标题并保留辅助功能名称。"),
+                    t("Outside navigation bars, text and icon-with-text labels are at least 80 pt wide.", "导航栏外，文字和图文按钮的标签最小宽度为 80 pt。"),
                     t("Emphasis: primary, secondary, plain.", "层级：primary、secondary、plain。"),
                     t("Native ButtonRole such as destructive uses the danger color.", "原生 ButtonRole（如 destructive）使用危险色。"),
                     t("isBusy blocks repeat taps and shows progress in place of a system image.",

@@ -8,7 +8,7 @@
 
 ## 已确认方向
 
-- 两套独立设计规范与平台组件：iOS / iPadOS 18+；macOS 26+、Apple Silicon。
+- 两套独立设计规范与平台组件：iOS / iPadOS 26+；macOS 26+、Apple Silicon。
 - 提炼 ADBox 已有组件，后续应用按产品消费 `EIOSUI` 或 `EMacUI`，不复制项目源码。
 - 平台间共用原生语义和已成立的基础能力，不强制共用布局、尺寸、动效或控件实现。
 - 两套规范分别见 `apple/Docs/IOS_DESIGN_SYSTEM.md`、`apple/Docs/MACOS_DESIGN_SYSTEM.md`。
@@ -18,13 +18,13 @@
 
 | 范围 | 本轮确认事实 |
 |---|---|
-| ADBox 配置 | `ios/Package.swift` 为 iOS 18 / macOS 26；Mac 目标 arm64 |
+| ADBox 配置 | `ios/Package.swift` 为 iOS 26 / macOS 26；Mac 目标 arm64 |
 | ADBox iOS 控件 | `ios/TVRemote/` 文本扫描约 224 处 Button、8 处 Menu、3 处 Picker、4 处 Toggle、22 处 TextField/SecureField 声明 |
 | ADBox Mac 控件 | `ios/Mac/` 文本扫描约 152 处 Button、7 处 Menu、8 处 Picker、11 处 Toggle、30 处 TextField/SecureField 声明 |
 | 统计限制 | 包含菜单项、组件内部、未发布入口与测试辅助代码；不是重复数量，不是需重写数量，不包含全部初始化语法 |
 | ADBox 本地组件 | `ios/Sources/Foundation/DesignKit/` 混有品牌色、双端令牌和 iOS 交互能力；Mac 另有 `ios/Mac/Chrome/` |
 | 基础库已有产品 | `EMacUI / EIOSUI`、`EIOSUI`、`EMacUI` 已存在；原平台 UI 模块主要负责主题管理 |
-| 当前工作区 | 两端首批组件、类型化主题与独立示例已写入；根清单、模板和 Apple CI 统一 iOS 18 / Mac 26 arm64；新 API 未发布 |
+| 当前工作区 | 两端首批组件、类型化主题与独立示例已写入；根清单、模板和本机验证统一 iOS 26 / Mac 26 arm64；新 API 未发布 |
 
 本文引用的 ADBox 路径均相对 ADBox 仓库根；基础库路径相对本仓库根。没有把 ADBox 源码放入本仓库依赖图。
 

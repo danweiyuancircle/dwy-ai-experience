@@ -8,13 +8,13 @@ import PackageDescription
 /// - EMacUI / EIOSUI：平台组件与业务组件，并转导出对应 Core。
 /// - 可选：ESync（依赖 GRDB）、ESocialSignIn*（第三方登录 SDK，每家一个）、EIOSPermission*（链接即需 Info.plist 用途说明）。
 ///
-/// 部署底线：iOS 18.0+，macOS 26.0+（Apple Silicon）。
+/// 部署底线：iOS 26.0+，macOS 26.0+（Apple Silicon）。
 /// SwiftPM 远程依赖要求保留仓库根入口；所有实现、模板和测试统一位于 apple/。
 let package = Package(
     name: "AppleAppKit",
     defaultLocalization: "en",
     platforms: [
-        .iOS(.v18),
+        .iOS("26.0"),
         .macOS("26.0"),
     ],
     products: [

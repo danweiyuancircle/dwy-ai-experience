@@ -14,7 +14,7 @@ public struct EPopover<Trigger: View, Content: View>: View {
     /// Uses local presentation state by default. Supply `isPresented` when the caller also opens
     /// or closes the popover. Call the trigger's `show` action to open it, and the content's
     /// `dismiss` action when a selection should close it. Use `.popover` for `compactAdaptation`
-    /// only when the content fits the compact layout. SwiftUI respects `arrowEdge` on iOS 18.1 and later.
+    /// only when the content fits the compact layout.
     public init(
         isPresented: Binding<Bool>? = nil,
         attachmentAnchor: PopoverAttachmentAnchor = .rect(.bounds),
@@ -43,7 +43,6 @@ public struct EPopover<Trigger: View, Content: View>: View {
 
 public extension EPopover where Trigger == EButton<EIcon> {
     /// Uses a themed icon button. `title` supplies its accessible name.
-    /// SwiftUI respects `arrowEdge` on iOS 18.1 and later.
     init(
         _ title: LocalizedStringResource,
         systemImage: String,

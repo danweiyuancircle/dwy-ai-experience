@@ -16,7 +16,7 @@
 - 每端 project.yml 仅收录本端源码，公共业务通过相对 path 的 package product 接入，不手工编译另一端或产品核心源码。
 - 业务 Platform 不建包时显式加入本端 sources；独立建包时由本端 Package.swift 定义 target，只通过 product 引用，禁止漏编译和重复编译。
 - 外部基础库使用已发布的精确版本。真正直接消费者可分别声明同一依赖，但约束和已有锁文件必须一致；不为版本去重增加转发层。
-- iOS/iPadOS 18+；macOS 26+、Apple Silicon arm64。新 API 保留最低系统的可用行为。
+- iOS/iPadOS 26+；macOS 26+、Apple Silicon arm64。新 API 保留最低系统的可用行为。
 
 ## 验证
 

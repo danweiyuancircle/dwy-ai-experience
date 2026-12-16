@@ -39,7 +39,7 @@ Feature 按业务域内聚，不直接访问另一 Feature 的内部页面、Vie
 - 本端 App sources 收录本端 App、Features、BusinessUI 与资源，不编译另一端或 packages 中的源码。公共实现通过 package product 连接。
 - 平台业务实现按需进入本端 Platform：不单独建 target 时显式加入本端 sources；独立建包时新增本端 Package.swift，指定源码 path、相对依赖共享核心并通过 product 引入，不能漏编译或重复编译。
 - 包资源使用所属 target bundle；共用资源有唯一来源和明确构建归属，不维护人工同步副本。
-- 新应用 iOS/iPadOS 18+、macOS 26+ 与 arm64。已有项目迁移不改数据路径、偏好 key、账号与同步语义，不批量升级依赖。
+- 新应用 iOS/iPadOS 26+、macOS 26+ 与 arm64。已有项目迁移不改数据路径、偏好 key、账号与同步语义，不批量升级依赖。
 
 ## 检查与扩展
 

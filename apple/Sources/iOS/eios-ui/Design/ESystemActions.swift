@@ -41,8 +41,6 @@ public struct ECopyButton: View {
 /// 系统分享菜单。直接使用 ShareLink，隔空投送、邮件和已安装的分享扩展由系统提供。
 /// 内容需要延迟生成时传 ESharedFile；“存储到文件”是系统分享面板里的一项，不单独提供。
 public struct EShareButton<Item: Transferable>: View {
-    @Environment(\.eControlTheme) private var theme
-    @Environment(\.eActionGroupExpandsButtons) private var expands
     private let title: LocalizedStringResource
     private let item: Item
     private let preview: SharePreview<Never, Never>
@@ -59,9 +57,7 @@ public struct EShareButton<Item: Transferable>: View {
     public var body: some View {
         ShareLink(item: item, preview: preview) {
             Label { Text(title) } icon: { EIcon(systemName: "square.and.arrow.up") }
-                .frame(maxWidth: expands ? .infinity : nil)
-                .frame(minHeight: theme.size.actionHeight)
-                .font(theme.typography.body)
+                .modifier(EActionLabelLayout())
         }
         .modifier(EActionStyle(emphasis: emphasis, role: nil))
     }

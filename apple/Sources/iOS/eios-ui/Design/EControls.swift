@@ -12,7 +12,6 @@ public struct EButton<Label: View>: View {
         case image(title: Text, icon: Label, iconOnly: Bool)
     }
 
-    @Environment(\.eActionGroupExpandsButtons) private var expands
     @Environment(\.eControlTheme) private var theme
     @State private var task = EActionTask()
     private let emphasis: EButtonEmphasis
@@ -88,9 +87,7 @@ public struct EButton<Label: View>: View {
         } else {
             Button(role: role) { action.perform(with: task) } label: {
                 buttonLabel(busy: busy)
-                    .frame(maxWidth: expands ? .infinity : nil)
-                    .frame(minHeight: theme.size.actionHeight)
-                    .font(theme.typography.body)
+                    .modifier(EActionLabelLayout())
             }
             .modifier(EActionStyle(emphasis: emphasis, role: role))
         }
@@ -114,6 +111,20 @@ public struct EButton<Label: View>: View {
                 label
             }
         }
+    }
+}
+
+/// 在系统材质计算尺寸前给文字留出横向空间，避免双字按钮变圆。纯图标走 EIconSlotLayout。
+struct EActionLabelLayout: ViewModifier {
+    @Environment(\.eControlTheme) private var theme
+    @Environment(\.eControlPlacement) private var placement
+    @Environment(\.eActionGroupExpandsButtons) private var expands
+
+    func body(content: Content) -> some View {
+        content
+            .frame(minWidth: placement == .navigation ? nil : 80,
+                   maxWidth: expands ? .infinity : nil, minHeight: theme.size.actionHeight)
+            .font(theme.typography.body)
     }
 }
 
@@ -156,7 +167,7 @@ struct EActionStyle: ViewModifier {
             button
         } else if emphasis == .plain {
             button.buttonStyle(EActionButtonStyle(tint: tint))
-        } else if #available(iOS 26, *), placement.usesGlass(for: emphasis), !reduceTransparency {
+        } else if placement.usesGlass(for: emphasis), !reduceTransparency {
             if emphasis == .primary {
                 button.buttonStyle(.glassProminent).tint(tint)
             } else {

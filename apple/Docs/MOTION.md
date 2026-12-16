@@ -1,6 +1,6 @@
 # 原生 SwiftUI 动效
 
-动效入口属于 `EMacUI / EIOSUI`，支持 iOS 18+、macOS 26+，不需要第三方动画库。消费方链接 `EMacUI / EIOSUI` 后 `import EMacUI / EIOSUI` 即可使用。
+动效入口属于 `EMacUI / EIOSUI`，支持 iOS 26+、macOS 26+，不需要第三方动画库。消费方链接 `EMacUI / EIOSUI` 后 `import EMacUI / EIOSUI` 即可使用。
 
 ```swift
 import SwiftUI

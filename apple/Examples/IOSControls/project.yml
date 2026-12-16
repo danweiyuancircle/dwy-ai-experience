@@ -1,7 +1,7 @@
 name: IOSControls
 options:
   deploymentTarget:
-    iOS: '18.0'
+    iOS: '26.0'
 packages:
   AppleAppKit:
     path: ../../..

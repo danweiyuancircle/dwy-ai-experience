@@ -37,7 +37,7 @@ MyApp/
 
 | 平台 | 最低版本 |
 |------|----------|
-| iOS | **18.0+** |
+| iOS | **26.0+** |
 | macOS | **26.0+**（Apple Silicon arm64） |
 
 统一最低支持与逐版本适配、SDK 编译 / 自动化 / 实际交互边界见 [apple/Docs/PLATFORM_COMPATIBILITY.md](Docs/PLATFORM_COMPATIBILITY.md)；适配系统 27 不表示提高最低版本或全量验收通过。
@@ -83,7 +83,7 @@ apple/scripts/new-app.sh
 
 所有 iOS/macOS 实现与配套文件统一在 `apple/`；认证代码不再分散在 `modules/auth/`。仓库根 `Package.swift` / `Package.resolved` 保留为远程 SwiftPM 的包入口与依赖锁文件，所有 target 均指向 `apple/`。产品划分见下方“产品”一节。
 
-iOS 与 macOS 分别维护设计规范及平台组件，双端抽取方案见 [apple/Docs/DESIGN_SYSTEMS.md](Docs/DESIGN_SYSTEMS.md)、[apple/Docs/IOS_DESIGN_SYSTEM.md](Docs/IOS_DESIGN_SYSTEM.md) 和 [apple/Docs/MACOS_DESIGN_SYSTEM.md](Docs/MACOS_DESIGN_SYSTEM.md)。根清单与 iOS 模板均支持 iOS 18+。
+iOS 与 macOS 分别维护设计规范及平台组件，双端抽取方案见 [apple/Docs/DESIGN_SYSTEMS.md](Docs/DESIGN_SYSTEMS.md)、[apple/Docs/IOS_DESIGN_SYSTEM.md](Docs/IOS_DESIGN_SYSTEM.md) 和 [apple/Docs/MACOS_DESIGN_SYSTEM.md](Docs/MACOS_DESIGN_SYSTEM.md)。根清单与 iOS 模板均支持 iOS 26+。
 
 专业 UI 基础库的完整范围见 [apple/Docs/UI_FOUNDATION_PLAN.md](Docs/UI_FOUNDATION_PLAN.md)，包含 [全局设计 tokens](Docs/DESIGN_TOKENS.md)、[配置与使用规则](Docs/DESIGN_CONFIGURATION.md)、通用组合、可选业务组件及新项目接入验收；这些方案内容尚未全部实现或发布。
 

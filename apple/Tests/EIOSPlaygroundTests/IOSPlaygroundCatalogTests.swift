@@ -25,7 +25,7 @@ final class IOSPlaygroundCatalogTests: XCTestCase {
         for component in components {
             XCTAssertTrue(component.id.hasPrefix("designkit.ios."), component.id)
             XCTAssertEqual(component.module, "EIOSUI")
-            XCTAssertEqual(component.minimumOS, "iOS 18.0")
+            XCTAssertEqual(component.minimumOS, "iOS 26.0")
             XCTAssertTrue(component.symbol.hasPrefix("E") || component.symbol == "eAlert")
             XCTAssertEqual(component.fixtureName, String(component.symbol.dropFirst()) + "Example")
         }

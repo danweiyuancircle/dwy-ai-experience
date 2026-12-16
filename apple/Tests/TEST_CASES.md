@@ -10,7 +10,7 @@
 
 `EIOSCoreTests` 的 5 项测试在 iOS Simulator 验证按需产品可导入、范围 id 不混用、缺失用途文案先报错、生物识别拒绝空白 reason、provisional 通知可显式升级，以及 whenInUse 到 always 升级在授权不变时不永久等待。定位 manager 与文案校验注入测试实现，不实际触发授权。
 
-根目录执行 `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer swift test --filter Permission`；iOS 需在包含权限测试的 Xcode scheme 中运行 `ESharedCoreTests` 与 `EIOSCoreTests`。macOS 条件编译通过不代表 iOS 测试已运行。CI 的 macOS 测试和 iOS 18 Simulator SDK 交叉构建已包含新增权限产品；真实系统弹框、设置跳转、VoiceOver 和签名沙盒仍需宿主验收。
+根目录执行 `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer swift test --filter Permission`；iOS 需在包含权限测试的 Xcode scheme 中运行 `ESharedCoreTests` 与 `EIOSCoreTests`。macOS 条件编译通过不代表 iOS 测试已运行。本机验证覆盖 macOS 测试和 iOS 26 部署目标的模拟器及设备 SDK 编译；真实系统弹框、设置跳转、VoiceOver 和签名沙盒仍需宿主验收。
 
 ## 四层模板与架构检查
 

@@ -1,6 +1,6 @@
 # EIOSPlayground
 
-`EIOSUI` 的可选组件目录，仅用于开发和验收，不要在正式 App 链接。最低 iOS 18。
+`EIOSUI` 的可选组件目录，仅用于开发和验收，不要在正式 App 链接。最低 iOS 26。
 
 结构与 `EMacPlayground` 相近：目录（搜索 + 分类）、组件详情（符号、模块、最低系统、实时预览、示例状态切换与重置、支持的能力、用法与约束、可复制 Swift 示例）、主题与设计令牌页。`NavigationSplitView` 在 iPhone 折叠为单栏，iPad 宽屏为双栏，首次进入显示主题预览。
 

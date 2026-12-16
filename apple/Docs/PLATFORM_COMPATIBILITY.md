@@ -20,9 +20,9 @@
 
 远程 SwiftPM 入口是仓库根 `Package.swift`，产品源码统一位于 `apple/Sources/`。共享基础模块、EIOSUI、EMacUI、认证、购买、同步和可选 Playground 使用同一仓库 tag/revision，不分别发布或混用两个版本。同一消费工程的 SwiftPM 与 Xcode 依赖声明及锁文件须一致；运行时支持还取决于实际选择的产品及其系统能力。
 
-| 平台 | 自 0.8.0-beta.1 起的最低支持 | 边界 |
+| 平台 | 当前源码最低支持 | 边界 |
 |---|---|---|
-| iOS / iPadOS | 18.0 | 使用 26 / 27 新能力时仍保留 18 的调用路径；iPad 不能仅凭 iPhone 模拟器结果视为已验收 |
+| iOS / iPadOS | 26.0 | 使用更高版本 API 时仍需支持 26.0；iPad 不能仅凭 iPhone 模拟器结果视为已验收 |
 | macOS | 26.0，Apple Silicon arm64 | Mac App、helper 与内置原生运行库均须符合 arm64；仅 App 可执行文件是 arm64 不足以证明全包通过 |
 | 构建语言与工具链 | Swift 6.0；0.8 系列使用 Xcode 26 或更新工具链 | SDK 版本、编译目标与运行系统分别记录，不用当前 SDK 推断实际测试系统 |
 
@@ -50,7 +50,7 @@
 | `0.8.0-beta.3` / `08ed1525a57aeb6297f5e1e7e563fcc39f6735d5` | [发布 CI](https://github.com/danweiyuancircle/dwy-ai-experience/actions/runs/43187343657) 全部成功，同一 Mac / iOS 18 编译基线 | 本机 macOS 27.2.1 全量 227 项，Mac 组件 18 项、Playground 7 项 | 修正 floating secondary 的显式 tint，保留 primary / destructive；消费 App 非活动窗口截图不能证明前台颜色通过。macOS 26 前台及 iOS 本版 UI 运行回归未验 |
 | `0.8.0-beta.4` / `3922dfa1ece726aff0906bcc1e2b00b224181038` | [发布 CI](https://github.com/danweiyuancircle/dwy-ai-experience/actions/runs/43192292098) 11 jobs 全部成功；Apple job 使用同一 Mac / iOS 18 编译基线 | 本机 macOS 27.2.1 全量 228 项，Mac 组件 19 项；短 Toast 尺寸、长文换行、Playground 同源及双语版本检查通过 | 消费宿主 ADBox 在 macOS 27.2.1 的真实活动 Playground 窗口已确认：EToast 紧凑、无可见关闭按钮并自动消失；floating EButton 主操作蓝色、次操作中性、危险操作红色。这些局部场景通过不覆盖其他状态；macOS 26 实机、完整 VoiceOver / IME 未验，未新增 iOS / iPad 全场景运行结论 |
 
-发布前在本机执行 `apple/scripts/verify-macos.sh` 和 `apple/scripts/verify-ios.sh`。前者运行模板回归、Swift 测试和 macOS 26 arm64 编译，后者使用 iPhoneSimulator 与 iPhoneOS SDK 编译以 iOS 18 为最低系统的 arm64 库。编译不代表模拟器或真机运行通过。
+发布前在本机执行 `apple/scripts/verify-macos.sh` 和 `apple/scripts/verify-ios.sh`。前者运行模板回归、Swift 测试和 macOS 26 arm64 编译，后者使用 iPhoneSimulator 与 iPhoneOS SDK 编译以 iOS 26 为最低系统的 arm64 库。编译不代表模拟器或真机运行通过。
 
 ### iOS 组件工程历史模拟器记录
 

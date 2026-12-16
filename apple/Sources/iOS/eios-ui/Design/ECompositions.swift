@@ -32,8 +32,7 @@ public struct ECard<Content: View>: View {
                 label
             }
         }
-        if #available(iOS 26, *),
-           placement.usesCardGlass(hasAction: action != nil, reduceTransparency: reduceTransparency) {
+        if placement.usesCardGlass(hasAction: action != nil, reduceTransparency: reduceTransparency) {
             card.glassEffect(.regular.interactive(), in: shape)
         } else {
             card.background(theme.colors.surface, in: shape)

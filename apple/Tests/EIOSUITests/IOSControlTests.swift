@@ -6,6 +6,23 @@ import UIKit
 
 @MainActor
 final class IOSControlTests: XCTestCase {
+    func testShortActionTitlesKeepTheirWidthWithoutStretchingIcons() {
+        func size<V: View>(_ view: V) -> CGSize {
+            UIHostingController(rootView: view).sizeThatFits(in: CGSize(width: 320, height: 200))
+        }
+        for emphasis in [EButtonEmphasis.plain, .primary, .secondary] {
+            let title = size(EButton(emphasis: emphasis, action: {}) { Text("取消") })
+            XCTAssertGreaterThanOrEqual(title.width, 80)
+            XCTAssertGreaterThan(title.width, title.height)
+            XCTAssertGreaterThanOrEqual(title.height, 44)
+            XCTAssertGreaterThanOrEqual(size(EButton("重试", systemImage: "arrow.clockwise", emphasis: emphasis) {}).width, 80)
+        }
+        let icon = size(EButton("关闭", systemImage: "xmark", iconOnly: true) {})
+        XCTAssertEqual(icon.width, icon.height, accuracy: 0.5)
+        XCTAssertLessThan(icon.width, 80)
+        XCTAssertLessThan(size(EButton("完成") {}.eControlPlacement(.navigation)).width, 80)
+    }
+
     func testSheetTaskReplacesBusinessContentUntilCleared() {
         var built = 0
         func content() -> Text {

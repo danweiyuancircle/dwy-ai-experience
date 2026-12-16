@@ -47,7 +47,7 @@ public enum IOSPlaygroundComponent: String, CaseIterable, Identifiable, Sendable
 
     public var id: String { "designkit.ios." + rawValue }
     public var module: String { "EIOSUI" }
-    public var minimumOS: String { "iOS 18.0" }
+    public var minimumOS: String { "iOS 26.0" }
 
     public var symbol: String {
         switch self {

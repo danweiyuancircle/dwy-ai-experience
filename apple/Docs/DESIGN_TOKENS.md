@@ -40,7 +40,7 @@
 | 层次 | content、navigation、floatingAction、popover、modal 的用途 | 材质与呈现分别处理；zIndex 只在局部宿主定义，不发布全局任意层级数字表 |
 | 图标 | inline、control、navigation、status 的字形尺寸/weight/rendering | 优先 SF Symbols；品牌图片由应用传入，不用 emoji，不把一套图标定死给所有产品 |
 | 动效 | feedback、selection、expand、presentation 的角色 | iOS/Mac 曲线与幅度分别决定；原生反馈优先，减少动态效果时提供对应策略 |
-| 材质 | contentSurface、navigation、floatingAction、modalSurface | iOS 18 采用标准样式；iOS 26 与 Mac 26 按场景用玻璃；不提供“所有控件统一透明度”开关 |
+| 材质 | contentSurface、navigation、floatingAction、modalSurface | iOS 26 与 Mac 26 按场景用玻璃；不提供“所有控件统一透明度”开关 |
 
 ### 4.1 第一版默认色与系统映射
 

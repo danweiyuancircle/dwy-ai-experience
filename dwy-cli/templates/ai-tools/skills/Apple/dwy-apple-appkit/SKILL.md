@@ -13,6 +13,8 @@ macOS 主窗口标记、恢复与 Dock 重开共用一个 `EMainWindow` 的 `mar
 
 AppleAppKit 0.28.0 将自有工具和界面统一为 E 前缀，例如 EAppLog、ESyncCoordinator 和 EIOSPlayground。升级时直接替换 Swift 类型引用。
 
+0.35.0 之后的主干源码要求 iOS / iPadOS 26.0。升级前对齐应用、扩展、测试宿主和项目自有包的部署目标。仍需支持 iOS 18 的项目保留 0.35.0，按所选标签核对系统要求。
+
 从 0.35.0 起，耗时操作给 `ESheet` 传 `task: ESheetTask?`。`.running` 可传进度和取消回调，`.failed` 提供关闭与可选重试。传 `nil` 恢复正文和操作区。宿主负责取消任务、立即关闭或恢复上次结果，并忽略旧任务回调。
 
 AppleAppKit 0.34.0 起，macOS 使用 `.eSheet` 呈现，`ESheet` 固定标题、可选工具栏和底部操作。表单用 `.scroll`、状态用 `.center`、预览用 `.fill`。宿主保持尺寸稳定，仅在正文切换加载与结果。见 `apple/Docs/Mac-Platform-Dialogs.md`。

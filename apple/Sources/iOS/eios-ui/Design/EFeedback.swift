@@ -165,7 +165,7 @@ private struct EFeedbackSurface<Shape: InsettableShape>: ViewModifier {
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
     func body(content: Content) -> some View {
-        if #available(iOS 26, *), placement.usesGlass(for: .secondary), !reduceTransparency {
+        if placement.usesGlass(for: .secondary), !reduceTransparency {
             content.glassEffect(.regular, in: shape)
         } else {
             content.background(theme.colors.surface, in: shape)

@@ -3,9 +3,9 @@
 <p>完整组件目录与交付标准见 <code>apple/Docs/UI_FOUNDATION_PLAN.md</code>；tokens 和配置遵循 <a href="apple_Docs_DESIGN_TOKENS.md.html"><code>apple/Docs/DESIGN_TOKENS.md</code></a>、<a href="apple_Docs_DESIGN_CONFIGURATION.md.html"><code>apple/Docs/DESIGN_CONFIGURATION.md</code></a>。本文件负责 iOS 的平台差异，不重复维护另一份全局 token 表。</p>
 <h2 id="平台目标">平台目标</h2>
 <ul>
-<li>iOS / iPadOS 18.0 起；基线回归覆盖 iOS 18 和当前最新支持的大版本。iOS 26 是玻璃首次引入节点，相关组件保留该节点的覆盖；与最新版本相同时去重，其他版本仅在有已知差异时增加。</li>
+<li>iOS / iPadOS 26.0 起，回归覆盖 iOS 26 和最新支持的大版本。</li>
 <li><code>EIOSUI</code> 只负责平台 UI。业务配置留调用方；公共语义和现有主题枚举沿用 <code>EMacUI / EIOSUI</code>。</li>
-<li>iOS 26 用原生 Liquid Glass；iOS 18 使用标准原生样式或已有可读实色设计。可用性判断集中在库内部，不散落业务页面，不把普通模糊伪称玻璃。</li>
+<li>系统栏沿用原生外观。自定义组件按用途和降低透明度设置选择 Liquid Glass 或常规材质。</li>
 <li>iPhone、iPad、安全区、横竖屏、系统键盘、Dynamic Type、VoiceOver、外接键盘与指针都属于验收范围；不以屏幕尺寸推断只有触摸输入。</li>
 </ul>
 <h2 id="视觉与交互规范">视觉与交互规范</h2>
@@ -63,7 +63,7 @@
 <ul>
 <li>需要指向入口的 popover，及可能呈现为 popover 的 confirmationDialog，关联实际触发按钮或行；不要统一挂在外层 ScrollView 或全局根。记录当前业务对象与来源 scene，列表复用或选择变化不得让确认动作串目标。</li>
 <li>iPhone popover 可适配为 sheet，垂直紧凑环境可全屏；iPad/常规尺寸类别按实际呈现验收，不承诺始终出现箭头。</li>
-<li>指定 arrowEdge 的行为按实际 SDK 和运行时核对：iOS 18.1 前不依赖指定边被遵循；允许系统选方向时使用不指定边的原生重载。仅对涉及该 API 的组件增加 18.0/18.1 差异测试。</li>
+<li>允许系统选择方向时使用不指定 arrowEdge 的原生重载。按尺寸类别验证弹层。</li>
 <li>验证触发、滚动、边缘、旋转/窗口变化、取消再开、原目标确认与焦点/键盘恢复。编译或起终点截图不能证明锚点和动态过程正确。</li>
 </ul>
 <h2 id="组件与实际来源">组件与实际来源</h2>
@@ -152,11 +152,11 @@
 </code></pre>
 <h2 id="实施与验收">实施与验收</h2>
 <ol>
-<li>提高基础库 iOS 清单、iOS 模板及相关文档到 18.0，保留其他模块已发布接口；iOS 旧兼容版发布策略不在组件库中实现。</li>
+<li>提高基础库 iOS 清单、iOS 模板及相关文档到 26.0，保留其他模块已发布接口；iOS 旧兼容版发布策略不在组件库中实现。</li>
 <li>先抽按钮、表单和选择，再抽提示及呈现。每类都有公开接口示例、状态表和有意义的交互/边界测试。</li>
-<li>建立不依赖 ADBox 的展示 target，运行 iOS 18 与当前最新支持大版本；玻璃组件补充 26 引入节点，按已知差异增加具体版本。覆盖 375/393/430 pt、长文案/Dynamic Type、iPad 弹层锚点、旋转、安全区、键盘、VoiceOver、减少透明度/动态效果和增加对比度。</li>
+<li>建立不依赖 ADBox 的展示 target，运行 iOS 26 与当前最新支持大版本，按已知差异增加具体版本。覆盖 375/393/430 pt、长文案/Dynamic Type、iPad 弹层锚点、旋转、安全区、键盘、VoiceOver、减少透明度/动态效果和增加对比度。</li>
 <li>ADBox 本地 wrapper 先薄接公开组件，保留既有业务行为；使用已发布固定版本后再删除被替代实现。不能用最新工作树冒充 ADBox 已锁定版本。</li>
-<li>iOS 18 验证标准样式和业务可用，26 引入节点及最新支持版本验证相应原生材质与动态过程；均验证输入法、焦点和确认/取消/失败链路，不以截图或构建代替操作。</li>
+<li>iOS 26 与最新支持版本验证原生材质、降低透明度和动态过程；均验证输入法、焦点和确认/取消/失败链路，不以截图或构建代替操作。</li>
 </ol>
 <p>官方依据：</p>
 <ul>
@@ -180,6 +180,7 @@
 </code></pre>
 <p>取消回调仅请求取消。宿主负责在成功、失败和取消清理完成后关闭加载。无需取消时省略回调。有确定进度时使用 EProgress 或 .eProgress。</p>
 <h2 id="按钮图标">按钮图标</h2>
+<p>导航栏外，文字和图文按钮的标签最小宽度为 80 pt，触控高度至少 44 pt。系统玻璃材质会额外留出边距。长标题按内容扩展，按钮组仍可等宽铺满。纯图标按钮保留方形触控区，系统导航栏沿用原生布局。</p>
 <p>标准功能图标统一使用 SF Symbols。图文按钮用 <code>EButton</code> 并传 <code>systemImage</code>，仅显示图标时再传 <code>iconOnly: true</code>，标题保留为辅助功能名称。两类按钮共用图标尺寸、字重和 Dynamic Type 缩放，符号等比居中。纯图标操作和标准图标菜单使用正方形占位，与图文操作共享透明静态外观和按下反馈。默认图标区域为 20 × 20 pt，触控区域至少 44 × 44 pt。页面只传操作语义与符号名。</p>
 <h2 id="liquid-glass-的使用位置">Liquid Glass 的使用位置</h2>
 <table>
@@ -212,8 +213,8 @@
 </tr>
 </tbody>
 </table>
-<p>默认强调色跟随 UIKit 动态系统蓝，品牌入口可替换强调色对。增加对比度时使用独立高对比色对。iOS 18 或降低透明度时，操作回到常规样式，反馈面板使用实色。对 EControlPlacement 做穷举匹配时需包含新增的 automatic。</p>
-<p>每个独立场景在根视图注入一次 eControlTheme。品牌色从主题传给标准控件，危险操作仍使用语义色。系统工具栏内无需自绘圆底、模糊或描边。检查浅色、深色、提高对比度和减少透明度下的图标可读性。iOS 18 自动使用兼容的按钮样式。</p>
+<p>默认强调色跟随 UIKit 动态系统蓝，品牌入口可替换强调色对。增加对比度时使用独立高对比色对。降低透明度时，操作回到常规样式，反馈面板使用实色。对 EControlPlacement 做穷举匹配时需包含新增的 automatic。</p>
+<p>每个独立场景在根视图注入一次 eControlTheme。品牌色从主题传给标准控件，危险操作仍使用语义色。系统工具栏内无需自绘圆底、模糊或描边。检查浅色、深色、提高对比度和减少透明度下的图标可读性。</p>
 <p>参考：<a href="https://developer.apple.com/documentation/technologyoverviews/adopting-liquid-glass">Apple 的 Liquid Glass 采用指南</a>。</p>
 <h2 id="任务弹框与操作卡片">任务弹框与操作卡片</h2>
 <p>从 0.35.0 起，耗时操作给 <code>ESheet</code> 传 <code>task: ESheetTask?</code>。<code>.running</code> 可传进度和取消回调，<code>.failed</code> 提供关闭与可选重试。传 <code>nil</code> 恢复正文和操作区。宿主负责取消任务、立即关闭或恢复上次结果，并忽略旧任务回调。</p>

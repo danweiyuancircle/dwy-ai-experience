@@ -12,7 +12,7 @@ for product in json.load(sys.stdin)["products"]:
 ')"
 test -n "$targets"
 for sdk in iphonesimulator iphoneos; do
-    triple=arm64-apple-ios18.0
+    triple=arm64-apple-ios26.0
     if [[ "$sdk" == iphonesimulator ]]; then triple+=-simulator; fi
     sdk_path="$(xcrun --sdk "$sdk" --show-sdk-path)"
     while read -r target; do

@@ -34,6 +34,7 @@ class TemplateSmokeTests(unittest.TestCase):
             self.assertTrue((core / "Package.swift").is_file())
             manifest = (core / "Package.swift").read_text()
             self.assertIn("https://github.com/danweiyuancircle/dwy-ai-experience.git", manifest)
+            self.assertIn('.iOS("26.0")', manifest)
             self.assertIn(f'exact: "{TEMPLATE_VERSION}"', manifest)
             self.assertTrue((core / "Sources/BizFoundation/AppConfig.swift").is_file())
             self.assertTrue((core / "Tests/BizFoundationTests/BizFoundationTests.swift").is_file())
@@ -69,7 +70,7 @@ class TemplateSmokeTests(unittest.TestCase):
                     with (root / "App/Info.plist").open("rb") as stream:
                         self.assertEqual(plistlib.load(stream)["LSMinimumSystemVersion"], "26.0")
                 else:
-                    self.assertIn('IPHONEOS_DEPLOYMENT_TARGET: "18.0"', project)
+                    self.assertIn('IPHONEOS_DEPLOYMENT_TARGET: "26.0"', project)
                     settings = (root / "Features/Settings/SettingsView.swift").read_text()
                     self.assertIn("ELanguagePickerView()", settings)
                     self.assertIn("EButton(", settings)
