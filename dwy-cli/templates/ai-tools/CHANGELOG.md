@@ -1,5 +1,28 @@
 # ai-tools 内部版本
 
+## 0.46.2 - 2026-12-16
+
+### Changed
+
+- 通用 Skill 改名。先升级到包含本次迁移的 CLI，再运行 `dwy refresh`。手动调用时使用新名，项目笔记和版本计划的数据位置不变。
+- `dwy-open-source-selection` 合入 `dwy-technology-selection`，选型、版本和许可规则按需读取。
+
+| 原名 | 新名 |
+|---|---|
+| `dwy-development-review` | `dwy-development-workflow` |
+| `dwy-product-taste` | `dwy-product-principles` |
+| `dwy-scope-guard` | `dwy-release-planning` |
+| `dwy-tool-discovery` | `dwy-technology-selection` |
+| `dwy-project-requirements` | `dwy-requirements-analysis` |
+| `dwy-project-learning` | `dwy-project-knowledge` |
+| `dwy-product-ui` | `dwy-ui-design` |
+| `dwy-logging-privacy` | `dwy-logging-guidelines` |
+| `dwy-technical-design-doc` | `dwy-technical-design` |
+
+### Removed
+
+- 移除通用 Skill `dwy-whiteboard-prototype` 和配套 HTML 模板，清理静态原型说明中的跳转。
+
 ## 0.46.1 - 2026-12-16
 
 ### Changed

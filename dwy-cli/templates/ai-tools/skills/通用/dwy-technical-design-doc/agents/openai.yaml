@@ -1,4 +1,0 @@
-interface:
-  display_name: "dwy-项目技术方案"
-  short_description: "从项目源码梳理架构、框架原理、核心依赖与关键流程，生成技术评审文档"
-  default_prompt: "使用 $dwy-technical-design-doc，基于当前项目编写供技术人员评审的技术方案。用架构图和真实调用链解释框架运行机制、核心依赖、数据流与设计取舍，标明源码依据、评审重点和验证方法。"

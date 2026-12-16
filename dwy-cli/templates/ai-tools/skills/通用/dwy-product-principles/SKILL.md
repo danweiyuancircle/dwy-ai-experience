@@ -1,5 +1,5 @@
 ---
-name: dwy-product-taste
+name: dwy-product-principles
 description: 设计或评审产品功能时，用用户要完成的事判断功能是否值得做、默认行为如何选、哪些决定和提示值得交给用户。适用于比较产品方案、简化操作流程，以及开发中需要决定用户可见行为的时刻。
 ---
 

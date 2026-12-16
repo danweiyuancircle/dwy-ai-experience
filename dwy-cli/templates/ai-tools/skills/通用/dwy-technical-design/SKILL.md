@@ -1,5 +1,5 @@
 ---
-name: dwy-technical-design-doc
+name: dwy-technical-design
 description: 根据已有项目、仓库或模块源码，为研发和架构评审人员编写或更新技术方案、架构说明和实现原理文档。适用于梳理系统边界、框架运行机制、核心依赖、关键调用链与设计取舍。
 ---
 

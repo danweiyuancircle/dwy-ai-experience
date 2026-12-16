@@ -12,7 +12,7 @@ const retired = ['dwy-eapi', 'dwy-auth', 'dwy-payment', 'dwy-notify', 'dwy-webho
   'dwy-email-notify', 'dwy-wechatpay-notify', 'dwy-device-fingerprint', 'dwy-eui', 'dwy-ekit', 'dwy-admin-kit', 'dwy-auth-web']
 
 test('项目审计与开发评审均按实际接入的基础库检查单处绕用', async () => {
-  for (const [skill, guide] of [['dwy-project-audit', 'applicable-checks'], ['dwy-development-review', 'review-guide']]) {
+  for (const [skill, guide] of [['dwy-project-audit', 'applicable-checks'], ['dwy-development-workflow', 'review-guide']]) {
     const root = path.join(source, 'skills/通用', skill)
     const entry = await fs.readFile(path.join(root, 'SKILL.md'), 'utf8')
     assert.ok(entry.includes(`references/${guide}.md`))
@@ -37,7 +37,7 @@ test('项目审计按范围并行，开发评审覆盖相同的风险检查', as
     assert.ok(audit.includes(check), check)
   }
   assert.match(await read('dwy-project-audit/agents/openai.yaml'), /allow_implicit_invocation: false/)
-  for (const file of ['dwy-project-audit/references/architecture.md', 'dwy-development-review/references/review-guide.md']) {
+  for (const file of ['dwy-project-audit/references/architecture.md', 'dwy-development-workflow/references/review-guide.md']) {
     const guide = await read(file)
     for (const check of ['越权', '性能', '兼容分支', '回流', '待验证']) {
       assert.ok(guide.includes(check), file + ' 缺少 ' + check)

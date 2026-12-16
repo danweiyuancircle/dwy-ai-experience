@@ -229,7 +229,17 @@ test('refresh 将已启用的旧 Skill 迁到新名', async t => {
   const sourceDir = path.join(root, 'templates'), homeDir = path.join(root, 'home')
   const options = { sourceDir, homeDir, projectDir: homeDir, codexHome: path.join(homeDir, '.codex') }
   const renamed = [
-    ['通用', 'dwy-dependency-choice', 'dwy-open-source-selection'],
+    ['通用', 'dwy-dependency-choice', 'dwy-technology-selection'],
+    ['通用', 'dwy-open-source-selection', 'dwy-technology-selection'],
+    ['通用', 'dwy-development-review', 'dwy-development-workflow'],
+    ['通用', 'dwy-product-taste', 'dwy-product-principles'],
+    ['通用', 'dwy-scope-guard', 'dwy-release-planning'],
+    ['通用', 'dwy-tool-discovery', 'dwy-technology-selection'],
+    ['通用', 'dwy-project-requirements', 'dwy-requirements-analysis'],
+    ['通用', 'dwy-project-learning', 'dwy-project-knowledge'],
+    ['通用', 'dwy-product-ui', 'dwy-ui-design'],
+    ['通用', 'dwy-logging-privacy', 'dwy-logging-guidelines'],
+    ['通用', 'dwy-technical-design-doc', 'dwy-technical-design'],
     ['Apple', 'dwy-macos-local-debug', 'dwy-apple-local-debug'],
   ]
   const skillSource = (category, name) => path.join(sourceDir, 'skills', category, name)
@@ -252,7 +262,7 @@ test('refresh 将已启用的旧 Skill 迁到新名', async t => {
     await assert.rejects(fs.lstat(skillEntry(oldName)), { code: 'ENOENT' })
   }
   const current = (await fs.readJson(path.join(homeDir, '.dwy/sync-state.json'))).platforms.codex.skills
-  assert.deepEqual(current.sort(), renamed.map(([, , name]) => name).sort())
+  assert.deepEqual(current.sort(), [...new Set(renamed.map(([, , name]) => name))].sort())
 })
 
 test('模板更新失败回退随包模板时，保留旧 Skill 的副本和入口', async t => {

@@ -1,5 +1,5 @@
 ---
-name: dwy-logging-privacy
+name: dwy-logging-guidelines
 description: 接入或变更第三方库、SDK、服务接口时使用，也适用于新增、修改或审查日志。记录关键步骤以便排障，并按用户终端、调试环境与内部后端的实际日志可达范围处理敏感信息。
 ---
 

@@ -6,7 +6,7 @@ import { scanSkills } from '../src/sync.js'
 
 test('项目经验技能可被发现，基线引导按项目读取和保存经验', async () => {
   const source = path.resolve('templates/ai-tools')
-  const skill = (await scanSkills(source)).find(item => item.name === 'dwy-project-learning')
+  const skill = (await scanSkills(source)).find(item => item.name === 'dwy-project-knowledge')
   assert.ok(skill)
   const content = await fs.readFile(path.join(skill.sourcePath, 'SKILL.md'), 'utf8')
   assert.match(content, /\.dwy\/dwy-project-learning\/lessons\.md/)

@@ -38,4 +38,4 @@ git -C .build/toolchains/flutter-3.47.9 rev-parse HEAD
 
 ## 为什么需要确认
 
-团队 `dwy-tool-discovery` 明确要求：官方与非官方工具都须先说明具体方案，再确认安装。当前环境未找到 Flutter/Dart SDK，因此代码开发授权还不能代替本次工具安装方案的确认。源码、配置与规范工作可以继续，SDK 依赖的运行验证须等待明确答复。
+团队 `dwy-technology-selection` 明确要求：官方与非官方工具都须先说明具体方案，再确认安装。当前环境未找到 Flutter/Dart SDK，因此代码开发授权还不能代替本次工具安装方案的确认。源码、配置与规范工作可以继续，SDK 依赖的运行验证须等待明确答复。

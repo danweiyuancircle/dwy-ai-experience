@@ -71,7 +71,7 @@ flutter build ios --no-codesign
 
 创建命令只用于新的目标路径；既有工程先检查差异，不覆盖手写宿主配置。纯 Dart 包用 `dart create --template=package`；Flutter 包/插件用对应官方模板。带 Flutter 成员的 workspace 用 Flutter 环境解析，数据库生成等命令在相应成员内执行。
 
-禁止以 `flutter upgrade`、切 channel、`pub upgrade`、全局安装或清缓存当常规前置步骤；需要时先说明具体原因和授权范围。新工具安装按 dwy-tool-discovery，新增运行时依赖按依赖选型规则。不自动执行远程脚本或启用 MCP 的额外权限。
+禁止以 `flutter upgrade`、切 channel、`pub upgrade`、全局安装或清缓存当常规前置步骤；需要时先说明具体原因和授权范围。新工具安装和运行时依赖选型按 `dwy-technology-selection` 的对应流程处理。不自动执行远程脚本或启用 MCP 的额外权限。
 
 ## 跟随 SDK 核对
 

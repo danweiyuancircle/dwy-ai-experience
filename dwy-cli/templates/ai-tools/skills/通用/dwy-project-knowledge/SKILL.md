@@ -1,5 +1,5 @@
 ---
-name: dwy-project-learning
+name: dwy-project-knowledge
 description: 开发、排查或执行项目操作前查阅项目笔记和经验。主动记录常用命令、关键入口等信息，响应用户的查看、记住、更新或删除请求，沉淀反复出现的踩坑经验，迁移旧自成长规则。
 ---
 

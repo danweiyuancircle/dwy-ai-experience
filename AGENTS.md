@@ -208,4 +208,4 @@ See `CLAUDE.md` for full build/test/release details, design system references, a
 
 ## 项目经验
 
-开发或排查前查阅 `.dwy/dwy-project-learning/lessons.md` 中与任务相关的经验，并按 `dwy-project-learning` Skill 沉淀新的可复用教训。
+开发或排查前查阅 `.dwy/dwy-project-learning/lessons.md` 中与任务相关的经验，并按 `dwy-project-knowledge` Skill 沉淀新的可复用教训。

@@ -147,7 +147,17 @@ async function managedNames(root, global, codexHome) {
 }
 
 const SKILL_RENAMES = new Map([
-  ['dwy-dependency-choice', 'dwy-open-source-selection'],
+  ['dwy-dependency-choice', 'dwy-technology-selection'],
+  ['dwy-open-source-selection', 'dwy-technology-selection'],
+  ['dwy-development-review', 'dwy-development-workflow'],
+  ['dwy-product-taste', 'dwy-product-principles'],
+  ['dwy-scope-guard', 'dwy-release-planning'],
+  ['dwy-tool-discovery', 'dwy-technology-selection'],
+  ['dwy-project-requirements', 'dwy-requirements-analysis'],
+  ['dwy-project-learning', 'dwy-project-knowledge'],
+  ['dwy-product-ui', 'dwy-ui-design'],
+  ['dwy-logging-privacy', 'dwy-logging-guidelines'],
+  ['dwy-technical-design-doc', 'dwy-technical-design'],
   ['dwy-macos-local-debug', 'dwy-apple-local-debug'],
 ])
 
@@ -267,9 +277,9 @@ const RULE_SKILL_MIGRATIONS = {
   'dwy-redis.md': ['dwy-redis'],
   'dwy-db-migration.md': ['dwy-alembic'],
   'dwy-docker.md': ['dwy-docker'],
-  'dwy-code-craft.md': ['dwy-development-review'],
-  'dwy-dependency-freshness.md': ['dwy-open-source-selection'],
-  'dwy-oss-commercial-license.md': ['dwy-open-source-selection'],
+  'dwy-code-craft.md': ['dwy-development-workflow'],
+  'dwy-dependency-freshness.md': ['dwy-technology-selection'],
+  'dwy-oss-commercial-license.md': ['dwy-technology-selection'],
   'dwy-git-commit.md': ['dwy-git-commit'],
   'dwy-prod-branch.md': ['dwy-publish'],
 }

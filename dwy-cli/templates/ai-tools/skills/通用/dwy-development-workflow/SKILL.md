@@ -1,5 +1,5 @@
 ---
-name: dwy-development-review
+name: dwy-development-workflow
 description: 每次代码开发、修复、重构和交付前均适用，也用于单独的架构、模块边界和复用审查。功能初验后由独立子代理审查同一能力的重复实现、行为一致性和维护成本。纯咨询、翻译和文案修改不触发。
 ---
 

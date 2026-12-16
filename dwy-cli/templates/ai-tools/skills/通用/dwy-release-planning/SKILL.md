@@ -1,5 +1,5 @@
 ---
-name: dwy-scope-guard
+name: dwy-release-planning
 description: 收集、查看、修改或删除产品想法；评估新增功能、本期范围和上线版本差异；规划或调整后续版本，或开始开发下一版本时使用。单纯修复既有行为或执行已确认范围时不重复评审。
 ---
 
