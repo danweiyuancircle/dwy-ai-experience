@@ -26,6 +26,8 @@ export const defaultLocale: Record<string, string> = {
   close: '关闭',
   loading: '加载中...',
   empty: '暂无数据',
+  expandText: '展开',
+  collapseText: '收起',
   chartData: '查看数据',
   chartCategory: '类别',
   chartValue: '数值',

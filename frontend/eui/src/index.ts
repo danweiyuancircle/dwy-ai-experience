@@ -200,6 +200,8 @@ export { EAvatar } from './components/avatar'
 export type { EAvatarProps } from './components/avatar'
 export { EEmpty } from './components/empty'
 export type { EEmptyProps } from './components/empty'
+export { EExpandableText } from './components/expandable-text'
+export type { EExpandableTextProps } from './components/expandable-text'
 export { EAspectRatio } from './components/aspect-ratio'
 export type { EAspectRatioProps } from './components/aspect-ratio'
 export { EToggle, toggleVariants } from './components/toggle'
@@ -340,6 +342,7 @@ import { EButtonGroup } from './components/button-group'
 import { EAlertDialog } from './components/alert-dialog'
 import { EAvatar } from './components/avatar'
 import { EEmpty } from './components/empty'
+import { EExpandableText } from './components/expandable-text'
 import { EAspectRatio } from './components/aspect-ratio'
 import { EToggle } from './components/toggle'
 import { EToggleGroup, EToggleGroupItem } from './components/toggle-group'
@@ -457,6 +460,7 @@ const components: Record<string, any> = {
   EAlertDialog,
   EAvatar,
   EEmpty,
+  EExpandableText,
   EAspectRatio,
   EToggle,
   EToggleGroup,

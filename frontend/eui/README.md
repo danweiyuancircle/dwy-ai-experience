@@ -1,5 +1,7 @@
 # @dwydev/eui
 
+`<EExpandableText :text="description" :rows="2" />` 适用于简介和摘要，保留换行，超出指定行数时在末尾显示「…展开」。默认两行。通过 EConfigProvider 的 expandText、collapseText 设置操作文案。
+
 当前源码需要 Vue ^3.5.47。升级时请同步更新应用依赖和锁文件。
 
 业务组件从 `@dwydev/eui` 导入。ECodeBlock 用 code 传入原文，可选行号、行标记、Diff 和 line 插槽。ETrace 以 items 描述步骤，detail 插槽展示日志。EAttachment 沿用 UploadFile，操作通过事件交给页面。EQuestionnaire 用 questions 和 v-model 收集答案。EFileTree 用 data 和 v-model 选择文件。示例见 Playground 的「业务」分组。

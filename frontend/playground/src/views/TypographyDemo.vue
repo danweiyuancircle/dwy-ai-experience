@@ -8,6 +8,7 @@ const tocItems = [
   { id: 'usage', label: '使用场景' },
   { id: 'variants', label: '排版变体' },
   { id: 'custom-tag', label: '自定义标签' },
+  { id: 'expandable', label: '多行折叠' },
   { id: 'props', label: 'Props' },
   { id: 'slots', label: 'Slots' },
 ]
@@ -67,6 +68,13 @@ const slotsData = [
           <ETypography variant="h2" as="div">用 div 渲染的 h2 样式</ETypography>
           <ETypography variant="muted" as="span">用 span 渲染的 muted 样式</ETypography>
         </div>
+      </DemoBlock>
+    </section>
+
+    <section id="expandable">
+      <DemoBlock title="多行折叠" description="默认显示两行，超出时在末尾展开。调整宽度可查看换行效果。"
+        code='<EExpandableText :text="description" :rows="2" />'>
+        <EExpandableText class="max-w-sm text-sm leading-5" text="沿着河岸向南走，穿过老桥，就到了周末市集。入口处的地图标出了手工摊位、咖啡店和休息区。如果想看傍晚的演出，可以在日落前绕到河对岸的草坪，那里能看到整座舞台。" />
       </DemoBlock>
     </section>
 
