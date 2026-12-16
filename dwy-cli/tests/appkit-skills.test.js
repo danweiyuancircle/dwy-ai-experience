@@ -30,6 +30,22 @@ test('项目审计与开发评审均按实际接入的基础库检查单处绕�
   }
 })
 
+test('任务管理按通用 Skill 分发，Codex 安装后仅允许显式调用', async t => {
+  const skill = (await scanSkills(source)).find(item => item.name === 'dwy-task-management')
+  assert.equal(skill?.category, '通用')
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'dwy-task-management-'))
+  t.after(() => fs.rm(root, { recursive: true, force: true }))
+  const projectDir = path.join(root, 'project')
+  await copySkillsToProjectPlatforms({ projectDir, homeDir: path.join(root, 'home'), platforms: ['codex'], skills: [skill] })
+  const installed = path.join(projectDir, '.agents/skills', skill.name)
+  const policy = await fs.readFile(path.join(installed, 'agents/openai.yaml'), 'utf8')
+  assert.match(policy, /^policy:\n  allow_implicit_invocation: false$/m)
+  const entry = await fs.readFile(path.join(installed, 'SKILL.md'), 'utf8')
+  assert.match(entry, /dwy-development-workflow/)
+  await fs.access(path.join(installed, 'references/records.md'))
+  await assert.rejects(fs.access(path.join(projectDir, '.dwy/task-management')), { code: 'ENOENT' })
+})
+
 test('项目审计按范围并行，开发评审覆盖相同的风险检查', async () => {
   const read = file => fs.readFile(path.join(source, 'skills/通用', file), 'utf8')
   const audit = await read('dwy-project-audit/SKILL.md')
