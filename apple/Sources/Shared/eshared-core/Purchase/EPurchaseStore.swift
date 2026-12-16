@@ -71,8 +71,10 @@ public struct EPurchaseStore {
             snapshot: {
                 EPurchaseSnapshot(
                     prices: Dictionary(uniqueKeysWithValues: store.products.map { ($0.id, $0.displayPrice) }),
-                    purchasedProductIDs: store.purchasedProductIDs,
-                    loadError: store.productLoadError ?? store.entitlementError
+                    purchasedProductIDs: store.displayedIDs,
+                    loadError: store.productLoadError ?? store.entitlementError,
+                    purchasableProductIDs: store.purchasableIDs,
+                    isLoadingProducts: store.isLoadingProducts
                 )
             },
             load: { await store.reloadProducts() },

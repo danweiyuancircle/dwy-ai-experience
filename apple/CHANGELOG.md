@@ -25,6 +25,20 @@ Apple App Kit（统一公开仓库中的 Apple 产品）版本记录。
 
 ---
 
+## 0.37.0 - 2026-12-16
+
+- 通过 EPurchaseConfiguration 配置买断和可选月付、年付。统一商品加载、购买、恢复、续订、到期和退款处理，隔离单笔验签失败。
+- Debug 一键解锁按终身买断展示，关闭后恢复真实权益。macOS 开发者选项支持仅展示业务控件，iOS 增加同一开关行。
+
+### 兼容性
+
+- 新增配置式购买服务和 EPurchaseAccess。购买已持有的同一商品保持幂等，调试解锁时购买与恢复抛出 StoreError.developerMode，穷举错误的调用方需补充分支。
+- 继续使用 debug.unlockAll，仅 Debug 读取。真实交易与试用存储格式不变。
+- 最低 macOS 26.0（Apple Silicon）、iOS 和 iPadOS 26.0，权限不变。
+- 应用根持有一个购买服务，付费页绑定 EPurchaseStore。扩展只同步已验签商品和期限，试用规则由宿主提供。
+
+Skill 同步检查：相对 0.36.0 已更新 dwy-cli/templates/ai-tools/skills/Apple/dwy-apple-appkit/SKILL.md 和 dwy-cli/templates/ai-tools/skills/Apple/dwy-apple-appkit/references/ui.md，补充购买服务接入、开发者选项与扩展同步约束。
+
 ## 0.36.0 - 2026-12-16
 
 - macOS 设置分组的操作行与只读行左对齐。长说明在箭头左侧换行，悬停和点击覆盖整行高度。

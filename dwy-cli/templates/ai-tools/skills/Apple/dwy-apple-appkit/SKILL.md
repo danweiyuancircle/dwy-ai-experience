@@ -47,6 +47,8 @@ macOS 和 iOS 同组同层级的按钮及菜单触发器共用主题、底色或
 - `EMacUI` 和 `EIOSUI` 中用途相同的公开组件使用同一名称，例如 `EButton`、`ETextField`。新增组件前先查另一端已有入口，共同参数优先对齐名称与含义。平台独有的组件和参数按本端用途命名。
 - 样式、尺寸、材质、输入方式与可访问性由各自平台产品维护，并按 `dwy-macos-development`、`dwy-ios-development` 的设计规范验收。涉及单端特性的调整在对应模块完成。
 
+0.37.0 起单一专业版用 `EStoreKitPurchaseStore(configuration:)` 与 `EPurchaseStore(storeKitStore:)`。不要在双端重写商品加载、验签、恢复与续订监听。开发者选项和试用接入见 `references/ui.md`。
+
 ## 维护 AppleAppKit 版本时
 
 仅在维护 AppleAppKit 源码仓库时适用：更新版本、Changelog 或创建/发布语义化 tag 前，对照上一发布 tag 检查本 Skill 与平台引用资料是否仍准确，覆盖公开产品/API、初始化/生命周期、权限配置、最低系统/工具链、废弃迁移及示例路径。需要同步的内容必须进入新 tag；无需更新时在该版本 Changelog 中记录“Skill 同步检查：无需更新”及具体依据。该检查不授权更新消费者依赖、推送/发布或修改全局 Skills。

@@ -20,4 +20,4 @@
 "Help and Feedback" = "도움말 및 피드백";
 "About" = "정보";
 "Unlock all features" = "모든 기능 잠금 해제";
-"Enable all features for local testing." = "로컬 테스트를 위해 모든 기능을 활성화합니다.";
+"Turn on for lifetime access. Turn off to use actual entitlements." = "켜면 평생 이용권이 적용되고 끄면 실제 이용 권한으로 돌아갑니다.";

@@ -2,6 +2,12 @@
 
 先读消费项目的 `Package.resolved`，核对实际 checkout 的 revision。下表按 0.33.0 编写。维护基础库时使用当前源码，维护应用时使用锁定版本的示例和公开声明。发现版本不符时先说明差异，不擅自升级应用。
 
+## 单一专业版与开发者选项（0.37.0）
+
+应用根在主线程创建一次 `EStoreKitPurchaseStore(configuration: .init(lifetime: …, monthly: …, annual: …))`。未上架的周期省略。配置式初始化自动开始监听，前台调用 `refreshEntitlements()`。两端付费墙使用 `EPurchaseStore(storeKitStore:)`。购买结果区分取消、待批准和成功。测试环境不显示生产订阅管理入口。
+
+macOS 的 `EBusinessDeveloperSettings(unlockAll:)` 通过尾随闭包追加应用控件。传 nil 可只放应用控件。iOS 使用 `EDeveloperUnlockRow(isOn:)`。仅在 DEBUG 下绑定 `debugUnlockAll`，关闭立即恢复真实权益。应用扩展用 `EPurchaseAccess` 合并真实购买、业务试用与独立开关，不持久化调试后的 isPro。
+
 ## 控件边框迁移
 
 含 `EControlTheme.borderWidth` 的版本，两端自绘控件统一读取 `theme.borderWidth`（默认 1pt）和 `theme.colors.border`。原 iOS `hairline(displayScale:)` 已移除。卡片悬停等局部描边改写 `colors.border`，`colors.separator` 只用于分隔线。旧版应用先核对依赖，禁止直接调用未发布的接口。

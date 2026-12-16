@@ -9,6 +9,8 @@ public enum StoreError: LocalizedError, Sendable {
     case unverified
     /// 待家长审批等，尚未到账。
     case pending
+    /// 一键解锁期间不应发起付款或恢复。
+    case developerMode
 
     public var errorDescription: String? {
         switch self {
@@ -18,6 +20,8 @@ public enum StoreError: LocalizedError, Sendable {
             message("store_err_unverified", fallback: "The App Store transaction could not be verified.")
         case .pending:
             message("store_err_pending", fallback: "This purchase is waiting for approval.")
+        case .developerMode:
+            message("store_debug_access", fallback: "Turn off One-click Unlock in Developer Options to purchase or restore.")
         }
     }
 

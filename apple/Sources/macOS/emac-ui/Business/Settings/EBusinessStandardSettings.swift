@@ -66,28 +66,30 @@ public struct EBusinessStandardSettings {
     }
 }
 
-/// Debug 必须由宿主提供本地测试权益的绑定。Release 不编译解锁控件及回调。
+/// Debug 开发者选项。传 nil 时只展示应用自定义内容，Release 不编译控件及回调。
 public struct EBusinessDeveloperSettings: View {
     #if DEBUG
     @Environment(\.eControlTheme) private var theme
-    private let unlockAll: Binding<Bool>
+    private let unlockAll: Binding<Bool>?
     private let title: Text
     private let detail: Text
     private let extra: () -> AnyView
 
     /// 宿主只改变调试态，不得写入真实购买权益。附加选项显示在同一页。
-    public init(unlockAll: Binding<Bool>, title: Text? = nil, detail: Text? = nil,
+    public init(unlockAll: Binding<Bool>?, title: Text? = nil, detail: Text? = nil,
                 @ViewBuilder additionalOptions: @escaping () -> some View = { EmptyView() }) {
         self.unlockAll = unlockAll
         self.title = title ?? settingsText("Unlock all features")
-        self.detail = detail ?? settingsText("Enable all features for local testing.")
+        self.detail = detail ?? settingsText("Turn on for lifetime access. Turn off to use actual entitlements.")
         extra = { AnyView(additionalOptions()) }
     }
 
     public var body: some View {
         VStack(alignment: .leading, spacing: theme.spacing.section) {
-            EBusinessSettingsGroup {
-                ESettingsRow(title, systemImage: "lock.open.fill", detail: detail, isOn: unlockAll)
+            if let unlockAll {
+                EBusinessSettingsGroup {
+                    ESettingsRow(title, systemImage: "lock.open.fill", detail: detail, isOn: unlockAll)
+                }
             }
             extra()
         }

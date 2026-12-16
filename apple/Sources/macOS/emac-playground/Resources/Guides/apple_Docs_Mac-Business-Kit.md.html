@@ -1,6 +1,19 @@
 <!doctype html><html lang="zh-Hans"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'"><link rel="stylesheet" href="reader.css"><title>macOS 业务组件接入</title><main><h1 id="emacui">EMacUI</h1>
 <p><code>EMacUI</code> 是 AppleAppKit 中可选的 macOS 业务 UI 产品。它把应用设置、购买、支持和账号页面组合进 <code>EMacUI</code> 的主题与控件。App 选择要使用的页面，并提供自己的内容、商品及服务。</p>
 <p>在仓库根目录运行 <code>swift run MacBusinessGallery</code>，可预览共享界面和接入示例。示例账号和购买为本地模拟，文件保存、分享和偏好选择使用系统及基础库实现。示例源码位于 <code>apple/Examples/MacBusiness/Sources/MacBusinessGallery/</code>。</p>
+<h2 id="买断与订阅0370">买断与订阅（0.37.0）</h2>
+<p>在主线程创建一次服务，应用根持有该实例。仅买断时省略两个周期。价格来自 StoreKit。</p>
+<pre><code class="language-swift">let purchases = EStoreKitPurchaseStore(configuration: .init(
+    lifetime: &quot;example.pro.lifetime&quot;, monthly: &quot;example.pro.monthly&quot;, annual: &quot;example.pro.annual&quot;
+))
+let paywall = EPurchaseStore(storeKitStore: purchases)
+#if DEBUG
+let developer = EBusinessDeveloperSettings(unlockAll: Bindable(purchases).debugUnlockAll) {
+    Text(&quot;Diagnostics&quot;)
+}
+#endif
+</code></pre>
+<p>配置式初始化自动加载。前台刷新调用 <code>try await purchases.refreshEntitlements()</code>。授权检查用 <code>isPurchased</code>，同步到扩展用 <code>purchasedProductIDs</code> 和 <code>subscriptionExpirationDate</code>。试用由应用提供到期时间，交给 <code>EPurchaseAccess</code> 计算。测试开关只覆盖显示与使用权限，开启期间禁止购买和恢复。传 <code>unlockAll: nil</code> 仅展示自定义内容。</p>
 <h2 id="接入顺序">接入顺序</h2>
 <p>以下名称自 0.22.0 起适用，默认生成模板使用同版 API。0.21.0 及更早版本使用旧名称，升级时见 <code>apple/Docs/UI_FOUNDATION_IMPLEMENTATION.md</code> 的命名迁移说明。</p>
 <p>macOS 弹窗的显式关闭入口使用 <code>ESheetCloseButton</code>，与标题同行。宿主提供本地化名称和关闭回调。组件保留 Esc 和扩大的点击区域，关闭和相邻操作共用反馈。普通图标操作使用 <code>EButton</code> 并传 <code>iconOnly: true</code>。</p>

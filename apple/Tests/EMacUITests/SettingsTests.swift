@@ -84,6 +84,7 @@ final class BusinessSettingsTests: XCTestCase {
         }
         #if DEBUG
         let developer = EBusinessDeveloperSettings(unlockAll: .constant(false)) { Text("Inspect") }
+        _ = EBusinessDeveloperSettings(unlockAll: nil) { Text("Inspect") }
         #else
         let developer = EBusinessDeveloperSettings()
         #endif

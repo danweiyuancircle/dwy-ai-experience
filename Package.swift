@@ -74,7 +74,7 @@ let package = Package(
             name: "EIOSUI",
             dependencies: ["EIOSCore", "EDesignCore"],
             path: "apple/Sources/iOS/eios-ui",
-            resources: [.process("Auth/Resources")]
+            resources: [.process("Auth/Resources"), .process("Settings/Resources")]
         ),
 
         // MARK: 可选

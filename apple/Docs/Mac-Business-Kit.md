@@ -4,6 +4,24 @@
 
 在仓库根目录运行 `swift run MacBusinessGallery`，可预览共享界面和接入示例。示例账号和购买为本地模拟，文件保存、分享和偏好选择使用系统及基础库实现。示例源码位于 `apple/Examples/MacBusiness/Sources/MacBusinessGallery/`。
 
+## 买断与订阅（0.37.0）
+
+在主线程创建一次服务，应用根持有该实例。仅买断时省略两个周期。价格来自 StoreKit。
+
+```swift
+let purchases = EStoreKitPurchaseStore(configuration: .init(
+    lifetime: "example.pro.lifetime", monthly: "example.pro.monthly", annual: "example.pro.annual"
+))
+let paywall = EPurchaseStore(storeKitStore: purchases)
+#if DEBUG
+let developer = EBusinessDeveloperSettings(unlockAll: Bindable(purchases).debugUnlockAll) {
+    Text("Diagnostics")
+}
+#endif
+```
+
+配置式初始化自动加载。前台刷新调用 `try await purchases.refreshEntitlements()`。授权检查用 `isPurchased`，同步到扩展用 `purchasedProductIDs` 和 `subscriptionExpirationDate`。试用由应用提供到期时间，交给 `EPurchaseAccess` 计算。测试开关只覆盖显示与使用权限，开启期间禁止购买和恢复。传 `unlockAll: nil` 仅展示自定义内容。
+
 ## 接入顺序
 
 以下名称自 0.22.0 起适用，默认生成模板使用同版 API。0.21.0 及更早版本使用旧名称，升级时见 `apple/Docs/UI_FOUNDATION_IMPLEMENTATION.md` 的命名迁移说明。

@@ -25,7 +25,9 @@ public final class ELifetimeStore {
     #if DEBUG
     /// 仅 Debug：视为已购，方便截图 / 验门控。Release 无此字段。
     public var debugUnlockAll: Bool {
-        didSet {
+        get { store.debugUnlockAll }
+        set {
+            store.debugUnlockAll = newValue
             defaults.set(debugUnlockAll, forKey: PurchaseAccess.debugUnlockKey)
             onEntitlementChange?(isPurchased)
         }
@@ -38,11 +40,7 @@ public final class ELifetimeStore {
 
     /// UI 唯一入口：DEBUG 时 OR 调试开关。
     public var isPurchased: Bool {
-        #if DEBUG
-        PurchaseAccess.isPurchased(storeKit: storeKitPurchased, debugUnlock: debugUnlockAll)
-        #else
-        PurchaseAccess.isPurchased(storeKit: storeKitPurchased, debugUnlock: false)
-        #endif
+        store.isPurchased
     }
 
     /// 未购、有商品、未在购买中才可点买。
@@ -67,7 +65,7 @@ public final class ELifetimeStore {
         self.defaults = defaults
         self.onEntitlementChange = onEntitlementChange
         #if DEBUG
-        self.debugUnlockAll = defaults.bool(forKey: PurchaseAccess.debugUnlockKey)
+        store.debugUnlockAll = defaults.bool(forKey: PurchaseAccess.debugUnlockKey)
         #endif
         store.onEntitlementChange = { [weak self] _ in
             guard let self else { return }
