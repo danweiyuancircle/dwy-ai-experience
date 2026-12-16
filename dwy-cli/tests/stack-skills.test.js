@@ -33,9 +33,16 @@ test('构建缓存由通用规范触发，覆盖历史清理、只读限制与�
   const skill = (await scanSkills(source)).find(item => item.name === 'dwy-build-cache')
   assert.equal(skill?.category, '通用')
   const baseline = await fs.readFile(path.join(source, 'AGENTS.md'), 'utf8')
-  assert.match(baseline, /必须使用 `dwy-build-cache`/)
   assert.match(baseline, /仅盘点时不删除/)
   const content = await fs.readFile(path.join(skill.sourcePath, 'SKILL.md'), 'utf8')
+  const description = content.match(/^description: (.+)$/m)?.[1]
+  for (const rule of [baseline, description]) {
+    assert.match(rule, /实际执行编译、构建、打包或会触发构建的测试/)
+    assert.match(rule, /用户明确要求.*构建缓存/)
+    assert.match(rule, /仅.*报错.*日志.*配置.*不触发/)
+  }
+  assert.match(baseline, /必须使用 `dwy-build-cache`/)
+  assert.match(content, /Jenkins.*不检查本机缓存/)
   assert.match(content, /包括历史遗留项，直接清理/)
   assert.match(content, /无法排除并发写入时跳过/)
   assert.match(content, /复测同一卷可用字节/)
