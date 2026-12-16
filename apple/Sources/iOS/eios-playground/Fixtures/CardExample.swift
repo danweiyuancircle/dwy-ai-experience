@@ -2,14 +2,22 @@
 import SwiftUI
 import EIOSUI
 
-/// 内容卡只用不透明动态底色与分隔线。
+/// 相同操作在正文和悬浮位置使用不同材质。
 struct CardExample: View {
+    @State private var selected = false
+
     var body: some View {
-        ECard {
-            VStack(alignment: .leading, spacing: 8) {
-                Text("Content card").font(.headline)
-                Text("Cards do not own navigation or glass effects")
+        VStack(spacing: 16) {
+            ECard { Text("Content card") }
+            ECard(action: { selected.toggle() }) {
+                Label("Select card", systemImage: selected ? "checkmark.circle.fill" : "circle")
             }
+            .eActionSelected(selected)
+            ECard(action: { selected.toggle() }) {
+                Label("Floating action", systemImage: selected ? "checkmark.circle.fill" : "circle")
+            }
+            .eActionSelected(selected)
+            .eControlPlacement(.floating)
         }
     }
 }

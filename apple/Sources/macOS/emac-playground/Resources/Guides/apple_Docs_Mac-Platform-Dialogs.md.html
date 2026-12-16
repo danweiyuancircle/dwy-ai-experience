@@ -6,7 +6,8 @@
 <h2 id="模态弹框与侧栏">模态弹框与侧栏</h2>
 <p>需要独占输入的弹框使用系统模态：SwiftUI <code>.sheet</code>、<code>.alert</code>、<code>.confirmationDialog</code>，或 AppKit <code>beginSheet</code> / <code>runModal</code>。macOS sheet 附着在所属窗口上，系统负责窗口级输入隔离、焦点和辅助功能；确认按钮用 <code>.keyboardShortcut(.defaultAction)</code>，取消按钮用 <code>.keyboardShortcut(.cancelAction)</code>。应用级 <code>Commands</code> 中会修改底页数据的命令，由宿主按同一呈现状态禁用。</p>
 <p>表单在窗口内容上用 <code>.eSheet(isPresented:)</code> 或 <code>.eSheet(item:)</code> 呈现，正文可用 <code>ESheet</code> 统一标题、滚动区和底部操作。底部已有取消按钮时可省略标题栏关闭入口；需要在取消时放弃修改的表单由宿主维护草稿。设置使用 <code>.eBusinessSettingsSheet</code> 复用原生呈现和标题栏，由 <code>EBusinessSettingsPanel</code> 管理侧栏和分类正文。</p>
-<p>从 0.34.0 起，弹窗宿主给同一流程指定稳定尺寸。用 <code>ESheet(title:layout:onClose:)</code> 的正文闭包切换状态，可选 <code>toolbar</code> 和 <code>footer</code> 留在正文之外。默认 <code>.scroll</code> 给表单提供滚动和边距，<code>.center</code> 用于状态提示，高度不足时滚动，<code>.fill</code> 用于预览和自带滚动的内容。首屏加载保留标题和关闭入口，在正文使用 <code>ELoading</code>。</p>
+<p>从 0.34.0 起，弹窗宿主给同一流程指定稳定尺寸。用 <code>ESheet(title:layout:onClose:)</code> 的正文闭包切换状态，可选 <code>toolbar</code> 和 <code>footer</code> 留在正文之外。默认 <code>.scroll</code> 给表单提供滚动和边距，<code>.center</code> 用于状态提示，高度不足时滚动，<code>.fill</code> 用于预览和自带滚动的内容。</p>
+<p>从 0.35.0 起，耗时操作给 <code>ESheet</code> 传 <code>task: ESheetTask?</code>。<code>.running</code> 可传进度和取消回调，<code>.failed</code> 提供关闭与可选重试。传 <code>nil</code> 恢复正文和操作区。宿主负责取消任务、立即关闭或恢复上次结果，并忽略旧任务回调。</p>
 <p>不用 overlay、ZStack 或透明拦截层在内容区叠加模拟模态。AppleAppKit 0.10.0 / 0.10.1 的 <code>eWindowOverlay</code> 已在 0.11.0 移除：页内叠加须自行拦截鼠标、键盘、快捷键、菜单与焦点，范围难以完整覆盖。迁移时把面板内容放入 <code>.sheet</code>，删除宿主为页内弹框补的菜单阻断与事件监听。</p>
 <p>在 SwiftUI 原生分栏的侧栏内容上使用 <code>.ePreventsSidebarCollapse()</code>，让所属分栏项保持展开。侧栏宽度和工具栏入口仍由宿主管理。</p>
 <h2 id="文件与目录选择">文件与目录选择</h2>

@@ -6,6 +6,41 @@ import UIKit
 
 @MainActor
 final class IOSControlTests: XCTestCase {
+    func testSheetTaskReplacesBusinessContentUntilCleared() {
+        var built = 0
+        func content() -> Text {
+            built += 1
+            return Text("Preview")
+        }
+        for task: ESheetTask? in [.running(Text("Capture"), onCancel: {}),
+                                 .failed(Text("Offline"), close: (Text("Close"), {}), retry: (Text("Retry"), {})), nil] {
+            let sheet = ESheet(title: Text("Screenshot"), dismissTitle: Text("Close"), task: task) { content() }
+            let size = UIHostingController(rootView: sheet).sizeThatFits(in: CGSize(width: 390, height: 780))
+            XCTAssertGreaterThan(size.width, 0)
+            XCTAssertEqual(built, task == nil ? 1 : 0)
+        }
+    }
+
+    func testGlassRequiresFloatingCardActionAndTransparency() {
+        for placement in [EControlPlacement.automatic, .content, .navigation, .floating] {
+            XCTAssertFalse(placement.usesCardGlass(hasAction: false, reduceTransparency: false))
+            XCTAssertFalse(placement.usesCardGlass(hasAction: true, reduceTransparency: true))
+            XCTAssertEqual(placement.usesCardGlass(hasAction: true, reduceTransparency: false), placement == .floating)
+        }
+    }
+
+    func testCardActionPreservesLayoutAcrossMaterials() {
+        func size<V: View>(_ view: V) -> CGSize {
+            UIHostingController(rootView: view).sizeThatFits(in: CGSize(width: 320, height: 200))
+        }
+        let content = Text("Details").frame(height: 48)
+        let expected = size(ECard { content })
+        let card = ECard(action: {}) { content }
+        XCTAssertEqual(size(card), expected)
+        XCTAssertEqual(size(card.eControlPlacement(.floating)), expected)
+        XCTAssertEqual(size(card.eControlPlacement(.content).eActionSelected(true)), expected)
+    }
+
     func testIconOnlyHidesTheTitleAndPreservesTheSquareHitTarget() {
         func size<V: View>(_ view: V) -> CGSize {
             UIHostingController(rootView: view).sizeThatFits(in: CGSize(width: 320, height: 200))

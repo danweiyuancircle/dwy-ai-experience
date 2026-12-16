@@ -6,6 +6,22 @@ import XCTest
 
 @MainActor
 final class LoadingTests: XCTestCase {
+    func testSheetTaskReplacesBusinessContentUntilCleared() {
+        var built = 0
+        func content() -> Text {
+            built += 1
+            return Text("Preview")
+        }
+        for task: ESheetTask? in [.running(Text("Capture"), onCancel: {}),
+                                 .failed(Text("Offline"), close: (Text("Close"), {}), retry: (Text("Retry"), {})), nil] {
+            let sheet = ESheet(title: Text("Screenshot"), task: task) { content() }
+            _ = NSApplication.shared
+            let size = NSHostingView(rootView: sheet.frame(width: 400, height: 320)).fittingSize
+            XCTAssertGreaterThan(size.width, 0)
+            XCTAssertEqual(built, task == nil ? 1 : 0)
+        }
+    }
+
     func testCancellationOnlyRequestsOnceUntilTheTaskIsReplaced() {
         var cancellation = ETaskCancellation()
         var requests = 0

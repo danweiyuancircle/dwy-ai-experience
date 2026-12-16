@@ -3,12 +3,13 @@
 ID: designkit.mac.sheet
 Module: EMacUI
 Platform: macOS 26.0+
-Package: 0.11.0
+Package: 0.35.0
 
 ## Purpose
 Present a short task or custom settings in the current window’s native sheet.
 
 ## Capabilities
+- Pass a running or failed task to replace the body and actions. Clear it to show the result.
 - Native presentation — eSheet accepts a Boolean or item binding and fits the presentation to its content.
 - Shared layout — ESheet keeps the title and footer outside the scrollable body.
 - Close button — `onClose` adds `ESheetCloseButton` to the title bar. The button has a localized accessible name and responds to Escape.

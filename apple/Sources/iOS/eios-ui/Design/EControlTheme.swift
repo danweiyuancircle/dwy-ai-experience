@@ -148,6 +148,11 @@ public enum EControlPlacement: Sendable {
     case navigation
     case floating
 
+    // 正文中即使整卡可点，也不能继承普通按钮的自动玻璃材质。
+    func usesCardGlass(hasAction: Bool, reduceTransparency: Bool) -> Bool {
+        self == .floating && hasAction && !reduceTransparency
+    }
+
     func usesGlass(for emphasis: EButtonEmphasis) -> Bool {
         switch self {
         case .automatic, .floating: emphasis != .plain

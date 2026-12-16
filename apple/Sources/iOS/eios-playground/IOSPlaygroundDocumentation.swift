@@ -185,14 +185,14 @@ extension IOSPlaygroundComponent {
                 ])
         case .card:
             IOSPlaygroundDocumentation(
-                summary: t("Opaque content card with a dynamic surface and hairline border.", "不透明的内容卡，动态表面色加发丝边框。"),
+                summary: t("Use a static card or make the whole card one button with ECard(action:).", "默认展示内容，传入 ECard(action:) 后整卡可点击。"),
                 capabilities: [
                     t("Standard card inset and 16 pt corner radius.", "标准卡片内边距与 16 pt 圆角。"),
                     t("Follows light, dark and increased contrast.", "随明、暗和高对比度变化。"),
-                    t("Any content slot, full width.", "任意内容槽，铺满宽度。"),
+                    t("Only floating actions use interactive glass on iOS 26+ when transparency is allowed.", "仅 .floating 整卡操作在 iOS 26 及以上使用交互玻璃，降低透明度时恢复实色。"),
                 ],
                 constraints: [
-                    t("Body content is never glassified; cards do not own navigation.", "正文不玻璃化；卡片不负责导航。"),
+                    t("Use a static card for independent controls. Keep content cards opaque.", "内含独立控件时用静态卡片，正文卡片保持实色。"),
                 ])
         case .settingsRow:
             IOSPlaygroundDocumentation(
@@ -320,6 +320,7 @@ extension IOSPlaygroundComponent {
                 capabilities: [
                     t("Defaults to full height and accepts native detents for browsing.", "默认全高，可传原生高度档位用于浏览。"),
                     t("Optional toolbar actions can refresh content or save a form.", "可在工具栏添加刷新、保存等操作。"),
+                    t("Use task for loading and retry. Clear it to show the result.", "task 控制加载与失败重试，清空后显示结果。"),
                     t("Saving can disable both the close button and swipe dismissal.", "保存期间可同时禁用关闭按钮和下拉关闭。"),
                 ],
                 constraints: [

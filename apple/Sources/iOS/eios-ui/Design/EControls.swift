@@ -117,20 +117,27 @@ public struct EButton<Label: View>: View {
     }
 }
 
-private struct EActionButtonStyle: ButtonStyle {
+struct EActionButtonStyle: ButtonStyle {
     @Environment(\.eControlTheme) private var theme
     @Environment(\.isEnabled) private var enabled
     @Environment(\.eActionIsSelected) private var selected
     let tint: Color
+    var isCard = false
 
     func makeBody(configuration: Configuration) -> some View {
-        let shape = RoundedRectangle(cornerRadius: theme.radius.field)
-        configuration.label
-            .frame(minWidth: theme.size.actionHeight, minHeight: theme.size.actionHeight)
-            .contentShape(shape)
-            .foregroundStyle(tint)
-            .background(tint.opacity(enabled && configuration.isPressed ? 0.20 : (selected ? 0.12 : 0)), in: shape)
-            .opacity(enabled ? 1 : 0.45)
+        let shape = RoundedRectangle(cornerRadius: isCard ? theme.radius.card : theme.radius.field)
+        Group {
+            if isCard {
+                configuration.label
+            } else {
+                configuration.label
+                    .frame(minWidth: theme.size.actionHeight, minHeight: theme.size.actionHeight)
+                    .foregroundStyle(tint)
+            }
+        }
+        .contentShape(shape)
+        .background(tint.opacity(enabled && configuration.isPressed ? 0.20 : (selected ? 0.12 : 0)), in: shape)
+        .opacity(enabled ? 1 : 0.45)
     }
 }
 

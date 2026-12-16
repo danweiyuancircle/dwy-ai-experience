@@ -25,6 +25,20 @@ Apple App Kit（统一公开仓库中的 Apple 产品）版本记录。
 
 ---
 
+## 0.35.0 - 2026-12-16
+
+- 双端 `ESheet` 可传 `task: ESheetTask?`。加载时可显示进度、取消，失败时可关闭或重试。宿主取消后立即退出等待，成功后清空任务展示业务内容。iOS 可通过 `dismissIdentifier` 保留关闭入口的辅助功能标识。
+- iOS 支持 `ECard(action:)`。正文卡保持实色，仅显式悬浮的可点击卡片在 iOS 26 及以上且允许透明时使用交互玻璃。
+
+### 兼容性
+
+- 既有弹框和静态卡片调用无需迁移，任务回调与结果由调用方持有。
+- 持久化格式和业务存储不变。
+- 最低 iOS 18、macOS 26（Apple Silicon），权限不变。
+- 不使用新入口的应用可继续锁定旧版。采用整卡操作时移除外层按钮，含独立控件的卡片仍使用静态入口。
+
+Skill 同步检查：已更新 `dwy-cli/templates/ai-tools/skills/Apple/dwy-apple-appkit/SKILL.md`、`dwy-cli/templates/ai-tools/skills/Apple/dwy-apple-appkit/references/ui.md`、`dwy-cli/templates/ai-tools/skills/Apple/dwy-ios-development/references/design-system.md`、`dwy-cli/templates/ai-tools/skills/Apple/dwy-macos-development/references/design-system.md`。Swift 通用规则和工具链要求不变。
+
 ## 0.34.0 - 2026-12-15
 
 - macOS 的 `ESheet` 支持 `.scroll`、`.center`、`.fill` 正文布局，工具栏和底栏可省略。宿主给定稳定尺寸后，内容切换和滚动不移动标题和操作。

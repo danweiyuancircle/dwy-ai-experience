@@ -1,23 +1,47 @@
 #if os(iOS)
 import SwiftUI
 
-/// 内容卡只用不透明动态底色与分隔，不把正文玻璃化。
+/// 正文卡保留动态实色。仅显式悬浮的整卡操作使用交互玻璃。
 public struct ECard<Content: View>: View {
     @Environment(\.eControlTheme) private var theme
     @Environment(\.displayScale) private var displayScale
+    @Environment(\.eControlPlacement) private var placement
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.colorSchemeContrast) private var contrast
+    private let action: (() -> Void)?
     private let content: Content
 
-    public init(@ViewBuilder content: () -> Content) { self.content = content() }
+    /// 传入 action 时整卡是一个按钮，内容中不要再嵌套独立控件。
+    public init(action: (() -> Void)? = nil, @ViewBuilder content: () -> Content) {
+        self.action = action
+        self.content = content()
+    }
 
     public var body: some View {
-        content
+        let shape = RoundedRectangle(cornerRadius: theme.radius.card)
+        let label = content
             .padding(theme.spacing.cardInset)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(theme.colors.surface, in: RoundedRectangle(cornerRadius: theme.radius.card))
-            .overlay {
-                RoundedRectangle(cornerRadius: theme.radius.card)
-                    .strokeBorder(theme.colors.separator, lineWidth: theme.hairline(displayScale: displayScale))
+        let card = Group {
+            if let action {
+                Button(action: action) { label }
+                    .buttonStyle(EActionButtonStyle(
+                        tint: theme.accentPair(scheme: scheme, contrast: contrast).accent, isCard: true))
+            } else {
+                label
             }
+        }
+        if #available(iOS 26, *),
+           placement.usesCardGlass(hasAction: action != nil, reduceTransparency: reduceTransparency) {
+            card.glassEffect(.regular.interactive(), in: shape)
+        } else {
+            card.background(theme.colors.surface, in: shape)
+                .overlay {
+                    shape.strokeBorder(theme.colors.separator, lineWidth: theme.hairline(displayScale: displayScale))
+                        .allowsHitTesting(false)
+                }
+        }
     }
 }
 

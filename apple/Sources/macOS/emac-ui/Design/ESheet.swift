@@ -17,35 +17,39 @@ public struct ESheet<Content: View, Toolbar: View, Footer: View>: View {
     private let title: Text
     private let onClose: (() -> Void)?
     private let layout: ESheetLayout
-    private let toolbar: Toolbar
-    private let content: Content
-    private let footer: Footer
+    private let toolbar: Toolbar?
+    private let task: ESheetTask?
+    private let content: Content?
+    private let footer: Footer?
 
     /// 有取消按钮时可省略 onClose。需提供右上角关闭入口时，onClose 负责执行关闭策略。
+    /// task 非空时替换正文和操作区，取消或失败关闭由宿主回写状态。
     public init(
         title: Text,
         layout: ESheetLayout = .scroll,
         onClose: (() -> Void)? = nil,
+        task: ESheetTask? = nil,
         @ViewBuilder content: () -> Content,
         @ViewBuilder toolbar: () -> Toolbar = { EmptyView() },
         @ViewBuilder footer: () -> Footer = { EmptyView() }
     ) {
         self.title = title
         self.layout = layout
-        self.toolbar = toolbar()
+        self.toolbar = task == nil ? toolbar() : nil
         self.onClose = onClose
-        self.content = content()
-        self.footer = footer()
+        self.task = task
+        self.content = task == nil ? content() : nil
+        self.footer = task == nil ? footer() : nil
     }
 
     public var body: some View {
         VStack(spacing: 0) {
-            EBusinessSheetHeader(title: title, onClose: onClose) { toolbar }
+            EBusinessSheetHeader(title: title, onClose: task == nil ? onClose : nil) { toolbar }
                 .fixedSize(horizontal: false, vertical: true)
             bodyContent
                 .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
                 .clipped()
-            if Footer.self != EmptyView.self {
+            if let footer, Footer.self != EmptyView.self {
                 footer
                     .frame(maxWidth: .infinity)
                     .padding(.horizontal, theme.spacing.pageInset)
@@ -57,6 +61,52 @@ public struct ESheet<Content: View, Toolbar: View, Footer: View>: View {
     }
 
     @ViewBuilder private var bodyContent: some View {
+        if let task {
+            ViewThatFits(in: .vertical) {
+                taskContent(task).fixedSize(horizontal: false, vertical: true)
+                ScrollView { taskContent(task) }
+            }
+            .padding(theme.spacing.pageInset)
+            .interactiveDismissDisabled()
+        } else if let content {
+            businessContent(content)
+        }
+    }
+
+    @ViewBuilder private func taskContent(_ task: ESheetTask) -> some View {
+        switch task {
+        case let .running(title, progress, cancel):
+            if let progress {
+                EProgress(title, progress: progress, onCancel: cancel)
+            } else {
+                VStack(spacing: theme.spacing.group) {
+                    ELoading().accessibilityHidden(true)
+                    title
+                    if let cancel {
+                        EButton(emphasis: .secondary, role: .cancel, action: cancel) {
+                            Text("common.cancel", tableName: "Workflow", bundle: .module)
+                        }
+                        .keyboardShortcut(.cancelAction)
+                    }
+                }
+            }
+        case let .failed(title, detail, close, retry):
+            VStack(spacing: theme.spacing.group) {
+                title.font(.headline)
+                detail?.foregroundStyle(.secondary)
+                HStack {
+                    EButton(emphasis: .secondary, role: .cancel, action: close.action) { close.title }
+                        .keyboardShortcut(.cancelAction)
+                    if let retry {
+                        EButton(emphasis: .primary, action: retry.action) { retry.title }
+                    }
+                }
+            }
+            .multilineTextAlignment(.center)
+        }
+    }
+
+    @ViewBuilder private func businessContent(_ content: Content) -> some View {
         switch layout {
         case .scroll:
             ESettingsPage { content }

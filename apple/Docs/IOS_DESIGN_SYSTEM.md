@@ -144,3 +144,9 @@ NavigationStack {
 每个独立场景在根视图注入一次 eControlTheme。品牌色从主题传给标准控件，危险操作仍使用语义色。系统工具栏内无需自绘圆底、模糊或描边。检查浅色、深色、提高对比度和减少透明度下的图标可读性。iOS 18 自动使用兼容的按钮样式。
 
 参考：[Apple 的 Liquid Glass 采用指南](https://developer.apple.com/documentation/technologyoverviews/adopting-liquid-glass)。
+
+## 任务弹框与操作卡片
+
+从 0.35.0 起，耗时操作给 `ESheet` 传 `task: ESheetTask?`。`.running` 可传进度和取消回调，`.failed` 提供关闭与可选重试。传 `nil` 恢复正文和操作区。宿主负责取消任务、立即关闭或恢复上次结果，并忽略旧任务回调。
+
+`ECard(action:)` 的正文不嵌套按钮。仅显式 `.floating` 操作在 iOS 26 及以上、允许透明效果时使用交互玻璃。
