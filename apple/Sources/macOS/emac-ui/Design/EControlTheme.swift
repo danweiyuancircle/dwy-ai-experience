@@ -15,6 +15,8 @@ public struct ESemanticColors: Sendable {
     /// 未选中内容的指针反馈；宿主可独立覆盖，不随品牌色变化。
     public var hover = Color.primary.opacity(0.07)
     public var separator: Color
+    /// 自绘控件描边色，独立于普通分隔线。
+    public var border: Color
     public var accent: Color
     public var onAccent: Color
     public var success: Color
@@ -74,6 +76,7 @@ public struct ESemanticColors: Sendable {
         tertiaryText = secondaryText
         canvas = adaptive(light: 0xF4F4F5, dark: 0x111113)
         separator = adaptive(light: 0xEBEBEB, dark: 0x2A2A2D, highLight: 0x71717A, highDark: 0xA1A1AA)
+        border = adaptive(light: 0xDEDEE3, dark: 0x3A3A40, highLight: 0x71717A, highDark: 0xA1A1AA)
         accent = adaptive(light: 0x1E40AF, dark: 0x93C5FD, systemAccentForeground: false)
         onAccent = adaptive(light: 0xFFFFFF, dark: 0x0A1A33, systemAccentForeground: true)
         success = adaptive(light: 0x047857, dark: 0x4ADE80, highLight: 0x064E3B, highDark: 0x86EFAC)
@@ -259,6 +262,8 @@ public struct EControlTheme: Sendable {
     public var chromeIconSide: CGFloat
     public var fieldRadius: CGFloat
     public var cardRadius: CGFloat = 8
+    /// 自绘控件边框宽度，单位为 pt，与屏幕倍率无关。
+    public var borderWidth: CGFloat = 1
     public var iconGlyph: CGFloat = 13
     public var iconWeight: Font.Weight = .semibold
     /// 内容区操作使用原生尺寸档。默认继承系统或宿主指定的 controlSize。
@@ -307,7 +312,6 @@ extension View {
 
 struct EFieldChrome: ViewModifier {
     @Environment(\.eControlTheme) private var theme
-    @Environment(\.displayScale) private var displayScale
     let isSearch: Bool
     let isInvalid: Bool
 
@@ -318,7 +322,7 @@ struct EFieldChrome: ViewModifier {
             .background(theme.colors.surface, in: RoundedRectangle(cornerRadius: theme.fieldRadius))
             .overlay {
                 RoundedRectangle(cornerRadius: theme.fieldRadius)
-                    .strokeBorder(isInvalid ? theme.colors.danger : theme.colors.separator, lineWidth: 1 / displayScale)
+                    .strokeBorder(isInvalid ? theme.colors.danger : theme.colors.border, lineWidth: theme.borderWidth)
             }
     }
 }

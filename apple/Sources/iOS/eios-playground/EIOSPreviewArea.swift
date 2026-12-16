@@ -7,7 +7,6 @@ import EIOSUI
 struct EIOSPreviewArea<Content: View>: View {
     let options: IOSPreviewOptions
     @ViewBuilder let content: Content
-    @Environment(\.displayScale) private var displayScale
 
     @Environment(\.eControlTheme) private var inherited
     @Environment(\.locale) private var locale
@@ -28,7 +27,7 @@ struct EIOSPreviewArea<Content: View>: View {
             .background(theme.colors.background, in: RoundedRectangle(cornerRadius: theme.radius.card))
             .overlay {
                 RoundedRectangle(cornerRadius: theme.radius.card)
-                    .strokeBorder(theme.colors.separator, lineWidth: theme.hairline(displayScale: displayScale))
+                    .strokeBorder(theme.colors.border, lineWidth: theme.borderWidth)
             }
             .eControlTheme(theme)
             .environment(\.locale, options.language == .inherit ? locale : Locale(identifier: options.language == .chinese ? "zh-Hans" : "en"))

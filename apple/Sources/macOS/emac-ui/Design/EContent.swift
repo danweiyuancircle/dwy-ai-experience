@@ -4,7 +4,6 @@ import SwiftUI
 /// 内容卡可承载独立控件，也可作为一个整体执行操作。
 public struct ECard<Content: View>: View {
     @Environment(\.eControlTheme) private var theme
-    @Environment(\.displayScale) private var scale
     private let content: Content
 
     private let action: (() -> Void)?
@@ -30,7 +29,7 @@ public struct ECard<Content: View>: View {
             }
         }
         .background(theme.colors.surface, in: shape)
-        .overlay { shape.strokeBorder(theme.colors.separator, lineWidth: 1 / scale).allowsHitTesting(false) }
+        .overlay { shape.strokeBorder(theme.colors.border, lineWidth: theme.borderWidth).allowsHitTesting(false) }
     }
 }
 

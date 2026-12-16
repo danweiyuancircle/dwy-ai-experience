@@ -2,6 +2,10 @@
 
 先读消费项目的 `Package.resolved`，核对实际 checkout 的 revision。下表按 0.33.0 编写。维护基础库时使用当前源码，维护应用时使用锁定版本的示例和公开声明。发现版本不符时先说明差异，不擅自升级应用。
 
+## 控件边框迁移
+
+含 `EControlTheme.borderWidth` 的版本，两端自绘控件统一读取 `theme.borderWidth`（默认 1pt）和 `theme.colors.border`。原 iOS `hairline(displayScale:)` 已移除。卡片悬停等局部描边改写 `colors.border`，`colors.separator` 只用于分隔线。旧版应用先核对依赖，禁止直接调用未发布的接口。
+
 ## 从 Playground 查到真实调用
 
 1. 在同版本 Playground 按组件名或用途搜索，查看状态、用法约束和 Swift 示例。跨组件组合看应用场景，涉及权限、登录、同步时再查集成指南和所需宿主配置。

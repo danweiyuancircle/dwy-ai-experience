@@ -5,6 +5,8 @@ description: 开发、排查、评审或适配 iOS 26+、iPadOS 26+ 应用时使
 
 # iOS 开发
 
+UI 尺寸统一使用 pt，包括布局、间距、圆角和自绘描边。禁止用 px 定义尺寸或按 `displayScale`、`backingScaleFactor` 反算线宽。自绘控件边框默认 1pt，复用主题。系统分隔线和焦点环由系统绘制。位图采样与导出分辨率不属于 UI 尺寸。
+
 同时使用可用的 `dwy-swift-development`；涉及模块边界或公共代码时使用 `dwy-apple-architecture`。缺少其他 Skill 时说明并按现有项目约定继续，不自动安装。按任务使用 Apple 官方 Skill；没有适用项时查官方文档。
 
 开发前必须同时核对官方 Skill、可用 MCP、Xcode/CLI 与实际 iOS SDK；遵循 `dwy-swift-development` 的 `references/official-tooling.md`，即使该 Skill 未安装也不能省略四项核对。确认项目选中的 Xcode、SDK、deployment target 和目标设备/runtime，不把本机装有 Xcode、MCP 配置存在或新版 SDK 能编译当作目标系统验证。

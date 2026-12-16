@@ -152,9 +152,10 @@ final class IOSControlTests: XCTestCase {
         XCTAssertFalse(EControlPlacement.floating.usesGlass(for: .plain))
     }
 
-    func testStandardGeometryUsesPhysicalPixelAndAdaptiveInsets() {
+    func testStandardGeometryUsesPointsAndAdaptiveInsets() {
         let theme = EControlTheme.standard
-        XCTAssertEqual(theme.hairline(displayScale: 3), 1 / 3, accuracy: 0.0001)
+        XCTAssertEqual(theme.borderWidth, 1)
+        XCTAssertNotEqual(theme.colors.border, theme.colors.separator)
         XCTAssertEqual(theme.spacing.pageInset(horizontalSizeClass: .compact), 16)
         XCTAssertEqual(theme.spacing.pageInset(horizontalSizeClass: .regular), 24)
         XCTAssertEqual(theme.size.iconHit, 44)

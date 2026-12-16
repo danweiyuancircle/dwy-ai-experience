@@ -4,7 +4,6 @@ import SwiftUI
 /// 正文卡保留动态实色。仅显式悬浮的整卡操作使用交互玻璃。
 public struct ECard<Content: View>: View {
     @Environment(\.eControlTheme) private var theme
-    @Environment(\.displayScale) private var displayScale
     @Environment(\.eControlPlacement) private var placement
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.colorScheme) private var scheme
@@ -37,7 +36,7 @@ public struct ECard<Content: View>: View {
         } else {
             card.background(theme.colors.surface, in: shape)
                 .overlay {
-                    shape.strokeBorder(theme.colors.separator, lineWidth: theme.hairline(displayScale: displayScale))
+                    shape.strokeBorder(theme.colors.border, lineWidth: theme.borderWidth)
                         .allowsHitTesting(false)
                 }
         }

@@ -276,6 +276,7 @@ private struct EIOSPlaygroundTokens: View {
         let entries: [(String, Color)] = [
             ("background", theme.colors.background), ("surface", theme.colors.surface),
             ("elevatedSurface", theme.colors.elevatedSurface), ("separator", theme.colors.separator),
+            ("border", theme.colors.border),
             ("success", theme.colors.success), ("warning", theme.colors.warning), ("danger", theme.colors.danger),
             ("selection", theme.colors.selection),
             ("accent", theme.accent.light), ("accent (dark)", theme.accent.dark),

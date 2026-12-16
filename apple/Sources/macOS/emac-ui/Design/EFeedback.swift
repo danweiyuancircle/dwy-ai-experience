@@ -75,7 +75,7 @@ private struct ELoadingModifier: ViewModifier {
             theme.colors.background.opacity(reduceTransparency ? 1 : 0.68)
             if reduceTransparency {
                 indicator.background(theme.colors.elevatedSurface, in: Capsule())
-                    .overlay { Capsule().strokeBorder(theme.colors.separator) }
+                    .overlay { Capsule().strokeBorder(theme.colors.border, lineWidth: theme.borderWidth) }
             } else {
                 indicator.glassEffect(.regular, in: Capsule())
             }
@@ -227,7 +227,7 @@ private struct EFeedbackSurface: ViewModifier {
         let shape = RoundedRectangle(cornerRadius: theme.cardRadius)
         if reduceTransparency {
             content.background(theme.colors.elevatedSurface, in: shape)
-                .overlay { shape.strokeBorder(theme.colors.separator) }
+                .overlay { shape.strokeBorder(theme.colors.border, lineWidth: theme.borderWidth) }
         } else {
             content.background {
                 shape.fill(.regularMaterial)

@@ -6,6 +6,26 @@ import XCTest
 
 @MainActor
 final class MacFoundationComponentsTests: XCTestCase {
+    func testCardBorderOccupiesOnePointAtEveryScale() throws {
+        var theme = EControlTheme.standard
+        XCTAssertEqual(theme.borderWidth, 1)
+        theme.colors.surface = .white
+        theme.colors.border = .black
+        for scale in [1, 2, 3] {
+            let card = ECard { Color.clear.frame(height: 24) }
+                .frame(width: 100)
+                .eControlTheme(theme)
+                .environment(\.displayScale, CGFloat(scale))
+            let renderer = ImageRenderer(content: card)
+            renderer.scale = CGFloat(scale)
+            let bitmap = NSBitmapImageRep(cgImage: try XCTUnwrap(renderer.cgImage))
+            for x in 0...scale {
+                let sample = try XCTUnwrap(bitmap.colorAt(x: x, y: bitmap.pixelsHigh / 2)?.usingColorSpace(.sRGB))
+                XCTAssertEqual(sample.redComponent, x < scale ? 0 : 1, accuracy: 0.01)
+            }
+        }
+    }
+
     func testTaskActionsSitBelowTheProgress() {
         let view = EProgress("Loading") {
             Color.clear.frame(width: 180, height: 70)
@@ -191,6 +211,11 @@ final class MacFoundationComponentsTests: XCTestCase {
             let isDark = name == .darkAqua || name == .accessibilityHighContrastDarkAqua
             XCTAssertEqual(rgb(colors.background), isDark ? 0x0A0A0B : 0xFAFAFA)
             XCTAssertEqual(rgb(colors.surface), isDark ? 0x18181B : 0xFFFFFF)
+            if increasedContrast {
+                XCTAssertGreaterThanOrEqual(contrast(colors.border, colors.surface), 3)
+            } else {
+                XCTAssertEqual(rgb(colors.border), isDark ? 0x3A3A40 : 0xDEDEE3)
+            }
             XCTAssertEqual(rgb(colors.elevatedSurface), isDark ? 0x1F1F23 : 0xFFFFFF)
             var systemAccent = Color.clear
             NSAppearance(named: name)!.performAsCurrentDrawingAppearance {

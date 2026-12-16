@@ -66,8 +66,8 @@ public struct EControlTheme: Sendable {
         }
     }
 
-    /// 自绘边线使用一个物理像素；系统控件的边线由系统负责。
-    public func hairline(displayScale: CGFloat) -> CGFloat { 1 / displayScale }
+    /// 自绘控件边框宽度，单位为 pt，与屏幕倍率无关。
+    public var borderWidth: CGFloat = 1
 
     /// UIKit 动态语义映射，随系统外观及辅助功能变化。
     public struct Colors: Sendable {
@@ -77,6 +77,13 @@ public struct EControlTheme: Sendable {
         public var primary = Color.primary
         public var secondary = Color.secondary
         public var separator = Color(uiColor: .separator)
+        /// 控件描边独立于分隔线，增强对比度时使用系统不透明分隔色。
+        public var border = Color(uiColor: UIColor { traits in
+            if traits.accessibilityContrast == .high { return .opaqueSeparator }
+            return traits.userInterfaceStyle == .dark
+                ? UIColor(red: 58 / 255, green: 58 / 255, blue: 64 / 255, alpha: 1)
+                : UIColor(red: 222 / 255, green: 222 / 255, blue: 227 / 255, alpha: 1)
+        })
         public var success = Color(uiColor: .systemGreen)
         public var warning = Color(uiColor: .systemOrange)
         public var danger = Color(uiColor: .systemRed)

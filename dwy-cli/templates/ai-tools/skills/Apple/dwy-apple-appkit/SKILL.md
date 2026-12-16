@@ -5,6 +5,8 @@ description: 接入、开发、排查、升级或评审 AppleAppKit 时使用，
 
 # AppleAppKit 自有基础库
 
+UI 尺寸统一使用 pt，包括布局、间距、圆角和自绘描边。禁止用 px 定义尺寸或按 `displayScale`、`backingScaleFactor` 反算线宽。自绘控件边框默认 1pt，复用主题。系统分隔线和焦点环由系统绘制。位图采样与导出分辨率不属于 UI 尺寸。
+
 涉及 UI 选型、Playground 或升级时先读[组件选型与迁移](references/ui.md)。先确认应用锁定的版本，再查该版本的示例、公开声明和接入约束。
 
 macOS 主窗口标记、恢复与 Dock 重开共用一个 `EMainWindow` 的 `marker`、`show(in:open:)` 和 `handleDockReopen(in:hasVisibleWindows:open:)`。新窗口挂载后才能执行的业务动作留在宿主。

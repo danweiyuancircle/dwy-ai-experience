@@ -76,8 +76,8 @@
 </tr>
 <tr>
 <td>边线</td>
-<td>separator、fieldBorder、selectionBoundary、focus 的语义</td>
-<td>系统焦点优先；自绘 hairline 根据 displayScale，不能假定所有屏幕恒定 0.5pt</td>
+<td>border、separator、selectionBoundary、focus 各自独立</td>
+<td>UI 尺寸统一用 pt，禁止用 px 或屏幕倍率反算线宽。自绘控件使用 <code>theme.borderWidth</code>，默认 1pt，系统焦点由系统绘制</td>
 </tr>
 <tr>
 <td>层次</td>
@@ -148,9 +148,14 @@
 <td>不默认给内容卡套玻璃</td>
 </tr>
 <tr>
+<td>border</td>
+<td><code>theme.colors.border</code> 浅色 #DEDEE3、深色 #3A3A40</td>
+<td>卡片与输入框等自绘控件使用，增强对比度时单独适配</td>
+</tr>
+<tr>
 <td>separator</td>
 <td>平台 separator 动态色</td>
-<td>自绘 hairline 为 1/displayScale pt，系统边线不额外叠画</td>
+<td>普通分隔线使用，系统边线不额外叠画</td>
 </tr>
 <tr>
 <td>danger / warning / success</td>

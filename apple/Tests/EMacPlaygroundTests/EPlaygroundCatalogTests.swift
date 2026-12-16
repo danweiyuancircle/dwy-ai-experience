@@ -130,7 +130,10 @@ final class EPlaygroundCatalogTests: XCTestCase {
         XCTAssertEqual(EPlaygroundTokens.spacing(theme).count, 8)
         XCTAssertEqual(EPlaygroundTokens.radii(theme).first { $0.name == "fieldRadius" }?.value, 10)
         XCTAssertEqual(EPlaygroundTokens.controlSizes(theme).first { $0.name == "fieldHeight" }?.value, 32)
-        XCTAssertEqual(EPlaygroundTokens.colors(theme.colors).count, 16)
+        theme.colors.border = .purple
+        let colors = EPlaygroundTokens.colors(theme.colors)
+        XCTAssertEqual(colors.count, 17)
+        XCTAssertEqual(colors.first { $0.name == "border" }?.color, .purple)
         XCTAssertEqual(ETextRole.allCases.count, 7)
     }
 

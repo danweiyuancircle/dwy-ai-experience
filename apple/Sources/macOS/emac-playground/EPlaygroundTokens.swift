@@ -29,6 +29,7 @@ enum EPlaygroundTokens {
             ColorToken(name: "secondaryText", color: colors.secondaryText),
             ColorToken(name: "tertiaryText", color: colors.tertiaryText),
             ColorToken(name: "separator", color: colors.separator),
+            ColorToken(name: "border", color: colors.border),
             ColorToken(name: "accent", color: colors.accent),
             ColorToken(name: "onAccent", color: colors.onAccent),
             ColorToken(name: "hover", color: colors.hover),

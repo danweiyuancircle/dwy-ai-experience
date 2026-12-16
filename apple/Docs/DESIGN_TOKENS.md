@@ -36,7 +36,7 @@
 | 间距 | inline、controlGroup、fieldLabel、formRow、group、section、pageInset | 内部使用离散尺度；首批从 ADBox 实际间距归并，明确使用场景后固定，不追求所有现有数字原样保留 |
 | 尺寸 | iconGlyph、iconHit、control、field、search、row、toolbarAction、contentWidth | 字形与触点分开；iOS 通用舒适触点以 44pt 级为基准，Mac 使用本端规范/原生 controlSize；都允许内容撑高 |
 | 圆角 | field、card、group、浮动控件/容器适配 | 系统负责的按钮/窗口圆角交系统；自绘字段/卡片才引用 token，优先同心几何 |
-| 边线 | separator、fieldBorder、selectionBoundary、focus 的语义 | 系统焦点优先；自绘 hairline 根据 displayScale，不能假定所有屏幕恒定 0.5pt |
+| 边线 | border、separator、selectionBoundary、focus 各自独立 | UI 尺寸统一用 pt，禁止用 px 或屏幕倍率反算线宽。自绘控件使用 `theme.borderWidth`，默认 1pt，系统焦点由系统绘制 |
 | 层次 | content、navigation、floatingAction、popover、modal 的用途 | 材质与呈现分别处理；zIndex 只在局部宿主定义，不发布全局任意层级数字表 |
 | 图标 | inline、control、navigation、status 的字形尺寸/weight/rendering | 优先 SF Symbols；品牌图片由应用传入，不用 emoji，不把一套图标定死给所有产品 |
 | 动效 | feedback、selection、expand、presentation 的角色 | iOS/Mac 曲线与幅度分别决定；原生反馈优先，减少动态效果时提供对应策略 |
@@ -55,7 +55,8 @@
 | text.primary / secondary | SwiftUI .primary / .secondary，对应平台动态文本色 | 不允许产品为了品牌整体覆盖正文或降低对比 |
 | background / surface | iOS 的 systemGroupedBackground / secondarySystemGroupedBackground；Mac 的 windowBackgroundColor / controlBackgroundColor | 封装在本端资源/映射中，随外观及系统设置变化 |
 | elevatedSurface | 原生 popover/sheet/面板背景；自绘卡只用本端 surface 与明确分隔 | 不默认给内容卡套玻璃 |
-| separator | 平台 separator 动态色 | 自绘 hairline 为 1/displayScale pt，系统边线不额外叠画 |
+| border | `theme.colors.border` 浅色 #DEDEE3、深色 #3A3A40 | 卡片与输入框等自绘控件使用，增强对比度时单独适配 |
+| separator | 平台 separator 动态色 | 普通分隔线使用，系统边线不额外叠画 |
 | danger / warning / success | 系统动态 red / orange / green 及原生 role | 危险色不能被 accent 覆盖，状态仍包含文字或必要图标 |
 | selection / focus | 优先原生选择与焦点机制 | 自绘选中条只有在原生机制无法覆盖时引用本端语义，不用颜色单独表达 |
 

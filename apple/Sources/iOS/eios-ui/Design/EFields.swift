@@ -4,7 +4,6 @@ import SwiftUI
 /// 统一文本、密码和搜索输入。前后操作放在同一个字段内，焦点、提交和校验由宿主管理。
 public struct ETextField<Leading: View, Trailing: View>: View {
     @Environment(\.eControlTheme) private var theme
-    @Environment(\.displayScale) private var displayScale
     private let title: Text
     @Binding private var text: String
     private let type: ETextFieldType
@@ -68,8 +67,8 @@ public struct ETextField<Leading: View, Trailing: View>: View {
         .overlay {
             RoundedRectangle(cornerRadius: theme.radius.field)
                 .strokeBorder(
-                    isInvalid ? theme.colors.danger : theme.colors.separator,
-                    lineWidth: theme.hairline(displayScale: displayScale)
+                    isInvalid ? theme.colors.danger : theme.colors.border,
+                    lineWidth: theme.borderWidth
                 )
         }
     }

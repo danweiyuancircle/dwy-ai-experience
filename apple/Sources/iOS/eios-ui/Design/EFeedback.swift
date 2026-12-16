@@ -161,7 +161,6 @@ private struct EFeedbackSurface<Shape: InsettableShape>: ViewModifier {
     let shape: Shape
     @Environment(\.eControlTheme) private var theme
     @Environment(\.eControlPlacement) private var placement
-    @Environment(\.displayScale) private var displayScale
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
     func body(content: Content) -> some View {
@@ -169,7 +168,7 @@ private struct EFeedbackSurface<Shape: InsettableShape>: ViewModifier {
             content.glassEffect(.regular, in: shape)
         } else {
             content.background(theme.colors.surface, in: shape)
-                .overlay { shape.strokeBorder(theme.colors.separator, lineWidth: theme.hairline(displayScale: displayScale)) }
+                .overlay { shape.strokeBorder(theme.colors.border, lineWidth: theme.borderWidth) }
         }
     }
 }
