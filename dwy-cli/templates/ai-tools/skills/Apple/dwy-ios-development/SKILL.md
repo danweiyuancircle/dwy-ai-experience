@@ -5,6 +5,8 @@ description: 开发、排查、评审或适配 iOS 26+、iPadOS 26+ 应用时使
 
 # iOS 开发
 
+接入 AppleAppKit 0.37.0 及以上的内购时，按 `dwy-apple-appkit` 的购买指南复用应用根的购买服务。仅在 Debug 开发者选项中使用 `EDeveloperUnlockRow(isOn:)` 绑定 `debugUnlockAll`。开启按终身买断解锁，关闭恢复真实权益。StoreKit 本地测试配置由独立测试方案加载，日常调试不默认绑定。
+
 UI 尺寸统一使用 pt，包括布局、间距、圆角和自绘描边。禁止用 px 定义尺寸或按 `displayScale`、`backingScaleFactor` 反算线宽。自绘控件边框默认 1pt，复用主题。系统分隔线和焦点环由系统绘制。位图采样与导出分辨率不属于 UI 尺寸。
 
 同时使用可用的 `dwy-swift-development`；涉及模块边界或公共代码时使用 `dwy-apple-architecture`。缺少其他 Skill 时说明并按现有项目约定继续，不自动安装。按任务使用 Apple 官方 Skill；没有适用项时查官方文档。

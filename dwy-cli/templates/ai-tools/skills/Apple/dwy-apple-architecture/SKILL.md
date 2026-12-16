@@ -5,6 +5,8 @@ description: 设计、开发、排查或评审 iOS、macOS 的模块架构、依
 
 # Apple 架构与复用
 
+单一专业版接入 AppleAppKit 0.37.0 及以上时，按 `dwy-apple-appkit` 的购买指南配置 `EPurchaseConfiguration`。应用根持有一个 `EStoreKitPurchaseStore`，设置与付费墙共用该实例。应用负责商品 ID、试用规则和功能门槛，基础库负责验签、购买、恢复和订阅更新。主应用与扩展用 `EPurchaseAccess` 计算权限，只共享真实购买记录、期限和独立的调试开关，禁止把调试解锁写成购买记录。
+
 同时使用可用的 `dwy-swift-development` 和受影响的平台 Skill；缺少时按现有项目约定继续，不自动安装。先检查项目结构、已有基础库、调用方和依赖边界；不因启用 Skill 重建现有工程。
 
 需要分层与依赖判断时读 [分层与依赖](references/layering.md)，需要共用或抽取时读 [共享与抽取](references/extraction.md)，遇到架构问题读 [架构踩坑](references/pitfalls.md)。iOS、macOS 与双平台内部均为四层：App 装配、Features 功能、BizFoundation 业务基础、Foundation 通用基础。BusinessUI 属于功能层，产品平台适配属于业务基础层，目录或包增加不新增层级。新项目通过 `apple/scripts/new-app.sh --platform ios|macos|apple` 生成；既有项目先尊重实际架构，若与团队规范冲突，说明影响并在授权范围内处理。
