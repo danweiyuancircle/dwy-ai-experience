@@ -7,6 +7,30 @@ import XCTest
 
 @MainActor
 final class BusinessSettingsRowsTests: XCTestCase {
+    func testGeneralSettingsRenderThreeLeadingIcons() throws {
+        // 留空标题，避免缺失图标时左移的文字被误识别为图标。
+        let settings = EBusinessGeneralSettings(
+            languages: [AppLanguage.system], language: .constant(.system),
+            appearance: .constant(.system), textSize: .constant(.standard),
+            languageTitle: Text(""), appearanceTitle: Text(""),
+            languageName: { _ in Text("System") }, appearanceName: { _ in Text("System") },
+            sizeTitle: Text("")
+        ).frame(width: 480).environment(\.colorScheme, .light)
+        let bitmap = NSBitmapImageRep(cgImage: try XCTUnwrap(ImageRenderer(content: settings).cgImage))
+        let theme = EControlTheme.standard
+        let left = Int(theme.spacing.cardInset + theme.spacing.group)
+        let rowHeight = (bitmap.pixelsHigh - 2 * Int(theme.spacing.cardInset)) / 3
+        for row in 0..<3 {
+            let center = Int(theme.spacing.cardInset) + rowHeight * row + rowHeight / 2
+            let hasIcon = (left..<(left + Int(theme.iconGlyph))).contains { x in
+                (center - 8...center + 8).contains { y in
+                    (bitmap.colorAt(x: x, y: y)?.usingColorSpace(.sRGB)?.brightnessComponent ?? 1) < 0.8
+                }
+            }
+            XCTAssertTrue(hasIcon, "Missing icon in row \(row)")
+        }
+    }
+
     func testNavigationAlignsIconsAndKeepsChevronBesideWrappedText() throws {
         func ink<V: View>(_ view: V, in range: Range<Int>) throws -> Range<Int> {
             let image = try XCTUnwrap(ImageRenderer(content: view.frame(width: 320)).cgImage)

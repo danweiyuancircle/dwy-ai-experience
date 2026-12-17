@@ -74,21 +74,21 @@ public struct EBusinessGeneralSettings<Language: Hashable & Identifiable>: View 
 
     public var body: some View {
         EBusinessSettingsGroup {
-            ESettingsRow(appearanceTitle) {
+            ESettingsRow(appearanceTitle, systemImage: "circle.lefthalf.filled") {
                 EPicker(appearanceTitle, selection: $appearance, selectedLabel: appearanceName) {
                     ForEach(ThemeMode.allCases) { mode in
                         appearanceName(mode).tag(mode)
                     }
                 }
             }
-            ESettingsRow(languageTitle) {
+            ESettingsRow(languageTitle, systemImage: "globe") {
                 EPicker(languageTitle, selection: $language, selectedLabel: languageName, maxLabelWidth: 100) {
                     ForEach(languages) { candidate in
                         languageName(candidate).tag(candidate)
                     }
                 }
             }
-            ESettingsRow(sizeTitle) {
+            ESettingsRow(sizeTitle, systemImage: "textformat.size") {
                 EPicker(sizeTitle, selection: $textSize, selectedLabel: sizeName) {
                     ForEach(EBusinessTextSize.allCases) { size in
                         sizeName(size).tag(size)
