@@ -2,11 +2,22 @@ import { describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { EAccountLogin, ERegisterPage, EPasswordResetPage, EAccountSettings } from '../../src/auth/account'
-import { EAuthCapabilities } from '../../src/auth/account'
+import { EAuthCapabilities, EPasswordFields, createPasswordRules } from '../../src/auth/account'
 import { EApiKeyPage } from '../../src/auth/api-key'
 import { getPasswordValidationMessage } from '../../src/auth/account/password'
 
 describe('用户端独立入口', () => {
+  it('公开设密字段与规则，初设按动态策略校验且不要求旧密码', () => {
+    expect(EPasswordFields).toBeDefined()
+    const policy = { min_length: 12, min_classes: 3 }
+    const rules = createPasswordRules(() => policy, () => 'A123456!')
+    expect(rules.currentPassword).toBeUndefined()
+    const rule = rules.password[1]
+    expect(rule.validator!(rule, 'A123456!')).toBeInstanceOf(Error)
+    policy.min_length = 8
+    expect(rule.validator!(rule, 'A123456!')).toBe(true)
+  })
+
   it('策略加载失败或邮箱未启用时不挂载表单，允许重新获取', async () => {
     const loadCapabilities = vi.fn()
       .mockRejectedValueOnce(new Error('private diagnostic'))

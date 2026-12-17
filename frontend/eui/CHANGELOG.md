@@ -1,5 +1,9 @@
 # @dwydev/eui
 
+## 4.1.0 - 2026-12-17
+
+- `@dwydev/eui/auth/account` 新增公开的 `EPasswordFields`、`createPasswordRules` 和 `PasswordRulesOptions`，自定义设密表单可与注册、重置和设置页共用动态密码策略。
+
 ## 4.0.0 - 2026-12-17
 
 - 破坏性变更。EKit、EAdmin、EAuth、EPayment 合入 @dwydev/eui，分别改用 /kit、/admin、/auth、/payment 子入口。分页统一改用 /admin/composables，删除旧依赖和独立发布配置。

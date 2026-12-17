@@ -6,3 +6,5 @@ export { default as EAccountSettings } from './pages/EAccountSettings.vue'
 export type * from './model/types'
 
 export type { PasswordPolicy } from './password'
+export { default as EPasswordFields } from './components/EPasswordFields.vue'
+export { createPasswordRules, type PasswordRulesOptions } from './components/rules'

@@ -1,5 +1,7 @@
 # @dwydev/eui
 
+从 4.1.0 起，自定义设密表单可从 `@dwydev/eui/auth/account` 导入 `EPasswordFields` 和 `createPasswordRules`。将 `EAuthCapabilities` 插槽的 `passwordPolicy` 传入字段的 `policy`，并用 `createPasswordRules(() => passwordPolicy, () => form.password)` 生成 EForm 规则。旧密码仅在修改已有密码时启用 `requireCurrentPassword`。宿主负责提交、会话校验和关闭时清空明文。
+
 ## EUI 4 按需接入
 
 只安装 `@dwydev/eui`，所有子入口共享同一个版本。移除旧的四个独立依赖，分页改从 @dwydev/eui/admin/composables 导入，其余子路径接到对应新入口。按实际使用的模块安装 peer，工具入口需要 axios、dayjs，后台路由需要 vue-router。
