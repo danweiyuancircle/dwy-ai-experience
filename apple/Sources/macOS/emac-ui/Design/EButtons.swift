@@ -21,7 +21,7 @@ public struct EIcon: View {
     }
 }
 
-/// 文字和图文操作默认沿用所在容器的按钮样式。内容区普通纯图标按钮仅在悬停时显示中性底色。
+/// 文字和图文操作默认沿用所在容器的按钮样式。内容区和弹窗标题栏的普通纯图标按钮仅在悬停时显示中性底色。
 ///
 /// 两种忙碌来源：传 `async` 动作时由按钮代管执行状态，执行中忽略重复点击、离开界面时发出取消；
 /// 多个入口共享同一状态时传 `isBusy`。两者任一为真都会转圈并禁用。失败反馈由动作自己处理。
@@ -241,7 +241,7 @@ struct EButtonChrome: ViewModifier {
 
     @ViewBuilder private func styled(_ content: Content) -> some View {
         switch (placement, emphasis) {
-        case (.content, .secondary) where iconOnly:
+        case (_, .secondary) where iconOnly && placement != .floating:
             content.buttonStyle(.plain)
                 .background {
                     if enabled && hovered && !selected {

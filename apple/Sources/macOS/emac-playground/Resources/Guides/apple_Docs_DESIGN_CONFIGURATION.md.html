@@ -101,7 +101,7 @@
 </ul>
 <h3 id="内容区的图标与操作">内容区的图标与操作</h3>
 <p>独立的系统符号使用 <code>EIcon(systemName:)</code>。动作使用 <code>EButton</code>，图标菜单使用 <code>EMenu</code>。两者都接受本地化标题和 <code>systemImage</code>。图标菜单的标题也是它的辅助功能名称。</p>
-<p>执行操作统一用 <code>EButton</code>，默认显示文字，传 <code>systemImage</code> 显示图文，再传 <code>iconOnly: true</code> 仅显示图标，弹出操作菜单用 <code>EMenu</code>。macOS 文字和图文按钮使用系统按钮背景。内容区普通纯图标按钮和纯图标菜单默认透明，悬停显示中性灰底。iOS 普通操作默认透明。macOS 和 iOS 的文字菜单与下拉式 <code>EPicker</code> 统一使用单向下箭头。选项逐项设置与绑定类型一致的 <code>tag</code>。iOS 自定义复合标签自行布局指示器，纯图标菜单无需添加箭头。macOS 其余悬停、按下和焦点反馈由系统处理，iOS 触控区域至少 44 × 44 pt。持续选中使用 <code>.eActionSelected(_:)</code>，业务层无需指定位置、底色或按压样式。</p>
+<p>执行操作统一用 <code>EButton</code>，默认显示文字，传 <code>systemImage</code> 显示图文，再传 <code>iconOnly: true</code> 仅显示图标，弹出操作菜单用 <code>EMenu</code>。macOS 文字和图文按钮使用系统按钮背景。内容区和弹窗标题栏的普通纯图标按钮和纯图标菜单默认透明，悬停显示中性灰底。iOS 普通操作默认透明。macOS 和 iOS 的文字菜单与下拉式 <code>EPicker</code> 统一使用单向下箭头。选项逐项设置与绑定类型一致的 <code>tag</code>。iOS 自定义复合标签自行布局指示器，纯图标菜单无需添加箭头。macOS 其余悬停、按下和焦点反馈由系统处理，iOS 触控区域至少 44 × 44 pt。持续选中使用 <code>.eActionSelected(_:)</code>，业务层无需指定位置、底色或按压样式。</p>
 <p>同组、同层级的操作可以直接放在一个 <code>HStack</code> 中。业务传入菜单选项、状态及回调。基础组件组合系统 Button、Menu、Label 和 SF Symbols，通过平台主题选择系统支持的样式和尺寸。普通操作的视觉反馈由基础库统一提供，系统工具栏、拆分菜单和菜单项保持原生行为。独立图标需要朗读时，由页面提供有意义的辅助功能名称。</p>
 <p>默认使用平台的 <code>EControlTheme.standard</code>。需要调整产品外观时，在各 scene 根注入同一份配置。验证主题时将图标按钮、图标菜单和图文按钮并排，在默认和自定义主题下检查尺寸档、中心对齐和操作反馈。系统对菜单与按钮保留的几何差异按该版本的实际效果验收，不用自画底板或附加箭头抹平。iOS 另行检查触控区域和辅助字号，macOS 检查悬停提示和键盘焦点。</p>
 <table>

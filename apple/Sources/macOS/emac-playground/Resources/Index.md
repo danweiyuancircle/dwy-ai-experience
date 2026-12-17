@@ -20,7 +20,7 @@ Trigger an explicit action with native primary, secondary, plain, destructive, b
 
 ## Capabilities
 - Label — pass a title for text, add systemImage for an icon and text, or set iconOnly to true to show only the icon. The title remains the accessibility name and tooltip.
-- Emphasis — text and labeled buttons default to secondary and follow the system style. Use primary for the main action. Standard icon-only content buttons are transparent until hovered, when they show a neutral gray background. The star is an independent native Toggle.
+- Emphasis — text and labeled buttons default to secondary and follow the system style. Use primary for the main action. Standard icon-only buttons in content and sheet headers are transparent until hovered, when they show a neutral gray background. The star is an independent native Toggle.
 - Role — ButtonRole.destructive switches the tint to the danger color.
 - Busy — shows a small spinner and disables this button. For a systemImage button, the spinner replaces the icon and keeps the button size stable.
 - Async action — pass an async closure and the button spins, ignores repeated clicks and recovers when the action returns.
@@ -46,7 +46,7 @@ Package: 0.11.0
 
 ## 能力
 - 标签 — 只传标题显示文字，传 systemImage 显示图文，增加 iconOnly: true 仅显示图标。标题保留为辅助功能名称和悬停提示。
-- 强调度 — 文字和图文按钮默认使用 secondary，跟随系统样式。主操作用 primary。内容区普通纯图标按钮默认透明，悬停显示中性灰底。星标使用独立的原生 Toggle。
+- 强调度 — 文字和图文按钮默认使用 secondary，跟随系统样式。主操作用 primary。内容区和弹窗标题栏的普通纯图标按钮默认透明，悬停显示中性灰底。星标使用独立的原生 Toggle。
 - 角色 — ButtonRole.destructive 将着色切换为危险色。
 - 忙碌 — 显示小型进度并仅禁用当前按钮。使用 systemImage 的按钮在原图标位置转圈，保持按钮尺寸。
 - 异步动作 — 传入 async 闭包时按钮自动转圈、忽略连点，动作返回后恢复。

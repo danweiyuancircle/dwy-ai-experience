@@ -25,6 +25,19 @@ Apple App Kit（统一公开仓库中的 Apple 产品）版本记录。
 
 ---
 
+## 0.38.1 - 2026-12-17
+
+- 修复 macOS 弹窗标题栏关闭按钮等普通纯图标操作常驻灰底的问题。默认透明，悬停时显示中性灰底。
+
+### 兼容性
+
+- 公开 API 不变，原生系统工具栏、主操作和浮动按钮样式不变。
+- 持久化键、交易存储和试用数据不变。
+- 最低 macOS 26.0（Apple Silicon）、iOS 和 iPadOS 26.0，权限不变。
+- 接入方升级依赖即可，无需修改调用。停留在 0.38.0 的应用仍会看到弹窗图标灰底。
+
+Skill 同步检查：更新 `dwy-cli/templates/ai-tools/skills/Apple/dwy-apple-appkit/SKILL.md`、`dwy-cli/templates/ai-tools/skills/Apple/dwy-macos-development/SKILL.md`、`dwy-cli/templates/ai-tools/skills/Apple/dwy-macos-development/references/design-system.md` 和 `dwy-cli/templates/ai-tools/skills/Apple/dwy-ios-development/references/design-system.md` 中的 macOS 样式说明。iOS 行为不变。
+
 ## 0.38.0 - 2026-12-16
 
 - macOS 文字和图文 `EButton` 默认使用系统次要操作样式。破坏性变更：macOS 移除 `EButtonEmphasis.plain`，原调用删除 `emphasis: .plain` 即可。内容区普通纯图标按钮和纯图标菜单默认透明，悬停显示中性灰底。可点击卡片和设置行保留完整命中区域，悬停和按下反馈交给系统。

@@ -75,6 +75,11 @@ final class MacFoundationComponentsTests: XCTestCase {
                 let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
                 host.cacheDisplay(in: host.bounds, to: bitmap)
                 let scale = CGFloat(bitmap.pixelsWide) / host.bounds.width
+                // 在图标与触点边缘之间取样，默认状态应透出宿主背景。
+                let y = bitmap.pixelsHigh / 2
+                let background = try XCTUnwrap(bitmap.colorAt(x: 1, y: y))
+                let edge = bitmap.pixelsWide / 2 + Int(10 * scale)
+                XCTAssertEqual(bitmap.colorAt(x: edge, y: y), background, "\(placement) \(name)")
                 var ink = CGRect.null
                 for y in 0..<bitmap.pixelsHigh {
                     for x in 0..<bitmap.pixelsWide {
