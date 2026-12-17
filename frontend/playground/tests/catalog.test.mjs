@@ -28,17 +28,18 @@ test('前端导航与组件路由双向可达', () => {
   for (const path of routes.filter(docs)) assert.ok(paths.includes(path), path)
 })
 
-test('每个 EUI 组件目录都能找到演示，ETransition 复用动效页', () => {
+test('每个 EUI 组件目录都能找到演示，含动效和排版页内的组件', () => {
+  const demo = { transition: 'motion', 'expandable-text': 'typography' }
   for (const entry of readdirSync(new URL('../../eui/src/components/', import.meta.url), { withFileTypes: true })) {
     if (!entry.isDirectory()) continue
-    const path = '/eui/' + (entry.name === 'transition' ? 'motion' : entry.name)
+    const path = '/eui/' + (demo[entry.name] ?? entry.name)
     assert.ok(paths.includes(path), path)
   }
 })
 
 test('全站搜索能找到每个 EKit API 与管理模板，后置关键词也可检索', async () => {
   const { search } = await load('../src/data/search-index.ts')
-  const entry = source('../../ekit/src/index.ts')
+  const entry = source('../../eui/src/kit/index.ts')
   for (const [, names] of entry.matchAll(/export\s*\{([^}]+)\}/g)) {
     for (const name of names.split(',').map(s => s.trim()).filter(Boolean)) {
       assert.ok(search(name).some(result => result.path.startsWith('/ekit/')), name)
@@ -54,7 +55,7 @@ test('每个管理组件都有独立文档、真实示例和集成路由', async
   const views = readdirSync(new URL('../src/views/admin/', import.meta.url))
   const router = source('router.ts')
   const exports = ['index.ts', 'components/index.ts'].flatMap(file =>
-    [...source('../../eadmin/src/' + file).matchAll(/export \{ ([^}]+)\}/g)]
+    [...source('../../eui/src/admin/' + file).matchAll(/export \{ ([^}]+)\}/g)]
       .flatMap(match => [...match[1].matchAll(/\bE[A-Z]\w*/g)].map(item => item[0])))
   assert.deepEqual(adminExamples.flatMap(example => Object.keys(example.components)).sort(), exports.sort())
   const { search } = await load('../src/data/search-index.ts')

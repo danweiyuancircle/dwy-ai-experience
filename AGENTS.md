@@ -21,14 +21,17 @@ GitHub 源码仓库公开；npm 与 PyPI 安装包公开发布，允许任何人
 
 Compact instructions for OpenCode sessions working in `dwy-shared`.
 
+## 基础库单包发布（强制）
+
+- EUI 新增模块放入 frontend/eui/src，使用 @dwydev/eui 的独立子入口。只维护一个 package.json、版本、变更记录和发布工作流。根入口禁止引入业务模块或自动全量注册。各模块复用同一主题，业务按需导入，重模块延迟加载。每次发布回归全部模块、实际安装包及首屏 JS/CSS。
+- Python 新增模块统一随 backend/pyproject.toml 的 dwyeapi 发布。可按职责分目录，通过 extras 声明可选依赖，未安装扩展时基础导入须可用。只维护一个发行版本、变更记录和 PyPI 发布流程，禁止为新模块另建发行包、标签或发布工作流。发布前回归基础安装及受影响扩展。
+- 两端同步更新测试、示例、文档和对应 AppKit Skill。消费项目按需接入。
+
 ## Monorepo Layout
 
 | Directory | Package Manager | Package | Type |
 |-----------|-----------------|---------|------|
 | `frontend/eui/` | pnpm | `@dwydev/eui` | Vue 3 component library (~95 components) |
-| `frontend/ekit/` | pnpm | `@dwydev/ekit` | Vue 3 utility library |
-| `frontend/eadmin/` | pnpm | `@dwydev/eadmin` | Vue 3 administrator framework |
-| `frontend/eauth/` | pnpm | `@dwydev/eauth` | Administrator login components and Cookie sessions |
 | `frontend/playground/` | pnpm | — | Docs portal (Vite SPA) |
 | `dwy-cli/` | pnpm | `create-dwy` | CLI scaffold + Claude config sync |
 | `backend/` | uv | `dwyeapi` | FastAPI infrastructure (Python 3.11+) |
@@ -66,8 +69,7 @@ cd backend && uv venv && uv pip install -e ".[dev]"  # backend deps
 
 ```bash
 pnpm build:eui         # @dwydev/eui (Vite, ES modules only)
-pnpm build:ekit        # @dwydev/ekit (Vite)
-pnpm build:frontend    # both eui + ekit
+pnpm build:frontend    # EUI 全部模块
 ```
 
 ### Dev
@@ -86,7 +88,7 @@ cd frontend/eui && pnpm vitest run tests/components/button.test.ts
 cd frontend/eui && pnpm vitest run tests/utils/cn.test.ts
 
 # ekit — Vitest + jsdom
-cd frontend/ekit && pnpm vitest run
+cd frontend/eui && pnpm vitest run tests/kit
 
 # eapi — pytest + pytest-asyncio (asyncio_mode = "auto")
 cd backend && pytest tests/ -v
@@ -116,7 +118,7 @@ Keep the Git source public and publish installable packages to public npm/PyPI t
 - **EConfigProvider is mandatory** at the app root. Without it, date pickers/calendars render in English, z-index is uncoordinated, and UI text falls back to defaults. See `references/eui-integration-guide.md` for full setup.
 - **Known peer-dep issue**: `vue-sonner` may need manual install in consuming projects due to pnpm strict hoisting.
 
-### ekit (@dwydev/ekit)
+### ekit (@dwydev/eui/kit)
 
 - **Thin wrapper policy**: do not reinvent wheels. Priority: 1) `@vueuse/core` re-export, 2) mature npm library thin wrapper, 3) custom implementation (with justification).
 - **Type leakage rule**: never re-export underlying library types/classes from `src/index.ts`. Public API must use ekit-owned types (e.g., `HttpClient`, not `AxiosInstance`).
@@ -143,14 +145,14 @@ Keep the Git source public and publish installable packages to public npm/PyPI t
 
 ### Git commit scope (mandatory for single-package changes)
 
-Scope enum: `eui` | `ekit` | `eapi` | `cli` | `playground`
+Scope enum: `eui` | `eapi` | `cli` | `playground`
 
 ```
 feat(eui): add Image component
 chore: upgrade Vite to 8.x      # cross-package, omit scope
 ```
 
-### Base-library change process (eui / ekit / eapi)
+### Base-library change process (eui / eapi)
 
 1. **Update tests first** — add/modify cases before touching source
 2. **Implement**
@@ -183,7 +185,7 @@ Playground imports `docs/eui-integration-guide.md` via `?raw`; it does **not** n
 ## Entry Points
 
 - **eui lib entry**: `frontend/eui/src/index.ts`
-- **ekit lib entry**: `frontend/ekit/src/index.ts`
+- **ekit lib entry**: `frontend/eui/src/kit/index.ts`
 - **eapi lib entry**: `backend/src/dwyeapi/__init__.py`
 - **eapi test root**: `backend/tests/conftest.py`
 - **Playground entry**: `frontend/playground/src/main.ts`
@@ -192,7 +194,7 @@ Playground imports `docs/eui-integration-guide.md` via `?raw`; it does **not** n
 
 - Component source: `frontend/eui/src/components/{name}/EName.vue` + `types.ts` + `index.ts`
 - eui test files: `frontend/eui/tests/components/{name}.test.ts` and `frontend/eui/tests/composables/`
-- ekit test files: `frontend/ekit/tests/{module}/{module}.test.ts`
+- ekit test files: `frontend/eui/tests/kit/{module}/{module}.test.ts`
 - eapi test files: `backend/tests/test_{module}.py`
 - eui theme CSS: `frontend/eui/src/theme/` (tokens.css, dark.css, index.css)
 - CLI templates: `dwy-cli/templates/project/{template}/`

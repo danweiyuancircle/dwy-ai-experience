@@ -1,6 +1,8 @@
 先按 [版本与源码定位](../version-resolution.md) 确认项目实际依赖，再读取本资料中的版本说明。
 
-# @dwydev/ekit 工具库使用指南
+EUI 4 起只核对 @dwydev/eui 的版本和导出。下文 0.x 版本号属于历史独立包。按主 Skill 的按需接入规则操作。
+
+# @dwydev/eui/kit 工具库使用指南
 
 Vue 3 项目通用工具库。**薄封装层**：底层用 axios / dayjs / zod / js-cookie / qs / file-saver / @vueuse/core，对外**只暴露 ekit 自有契约**，不泄露底层库类型。
 
@@ -23,7 +25,7 @@ Vue 3 项目通用工具库。**薄封装层**：底层用 axios / dayjs / zod /
 从 ekit 0.8.0 起，npm 包带一份导出清单：
 
 ```
-<project-root>/node_modules/@dwydev/ekit/dist/module-manifest.json
+<project-root>/node_modules/@dwydev/eui/dist/kit/module-manifest.json
 ```
 
 结构（精简示例）：
@@ -59,10 +61,10 @@ manifest 不存在时先确认实际来源与构建产物；旧版可能没有�
 按存在性回退：
 
 ```
-a. 优先：<project-root>/node_modules/@dwydev/ekit/dist/{module}/{file}.d.ts
+a. 优先：<project-root>/node_modules/@dwydev/eui/dist/kit/{module}/{file}.d.ts
    —— 下游消费方默认场景，含完整签名 + JSDoc 注释
 
-b. 次选：<dwy-shared-root>/frontend/ekit/src/{module}/{file}.ts
+b. 次选：<dwy-shared-root>/frontend/eui/src/kit/{module}/{file}.ts
    —— 仅当确认它与消费方实际依赖同源同提交，且核对了相关本地修改及构建产物时可用
 
 c. 都拿不到 → 退到本文档下方的 [模块用途索引](#模块用途索引) + 总入口 dist/index.d.ts
@@ -78,7 +80,7 @@ c. 都拿不到 → 退到本文档下方的 [模块用途索引](#模块用途�
 
 - 本资料 `ekit_baseline_version: 0.8.0`，模块索引、防腐层约束、踩坑提示都基于这个版本
 - ekit < 0.8.0 没有 `module-manifest.json`：直接走第三步的 .d.ts 约定路径
-- 主版本号变更（0.x → 1.x）时，必须先读 `node_modules/@dwydev/ekit/dist/index.d.ts` 重建认知
+- 主版本号变更（0.x → 1.x）时，必须先读 `node_modules/@dwydev/eui/dist/kit/index.d.ts` 重建认知
 
 ---
 
@@ -90,12 +92,12 @@ c. 都拿不到 → 退到本文档下方的 [模块用途索引](#模块用途�
 
 ```ts
 // 错误：ekit 不导出底层类型
-import type { AxiosInstance, IStringifyOptions, CookieAttributes } from '@dwydev/ekit'
-import { dayjs } from '@dwydev/ekit'
+import type { AxiosInstance, IStringifyOptions, CookieAttributes } from '@dwydev/eui/kit'
+import { dayjs } from '@dwydev/eui/kit'
 
 // 正确：用 ekit 自有契约
-import type { HttpClient, StringifyOptions, CookieOptions } from '@dwydev/ekit'
-import { now, formatTimestamp } from '@dwydev/ekit'
+import type { HttpClient, StringifyOptions, CookieOptions } from '@dwydev/eui/kit'
+import { now, formatTimestamp } from '@dwydev/eui/kit'
 ```
 
 ### 业务代码禁止直接调底层 API

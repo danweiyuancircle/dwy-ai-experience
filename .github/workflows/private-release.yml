@@ -52,21 +52,12 @@ jobs:
       - name: Web and CLI regression
         run: |
           pnpm --dir frontend/eui build
-          pnpm --dir frontend/ekit build
-          pnpm --dir frontend/eadmin build
           pnpm --dir frontend/eui test
-          pnpm --dir frontend/ekit test
-          pnpm --dir frontend/eadmin test
-          pnpm --dir frontend/eauth test
           pnpm --dir dwy-cli test
       - name: Build and pack release artifacts
         run: |
           mkdir -p private-dist
-          pnpm --dir frontend/eauth build
           pnpm --dir frontend/eui pack --pack-destination "$GITHUB_WORKSPACE/private-dist"
-          pnpm --dir frontend/ekit pack --pack-destination "$GITHUB_WORKSPACE/private-dist"
-          pnpm --dir frontend/eadmin pack --pack-destination "$GITHUB_WORKSPACE/private-dist"
-          pnpm --dir frontend/eauth pack --pack-destination "$GITHUB_WORKSPACE/private-dist"
           pnpm --dir dwy-cli pack --pack-destination "$GITHUB_WORKSPACE/private-dist"
           uv build --project backend --out-dir "$GITHUB_WORKSPACE/private-dist"
           # uv 自动生成的目录忽略标记不是发布产物；其余非白名单文件仍需拒绝。

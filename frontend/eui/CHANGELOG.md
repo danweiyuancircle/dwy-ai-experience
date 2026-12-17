@@ -1,5 +1,11 @@
 # @dwydev/eui
 
+## 4.0.0 - 2026-12-17
+
+- 破坏性变更。EKit、EAdmin、EAuth、EPayment 合入 @dwydev/eui，分别改用 /kit、/admin、/auth、/payment 子入口。分页统一改用 /admin/composables，删除旧依赖和独立发布配置。
+- UI 只引入 @dwydev/eui/theme，移除后台样式入口与额外扫描配置。按需具名导入，业务页面延迟加载。
+- 全部模块统一回归，发布前验证打包后的消费者入口。
+
 ## 3.2.0 - 2026-12-16
 
 - 新增 EExpandableText，支持按行折叠纯文本、行尾展开和收起、容器宽度变化后重新排版。默认两行，短文隐藏操作。

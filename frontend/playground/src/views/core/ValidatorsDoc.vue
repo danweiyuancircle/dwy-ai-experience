@@ -2,14 +2,14 @@
 import DocPage from '../../components/DocPage.vue'
 
 import { ref } from 'vue'
-import { emailSchema } from '@dwydev/ekit'
+import { emailSchema } from '@dwydev/eui/kit'
 const email = ref('demo@example.com')
 
 const content = `
 ## validators — 校验函数
 
 \`\`\`ts
-import { isPhone, isEmail, isIdCard, isUrl, isRequired, minLength, maxLength } from '@dwydev/ekit'
+import { isPhone, isEmail, isIdCard, isUrl, isRequired, minLength, maxLength } from '@dwydev/eui/kit'
 \`\`\`
 
 | 函数 | 签名 | 规则 |

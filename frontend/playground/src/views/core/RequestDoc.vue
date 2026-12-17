@@ -8,7 +8,7 @@ const content = `
 import {
   createRequest, tokenPlugin, headerPlugin, unwrapPlugin, refreshTokenPlugin,
   SUCCESS_CODE, extractValidationErrors, isApiBusinessError,
-} from '@dwydev/ekit'
+} from '@dwydev/eui/kit'
 \`\`\`
 
 ### createRequest(options?) → HttpClient
@@ -78,7 +78,7 @@ interface HttpPlugin {
 unwrapPlugin 自动按此契约解包，业务代码拿到的 \`response.data\` 就是纯业务数据或 \`PageData<T>\`：
 
 \`\`\`ts
-import type { PageData } from '@dwydev/ekit'
+import type { PageData } from '@dwydev/eui/kit'
 
 const res = await http.get<User>('/users/1')
 // res.data: User

@@ -4,7 +4,7 @@
 
 - Vue 3 + TypeScript + Vite + Pinia + Vue Router
 - 组件库：`@dwydev/eui`（**禁止**引入 Element Plus、Ant Design Vue、Naive UI 等其他组件库）
-- 工具库：`@dwydev/ekit`（HTTP、storage、cookie、date、validators、copy、qs、file、hooks、masking）
+- 工具库：`@dwydev/eui/kit`（HTTP、storage、cookie、date、validators、copy、qs、file、hooks、masking）
 
 ## 仓库布局
 
@@ -25,7 +25,7 @@ pnpm workspace monorepo：
 
 ## 禁止事项
 
-- 禁止重复造轮子：HTTP 用 `@dwydev/ekit` 的 `createRequest`，日期用其 date 模块，剪贴板/防抖等用其 hooks
+- 禁止重复造轮子：HTTP 用 `@dwydev/eui/kit` 的 `createRequest`，日期用其 date 模块，剪贴板/防抖等用其 hooks
 - 禁止在 `apps/web/` 中堆积业务页面，新业务必须放到 `packages/features/<domain>/`
 - 禁止跨 feature 直接 import 对方内部模块，必须经由 `packages/core` 或事件总线
 

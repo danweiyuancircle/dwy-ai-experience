@@ -518,3 +518,14 @@ pnpm vitest run tests/components/drawer.test.ts
 pnpm vitest run tests/components/select.test.ts
 pnpm vitest run tests/components/form-dialog.test.ts
 ```
+
+## 4.0.0 统一回归
+
+frontend/eui/tests/entries.test.ts 验证子入口隔离。运行 pnpm --dir frontend/eui test 覆盖全部模块，构建后运行 pnpm --dir frontend/eui smoke:pack 验证安装包、类型、SSR 和首屏依赖。
+
+- frontend/eui/docs/admin/TEST_CASES.md
+- frontend/eui/docs/kit/TEST_CASES.md
+- frontend/eui/docs/payment/TEST_CASES.md
+- frontend/eui/tests/admin/TEST_CASES.md
+- frontend/eui/tests/admin/components/TEST_CASES.md
+- frontend/eui/tests/auth/TEST_CASES.md

@@ -62,8 +62,8 @@ neutral（默认）| blue | green | rose | orange | violet | slate
 
 ```vue
 <script setup lang="ts">
-import { EAdminPageHeader } from '@dwydev/eadmin'
-import { EPageTable } from '@dwydev/eadmin/components'
+import { EAdminPageHeader } from '@dwydev/eui/admin'
+import { EPageTable } from '@dwydev/eui/admin/components'
 </script>
 
 <template>
@@ -139,7 +139,7 @@ import { EPageTable } from '@dwydev/eadmin/components'
 
 ### 表格页
 
-管理系统优先组合 `@dwydev/eadmin/components` 的 `EPageTable`、`ERecordSearch` 和 `EStatusBadge`。查询控件放 `#toolbar`，页面操作放 `#actions`。将已提交的筛选条件传成 `filtered`，查询失败使用 `ERequestFeedback` 提供重试。下例适用于仅依赖 EUI 的页面。
+管理系统优先组合 `@dwydev/eui/admin/components` 的 `EPageTable`、`ERecordSearch` 和 `EStatusBadge`。查询控件放 `#toolbar`，页面操作放 `#actions`。将已提交的筛选条件传成 `filtered`，查询失败使用 `ERequestFeedback` 提供重试。下例适用于仅依赖 EUI 的页面。
 
 ```vue
 <!-- 筛选栏 -->

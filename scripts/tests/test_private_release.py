@@ -28,7 +28,7 @@ class PrivateReleaseTests(unittest.TestCase):
     def test_npm_packages_are_publicly_publishable_but_workspace_is_not(self):
         """根工作区不得作为包上传，独立分发包允许公开发布。"""
         self.assertIs(json.loads((ROOT / "package.json").read_text())["private"], True)
-        for directory in ("frontend/eui", "frontend/ekit", "frontend/eadmin", "frontend/eauth", "dwy-cli"):
+        for directory in ("frontend/eui", "dwy-cli"):
             with self.subTest(directory=directory):
                 value = json.loads((ROOT / directory / "package.json").read_text())
                 self.assertIsNot(value.get("private"), True)
@@ -38,9 +38,6 @@ class PrivateReleaseTests(unittest.TestCase):
         """每个公开发布入口使用短期身份，并在发布前核查仓库访问。"""
         workflows = {
             "publish-eui.yml": "npm publish --access public",
-            "publish-ekit.yml": "npm publish --access public",
-            "publish-eadmin.yml": "npm publish --access public",
-            "publish-eauth.yml": "npm publish --access public",
             "publish-cli.yml": "npm publish --access public",
             "publish-eapi.yml": "pypa/gh-action-pypi-publish@",
         }

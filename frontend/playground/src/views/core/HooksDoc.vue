@@ -2,7 +2,7 @@
 import DocPage from '../../components/DocPage.vue'
 
 import { ref } from 'vue'
-import { useCountdown, useDebounce, useWindowSize } from '@dwydev/ekit'
+import { useCountdown, useDebounce, useWindowSize } from '@dwydev/eui/kit'
 const { remaining, start, stop } = useCountdown(0)
 const keyword = ref('')
 const delayed = useDebounce(keyword, 300)
@@ -16,7 +16,7 @@ const content = `
 EKit 0.11.0 起支持。验证码按钮使用 useCountdown(0)，发送成功后调用 start(60)。remaining 是剩余秒数，stop() 恢复初值。离开组件后自动停止。
 
 \`\`\`ts
-import { useDebounce, useClickOutside, useEventListener } from '@dwydev/ekit'
+import { useDebounce, useClickOutside, useEventListener } from '@dwydev/eui/kit'
 \`\`\`
 
 ### useDebounce(value, delay?)

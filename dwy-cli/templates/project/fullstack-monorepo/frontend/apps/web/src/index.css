@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "@dwydev/eui/theme";
 
 html,
 body,

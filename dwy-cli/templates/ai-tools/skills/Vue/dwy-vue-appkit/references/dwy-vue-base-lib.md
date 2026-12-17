@@ -9,7 +9,7 @@ paths:
 
 本文件适用于已接入对应 DWY Vue 基础包的项目，以及项目规则或用户明确选择 DWY 管理后台方案的项目。各条按实际采用的包生效。新增和修改的代码须复用对应库中满足需求的公开能力，先核对实际使用版本的接口，能力缺失或无法满足需求时再补充。
 
-`@dwydev/eui` 与 `@dwydev/ekit` 是团队内部 npm 基础库，分别覆盖 UI 组件层与通用工具层。
+`@dwydev/eui` 与 `@dwydev/eui/kit` 是团队内部 npm 基础库，分别覆盖 UI 组件层与通用工具层。
 
 ---
 
@@ -43,7 +43,7 @@ Skill 工具调用：
 
 ## 二、强制规则
 
-- **采用 DWY 管理后台方案时必须使用 `@dwydev/eadmin` 和 `@dwydev/eui`。** 新建时按方案接入。扩展时，新建或改动的后台布局、菜单与路由装配、分页列表等通用能力须复用 EAdmin 已提供的实现。现有后台缺少依赖时，先核对版本、兼容性及本次接入范围。
+- **采用 DWY 管理后台方案时必须使用 `@dwydev/eui/admin` 和 `@dwydev/eui`。** 新建时按方案接入。扩展时，新建或改动的后台布局、菜单与路由装配、分页列表等通用能力须复用 EAdmin 已提供的实现。现有后台缺少依赖时，先核对版本、兼容性及本次接入范围。
 - **已采用 EAdmin 的项目须复用实际版本提供的后台能力。** 已接入 EUI 的后台同样遵守下述组件规则。
 - **已采用 `@dwydev/eui` 的目标**，自有页面、业务组件和基础组件统一用 `E` + PascalCase。页面和业务模板仅组合 E 组件，包含布局、文字、表单和交互。禁止直接使用原生标签、第三方等价控件或手写样式模拟。只有缺失的底层能力可在专用 E 组件内部自行实现。审计范围内的存量违规也要记录，修复按授权范围执行。
 - **已采用 EKIT 的能力走项目采用的 EKIT 入口。** HTTP、存储、Cookie、日期、剪贴板、hooks、校验、脱敏和下载等能力优先从实际版本查找。已有能力可满足需求时，禁止在业务代码重复直调底层 API 或实现等价工具。
@@ -67,7 +67,7 @@ Skill 工具调用：
 
 ```typescript
 // core/http.ts —— 全局唯一 HTTP 客户端（具体 plugins 查 dwy-vue-appkit skill）
-import { createRequest } from '@dwydev/ekit'
+import { createRequest } from '@dwydev/eui/kit'
 
 export const request = createRequest({
   baseURL: import.meta.env.VITE_API_BASE_URL,

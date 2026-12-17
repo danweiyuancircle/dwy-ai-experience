@@ -8,7 +8,7 @@
 | CLI 同步、全局 Skills 覆盖与包内模板更新 | [docs/cli-sync.md](cli-sync.md) |
 | 跨端认证入口 | [docs/auth.md](auth.md) |
 | 后端认证装配与迁移 | [backend/packages/eauth/README.md](../backend/packages/eauth/README.md) |
-| 网页认证组件 | [frontend/eauth/README.md](../frontend/eauth/README.md) |
+| 网页认证组件 | [frontend/eui/docs/auth/README.md](../frontend/eui/docs/auth/README.md) |
 | EUI 接入 | [docs/eui-integration-guide.md](eui-integration-guide.md) |
 | 中后台设计规范 | [docs/eui-design-guide.md](eui-design-guide.md) |
 | 落地页设计规范 | [docs/eui-landing-design-guide.md](eui-landing-design-guide.md) |

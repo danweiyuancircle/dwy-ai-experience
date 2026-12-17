@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import EAnalytics from './EAnalytics.vue'
-import { EDataOverview } from '@dwydev/eadmin/components'
+import { EDataOverview } from '@dwydev/eui/admin/components'
 
 const sections = [
   { title: '账户', metrics: [{ title: '用户总数', value: 46, to: '/admin/ops/users' }, { title: '已启用', value: 31 }, { title: '已停用', value: 15 }] },

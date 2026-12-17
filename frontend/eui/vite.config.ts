@@ -20,6 +20,17 @@ export default defineConfig({
   build: {
     lib: {
       entry: {
+        'kit/index': resolve(__dirname, 'src/kit/index.ts'),
+        'admin/index': resolve(__dirname, 'src/admin/index.ts'),
+        'admin/config/index': resolve(__dirname, 'src/admin/config/index.ts'),
+        'admin/announcements/index': resolve(__dirname, 'src/admin/announcements/index.ts'),
+        'admin/components/index': resolve(__dirname, 'src/admin/components/index.ts'),
+        'admin/composables/index': resolve(__dirname, 'src/admin/composables/index.ts'),
+        'utils/status-tone': resolve(__dirname, 'src/utils/status-tone.ts'),
+        'auth/index': resolve(__dirname, 'src/auth/index.ts'),
+        'auth/account/index': resolve(__dirname, 'src/auth/account/index.ts'),
+        'auth/api-key/index': resolve(__dirname, 'src/auth/api-key/index.ts'),
+        'payment/index': resolve(__dirname, 'src/payment/index.ts'),
         index: resolve(__dirname, 'src/index.ts'),
         'charts/index': resolve(__dirname, 'src/charts/index.ts'),
         'motion/index': resolve(__dirname, 'src/motion/index.ts'),
@@ -29,7 +40,7 @@ export default defineConfig({
     },
     rollupOptions: {
       external: [
-        'vue',
+        'vue', 'vue-router', 'axios', /^dayjs(?:\/|$)/, 'file-saver', 'js-cookie', 'qs', 'qrcode.vue',
         'reka-ui',
         '@tanstack/vue-table',
         '@tanstack/vue-virtual',

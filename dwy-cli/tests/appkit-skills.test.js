@@ -85,7 +85,7 @@ test('Vue 开发入口指向现有能力，后台与认证场景可定位到包�
     assert.match(await read(name), /dwy-vue-appkit/)
   }
   const guide = await read('appkit')
-  for (const entry of ['@dwydev/eui', '@dwydev/ekit', '@dwydev/eadmin/components', '@dwydev/eauth',
+  for (const entry of ['@dwydev/eui', '@dwydev/eui/kit', '@dwydev/eui/admin/components', '@dwydev/eui/auth',
     'EListToolbar', 'EPageTable', 'EAccountSummary', 'ESettingsRow', 'EAdminLogin']) {
     assert.ok(guide.includes(entry), entry)
   }

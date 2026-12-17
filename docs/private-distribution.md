@@ -7,10 +7,6 @@ GitHub 源码仓库 `https://github.com/danweiyuancircle/dwy-ai-experience` 公�
 | 包 | 目录 | 标签 | GitHub Actions |
 | --- | --- | --- | --- |
 | `@dwydev/eui` | `frontend/eui/` | `@dwydev/eui@VERSION` | `.github/workflows/publish-eui.yml` |
-| `@dwydev/ekit` | `frontend/ekit/` | `@dwydev/ekit@VERSION` | `.github/workflows/publish-ekit.yml` |
-| `@dwydev/eadmin` | `frontend/eadmin/` | `@dwydev/eadmin@VERSION` | `.github/workflows/publish-eadmin.yml` |
-| `@dwydev/eauth` | `frontend/eauth/` | `@dwydev/eauth@VERSION` | `.github/workflows/publish-eauth.yml` |
-| `@dwydev/epayment` | `frontend/epayment/` | `@dwydev/epayment@VERSION` | `.github/workflows/publish-epayment.yml` |
 | `create-dwy` | `dwy-cli/` | `create-dwy@VERSION` | `.github/workflows/publish-cli.yml` |
 | `dwyeapi` | `backend/` | `dwyeapi@VERSION` | `.github/workflows/publish-eapi.yml` |
 
@@ -33,7 +29,7 @@ npm 发布继续使用 Trusted Publishing；不添加强制 provenance 参数。
 模块选择与迁移见[统一发行说明](../backend/docs/unified.md)。
 
 ```bash
-pnpm add @dwydev/eui @dwydev/ekit @dwydev/eadmin @dwydev/eauth
+pnpm add @dwydev/eui
 npm install --global create-dwy
 dwy upgrade
 python -m pip install 'dwyeapi[auth,device,notify,apple,email-notify]==0.16.0'

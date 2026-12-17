@@ -1,5 +1,7 @@
 # EUI 接入
 
+EUI 4 起只核对 @dwydev/eui 的版本和导出。下文 0.x 版本号属于历史独立包。按主 Skill 的按需接入规则操作。
+
 2.8.1 版本更新。内部图表和日期触发器采用 E 前缀，组件清单只列出公开入口。
 
 先按 [版本与源码定位](../version-resolution.md) 从消费应用定位实际 `@dwydev/eui`，核对锁文件、解析目录、版本、exports 与类型。包未导出 `./package.json`，不能用 `require('@dwydev/eui/package.json')` 探测版本；直接读实际目录的清单。

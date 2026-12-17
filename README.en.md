@@ -15,9 +15,6 @@ A public source monorepo for shared libraries and development tools, with public
 | `backend/src/dwyeapi/device/` | `dwyeapi[device]`: device identity |
 | `backend/src/dwyeapi/auth/` | `dwyeapi[auth]`: application authentication and separate admin sessions |
 | `frontend/eui/` | `@dwydev/eui`: Vue components |
-| `frontend/ekit/` | `@dwydev/ekit`: frontend utilities |
-| `frontend/eadmin/` | `@dwydev/eadmin`: administrator application framework |
-| `frontend/eauth/` | `@dwydev/eauth`: Web authentication and Cookie sessions |
 | `frontend/playground/` | Documentation and component demos |
 | `apple/` | AppleAppKit: iOS/macOS frameworks, authentication, tests, and templates |
 | `ci/`, `scripts/`, `.github/` | Shared validation and build/release tooling |
@@ -35,7 +32,6 @@ pnpm install --frozen-lockfile
 uv sync --project ci --frozen
 
 pnpm build:frontend
-pnpm --dir frontend/eauth build
 pnpm --dir frontend/playground dev
 node dwy-cli/bin/index.js --help
 ```
@@ -47,9 +43,6 @@ The locked Python development environment under `ci/` references the local EAPI,
 ```bash
 uv run --project ci --frozen pytest backend/tests backend/src/dwyeapi/auth/tests scripts/tests -q -o asyncio_mode=auto
 pnpm --dir frontend/eui test
-pnpm --dir frontend/ekit test
-pnpm --dir frontend/eadmin test
-pnpm --dir frontend/eauth test
 pnpm --dir dwy-cli test
 swift test
 ```

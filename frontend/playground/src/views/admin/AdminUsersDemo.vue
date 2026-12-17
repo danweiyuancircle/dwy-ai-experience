@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { EButton, EConfirmDialog } from '@dwydev/eui'
-import { usePagedList } from '@dwydev/eadmin/paged-list'
-import { EPageTable, ERecordProfile, EListToolbar, EStatusBadge } from '@dwydev/eadmin/components'
+import { usePagedList } from '@dwydev/eui/admin/composables'
+import { EPageTable, ERecordProfile, EListToolbar, EStatusBadge } from '@dwydev/eui/admin/components'
 
 const props = defineProps<{
   /** 详情文档直接展示首条记录，仍可返回列表。 */

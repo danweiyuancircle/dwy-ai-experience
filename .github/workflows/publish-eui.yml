@@ -65,6 +65,9 @@ jobs:
       - name: Build
         run: pnpm --dir frontend/eui build
 
+      - name: Verify packed consumers
+        run: pnpm --dir frontend/eui smoke:pack
+
       - name: Publish
         working-directory: frontend/eui
         run: |

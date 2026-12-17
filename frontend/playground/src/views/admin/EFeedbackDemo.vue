@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { ERequestFeedback, EStatusBadge, type StatusTone } from '@dwydev/eadmin/components'
+import { ERequestFeedback, EStatusBadge, type StatusTone } from '@dwydev/eui/admin/components'
 
 const labels: Record<StatusTone, string> = {
   identity: '管理员', neutral: '普通用户', active: '已启用', pending: '待处理',

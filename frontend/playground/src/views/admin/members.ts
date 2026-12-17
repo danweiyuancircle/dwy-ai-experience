@@ -1,5 +1,5 @@
 import { computed, reactive, ref } from 'vue'
-import type { ActivityEntry } from '@dwydev/eadmin/components'
+import type { ActivityEntry } from '@dwydev/eui/admin/components'
 
 /** Playground 仅在当前页面会话保留示例，用邮箱作为空间内的唯一键。 */
 export interface Member { name: string; email: string; department: string; status: string }

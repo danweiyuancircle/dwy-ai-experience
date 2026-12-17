@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { cookie } from '@dwydev/ekit'
+import { cookie } from '@dwydev/eui/kit'
 import EDemoBlock from '../../components/DemoBlock.vue'
 
 const key = 'dwy_playground_density'
@@ -21,7 +21,7 @@ function change(write: boolean) {
 
 <template>
   <EDemoBlock title="Cookie" description="只操作本页专用的会话 Cookie，保存固定的密度偏好。响应式场景可用 useCookie。"
-    code="import { cookie } from '@dwydev/ekit'
+    code="import { cookie } from '@dwydev/eui/kit'
 cookie.set('dwy_playground_density', 'compact', { sameSite: 'strict' })
 cookie.get('dwy_playground_density')
 cookie.remove('dwy_playground_density')">

@@ -2,14 +2,14 @@
 import DocPage from '../../components/DocPage.vue'
 
 import { ref } from 'vue'
-import { formatInTimezone, now } from '@dwydev/ekit'
+import { formatInTimezone, now } from '@dwydev/eui/kit'
 const timestamp = ref(now())
 
 const content = `
 ## date — 日期格式化
 
 \`\`\`ts
-import { formatDate, formatDateTime, formatTime, formatRelativeTime } from '@dwydev/ekit'
+import { formatDate, formatDateTime, formatTime, formatRelativeTime } from '@dwydev/eui/kit'
 \`\`\`
 
 下表函数接收 \`string | number | Date\` 类型输入。

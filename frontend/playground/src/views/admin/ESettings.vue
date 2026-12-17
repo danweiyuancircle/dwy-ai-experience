@@ -1,7 +1,7 @@
 <script lang="ts">
 import { computed, ref, useId } from 'vue'
 import { z } from 'zod'
-import { storage } from '@dwydev/ekit'
+import { storage } from '@dwydev/eui/kit'
 
 const key = 'playground:admin:preferences'
 const schema = z.object({ name: z.string().trim().min(1).max(32), notifications: z.boolean() })
@@ -23,7 +23,7 @@ export const displayName = computed(() => saved.value.name)
 </script>
 
 <script setup lang="ts">
-import { EAccountSummary, ESettingsRow } from '@dwydev/eadmin/components'
+import { EAccountSummary, ESettingsRow } from '@dwydev/eui/admin/components'
 import { useMessage } from '@dwydev/eui'
 
 const formId = useId()

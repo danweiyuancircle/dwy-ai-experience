@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
-import { EPageTable, ERecordBoard, ERecordCode, ERecordEllipsis, ERecordPeriod, ERecordProfile } from '@dwydev/eadmin/components'
+import { EPageTable, ERecordBoard, ERecordCode, ERecordEllipsis, ERecordPeriod, ERecordProfile } from '@dwydev/eui/admin/components'
 
 const route = useRoute()
 const plans = [

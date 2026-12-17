@@ -1,11 +1,11 @@
 <!--
-  @dwydev/eadmin 全屏预览宿主
+  @dwydev/eui/admin 全屏预览宿主
   模拟「登录后」控制台：壳 + modules 菜单;用户菜单经 header-extra 插槽
   由宿主自行组装(0.2.0 起不再内置 chrome,与 quant-cloud 用法一致)。
   不依赖业务鉴权,用户信息用本地 mock。
 -->
 <script setup lang="ts">
-import { version } from '../../../../eadmin/package.json'
+import { version } from '../../../../eui/package.json'
 import { displayName as userName } from './ESettings.vue'
 import { computed } from 'vue'
 import { adminExamples } from '../../data/admin-catalog'
@@ -28,7 +28,7 @@ import {
   asMenuIcon,
   createAdminShell,
   defineAdminModule,
-} from '@dwydev/eadmin'
+} from '@dwydev/eui/admin'
 
 const router = useRouter()
 const route = useRoute()
@@ -136,7 +136,7 @@ function onLogout() {
     <EAdminShell v-bind="shellProps">
       <template #header-center>
         <span class="hidden text-xs text-muted-foreground md:inline">
-          @dwydev/eadmin {{ version }}
+          @dwydev/eui/admin {{ version }}
         </span>
       </template>
       <template #header-extra>

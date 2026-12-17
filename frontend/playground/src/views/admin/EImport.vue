@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { EImportWizard } from '@dwydev/eadmin/components'
+import { EImportWizard } from '@dwydev/eui/admin/components'
 import type { TraceItem, UploadFile } from '@dwydev/eui'
 import { active, record, validateMembers } from './members'
 

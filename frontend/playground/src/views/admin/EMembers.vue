@@ -6,7 +6,7 @@ import type { TableColumn } from '@dwydev/eui'
 import {
   EActivityLog, EAdvancedFilter, EBatchActionBar, EColumnSettings, EPageTable,
   EWorkspaceSwitcher, type FilterRule,
-} from '@dwydev/eadmin/components'
+} from '@dwydev/eui/admin/components'
 import { active, record, workspace, workspaces, type Member } from './members'
 
 const router = useRouter()

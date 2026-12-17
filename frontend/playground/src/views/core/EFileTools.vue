@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { copyText, formatFileSize, saveBlob } from '@dwydev/ekit'
+import { copyText, formatFileSize, saveBlob } from '@dwydev/eui/kit'
 import EDemoBlock from '../../components/DemoBlock.vue'
 
 const bytes = ref('1536')
@@ -27,7 +27,7 @@ function download() {
 
 <template>
   <EDemoBlock title="文件与复制" description="输入字节数，按 1024 进制显示。远端文件使用 downloadFile，已有 Blob 使用 saveBlob。"
-    code="import { formatFileSize, copyText, saveBlob } from '@dwydev/ekit'
+    code="import { formatFileSize, copyText, saveBlob } from '@dwydev/eui/kit'
 const size = formatFileSize(1536)
 await copyText(size)
 saveBlob(new Blob([size]), 'size.txt')">

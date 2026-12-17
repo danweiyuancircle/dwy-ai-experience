@@ -2,8 +2,8 @@
 import { ref, useId } from 'vue'
 import { z } from 'zod'
 import { useMessage, useMessageBox } from '@dwydev/eui'
-import { confirmThen, EConfigFieldControl, ESettingsRow, type ConfigFieldSpec } from '@dwydev/eadmin/components'
-import { formatFileSize } from '@dwydev/ekit'
+import { confirmThen, EConfigFieldControl, ESettingsRow, type ConfigFieldSpec } from '@dwydev/eui/admin/components'
+import { formatFileSize } from '@dwydev/eui/kit'
 
 defineProps<{
   /** 组件文档直接操作八种字段，不提交演示草稿。 */

@@ -29,10 +29,10 @@ description: "【dwy·技术架构】产品 0 到 1 设计与架构阶段。触�
   - **内存数据库 / 缓存用 Redis**（`redis://localhost:6379/0`）
   - **用 Docker 部署**（后端 + Postgres + Redis 编排到 `docker-compose.yml`）
   - **反向代理 / 入口网关用 Nginx**
-- **前端 Vue 用 Vite + TailwindCSS + TypeScript**（`@dwydev/eui` + `@dwydev/ekit` 可选用，不强制）
+- **前端 Vue 用 Vite + TailwindCSS + TypeScript**（`@dwydev/eui` + `@dwydev/eui/kit` 可选用，不强制）
   - **包管理器用 pnpm**（与本 monorepo 一致）
   - **状态管理用 Pinia**
-  - **HTTP 客户端用 axios**（或 `@dwydev/ekit` 的 request）
+  - **HTTP 客户端用 axios**（或 `@dwydev/eui/kit` 的 request）
   - **E2E 测试用 Playwright**（单测 Vitest 为项目默认）
 - **CI/CD 走 GitHub Actions + OIDC**（发布鉴权用 OIDC，禁长期静态凭据）
 - **基线不适用就先确认**：任一项基线与上下文冲突（如纯前端无需 Docker/DB、要换其他 DB/MQ/中间件、不能用某项）→ 先 `AskUserQuestion` 跟用户确认，确认后在架构文档写明偏离基线的理由

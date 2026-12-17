@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { maskPhone, maskEmail, maskName, maskIp, maskAddress, maskBankCard, maskLicensePlate, maskIdCard, maskText } from '@dwydev/ekit'
+import { maskPhone, maskEmail, maskName, maskIp, maskAddress, maskBankCard, maskLicensePlate, maskIdCard, maskText } from '@dwydev/eui/kit'
 import EDemoBlock from '../../components/DemoBlock.vue'
 
 const examples = ref([
@@ -17,7 +17,7 @@ const examples = ref([
 </script>
 
 <template>
-  <EDemoBlock title="数据脱敏" description="使用虚构样本测试显示规则。不要输入真实个人信息。" code="import { maskEmail } from '@dwydev/ekit'
+  <EDemoBlock title="数据脱敏" description="使用虚构样本测试显示规则。不要输入真实个人信息。" code="import { maskEmail } from '@dwydev/eui/kit'
 maskEmail('demo@example.com')">
     <div v-for="item in examples" :key="item.name" class="grid items-center gap-2 border-b py-3 last:border-0 sm:grid-cols-[9rem_1fr_1fr]">
       <code class="text-sm">{{ item.name }}</code>

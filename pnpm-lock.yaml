@@ -30,185 +30,6 @@ importers:
         specifier: ^4.7.0
         version: 4.7.9
 
-  frontend/eadmin:
-    devDependencies:
-      '@dwydev/ekit':
-        specifier: workspace:*
-        version: link:../ekit
-      '@dwydev/eui':
-        specifier: workspace:*
-        version: link:../eui
-      '@vitejs/plugin-vue':
-        specifier: ^6.0.0
-        version: 6.0.5(vite@8.0.3(@emnapi/core@1.9.1)(@emnapi/runtime@1.9.1)(esbuild@0.27.4)(jiti@2.6.1)(yaml@2.8.3))(vue@3.5.47(typescript@5.9.3))
-      '@vue/test-utils':
-        specifier: ^2.4.6
-        version: 2.4.6
-      jsdom:
-        specifier: ^26.1.0
-        version: 26.1.0
-      lucide-vue-next:
-        specifier: ^1.0.0
-        version: 1.0.0(vue@3.5.47(typescript@5.9.3))
-      typescript:
-        specifier: ^5.9.3
-        version: 5.9.3
-      vite:
-        specifier: ^8.0.3
-        version: 8.0.3(@emnapi/core@1.9.1)(@emnapi/runtime@1.9.1)(esbuild@0.27.4)(jiti@2.6.1)(yaml@2.8.3)
-      vite-plugin-dts:
-        specifier: ^4.0.0
-        version: 4.5.4(rollup@4.60.1)(typescript@5.9.3)(vite@8.0.3(@emnapi/core@1.9.1)(@emnapi/runtime@1.9.1)(esbuild@0.27.4)(jiti@2.6.1)(yaml@2.8.3))
-      vitest:
-        specifier: ^3.2.4
-        version: 3.2.4(jiti@2.6.1)(jsdom@26.1.0)(lightningcss@1.32.0)(yaml@2.8.3)
-      vue:
-        specifier: ^3.5.47
-        version: 3.5.47(typescript@5.9.3)
-      vue-router:
-        specifier: ^4.6.4
-        version: 4.6.4(vue@3.5.47(typescript@5.9.3))
-
-  frontend/eauth:
-    devDependencies:
-      '@dwydev/eadmin':
-        specifier: workspace:*
-        version: link:../eadmin
-      '@dwydev/ekit':
-        specifier: workspace:*
-        version: link:../ekit
-      '@dwydev/eui':
-        specifier: workspace:*
-        version: link:../eui
-      '@vitejs/plugin-vue':
-        specifier: ^6.0.0
-        version: 6.0.5(vite@8.0.3(@emnapi/core@1.9.1)(@emnapi/runtime@1.9.1)(esbuild@0.27.4)(jiti@2.6.1)(yaml@2.8.3))(vue@3.5.47(typescript@5.9.3))
-      '@vue/test-utils':
-        specifier: ^2.4.6
-        version: 2.4.6
-      jsdom:
-        specifier: ^26.1.0
-        version: 26.1.0
-      lucide-vue-next:
-        specifier: ^1.0.0
-        version: 1.0.0(vue@3.5.47(typescript@5.9.3))
-      typescript:
-        specifier: ^5.9.3
-        version: 5.9.3
-      vite:
-        specifier: ^8.0.3
-        version: 8.0.3(@emnapi/core@1.9.1)(@emnapi/runtime@1.9.1)(esbuild@0.27.4)(jiti@2.6.1)(yaml@2.8.3)
-      vite-plugin-dts:
-        specifier: ^4.0.0
-        version: 4.5.4(rollup@4.60.1)(typescript@5.9.3)(vite@8.0.3(@emnapi/core@1.9.1)(@emnapi/runtime@1.9.1)(esbuild@0.27.4)(jiti@2.6.1)(yaml@2.8.3))
-      vitest:
-        specifier: ^3.2.4
-        version: 3.2.4(jiti@2.6.1)(jsdom@26.1.0)(lightningcss@1.32.0)(yaml@2.8.3)
-      vue:
-        specifier: ^3.5.47
-        version: 3.5.47(typescript@5.9.3)
-      vue-router:
-        specifier: ^4.6.4
-        version: 4.6.4(vue@3.5.47(typescript@5.9.3))
-
-  frontend/ekit:
-    dependencies:
-      axios:
-        specifier: ^1.22.0
-        version: 1.22.0
-      file-saver:
-        specifier: ^2.0.5
-        version: 2.0.5
-      js-cookie:
-        specifier: ^3.0.8
-        version: 3.0.8
-      qs:
-        specifier: ^6.17.2
-        version: 6.17.2
-    devDependencies:
-      '@types/file-saver':
-        specifier: ^2.0.7
-        version: 2.0.7
-      '@types/js-cookie':
-        specifier: ^3.0.6
-        version: 3.0.6
-      '@types/qs':
-        specifier: ^6.15.0
-        version: 6.15.0
-      '@vue/test-utils':
-        specifier: ^2.4.6
-        version: 2.4.6
-      '@vueuse/core':
-        specifier: ^14.2.1
-        version: 14.2.1(vue@3.5.47(typescript@5.9.3))
-      dayjs:
-        specifier: ^1.11.20
-        version: 1.11.20
-      jsdom:
-        specifier: ^26.1.0
-        version: 26.1.0
-      typescript:
-        specifier: ^5.9.3
-        version: 5.9.3
-      vite:
-        specifier: ^8.0.3
-        version: 8.0.3(@emnapi/core@1.9.1)(@emnapi/runtime@1.9.1)(esbuild@0.27.4)(jiti@2.6.1)(yaml@2.8.3)
-      vite-plugin-dts:
-        specifier: ^4.0.0
-        version: 4.5.4(rollup@4.60.1)(typescript@5.9.3)(vite@8.0.3(@emnapi/core@1.9.1)(@emnapi/runtime@1.9.1)(esbuild@0.27.4)(jiti@2.6.1)(yaml@2.8.3))
-      vitest:
-        specifier: ^3.2.4
-        version: 3.2.4(jiti@2.6.1)(jsdom@26.1.0)(lightningcss@1.32.0)(yaml@2.8.3)
-      vue:
-        specifier: ^3.5.47
-        version: 3.5.47(typescript@5.9.3)
-      zod:
-        specifier: ^3.25.76
-        version: 3.25.76
-
-  frontend/epayment:
-    dependencies:
-      qrcode.vue:
-        specifier: 3.11.0
-        version: 3.11.0(vue@3.5.47(typescript@5.9.3))
-    devDependencies:
-      '@dwydev/eadmin':
-        specifier: workspace:*
-        version: link:../eadmin
-      '@dwydev/ekit':
-        specifier: workspace:*
-        version: link:../ekit
-      '@dwydev/eui':
-        specifier: workspace:*
-        version: link:../eui
-      '@vitejs/plugin-vue':
-        specifier: ^6.0.0
-        version: 6.0.5(vite@8.0.3(@emnapi/core@1.9.1)(@emnapi/runtime@1.9.1)(esbuild@0.27.4)(jiti@2.6.1)(yaml@2.8.3))(vue@3.5.47(typescript@5.9.3))
-      '@vue/test-utils':
-        specifier: ^2.4.6
-        version: 2.4.6
-      jsdom:
-        specifier: ^26.1.0
-        version: 26.1.0
-      lucide-vue-next:
-        specifier: ^1.0.0
-        version: 1.0.0(vue@3.5.47(typescript@5.9.3))
-      typescript:
-        specifier: ^5.9.3
-        version: 5.9.3
-      vite:
-        specifier: ^8.0.3
-        version: 8.0.3(@emnapi/core@1.9.1)(@emnapi/runtime@1.9.1)(esbuild@0.27.4)(jiti@2.6.1)(yaml@2.8.3)
-      vite-plugin-dts:
-        specifier: ^4.0.0
-        version: 4.5.4(rollup@4.60.1)(typescript@5.9.3)(vite@8.0.3(@emnapi/core@1.9.1)(@emnapi/runtime@1.9.1)(esbuild@0.27.4)(jiti@2.6.1)(yaml@2.8.3))
-      vitest:
-        specifier: ^3.2.4
-        version: 3.2.4(jiti@2.6.1)(jsdom@26.1.0)(lightningcss@1.32.0)(yaml@2.8.3)
-      vue:
-        specifier: ^3.5.47
-        version: 3.5.47(typescript@5.9.3)
-
   frontend/eui:
     dependencies:
       '@internationalized/date':
@@ -235,6 +56,18 @@ importers:
       embla-carousel-vue:
         specifier: ^8.6.0
         version: 8.6.0(vue@3.5.47(typescript@5.9.3))
+      file-saver:
+        specifier: ^2.0.5
+        version: 2.0.5
+      js-cookie:
+        specifier: ^3.0.8
+        version: 3.0.8
+      qrcode.vue:
+        specifier: 3.11.0
+        version: 3.11.0(vue@3.5.47(typescript@5.9.3))
+      qs:
+        specifier: ^6.17.2
+        version: 6.17.2
       reka-ui:
         specifier: ^2.10.4
         version: 2.10.4(vue@3.5.47(typescript@5.9.3))
@@ -244,6 +77,9 @@ importers:
       tailwindcss:
         specifier: ^4.0.0
         version: 4.2.2
+      tw-animate-css:
+        specifier: ^1.4.0
+        version: 1.4.0
       vee-validate:
         specifier: ^4.15.0
         version: 4.15.1(vue@3.5.47(typescript@5.9.3))
@@ -251,6 +87,15 @@ importers:
       '@tailwindcss/vite':
         specifier: ^4.2.0
         version: 4.2.2(vite@8.0.3(@emnapi/core@1.9.1)(@emnapi/runtime@1.9.1)(esbuild@0.27.4)(jiti@2.6.1)(yaml@2.8.3))
+      '@types/file-saver':
+        specifier: ^2.0.7
+        version: 2.0.7
+      '@types/js-cookie':
+        specifier: ^3.0.6
+        version: 3.0.6
+      '@types/qs':
+        specifier: ^6.15.0
+        version: 6.15.0
       '@unovis/ts':
         specifier: 1.8.1
         version: 1.8.1
@@ -266,6 +111,12 @@ importers:
       '@vueuse/core':
         specifier: ^14.2.1
         version: 14.2.1(vue@3.5.47(typescript@5.9.3))
+      axios:
+        specifier: ^1.22.0
+        version: 1.22.0
+      dayjs:
+        specifier: ^1.11.20
+        version: 1.11.20
       jsdom:
         specifier: ^26.0.0
         version: 26.1.0
@@ -275,9 +126,9 @@ importers:
       motion-v:
         specifier: 2.13.0
         version: 2.13.0(@vueuse/core@14.2.1(vue@3.5.47(typescript@5.9.3)))(vue@3.5.47(typescript@5.9.3))
-      tw-animate-css:
-        specifier: ^1.4.0
-        version: 1.4.0
+      typescript:
+        specifier: ^5.9.3
+        version: 5.9.3
       vite:
         specifier: ^8.0.0
         version: 8.0.3(@emnapi/core@1.9.1)(@emnapi/runtime@1.9.1)(esbuild@0.27.4)(jiti@2.6.1)(yaml@2.8.3)
@@ -290,6 +141,9 @@ importers:
       vue:
         specifier: ^3.5.47
         version: 3.5.47(typescript@5.9.3)
+      vue-router:
+        specifier: ^4.6.4
+        version: 4.6.4(vue@3.5.47(typescript@5.9.3))
       vue-sonner:
         specifier: ^2.0.0
         version: 2.0.9
@@ -299,15 +153,6 @@ importers:
 
   frontend/playground:
     dependencies:
-      '@dwydev/eadmin':
-        specifier: workspace:^
-        version: link:../eadmin
-      '@dwydev/eauth':
-        specifier: workspace:^
-        version: link:../eauth
-      '@dwydev/ekit':
-        specifier: workspace:^
-        version: link:../ekit
       '@dwydev/eui':
         specifier: workspace:^
         version: link:../eui
@@ -1939,10 +1784,6 @@ packages:
 
   has-tostringtag@1.0.2:
     resolution: {integrity: sha512-NqADB8VjPFLM2V0VvHUewwwsw0ZWBaIdgo+ieHtK3hasLz4qeCRjYcqfB6AQrBggRKppKF8L52/VqdVsO47Dlw==}
-    engines: {node: '>= 0.4'}
-
-  hasown@2.0.2:
-    resolution: {integrity: sha512-0hJU9SCPvmMzIBdZFqNPXWa6dqh7WdH0cII9y+CyS8rG3nL48Bclra9HmKhVVUHyPWNH5Y7xDwAB7bfgSjkUMQ==}
     engines: {node: '>= 0.4'}
 
   hasown@2.0.4:
@@ -4401,7 +4242,7 @@ snapshots:
       get-proto: 1.0.1
       gopd: 1.2.0
       has-symbols: 1.1.0
-      hasown: 2.0.2
+      hasown: 2.0.4
       math-intrinsics: 1.1.0
 
   get-proto@1.0.1:
@@ -4449,10 +4290,6 @@ snapshots:
   has-tostringtag@1.0.2:
     dependencies:
       has-symbols: 1.1.0
-
-  hasown@2.0.2:
-    dependencies:
-      function-bind: 1.1.2
 
   hasown@2.0.4:
     dependencies:

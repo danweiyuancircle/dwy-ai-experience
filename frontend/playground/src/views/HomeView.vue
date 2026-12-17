@@ -1,17 +1,14 @@
 <script setup lang="ts">
 import { ArrowRight, Box, LayoutDashboard, ShieldCheck, Wrench } from 'lucide-vue-next'
 import { version as ui } from '../../../eui/package.json'
-import { version as kit } from '../../../ekit/package.json'
-import { version as admin } from '../../../eadmin/package.json'
-import { version as auth } from '../../../eauth/package.json'
 import { libraries, templates } from '../data/nav-config'
 import ETemplatePreview from '../components/ETemplatePreview.vue'
 
 const packages = {
   '/eui': { icon: Box, version: ui },
-  '/ekit': { icon: Wrench, version: kit },
-  '/eadmin': { icon: LayoutDashboard, version: admin },
-  '/eauth': { icon: ShieldCheck, version: auth },
+  '/ekit': { icon: Wrench, version: ui },
+  '/eadmin': { icon: LayoutDashboard, version: ui },
+  '/eauth': { icon: ShieldCheck, version: ui },
 }
 </script>
 
