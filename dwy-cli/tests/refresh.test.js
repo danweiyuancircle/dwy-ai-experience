@@ -240,7 +240,8 @@ test('refresh 将已启用的旧 Skill 迁到新名', async t => {
     ['通用', 'dwy-project-knowledge', 'dwy-project-key-note'],
     ['通用', 'dwy-product-ui', 'dwy-ui-design'],
     ['通用', 'dwy-logging-privacy', 'dwy-logging-guidelines'],
-    ['通用', 'dwy-technical-design-doc', 'dwy-technical-design'],
+    ['通用', 'dwy-technical-design-doc', 'dwy-project-architecture-overview'],
+    ['通用', 'dwy-technical-design', 'dwy-project-architecture-overview'],
     ['Apple', 'dwy-macos-local-debug', 'dwy-apple-local-debug'],
   ]
   const skillSource = (category, name) => path.join(sourceDir, 'skills', category, name)

@@ -1,5 +1,11 @@
 # ai-tools 内部版本
 
+## 0.47.2 - 2026-12-17
+
+### Changed
+
+- 统一 Skill 英文显示名。已有项目的架构、实现原理和业务流程由 `dwy-project-architecture-overview` 梳理，正文以图为主。刷新时从 `dwy-technical-design` 或 `dwy-technical-design-doc` 迁移，手动调用改用新名称。
+
 ## 0.47.1 - 2026-12-17
 
 ### Changed

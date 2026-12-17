@@ -1,4 +1,4 @@
 interface:
-  display_name: "Apifox 问题反馈"
+  display_name: "Apifox Issue Reporting"
   short_description: "按工作区选择 Apifox 项目，提交、处理和验收团队反馈"
   default_prompt: "使用 $dwy-apifox-feedback 拉取当前项目的待处理问题。"

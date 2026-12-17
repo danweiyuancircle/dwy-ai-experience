@@ -158,7 +158,8 @@ const SKILL_RENAMES = new Map([
   ['dwy-project-knowledge', 'dwy-project-key-note'],
   ['dwy-product-ui', 'dwy-ui-design'],
   ['dwy-logging-privacy', 'dwy-logging-guidelines'],
-  ['dwy-technical-design-doc', 'dwy-technical-design'],
+  ['dwy-technical-design-doc', 'dwy-project-architecture-overview'],
+  ['dwy-technical-design', 'dwy-project-architecture-overview'],
   ['dwy-macos-local-debug', 'dwy-apple-local-debug'],
 ])
 
