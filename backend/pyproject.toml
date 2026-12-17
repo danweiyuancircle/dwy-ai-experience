@@ -1,6 +1,6 @@
 [project]
 name = "dwyeapi"
-version = "0.18.0"
+version = "0.18.1"
 description = "Modular FastAPI infrastructure with optional authentication, payments, notifications, storage and tasks"
 requires-python = ">=3.11"
 license = {text = "MIT"}

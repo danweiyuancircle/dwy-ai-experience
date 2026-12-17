@@ -1,6 +1,6 @@
 # 支付和退款
 
-0.18.0 起，微信 Native 查单可返回 `dwyeapi.payment.protocols.UnpaidQuery`，金额可空且没有成交凭证。先区分结果类型，再对成功的 ChannelNotify 核对本地价格和订单。删除业务侧未支付字段适配，保留本地关单与权益规则。
+0.18.1 起，微信 Native 查单可返回 `dwyeapi.payment.protocols.UnpaidQuery`，金额可空且没有成交凭证。先区分结果类型，再对成功的 ChannelNotify 核对本地价格和订单。删除业务侧未支付字段适配，保留本地关单与权益规则。
 
 选择 `dwyeapi[payment]`，使用 `dwyeapi.payment` 的 PaymentConfig、WechatPayConfig 和 create_payment。支付宝另选 alipay，支付表迁移另选 migrations。商户配置由服务端注入，前端只消费订单结果。
 
