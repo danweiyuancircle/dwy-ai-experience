@@ -107,7 +107,7 @@
 | 8 | code="SUCCESS" 时把 response.data 替换为业务 payload |
 | 9 | PageData 结构（items/total/page/page_size）完整透传 |
 | 10 | code≠"SUCCESS" 时 reject（如 NOT_FOUND） |
-| 11 | reject 的 HttpError 携带 businessCode 和 apiResponse（VALIDATION_ERROR 场景） |
+| 11 | reject 的 HttpError 携带 ecode 和 apiResponse（VALIDATION_ERROR 场景） |
 | 12 | message 为空时使用默认消息 |
 | 13 | 非 ApiResponse 响应（纯字符串）透传 |
 | 14 | 无 code 字段的对象响应透传 |
@@ -120,7 +120,7 @@
 | 17 | 登录 URL 跳过刷新 |
 | 18 | 错误消息优先取 ApiResponse 的 message（非 FastAPI 的 detail） |
 | 19 | 无 message 时回退取 detail |
-| 20 | body 为 ApiResponse 形态时 reject 的 HttpError 携带 businessCode/apiResponse |
+| 20 | body 为 ApiResponse 形态时 reject 的 HttpError 携带 ecode/apiResponse |
 | 21 | refreshFn 抛错时调用 onRefreshFail |
 
 ### helpers（11 个）
@@ -130,7 +130,7 @@
 #### isApiBusinessError
 | # | 用例 |
 |---|------|
-| 1 | 含 businessCode + apiResponse 的 Error 返回 true |
+| 1 | 含 ecode + apiResponse 的 Error 返回 true |
 | 2 | 普通 Error 返回 false |
 | 3 | 非 Error 值（null/undefined/string/plain object）返回 false |
 

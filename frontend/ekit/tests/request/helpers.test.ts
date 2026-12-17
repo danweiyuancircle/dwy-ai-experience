@@ -23,18 +23,18 @@ function makeApiResponse<T>(overrides: Partial<ApiResponse<T>>): ApiResponse<T> 
 
 function makeBusinessError<T>(code: string, data: T | null, message = 'error'): HttpError {
   const err = new Error(message) as HttpError
-  err.businessCode = code
+  err.ecode = code
   err.apiResponse = makeApiResponse({ code, message, data }) as ApiResponse<unknown>
   return err
 }
 
 describe('isApiBusinessError', () => {
-  it('returns true for errors with businessCode and apiResponse', () => {
+  it('returns true for errors with ecode and apiResponse', () => {
     const err = makeBusinessError('NOT_FOUND', null, '用户不存在')
     expect(isApiBusinessError(err)).toBe(true)
   })
 
-  it('returns false for plain Error without businessCode', () => {
+  it('returns false for plain Error without ecode', () => {
     expect(isApiBusinessError(new Error('network'))).toBe(false)
   })
 
@@ -42,7 +42,7 @@ describe('isApiBusinessError', () => {
     expect(isApiBusinessError(null)).toBe(false)
     expect(isApiBusinessError(undefined)).toBe(false)
     expect(isApiBusinessError('string')).toBe(false)
-    expect(isApiBusinessError({ businessCode: 'X', apiResponse: {} })).toBe(false)
+    expect(isApiBusinessError({ ecode: 'X', apiResponse: {} })).toBe(false)
   })
 })
 

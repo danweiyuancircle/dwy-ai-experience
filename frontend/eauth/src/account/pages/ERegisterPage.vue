@@ -145,7 +145,7 @@ async function handleRegister(values: Record<string, unknown>) {
     if (isApiBusinessError(err)) {
       message.error(err.message)
       // EMAIL_EXISTS 同时把用户带回登录页(预填邮箱),其余只 toast
-      if (err.businessCode === 'EMAIL_EXISTS') {
+      if (err.ecode === 'EMAIL_EXISTS') {
         router.push({
           path: props.loginPath,
           query: { email: values.email as string },

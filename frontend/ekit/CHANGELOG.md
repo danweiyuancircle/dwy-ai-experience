@@ -1,5 +1,9 @@
 # @dwydev/ekit
 
+## 0.13.0 - 2026-12-17
+
+- 破坏性变更。HttpError 和 ApiBusinessError 的业务错误字段从 `businessCode` 改为 `ecode`，调用方和测试数据请同步改名。传输错误 `code` 和服务端 `apiResponse.code` 保持不变。
+
 ## 0.12.1 - 2026-12-14
 
 - 补发 0.12.0 的 ESM 加载修复和依赖更新。0.12.0 标签创建时发布工作流处于停用状态，未发布至 npm。升级需要 Vue ^3.5.47 和 Axios ^1.22.0，使用 comma 的查询签名注意下方分隔符变化。

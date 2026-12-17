@@ -91,7 +91,7 @@ list.data.page_size   // number（保持 snake_case 对齐后端）
 
 ### 业务错误分支处理
 
-unwrapPlugin 失败时抛 HttpError，附带 \`businessCode\`（业务错误码）和 \`apiResponse\`（原始信封）：
+unwrapPlugin 失败时抛 HttpError，附带 \`ecode\`（业务错误码）和 \`apiResponse\`（原始信封）：
 
 \`\`\`ts
 try {
@@ -101,7 +101,7 @@ try {
     message.error('网络异常')
     return
   }
-  switch (err.businessCode) {
+  switch (err.ecode) {
     case 'INSUFFICIENT_BALANCE': showRecharge(); break
     case 'NOT_FOUND': message.warning('订单不存在'); break
     case 'PERMISSION_DENIED': message.warning('无权限'); break
@@ -125,7 +125,7 @@ const submit = handleSubmit(async (values) => {
     await http.post('/users', values)
     message.success('创建成功')
   } catch (err) {
-    if (isApiBusinessError(err) && err.businessCode === 'VALIDATION_ERROR') {
+    if (isApiBusinessError(err) && err.ecode === 'VALIDATION_ERROR') {
       setErrors(extractValidationErrors(err))
     }
   }

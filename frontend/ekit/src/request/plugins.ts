@@ -44,8 +44,8 @@ export function headerPlugin(options: { name: string; getValue: () => string | n
  * { code, message, data, timestamp }，code !== "SUCCESS" 时转为 reject
  * 解包后 response.data 直接是业务数据；不是该格式的响应原样透传，兼容第三方接口
  *
- * 失败时抛出的 HttpError 携带 businessCode（业务错误码字符串）和 apiResponse（原始信封），
- * 业务 catch 可按 businessCode 分支处理，VALIDATION_ERROR 时可从 apiResponse.data.errors 取字段错误
+ * 失败时抛出的 HttpError 携带 ecode（业务错误码字符串）和 apiResponse（原始信封），
+ * 业务 catch 可按 ecode 分支处理，VALIDATION_ERROR 时可从 apiResponse.data.errors 取字段错误
  */
 export function unwrapPlugin(): HttpPlugin {
   return {
@@ -54,7 +54,7 @@ export function unwrapPlugin(): HttpPlugin {
       if (payload && typeof payload === 'object' && 'code' in payload) {
         if (payload.code !== SUCCESS_CODE) {
           const err = new Error(payload.message || 'Error') as HttpError
-          err.businessCode = payload.code
+          err.ecode = payload.code
           err.apiResponse = payload as ApiResponse<unknown>
           err.config = response.config
           err.response = response
@@ -69,12 +69,12 @@ export function unwrapPlugin(): HttpPlugin {
      * dwyeapi 业务错误用 4xx + ApiResponse 信封表示(典型:VALIDATION_ERROR=422、
      * EMAIL_EXISTS=422、INVALID_EMAIL_CODE=422 等)。axios 见 4xx 直接走 onResponseError,
      * 此处把 error.response.data 中的 code/message 提到 HttpError 上,
-     * 业务 catch 才能拿 businessCode 做分支。无 ApiResponse 形态时不动 error。
+     * 业务 catch 才能拿 ecode 做分支。无 ApiResponse 形态时不动 error。
      */
     onResponseError(error) {
       const payload = error.response?.data as Partial<ApiResponse> | null | undefined
       if (payload && typeof payload === 'object' && typeof payload.code === 'string') {
-        error.businessCode = payload.code
+        error.ecode = payload.code
         error.apiResponse = payload as ApiResponse<unknown>
         if (payload.message) error.message = payload.message
       }
@@ -131,9 +131,9 @@ export function refreshTokenPlugin(options: {
       const next = new Error(msg) as HttpError
       next.config = error.config
       next.response = error.response
-      // 若后端 body 是 ApiResponse 形态，保留 businessCode/apiResponse 方便业务分支处理
+      // 若后端 body 是 ApiResponse 形态，保留 ecode/apiResponse 方便业务分支处理
       if (data && typeof data === 'object' && 'code' in data) {
-        next.businessCode = data.code
+        next.ecode = data.code
         next.apiResponse = data as ApiResponse<unknown>
       }
       return Promise.reject(next)

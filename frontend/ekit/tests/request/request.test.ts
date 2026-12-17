@@ -112,7 +112,7 @@ describe('unwrapPlugin', () => {
     await expect(plugin.onResponse!(response)).rejects.toThrow('用户不存在')
   })
 
-  it('rejects with HttpError carrying businessCode and apiResponse', async () => {
+  it('rejects with HttpError carrying ecode and apiResponse', async () => {
     const apiResp = makeApiResponse({
       code: 'VALIDATION_ERROR',
       message: '请求参数校验失败',
@@ -126,7 +126,7 @@ describe('unwrapPlugin', () => {
       const e = err as HttpError
       expect(e).toBeInstanceOf(Error)
       expect(e.message).toBe('请求参数校验失败')
-      expect(e.businessCode).toBe('VALIDATION_ERROR')
+      expect(e.ecode).toBe('VALIDATION_ERROR')
       expect(e.apiResponse).toEqual(apiResp)
       expect(e.response).toBe(response)
     }
@@ -150,10 +150,11 @@ describe('unwrapPlugin', () => {
   })
 
   // dwyeapi 业务错走 4xx + ApiResponse 信封,axios 直接 onResponseError;
-  // 必须在此钩子里把 code/message 提到 HttpError 上,业务 catch 才能用 businessCode 分支
-  it('attaches businessCode/apiResponse from error.response.data on 4xx via onResponseError', async () => {
+  // 必须在此钩子里把 code/message 提到 HttpError 上,业务 catch 才能用 ecode 分支
+  it('attaches ecode/apiResponse from error.response.data on 4xx via onResponseError', async () => {
     const apiResp = makeApiResponse({ code: 'EMAIL_EXISTS', message: '邮箱已注册' })
     const error = new Error('Request failed with status code 422') as HttpError
+    error.code = 'ERR_BAD_REQUEST'
     error.response = {
       data: apiResp,
       status: 422,
@@ -162,7 +163,8 @@ describe('unwrapPlugin', () => {
       config: {},
     }
     await plugin.onResponseError!(error)
-    expect(error.businessCode).toBe('EMAIL_EXISTS')
+    expect(error.ecode).toBe('EMAIL_EXISTS')
+    expect(error.code).toBe('ERR_BAD_REQUEST')
     expect(error.message).toBe('邮箱已注册')
     expect(error.apiResponse).toEqual(apiResp)
   })
@@ -177,7 +179,7 @@ describe('unwrapPlugin', () => {
       config: {},
     }
     await plugin.onResponseError!(error)
-    expect(error.businessCode).toBeUndefined()
+    expect(error.ecode).toBeUndefined()
     expect(error.apiResponse).toBeUndefined()
     expect(error.message).toBe('Server Error')
   })
@@ -185,7 +187,7 @@ describe('unwrapPlugin', () => {
   it('skips when error has no response (network error)', async () => {
     const error = new Error('Network Error') as HttpError
     await plugin.onResponseError!(error)
-    expect(error.businessCode).toBeUndefined()
+    expect(error.ecode).toBeUndefined()
     expect(error.message).toBe('Network Error')
   })
 })
@@ -320,7 +322,7 @@ describe('refreshTokenPlugin', () => {
     await expect(plugin.onResponseError!(error)).rejects.toThrow('令牌过期')
   })
 
-  it('attaches businessCode and apiResponse to rejected error when body is ApiResponse', async () => {
+  it('attaches ecode and apiResponse to rejected error when body is ApiResponse', async () => {
     const plugin = refreshTokenPlugin({
       getRefreshToken: () => null,
       refreshFn: vi.fn(),
@@ -346,7 +348,7 @@ describe('refreshTokenPlugin', () => {
     } catch (err) {
       const e = err as HttpError
       expect(e.message).toBe('认证失败')
-      expect(e.businessCode).toBe('AUTHENTICATION_FAILED')
+      expect(e.ecode).toBe('AUTHENTICATION_FAILED')
       expect(e.apiResponse).toEqual(apiResp)
     }
   })

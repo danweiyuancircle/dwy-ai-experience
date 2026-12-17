@@ -123,7 +123,7 @@ import { now, formatTimestamp } from '@dwydev/ekit'
 - **dwyeapi 响应契约**：用 `unwrapPlugin()` 自动解包 `{ code, message, data, timestamp }`，业务失败自动 reject。`HttpResponse<T>.data` 才是纯业务数据
 - **分页**：返回类型用 `PageData<T>`（字段：`items / total / page / page_size`）
 - **token 刷新**：`refreshTokenPlugin` 的 `retry: (cfg) => http.request(cfg)` **必填**，否则刷新成功后无法重放失败请求
-- **业务错误捕获**：用 `isApiBusinessError(err)` 类型守卫 + `err.businessCode` 判断；表单字段错误用 `extractValidationErrors(err)` 剥离 `body./query./path.` 前缀后直接 `form.setErrors()`
+- **业务错误捕获**：用 `isApiBusinessError(err)` 类型守卫 + `err.ecode` 判断；表单字段错误用 `extractValidationErrors(err)` 剥离 `body./query./path.` 前缀后直接 `form.setErrors()`
 
 ### date
 

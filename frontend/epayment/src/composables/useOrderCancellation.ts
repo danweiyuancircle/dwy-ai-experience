@@ -18,7 +18,7 @@ export function useOrderCancellation(api: PaymentOrderApi, confirm: (message: st
         order = (await api.closePaymentOrder(orderNo)).data
       } catch (error) {
         if (!active) return
-        if (!isApiBusinessError(error) || error.businessCode !== 'PAYMENT_NOT_PENDING') throw error
+        if (!isApiBusinessError(error) || error.ecode !== 'PAYMENT_NOT_PENDING') throw error
         order = (await api.getPaymentOrder(orderNo)).data
       }
       if (!active) return

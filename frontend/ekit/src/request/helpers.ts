@@ -7,14 +7,14 @@
 import type { ApiResponse, ValidationErrorData, ValidationFieldError } from './api'
 import type { HttpError } from './types'
 
-/** 类型收紧:表明这是一个 ApiResponse 形态的业务错误,businessCode 与 apiResponse 必然存在 */
+/** 类型收紧:表明这是一个 ApiResponse 形态的业务错误,ecode 与 apiResponse 必然存在 */
 export type ApiBusinessError<T = unknown> = HttpError & {
-  businessCode: string
+  ecode: string
   apiResponse: ApiResponse<T>
 }
 
 /**
- * 类型守卫:判断 catch 到的错误是否为 dwyeapi 的业务错误(由 unwrapPlugin 附加了 businessCode 和 apiResponse)。
+ * 类型守卫:判断 catch 到的错误是否为 dwyeapi 的业务错误(由 unwrapPlugin 附加了 ecode 和 apiResponse)。
  *
  * @example
  * ```ts
@@ -22,8 +22,8 @@ export type ApiBusinessError<T = unknown> = HttpError & {
  *   await http.post('/orders', body)
  * } catch (err) {
  *   if (isApiBusinessError(err)) {
- *     if (err.businessCode === 'INSUFFICIENT_BALANCE') showRecharge()
- *     else if (err.businessCode === 'VALIDATION_ERROR') form.setErrors(extractValidationErrors(err))
+ *     if (err.ecode === 'INSUFFICIENT_BALANCE') showRecharge()
+ *     else if (err.ecode === 'VALIDATION_ERROR') form.setErrors(extractValidationErrors(err))
  *     else message.error(err.message)
  *   }
  * }
@@ -32,7 +32,7 @@ export type ApiBusinessError<T = unknown> = HttpError & {
 export function isApiBusinessError(err: unknown): err is ApiBusinessError {
   return (
     err instanceof Error
-    && typeof (err as ApiBusinessError).businessCode === 'string'
+    && typeof (err as ApiBusinessError).ecode === 'string'
     && typeof (err as ApiBusinessError).apiResponse === 'object'
     && (err as ApiBusinessError).apiResponse !== null
   )

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.2 - 2026-12-17
+
+- 扩展 ekit 兼容范围，支持 0.13.x，保留已有版本支持。
+
 ## 0.9.1 - 2026-12-15
 
 - EPageTable 透传 selectAllLabel、selectionDisabled 和 rowSelectionLabel。表头全选需要搭配 EUI 3.1.0 或更高版本。
