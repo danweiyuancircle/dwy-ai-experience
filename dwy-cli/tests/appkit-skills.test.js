@@ -5,6 +5,7 @@ import path from 'node:path'
 import os from 'node:os'
 import { fileURLToPath } from 'node:url'
 import { scanSkills } from '../src/sync.js'
+import { prepareSharedSkills } from '../src/skill-store.js'
 import { copySkillsToProjectPlatforms } from '../src/sync-global-skills.js'
 
 const source = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../templates/ai-tools')
@@ -102,22 +103,37 @@ test('Python 和 Vue 基础库仅保留统一入口，接入资料随安装分�
       if (entry.isDirectory()) await checkReferences(file)
       else if (entry.name.endsWith('.md')) {
         const content = await fs.readFile(file, 'utf8')
+        assert.doesNotMatch(content, /@dwydev\/(?:ekit|eadmin|eauth|epayment|admin-kit)\b|\bdwy[-_](?:auth|payment|notify|webhooks|device|apple[-_]notify|email[-_]notify|wechatpay[-_]notify)\b/, file)
         for (const [, link] of content.matchAll(/\]\(([^)#]+\.md)(?:#[^)]*)?\)/g)) {
           if (!/^https?:/.test(link)) await fs.access(path.resolve(dir, link))
         }
       }
     }
   }
-  for (const [name, documents] of [
-    ['dwy-python-appkit', ['eapi/guide.md', 'eapi/v0/breaking.md', 'auth/v0/0.2.0.md', 'payment/v0/0.3.0.md']],
-    ['dwy-vue-appkit', ['eui/guide.md', 'eui/v2/breaking.md', 'ekit/guide.md', 'eadmin/v0/0.3.0.md']],
+  for (const [name, documents, baseline] of [
+    ['dwy-python-appkit', ['eapi/guide.md', 'auth/guide.md', 'payment/guide.md', 'notify/guide.md'], 'dwyeapi 0.16.0'],
+    ['dwy-vue-appkit', ['eui/guide.md', 'ekit/guide.md', 'eadmin/guide.md', 'eauth/guide.md', 'payment/guide.md'], 'EUI 4.0.0'],
   ]) {
     const skill = skills.find(item => item.name === name)
     assert.ok(skill, `缺少 ${name}`)
     const projectDir = path.join(root, name)
-    await copySkillsToProjectPlatforms({ projectDir, homeDir: path.join(root, 'home'), platforms: ['codex'], skills: [skill] })
+    const homeDir = path.join(root, 'home')
+    await copySkillsToProjectPlatforms({ projectDir, homeDir, platforms: ['codex'], skills: [skill] })
     const installed = path.join(projectDir, '.agents/skills', name)
+    assert.ok((await fs.readFile(path.join(installed, 'SKILL.md'), 'utf8')).includes(baseline))
     for (const document of documents) await fs.access(path.join(installed, 'references', document))
+    const refs = path.join(installed, 'references')
+    const index = await fs.readFile(path.join(refs, 'version-resolution.md'), 'utf8')
+    assert.ok(index.includes(baseline), name)
+    const retiredDirs = name === 'dwy-vue-appkit'
+      ? ['eui/v1', 'eui/v2', 'eui/v3', 'eadmin/v0']
+      : ['eapi/v0', 'auth/v0', 'payment/v0', 'notify/v0', 'device-fingerprint/v0',
+          'webhooks/v0', 'apple-notify/v0', 'email-notify/v0', 'wechatpay-notify/v0']
+    const stale = path.join(refs, retiredDirs[0])
+    await fs.mkdir(stale, { recursive: true })
+    await fs.writeFile(path.join(stale, 'index.md'), '历史版本')
+    await prepareSharedSkills({ skills: [skill], homeDir })
+    for (const dir of retiredDirs) await assert.rejects(fs.access(path.join(refs, dir)), { code: 'ENOENT' })
     await checkReferences(installed)
   }
 })

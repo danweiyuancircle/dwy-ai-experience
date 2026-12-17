@@ -5,9 +5,9 @@ description: 当项目规则或用户明确选用 DWY 团队 Vue 技术栈时使
 
 # DWY 团队 Vue 技术栈
 
-选型先按 dwy-vue-appkit 的任务表查 EUI、EKit、EAdmin、EAuth。已有包满足需求时直接复用。增加同类依赖前说明现有包缺少的具体能力。
+选型先按 dwy-vue-appkit 的任务表查 EUI 的基础组件和 kit、admin、auth、payment 子入口。已有能力满足需求时直接复用。增加同类依赖前说明现有包缺少的具体能力。
 
-接入后台框架时按 `dwy-vue-appkit` 对照各包的 peerDependencies、工作区 catalog、锁文件与最终安装产物。确认 Tailwind 扫描 EUI 和 EAdmin 的构建目录，使用消费项目的生产构建检查样式。管理员同源 Cookie 会话仅在认证契约匹配时采用。
+接入后台框架时按 `dwy-vue-appkit` 对照`@dwydev/eui` 的 peerDependencies、工作区 catalog、锁文件与最终安装产物。只引入一次 `@dwydev/eui/theme`，不额外扫描整个依赖目录，使用消费项目的生产构建检查样式。管理员同源 Cookie 会话仅在认证契约匹配时采用。
 
 先从项目规则、技术方案或用户指令确认采用范围，并核对实际依赖版本。项目明确采用整套规范时，按团队基线执行。仅采用部分约定时，使用明确采用的对应章节。单个依赖存在、项目是管理后台或使用 Vue 3，都不足以启用整套规范。
 

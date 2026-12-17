@@ -1,18 +1,3 @@
-先按 [版本与源码定位](../version-resolution.md) 确认项目实际依赖，再读取本资料中的版本说明。
+# 邮件事件
 
-# dwyeapi[email-notify]
-
-从 0.2.0 起，通知路由使用 dwyeapi[notify]==0.16.0 提供的 ENotificationRelay。旧版项目按锁定版本使用对应名称。
-
-邮件平台事件和通知，核实供应商配置、Webhook 验证与宿主处理。
-
-## 查找与使用
-
-项目使用 0.1.0 时可阅读 [0.1.0 接入和示例](v0/0.1.0.md)；其他版本先查该版本的资料和代码，不把此快照当作其他版本的合同。
-
-1. 检查项目锁文件和当前 Python 环境；用 `importlib.metadata.version("dwyeapi")` 查询实际发行版本，依赖范围不等于实际安装版本。未安装时不得假设可用或自动安装。
-2. 在实际环境中检查 `dwyeapi.notify.email` 的公开接口、类型及项目已有调用；editable 安装以实际源码为准。说明、实现或安装版本不一致时以运行代码为准。
-3. 统一发行从 0.16.0 开始。按 dwyeapi@版本 标签核对 backend/src/dwyeapi 下的对应模块，接入表见 backend/docs/unified.md。旧独立包按历史标签查阅。
-4. 在已有调用和该版本文档中核对配置、必需依赖、输入校验、失败处理及生命周期后接入。没有足够证据时说明缺口，不猜 API。
-
-不要因为发现此库就改动项目依赖；新增依赖遵循项目选型规则。关联其他自有包时，从 `dwy-python-appkit` 按需读取对应资料。
+选择 `dwyeapi[email-notify]`，从 `dwyeapi.notify.email` 引入 EmailNotifyConfig、ResendWebhookConfig 和 install_email_notifications。宿主配置接收路径、验签密钥和通知目标，核对重复投递、签名失败与不支持的事件。不要把邮件正文、收件地址和凭据直接转发到通知渠道。发送验证码见[发信](../eapi/mail.md)。

@@ -1,5 +1,15 @@
 # Vue 版本与源码定位
 
+## 统一包版本索引
+
+| 实际安装版本 | 适用资料 |
+|---|---|
+| EUI 4.0.0 起的 4.x | [基础组件](eui/guide.md)、[工具](ekit/guide.md)、[后台](eadmin/guide.md)、[认证](eauth/guide.md)、[支付](payment/guide.md) |
+
+只查匹配的版本行。若同一主版本出现不兼容变更，按实际发布边界拆分版本范围。未匹配、预发布或来源不明时直接核对安装产物和对应提交，不套用最新版。迁移时同时核对来源与目标版本。
+
+## 定位实际安装版本
+
 1. 从实际消费应用或 workspace 成员出发，查 `package.json`、项目锁文件及 `pnpm-workspace.yaml`；同时核对 catalog、overrides、workspace/link/file、补丁与构建别名。声明范围与 catalog 只是约束，不是安装结果。
 2. 从该调用方的解析上下文定位包公开入口，再定位实际包根目录；pnpm 下跟随符号链接确认真实目标。不要仅检查 monorepo 根目录的同名包，不假定 Node 和 Vite alias 指向同一份代码。
 3. 通过实际文件路径读取包根 `package.json`，核对 name、version、exports、types、peerDependencies 与相关源码/产物。不要依赖 `require('@dwydev/eui/package.json')` 等未公开子路径，包的 exports 可能禁止访问；dist manifest 同样应从实际文件路径读取。
@@ -9,6 +19,4 @@
 
 只有实际包内资料不足时，再查对应发布版本/tag 或锁定提交的仓库源码；旁边的 dwy-shared checkout 必须确认同源同提交，不能因目录存在就使用。包未安装或锁文件与解析目录不一致时，说明缺口，按项目授权的依赖安装/构建流程核对后继续；不自动升级、删锁文件或加 overrides 来匹配文档。
 
-各包独立确认；EUI、EKIT、EAdmin 与 EAuth 的版本号没有统一对应关系。组合使用时查实际 peer 约束与主题、样式、Provider、响应及 Cookie 契约，缺少能力时不从另一个版本复制 API。
-
-引用资料的版本线只作导航，带下限的能力在旧版本视为不可用；无版本标签的描述也需查实际接口。项目包管理器/Node、框架工具链、包兼容范围与实际浏览器验证分开报告，不输出凭据。
+Kit、Admin、Auth、Payment 与基础组件共享 `@dwydev/eui` 版本。发布源码对应 `@dwydev/eui@<版本>` 标签。核对 peer、主题和 Provider，分别报告工具链、构建和浏览器验证结果。

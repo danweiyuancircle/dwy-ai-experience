@@ -1,14 +1,10 @@
-# EAPI 接入
+# dwyeapi 核心
 
-从 0.13.0 起，自有封装使用 E 前缀，例如 ELogger、ETaskRegistry 和 EResendEmailProvider。旧版项目按锁定版本使用对应名称。
+按[版本与源码定位](../version-resolution.md)核实应用解释器和统一发行版本。宿主显式装配配置、日志、数据库、Redis、异常处理和资源关闭。用 `register_exception_handlers` 统一处理异常，响应与分页沿用公开模型。
 
-先按 [版本与源码定位](../version-resolution.md) 确认项目解释器、`dwyeapi` 的发行版本和实际导入源码。实际环境代码优先；editable、path、本地修改或模块遮蔽时，不用同版本 tag 覆盖真实代码。
-
-## 选择适用资料
-
-读同目录 `versions.yml` 选择文档线：0.x 对应 `v0/`。尚不存在的版本线不能用已有线冒充；查实际接口与对应版本源码，说明资料缺口。版本线只是导航，0.x 内也可能有破坏性变更。
-
-按需读取以下资料；`shared/` 放常用约定，不代表其中 API 对所有历史版本不变。标明下限的能力在旧版本不能使用；未标明时也要查实际接口。
+- 系统配置、公告和密钥分别从 `dwyeapi.system_config`、`dwyeapi.announcements`、`dwyeapi.apikey` 选择使用。配置按应用构造，避免把请求用户、连接、权限对象或密钥暴露在管理接口。
+- 对象存储和下载使用 `dwyeapi[storage]`，查 `dwyeapi.storage`、`dwyeapi.downloads`。宿主注入授权、配额、仓储和日志，负责记录表迁移。验证签名过期、按实际响应字节结算、日志重放去重和重复请求。
+- 后台任务按需选择 `dwyeapi[tasks]`。发信与邮件事件接收分开装配。
 
 | 资料 | 何时读 |
 | --- | --- |
@@ -16,10 +12,7 @@
 | [时区](shared/timezone.md) | 时间处理 |
 | [响应信封](shared/response-envelope.md) | HTTP 响应与错误 |
 | [防腐层](shared/anticorruption.md) | 已采用 EAPI 的基础能力约束 |
-| [0.x 导航](v0/index.md) | 模块、初始化与使用 |
-| [邮件 Provider](v0/providers-email.md) | 邮件投递 |
-| [邮箱规范化](v0/email-canonical.md) | 规范化 ≥0.9.6、常见域名及发码校验 ≥0.10.0 |
-| [0.x 迁移](v0/breaking.md) | 版本差异与调用方迁移 |
+| [邮件与邮箱](mail.md) | Provider、验证码与地址规范化 |
 | [任务接入](tasks-integration-guide.md) | 使用 tasks extra |
 
 ## 源码与接入

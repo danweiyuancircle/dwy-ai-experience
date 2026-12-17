@@ -1,88 +1,8 @@
-先按 [版本与源码定位](../version-resolution.md) 确认项目实际依赖，再读取本资料中的版本说明。
+# 工具入口
 
-EUI 4 起只核对 @dwydev/eui 的版本和导出。下文 0.x 版本号属于历史独立包。按主 Skill 的按需接入规则操作。
+从 `@dwydev/eui/kit` 具名导入，不引入主题或注册 UI 组件。首选复用宿主已配置的 HTTP 实例。
 
-# @dwydev/eui/kit 工具库使用指南
-
-Vue 3 项目通用工具库。**薄封装层**：底层用 axios / dayjs / zod / js-cookie / qs / file-saver / @vueuse/core，对外**只暴露 ekit 自有契约**，不泄露底层库类型。
-
-10 个模块：`request` / `storage` / `cookie` / `date` / `validators` / `copy` / `qs` / `file` / `hooks` / `masking`。
-
-0.10.0 的 `maskEmail` 保留本地部分首尾，升级时复核展示与测试预期。其余接口按消费项目版本查阅 [版本兼容规则](#版本兼容规则)。
-
----
-
-## 查 API 标准动作（核心：每次写 ekit 代码前都做）
-
-通过 Playground 的 EKit 目录检索工具及示例。精确签名按以下步骤核实。
-
-### 第一步：定位 ekit 真实版本
-
-先读消费方项目的实际安装包和锁文件确定版本，再核对 `package.json` 的依赖范围；范围不等于实际安装版本。未安装时不要假设该库已可用或自行增加依赖。
-
-### 第二步：读 module-manifest.json（一次拿导出索引）
-
-从 ekit 0.8.0 起，npm 包带一份导出清单：
-
-```
-<project-root>/node_modules/@dwydev/eui/dist/kit/module-manifest.json
-```
-
-结构（精简示例）：
-```json
-{
-  "version": "0.8.0",
-  "exportToModule": {
-    "createRequest": "request",
-    "HttpClient": "request",
-    "useStorage": "storage",
-    "now": "date"
-  },
-  "modules": {
-    "request": {
-      "entry": "request/index.d.ts",
-      "files": ["request/types.d.ts", "request/client.d.ts", "request/plugins.d.ts", "..."],
-      "values": ["createRequest", "tokenPlugin", "..."],
-      "types":  ["HttpClient", "HttpConfig", "PageData", "..."]
-    }
-  }
-}
-```
-
-用法：
-- 知道 API 名（如 `createRequest`、`HttpClient`） → 查 `exportToModule[name]` 拿到模块名
-- 看 `modules[name].files` 找到要读的 .d.ts 文件
-- 类型定义通常在 `{module}/types.d.ts`，函数实现签名在 `{module}/{client,plugins,helpers,api}.d.ts`
-
-manifest 不存在时先确认实际来源与构建产物；旧版可能没有清单，不能仅凭缺失断定版本。继续从该包 exports/types 定位声明。
-
-### 第三步：读模块 .d.ts（精确签名 + JSDoc）
-
-按存在性回退：
-
-```
-a. 优先：<project-root>/node_modules/@dwydev/eui/dist/kit/{module}/{file}.d.ts
-   —— 下游消费方默认场景，含完整签名 + JSDoc 注释
-
-b. 次选：<dwy-shared-root>/frontend/eui/src/kit/{module}/{file}.ts
-   —— 仅当确认它与消费方实际依赖同源同提交，且核对了相关本地修改及构建产物时可用
-
-c. 都拿不到 → 退到本文档下方的 [模块用途索引](#模块用途索引) + 总入口 dist/index.d.ts
-```
-
-### 第四步：冲突时以实际解析代码为准
-
-本资料 是导航 + 心智模型，**不是 API 真相**。当文档描述与消费方 node_modules 中 `.d.ts` 不一致：以实际解析的声明与运行代码为准；workspace/link/alias 另查真实目标与构建产物。
-
----
-
-## 版本兼容规则
-
-- 本资料 `ekit_baseline_version: 0.8.0`，模块索引、防腐层约束、踩坑提示都基于这个版本
-- ekit < 0.8.0 没有 `module-manifest.json`：直接走第三步的 .d.ts 约定路径
-- 主版本号变更（0.x → 1.x）时，必须先读 `node_modules/@dwydev/eui/dist/kit/index.d.ts` 重建认知
-
----
+按[版本与源码定位](../version-resolution.md)确认 EUI。查安装包内的 `dist/kit/module-manifest.json` 定位导出，再查 `dist/kit/index.d.ts` 与模块声明。对应源码在 `frontend/eui/src/kit`。清单仅供检索，签名以实际声明为准。
 
 ## 防腐层硬性约束（写代码前必读）
 
@@ -140,7 +60,7 @@ import { now, formatTimestamp } from '@dwydev/eui/kit'
 ### hooks
 
 - `useFormPersist(key, initialValue, options?)` 表单刷新自动回填，**默认排除 19 项敏感字段**（password / token / code / otp 等）。需要追加：`options.exclude`；需要完全自定义：`options.disableDefaultExclude: true`
-- VueUse 再导出：`useCountdown（0.11.0 起） / useThrottle / useWindowSize / useMediaQuery / useIntersectionObserver / useResizeObserver`（直接用 VueUse 名字，不要找 ekit 自己实现的版本 — 已经废弃）
+- VueUse 再导出：`useCountdown / useThrottle / useWindowSize / useMediaQuery / useIntersectionObserver / useResizeObserver`（直接用 VueUse 名字，不要找 ekit 自己实现的版本 — 已经废弃）
 - `useDebounce` 返回 `Readonly<Ref<T>>`（不是可写 ref，过去版本是可写的，迁移时注意）
 
 ### masking
@@ -209,7 +129,7 @@ import { now, formatTimestamp } from '@dwydev/eui/kit'
 ### hooks — Vue Composables
 
 - ekit 自有：`useFormPersist / DEFAULT_SENSITIVE_FIELDS / UseFormPersistOptions / UseFormPersistReturn / useDebounce / useClickOutside / useEventListener`
-- VueUse 再导出：`useCountdown（0.11.0 起） / useThrottle / useWindowSize / useMediaQuery / useIntersectionObserver / useResizeObserver`
+- VueUse 再导出：`useCountdown / useThrottle / useWindowSize / useMediaQuery / useIntersectionObserver / useResizeObserver`
 
 ### masking — PII 脱敏
 

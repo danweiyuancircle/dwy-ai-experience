@@ -1,23 +1,9 @@
-先按 [版本与源码定位](../version-resolution.md) 确认项目实际依赖，再读取本资料中的版本说明。
+# 认证与会话
 
-# dwyeapi[auth]
+选择 `dwyeapi[auth]`，从 `dwyeapi.auth` 按宿主的用户表与会话策略装配。
 
-从 0.3.0 起，自有封装使用 E 前缀，例如 EAuthService、EAuthRuntime 和 EAdminAuth。旧版项目按锁定版本使用对应名称。
-
-认证主体、邮箱验证码、会话和管理端认证；核实适配器、配置、存储及 HTTP 路由由宿主如何装配。
-
-## 查找与使用
-
-项目使用 0.2.0 时可阅读 [0.2.0 接入和示例](v0/0.2.0.md)；其他版本先查该版本的资料和代码，不把此快照当作其他版本的合同。
-
-1. 检查项目锁文件和当前 Python 环境；用 `importlib.metadata.version("dwyeapi")` 查询实际发行版本，依赖范围不等于实际安装版本。未安装时不得假设可用或自动安装。
-2. 在实际环境中检查 `dwyeapi.auth` 的公开接口、类型及项目已有调用；editable 安装以实际源码为准。说明、实现或安装版本不一致时以运行代码为准。
-3. 统一发行从 0.16.0 开始。按 dwyeapi@版本 标签核对 backend/src/dwyeapi 下的对应模块，接入表见 backend/docs/unified.md。旧独立包按历史标签查阅。
-4. 在已有调用和该版本文档中核对配置、必需依赖、输入校验、失败处理及生命周期后接入。没有足够证据时说明缺口，不猜 API。
-
-## 0.x 已核实差异
-
-- 0.1.0 提供独立认证运行时、Google 和可选邮箱认证；0.1.1 增加 Apple 登录验证与撤销队列。
-- 0.2.0 增加可选滑动刷新与凭据代次状态；升级涉及宿主数据库迁移。按实际版本文档核实迁移与会话配置，不将这些能力用于 0.1.x。
-
-不要因为发现此库就改动项目依赖；新增依赖遵循项目选型规则。关联其他自有包时，从 `dwy-python-appkit` 按需读取对应资料。
+- 已有用户模型的应用使用 EAuthRuntime、SessionBackend 和 install_runtime_auth。用 build_runtime_tables 核对所需表，迁移由宿主执行。需要库管理认证表时核对 EAuthService、build_auth_tables 与 install_auth_routes。
+- 使用 SQLAlchemy 刷新会话表时查 `dwyeapi.auth.refresh` 的 ERefreshSessions 和 RefreshPolicy，注入有效用户查询、表与时钟。验证并发刷新、撤销、过期和退出。
+- PasswordPolicy 校验新密码强度，已有密码使用 matches_existing。AuthLimits、EmailAuthConfig、SessionPolicy 分别控制限流、邮箱验证和会话。邮件设置见[发信](../eapi/mail.md)。
+- 第三方身份接入核对提供方、受众、签名、绑定关系和用户准入。绑定或移除登录方式前验证当前身份，保留可用登录途径。身份契约见 `dwyeapi.identity`。
+- 管理端通过 `dwyeapi.auth.admin` 的 AdminAuthConfig 和 install_admin_auth 单独装配。管理员 Cookie 与用户凭据隔离，检查登录、恢复、退出和越权失败。不要把凭据、验证码或令牌写入日志和能力响应。

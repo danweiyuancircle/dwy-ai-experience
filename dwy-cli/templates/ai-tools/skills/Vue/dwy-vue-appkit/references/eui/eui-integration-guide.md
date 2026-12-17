@@ -12,25 +12,14 @@
 pnpm add @dwydev/eui
 ```
 
-### 安装 Peer Dependencies
+### 安装基础依赖
 
 ```bash
-pnpm add -D tailwindcss @tailwindcss/vite tw-animate-css
+pnpm add vue@^3.5.47 @vueuse/core@^14.2.1 lucide-vue-next@^1.0.0 vue-sonner@^2.0.0 zod@^3.25.0
+pnpm add -D tailwindcss@^4 @tailwindcss/vite@^4
 ```
 
-| 包名 | 版本要求 | 说明 |
-|------|---------|------|
-| `tailwindcss` | `^4.0.0` | CSS 框架 |
-| `@tailwindcss/vite` | `^4.0.0` | Vite 插件 |
-| `tw-animate-css` | `^1.0.0` | 动画工具类 |
-
-### 已知问题：vue-sonner 需手动安装
-
-`vue-sonner` 已声明在 EUI 的 `dependencies` 中，但 pnpm 的严格依赖提升策略可能导致它无法被项目正确解析。如果使用 Toast 组件时遇到模块找不到的错误，需手动安装：
-
-```bash
-pnpm add vue-sonner
-```
+按所用入口核对安装包的 peerDependencies。工具入口需要 axios 和 dayjs，后台路由使用 vue-router。图表和布局动效按需单独安装。
 
 ## 2. 配置 Vite
 
@@ -54,22 +43,9 @@ export default defineConfig({
 
 > 主题 CSS 已内置 `@source` 指令，Tailwind 会自动扫描组件使用的工具类，无需手动配置。
 
-### 可选：按需引入主题
+## 4. 按需接入
 
-```css
-/* 完整主题（推荐） */
-@import "@dwydev/eui/theme";
-
-/* 或分别引入 */
-@import "@dwydev/eui/theme/tokens";  /* 基础变量 + Tailwind */
-@import "@dwydev/eui/theme/dark";    /* 暗色模式 */
-```
-
-## 4. 注册组件
-
-## EUI 4 按需接入
-
-只安装 `@dwydev/eui`，所有子入口共享同一个版本。移除旧的四个独立依赖，分页改从 @dwydev/eui/admin/composables 导入，其余子路径接到对应新入口。按实际使用的模块安装 peer，工具入口需要 axios、dayjs，后台路由需要 vue-router。
+只安装 `@dwydev/eui`，所有子入口共享同一个版本。分页从 `@dwydev/eui/admin/composables` 导入。
 
 - 基础组件从 `@dwydev/eui` 具名导入。工具、后台、认证和支付分别从 `@dwydev/eui/kit`、`@dwydev/eui/admin`、`@dwydev/eui/auth`、`@dwydev/eui/payment` 按需导入。工具项目不加载主题。
 - 不用 app.use(EUI) 全量注册，不在公共入口遍历组件、聚合导出或预加载全部模块。仅类型引用使用 import type。后台、账户、收银台和图表按路由或实际操作动态导入，避免通过公共布局提前引用。
@@ -307,13 +283,16 @@ my-app/
 {
   "dependencies": {
     "@dwydev/eui": "^4.0.0",
+    "@vueuse/core": "^14.2.1",
+    "lucide-vue-next": "^1.0.0",
+    "vue-sonner": "^2.0.0",
+    "zod": "^3.25.0",
     "vue": "^3.5.47"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.0.0",
     "@vitejs/plugin-vue": "^6.0.0",
     "tailwindcss": "^4.0.0",
-    "tw-animate-css": "^1.0.0",
     "vite": "^8.0.0"
   }
 }

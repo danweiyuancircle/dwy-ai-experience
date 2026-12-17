@@ -1,23 +1,7 @@
-先按 [版本与源码定位](../version-resolution.md) 确认项目实际依赖，再读取本资料中的版本说明。
+# 通知投递
 
-# dwyeapi[notify]
+选择 `dwyeapi[notify]`。从 `dwyeapi.notify` 引入 NotificationConfig 与 ENotifier，按应用配置目标和展示。事件结构见 `dwyeapi.notify.events.NotificationEvent`，路由与去重见 `dwyeapi.notify.relay.ENotificationRelay`。
 
-从 0.4.0 起，自有封装使用 E 前缀，例如 ENotifier 和 ESQLAlchemyDeliveryQueue。旧版项目按锁定版本使用对应名称。
-
-多目标通知配置、字段与发送结果；核实目标配置、失败与实际发送行为。
-
-## 查找与使用
-
-项目使用 0.3.2 时可阅读 [0.3.2 接入和示例](v0/0.3.2.md)；其他版本先查该版本的资料和代码，不把此快照当作其他版本的合同。
-
-1. 检查项目锁文件和当前 Python 环境；用 `importlib.metadata.version("dwyeapi")` 查询实际发行版本，依赖范围不等于实际安装版本。未安装时不得假设可用或自动安装。
-2. 在实际环境中检查 `dwyeapi.notify` 的公开接口、类型及项目已有调用；editable 安装以实际源码为准。说明、实现或安装版本不一致时以运行代码为准。
-3. 统一发行从 0.16.0 开始。按 dwyeapi@版本 标签核对 backend/src/dwyeapi 下的对应模块，接入表见 backend/docs/unified.md。旧独立包按历史标签查阅。
-4. 在已有调用和该版本文档中核对配置、必需依赖、输入校验、失败处理及生命周期后接入。没有足够证据时说明缺口，不猜 API。
-
-## 0.x 已核实差异
-
-- 0.2.0 起发送者名称必须有明确来源；0.2.1 提供来源无关事件合同与可选持久队列。
-- 0.3.0 增加与宿主事务共用的入队和指定失败目标重放；0.3.1 增加通知字段渲染；0.3.2 调整 dwyeapi 兼容范围。较早版本不要假设这些能力存在。
-
-不要因为发现此库就改动项目依赖；新增依赖遵循项目选型规则。关联其他自有包时，从 `dwy-python-appkit` 按需读取对应资料。
+- 逐事件设置 appearance，未指定时使用模块预设。使用 NotificationField 和 render_notification_fields 追加公开字段，按目标字节预算截断，保留必要事实。不得泄露签名、地址凭据或完整个人信息。
+- 需要事务投递时，用 `dwyeapi.notify.sqlalchemy` 的 build_delivery_table 和 ESQLAlchemyDeliveryQueue。宿主迁移表、管理事务与投递进程，确保回滚不发送，重放不重复产生业务效果。
+- 核对多目标部分失败、超时、重试和资源释放。进程内去重不能替代跨实例持久化。事件来源见[Webhook](../webhooks/guide.md)。

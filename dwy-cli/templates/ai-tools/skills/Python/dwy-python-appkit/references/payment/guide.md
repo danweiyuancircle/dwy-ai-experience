@@ -1,18 +1,8 @@
-先按 [版本与源码定位](../version-resolution.md) 确认项目实际依赖，再读取本资料中的版本说明。
+# 支付和退款
 
-# dwyeapi[payment]
+选择 `dwyeapi[payment]`，使用 `dwyeapi.payment` 的 PaymentConfig、WechatPayConfig 和 create_payment。支付宝另选 alipay，支付表迁移另选 migrations。商户配置由服务端注入，前端只消费订单结果。
 
-从 0.4.0 起，自有封装使用 E 前缀，例如 EPaymentService 和 EChannelHub。旧版项目按锁定版本使用对应名称。
-
-支付网关、订单和回调；HTTP、认证与权益由宿主处理，核实回调验签、幂等和持久化边界。
-
-## 查找与使用
-
-项目使用 0.3.0 时可阅读 [0.3.0 接入和示例](v0/0.3.0.md)；其他版本先查该版本的资料和代码，不把此快照当作其他版本的合同。
-
-1. 检查项目锁文件和当前 Python 环境；用 `importlib.metadata.version("dwyeapi")` 查询实际发行版本，依赖范围不等于实际安装版本。未安装时不得假设可用或自动安装。
-2. 在实际环境中检查 `dwyeapi.payment` 的公开接口、类型及项目已有调用；editable 安装以实际源码为准。说明、实现或安装版本不一致时以运行代码为准。
-3. 统一发行从 0.16.0 开始。按 dwyeapi@版本 标签核对 backend/src/dwyeapi 下的对应模块，接入表见 backend/docs/unified.md。旧独立包按历史标签查阅。
-4. 在已有调用和该版本文档中核对配置、必需依赖、输入校验、失败处理及生命周期后接入。没有足够证据时说明缺口，不猜 API。
-
-不要因为发现此库就改动项目依赖；新增依赖遵循项目选型规则。关联其他自有包时，从 `dwy-python-appkit` 按需读取对应资料。
+- 宿主负责鉴权、商品定价、审批和权益。先持久化稳定订单意图，再请求渠道。同键同参数复用，参数冲突拒绝。结果未知时核对原单，不自动生成另一笔订单。
+- 回调验签、解密并核对商户、金额、币种与订单。支付、关单和退款按渠道权威结果落库，重复通知不能重复履约。核对重复退款、退款累计金额、超时与回查。
+- 支付表迁移从 `dwyeapi.payment.migrations` 核对 upgrade_payment_tables 和 downgrade_payment_tables，在宿主迁移链上追加修订，保留资金记录和历史约束。
+- 通知见[微信支付事件](../wechatpay-notify/guide.md)。通知投递与资金状态分离，验证重放、失败重试及幂等。模拟、沙箱与真实交易分开报告。
