@@ -1,5 +1,7 @@
 # dwyeapi 核心
 
+0.18.0 起，固定窗口计数用 `dwyeapi.cache.incr_with_ttl(redis, key, ttl_seconds=...)`，需 Redis 7 及以上。滑动过期不能使用该接口。自定义 API Key 鉴权通过 `dwyeapi.apikey.signing.nonce_window_seconds` 计算完整双向验签窗口。
+
 按[版本与源码定位](../version-resolution.md)核实应用解释器和统一发行版本。宿主显式装配配置、日志、数据库、Redis、异常处理和资源关闭。用 `register_exception_handlers` 统一处理异常，响应与分页沿用公开模型。
 
 - 系统配置、公告和密钥分别从 `dwyeapi.system_config`、`dwyeapi.announcements`、`dwyeapi.apikey` 选择使用。配置按应用构造，避免把请求用户、连接、权限对象或密钥暴露在管理接口。

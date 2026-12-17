@@ -103,12 +103,19 @@ class EResendEmailProvider(EmailProviderBase):
             "html": self._render_code_html(code, language=language),
             "text": self._render_code_text(code, language=language),
         }
+        return await self._deliver(params)
+
+    async def send_notice(self, target: str, subject: str, text: str) -> bool:
+        """向已验证的邮箱发送纯文本通知,不读写验证码。失败返回 False。"""
+        return await self._deliver({"from": self._from, "to": [target], "subject": subject, "text": text})
+
+    async def _deliver(self, params: dict) -> bool:
         try:
             resp = await self._resend.Emails.send_async(params)
-            logger.info("Resend email sent: target=%s message_id=%s", target, resp.get("id"))
+            logger.info("Resend email sent: message_id=%s", resp.get("id"))
             return True
-        except Exception as e:
-            logger.error("Resend email failed: target=%s error=%s", target, e)
+        except Exception as exc:
+            logger.error("Resend email failed: error_type=%s", type(exc).__name__)
             return False
 
 

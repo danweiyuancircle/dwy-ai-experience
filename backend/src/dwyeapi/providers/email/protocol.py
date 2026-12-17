@@ -22,12 +22,13 @@ class EmailProvider(Protocol):
         """
         ...
 
-    async def verify_code(self, target: str, code: str) -> bool:
+    async def verify_code(self, target: str, code: str, *, max_attempts: int | None = None) -> bool:
         """校验邮箱验证码,成功后一次性删除。
 
         Args:
             target: 收件邮箱(Gmail 别名与发码时同一收件箱即可).
             code: 用户提交的验证码。
+            max_attempts: 单次发码的失败上限,达限后继续校验抛出 CODE_LOCKED。
 
         Returns:
             匹配且未过期返回 True,否则 False。

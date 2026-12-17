@@ -1,5 +1,11 @@
 # dwyeapi
 
+## 0.18.0 - 2026-12-17
+
+- 破坏性变更。微信 Native 查单返回 ChannelNotify 或 UnpaidQuery。未成交可能缺少金额和交易号，调用方须分支处理，仅在成交证据完整且与本地订单匹配后入账。
+- 邮箱验证码支持原子核销、按次发码限制失败次数和重发重置。自定义提供方应接受 verify_code 的 max_attempts 关键字参数。Resend 支持纯文本通知，日志移除收件地址和原始异常。
+- 新增 dwyeapi.cache.incr_with_ttl 和 dwyeapi.apikey.signing.nonce_window_seconds。固定窗口计数使用 Redis 7 的事务和条件过期，修复无期限计数且不延长已有窗口。
+
 ## 0.17.0 - 2026-12-17
 
 - Apple 经营报表新增 focused_reports 模式，按 PT 区间统计买断，日报展示当日成交和预计收益，月报保留累计，周报仅展示评分。

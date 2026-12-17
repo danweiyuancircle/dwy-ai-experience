@@ -14,6 +14,11 @@ import time
 from urllib.parse import parse_qsl, urlencode
 
 
+def nonce_window_seconds(timestamp_tolerance: int) -> int:
+    """双向验签容差包含两个端点,去重记录须覆盖完整有效期。"""
+    return 2 * timestamp_tolerance + 1
+
+
 def _body_hash(body: bytes | None) -> str:
     """计算请求体的 SHA256 哈希,空 body 时返回空字符串。"""
     if not body:

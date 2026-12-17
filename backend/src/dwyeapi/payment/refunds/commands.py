@@ -2,13 +2,19 @@
 
 from datetime import timedelta
 
-from dwyeapi import dt
 from sqlalchemy import or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from dwyeapi import dt
 from dwyeapi.payment.constants import ORDER_NO_RE
-from dwyeapi.payment.errors import PaymentChannelError, PaymentNotConfiguredError, RefundNotFoundError
+from dwyeapi.payment.errors import (
+    PaymentChannelError,
+    PaymentNotConfiguredError,
+    PaymentVerifyError,
+    RefundNotFoundError,
+)
 from dwyeapi.payment.models import PaymentOrder
+from dwyeapi.payment.protocols import UnpaidQuery
 from dwyeapi.payment.refunds.models import RefundRecord
 from dwyeapi.payment.refunds.protocols import RefundResultHook
 from dwyeapi.payment.refunds.service import ERefundResultService, persist_refund_intent
@@ -88,10 +94,15 @@ async def request_refund(
             return await _record(factory, refund_no)
     try:
         original = await channel.query(payment.order_no)
-    except (PaymentChannelError, PaymentNotConfiguredError):
+    except (PaymentChannelError, PaymentNotConfiguredError, PaymentVerifyError):
         return await _record(factory, refund_no)
-    if (original.order_no != payment.order_no or original.amount_fen != payment.amount_fen
-            or original.transaction_id != payment.channel_trade_no or original.trade_state != "SUCCESS"):
+    if (
+        isinstance(original, UnpaidQuery)
+        or original.order_no != payment.order_no
+        or original.amount_fen != payment.amount_fen
+        or original.transaction_id != payment.channel_trade_no
+        or original.trade_state != "SUCCESS"
+    ):
         raise ValueError("original payment query mismatch")
     try:
         accepted = await channel.refund(payment.order_no, refund_no, refund_fen, payment.amount_fen)

@@ -7,13 +7,13 @@
 import re
 import uuid
 
-from dwyeapi import dt
-from dwyeapi.exceptions import BusinessError, NotFoundError
-from dwyeapi.logger import get_logger
 from sqlalchemy import func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from dwyeapi import dt
+from dwyeapi.exceptions import BusinessError, NotFoundError
+from dwyeapi.logger import get_logger
 from dwyeapi.payment.config import PaymentConfig
 from dwyeapi.payment.constants import (
     AMOUNT_FEN_MAX,
@@ -35,7 +35,7 @@ from dwyeapi.payment.constants import (
 from dwyeapi.payment.errors import PaymentChannelError, PaymentNotConfiguredError, PaymentVerifyError
 from dwyeapi.payment.events import PaymentEventPayload, record_payment_event
 from dwyeapi.payment.models import PaymentOrder
-from dwyeapi.payment.protocols import ChannelNotify, PaymentGateway, PaymentPaid, PaymentPaidHook
+from dwyeapi.payment.protocols import ChannelNotify, PaymentGateway, PaymentPaid, PaymentPaidHook, UnpaidQuery
 from dwyeapi.payment.schemas import PaymentEcho
 
 logger = get_logger(__name__)
@@ -384,7 +384,7 @@ class EPaymentService:
             # 收银台两秒一轮。查单失败不能把详情打成 500,下一轮再试。
             logger.warning("payment query failed order_no=%s", order.order_no)
             return False
-        if not self._channel_paid(order, parsed):
+        if isinstance(parsed, UnpaidQuery) or not self._channel_paid(order, parsed):
             return False
         if not await self._mark_success(order, parsed):
             return False

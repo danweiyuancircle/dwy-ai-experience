@@ -10,6 +10,7 @@ import redis.asyncio as aioredis
 
 from dwyeapi.cache import get_redis
 from dwyeapi.email import canonicalize_email, require_common_email_domain
+from dwyeapi.exceptions import BusinessError
 
 CODE_KEY_PREFIX = "dwyeapi:email:code:"
 DEFAULT_CODE_TTL = 300
@@ -108,7 +109,7 @@ class EmailProviderBase(ABC):
 
         顺序约束:域名不在白名单时抛 ``BusinessError``,不发信、不落库.
         ``_send`` 失败时不落库,避免用户未收到邮件却有可校验码.
-        发送成功后写 Redis;若写库失败则返回 False(邮件已发出属极端边界,业务可重发覆盖).
+        发送成功后写 Redis,写库异常由调用方处理。
         发信信封用用户输入的地址;Redis key 走 ``canonicalize_email``,Gmail 别名共用同一码.
         language 仅控制本次邮件,默认英文,不影响验证码存储与核销。
         """
@@ -124,24 +125,48 @@ class EmailProviderBase(ABC):
         if not await self._send(deliver_to, code, language=language):
             return False
         redis = await self._get_redis()
-        await redis.set(self._code_key(target), code, ex=self._ttl)
+        key = self._code_key(target)
+        async with redis.pipeline(transaction=True) as pipe:
+            await pipe.set(key, code, ex=self._ttl).delete(f"{key}:attempts").execute()
         return True
 
-    async def verify_code(self, target: str, code: str) -> bool:
-        """从 Redis 读取存储的验证码比对,成功则删除 key(一次性).
-
-        ``target`` 经 ``canonicalize_email`` 后再查 key,与 ``send_code`` 对齐.
-        """
+    async def verify_code(self, target: str, code: str, *, max_attempts: int | None = None) -> bool:
+        """原子核销验证码。指定失败上限时,达限立即作废,后续请求报 CODE_LOCKED,重发解除。"""
+        if max_attempts is not None and max_attempts < 1:
+            raise ValueError("max_attempts must be positive")
         redis = await self._get_redis()
         key = self._code_key(target)
-        stored = await redis.get(key)
-        if stored is None:
+        attempts_key = f"{key}:attempts"
+        original = None
+
+        async def consume(pipe):
+            nonlocal original
+            stored, attempts = await pipe.mget(key, attempts_key)
+            # WATCH 冲突后会重试,旧请求不能消耗重发验证码的尝试次数。
+            if original is not None and stored != original:
+                return False
+            original = stored
+            if stored is None:
+                if max_attempts is not None and attempts is not None:
+                    raise BusinessError("验证码错误次数过多已作废,请重新获取", "CODE_LOCKED")
+                return False
+            if isinstance(stored, bytes):
+                stored = stored.decode()
+            if stored == code:
+                pipe.multi()
+                pipe.delete(key, attempts_key)
+                return True
+            if max_attempts is not None:
+                failures = int(attempts or 0) + 1
+                ttl = await pipe.pttl(key)
+                if ttl > 0:
+                    pipe.multi()
+                    pipe.set(attempts_key, failures, px=ttl)
+                    if failures >= max_attempts:
+                        pipe.delete(key)
             return False
-        stored_str = stored if isinstance(stored, str) else stored.decode()
-        if stored_str != code:
-            return False
-        await redis.delete(key)
-        return True
+
+        return await redis.transaction(consume, key, attempts_key, value_from_callable=True)
 
     def _render_code_html(self, code: str, *, language: Literal["zh", "en"] = "en") -> str:
         """渲染品牌化验证码 HTML 邮件 -- 主流邮件客户端兼容的 inline CSS 模板。

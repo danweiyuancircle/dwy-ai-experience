@@ -4,6 +4,8 @@
 
 | 实际安装版本 | 适用资料 |
 |---|---|
+| dwyeapi 0.18.x | 沿用下列模块指南。迁移须核对[微信查单返回类型](payment/guide.md)、[邮件核销](eapi/mail.md)及[固定窗口计数](eapi/guide.md) |
+| dwyeapi 0.17.x | 沿用 0.16.x 模块指南，Apple 报表与评分新增可选模式 |
 | dwyeapi 0.16.0 起的 0.16.x | [核心](eapi/guide.md)、[认证](auth/guide.md)、[支付](payment/guide.md)、[通知](notify/guide.md)、[Webhook 来源](webhooks/guide.md)、[设备](device-fingerprint/guide.md) |
 
 按实际安装版本匹配，所有 Extras 共用同一行。后续 0.x 次版本验证兼容后可扩展范围，有破坏性变化则另列版本。未匹配、预发布或来源不明时核对实际源码和对应提交，不套用最新版。迁移时同时核对来源与目标版本。

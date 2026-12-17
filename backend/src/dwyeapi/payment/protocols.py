@@ -3,12 +3,22 @@
 渠道实现只出现在 gateways/。钩子由装配层实现,支付包不认识套餐或退款申请。
 """
 
+from dataclasses import dataclass
 from datetime import datetime
 from typing import Protocol
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from dwyeapi.payment.errors import PaymentChannelError, PaymentNotConfiguredError, PaymentVerifyError
+
+
+@dataclass(frozen=True)
+class UnpaidQuery:
+    """渠道非成功查单结果。可能无金额和交易号。不得交给入账钩子。"""
+
+    order_no: str
+    trade_state: str
+    amount_fen: int | None
 
 
 class ChannelNotify:
@@ -84,7 +94,7 @@ class PaymentGateway(Protocol):
         """
         ...
 
-    async def query(self, order_no: str) -> ChannelNotify:
+    async def query(self, order_no: str) -> ChannelNotify | UnpaidQuery:
         """按商户订单号查单。未支付时 trade_state 不是 SUCCESS。"""
         ...
 
@@ -136,4 +146,5 @@ __all__ = [
     "PaymentPaid",
     "PaymentPaidHook",
     "PaymentVerifyError",
+    "UnpaidQuery",
 ]

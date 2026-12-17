@@ -1,9 +1,21 @@
 """Tests for dwyeapi.cache."""
 
 import pytest
+from fakeredis.aioredis import FakeRedis
 
 import dwyeapi.cache as cache_mod
 from dwyeapi.cache import close_redis, configure, get_redis
+
+
+async def test_fixed_window_repairs_missing_expiry_without_extending_it():
+    async with FakeRedis() as redis:
+        await redis.set("counter", 7)
+        assert await cache_mod.incr_with_ttl(redis, "counter", ttl_seconds=60) == 8
+        assert await cache_mod.incr_with_ttl(redis, "counter", ttl_seconds=120) == 9
+        assert 0 < await redis.ttl("counter") <= 60
+        with pytest.raises(ValueError):
+            await cache_mod.incr_with_ttl(redis, "counter", ttl_seconds=0)
+        assert await redis.get("counter") == b"9"
 
 
 class TestCacheConfiguration:

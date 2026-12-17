@@ -10,12 +10,13 @@ from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from dwyeapi import ApiResponse, dt
+from dwyeapi.cache import incr_with_ttl
 from dwyeapi.exceptions import AuthenticationError
 
 from .models import ApiKey, ApiKeyConfig
 from .schemas import ApiKeyCreatedResponse, ApiKeyResponse, mask_sign_secret
 from .service import ApiKeyService
-from .signing import ip_in_whitelist, normalize_query, verify_signature
+from .signing import ip_in_whitelist, nonce_window_seconds, normalize_query, verify_signature
 
 __all__ = ["ApiKey", "ApiKeyConfig", "create_key_router", "create_sdk_dependency"]
 
@@ -134,7 +135,8 @@ def create_sdk_dependency(
             raise AuthenticationError()
         # 未来时间戳在容差窗口内也有效,必须覆盖从最早到最晚的完整验签窗口。
         if not await redis.set(
-            f"{prefix}:nonce:{x_api_key}:{x_nonce}", "1", nx=True, ex=2 * config.timestamp_drift_seconds + 1
+            f"{prefix}:nonce:{x_api_key}:{x_nonce}", "1", nx=True,
+            ex=nonce_window_seconds(config.timestamp_drift_seconds),
         ):
             raise AuthenticationError()
         user = await resolve_user(key.user_id)
@@ -144,8 +146,7 @@ def create_sdk_dependency(
         limit = key.daily_call_limit if key.daily_call_limit is not None else config.daily_call_limit
         if limit is not None:
             counter = f"{prefix}:daily:{x_api_key}:{now.date()}"
-            async with redis.pipeline(transaction=True) as pipe:
-                count, _ = await pipe.incr(counter).expire(counter, 86400, nx=True).execute()
+            count = await incr_with_ttl(redis, counter, ttl_seconds=86400)
             if count > limit:
                 raise HTTPException(429, "API Key 已达到每日调用上限")
         if key.last_used_at is None or now - key.last_used_at >= timedelta(seconds=config.usage_update_seconds):

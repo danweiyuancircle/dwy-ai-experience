@@ -2,7 +2,15 @@
 
 import json
 from datetime import datetime
+from typing import Literal
 
+from pydantic import BaseModel, Field, ValidationError
+from wechatpayv3.async_ import AsyncWeChatPay
+
+# 同步、异步 SDK 的同名枚举不相等，必须与客户端使用同一套类型。
+from wechatpayv3.async_.type import WeChatPayType
+
+from dwyeapi.logger import get_logger
 from dwyeapi.notify.wechatpay import (
     EWechatPayNotificationVerifier,
     VerifiedPaymentNotification,
@@ -10,16 +18,10 @@ from dwyeapi.notify.wechatpay import (
     WechatPayNotifyConfig,
     WechatPayVerificationError,
 )
-from dwyeapi.logger import get_logger
-from wechatpayv3.async_ import AsyncWeChatPay
-
-# 同步、异步 SDK 的同名枚举不相等，必须与客户端使用同一套类型。
-from wechatpayv3.async_.type import WeChatPayType
-
 from dwyeapi.payment.config import WechatPayConfig
-from dwyeapi.payment.constants import EVENT_QUERY, ORDER_NO_MAX_LEN, ORDER_NO_MIN_LEN
+from dwyeapi.payment.constants import AMOUNT_FEN_MAX, AMOUNT_FEN_MIN, EVENT_QUERY, ORDER_NO_MAX_LEN, ORDER_NO_MIN_LEN
 from dwyeapi.payment.errors import PaymentChannelError, PaymentVerifyError
-from dwyeapi.payment.protocols import ChannelNotify
+from dwyeapi.payment.protocols import ChannelNotify, UnpaidQuery
 from dwyeapi.payment.refunds.protocols import RefundChannelResult
 
 logger = get_logger(__name__)
@@ -41,31 +43,23 @@ def _normalize_pem(value: str) -> str:
     return value.replace("\\n", "\n")
 
 
-def _query_notify(resource: dict) -> ChannelNotify:
-    """保留SDK查询字段映射，直接解析资源体，不构造虚假的回调信封。"""
-    amount = resource.get("amount") if isinstance(resource, dict) else None
-    total = amount.get("total") if isinstance(amount, dict) else None
-    order_no = resource.get("out_trade_no") if isinstance(resource, dict) else None
-    trade_state = resource.get("trade_state") if isinstance(resource, dict) else None
-    trade_type = resource.get("trade_type") if isinstance(resource, dict) else None
-    transaction_id = resource.get("transaction_id") if isinstance(resource, dict) else None
-    if not isinstance(order_no, str) or not ORDER_NO_MIN_LEN <= len(order_no) <= ORDER_NO_MAX_LEN:
-        raise PaymentVerifyError
-    if not isinstance(total, int):
-        raise PaymentVerifyError
-    if not isinstance(trade_state, str) or not isinstance(trade_type, str):
-        raise PaymentVerifyError
-    if not isinstance(transaction_id, str) or not 1 <= len(transaction_id) <= 64:
-        raise PaymentVerifyError
-    return ChannelNotify(
-        order_no=order_no,
-        amount_fen=total,
-        trade_state=trade_state,
-        trade_type=trade_type,
-        event_type=EVENT_QUERY,
-        transaction_id=transaction_id,
-        raw=_clip(resource),
-    )
+class _QueryAmount(BaseModel):
+    """只接受渠道实际给出的金额。未付查询没有此对象也可核对状态。"""
+
+    total: int | None = Field(default=None, ge=AMOUNT_FEN_MIN, le=AMOUNT_FEN_MAX, strict=True)
+    currency: Literal["CNY"] = "CNY"
+
+
+class _QueryBody(BaseModel):
+    """有界投影微信查询应答。不把未成交的选填字段当作必填证据。"""
+
+    appid: str = Field(min_length=1, max_length=64)
+    mchid: str = Field(min_length=1, max_length=64)
+    out_trade_no: str = Field(min_length=ORDER_NO_MIN_LEN, max_length=ORDER_NO_MAX_LEN)
+    trade_state: Literal["SUCCESS", "NOTPAY", "USERPAYING", "CLOSED", "REVOKED", "PAYERROR", "REFUND"]
+    trade_type: Literal["NATIVE"] | None = None
+    transaction_id: str | None = Field(default=None, min_length=1, max_length=64)
+    amount: _QueryAmount | None = None
 
 
 class EWechatNativeGateway:
@@ -152,15 +146,16 @@ class EWechatNativeGateway:
             raise PaymentChannelError("payment create request failed") from None
         return _code_url(code, text)
 
-    async def query(self, order_no: str) -> ChannelNotify:
+    async def query(self, order_no: str) -> ChannelNotify | UnpaidQuery:
         """按商户订单号查单。
 
         Args:
             order_no (str): 商户订单号。长度 ``[6, 32]``。示例:``"a1b2c3d4e5f64789a0b1c2d3e4f56789"``。
         Returns:
-            ChannelNotify: 查单结果。event_type 为 QUERY。是否入账看 trade_state,不看事件名。
+            ChannelNotify | UnpaidQuery: 成交必须有完整证据。非成功结果可缺金额和交易号。
         Raises:
             PaymentChannelError: 查单失败。
+            PaymentVerifyError: 响应字段无效或订单身份不符。
         """
         try:
             async with self._client() as client:
@@ -169,12 +164,28 @@ class EWechatNativeGateway:
             # 单笔 SDK 网络或验签失败不能打断其他待支付订单的补查。
             logger.warning("wechat payment query failed type=%s", type(exc).__name__)
             raise PaymentChannelError("payment query request failed") from None
-        payload = _json_body(code, text)
+        if code != 200:
+            logger.warning("wechat_query_failed order_no=%s reason=http_status http_status=%s", order_no, code)
+            raise PaymentChannelError("wechat order query rejected")
         try:
-            note = _query_notify(payload)
-        except PaymentVerifyError as exc:
-            raise PaymentChannelError("query body invalid") from exc
-        return note
+            resource = _QueryBody.model_validate_json(text)
+        except ValidationError:
+            logger.warning("wechat_query_failed order_no=%s reason=invalid_response_schema", order_no)
+            raise PaymentVerifyError from None
+        if resource.appid != self._cfg.appid or resource.mchid != self._cfg.mchid or resource.out_trade_no != order_no:
+            logger.warning("wechat_query_failed order_no=%s reason=identity_mismatch", order_no)
+            raise PaymentVerifyError
+        total = resource.amount.total if resource.amount is not None else None
+        if resource.trade_state != "SUCCESS":
+            return UnpaidQuery(order_no=resource.out_trade_no, trade_state=resource.trade_state, amount_fen=total)
+        if total is None or resource.trade_type != "NATIVE" or resource.transaction_id is None:
+            logger.warning("wechat_query_failed order_no=%s reason=incomplete_success_evidence", order_no)
+            raise PaymentVerifyError
+        return ChannelNotify(
+            order_no=resource.out_trade_no, amount_fen=total, trade_state="SUCCESS", trade_type="NATIVE",
+            event_type=EVENT_QUERY, transaction_id=resource.transaction_id,
+            raw=_clip(resource.model_dump(exclude_unset=True)),
+        )
 
     async def close(self, order_no: str) -> None:
         """关闭未支付订单。微信成功是 204。

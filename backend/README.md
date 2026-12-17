@@ -6,6 +6,10 @@ Lightweight FastAPI infrastructure package for shared use across projects.
 
 ## Install
 
+Version 0.18 requires Redis 7 or later for fixed-window counters. Email verification uses multi-key transactions on a single Redis instance. Cross-slot Redis Cluster transactions are unsupported. Custom email providers must accept the optional `max_attempts` argument when enforcing per-code limits.
+
+For WeChat Native queries, handle `dwyeapi.payment.protocols.UnpaidQuery` before reading settlement fields. Only a verified successful payment with the expected order and amount can be credited.
+
 ```bash
 pip install dwyeapi
 ```

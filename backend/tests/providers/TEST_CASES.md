@@ -17,7 +17,18 @@
 | `test_localized_html_escapes_brand_and_code[zh]` | 中文模板对品牌名、副标语、页脚和验证码保留 HTML 转义 |
 | `test_localized_html_escapes_brand_and_code[en]` | 英文模板对品牌名、副标语、页脚和验证码保留 HTML 转义 |
 
+## 验证码和账户通知
+
+| 测试 | 验收条件 |
+|---|---|
+| `test_attempts_belong_to_one_code` | 达到失败上限后返回锁定错误，重发的新码可核销 |
+| `test_simultaneous_redeem` | 两个请求同时核销同一码，仅一个成功 |
+| `test_resend_during_redemption_preserves_new_code` | 旧请求提交前重发，旧请求不能删除新码或消耗其次数 |
+| `test_resend_notice_and_safe_errors` | 纯文本通知走 Resend，投递失败返回 False，日志不含邮箱和异常正文 |
+
 ## 自定义通道接口
+
+`verify_code(target, code, *, max_attempts=None)` 默认不限制失败次数。启用上限时按每次成功发码重新计数，达到上限立即作废，后续校验抛出 `CODE_LOCKED`。继承 `EmailProviderBase` 可直接使用这一行为，自行实现校验的通道需支持新关键字。Resend 的 `send_notice(target, subject, text)` 只向宿主提供的已验证邮箱发送纯文本，不读写验证码。
 
 `send_code`、`send_verification_code`、`_send` 和两个模板方法的语言参数均为 keyword-only `language="en"`。
 只有归一化的 `"zh"` 选择中文。自定义 `_send` 必须接受并透传该参数，禁止存入共享实例状态。

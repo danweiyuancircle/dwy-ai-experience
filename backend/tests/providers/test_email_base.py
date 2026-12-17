@@ -14,6 +14,70 @@ class FakeEmailProvider(EmailProviderBase):
 
 
 class TestEmailProviderBase:
+    async def test_attempts_belong_to_one_code(self, fake_redis):
+        provider = FakeEmailProvider(redis=fake_redis)
+        email = "alice@gmail.com"
+        await provider.send_code(email)
+        assert not await provider.verify_code(email, "wrong", max_attempts=1)
+        with pytest.raises(BusinessError, match="验证码"):
+            await provider.verify_code(email, "wrong", max_attempts=1)
+        await provider.send_code(email)
+        fresh = await fake_redis.get(f"{CODE_KEY_PREFIX}{email}")
+        assert await provider.verify_code(email, fresh, max_attempts=1)
+
+    async def test_simultaneous_redeem(self, fake_redis, monkeypatch):
+        import asyncio
+
+        provider = FakeEmailProvider(redis=fake_redis)
+        email = "alice@gmail.com"
+        await provider.send_code(email)
+        get = fake_redis.get
+        code = await get(f"{CODE_KEY_PREFIX}{email}")
+
+        async def delayed_read(key):
+            value = await get(key)
+            await asyncio.sleep(0)
+            return value
+
+        monkeypatch.setattr(fake_redis, "get", delayed_read)
+        results = await asyncio.gather(*(provider.verify_code(email, code) for _ in range(2)))
+        assert sum(results) == 1
+
+    async def test_resend_during_redemption_preserves_new_code(self, fake_redis, monkeypatch):
+        from unittest.mock import Mock
+
+        provider = FakeEmailProvider(redis=fake_redis)
+        email = "alice@gmail.com"
+        monkeypatch.setattr(provider, "_generate_code", Mock(side_effect=["123456", "654321"]))
+        await provider.send_code(email)
+        pipeline = type(fake_redis.pipeline())
+        execute = pipeline.execute
+
+        async def resend_before_commit(pipe, *args, **kwargs):
+            monkeypatch.setattr(pipeline, "execute", execute)
+            await provider.send_code(email)
+            return await execute(pipe, *args, **kwargs)
+
+        monkeypatch.setattr(pipeline, "execute", resend_before_commit)
+        assert not await provider.verify_code(email, "123456", max_attempts=1)
+        assert await provider.verify_code(email, "654321", max_attempts=1)
+
+    async def test_resend_notice_and_safe_errors(self, monkeypatch):
+        from unittest.mock import AsyncMock, Mock
+
+        from dwyeapi.providers.email import resend
+
+        provider = resend.EResendEmailProvider(api_key="test", from_email="from@example.com")
+        send = AsyncMock(side_effect=[{"id": "notice"}, RuntimeError("private-content")])
+        monkeypatch.setattr(provider._resend.Emails, "send_async", send)
+        log = Mock()
+        monkeypatch.setattr(resend, "logger", log)
+        assert await provider.send_notice("old@example.com", "changed", "notice")
+        assert send.await_args.args[0]["text"] == "notice"
+        assert not await provider._send("old@example.com", "123456")
+        assert "old@example.com" not in str(log.mock_calls)
+        assert "private-content" not in str(log.mock_calls)
+
     async def test_send_code_stores_in_redis(self, fake_redis):
         provider = FakeEmailProvider(code_ttl=60, redis=fake_redis)
         ok = await provider.send_code("alice@gmail.com")
