@@ -22,11 +22,14 @@ class AnalyticsRuntime:
 
 
 class _AnalyticsDeliveryQueue(ESQLAlchemyDeliveryQueue):
-    def __init__(self, *args, selected_apps=None, **kwargs):
+    def __init__(self, *args, selected_apps=None, focused_reports=False, **kwargs):
         super().__init__(*args, **kwargs)
         self.selected_apps = selected_apps
+        self.focused_reports = focused_reports
 
     async def _send(self, row):
+        if self.focused_reports and row["event_type"] in {"analytics.weekly", "analytics.revenue_weekly"}:
+            return dict(status="suppressed", payload={}, error_code=None)
         app_ids = row["payload"].get("app_ids")
         if app_ids is not None and self.selected_apps is not None:
             if not set(app_ids).issubset(await self.selected_apps()):
@@ -59,7 +62,9 @@ def install_analytics_monitor(
     if config.revenue_reports_enabled or ratings is not None:
         scopes.add(f"{config.issuer_id}:{REVENUE_SCOPE}")
     selection = {"selected_apps": selected_apps} if selected_apps is not None else {}
-    queue_type = _AnalyticsDeliveryQueue if selected_apps is not None else ESQLAlchemyDeliveryQueue
+    if config.focused_reports:
+        selection["focused_reports"] = True
+    queue_type = _AnalyticsDeliveryQueue if selection else ESQLAlchemyDeliveryQueue
     queue = queue_type(
         sessions, tables.deliveries, sender, notifier=notifier, source="app_store_analytics",
         appearance=DEFAULT_APPEARANCE,

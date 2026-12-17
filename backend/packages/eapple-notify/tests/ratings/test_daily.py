@@ -603,3 +603,21 @@ async def test_old_history_does_not_masquerade_as_first_collection(storage):
     content = (await rows(storage, storage[1].deliveries))[0]["payload"]["content"]
     assert content.count("首次采集") == 1  # us 首次，cn 已有历史但三个精确基准日均缺失。
     assert content.count("暂无历史数据") == 6
+
+
+async def test_periodic_ratings_month_start_monday(storage):
+    config, client, store, monitor = setup(storage, periodic_reports=True, territories=("cn",))
+    for day in (1, 24, 31):
+        storage[2].value = datetime(2026, 5, day, 0, 30, tzinfo=UTC).timestamp()
+        assert await monitor.run_once() == 1
+    storage[2].value = datetime(2026, 6, 1, 0, 30, tzinfo=UTC).timestamp()
+    client.get_rating.return_value = AppleRating(count=15, average=4.8)
+    assert await monitor.run_once() == 1
+    assert await monitor.run_once() == 0
+    messages = {row["event_type"]: row["payload"]["content"]
+                for row in await rows(storage, storage[1].deliveries) if row["id"].startswith("2026-06-01")}
+    assert len(messages) == 3
+    assert "评分数 +3，均分变化 +0.10" in messages["ratings.daily"]
+    assert "评分数 +0" in messages["ratings.weekly"]
+    assert "累计 12 条" in messages["ratings.monthly"]
+    assert all("累计" not in messages[key] for key in ("ratings.daily", "ratings.weekly"))

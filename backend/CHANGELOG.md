@@ -1,5 +1,10 @@
 # dwyeapi
 
+## 0.17.0 - 2026-12-17
+
+- Apple 经营报表新增 focused_reports 模式，按 PT 区间统计买断，日报展示当日成交和预计收益，月报保留累计，周报仅展示评分。
+- Apple 评分新增 periodic_reports 模式，独立投递日、周、月变化，支持与经营报表按应用分流。
+
 ## 0.16.0 - 2026-12-15
 
 - 破坏性变更。认证、支付、通知、Apple、邮件、微信支付通知及设备指纹统一随 dwyeapi 发布。移除独立版本依赖，改用 dwyeapi.auth、dwyeapi.payment、dwyeapi.notify 及其子模块和 dwyeapi.device。完整迁移表见 backend/docs/unified.md。

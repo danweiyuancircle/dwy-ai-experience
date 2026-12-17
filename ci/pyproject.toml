@@ -2,7 +2,7 @@
 name = "dwy-shared-ci"
 version = "0.0.0"
 requires-python = ">=3.11,<3.13"
-dependencies = ["dwyeapi[dev]==0.16.0"]
+dependencies = ["dwyeapi[dev]==0.17.0"]
 
 [tool.uv]
 package = false

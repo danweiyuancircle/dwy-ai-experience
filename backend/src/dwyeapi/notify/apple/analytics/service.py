@@ -18,6 +18,7 @@ from .formatting import (
     _AppHistory,
     _daily_report_parts,
     _DailyApp,
+    _focused_daily_parts,
     _paid_lines,
     apple_business_digest_content,
     with_paid_user_summary,
@@ -135,6 +136,49 @@ class EAnalyticsMonitor:
                     lines.append(f"累计{label}（截至 {through}，UTC）：{count} 次")
         return lines
 
+    async def _buyouts(self, app_id, start, end, deadline):
+        history = self.config.apps[app_id].sales_history
+        if history is None or not history.buyout_product_ids:
+            return None
+        until = asyncio.get_running_loop().time() + 60
+        if deadline is not None:
+            until = min(until, deadline - 2)
+        try:
+            async with asyncio.timeout_at(until), self._sales_gate:
+                return await self.client.collect_buyouts(app_id, start, end, deadline=until)
+        except (AnalyticsCollectionError, TimeoutError):
+            get_logger(__name__).warning("Apple buyout data unavailable app_id=%s end=%s", app_id, end)
+            return None
+
+    async def _focused_daily(self, rows, end, deadline):
+        values = await asyncio.gather(*(self._buyouts(row.app_id, end, end, deadline) for row in rows))
+        sections = []
+        for row, value in zip(rows, values, strict=True):
+            history = self.config.apps[row.app_id].sales_history
+            sections.append((
+                row, value, bool(history and history.buyout_product_ids),
+                history is None or history.subscription_start_date is not None,
+            ))
+        return _focused_daily_parts(end, sections)
+
+    async def _monthly_sales(self, app_id, start, end, deadline):
+        lines = []
+        history = self.config.apps[app_id].sales_history
+        if history and history.buyout_product_ids:
+            count = await self._buyouts(app_id, start, end, deadline)
+            lines.append("本月买断（PT）：待更新" if count is None else f"本月买断（PT）：{count} 笔")
+        if history is None or history.subscription_start_date is not None:
+            snapshots = await self.store.load(self.config.issuer_id, app_id, start, end)
+            for key, label in (("paid_starts", "新增付费订阅"), ("renewals", "续订")):
+                values = [item.metrics.get(key) for item in snapshots]
+                total = "待更新"
+                if len(values) == (end - start).days + 1 and all(
+                    v is not None and v.status == "available" and v.value is not None for v in values
+                ):
+                    total = f"{sum(v.value for v in values):f}"
+                lines.append(f"本月{label}：{total}")
+        return lines
+
     async def run_once(self) -> int:
         """发送边界后运行现有经营报表及显式启用的收入报表。"""
         config = self.config
@@ -194,7 +238,13 @@ class EAnalyticsMonitor:
                         snapshots.append(snapshot)
                     messages = []
                     daily = self.ratings is None and application.daily_report_enabled
-                    weekly = self.ratings is None and now.weekday() == 0
+                    weekly = self.ratings is None and now.weekday() == 0 and not config.focused_reports
+                    if daily and config.focused_reports:
+                        row = _DailyApp(app_id, application.name, snapshots[-1])
+                        parts = await self._focused_daily([row], target, budget.when())
+                        messages.append(AppReport(app_id, application.notification_name or application.name,
+                                                  "daily", target, target, parts))
+                        daily = False
                     if daily or weekly:
                         name = application.notification_name or application.name
                         history = (await self._history_by_app(
@@ -276,7 +326,8 @@ class EAnalyticsMonitor:
                     )
                 if now.weekday() == 0:
                     await self._run_business(
-                        now, boundary, target, next_poll, "weekly", apps, targets, sales_cache,
+                        now, boundary, now.date() - timedelta(days=1) if config.focused_reports else target,
+                        next_poll, "weekly", apps, targets, sales_cache,
                         selected=selected,
                     )
         if (config.revenue_reports_enabled or self.ratings is not None) and apps and targets != {}:
@@ -300,6 +351,14 @@ class EAnalyticsMonitor:
         if self.ratings is None:
             raise ValueError("Combined analytics reports require a ratings source")
         issuer = self.config.issuer_id
+        if self.config.focused_reports and period == "weekly":
+            sections = []
+            for app_id, app in apps.items():
+                rating = await self.ratings(app_id, period, target, now)
+                if rating:
+                    sections.append((app_id, app.name, rating.splitlines()))
+            header = f"**【Apple 评分周报】**\n{target - timedelta(days=6)} 至 {target}"
+            return _app_report_parts(header, sections) if sections else []
         days = 7 if period == "weekly" else 1
         start = target - timedelta(days=days - 1)
         rows = []
@@ -329,6 +388,8 @@ class EAnalyticsMonitor:
                     app.name, snapshots, period="weekly", comparison=previous, section_only=True,
                 )
             rows.append((app_id, app.name, [*lines, *rating.splitlines()]))
+        if self.config.focused_reports:
+            return await self._focused_daily(daily_rows, target, _deadline)
         values = await self._history_by_app(apps, target, _sales_cache, _deadline)
         if days == 1:
             return _daily_report_parts(
@@ -346,6 +407,7 @@ class EAnalyticsMonitor:
     ):
         issuer = self.config.issuer_id
         weekly = period == "weekly"
+        event = "ratings_weekly" if weekly and self.config.focused_reports else period
         scope = WEEKLY_SCOPE if weekly else BUSINESS_SCOPE
         start = target - timedelta(days=6) if weekly else target
         token = await self.store.claim(issuer, scope, target)
@@ -356,7 +418,7 @@ class EAnalyticsMonitor:
             messages = []
             pending_apps = False
             covered = await self.store.queued_apps(
-                issuer, scope, apps, period, start, target, selected=selected,
+                issuer, scope, apps, event, start, target, selected=selected,
             )
             unsent = [(app_id, app) for app_id, app in apps.items() if app_id not in covered]
             ready = await asyncio.gather(*(
@@ -378,8 +440,10 @@ class EAnalyticsMonitor:
                 if parts is None:
                     pending_apps = True
                     continue
+                if not parts:
+                    continue
                 messages.append(AppReport(
-                    app_id, app.notification_name or app.name, period, start, target, parts,
+                    app_id, app.notification_name or app.name, event, start, target, parts,
                 ))
             if pending_apps and not messages:
                 return
@@ -429,7 +493,9 @@ class EAnalyticsMonitor:
                 windows = {}
                 requests = []
                 for period, start, end, prior, due in revenue_periods(today):
-                    if period == "weekly" and self.ratings is not None and not config.revenue_reports_enabled:
+                    if period == "weekly" and (
+                        config.focused_reports or (self.ratings is not None and not config.revenue_reports_enabled)
+                    ):
                         continue
                     if period == "monthly" and self.ratings is not None:
                         last_month_end = today.replace(day=1) - timedelta(days=1)
@@ -465,6 +531,8 @@ class EAnalyticsMonitor:
                     for app_id, (current, previous, rating) in ready.items():
                         app = apps[app_id]
                         history = self._period_history_lines(values[app_id], end)
+                        if config.focused_reports:
+                            history = await self._monthly_sales(app_id, start, end, budget.when()) + history
                         parts = revenue_content(
                             period, start, end, app_id, app.name, current, previous, history, rating=rating,
                         )

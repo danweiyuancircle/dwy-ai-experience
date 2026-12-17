@@ -285,6 +285,7 @@ class EAnalyticsStore:
                 raise ValueError("Aggregated reports do not write app snapshots")
             periods = {
                 "daily": lambda start, end: start == end,
+                "ratings_weekly": lambda start, end: (end - start).days == 6,
                 "weekly": lambda start, end: (end - start).days == 6,
             }
         elif not 1 <= len(snapshots) <= 7 or any(s.app_id != app_id for s in snapshots):

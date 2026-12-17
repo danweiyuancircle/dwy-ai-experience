@@ -25,6 +25,7 @@ _MONTHLY_APPEARANCE = NotificationAppearance(
 REPORT_APPEARANCES = {
     "daily": DAILY_APPEARANCE,
     "weekly": _WEEKLY_APPEARANCE,
+    "ratings_weekly": _WEEKLY_APPEARANCE.model_copy(update={"username": "评分周报"}),
     "revenue_weekly": _WEEKLY_APPEARANCE.model_copy(update={"username": "收入周报"}),
     "revenue_monthly": _MONTHLY_APPEARANCE,
 }

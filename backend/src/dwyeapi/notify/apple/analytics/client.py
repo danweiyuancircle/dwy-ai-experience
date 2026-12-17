@@ -68,6 +68,23 @@ class EAppleAnalyticsClient:
         if app_id not in self._config.apps:
             raise AnalyticsCollectionError("analytics_unknown_app")
 
+    async def collect_buyouts(self, app_id: str, start: date, end: date, *, deadline: float) -> int | None:
+        """仅统计指定 PT 区间内的正价买断，不查询订阅历史。"""
+        self._app(app_id)
+        history = self._config.apps[app_id].sales_history
+        if history is None or not history.buyout_product_ids or not self._config.vendor_number:
+            return None
+        if end < history.start_date:
+            return None
+        window = history.model_copy(update={
+            "start_date": max(start, history.start_date), "subscription_start_date": None,
+        })
+        totals = await collect_sales_totals(
+            self._client, lambda: asc_token(self._config, self._key, self._clock),
+            self._config.vendor_number, app_id, window, end, deadline=deadline,
+        )
+        return totals.buyout_units
+
     async def collect_sales_totals(
         self, app_id: str, end: date, *, deadline: float | None = None,
     ) -> AppleSalesTotals:

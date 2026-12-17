@@ -30,6 +30,30 @@ def _average_change(current: float, previous: float) -> str:
     return f"{difference:+.2f}"
 
 
+def _rating_changes(territories, period, current, previous):
+    lines = []
+    for territory in territories:
+        value, prior = current.get(territory), previous.get(territory)
+        name = territory.upper()
+        if value is None:
+            lines.append(f"{name}：评分暂不可用")
+            continue
+        change = "暂无对比"
+        if prior is not None:
+            average = _average_change(value.average, prior.average)
+            change = f"评分数 {value.count - prior.count:+d}，均分变化 {average}"
+        if period == "monthly":
+            change += f"｜累计 {value.count} 条，平均 {value.average:.2f} 分"
+        lines.append(f"{name}：{change}")
+    return lines
+
+
+def _baseline(day, period):
+    if period == "monthly":
+        return day.replace(day=1) - timedelta(days=1)
+    return day - timedelta(days=7 if period == "weekly" else 1)
+
+
 async def rating_report_summary(
     store, config, app_id: str, period: str, end: date, now: datetime,
 ) -> str | None:
@@ -45,6 +69,10 @@ async def rating_report_summary(
         # 给独立采集的租约重试留出时间，同时在经营报表时区换日前结束等待。
         if local_now < due + timedelta(minutes=15) and (now.hour, now.minute) < (23, 55):
             return None
+    if config.periodic_reports:
+        previous = await store.load(config.timezone, app_id, _baseline(day, period))
+        changes = _rating_changes(config.territories, period, current, previous)
+        return "\n".join([f"评分（{day}）", *changes])
     if daily:
         lines = [
             f"{territory.upper()}：{value.average:.2f} 分（{value.count} 条）"

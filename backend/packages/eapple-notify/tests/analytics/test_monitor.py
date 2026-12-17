@@ -36,7 +36,7 @@ def monitor(day="2026-10-26T08:30:00"):
         send_hour=8,
         send_minute=30,
         retention_days=400,
-        revenue_reports_enabled=False,
+        focused_reports=False, revenue_reports_enabled=False,
     )
     return EAnalyticsMonitor(config, store, client), store, client
 
@@ -382,3 +382,21 @@ async def test_real_store_restart_refreshes_corrections_without_historical_send_
         )
     finally:
         await engine.dispose()
+
+
+async def test_focused_daily_uses_one_sales_day_and_weekly_only_ratings():
+    worker, store, client = monitor()
+    worker.config.focused_reports = True
+    worker.config.apps["123"] = AnalyticsApp(name="工具", sales_history=SalesHistoryConfig(
+        start_date=date(2026, 1, 1), buyout_product_ids=("lifetime",),
+    ))
+    client.collect_buyouts = AsyncMock(return_value=3)
+    worker.ratings = AsyncMock(return_value="CN：评分数 +0")
+    now = datetime.fromtimestamp(store.clock(), ZoneInfo("Asia/Shanghai"))
+    day = date(2026, 10, 24)
+    parts = await worker.business_report_parts(now, now - timedelta(hours=1), day, "daily", worker.config.apps)
+    assert "买断：3 笔" in parts[0] and "累计" not in parts[0] and "评分数 +0" in parts[0]
+    assert client.collect_buyouts.call_args.args == ("123", day, day)
+    parts = await worker.business_report_parts(now, now, day, "weekly", worker.config.apps)
+    assert "评分周报" in parts[0] and "买断" not in parts[0]
+    assert client.collect_buyouts.await_count == 1

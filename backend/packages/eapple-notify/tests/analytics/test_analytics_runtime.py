@@ -41,7 +41,7 @@ async def test_lifespan_ownership_shutdown_order_and_public_state(monkeypatch, o
         app,
         SimpleNamespace(
             discord_webhook_url=None, apps={"1234567890": object()}, issuer_id="issuer",
-            revenue_reports_enabled=True,
+            focused_reports=False, revenue_reports_enabled=True,
         ),
         object(),
         SimpleNamespace(deliveries=object()),
@@ -60,7 +60,7 @@ async def test_lifespan_ownership_shutdown_order_and_public_state(monkeypatch, o
 def test_install_forwards_paid_users_to_monitor():
     source = AsyncMock(return_value=(1, 0))
     runtime = install_analytics_monitor(
-        FastAPI(), SimpleNamespace(apps={"123": object()}, issuer_id="issuer", revenue_reports_enabled=False),
+        FastAPI(), SimpleNamespace(apps={"123": object()}, issuer_id="issuer", focused_reports=False, revenue_reports_enabled=False),
         object(), SimpleNamespace(deliveries=object()), client=object(),
         sender=AsyncMock(), paid_users=source,
     )

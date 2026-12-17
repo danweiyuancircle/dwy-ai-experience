@@ -27,7 +27,7 @@ from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 
 from ..appearance import app_appearance
 from .appearance import DEFAULT_APPEARANCE
-from .formatting import comparison_dates, digest_content, split_content
+from .formatting import _baseline, _rating_changes, comparison_dates, digest_content, split_content
 from .models import AppleRating, AppleRatingsConfig
 
 
@@ -208,6 +208,33 @@ class ERatingStore:
             snapshots.c.app_id.in_(apps),
             snapshots.c.territory.in_(config.territories),
         )
+        if config.periodic_reports:
+            periods = [("daily", "日报", day)]
+            yesterday = day - timedelta(days=1)
+            if day.weekday() == 0:
+                periods.append(("weekly", "周报", yesterday))
+            if day.day == 1:
+                periods.append(("monthly", "月报", yesterday))
+            dates = {d.isoformat() for period, _, end in periods for d in (end, _baseline(end, period))}
+            history = {}
+            for row in (await db.execute(select(snapshots).where(*scope, snapshots.c.day.in_(dates)))).mappings():
+                if row["status"] == "ok":
+                    history.setdefault((row["app_id"], row["day"]), {})[row["territory"]] = AppleRating(
+                        count=row["count"], average=row["average"],
+                    )
+            for app_id, app in apps.items():
+                for period, label, end in periods:
+                    baseline = _baseline(end, period)
+                    current = history.get((app_id, end.isoformat()), {})
+                    if period == "daily":
+                        current = {t: results[(app_id, t)] for t in config.territories}
+                    previous = history.get((app_id, baseline.isoformat()), {})
+                    changes = _rating_changes(config.territories, period, current, previous)
+                    title = f"评分{label}"
+                    content = "\n".join([f"{app.name} · {title}（{end}）", *changes])
+                    appearance = DEFAULT_APPEARANCE.model_copy(update={"username": title})
+                    await self._enqueue_parts(db, config, day, now, app_id, app, period, content, appearance)
+            return
         seen_scopes = set(
             (
                 await db.execute(
@@ -232,20 +259,24 @@ class ERatingStore:
         }
         for app_id, app in apps.items():
             content = digest_content(config, day, now, results, history, seen_scopes, app_id=app_id)
-            appearance = app_appearance(DEFAULT_APPEARANCE, app.notification_name or app.name).model_dump(
-                exclude_unset=True
-            )
-            for index, chunk in enumerate(split_content(content)):
-                await db.execute(
-                    _insert(db, self.tables.deliveries).values(
-                        app_id=config.timezone,
-                        id=f"{day.isoformat()}:{app_id}:{index:04d}",
-                        event_type="ratings.daily",
-                        payload={"content": chunk, "app_ids": [app_id], "appearance": appearance},
-                        status="pending",
-                        created_at=now,
-                    )
+            await self._enqueue_parts(db, config, day, now, app_id, app, "daily", content, DEFAULT_APPEARANCE)
+
+    async def _enqueue_parts(self, db, config, day, now, app_id, app, period, content, appearance):
+        suffix = "" if period == "daily" else f":{period}"
+        appearance = app_appearance(appearance, app.notification_name or app.name).model_dump(
+            exclude_unset=True
+        )
+        for index, chunk in enumerate(split_content(content)):
+            await db.execute(
+                _insert(db, self.tables.deliveries).values(
+                    app_id=config.timezone,
+                    id=f"{day.isoformat()}:{app_id}{suffix}:{index:04d}",
+                    event_type=f"ratings.{period}",
+                    payload={"content": chunk, "app_ids": [app_id], "appearance": appearance},
+                    status="pending",
+                    created_at=now,
                 )
+            )
 
     async def cleanup(self, config: AppleRatingsConfig, day: date) -> None:
         """即使今日尚未到期，也清理当前时区到期历史；其它时区保持独立。"""

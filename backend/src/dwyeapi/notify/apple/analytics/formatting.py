@@ -270,6 +270,30 @@ def _app_report_parts(
     return pages
 
 
+def _focused_daily_parts(end, rows):
+    sections = []
+    for row, buyouts, has_buyouts, has_subscriptions in rows:
+        metrics = row.snapshot.metrics if row.snapshot else {}
+
+        def display(key):
+            value = metrics.get(key)
+            if value is None or not _available(value) or (key.endswith("_usd") and value.currency != "USD"):
+                return "待更新"
+            return _number(value, key)
+
+        lines = [f"预计收益：{display('proceeds_usd')}"]
+        if has_buyouts:
+            lines.append("买断：待更新" if buyouts is None else f"买断：{buyouts} 笔")
+        if has_subscriptions:
+            lines.append(f"新增付费订阅：{display('paid_starts')}｜续订：{display('renewals')}")
+        refund = metrics.get("refunds_usd")
+        if refund is not None and _available(refund) and refund.value and refund.currency == "USD":
+            lines.append(f"退款：{display('refunds_usd')}")
+        sections.append((row.app_id, row.name, [*lines, *row.rating.splitlines()]))
+    header = f"**【Apple 经营日报】**\n统计日：{end}（经营 UTC，买断 PT）"
+    return _app_report_parts(header, sections)
+
+
 def _daily_report_parts(end, rows):
     has_sales = any(isinstance(row.history.paid, AppleSalesTotals) for row in rows)
     basis = "经营 UTC，销售累计 PT" if has_sales else "经营 UTC"

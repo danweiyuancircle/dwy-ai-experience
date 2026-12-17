@@ -51,6 +51,7 @@ class AppleRatingsConfig(NotificationSettings):
     """独立的每日评分计划；不读取环境、不依赖文字评价的启停或周期。"""
 
     apps: dict[ASCAppID, RatingApp] = Field(min_length=1, max_length=100)
+    periodic_reports: bool = Field(default=False, strict=True, description="日周展示变化，月报补充评分总量")
     territories: tuple[str, ...] = Field(default=("cn", "us"), min_length=1, max_length=50)
     timezone: str = Field(default="Asia/Shanghai", min_length=1, max_length=64)
     send_hour: int = Field(default=8, ge=0, le=23, strict=True)

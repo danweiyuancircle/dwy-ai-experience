@@ -114,7 +114,7 @@ async def test_daily_weekly_monthly_are_sent_independently_per_app(storage):
             "123": AnalyticsApp(name="工具", notification_name="Adbox"),
             "456": AnalyticsApp(name="阅读", notification_name="EasyBeFocus"),
         },
-        revenue_reports_enabled=False,
+        focused_reports=False, revenue_reports_enabled=False,
     )
     active = {"123", "456"}
     ready = False
@@ -221,7 +221,7 @@ async def test_sales_history_shared_by_daily_weekly_monthly_and_refreshed_in_pre
     ))
     config = SimpleNamespace(
         issuer_id="issuer", timezone="UTC", send_hour=8, send_minute=30, retention_days=400,
-        apps={"123": app}, revenue_reports_enabled=False,
+        apps={"123": app}, focused_reports=False, revenue_reports_enabled=False,
     )
 
     async def collect(app_id, day, period=None):
@@ -291,7 +291,7 @@ async def test_combined_monthly_waits_for_latest_closed_month_without_backfill(s
     store = EAnalyticsStore(*storage[:2], clock=lambda: clock[0])
     config = SimpleNamespace(
         issuer_id="issuer", timezone="UTC", apps={"123": AnalyticsApp(name="工具")},
-        revenue_reports_enabled=False,
+        focused_reports=False, revenue_reports_enabled=False,
     )
 
     async def collect(app_id, day, period):
@@ -342,7 +342,7 @@ async def test_revenue_retries_only_the_delayed_app(storage, failure, order, mon
     clock = [datetime(2026, 2, 6, tzinfo=UTC).timestamp()]
     store = EAnalyticsStore(*storage[:2], clock=lambda: clock[0])
     apps = {"123": AnalyticsApp(name="工具"), "456": AnalyticsApp(name="阅读")}
-    config = SimpleNamespace(issuer_id="issuer", apps={app_id: apps[app_id] for app_id in order})
+    config = SimpleNamespace(issuer_id="issuer", focused_reports=False, apps={app_id: apps[app_id] for app_id in order})
     ready = False
     if failure == "timeout":
         monkeypatch.setattr("dwyeapi.notify.apple.analytics.service._REVENUE_RUN_BUDGET", 2)
@@ -419,7 +419,7 @@ async def test_legacy_monthly_delivery_only_covers_apps_it_will_deliver(storage,
         app_ids={"revenue_monthly": members} if members is not None else None,
     )
     config = SimpleNamespace(
-        issuer_id="issuer", timezone="UTC", revenue_reports_enabled=False,
+        issuer_id="issuer", timezone="UTC", focused_reports=False, revenue_reports_enabled=False,
         apps={"123": AnalyticsApp(name="工具"), "456": AnalyticsApp(name="阅读")},
     )
     collect = AsyncMock(return_value=AppleBusinessSnapshot(
@@ -579,3 +579,32 @@ async def test_failure_outbox_error_keeps_owned_lease_and_does_not_advance_sched
         event.remove(storage[2].sync_engine, "before_cursor_execute", reject)
     row = (await rows(storage, "state"))[0]
     assert row["lease_token"] == token and row["next_poll_at"] == 0 and row["last_report_date"] is None
+
+
+async def test_focused_monday_sends_daily_rating_weekly_and_monthly_once(storage):
+    now = datetime(2026, 11, 9, 8, 30, tzinfo=UTC)
+    store = EAnalyticsStore(*storage[:2], clock=now.timestamp)
+    config = SimpleNamespace(
+        issuer_id="issuer", timezone="UTC", send_hour=8, send_minute=30, retention_days=400,
+        apps={"123": AnalyticsApp(name="工具")}, focused_reports=True, revenue_reports_enabled=True,
+    )
+
+    async def collect(app_id, day, period=None):
+        assert period != "weekly"
+        return snapshot(day).model_copy(update={"metrics": {
+            key: AnalyticsValue(value=Decimal("0"), status="available", currency="USD")
+            for key in ("sales_usd", "refunds_usd", "proceeds_usd")
+        }})
+
+    worker = EAnalyticsMonitor(
+        config, store, SimpleNamespace(collect=collect, collect_revenue=collect),
+        ratings=AsyncMock(return_value="评分数 +0"),
+    )
+    await worker.run_once()
+    await worker.run_once()
+    messages = await rows(storage, "deliveries")
+    assert sorted(row["event_type"] for row in messages) == [
+        "analytics.daily", "analytics.ratings_weekly", "analytics.revenue_monthly",
+    ]
+    weekly = next(row for row in messages if row["event_type"] == "analytics.ratings_weekly")
+    assert "2026-11-02 至 2026-11-08" in weekly["payload"]["content"]
