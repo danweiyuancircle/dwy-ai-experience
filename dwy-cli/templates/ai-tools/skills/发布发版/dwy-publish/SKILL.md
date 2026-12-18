@@ -27,6 +27,14 @@ description: "Use when 用户要求整理工程版本、更新 changelog、打�
 
 首次部署已记录版本，以及重发、重跑或回滚已记录版本和产物，均按上述闸门检查并复用；必须核实代码和产物身份。相对现有版本存在未覆盖的代码变更时，必须完成新版本的全部闸门。仅环境配置变更按项目约定记录和验证，不自动升级应用版本，不得借此夹带新代码。部署结果按项目流程留存，不作为新的产品变更重复写入 changelog。
 
+## dwy-shared 基础库发版
+
+仅在维护 dwy-shared 源仓库的基础库时执行。消费项目不适用。
+
+1. 按仓库映射逐包审查上一发布标签至候选提交的 `git diff`，另查尚未提交的本次改动。逐项对照公开接口、调用示例、行为、权限、配置和迁移要求，检查对应 AppKit、平台 Skill 及引用资料。在本版 Changelog 逐项记录实际更新路径或无需更新的具体依据。脚本通过不能代替语义审查。
+2. 将本次实现、记录和相关模板一起提交到 `develop`。创建标签前执行 `python3 scripts/check_release_skills.py '<拟发标签>'` 检查 HEAD。若提交发生变化，重新检查。
+3. 已获授权时先单独推送 `develop`，按 `dwy-git` 执行 `dwy refresh` 并核对全局结果，再继续标签流程。任一检查、推送或刷新失败时停止发版。
+
 ## 参考文件
 
 - 版本和记录：`references/version-sync.md`、`references/changelog.md`、`references/git-tag.md`。

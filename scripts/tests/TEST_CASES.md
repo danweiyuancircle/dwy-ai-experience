@@ -1,11 +1,14 @@
 # 发布回归
 
+`python3 -m unittest scripts.tests.test_release_skills` 通过临时仓库覆盖 Apple 平台与共享模块、Vue、React、Python 和 Flutter 的版本检查、同步依据、已提交内容、附注标签及普通推送。
+
 执行：`python3 -m unittest discover -s scripts/tests -p 'test_private_release.py'`。
 
 | 测试 | 保护行为 |
 | --- | --- |
 | npm 工作区与独立包 | 根工作区禁止上传，独立包允许公开发布 |
 | OIDC 发布入口 | npm/PyPI 使用短期身份，不使用长期发布 token |
+| 基础库发版 | EUI、EUI React 和 EAPI 拉取完整历史后，首条命令检查发布标签对应的 Skill 同步记录 |
 | GitHub 仓库访问 | 接受公开和私有仓库；无效响应、网络错误或无效仓库名时中止 |
 | webhooks 集成 | 共享 CI 覆盖包测试、构建及依赖配置 |
 | 完整性 | 修改真实产物字节后校验失败 |

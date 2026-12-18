@@ -52,6 +52,16 @@ class PrivateReleaseTests(unittest.TestCase):
                 self.assertNotIn("secrets.NPM_TOKEN", value)
                 self.assertNotIn("secrets.PYPI_API_TOKEN", value)
 
+    def test_library_release_checks_skills_before_build(self):
+        """基础库发版必须先拉取完整历史并检查当前标签的 Skill 同步记录。"""
+        for package in ("eui", "eui-react", "eapi"):
+            with self.subTest(package=package):
+                workflow = (ROOT / f".github/workflows/publish-{package}.yml").read_text()
+                first_run = workflow.split("run:", 1)
+                self.assertIn("fetch-depth: 0", first_run[0])
+                self.assertEqual(first_run[1].splitlines()[0].strip(),
+                                 'python3 scripts/check_release_skills.py "$GITHUB_REF_NAME"')
+
     def test_python_packages_allow_public_uploads(self):
         """在用 Python 分发包都允许上传公开 PyPI。"""
         value = tomllib.loads((ROOT / "backend/pyproject.toml").read_text())
