@@ -25,6 +25,21 @@ Apple App Kit（统一公开仓库中的 Apple 产品）版本记录。
 
 ---
 
+## 0.39.0 - 2026-12-18
+
+- macOS 和 iOS 支持从场景根注入主题与小、标准、大三档字号，默认使用系统蓝。iOS 保留系统辅助字号，macOS 独立窗口可复用应用偏好与基础主题。
+- macOS 侧栏搜索使用 `.searchable`，行内搜索使用 `ESearchField`。普通输入与密码输入支持可选清空按钮。下拉选择和多级命令使用系统菜单，复杂状态栏面板继续使用组合布局。
+- macOS Playground 将基础组件和业务组件分开展示，补充强调色预览、搜索、多级菜单与进度示例。
+
+### 兼容性
+
+- macOS 有破坏性变更。将 `ETextField` 改为 `EInputView`，输入类型改用 `EInputType.text` 或 `.password`，搜索单独用 `ESearchField`。`ELoading` 和 `EProgress` 合并为 `EProgressView`，对应修饰符统一为 `.eProgressView`，作用域改为 `EProgressScope`。
+- macOS 的 `EIcon`、`EShareButton`、`EStatusMenu` 分别改为 `EImage`、`EShareLink`、`EMenuBarExtra`。原 `EPalette`、`ETypeScale`、`ESpace`、`ERadius` 改读环境中的 `eControlTheme`。旧字号 `.extraLarge` 改为 `.large`，原有偏好自动按大号读取。
+- 最低 macOS 26.0（Apple Silicon）、iOS 和 iPadOS 26.0，产品、权限与工具链要求不变。iOS 保留原输入和进度组件名称。
+- 已上线应用可继续锁定 0.38.x。需要新主题、原生搜索或统一进度接口时，按 `apple/Docs/MAC_CONTROLS.md` 与 `apple/Docs/Mac-Shared-Compositions.md` 迁移并验证后升级。
+
+Skill 同步检查：已更新 `dwy-cli/templates/ai-tools/skills/Apple/dwy-apple-appkit/SKILL.md`、`dwy-cli/templates/ai-tools/skills/Apple/dwy-apple-appkit/references/ui.md`、`dwy-cli/templates/ai-tools/skills/Apple/dwy-macos/SKILL.md`、`dwy-cli/templates/ai-tools/skills/Apple/dwy-macos/references/design-system.md` 和 `dwy-cli/templates/ai-tools/skills/Apple/dwy-ios/references/design-system.md`。Swift 通用接入方式不变。
+
 ## 0.38.2 - 2026-12-17
 
 - macOS 通用设置为「外观」「语言」「字号」补齐系统图标，使标题与同组带图标的设置行对齐。

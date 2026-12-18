@@ -125,7 +125,7 @@ macOS 和 iOS 同组同层级的按钮及菜单触发器共用主题、底色或
 - AppleAppKit 0.15.0 移除 macOS 的 `EToolPanel`。确认使用 `EAlert`；可缩放工具窗使用 `EToolWindow`。依赖面板行为的工具由宿主管理原生 `NSPanel`、内容、关闭策略与任务生命周期。
 - `eWindowOverlay` 仅存在于 0.10.0 / 0.10.1，0.11.0 已移除。模态弹框改用 SwiftUI `.sheet` / `.alert` / `.confirmationDialog` 或 AppKit sheet，文件选择用 `EFileDialog`。迁移时删除宿主为页内弹框补的菜单禁用和事件监听阻断，按 sheet 重新验收键盘与焦点。
 
-当前未发布源码中，SwiftUI 提示、确认和错误统一挂载 `.eAlert`。确认时固定操作目标，错误用 `error: Binding<String?>`，关闭时清空。锁定旧版本的项目先核对可用 API。
+AppleAppKit 0.39.0 中，SwiftUI 提示、确认和错误统一挂载 `.eAlert`。确认时固定操作目标，错误用 `error: Binding<String?>`，关闭时清空。锁定旧版本的项目先核对可用 API。
 
 团队新 iOS 项目通过 `EIOSUI` 统一消费 UI 基础件；默认模板入口为 `apple/scripts/new-app.sh --platform ios`。控件主题在 App/独立 scene 根装配，系统版本和通用材质差异留组件内部。导航、菜单、工具栏、提示和认证品牌控件经对应组件入口接入，底层保留平台契约。具体边界见 `dwy-ios/references/design-system.md`，产品使用与示例查对应版本的 `apple/Docs/UI_FOUNDATION_IMPLEMENTATION.md`、`apple/Examples/IOSControls/`。
 
