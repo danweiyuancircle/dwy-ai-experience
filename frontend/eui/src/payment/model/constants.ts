@@ -3,7 +3,7 @@
  * 不出现套餐、流量包等业务词。
  */
 import { STATUS_TONE } from '../../utils/status-tone'
-import { now } from '../../kit'
+import { now } from '../../kit/date'
 
 /** 只使用可解析的服务端时间；缺失或无效时由调用方使用本地时钟。 */
 export function parsePaymentTime(value: string | undefined): number | null {

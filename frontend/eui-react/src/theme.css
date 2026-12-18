@@ -1,0 +1,6 @@
+@import "../../eui/src/theme/tokens.css";
+@import "../../eui/src/theme/dark.css";
+@import "../../eui/src/theme/presets.css";
+@import "shadcn/tailwind.css";
+@source "./";
+@source "../../eui/src/utils/status-tone.ts";

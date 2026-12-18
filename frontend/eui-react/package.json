@@ -1,0 +1,109 @@
+{
+  "name": "@dwydev/eui-react",
+  "version": "0.1.0",
+  "type": "module",
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "dist",
+    "NOTICE.md",
+    "CHANGELOG.md"
+  ],
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/types/eui-react/src/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./core": {
+      "types": "./dist/types/eui-react/src/core.d.ts",
+      "import": "./dist/core.js"
+    },
+    "./auth": {
+      "types": "./dist/types/eui-react/src/auth.d.ts",
+      "import": "./dist/auth.js"
+    },
+    "./payment": {
+      "types": "./dist/types/eui-react/src/payment.d.ts",
+      "import": "./dist/payment.js"
+    },
+    "./admin": {
+      "types": "./dist/types/eui-react/src/admin.d.ts",
+      "import": "./dist/admin.js"
+    },
+    "./charts": {
+      "types": "./dist/types/eui-react/src/charts.d.ts",
+      "import": "./dist/charts.js"
+    },
+    "./motion": {
+      "types": "./dist/types/eui-react/src/motion.d.ts",
+      "import": "./dist/motion.js"
+    },
+    "./theme": "./dist/theme.css",
+    "./icons": {
+      "types": "./dist/types/eui-react/src/icons.d.ts",
+      "import": "./dist/icons.js"
+    }
+  },
+  "scripts": {
+    "build": "vite build && tsc -p tsconfig.build.json && node scripts/types.mjs",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "starter": "node scripts/smoke.mjs --starter",
+    "smoke:pack": "node scripts/smoke.mjs",
+    "ui:check": "node scripts/upstream.mjs check",
+    "ui:diff": "node scripts/upstream.mjs diff",
+    "ui:update": "node scripts/upstream.mjs update",
+    "ui:size": "node scripts/size.mjs",
+    "ui:verify": "node scripts/upstream.mjs verify && pnpm typecheck && pnpm test && pnpm build && pnpm ui:size && pnpm smoke:pack"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "dependencies": {
+    "@base-ui/react": "1.9.0",
+    "@hookform/resolvers": "7.0.22",
+    "axios": "1.22.0",
+    "class-variance-authority": "0.7.1",
+    "cmdk": "1.1.1",
+    "cn": "0.5.2",
+    "date-fns": "4.4.0",
+    "dayjs": "1.11.20",
+    "embla-carousel-react": "8.6.0",
+    "file-saver": "2.0.5",
+    "input-otp": "1.5.0",
+    "js-cookie": "3.0.8",
+    "lucide-react": "1.94.0",
+    "next-themes": "0.4.6",
+    "qrcode.react": "4.2.0",
+    "qs": "6.17.2",
+    "radix-ui": "1.8.4",
+    "react-day-picker": "10.0.3",
+    "react-hook-form": "7.93.0",
+    "react-resizable-panels": "4.27.5",
+    "recharts": "3.8.0",
+    "sonner": "2.0.8",
+    "vaul": "1.1.2",
+    "zod": "3.25.76",
+    "zustand": "5.1.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.2.0",
+    "@types/node": "^22.0.0",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "jsdom": "^26.0.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "shadcn": "4.24.1",
+    "tailwindcss": "^4.2.0",
+    "tw-animate-css": "^1.4.0",
+    "typescript": "^5.9.3",
+    "vite": "^8.0.0",
+    "vitest": "^3.0.0"
+  }
+}
