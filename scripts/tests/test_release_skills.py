@@ -1,4 +1,5 @@
 """使用真实提交、标签和 pre-push 输入检查发版。"""
+import json
 import subprocess
 import sys
 import tempfile
@@ -7,6 +8,7 @@ from pathlib import Path
 
 
 CHECK = Path(__file__).resolve().parents[1] / "check_release_skills.py"
+GENERIC = CHECK.parents[1] / "dwy-cli/templates/ai-tools/skills/发布发版/dwy-library-release/scripts/release.py"
 SKILLS = "dwy-cli/templates/ai-tools/skills/"
 KIT = SKILLS + "Apple/dwy-apple-appkit/SKILL.md"
 LOG = "apple/CHANGELOG.md"
@@ -148,3 +150,39 @@ class ReleaseSkills(unittest.TestCase):
         self.write(LOG, "## 1.1.0\nSkill 同步检查：dwy-apple-appkit 无需更新，仅调整内部实现\n")
         self.commit()
         self.assertIn("dwy-apple-appkit", self.check("1.1.0", False))
+
+    def test_other_library_hook(self):
+        self.git("config", "core.hooksPath", ".git/hooks")
+        hook = self.root / ".git/hooks/pre-push"
+        install = [sys.executable, str(GENERIC), "--install"]
+        ordinary = subprocess.run(install, cwd=self.root, capture_output=True, text=True)
+        self.assertIn("release-skills.json", ordinary.stderr)
+        self.assertFalse(hook.exists())
+        self.write("release-skills.json", json.dumps({"branch": "main", "packages": {
+            "core@": {"manifest": "库/package.json", "changelog": "CHANGELOG.md", "skills": ["skills/通用/core-guide"]}
+        }}))
+        self.write("库/package.json", '{"version":"1.0.0"}')
+        self.write("CHANGELOG.md", "## 1.0.0\n")
+        self.write("skills/通用/core-guide/SKILL.md", "旧指南")
+        old = self.commit()
+        self.git("tag", "core@1.0.0")
+        self.git("branch", "main")
+        subprocess.run(install, cwd=self.root, check=True)
+        self.assertTrue(hook.exists())
+        self.write("库/package.json", '{"version":"1.1.0"}')
+        self.write("CHANGELOG.md", "## 1.1.0\nSkill 同步检查：已更新 skills/通用/core-guide/SKILL.md\n")
+        bad = self.commit()
+        self.write("skills/通用/core-guide/SKILL.md", "新指南")
+        good = self.commit()
+        self.git("switch", "-q", "-c", "archive", self.base)
+        for ref, dest, valid in [(self.base, "heads/archive", True), (self.base, "tags/other@1.0.0", True),
+                                 (self.base, "tags/core@1.1.0", False),
+                                 (bad, "heads/main", False), (bad, "tags/core@1.1.0", False),
+                                 (bad, "tags/other@1.1.0", True), (good, "tags/core@1.1.0", True)]:
+            result = subprocess.run([hook], cwd=self.root, input=f"HEAD {ref} refs/{dest} {old}\n",
+                                    text=True, capture_output=True)
+            with self.subTest(ref=ref, dest=dest):
+                self.assertEqual(result.returncode == 0, valid, result.stderr)
+        hook.write_text("#!/bin/sh\nexit 1\n")
+        self.assertNotEqual(subprocess.run(install, cwd=self.root, capture_output=True).returncode, 0)
+        self.assertEqual(hook.read_text(), "#!/bin/sh\nexit 1\n")

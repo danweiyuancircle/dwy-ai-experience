@@ -1,5 +1,7 @@
 # 发布回归
 
+独立基础库场景还验证自定义主干与标签、仅安装到已配置仓库、保留原钩子，以及实际推送对象和对应接入指南的匹配。
+
 `python3 -m unittest scripts.tests.test_release_skills` 通过临时仓库覆盖 Apple 平台与共享模块、Vue、React、Python 和 Flutter 的版本检查、同步依据、已提交内容、附注标签及普通推送。
 
 执行：`python3 -m unittest discover -s scripts/tests -p 'test_private_release.py'`。
