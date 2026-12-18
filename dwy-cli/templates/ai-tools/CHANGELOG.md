@@ -1,5 +1,11 @@
 # ai-tools 内部版本
 
+## 0.47.3 - 2026-12-18
+
+### Changed
+
+- 产品界面开发与评审统一使用 `dwy-product-ui-guidelines`。手动调用改用新名，支持新映射的 CLI 刷新时从 `dwy-ui-design` 或 `dwy-product-ui` 迁移。微调和完整复用直接验证，缺少方案时默认提供三套同风格预览，按需细化选中方案。
+
 ## 0.47.2 - 2026-12-17
 
 ### Changed
