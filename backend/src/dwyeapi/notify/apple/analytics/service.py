@@ -240,7 +240,7 @@ class EAnalyticsMonitor:
                     daily = self.ratings is None and application.daily_report_enabled
                     weekly = self.ratings is None and now.weekday() == 0 and not config.focused_reports
                     if daily and config.focused_reports:
-                        row = _DailyApp(app_id, application.name, snapshots[-1])
+                        row = _DailyApp(app_id, application.name, snapshots[-1], previous_day=snapshots[-2])
                         parts = await self._focused_daily([row], target, budget.when())
                         messages.append(AppReport(app_id, application.notification_name or application.name,
                                                   "daily", target, target, parts))
@@ -376,7 +376,9 @@ class EAnalyticsMonitor:
             if days == 1:
                 prior = next((item for item in historical if item.report_date == week_ago), None)
                 snap = snapshots[0] if snapshots else None
-                daily_rows.append(_DailyApp(app_id, app.name, snap, prior, rating))
+                previous_date = target - timedelta(days=1)
+                yesterday = next((item for item in historical if item.report_date == previous_date), None)
+                daily_rows.append(_DailyApp(app_id, app.name, snap, prior, rating, previous_day=yesterday))
                 continue
             lines = ["经营数据暂不可用"]
             if len(snapshots) == days:

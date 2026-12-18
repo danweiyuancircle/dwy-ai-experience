@@ -144,6 +144,7 @@ class _DailyApp(NamedTuple):
     previous_week: AppleBusinessSnapshot | None = None
     rating: str = ""
     history: _AppHistory = _AppHistory()
+    previous_day: AppleBusinessSnapshot | None = None
 
 
 def _duration_detail(counts):
@@ -270,26 +271,53 @@ def _app_report_parts(
     return pages
 
 
+def _daily_traffic(row):
+    current = row.snapshot.metrics if row.snapshot else {}
+    previous = row.previous_day.metrics if row.previous_day else {}
+    for label, keys in (
+        ("曝光次数", ("impressions",)),
+        ("产品页浏览量", ("page_views",)),
+        ("总下载", ("first_downloads", "redownloads")),
+        ("首次下载", ("first_downloads",)),
+        ("重新下载", ("redownloads",)),
+    ):
+        values = [current.get(key, AnalyticsValue()) for key in keys]
+        if not all(_available(value) for value in values):
+            yield f"{label}：暂无数据"
+            continue
+        count = sum(value.value for value in values)
+        prior = [previous.get(key, AnalyticsValue()) for key in keys]
+        change = ""
+        if _same_basis(values + prior):
+            delta = count - sum(value.value for value in prior)
+            change = f"（较前日 {delta:+f}）"
+        yield f"{label}：{count:f}{change}"
+
+
+def _daily_value(snapshot, key):
+    if snapshot is None:
+        return "待更新"
+    value = snapshot.metrics.get(key)
+    if key == "proceeds_usd" and (value is None or value.status == "unavailable"):
+        return "Apple 未提供当日金额"
+    if value is None or not _available(value) or (key.endswith("_usd") and value.currency != "USD"):
+        return "待更新"
+    return _number(value, key)
+
+
 def _focused_daily_parts(end, rows):
     sections = []
     for row, buyouts, has_buyouts, has_subscriptions in rows:
-        metrics = row.snapshot.metrics if row.snapshot else {}
-
-        def display(key):
-            value = metrics.get(key)
-            if value is None or not _available(value) or (key.endswith("_usd") and value.currency != "USD"):
-                return "待更新"
-            return _number(value, key)
-
-        lines = [f"预计收益：{display('proceeds_usd')}"]
+        snap = row.snapshot
+        lines = [f"预计收益：{_daily_value(snap, 'proceeds_usd')}"]
         if has_buyouts:
             lines.append("买断：待更新" if buyouts is None else f"买断：{buyouts} 笔")
         if has_subscriptions:
-            lines.append(f"新增付费订阅：{display('paid_starts')}｜续订：{display('renewals')}")
-        refund = metrics.get("refunds_usd")
+            lines.append(f"新增付费订阅：{_daily_value(snap, 'paid_starts')}｜续订：{_daily_value(snap, 'renewals')}")
+        refund = snap.metrics.get("refunds_usd") if snap else None
         if refund is not None and _available(refund) and refund.value and refund.currency == "USD":
-            lines.append(f"退款：{display('refunds_usd')}")
-        sections.append((row.app_id, row.name, [*lines, *row.rating.splitlines()]))
+            lines.append(f"退款：{_number(refund, 'refunds_usd')}")
+        sections.append((row.app_id, row.name, [*lines, *_daily_traffic(row), *row.rating.splitlines()]))
     header = f"**【Apple 经营日报】**\n统计日：{end}（经营 UTC，买断 PT）"
     return _app_report_parts(header, sections)
 

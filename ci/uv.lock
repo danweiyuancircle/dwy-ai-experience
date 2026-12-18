@@ -468,7 +468,7 @@ requires-dist = [{ name = "dwyeapi", extras = ["dev"], editable = "../backend" }
 
 [[package]]
 name = "dwyeapi"
-version = "0.18.1"
+version = "0.18.2"
 source = { editable = "../backend" }
 dependencies = [
     { name = "bcrypt" },

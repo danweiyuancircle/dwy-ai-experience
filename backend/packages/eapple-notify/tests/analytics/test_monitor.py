@@ -9,7 +9,12 @@ from zoneinfo import ZoneInfo
 import pytest
 
 from dwyeapi.notify.apple.analytics import AppleSalesTotals, PaidUserSummary, SalesHistoryConfig
-from dwyeapi.notify.apple.analytics.models import AnalyticsApp, AnalyticsCollectionError, AppleBusinessSnapshot
+from dwyeapi.notify.apple.analytics.models import (
+    AnalyticsApp,
+    AnalyticsCollectionError,
+    AnalyticsValue,
+    AppleBusinessSnapshot,
+)
 from dwyeapi.notify.apple.analytics.service import EAnalyticsMonitor
 
 
@@ -400,3 +405,47 @@ async def test_focused_daily_uses_one_sales_day_and_weekly_only_ratings():
     parts = await worker.business_report_parts(now, now, day, "weekly", worker.config.apps)
     assert "评分周报" in parts[0] and "买断" not in parts[0]
     assert client.collect_buyouts.await_count == 1
+
+
+async def test_focused_daily_compares_consecutive_utc_days_and_preserves_missing_proceeds():
+    worker, store, _ = monitor()
+    worker.config.focused_reports = True
+    worker.ratings = AsyncMock(return_value="评分")
+    now = datetime.fromisoformat("2026-12-18T09:00:00+08:00")
+    day = date(2026, 12, 16)
+
+    def snapshot(offset, impressions, views, first, again):
+        metrics = {
+            key: {"value": count, "status": "available", "source": source}
+            for key, count, source in (
+                ("impressions", impressions, "App Store Discovery and Engagement Standard"),
+                ("page_views", views, "App Store Discovery and Engagement Standard"),
+                ("first_downloads", first, "App Downloads Standard"),
+                ("redownloads", again, "App Downloads Standard"),
+            )
+        }
+        metrics["proceeds_usd"] = {"status": "unavailable"}
+        return AppleBusinessSnapshot(app_id="123", report_date=day - timedelta(days=offset), metrics=metrics)
+
+    async def report():
+        parts = await worker.business_report_parts(now, now, day, "daily", worker.config.apps)
+        return parts[0]
+
+    today = snapshot(0, 1843, 103, 39, 5)
+    store.load.return_value = [snapshot(7, 1, 1, 1, 1), snapshot(1, 1805, 80, 35, 2), today]
+    body = await report()
+    assert "预计收益：Apple 未提供当日金额" in body
+    assert "曝光次数：1843（较前日 +38）" in body
+    assert "产品页浏览量：103（较前日 +23）" in body
+    assert "总下载：44（较前日 +7）" in body
+    assert "首次下载：39（较前日 +4）" in body
+    assert "重新下载：5（较前日 +3）" in body
+
+    store.load.return_value = [snapshot(7, 1, 1, 1, 1), today]
+    today.metrics.pop("redownloads")
+    today.metrics["proceeds_usd"] = AnalyticsValue(status="available", currency="USD", value=0)
+    body = await report()
+    assert "预计收益：USD 0.00" in body and "较前日" not in body
+    assert "总下载：暂无数据" in body
+    today.metrics["proceeds_usd"] = AnalyticsValue(status="pending")
+    assert "预计收益：待更新" in await report()
