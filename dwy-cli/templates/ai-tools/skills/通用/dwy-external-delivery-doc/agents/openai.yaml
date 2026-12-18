@@ -1,4 +1,0 @@
-interface:
-  display_name: "DWY External Delivery Documentation"
-  short_description: "编写零技术背景的读者也能看懂、照做并确认结果的对外说明"
-  default_prompt: "使用 $dwy-external-delivery-doc，按指定的交付方式编写简洁的对外文档。确保没有技术背景的读者也能看懂，需要操作时能从入口一步步做到最后并判断是否成功。"

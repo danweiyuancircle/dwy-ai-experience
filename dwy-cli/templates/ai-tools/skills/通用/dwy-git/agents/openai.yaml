@@ -1,0 +1,4 @@
+interface:
+  display_name: "dwy-git"
+  short_description: "审查 Git 提交，核实主干合入、分支同步和工作树遗留"
+  default_prompt: "使用 $dwy-git 检查当前工作区和主干合入情况，列出提交遗漏和可清理分支。仅在明确授权时执行提交或推送。"

@@ -55,7 +55,7 @@ Changelog 检查只读取暂存区。新增或修改的二级版本标题及其�
 
 「部署」Tab 包含 Docker 工程规范、部署优先、镜像源和部署巡检。
 
-Android Skills 分为 `Android 通用`（通用开发、架构）、`Android Support`（仅 Support 约束、Java、XML）、`AndroidX`（仅 AndroidX 约束、Java、Kotlin、XML）和 `Android Compose`（Compose、Kotlin）。每个 Skill 可单独勾选。长期维护的项目按其依赖体系选用 `dwy-android-support-only` 或 `dwy-androidx-only`。仅选语言或 XML 时，AI 根据目标模块的依赖与源码判断。同一 Skill 出现在多个分类时共用勾选状态，`a` 改变共享项的状态会同时反映到其它分类，同步时只安装一份。
+Android Skills 分为 `Android 通用`（通用开发、架构）、`Android Support`（仅 Support 约束、Java、XML）、`AndroidX`（仅 AndroidX 约束、Java、Kotlin、XML）和 `Android Compose`（Compose、Kotlin）。每个 Skill 可单独勾选。长期维护的项目按其依赖体系选用 `dwy-android-support` 或 `dwy-androidx`。仅选语言或 XML 时，AI 根据目标模块的依赖与源码判断。同一 Skill 出现在多个分类时共用勾选状态，`a` 改变共享项的状态会同时反映到其它分类，同步时只安装一份。
 
 同步前检查 GitHub `develop` 模板，首次获取可能需要等待。确认前只更新本地模板缓存，不改项目配置、全局配置或已安装共享 Skills；写入目标、迁移、刷新和清理均在确认后执行。
 
@@ -74,9 +74,56 @@ Skills 副本集中在用户目录的 `.dwy/skills`，项目和全局通过目�
 
 推荐按项目选择语言开发、架构、平台或 API Skill，再选择实际使用的基础库 Skill。版本索引只适用于标明的包版本；依赖范围不代表已安装版本，具体接口以项目安装源码及匹配版本为准。
 
-沿用现有做法的常规开发、修复、重构和补测试默认直接处理。首次接入技术能力、升级或迁移 API、遇到影响实现的技术疑问、现有方案不足，或用户要求查找工具时，使用 `dwy-technology-selection` 核实相关部分。技术栈或开源库选型咨询、新增或升级运行时依赖、选择基础镜像、核查开源许可也使用该 Skill。
+沿用现有做法的常规开发、修复、重构和补测试默认直接处理。首次接入技术能力、升级或迁移 API、遇到影响实现的技术疑问、现有方案不足，或用户要求查找工具时，使用 `dwy-tech` 核实相关部分。技术栈或开源库选型咨询、新增或升级运行时依赖、选择基础镜像、核查开源许可也使用该 Skill。
 
 触发不代表必须重新搜索：本轮已核实且覆盖当前能力的来源、版本、权限和限制直接复用；历史记录先核对本次适配，缺少或已变化的部分再检索。找到新工具后，先展示来源、版本、安装范围及风险，用户明确确认后才安装；非官方候选还须核实开源、广泛使用和安装来源，证据不足不安装。新增 Skill 在 `dwy sync` 中选择启用；`dwy refresh` 只刷新已有启用项，共享库中有副本不代表项目或全局已启用。触发规则由模型判断执行，同步测试通过不代表实际会话一定触发。
+
+## 短名称与按需发现
+
+先升级到支持本轮名称映射的 CLI，再用 `dwy refresh` 迁移全局和当前项目已启用的名称。旧版 CLI 可能把改名的入口当作退役项清理。其他项目在各自目录刷新。手动调用和自定义规则按[名称对照表](#skill-名称迁移)更新。曾在镜像源 Skill 目录自定义 `preference.json` 的用户，刷新前先保存文件，按需迁到新目录。
+
+开发用 `dwy-dev` 评估任务依赖和并行收益，主代理负责集成验收。测试、调试、安全、性能和生产运行分别按需选用 `dwy-test`、`dwy-debug`、`dwy-security`、`dwy-performance`、`dwy-ops`。新增项通过 `dwy sync` 主动启用。
+
+每个 Skill 在自己的正文或配套资料里维护所需的第三方引用。执行任务时，AI 优先复用已有入口，缺少时从该 Skill 指明的来源安装所需单项，确认可发现并读取后再用。平台官方 Skill 由对应平台规范按实际 SDK 和环境查找。同步命令不下载第三方依赖，团队工具清单和个人收藏均无需登记这些引用。
+
+### Skill 名称迁移
+
+32 个公开 Skill 简化名称。先升级至支持本轮映射的 CLI，再刷新已启用项。手动调用和外部规则需改用下表新名。隐藏的产品规划流程保持原名。
+
+| 原名称 | 新名称 |
+|---|---|
+| `dwy-product-principles` | `dwy-product` |
+| `dwy-requirements-analysis` | `dwy-requirements` |
+| `dwy-release-planning` | `dwy-roadmap` |
+| `dwy-task-management` | `dwy-task` |
+| `dwy-technology-selection` | `dwy-tech` |
+| `dwy-product-ui-guidelines` | `dwy-ui` |
+| `dwy-development-workflow` | `dwy-dev` |
+| `dwy-project-audit` | `dwy-audit` |
+| `dwy-project-architecture-overview` | `dwy-project-map` |
+| `dwy-project-key-note` | `dwy-notes` |
+| `dwy-external-delivery-doc` | `dwy-docs` |
+| `dwy-client-stability` | `dwy-stability` |
+| `dwy-logging-guidelines` | `dwy-logging` |
+| `dwy-git-commit` | `dwy-git` |
+| `dwy-github-action-publish` | `dwy-github-actions` |
+| `dwy-ios-app-store-release` | `dwy-app-store` |
+| `dwy-deploy-first` | `dwy-deploy` |
+| `dwy-mirror-source` | `dwy-mirrors` |
+| `dwy-apifox-update` | `dwy-apifox` |
+| `dwy-android-development` | `dwy-android` |
+| `dwy-android-support-only` | `dwy-android-support` |
+| `dwy-androidx-only` | `dwy-androidx` |
+| `dwy-ios-development` | `dwy-ios` |
+| `dwy-macos-development` | `dwy-macos` |
+| `dwy-swift-development` | `dwy-swift` |
+| `dwy-apple-local-debug` | `dwy-apple-debug` |
+| `dwy-flutter-development` | `dwy-flutter` |
+| `dwy-dart-development` | `dwy-dart` |
+| `dwy-harmony-development` | `dwy-harmony` |
+| `dwy-python-development` | `dwy-python` |
+| `dwy-python-fastapi` | `dwy-fastapi` |
+| `dwy-vue-development` | `dwy-vue` |
 
 ## 远端模板与共享 Skills 更新
 

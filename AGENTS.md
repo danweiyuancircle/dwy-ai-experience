@@ -169,7 +169,7 @@ Never skip tests for base-library changes. Never let `TEST_CASES.md` drift from 
 
 - iOS/macOS 共用的 AppleAppKit 默认发布 `MAJOR.MINOR.PATCH` 正式版本（如 `0.8.2`、`0.8.3`）；只有用户主动明确要求时才发布 beta、alpha、rc 等预发布版本。按变更兼容性递增版本，保留历史预发布标签和记录。
 - AppleAppKit 每次变更版本、更新 `apple/CHANGELOG.md`、创建或发布新语义化 tag 前，必须以本次版本和上一发布 tag 的实际差异检查 `dwy-cli/templates/ai-tools/skills/Apple/dwy-apple-appkit/SKILL.md` 及其引用资料是否需要更新；iOS、macOS 任一侧变化都适用。
-- 检查公开产品/API、调用方式、初始化和生命周期、权限/配置、最低系统及工具链、废弃/迁移说明、示例和文档路径。消费规则受影响时，同步检查相应 `dwy-ios-development`、`dwy-macos-development`、`dwy-swift-development` 引用资料。
+- 检查公开产品/API、调用方式、初始化和生命周期、权限/配置、最低系统及工具链、废弃/迁移说明、示例和文档路径。消费规则受影响时，同步检查相应 `dwy-ios`、`dwy-macos`、`dwy-swift` 引用资料。
 - 需要更新时，必须在打 tag 前提交对应 Skill 源文件和资料；无需更新时也必须在本次 Changelog 版本条目记录“Skill 同步检查：无需更新”及具体依据。需要更新则记录实际更新路径，不为凑记录强改 Skill。
 - 复用已存在 tag 时核对其代码与 Skill 检查记录，不重写标签。该检查不授权自动发布、推送或修改用户全局已安装 Skills。
 
@@ -208,4 +208,4 @@ See `CLAUDE.md` for full build/test/release details, design system references, a
 
 ## Flutter 开发
 
-`flutter/` 工作区另遵循 `flutter/AGENTS.md`。团队 Skills 位于 `dwy-cli/templates/ai-tools/skills/Flutter/`：Dart 代码使用 `dwy-dart-development`，分层与抽取使用 `dwy-flutter-architecture`，Widget 与平台使用 `dwy-flutter-development`，自有基础包使用 `dwy-flutter-appkit`。配合匹配的 Flutter/Dart 官方 Skill；本工作区工具链基线见 `flutter/docs/development-baseline.md`。使用官方 CLI 或已核实官方 MCP 验证，不能用静态文件检查代替运行结果。
+`flutter/` 工作区另遵循 `flutter/AGENTS.md`。团队 Skills 位于 `dwy-cli/templates/ai-tools/skills/Flutter/`：Dart 代码使用 `dwy-dart`，分层与抽取使用 `dwy-flutter-architecture`，Widget 与平台使用 `dwy-flutter`，自有基础包使用 `dwy-flutter-appkit`。配合匹配的 Flutter/Dart 官方 Skill；本工作区工具链基线见 `flutter/docs/development-baseline.md`。使用官方 CLI 或已核实官方 MCP 验证，不能用静态文件检查代替运行结果。

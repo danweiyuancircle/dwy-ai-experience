@@ -12,7 +12,7 @@
 
 > **跨 skill 联动**:本节发现的镜像版本/镜像源问题,只**报告**不修复。具体修复路径:
 > - 镜像 tag 不固定 / `:latest` / 浮动 tag → 引导用户跑 `/dwy-docker`（当次列出 tag 再固定，N-1 只是偏好）
-> - daemon 未配 registry-mirrors / 容器用境外 registry → 引导用户跑 `/dwy-mirror-source`（当次探测后取延迟最低的源）
+> - daemon 未配 registry-mirrors / 容器用境外 registry → 引导用户跑 `/dwy-mirrors`（当次探测后取延迟最低的源）
 
 | 检查项 | 期望值 | 严重级 |
 |--------|--------|--------|

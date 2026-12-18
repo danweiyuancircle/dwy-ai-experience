@@ -6,7 +6,7 @@ import { scanSkills } from '../src/sync.js'
 
 test('仅按用户明确要求管理项目本地关键笔记', async () => {
   const source = path.resolve('templates/ai-tools')
-  const skill = (await scanSkills(source)).find(item => item.name === 'dwy-project-key-note')
+  const skill = (await scanSkills(source)).find(item => item.name === 'dwy-notes')
   assert.ok(skill)
   const content = await fs.readFile(path.join(skill.sourcePath, 'SKILL.md'), 'utf8')
   const baseline = await fs.readFile(path.join(source, 'AGENTS.md'), 'utf8')

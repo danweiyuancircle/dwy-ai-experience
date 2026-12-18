@@ -1,12 +1,12 @@
 # Flutter 工作区开发约束
 
-本目录遵循仓库根规则，团队规范真源位于 `dwy-cli/templates/ai-tools/skills/Flutter/`。Dart 代码使用 `dwy-dart-development`，分层与抽取使用 `dwy-flutter-architecture`，Widget 与平台使用 `dwy-flutter-development`，消费自有包使用 `dwy-flutter-appkit`；按任务组合，不要求每次全读。修改规范应同步核对本入口，不复制完整 Skill。
+本目录遵循仓库根规则，团队规范真源位于 `dwy-cli/templates/ai-tools/skills/Flutter/`。Dart 代码使用 `dwy-dart`，分层与抽取使用 `dwy-flutter-architecture`，Widget 与平台使用 `dwy-flutter`，消费自有包使用 `dwy-flutter-appkit`；按任务组合，不要求每次全读。修改规范应同步核对本入口，不复制完整 Skill。
 
 ## 必须使用官方 Skills 与 CLI
 
 - 开发前必须核对四项：匹配官方 Skill、当前已连接 MCP、实际 CLI 路径/版本及 SDK/目标平台。Flutter iOS/Android 宿主须同时核对原生工具链；本轮证据未变可复用，不能只读 Skill 就跳过环境适配。
 
-- 每项 Flutter 开发先读取并使用匹配的 `flutter/agent-plugins` 官方 Skill；纯 Dart 子任务同时使用 `dart-lang/skills` 的匹配 Skill。先读团队 Skill 的 `references/dwy-flutter-tooling.md` 选择入口，不能只读本地规范就宣称已使用官方 Skill。
+- 每项 Flutter 开发按团队 Skill 的 `references/dwy-flutter-tooling.md` 核对当前 SDK 和任务所需能力，纯 Dart 子任务同时检查 Dart 官方能力。缺少匹配的官方 Skill 时从官方来源安装并验证，实际读取后使用。没有适用项时查对应版本官方文档并保留实际验证要求。
 - 可以读取已安装官方副本或官方仓库的 `SKILL.md` 及必要引用，不擅自安装整套插件、MCP 或全局工具。来源不可用时报告缺口。
 - 任务记录注明官方 Skill 来源、采用的工作流、实际命令及未完成项。匹配的官方示例不覆盖用户已选底座和安装授权。
 - 创建宿主、分析、格式化、测试、运行、构建使用官方 Flutter/Dart CLI 或已核实的官方 MCP；不手拼原生工程冒充 CLI 生成，不手写代码生成产物。

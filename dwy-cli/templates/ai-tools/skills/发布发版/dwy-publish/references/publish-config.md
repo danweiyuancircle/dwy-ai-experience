@@ -61,6 +61,6 @@
 
 PyPI / npm 且未配置 GA 时，**主动推荐 `github-action-oidc`**（OIDC Trusted Publishing，无长期静态凭据）：
 
-- 给 workflow 模板：见 `../dwy-github-action-publish`（Python wheel / 纯包 OIDC）。
+- 给 workflow 模板：见 `../dwy-github-actions`（Python wheel / 纯包 OIDC）。
 - 给 Trusted Publisher 网页配置步骤：PyPI/npmjs 后台绑定 repo + workflow 文件名 + environment。
 - 按仓库要求通过 GitHub Actions OIDC 发布，不使用本地命令或长期静态发布凭据。

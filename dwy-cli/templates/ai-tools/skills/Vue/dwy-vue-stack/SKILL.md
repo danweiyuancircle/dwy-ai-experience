@@ -15,4 +15,4 @@ description: 当项目规则或用户明确选用 DWY 团队 Vue 技术栈时使
 - [Pinia](references/dwy-vue-pinia.md)适用于采用团队 Pinia 约定的项目。
 - [Vitest 测试](references/dwy-vue-testing.md)适用于采用团队 Vitest、Vue Test Utils 和 happy-dom 约定的项目。
 
-保留既有项目的版本下限和已选依赖，迁移按任务要求执行。通用 Vue 开发使用 `dwy-vue-development`，模块边界使用 `dwy-vue-architecture`，DWY 基础包接入和复用使用 `dwy-vue-appkit`。
+保留既有项目的版本下限和已选依赖，迁移按任务要求执行。通用 Vue 开发使用 `dwy-vue`，模块边界使用 `dwy-vue-architecture`，DWY 基础包接入和复用使用 `dwy-vue-appkit`。

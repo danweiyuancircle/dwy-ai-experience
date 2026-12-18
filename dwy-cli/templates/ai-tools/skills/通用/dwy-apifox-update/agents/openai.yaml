@@ -1,4 +1,0 @@
-interface:
-  display_name: "dwy-apifox-update"
-  short_description: "同步 Apifox 主干接口、递增文档版本并回读核对变更记录"
-  default_prompt: "使用 $dwy-apifox-update 同步当前项目接口到 Apifox main，更新版本和变更记录，回读核对接口、模型与文档。"

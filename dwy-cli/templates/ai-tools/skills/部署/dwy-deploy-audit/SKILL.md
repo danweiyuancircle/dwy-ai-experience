@@ -465,7 +465,7 @@ bash {scripts}/check_db.sh <target> [ssh_opts...]
 根据本次失败项归纳的可执行后续动作:
 
 - 镜像版本不固定 (4.6) → 跑 `/dwy-docker`，按当次 tag 列表固定；N-1 只是偏好
-- daemon 未配 registry-mirrors，或只是名单里有某个国内域名 (4.6) → 跑 `/dwy-mirror-source`。名单里有源不算通过。当次测延迟和内容。私有库不参加公网竞速
+- daemon 未配 registry-mirrors，或只是名单里有某个国内域名 (4.6) → 跑 `/dwy-mirrors`。名单里有源不算通过。当次测延迟和内容。私有库不参加公网竞速
 - 容器无内存硬限，或硬限低于实测占用 (4.10) → 按这次的 `docker stats` 和日志增速改 `mem_limit` / `maxmemory` / `log-opts`，不套用先验表数字
 - ...
 

@@ -15,7 +15,7 @@
 
 按缓存 method 分流：
 - `ohpm` → 用项目实际的 ohpm 发布命令（中心仓 / 私有源）
-- `github-action` → 引 `../dwy-github-action-publish`（先过通用检查）
+- `github-action` → 引 `../dwy-github-actions`（先过通用检查）
 - `local` → 缓存的本地构建/发布命令
 
 ## changelog / tag / 安全检查 / 监控

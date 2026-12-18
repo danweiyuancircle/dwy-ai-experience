@@ -64,7 +64,7 @@ EUI 4.0.0 是统一发包的起点。先按[版本索引](references/version-res
 
 采用 DWY 管理后台方案的项目，按 [基础包复用约定](references/dwy-vue-base-lib.md)使用 EAdmin 装配后台，使用 EUI 实现已有基础控件。其他场景按任务选读。组合使用时核对 EUI 的 peerDependencies、公开子入口、样式和根 Provider。产品路由、账户策略、权限与业务状态仍归宿主。
 
-通用 Vue 开发使用 `dwy-vue-development`，团队构建和样式约定使用 `dwy-vue-stack`，分层使用 `dwy-vue-architecture`。
+通用 Vue 开发使用 `dwy-vue`，团队构建和样式约定使用 `dwy-vue-stack`，分层使用 `dwy-vue-architecture`。
 
 ## 后续迭代
 

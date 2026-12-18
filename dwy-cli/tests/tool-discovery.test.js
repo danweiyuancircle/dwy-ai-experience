@@ -6,14 +6,26 @@ import path from 'node:path'
 import { scanSkills } from '../src/sync.js'
 import { syncAll } from '../src/sync-all.js'
 
+test('公开和隐藏 Skill 共用唯一入口，专项约束随模板分发', async () => {
+  const skills = await scanSkills(path.resolve('templates/ai-tools'))
+  const names = new Set(skills.map(skill => skill.name))
+  assert.equal(names.size, skills.length)
+  for (const name of ['dwy-tech', 'dwy-dev', 'dwy-test', 'dwy-debug', 'dwy-security', 'dwy-performance', 'dwy-ops']) {
+    const skill = skills.find(item => item.name === name)
+    assert.equal(skill?.category, '通用', name)
+    const content = await fs.readFile(path.join(skill.sourcePath, 'SKILL.md'), 'utf8')
+    assert.ok(content.split('\n').includes('name: ' + name), name)
+  }
+})
+
 test('工具发现 Skill 可被分类发现并通过已有同步流程完整安装到各 CLI', async t => {
   const sourceDir = path.resolve('templates/ai-tools')
   const skills = await scanSkills(sourceDir)
   assert.ok(!skills.some(item => item.name === 'dwy-open-source-selection'))
-  const skill = skills.find(item => item.name === 'dwy-technology-selection')
+  const skill = skills.find(item => item.name === 'dwy-tech')
   assert.ok(skill, '新增 Skill 必须能被 CLI 发现')
   assert.equal(skill.category, '通用')
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'dwy-technology-selection-'))
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'dwy-tech-'))
   t.after(() => fs.remove(root))
   const homeDir = path.join(root, 'home'), projectDir = path.join(root, 'project')
   const codexHome = path.join(homeDir, '.codex')

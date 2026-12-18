@@ -56,4 +56,4 @@ Apple 官方 MCP 来源已核实为 Apple 文档 `Giving external agents access 
 
 ## 复用与后续
 
-沿用现有 `dwy-flutter-development` 和 CLI 自动扫描分发，不增加第二份竞争 Skill、不复制整套官方插件到模板、不改 Skills 启用选择。未来通过现有 dwy 同步流程接入；本次未提交、推送或发布。
+沿用现有 `dwy-flutter` 和 CLI 自动扫描分发，不增加第二份竞争 Skill、不复制整套官方插件到模板、不改 Skills 启用选择。未来通过现有 dwy 同步流程接入；本次未提交、推送或发布。

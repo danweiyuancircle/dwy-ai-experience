@@ -95,7 +95,7 @@ export function buildHelpText(version) {
     'dwy sync 确认前不改项目／全局配置或已安装共享内容；确认后才同步配置，并刷新所选共享 Skills。',
     '由有效全局入口提供的 Skills 不借项目同步改写；全部模板副本用 dwy refresh 更新。',
     'sync / migrate 脚本接口仍须显式指定范围。',
-    '产品流程只声明外部 Skill 依赖，由 AI 按需检查和处理；模板 Skills 不经 dwy sync 下载外部依赖。',
+    '各 Skill 自行声明第三方引用，由 AI 在使用时补装缺失项；dwy sync 不下载外部依赖。',
     '第三方 Skills / Plugins 用 dwy skills 维护全局收藏（~/.dwy/skills-catalog），安装走 npx skills / claude plugin / codex plugin。',
     '换机：dwy skills catalog export/import 后执行 dwy skills install --all；dwy 模板 Skills 仍用 dwy sync。',
     '旧真实目录备份到同步根的 .dwy/skill-backups；个人 Skills、Rules、Hooks 不参与 migrate。',

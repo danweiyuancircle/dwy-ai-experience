@@ -1,0 +1,6 @@
+interface:
+  display_name: "dwy-task"
+  short_description: "手动记录待办、分析整批问题、规划版本或继续已确认的开发任务"
+  default_prompt: "使用 $dwy-task，先确认我要记录、查看、分析、规划还是执行任务。未指定动作时不要开工。"
+policy:
+  allow_implicit_invocation: false

@@ -1,0 +1,6 @@
+interface:
+  display_name: "dwy-audit"
+  short_description: "并行审计代码与架构，按影响列出缺陷、证据和修复建议"
+  default_prompt: "使用 $dwy-audit 组织只读子代理并行审计当前项目，覆盖六项检查，复核并汇总全部问题、回流建议和未覆盖范围。"
+policy:
+  allow_implicit_invocation: false

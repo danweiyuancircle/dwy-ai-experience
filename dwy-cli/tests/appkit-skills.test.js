@@ -13,7 +13,7 @@ const retired = ['dwy-eapi', 'dwy-auth', 'dwy-payment', 'dwy-notify', 'dwy-webho
   'dwy-email-notify', 'dwy-wechatpay-notify', 'dwy-device-fingerprint', 'dwy-eui', 'dwy-ekit', 'dwy-admin-kit', 'dwy-auth-web']
 
 test('项目审计与开发评审均按实际接入的基础库检查单处绕用', async () => {
-  for (const [skill, guide] of [['dwy-project-audit', 'applicable-checks'], ['dwy-development-workflow', 'review-guide']]) {
+  for (const [skill, guide] of [['dwy-audit', 'applicable-checks'], ['dwy-dev', 'review-guide']]) {
     const root = path.join(source, 'skills/通用', skill)
     const entry = await fs.readFile(path.join(root, 'SKILL.md'), 'utf8')
     assert.ok(entry.includes(`references/${guide}.md`))
@@ -32,9 +32,9 @@ test('项目审计与开发评审均按实际接入的基础库检查单处绕�
 })
 
 test('任务管理按通用 Skill 分发，Codex 安装后仅允许显式调用', async t => {
-  const skill = (await scanSkills(source)).find(item => item.name === 'dwy-task-management')
+  const skill = (await scanSkills(source)).find(item => item.name === 'dwy-task')
   assert.equal(skill?.category, '通用')
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'dwy-task-management-'))
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'dwy-task-'))
   t.after(() => fs.rm(root, { recursive: true, force: true }))
   const projectDir = path.join(root, 'project')
   await copySkillsToProjectPlatforms({ projectDir, homeDir: path.join(root, 'home'), platforms: ['codex'], skills: [skill] })
@@ -42,7 +42,7 @@ test('任务管理按通用 Skill 分发，Codex 安装后仅允许显式调用'
   const policy = await fs.readFile(path.join(installed, 'agents/openai.yaml'), 'utf8')
   assert.match(policy, /^policy:\n  allow_implicit_invocation: false$/m)
   const entry = await fs.readFile(path.join(installed, 'SKILL.md'), 'utf8')
-  assert.match(entry, /dwy-development-workflow/)
+  assert.match(entry, /dwy-dev/)
   assert.match(entry, /默认手动模式/)
   assert.match(entry, /常规需求、重构、性能优化.*用户确认/)
   assert.match(entry, /自动模式.*自主决策.*无需逐项确认/)
@@ -58,12 +58,12 @@ test('任务管理按通用 Skill 分发，Codex 安装后仅允许显式调用'
 
 test('项目审计按范围并行，开发评审覆盖相同的风险检查', async () => {
   const read = file => fs.readFile(path.join(source, 'skills/通用', file), 'utf8')
-  const audit = await read('dwy-project-audit/SKILL.md')
+  const audit = await read('dwy-audit/SKILL.md')
   for (const check of ['只读子代理', '并行', '禁止递归', '串行', '入口 × 六项检查', '复核', '去重', '未覆盖']) {
     assert.ok(audit.includes(check), check)
   }
-  assert.match(await read('dwy-project-audit/agents/openai.yaml'), /allow_implicit_invocation: false/)
-  for (const file of ['dwy-project-audit/references/architecture.md', 'dwy-development-workflow/references/review-guide.md']) {
+  assert.match(await read('dwy-audit/agents/openai.yaml'), /allow_implicit_invocation: false/)
+  for (const file of ['dwy-audit/references/architecture.md', 'dwy-dev/references/review-guide.md']) {
     const guide = await read(file)
     for (const check of ['越权', '性能', '兼容分支', '回流', '待验证']) {
       assert.ok(guide.includes(check), file + ' 缺少 ' + check)
@@ -81,11 +81,11 @@ test('E 系列 UI 约束覆盖页面、业务组件及基础组件', async () =>
 })
 
 test('Vue 开发入口指向现有能力，后台与认证场景可定位到包和公开组件', async () => {
-  const read = name => fs.readFile(path.join(source, 'skills/Vue', 'dwy-vue-' + name, 'SKILL.md'), 'utf8')
-  for (const name of ['stack', 'architecture', 'development']) {
+  const read = name => fs.readFile(path.join(source, 'skills/Vue', name, 'SKILL.md'), 'utf8')
+  for (const name of ['dwy-vue-stack', 'dwy-vue-architecture', 'dwy-vue']) {
     assert.match(await read(name), /dwy-vue-appkit/)
   }
-  const guide = await read('appkit')
+  const guide = await read('dwy-vue-appkit')
   for (const entry of ['@dwydev/eui', '@dwydev/eui/kit', '@dwydev/eui/admin/components', '@dwydev/eui/auth',
     'EListToolbar', 'EPageTable', 'EAccountSummary', 'ESettingsRow', 'EAdminLogin']) {
     assert.ok(guide.includes(entry), entry)

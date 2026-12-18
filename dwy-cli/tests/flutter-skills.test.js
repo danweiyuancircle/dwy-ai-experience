@@ -8,7 +8,7 @@ import { scanSkills } from '../src/sync.js'
 import { copySkillsToProjectPlatforms } from '../src/sync-global-skills.js'
 
 const source = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../templates/ai-tools')
-const names = ['dwy-dart-development', 'dwy-flutter-architecture', 'dwy-flutter-development', 'dwy-flutter-appkit']
+const names = ['dwy-dart', 'dwy-flutter-architecture', 'dwy-flutter', 'dwy-flutter-appkit']
 
 test('Flutter 四个职责入口可发现，随同步安装后本地引用仍可访问', async t => {
   const skills = (await scanSkills(source)).filter(skill => names.includes(skill.name))
@@ -32,7 +32,7 @@ test('Flutter 四个职责入口可发现，随同步安装后本地引用仍可
     await copySkillsToProjectPlatforms({ projectDir, homeDir: path.join(root, 'home'), platforms: ['codex'], skills: [skill] })
     const installed = path.join(projectDir, '.agents/skills', skill.name)
     await checkReferences(installed)
-    if (skill.name === 'dwy-flutter-appkit' || skill.name === 'dwy-flutter-development') {
+    if (skill.name === 'dwy-flutter-appkit' || skill.name === 'dwy-flutter') {
       const entry = await fs.readFile(path.join(installed, 'SKILL.md'), 'utf8')
       assert.match(entry, /`cupertino_ui`/)
       assert.doesNotMatch(entry, /`material_ui`|Material 3/)

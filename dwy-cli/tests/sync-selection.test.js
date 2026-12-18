@@ -28,16 +28,17 @@ test('分类 Tab 覆盖所有条目，同分类归组并按名称排序，不展
 })
 
 const androidSkills = [
-  ...['architecture', 'compose', 'development', 'java', 'kotlin', 'support-only', 'xml'].map(name => `dwy-android-${name}`),
-  'dwy-androidx-only',
+  'dwy-android',
+  ...['architecture', 'compose', 'java', 'kotlin', 'support', 'xml'].map(name => `dwy-android-${name}`),
+  'dwy-androidx',
 ].map(name => ({ name, category: 'Android' }))
 
 test('Android 使用四个 Tab 展示独立 Skill，其他 Android 条目归入通用', () => {
   const tabs = sync.buildCategoryTabs([...androidSkills, { name: 'other-android', category: 'Android' }], 'skills')
   assert.deepEqual(tabs.map(tab => [tab.label, tab.options.map(option => option.value)]), [
-    ['Android 通用', ['dwy-android-architecture', 'dwy-android-development', 'other-android']],
-    ['Android Support', ['dwy-android-java', 'dwy-android-support-only', 'dwy-android-xml']],
-    ['AndroidX', ['dwy-android-java', 'dwy-android-kotlin', 'dwy-android-xml', 'dwy-androidx-only']],
+    ['Android 通用', ['dwy-android', 'dwy-android-architecture', 'other-android']],
+    ['Android Support', ['dwy-android-java', 'dwy-android-support', 'dwy-android-xml']],
+    ['AndroidX', ['dwy-android-java', 'dwy-android-kotlin', 'dwy-android-xml', 'dwy-androidx']],
     ['Android Compose', ['dwy-android-compose', 'dwy-android-kotlin']],
   ])
   assert.equal(sync.buildCategoryTabs(androidSkills, 'rules')[0].label, 'Android')
@@ -156,7 +157,7 @@ test('Android 跨 Tab 勾选只同步一份 Skill，刷新后仍保留已启用�
   const { result } = await runSelection(t, { skills }, { skills: ['dwy-android-java'] }, [
     { label: 'Skills', keys: `${right} ${right}a\u001b[D a\r` },
   ], { skillsOnly: true })
-  const expected = ['dwy-android-compose', 'dwy-android-java', 'dwy-android-kotlin', 'dwy-android-xml', 'dwy-androidx-only']
+  const expected = ['dwy-android-compose', 'dwy-android-java', 'dwy-android-kotlin', 'dwy-android-xml', 'dwy-androidx']
   assert.deepEqual(result.skills.map(skill => skill.name), expected)
   const opts = { sourceDir, projectDir, homeDir, codexHome: path.join(homeDir, '.codex') }
   await syncAll({ ...opts, scope: 'project', selectedPlatforms: ['codex'], contentTypes: ['skills'], confirmed: true, selected: result })
@@ -166,7 +167,7 @@ test('Android 跨 Tab 勾选只同步一份 Skill，刷新后仍保留已启用�
   await refreshAll(opts)
   assert.deepEqual((await fs.readdir(installed)).sort(), expected)
   assert.match(await fs.readFile(path.join(installed, 'dwy-android-xml/SKILL.md'), 'utf8'), /验证刷新结果/)
-  const support = skills.find(skill => skill.name === 'dwy-android-support-only')
+  const support = skills.find(skill => skill.name === 'dwy-android-support')
   await syncAll({ ...opts, scope: 'project', selectedPlatforms: ['codex'], contentTypes: ['skills'], confirmed: true, selected: { skills: [support] } })
   assert.deepEqual(await fs.readdir(installed), [support.name])
   assert.match(await fs.readFile(path.join(installed, support.name, 'references/support-compatibility.md'), 'utf8'), /android\.useAndroidX=false/)
@@ -191,7 +192,7 @@ test('旧托管规则在确认后清理，不自动选择替代 Skill', async t 
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'dwy-legacy-rule-ui-'))
   t.after(() => fs.remove(root))
   const sourceDir = path.join(root, 'templates'), projectDir = path.join(root, 'project'), homeDir = path.join(root, 'home')
-  await fs.outputFile(path.join(sourceDir, 'skills/Android/dwy-android-development/SKILL.md'), '---\nname: dwy-android-development\ndescription: test\n---\n# Android')
+  await fs.outputFile(path.join(sourceDir, 'skills/Android/dwy-android/SKILL.md'), '---\nname: dwy-android\ndescription: test\n---\n# Android')
   const agents = path.join(projectDir, 'AGENTS.md')
   await fs.outputFile(agents, '# 用户内容\n\n<!-- DWY-RULES:START 由 dwy 交互式同步生成，请勿手动编辑此区块 -->\n\n<!-- dwy-rule: dwy-android-core.md -->\n\n# 原有规范\n\n<!-- DWY-RULES:END -->\n')
   const { transcript } = await runProgram(t, `
@@ -199,8 +200,8 @@ test('旧托管规则在确认后清理，不自动选择替代 Skill', async t 
     await runDwy(${JSON.stringify({ sourceDir, projectDir, homeDir, scope: 'project', confirmed: true })}); console.log('RESULT:{}');
   `, [{ label: 'Skills', keys: '\r' }, { message: '选择要同步的平台', keys: '\r' }])
   assert.doesNotMatch(transcript, /选择 Rules/)
-  assert.match(transcript, /dwy-android-development/)
-  assert.equal(await fs.pathExists(path.join(projectDir, '.agents/skills/dwy-android-development/SKILL.md')), false)
+  assert.match(transcript, /dwy-android/)
+  assert.equal(await fs.pathExists(path.join(projectDir, '.agents/skills/dwy-android/SKILL.md')), false)
   const content = await fs.readFile(agents, 'utf8')
   assert.match(content, /用户内容/)
   assert.doesNotMatch(content, /原有规范/)

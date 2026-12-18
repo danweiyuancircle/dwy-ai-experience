@@ -45,7 +45,7 @@ if (ios) {
     ['DESIGN_CONFIGURATION'], ['DESIGN_TOKENS'], ['DESIGN_SYSTEMS'], ['MOTION'],
     ['LAYERING'], ['ARCHITECTURE'], ['Permissions'], ['SYNC_CORE'], ['ICLOUD_SYNC_INTEGRATION']
   ]) add('guides', `apple/Docs/${file}.md`, title)
-  add('guides', 'dwy-cli/templates/ai-tools/skills/Apple/dwy-macos-development/references/presentations.md')
+  add('guides', 'dwy-cli/templates/ai-tools/skills/Apple/dwy-macos/references/presentations.md')
   add('guides', 'apple/Sources/macOS/emac-playground/README.md', '嵌入 macOS Playground')
   for (const name of ['MacControls', 'MacGoogleAuth', 'OfflineSync', 'Permissions', 'Motion']) {
     add('examples', `apple/Examples/${name}/README.md`)

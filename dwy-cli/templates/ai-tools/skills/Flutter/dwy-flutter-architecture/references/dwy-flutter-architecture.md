@@ -13,7 +13,7 @@
 
 ## 与官方架构的关系
 
-先读取官方 [flutter-apply-architecture-best-practices](https://github.com/flutter/agent-plugins/blob/main/skills/flutter-apply-architecture-best-practices/SKILL.md)。官方的 View/ViewModel、Repository/Service 描述对象职责；DWY 四层描述代码归属，两者不是竞争的目录模板。参考 [Flutter 官方架构指南](https://docs.flutter.dev/app-architecture/guide)。
+官方的 View/ViewModel、Repository/Service 描述对象职责；DWY 四层描述代码归属，两者不是竞争的目录模板。参考 [Flutter 官方架构指南](https://docs.flutter.dev/app-architecture/guide)。
 
 - 页面及其状态归 Feature；被多 Feature 使用的产品 Repository 归 BizFoundation。
 - 业务依赖接口/基础能力，不依赖 BuildContext、Widget、主题和应用路由。

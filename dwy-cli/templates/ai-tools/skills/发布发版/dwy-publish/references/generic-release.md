@@ -14,8 +14,8 @@
 - 探测不到→问用户→缓存
 
 按缓存 method 分流：
-- `github-action-oidc` → **PyPI/npm 首选**，引 `../dwy-github-action-publish`（OIDC + Trusted Publisher）
-- `github-action` → Cython wheel / Electron / 镜像，引 `../dwy-github-action-publish`
+- `github-action-oidc` → **PyPI/npm 首选**，引 `../dwy-github-actions`（OIDC + Trusted Publisher）
+- `github-action` → Cython wheel / Electron / 镜像，引 `../dwy-github-actions`
 - 其他渠道 → 遵循项目已有发布配置和授权；PyPI / npm 发布必须走 GitHub Actions OIDC。
 
 **PyPI/npm 未配置 GA 时按 `publish-config.md` 主动推荐 OIDC。**

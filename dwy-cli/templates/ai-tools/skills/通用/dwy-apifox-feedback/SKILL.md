@@ -1,6 +1,6 @@
 ---
 name: dwy-apifox-feedback
-description: 在 Apifox 管理团队问题反馈。用户要绑定反馈目录、上报或批量提交测试问题、拉取待办、领取修复、回写状态、验收、追踪复现或删除已通过的问题时使用。普通接口文档同步使用 dwy-apifox-update。
+description: 在 Apifox 管理团队问题反馈。用户要绑定反馈目录、上报或批量提交测试问题、拉取待办、领取修复、回写状态、验收、追踪复现或删除已通过的问题时使用。普通接口文档同步使用 dwy-apifox。
 ---
 
 # Apifox 问题反馈

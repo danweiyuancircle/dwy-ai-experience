@@ -201,7 +201,7 @@ EIOSUI 与 EMacUI 各自提供基础控件，在平台内部集中维护样式�
 
 ## 13. 本轮 Skill 源模板调整
 
-- 修改源位于 `dwy-cli/templates/ai-tools/skills/Apple/dwy-ios-development/` 与 `dwy-cli/templates/ai-tools/skills/Apple/dwy-macos-development/`：入口增加设计/复用场景路由，各增加 `references/design-system.md`。
+- 修改源位于 `dwy-cli/templates/ai-tools/skills/Apple/dwy-ios/` 与 `dwy-cli/templates/ai-tools/skills/Apple/dwy-macos/`：入口增加设计/复用场景路由，各增加 `references/design-system.md`。
 - 仅存通用平台约束和设计规范完整性要求，不把本库蓝色、尺寸、业务组件或未发布 API 写进全局 Skill；原有系统下限与架构/验收规则保留。
 - iOS appearance 参考将“18–25”旧样式措辞改为实际 iOS 18 支持，不生成不存在的大版本回归矩阵。
 - 不修改 ADBox 的安装副本，不同步用户共享 Skills，不提交/推送/发布。结构、引用与临时目录中的发现/同步测试只是分发验证，不证明真实任务触发或组件视觉已验收。

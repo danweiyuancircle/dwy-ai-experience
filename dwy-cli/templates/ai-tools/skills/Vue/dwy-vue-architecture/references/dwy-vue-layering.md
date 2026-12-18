@@ -9,7 +9,7 @@ paths:
 
 # Vue 四层架构与依赖
 
-适用于采用团队四层架构的 Vue 3 pnpm workspace。通用组件与路由开发见 `dwy-vue-development`，采用团队技术栈时再查 `dwy-vue-stack`。
+适用于采用团队四层架构的 Vue 3 pnpm workspace。通用组件与路由开发见 `dwy-vue`，采用团队技术栈时再查 `dwy-vue-stack`。
 
 单壳项目**不建** PlatformFoundation。
 
@@ -118,7 +118,7 @@ packages:
 
 ## 四、Monorepo 版本（强制）
 
-第三方版本号**只**出现在 `pnpm-workspace.yaml` 的 `catalog`。子包用 `"catalog:"`。内部包 `"workspace:*"`。选哪个版本走 skill `dwy-technology-selection`。
+第三方版本号**只**出现在 `pnpm-workspace.yaml` 的 `catalog`。子包用 `"catalog:"`。内部包 `"workspace:*"`。选哪个版本走 skill `dwy-tech`。
 
 ```yaml
 # pnpm-workspace.yaml

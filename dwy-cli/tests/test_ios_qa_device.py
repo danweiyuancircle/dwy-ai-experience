@@ -5,7 +5,7 @@ from unittest.mock import Mock, patch
 
 
 SCRIPT = (Path(__file__).resolve().parents[1]
-          / "templates/ai-tools/skills/Apple/dwy-apple-local-debug/scripts/ios_qa_device.py")
+          / "templates/ai-tools/skills/Apple/dwy-apple-debug/scripts/ios_qa_device.py")
 RESOLVE = runpy.run_path(str(SCRIPT))["resolve_device"]
 UDID = "941B37E2-F6F2-4F8B-AFB9-408846452530"
 RUNTIME_PREFIX = "com.apple.CoreSimulator.SimRuntime.iOS-"

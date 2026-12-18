@@ -187,8 +187,8 @@ export async function scanExisting(projectTargetDir, typePlural) {
 }
 
 const ANDROID_STACK_TABS = [
-  ['Android Support', ['dwy-android-java', 'dwy-android-xml', 'dwy-android-support-only']],
-  ['AndroidX', ['dwy-android-java', 'dwy-android-kotlin', 'dwy-android-xml', 'dwy-androidx-only']],
+  ['Android Support', ['dwy-android-java', 'dwy-android-xml', 'dwy-android-support']],
+  ['AndroidX', ['dwy-android-java', 'dwy-android-kotlin', 'dwy-android-xml', 'dwy-androidx']],
   ['Android Compose', ['dwy-android-compose', 'dwy-android-kotlin']],
 ]
 

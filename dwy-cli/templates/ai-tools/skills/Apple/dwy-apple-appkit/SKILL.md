@@ -47,7 +47,7 @@ macOS 和 iOS 同组同层级的按钮及菜单触发器共用主题、底色或
 - 从 0.22.0 起，`EMacUI` 和 `EIOSUI` 公开 UI 类型统一用大写 `E` 前缀，视图修饰器用小写 `e` 前缀。标准业务设置使用 `EBusinessStandardSettings` 和 `.eBusinessSettingsSheet`，外观管理使用 `EThemeManager`。已锁定 0.21.0 的项目继续按旧 tag 查证名称。
 - 从 0.22.0 起，双端原生 Sheet 内容可使用 `ESheet`。macOS `.eSheet` 继承宿主语言和主题，由系统管理焦点与输入隔离；iOS 在原生 `.sheet` 内容闭包中使用本端 `ESheet`。标准业务设置继续用 `.eBusinessSettingsSheet`。
 - `EMacUI` 和 `EIOSUI` 中用途相同的公开组件使用同一名称，例如 `EButton`、`EToggle`。新增组件前先查另一端已有入口，共同参数优先对齐名称与含义。平台独有的组件和参数按本端用途命名。
-- 样式、尺寸、材质、输入方式与可访问性由各自平台产品维护，并按 `dwy-macos-development`、`dwy-ios-development` 的设计规范验收。涉及单端特性的调整在对应模块完成。
+- 样式、尺寸、材质、输入方式与可访问性由各自平台产品维护，并按 `dwy-macos`、`dwy-ios` 的设计规范验收。涉及单端特性的调整在对应模块完成。
 
 0.37.0 起单一专业版用 `EStoreKitPurchaseStore(configuration:)` 与 `EPurchaseStore(storeKitStore:)`。不要在双端重写商品加载、验签、恢复与续订监听。开发者选项和试用接入见 `references/ui.md`。
 
@@ -127,7 +127,7 @@ macOS 和 iOS 同组同层级的按钮及菜单触发器共用主题、底色或
 
 当前未发布源码中，SwiftUI 提示、确认和错误统一挂载 `.eAlert`。确认时固定操作目标，错误用 `error: Binding<String?>`，关闭时清空。锁定旧版本的项目先核对可用 API。
 
-团队新 iOS 项目通过 `EIOSUI` 统一消费 UI 基础件；默认模板入口为 `apple/scripts/new-app.sh --platform ios`。控件主题在 App/独立 scene 根装配，系统版本和通用材质差异留组件内部。导航、菜单、工具栏、提示和认证品牌控件经对应组件入口接入，底层保留平台契约。具体边界见 `dwy-ios-development/references/design-system.md`，产品使用与示例查对应版本的 `apple/Docs/UI_FOUNDATION_IMPLEMENTATION.md`、`apple/Examples/IOSControls/`。
+团队新 iOS 项目通过 `EIOSUI` 统一消费 UI 基础件；默认模板入口为 `apple/scripts/new-app.sh --platform ios`。控件主题在 App/独立 scene 根装配，系统版本和通用材质差异留组件内部。导航、菜单、工具栏、提示和认证品牌控件经对应组件入口接入，底层保留平台契约。具体边界见 `dwy-ios/references/design-system.md`，产品使用与示例查对应版本的 `apple/Docs/UI_FOUNDATION_IMPLEMENTATION.md`、`apple/Examples/IOSControls/`。
 
 项目业务 UI 在 `BusinessUI/`（或既有同职责目录）按上述顺序组合或封装。`BizFoundation` 保持纯逻辑。业务服务和任务所有权通过值、Binding 与回调保持原有归属；自行封装的系统适配、交互和可访问性由项目负责验证。
 

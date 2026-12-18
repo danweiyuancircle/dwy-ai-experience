@@ -14,7 +14,7 @@
 - 探测不到→问用户→缓存
 
 按缓存 method 分流：
-- `github-action` → 引 `../dwy-github-action-publish`（CI 推荐 OIDC，先过通用检查）
+- `github-action` → 引 `../dwy-github-actions`（CI 推荐 OIDC，先过通用检查）
 - `local` → 缓存的本地构建/部署命令（推镜像 / 传 CDN·OSS / 部署脚本）
 
 ## changelog / tag / 监控

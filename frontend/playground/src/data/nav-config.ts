@@ -287,7 +287,7 @@ const sections: ModuleConfig[] = [
           { name: 'dwy-python-appkit', path: '/claude/skills/dwy-python-appkit' },
           { name: 'dwy-cli-sync-local', path: '/claude/skills/dwy-cli-sync-local' },
           { name: 'dwy-dev-qa', path: '/claude/skills/dwy-dev-qa' },
-          { name: 'dwy-git-commit', path: '/claude/skills/dwy-git-commit' },
+          { name: 'dwy-git', path: '/claude/skills/dwy-git' },
           { name: 'dwy-pentest', path: '/claude/skills/dwy-pentest' },
           { name: 'dwy-publish', path: '/claude/skills/dwy-publish' },
           { name: 'dwy-tech-stack', path: '/claude/skills/dwy-tech-stack' },

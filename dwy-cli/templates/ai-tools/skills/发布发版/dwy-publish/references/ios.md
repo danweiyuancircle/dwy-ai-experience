@@ -22,7 +22,7 @@
 按缓存 method 分流：
 - `testflight` → 用项目实际的 TestFlight 上传命令（fastlane lane / Transporter / altool）
 - `cocoapods` / `spm` → 用项目实际的 pod 发布命令（SPM 消费 git tag；tag 走统一 `git-tag.md`，版本串 = changelog = `CFBundleShortVersionString`）
-- `github-action` → 引 `../dwy-github-action-publish`（先过其通用检查）
+- `github-action` → 引 `../dwy-github-actions`（先过其通用检查）
 - `local` → 缓存的本地命令
 
 ## changelog / tag / 安全检查 / 监控

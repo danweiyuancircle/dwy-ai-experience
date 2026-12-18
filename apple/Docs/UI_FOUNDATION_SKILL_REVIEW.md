@@ -21,7 +21,7 @@ Skills 主要约束平台适配、架构及开发质量，不能单独证明蓝�
 - `apple/Docs/MACOS_DESIGN_SYSTEM.md`
 - `apple/Docs/DESIGN_SYSTEMS.md`
 
-对照 Skills：ADBox 仓库下 `.agents/skills/dwy-ios-development/`、`.agents/skills/dwy-macos-development/`、`.agents/skills/dwy-swift-development/`、`.agents/skills/dwy-apple-architecture/` 的 SKILL.md 与相关参考；已安装 `swiftui-specialist` 的 Environment 与本地化参考。下文 ADBox 路径均相对 ADBox 仓库根，全局 Skill 参考路径相对该 Skill 根。
+对照 Skills：ADBox 仓库下 `.agents/skills/dwy-ios/`、`.agents/skills/dwy-macos/`、`.agents/skills/dwy-swift/`、`.agents/skills/dwy-apple-architecture/` 的 SKILL.md 与相关参考；已安装 `swiftui-specialist` 的 Environment 与本地化参考。下文 ADBox 路径均相对 ADBox 仓库根，全局 Skill 参考路径相对该 Skill 根。
 
 本轮为文档及边界审查；只对基础库 `Package.swift` 的平台声明做当前源码回读，不把历史测试或图形界面证据作为本轮验收。
 
@@ -42,7 +42,7 @@ Skills 主要约束平台适配、架构及开发质量，不能单独证明蓝�
 
 ### D1 — 必须补充：iOS 原型与宽度矩阵
 
-- 依据：ADBox `.agents/skills/dwy-ios-development/references/layout.md` 第 9–17、39 行。
+- 依据：ADBox `.agents/skills/dwy-ios/references/layout.md` 第 9–17、39 行。
 - 当前：`apple/Docs/IOS_DESIGN_SYSTEM.md` 第 67 行只写小屏、长文案、旋转等；未写明确的宽度档位，亦未明确 pt、容器相对布局及不使用 UIScreen.main.bounds 换算页面。
 - 影响：设计者与实现者可能各取一种小屏，或把原型宽高作为代码尺寸，无法形成一致验收。
 - 补充：原型基准 393×852 pt；验收宽度 375 / 393 / 430 pt；原型不等于固定页面尺寸。前景内容遵循安全区，优先 stack/grid/Spacer/safeAreaInset/容器布局，固定比例控件由外层容器适配。
@@ -50,7 +50,7 @@ Skills 主要约束平台适配、架构及开发质量，不能单独证明蓝�
 
 ### D2 — 必须补充：弹层的入口、目标与平台差异
 
-- 依据：ADBox `.agents/skills/dwy-swift-development/references/presentations.md` 第 3–5 行；两端平台 Skill 的 `references/presentations.md`。
+- 依据：ADBox `.agents/skills/dwy-swift/references/presentations.md` 第 3–5 行；两端平台 Skill 的 `references/presentations.md`。
 - 当前：方案写到“锚点、多 scene、窗口归属”，但没有规定 popover / 可能作为 popover 呈现的 confirmationDialog 应挂在实际触发按钮/行上，也没有覆盖 iOS 18.0/18.1 指定 arrowEdge 的差异。
 - 影响：同一公共组件在列表、滚动页、toolbar 或不同窗口内可能指错入口或业务对象；API 可能向 iOS 18.0 使用者承诺系统不保证的箭头方向。
 - 补充：明确实际触发源、当前对象、来源坐标/窗口与呈现所有权；iPhone 紧凑环境允许系统适配 sheet/全屏，iPad 按尺寸类别验证。按 Skill 要求核对指定 arrowEdge 的 SDK/运行时差异，允许系统选方向时使用不指定边的重载。Mac 不套用 iPhone 紧凑适配。
@@ -58,7 +58,7 @@ Skills 主要约束平台适配、架构及开发质量，不能单独证明蓝�
 
 ### D3 — 必须补充：iOS 回归不能长期固定为 18 和 26
 
-- 依据：ADBox `.agents/skills/dwy-ios-development/SKILL.md` 要求 iOS 18 与当前最新支持的大版本；受影响差异再增加中间版本。
+- 依据：ADBox `.agents/skills/dwy-ios/SKILL.md` 要求 iOS 18 与当前最新支持的大版本；受影响差异再增加中间版本。
 - 当前：`apple/Docs/IOS_DESIGN_SYSTEM.md` 第 9、67 行与 `apple/Docs/UI_FOUNDATION_PLAN.md` 的部分矩阵固定 18/26，把后续大版本主要作为差异补充。
 - 影响：未来组件库仍可能只验 18/26，没有覆盖当时产品支持的最新系统。
 - 补充：基线矩阵定义为“最低支持 iOS 18 + 当前最新支持大版本”；iOS 26 作为玻璃首次引入节点，在相关场景保留，若与最新相同则去重；其他具体版本按已知差异增加。
@@ -66,7 +66,7 @@ Skills 主要约束平台适配、架构及开发质量，不能单独证明蓝�
 
 ### D4 — 必须补充：Mac 产物级基线和架构验证
 
-- 依据：ADBox `.agents/skills/dwy-macos-development/SKILL.md` 第 12–14 行。
+- 依据：ADBox `.agents/skills/dwy-macos/SKILL.md` 第 12–14 行。
 - 当前：文档已约定 26/arm64、源码/模板一致与真机验收，但发布门槛没有明确写出产物回读字段。
 - 补充：App、扩展、自有 helper、测试目标与本地 Swift 包的部署与架构保持一致；构建后回读 App/扩展的 LSMinimumSystemVersion、Mach-O minos，并核对发布包内实际架构。Mac 26 可用 API 可直接使用，更高系统 API 仍需可用性判断。
 - 影响：仅看 deploymentTarget 或在 27 上构建，不足以证明交付产物符合 26/arm64；库的声明也不能代替消费 App 与扩展的检查。
@@ -132,11 +132,11 @@ Skills 主要约束平台适配、架构及开发质量，不能单独证明蓝�
 
 本轮源模板修改：
 
-- `dwy-cli/templates/ai-tools/skills/Apple/dwy-ios-development/SKILL.md`
-- `dwy-cli/templates/ai-tools/skills/Apple/dwy-ios-development/references/design-system.md`
-- `dwy-cli/templates/ai-tools/skills/Apple/dwy-ios-development/references/appearance.md`
-- `dwy-cli/templates/ai-tools/skills/Apple/dwy-macos-development/SKILL.md`
-- `dwy-cli/templates/ai-tools/skills/Apple/dwy-macos-development/references/design-system.md`
+- `dwy-cli/templates/ai-tools/skills/Apple/dwy-ios/SKILL.md`
+- `dwy-cli/templates/ai-tools/skills/Apple/dwy-ios/references/design-system.md`
+- `dwy-cli/templates/ai-tools/skills/Apple/dwy-ios/references/appearance.md`
+- `dwy-cli/templates/ai-tools/skills/Apple/dwy-macos/SKILL.md`
+- `dwy-cli/templates/ai-tools/skills/Apple/dwy-macos/references/design-system.md`
 
 维护自审核对了四种场景：仅改文案不强制开展完整设计系统工程；已有基础库时核对实际版本并优先复用；没有该库时不强制安装；默认平台下限、arm64 和真实系统验收要求不被新路由弱化。该检查是自审，不是独立代理或真实模型触发测试。
 

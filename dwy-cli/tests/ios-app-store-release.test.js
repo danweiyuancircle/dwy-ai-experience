@@ -11,7 +11,7 @@ import path from 'node:path'
 const execFileAsync = promisify(execFile)
 
 /** Skill 模板目录；测试在发布模板存在时验证其可同步约束。 */
-const skillDir = path.resolve('templates/ai-tools/skills/发布发版/dwy-ios-app-store-release')
+const skillDir = path.resolve('templates/ai-tools/skills/发布发版/dwy-app-store')
 
 /** 使用隔离临时目录运行配置脚本，避免接触真实用户凭据。 */
 async function runConfig(args, root) {

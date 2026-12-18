@@ -205,7 +205,7 @@ if [[ -n "$MIRRORS" ]]; then
   done
 else
   echo "[i] daemon.json 未配 registry-mirrors"
-  echo "    拉的是 docker.io 公网时，跑 /dwy-mirror-source，当次探测后按延迟从低到高写入"
+  echo "    拉的是 docker.io 公网时，跑 /dwy-mirrors，当次探测后按延迟从低到高写入"
   echo "    不要因为没写 daocloud 判失败。私有库或用户指定源不参加公网竞速"
 fi
 
@@ -232,7 +232,7 @@ docker ps --format "{{.Names}}|{{.Image}}" 2>/dev/null | while IFS='|' read -r n
       ;;
     gcr.io|ghcr.io|k8s.gcr.io|registry.k8s.io|quay.io|mcr.microsoft.com|nvcr.io|docker.elastic.co)
       if [[ "$LIKELY_CN" == "1" ]]; then
-        tag="[!!] HIGH 境外 registry, registry-mirrors 不生效, 跑 /dwy-mirror-source 选当次延迟最低且内容正确的前缀"
+        tag="[!!] HIGH 境外 registry, registry-mirrors 不生效, 跑 /dwy-mirrors 选当次延迟最低且内容正确的前缀"
       else
         tag="[i] 境外 registry"
       fi
@@ -249,7 +249,7 @@ done
 
 echo ""
 echo "[i] 修复路径:"
-echo "      1. docker.io 加速  → /dwy-mirror-source 当次探测后按延迟排序写入 registry-mirrors"
-echo "      2. gcr/ghcr/k8s    → 把 image 改成当次延迟最低的前缀, 候选见 dwy-mirror-source"
+echo "      1. docker.io 加速  → /dwy-mirrors 当次探测后按延迟排序写入 registry-mirrors"
+echo "      2. gcr/ghcr/k8s    → 把 image 改成当次延迟最低的前缀, 候选见 dwy-mirrors"
 echo "      3. 镜像版本不固定  → /dwy-docker 按当次 tag 列表固定，N-1 只是偏好"
 REMOTE
