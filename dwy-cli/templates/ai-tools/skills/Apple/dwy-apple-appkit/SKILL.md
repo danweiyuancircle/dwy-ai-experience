@@ -11,7 +11,7 @@ UI 尺寸统一使用 pt，包括布局、间距、圆角和自绘描边。禁�
 
 macOS 主窗口标记、恢复与 Dock 重开共用一个 `EMainWindow` 的 `marker`、`show(in:open:)` 和 `handleDockReopen(in:hasVisibleWindows:open:)`。新窗口挂载后才能执行的业务动作留在宿主。
 
-需要确认剪贴板写入成功时，先核实 `EPasteboard.copy` 是否返回结果，禁止无条件提示复制成功。
+macOS 0.40.0 起，`EPasteboard.copy(_:to:)` 返回系统写入结果，只有成功才能提示已复制。原位反馈用 `ECopyButton`，失败提示通过 `onFailure` 提供。iOS 和旧版 macOS 的复制接口无返回值。
 
 AppleAppKit 0.28.0 将自有工具和界面统一为 E 前缀，例如 EAppLog、ESyncCoordinator 和 EIOSPlayground。升级时直接替换 Swift 类型引用。
 
@@ -76,6 +76,10 @@ macOS 和 iOS 同组同层级的按钮及菜单触发器共用主题、底色或
 从 0.25.0 起，SwiftUI 菜单继续使用 `EMenu` 或 `.eContextMenu`。AppKit 响应者必须返回原生菜单，或需要保留已有系统菜单项时，使用 `EAppKitMenu.make` 构造菜单。调用方负责已本地化标题、动作 target 和呈现位置，并持有 target 直到菜单关闭。
 
 从 0.26.0 起，`EHelpCenter` 的 HTTP 和 HTTPS 文档链接通过系统浏览器打开，FAQ 正文继续在帮助页展开。
+
+0.40.0 起，双端 `ETabView` 内的系统标签项通过 `ETab` 声明。
+
+应用诊断日志使用 `EAppLog` 与 `ELogExport`。0.40.0 起，独立的原文日志使用 `ESharedCore` 的 `ERotatingTextFile`，调用方创建专用目录并串行访问同一文件，负责归档读取与清理。禁止混放用户文件，文件名加任意扩展名都会被当作归档轮转或删除。
 
 应用页面通过 `E` 组件和 `e` 修饰器构建 UI。要求覆盖文本、图片、布局容器、导航、列表、标签页、工具栏、菜单、弹窗、文件选择和进度指示等系统 UI，也覆盖按钮、输入、选择和反馈等交互控件。
 

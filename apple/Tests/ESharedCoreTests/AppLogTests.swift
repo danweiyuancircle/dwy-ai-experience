@@ -4,6 +4,16 @@ import XCTest
 final class AppLogTests: XCTestCase {
     private var tempDir: URL!
 
+    func testRotatingTextFileKeepsRawLinesSeparateFromAppLog() throws {
+        let url = tempDir.appendingPathComponent("raw.log")
+        let file = try ERotatingTextFile(url: url, maxFileBytes: 8, maxArchivedFiles: 1)
+        file.append("0123456789")
+        file.append("新")
+        XCTAssertEqual(try String(contentsOf: url.appendingPathExtension("1"), encoding: .utf8), "0123456789\r\n")
+        XCTAssertEqual(try String(contentsOf: url, encoding: .utf8), "新\r\n")
+        XCTAssertNil(EAppLog.currentConfig)
+    }
+
     override func setUpWithError() throws {
         try super.setUpWithError()
         EAppLog.resetForTesting()

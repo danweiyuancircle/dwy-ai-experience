@@ -58,12 +58,11 @@ final class SystemMacTests: XCTestCase {
     }
 
     func testPasteboardCopyReplacesPreviousTypes() {
-        let board = NSPasteboard.general
-        let saved = board.string(forType: .string)
-        defer { if let saved { EPasteboard.copy(saved) } }
+        let board = NSPasteboard.withUniqueName()
+        defer { board.releaseGlobally() }
         board.clearContents()
         board.setData(Data("rich".utf8), forType: .rtf)
-        EPasteboard.copy("192.168.1.2")
+        XCTAssertTrue(EPasteboard.copy("192.168.1.2", to: board))
         XCTAssertEqual(board.string(forType: .string), "192.168.1.2")
         XCTAssertNil(board.data(forType: .rtf), "旧类型不能残留，否则粘贴方可能优先读到旧内容")
     }

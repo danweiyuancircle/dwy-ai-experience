@@ -65,7 +65,7 @@
 </tbody>
 </table>
 <h2 id="2-操作按钮与图标按钮">2. 操作按钮与图标按钮</h2>
-<p>执行操作统一用 <code>EButton</code>，默认显示文字，传 <code>systemImage</code> 显示图文，再传 <code>iconOnly: true</code> 仅显示图标，弹出操作菜单用 <code>EMenu</code>。macOS 文字和图文按钮使用系统按钮背景。内容区和弹窗标题栏的普通纯图标按钮和纯图标菜单默认透明，悬停显示中性灰底。iOS 普通操作默认透明。macOS 和 iOS 的文字菜单与下拉式 <code>EPicker</code> 统一使用单向下箭头。选项逐项设置与绑定类型一致的 <code>tag</code>。iOS 自定义复合标签自行布局指示器，纯图标菜单无需添加箭头。macOS 其余悬停、按下和焦点反馈由系统处理，iOS 触控区域至少 44 × 44 pt。持续选中使用 <code>.eActionSelected(_:)</code>，业务层无需指定位置、底色或按压样式。</p>
+<p>执行操作统一用 <code>EButton</code>，默认显示文字，传 <code>systemImage</code> 显示图文，再传 <code>iconOnly: true</code> 仅显示图标，弹出操作菜单用 <code>EMenu</code>。macOS 文字和图文按钮使用系统按钮背景。内容区和弹窗标题栏的普通纯图标按钮和纯图标菜单默认透明，悬停反馈交给系统。iOS 普通操作默认透明。macOS 的 <code>EMenu</code> 与 <code>EPicker</code> 保留系统指示器，只有长选中值需要限制宽度时才传 <code>selectedLabel</code>。iOS 文字菜单与下拉式 <code>EPicker</code> 使用单向下箭头。选项逐项设置与绑定类型一致的 <code>tag</code>。iOS 自定义复合标签自行布局指示器，纯图标菜单无需添加箭头。macOS 其余悬停、按下和焦点反馈由系统处理，iOS 触控区域至少 44 × 44 pt。持续选中使用 <code>.eActionSelected(_:)</code>，业务层无需指定位置、底色或按压样式。</p>
 <p><strong>结构</strong>：可本地化 Label（文字、SF Symbol 或调用方图片）、可选进度展示、原生 Button。Pro 锁标和购买判断仍由产品组合。</p>
 <p><strong>变体</strong>：primary / secondary / plain；危险动作通过原生 destructive role，不增加一套颜色枚举。macOS 默认 secondary，iOS 默认 plain，文字自然宽度。iOS 表单主动作可由明确组合层铺满，Mac 默认 hug 标题。</p>
 <p><strong>几何与外观</strong>：引用 size.iconHit / action、typography.body、spacing.controlGroup；图标只引用 glyph 规格，实际命中按外部边界验证。iOS 主次操作默认按平台使用玻璃，macOS 内容区使用标准控件，浮动操作用适用玻璃样式，系统 toolbar 避免再叠一层玻璃。</p>
@@ -132,8 +132,8 @@
 <p><strong>Mac</strong>：toolbar、窗口与焦点保持原生约束。公共工具栏操作组不拥有 tab 保活、全局快捷键或窗口注册；自定义弹层如果不能明确处理蒙层、首次点击、焦点恢复和取消，不从 ADBox 整体搬进库。</p>
 <p><strong>验收</strong>：窗口/列表/触发目标变化、屏幕边缘、取消再开、Enter/Esc、输入焦点、打开/关闭后操作栏恢复。确认作用在真实原对象；切设备或账号不复用错误上下文。</p>
 <h2 id="11a-系统能力剪贴板与分享">11a. 系统能力：剪贴板与分享</h2>
-<p><strong>剪贴板</strong>：<code>EPasteboard.copy(_:)</code> 统一两端写入语义（Mac 先清空再写，避免旧类型残留）。<code>ECopyButton</code> 是带确认的复制按钮：原位显示对勾并自动复位、向 VoiceOver 播报确认文案，iOS 还触发系统成功触感。需要页面级轻提示时用 <code>EPasteboard</code> 自行组合，不两处同时反馈。</p>
-<p><strong>分享</strong>：<code>EShareButton</code> 直接使用系统 <code>ShareLink</code>，系统提供隔空投送、邮件、已安装的分享扩展和 iOS 的“存储到文件”。外观与同层级 <code>EButton</code> 一致。内容生成成本高时传 <code>ESharedFile</code>，只在用户选择目标后生成；生成失败由系统终止分享。Mac 需要“保存到…”单独入口时用 <code>EMacUI.EFileActions</code>。不写死第三方分享按钮，不接 SDK。</p>
+<p><strong>剪贴板</strong>：macOS 的 <code>EPasteboard.copy(_:to:)</code> 默认清空并写入系统剪贴板，返回写入是否成功。iOS 的 <code>EPasteboard.copy(_:)</code> 保留原签名。<code>ECopyButton</code> 成功后原位显示对勾并自动复位、向 VoiceOver 播报确认文案，iOS 还触发系统成功触感。macOS 可通过 <code>onFailure</code> 处理失败。需要页面级成功提示时用 <code>EPasteboard</code> 自行组合，不两处同时反馈。</p>
+<p><strong>分享</strong>：macOS <code>EShareLink</code> 和 iOS <code>EShareButton</code> 直接使用系统 <code>ShareLink</code>，系统提供隔空投送、邮件、已安装的分享扩展和 iOS 的“存储到文件”。外观与同层级 <code>EButton</code> 一致。内容生成成本高时传 <code>ESharedFile</code>，只在用户选择目标后生成；生成失败由系统终止分享。Mac 需要“保存到…”单独入口时用 <code>EMacUI.EFileActions</code>。不写死第三方分享按钮，不接 SDK。</p>
 <p><strong>验收</strong>：复制后粘贴内容正确、确认态自动恢复、VoiceOver 播报；分享面板正常弹出、取消后可再次分享、延迟内容只在选目标后生成。</p>
 <h2 id="12-首批交付检查表">12. 首批交付检查表</h2>
 <table>

@@ -12,17 +12,25 @@ public struct ECopyButton: View {
     private let value: String
     private let title: LocalizedStringResource
     private let confirmation: LocalizedStringResource
+    private let onFailure: (@MainActor () -> Void)?
 
     /// title 是操作名（如“复制 IP”），confirmation 是播报文案（如“已复制”），都由调用方本地化。
-    public init(_ value: String, title: LocalizedStringResource, confirmation: LocalizedStringResource) {
+    /// 写入失败时清除确认状态，调用方可通过 onFailure 展示本地化提示。
+    public init(_ value: String, title: LocalizedStringResource, confirmation: LocalizedStringResource,
+                onFailure: (@MainActor () -> Void)? = nil) {
         self.value = value
         self.title = title
         self.confirmation = confirmation
+        self.onFailure = onFailure
     }
 
     public var body: some View {
         EButton(title, systemImage: copied ? "checkmark" : "doc.on.doc", iconOnly: true) {
-            EPasteboard.copy(value)
+            guard EPasteboard.copy(value) else {
+                copied = false
+                onFailure?()
+                return
+            }
             copied = true
             var announcement = confirmation
             announcement.locale = locale

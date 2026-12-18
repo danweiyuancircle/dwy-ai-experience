@@ -39,6 +39,8 @@ public typealias ENavigationStack = NavigationStack
 public typealias ENavigationSplitView = NavigationSplitView
 public typealias ENavigationLink = NavigationLink
 public typealias ETabView = TabView
+/// 在 ETabView 中声明系统标签项，保留原生选择值与角色。
+public typealias ETab = Tab
 
 public typealias EToolbarItem = ToolbarItem
 public typealias EToolbarItemGroup = ToolbarItemGroup

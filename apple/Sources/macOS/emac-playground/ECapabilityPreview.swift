@@ -117,7 +117,7 @@ private struct EReviewCapability: View {
     var body: some View {
         capText("Copying the example counts as one completed action. Three actions qualify for a review request, subject to the cooldown. This demo checks eligibility only.")
         EButton(action: {
-            EPasteboard.copy("EMacUI Playground")
+            guard EPasteboard.copy("EMacUI Playground") else { return }
             eligible = prompter.recordSuccessfulEvent()
         }) { capText("Copy example and check eligibility") }
         if let eligible { capText(eligible ? "Eligible for a request" : "Not eligible yet") }

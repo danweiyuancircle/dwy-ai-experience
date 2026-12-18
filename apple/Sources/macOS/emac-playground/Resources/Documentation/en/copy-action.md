@@ -14,4 +14,4 @@ Copy a value to the system pasteboard with in-place confirmation.
 - Pasteboard — previous pasteboard types are cleared so paste targets never read stale rich content.
 
 ## Parameters, state and constraints
-Pass the value, a localized action name and a localized confirmation. Use EPasteboard.copy directly when the page shows its own toast.
+Pass the value, a localized action name and a localized confirmation. Use onFailure to report a failed write. Check the result of EPasteboard.copy when the page shows its own toast.

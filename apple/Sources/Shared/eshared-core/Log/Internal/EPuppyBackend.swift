@@ -33,7 +33,8 @@ final class EPuppyBackend: @unchecked Sendable {
             logFormat: formatter,
             fileURL: config.fileURL,
             filePermission: "600",
-            rotationConfig: rotation
+            rotationConfig: rotation,
+            writeMode: .print
         ) {
             loggers.append(fileLogger)
         }
