@@ -167,7 +167,7 @@ Never skip tests for base-library changes. Never let `TEST_CASES.md` drift from 
 
 #### 基础库发布检查与全局刷新
 
-- 修改和发布基础库时使用 `dwy-library-release`，按 [基础库发版检查](docs/release-skills.md) 接入本仓库映射。新检出安装 `scripts/pre-push`，保留已有 Git Hooks。Apple、Vue、React、Python 和 Flutter 基础包发版前按上个同包标签审查接入变化，在本版记录每个相关 Skill 的更新路径或无需更新的具体依据。
+- 修改和发布基础库时使用 `dwy-share-release`，按 [基础库发版检查](docs/release-skills.md) 接入本仓库映射。新检出安装 `scripts/pre-push`，保留已有 Git Hooks。Apple、Vue、React、Python 和 Flutter 基础包发版前按上个同包标签审查接入变化，在本版记录每个相关 Skill 的更新路径或无需更新的具体依据。
 - 将实现、记录和模板提交到 develop 后，打标签前运行 `python3 scripts/check_release_skills.py '<拟发标签>'`。先单独推送 develop 并回读远端，再运行 `dwy refresh`，核对全局共享副本及已启用入口。仅修改 Skill 模板时也需在获授权推送后执行刷新。检查、推送或刷新失败不得继续发版。
 
 #### AppleAppKit 版本与 Skill 同步（强制）

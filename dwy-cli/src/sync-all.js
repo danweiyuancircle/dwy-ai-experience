@@ -176,6 +176,7 @@ const SKILL_RENAMES = new Map([
   ['dwy-client-stability', 'dwy-stability'],
   ['dwy-logging-guidelines', 'dwy-logging'],
   ['dwy-git-commit', 'dwy-git'],
+  ['dwy-library-release', 'dwy-share-release'],
   ['dwy-github-action-publish', 'dwy-github-actions'],
   ['dwy-ios-app-store-release', 'dwy-app-store'],
   ['dwy-deploy-first', 'dwy-deploy'],

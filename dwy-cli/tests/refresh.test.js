@@ -258,6 +258,7 @@ test('refresh 将已启用的旧 Skill 迁到新名', async t => {
     ['通用', 'dwy-client-stability', 'dwy-stability'],
     ['通用', 'dwy-logging-guidelines', 'dwy-logging'],
     ['通用', 'dwy-git-commit', 'dwy-git'],
+    ['发布发版', 'dwy-library-release', 'dwy-share-release'],
     ['发布发版', 'dwy-github-action-publish', 'dwy-github-actions'],
     ['发布发版', 'dwy-ios-app-store-release', 'dwy-app-store'],
     ['部署', 'dwy-deploy-first', 'dwy-deploy'],

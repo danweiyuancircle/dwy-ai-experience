@@ -8,7 +8,7 @@ from pathlib import Path
 
 
 CHECK = Path(__file__).resolve().parents[1] / "check_release_skills.py"
-GENERIC = CHECK.parents[1] / "dwy-cli/templates/ai-tools/skills/发布发版/dwy-library-release/scripts/release.py"
+GENERIC = CHECK.parents[1] / "dwy-cli/templates/ai-tools/skills/发布发版/dwy-share-release/scripts/release.py"
 SKILLS = "dwy-cli/templates/ai-tools/skills/"
 KIT = SKILLS + "Apple/dwy-apple-appkit/SKILL.md"
 LOG = "apple/CHANGELOG.md"

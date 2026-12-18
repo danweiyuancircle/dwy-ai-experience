@@ -4,7 +4,7 @@ import sys
 from pathlib import Path, PurePosixPath
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] /
-                       "dwy-cli/templates/ai-tools/skills/发布发版/dwy-library-release/scripts"))
+                       "dwy-cli/templates/ai-tools/skills/发布发版/dwy-share-release/scripts"))
 from release import git, main, read  # noqa: E402
 
 SKILLS = "dwy-cli/templates/ai-tools/skills/"

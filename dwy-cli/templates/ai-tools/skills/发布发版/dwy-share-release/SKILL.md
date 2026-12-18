@@ -1,5 +1,5 @@
 ---
-name: dwy-library-release
+name: dwy-share-release
 description: 修改、审查或发布自有基础库、组件库、SDK 和可复用包时，核对接入 Skill，配置 Git pre-push 并检查发布提交。适用于各基础库源仓库。仅消费、升级依赖或发布普通应用时不触发。
 ---
 
