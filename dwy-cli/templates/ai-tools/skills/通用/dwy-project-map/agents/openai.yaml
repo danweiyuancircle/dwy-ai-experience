@@ -1,4 +1,3 @@
 interface:
-  display_name: "DWY Project Architecture Overview"
   short_description: "从已有源码梳理项目架构、实现原理和业务流程，以图为主、文字为辅"
   default_prompt: "使用 $dwy-project-map，基于已有项目梳理项目架构、实现原理和业务流程。先画系统边界和关键调用链，再补充约束、失败分支和源码依据。交付飞书时使用原生画板并逐图验收。"
