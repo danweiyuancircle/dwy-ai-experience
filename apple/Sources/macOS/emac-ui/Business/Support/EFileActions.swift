@@ -16,19 +16,19 @@ public struct EFileActions: View {
     @Environment(\.eControlTheme) private var theme
     @Environment(\.locale) private var locale
     @State private var presenter = MacFileActionPresenter()
-    private let prepare: @MainActor () async throws -> PreparedSupportFile
+    private let prepare: @MainActor () async throws -> EPreparedExportFile
 
     /// 每次操作时才读取文件或生成数据。现有文件须保持可读，直到原生操作结束。
     public init(fileName: String, load: @escaping @MainActor () async throws -> EFileExportSource) {
         prepare = {
             let source = try await load()
             return try await Task.detached(priority: .userInitiated) {
-                try PreparedSupportFile.prepare(source, fileName: fileName)
+                try EPreparedExportFile.prepare(source, fileName: fileName)
             }.value
         }
     }
 
-    private init(prepare: @escaping @MainActor () async throws -> PreparedSupportFile) {
+    private init(prepare: @escaping @MainActor () async throws -> EPreparedExportFile) {
         self.prepare = prepare
     }
 
@@ -36,7 +36,7 @@ public struct EFileActions: View {
     public static func logs(fileNamePrefix: String) -> Self {
         Self(prepare: {
             try await Task.detached(priority: .userInitiated) {
-                try PreparedSupportFile.exportLogs(fileNamePrefix: fileNamePrefix)
+                try EPreparedExportFile.exportLogs(fileNamePrefix: fileNamePrefix)
             }.value
         })
     }
@@ -89,12 +89,15 @@ enum SupportFileError: LocalizedError {
     }
 }
 
-struct PreparedSupportFile: Sendable {
-    let url: URL
+/// 为自定义分享入口管理导出文件。宿主负责在最后一个使用方结束后清理。
+public struct EPreparedExportFile: Sendable {
+    /// 分享服务使用的文件地址，操作完成前须保持可读。
+    public let url: URL
     let suggestedName: String
     private let ownedDirectory: URL?
 
-    static func prepare(_ source: EFileExportSource, fileName: String) throws -> Self {
+    /// 内存内容写入每次独立的临时目录，已有文件仅借用。文件名不能包含路径。
+    public static func prepare(_ source: EFileExportSource, fileName: String) throws -> Self {
         try validate(fileName: fileName)
         switch source {
         case .file(let url):
@@ -129,7 +132,8 @@ struct PreparedSupportFile: Sendable {
         try Data(contentsOf: url, options: .mappedIfSafe).write(to: destination, options: .atomic)
     }
 
-    func cleanUp() {
+    /// 分享完成、取消或失败后调用，仅清理本次创建的目录。
+    public func cleanUp() {
         if let ownedDirectory { try? FileManager.default.removeItem(at: ownedDirectory) }
     }
 
@@ -164,7 +168,7 @@ private final class MacFileActionPresenter {
     private(set) var busy = false
     var errorMessage: String?
 
-    func perform(_ action: Action, locale: Locale, prepare: @MainActor () async throws -> PreparedSupportFile) async {
+    func perform(_ action: Action, locale: Locale, prepare: @MainActor () async throws -> EPreparedExportFile) async {
         guard !busy else { return }
         guard let anchor, let window = anchor.window, window.isVisible else {
             errorMessage = SupportFileError.noWindow.message(locale: locale)

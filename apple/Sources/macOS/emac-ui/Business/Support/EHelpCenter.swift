@@ -23,6 +23,8 @@ public struct EFeedbackContact: Identifiable {
     /// 用户可以打开网页或邮件客户端，也可以复制群号等联系信息。
     public enum Action {
         case open(URL)
+        /// 点击时生成带当前上下文的链接。返回 nil 表示生成失败，取消后不会打开。
+        case openOnDemand(@MainActor () async -> URL?)
         case copy(String)
     }
 
@@ -30,7 +32,7 @@ public struct EFeedbackContact: Identifiable {
     let title: Text
     let detail: Text?
     let action: Action
-    let systemImage: String?
+    let image: Image?
     let accessibilityLabel: Text?
     let accessibilityHint: Text?
 
@@ -40,7 +42,7 @@ public struct EFeedbackContact: Identifiable {
         title: Text,
         detail: Text? = nil,
         action: Action,
-        systemImage: String? = nil,
+        image: Image? = nil,
         accessibilityLabel: Text? = nil,
         accessibilityHint: Text? = nil
     ) {
@@ -48,7 +50,7 @@ public struct EFeedbackContact: Identifiable {
         self.title = title
         self.detail = detail
         self.action = action
-        self.systemImage = systemImage
+        self.image = image
         self.accessibilityLabel = accessibilityLabel
         self.accessibilityHint = accessibilityHint
     }
@@ -122,25 +124,30 @@ public struct EHelpCenter: View {
 public struct EFeedbackContacts: View {
     @Environment(\.eControlTheme) private var theme
     @Environment(\.openURL) private var openURL
+    @State private var pending: EFeedbackContact?
     @State private var copiedContact: String?
     @State private var copyFailedContact: String?
     @State private var openFailed = false
     private let contacts: [EFeedbackContact]
+    private let onCopy: (() -> Void)?
     private let onOpen: (() -> Void)?
 
-    /// `onOpen` 在系统接受链接后调用，复制操作保留在当前界面。
-    public init(contacts: [EFeedbackContact], onOpen: (() -> Void)? = nil) {
+    /// `onOpen` 在系统接受链接后调用，`onCopy` 仅在系统剪贴板写入成功时调用。
+    public init(onCopy: (() -> Void)? = nil, contacts: [EFeedbackContact], onOpen: (() -> Void)? = nil) {
         self.contacts = contacts
+        self.onCopy = onCopy
         self.onOpen = onOpen
     }
 
     public var body: some View {
         VStack(alignment: .leading, spacing: theme.spacing.group) {
             ForEach(contacts) { contact in
-                EButton(action: { perform(contact) }) {
+                EButton(isBusy: pending?.id == contact.id, action: { perform(contact) }) {
                     HStack(spacing: theme.spacing.group) {
-                        if let systemImage = contact.systemImage {
-                            Image(systemName: systemImage).accessibilityHidden(true)
+                        if let image = contact.image {
+                            image.resizable().scaledToFit()
+                                .frame(width: theme.iconGlyph, height: theme.iconGlyph)
+                                .accessibilityHidden(true)
                         }
                         VStack(alignment: .leading, spacing: theme.spacing.inline) {
                             contact.title
@@ -172,6 +179,15 @@ public struct EFeedbackContacts: View {
                 }
             }
         }
+        .disabled(pending != nil)
+        .task(id: pending?.id) {
+            guard let pending, case .openOnDemand(let resolve) = pending.action else { return }
+            let url = await resolve()
+            guard !Task.isCancelled else { return }
+            self.pending = nil
+            open(url)
+        }
+        .onDisappear { pending = nil }
         .eAlert(supportText("Unable to use this contact"), isPresented: $openFailed) {
             Button(action: {}) { supportText("OK") }
         }
@@ -182,27 +198,33 @@ public struct EFeedbackContacts: View {
         copyFailedContact = nil
         switch contact.action {
         case .open(let url):
-            guard SupportLink.canOpen(url) else {
-                openFailed = true
-                return
-            }
-            openURL(url) { accepted in
-                if accepted { onOpen?() }
-                else { openFailed = true }
-            }
+            open(url)
+        case .openOnDemand:
+            pending = contact
         case .copy(let value):
-            NSPasteboard.general.clearContents()
-            if NSPasteboard.general.setString(value, forType: .string) {
+            if EPasteboard.copy(value) {
                 copiedContact = contact.id
+                onCopy?()
             } else {
                 copyFailedContact = contact.id
             }
         }
     }
 
+    private func open(_ url: URL?) {
+        guard let url, SupportLink.canOpen(url) else {
+            openFailed = true
+            return
+        }
+        openURL(url) { accepted in
+            if accepted { onOpen?() }
+            else { openFailed = true }
+        }
+    }
+
     private func contactIcon(_ action: EFeedbackContact.Action) -> String {
         switch action {
-        case .open: "arrow.up.right.square"
+        case .open, .openOnDemand: "arrow.up.right.square"
         case .copy: "document.on.document"
         }
     }

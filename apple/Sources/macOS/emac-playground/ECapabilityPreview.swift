@@ -53,7 +53,7 @@ struct ECapabilityPreview: View {
                 EHelpTopic(id: "settings", title: capText("How do I open settings?"),
                               summary: capText("Use the toolbar gear or press Command–Comma."))
             ], contacts: [
-                EFeedbackContact(id: "component", title: capText("Copy library name"), action: .copy("EMacUI"))
+                EFeedbackContact(id: "component", title: capText("Copy library name"), action: .copy("EMacUI"), image: Image(systemName: "doc.on.doc"))
             ])
         case .review: EReviewCapability()
         case .sync:

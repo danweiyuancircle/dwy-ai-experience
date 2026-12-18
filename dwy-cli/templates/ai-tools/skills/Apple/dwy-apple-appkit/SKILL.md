@@ -75,6 +75,9 @@ macOS 和 iOS 同组同层级的按钮及菜单触发器共用主题、底色或
 
 从 0.25.0 起，SwiftUI 菜单继续使用 `EMenu` 或 `.eContextMenu`。AppKit 响应者必须返回原生菜单，或需要保留已有系统菜单项时，使用 `EAppKitMenu.make` 构造菜单。调用方负责已本地化标题、动作 target 和呈现位置，并持有 target 直到菜单关闭。
 
+macOS 0.41.0 起，反馈渠道使用 `EFeedbackContacts`。原 `EFeedbackContact(systemImage:)` 迁移到 `image: EDesignCore.EImage(systemName: name)`，品牌图片用 `EDesignCore.EImage("Asset")` 加载应用资源。固定链接用 `.open`，需要点击时读取业务上下文才用 `.openOnDemand`，返回 URL 或 nil，宿主不自行打开。复制成功回调用 `onCopy`，系统接受打开后调用 `onOpen`。
+自定义分享入口用 `EPreparedExportFile.prepare(_:fileName:)`，同名数据隔离存放。服务读取结束、失败或取消后调用 `cleanUp()`，借用文件由原持有方管理。标准分享与另存继续用 `EFileActions`。
+
 从 0.26.0 起，`EHelpCenter` 的 HTTP 和 HTTPS 文档链接通过系统浏览器打开，FAQ 正文继续在帮助页展开。
 
 0.40.0 起，双端 `ETabView` 内的系统标签项通过 `ETab` 声明。

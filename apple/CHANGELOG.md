@@ -25,6 +25,20 @@ Apple App Kit（统一公开仓库中的 Apple 产品）版本记录。
 
 ---
 
+## 0.41.0 - 2026-12-18
+
+- macOS 反馈渠道支持应用图片、按需生成链接和复制成功回调。关闭界面会取消等待中的链接操作。
+- macOS 自定义分享可通过 `EPreparedExportFile.prepare(_:fileName:)` 独立暂存同名数据。使用结束后调用 `cleanUp()`，不会删除借用的文件。
+
+### 兼容性
+
+- macOS 破坏性变更。将 `EFeedbackContact` 的 `systemImage: name` 改为 `image: Image(systemName: name)`，完整匹配 Action 的代码须处理 `.openOnDemand`。
+- iOS 与 iPadOS 接口不变。
+- 最低 macOS 26.0（Apple Silicon）、iOS 和 iPadOS 26.0，权限、存储与产品依赖不变。
+- 需要上述能力的应用更新到 0.41.0 并迁移调用，其他应用可保留 0.40.0。
+
+Skill 同步检查：已更新 `dwy-cli/templates/ai-tools/skills/Apple/dwy-apple-appkit/SKILL.md`。平台引用资料未单独声明反馈及导出接口。
+
 ## 0.40.0 - 2026-12-18
 
 - macOS 文本复制返回实际写入结果。复制按钮仅在成功时显示对勾和播报确认，支持通过 `onFailure` 处理失败。
