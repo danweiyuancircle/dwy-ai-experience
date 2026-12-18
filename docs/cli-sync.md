@@ -55,7 +55,7 @@ Changelog 检查只读取暂存区。新增或修改的二级版本标题及其�
 
 「部署」Tab 包含 Docker 工程规范、部署优先、镜像源和部署巡检。
 
-Android Skills 分为 `Android 通用`（通用开发、架构）、`Android Support`（仅 Support 约束、Java、XML）、`AndroidX`（仅 AndroidX 约束、Java、Kotlin、XML）和 `Android Compose`（Compose、Kotlin）。每个 Skill 可单独勾选。长期维护的项目按其依赖体系选用 `dwy-android-support` 或 `dwy-androidx`。仅选语言或 XML 时，AI 根据目标模块的依赖与源码判断。同一 Skill 出现在多个分类时共用勾选状态，`a` 改变共享项的状态会同时反映到其它分类，同步时只安装一份。
+所有 Android Skills 归入一个 `Android` Tab，每项只显示一次。`[通用]` 包含通用开发、架构、Java、Kotlin 和 XML。按模块依赖选择 `[AndroidX] dwy-androidx` 或 `[Support] dwy-android-support`，使用 Compose 时再勾选 `[Compose] dwy-android-compose`。前缀仅用于显示，已安装的 Skill 保留原名和勾选状态。`a` 作用于整个 Android Tab 的可选项。
 
 同步前检查 GitHub `develop` 模板，首次获取可能需要等待。确认前只更新本地模板缓存，不改项目配置、全局配置或已安装共享 Skills；写入目标、迁移、刷新和清理均在确认后执行。
 

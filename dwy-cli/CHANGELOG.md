@@ -1,5 +1,13 @@
 # create-dwy
 
+## [0.48.0] - 2026-12-18
+
+### Changed
+
+- Android Skills 合并到一个 Android 标签，按通用、AndroidX、Support、Compose 排列。Java、Kotlin 和 XML 各显示一次，保留已有勾选。按 `a` 会切换整个 Android 标签的可选项。
+- 多个 Skill 改用短名称。升级后运行 `dwy refresh` 迁移已启用的受管入口。手动引用需更新，例如 `dwy-android-development` 改为 `dwy-android`，`dwy-android-support-only` 改为 `dwy-android-support`，`dwy-androidx-only` 改为 `dwy-androidx`。
+- 各 Skill 按需声明第三方工具，使用时再补装。`dwy sync` 不下载外部依赖。随包模板补充调试、测试、安全、性能和生产验收指引，更新各平台接入指南。
+
 ## [0.47.0] - 2026-12-16
 
 ### Changed

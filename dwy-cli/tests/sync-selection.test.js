@@ -33,15 +33,15 @@ const androidSkills = [
   'dwy-androidx',
 ].map(name => ({ name, category: 'Android' }))
 
-test('Android 使用四个 Tab 展示独立 Skill，其他 Android 条目归入通用', () => {
+test('Android 单个 Tab 按通用和技术栈展示，每个 Skill 只出现一次', () => {
   const tabs = sync.buildCategoryTabs([...androidSkills, { name: 'other-android', category: 'Android' }], 'skills')
-  assert.deepEqual(tabs.map(tab => [tab.label, tab.options.map(option => option.value)]), [
-    ['Android 通用', ['dwy-android', 'dwy-android-architecture', 'other-android']],
-    ['Android Support', ['dwy-android-java', 'dwy-android-support', 'dwy-android-xml']],
-    ['AndroidX', ['dwy-android-java', 'dwy-android-kotlin', 'dwy-android-xml', 'dwy-androidx']],
-    ['Android Compose', ['dwy-android-compose', 'dwy-android-kotlin']],
+  assert.deepEqual(tabs.map(tab => tab.label), ['Android'])
+  assert.deepEqual(tabs[0].options.map(option => option.label), [
+    '[通用] dwy-android', '[通用] dwy-android-architecture', '[通用] dwy-android-java',
+    '[通用] dwy-android-kotlin', '[通用] dwy-android-xml', '[通用] other-android',
+    '[AndroidX] dwy-androidx', '[Support] dwy-android-support', '[Compose] dwy-android-compose',
   ])
-  assert.equal(sync.buildCategoryTabs(androidSkills, 'rules')[0].label, 'Android')
+  assert.equal(sync.buildCategoryTabs(androidSkills, 'rules')[0].options[0].label, 'dwy-android')
 })
 
 /** 用真实终端输入驱动选择器，验证分类切换、逐项勾选和阶段顺序。 */
@@ -144,7 +144,7 @@ test('隐藏目录仅影响交互展示，默认同步保留原入口且不补�
   assert.equal(await fs.pathExists(path.join(projectDir, '.agents/skills/unused-example/SKILL.md')), true)
 })
 
-test('Android 跨 Tab 勾选只同步一份 Skill，刷新后仍保留已启用项', async t => {
+test('Android 单个 Tab 恢复勾选、全选和取消部分条目，刷新后仍保留已启用项', async t => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'dwy-android-skills-'))
   t.after(() => fs.remove(root))
   const sourceDir = path.join(root, 'templates'), projectDir = path.join(root, 'project'), homeDir = path.join(root, 'home')
@@ -153,10 +153,11 @@ test('Android 跨 Tab 勾选只同步一份 Skill，刷新后仍保留已启用�
   await fs.ensureDir(projectDir)
   const skills = await sync.scanSkills(sourceDir)
   assert.deepEqual(skills.map(skill => skill.name), androidSkills.map(skill => skill.name))
-  const right = '\u001b[C'
-  const { result } = await runSelection(t, { skills }, { skills: ['dwy-android-java'] }, [
-    { label: 'Skills', keys: `${right} ${right}a\u001b[D a\r` },
+  const down = '\u001b[B'
+  const { result, transcript } = await runSelection(t, { skills }, { skills: ['dwy-android-java'] }, [
+    { label: 'Skills', keys: `a ${down} ${down.repeat(5)} \r` },
   ], { skillsOnly: true })
+  assert.match(transcript, /Android 1\/8/)
   const expected = ['dwy-android-compose', 'dwy-android-java', 'dwy-android-kotlin', 'dwy-android-xml', 'dwy-androidx']
   assert.deepEqual(result.skills.map(skill => skill.name), expected)
   const opts = { sourceDir, projectDir, homeDir, codexHome: path.join(homeDir, '.codex') }

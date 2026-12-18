@@ -186,14 +186,14 @@ export async function scanExisting(projectTargetDir, typePlural) {
   return new Set(entries.filter(name => name !== '.gitkeep' && name !== '.DS_Store'))
 }
 
-const ANDROID_STACK_TABS = [
-  ['Android Support', ['dwy-android-java', 'dwy-android-xml', 'dwy-android-support']],
-  ['AndroidX', ['dwy-android-java', 'dwy-android-kotlin', 'dwy-android-xml', 'dwy-androidx']],
-  ['Android Compose', ['dwy-android-compose', 'dwy-android-kotlin']],
-]
+const ANDROID_STACKS = new Map([
+  ['dwy-androidx', 'AndroidX'],
+  ['dwy-android-support', 'Support'],
+  ['dwy-android-compose', 'Compose'],
+])
 
 /**
- * 按模板分类生成 Tab。Android 技术栈可共享同名 Skill，所有 Tab 按同一个名称勾选。
+ * 按模板分类生成 Tab。Android 技术栈只标在显示名中，勾选与同步仍使用原名。
  *
  * @param {Array<{ name: string, category?: string, description?: string }>} items
  * @param {'skills' | 'rules'} type
@@ -215,17 +215,17 @@ export function buildCategoryTabs(items, type) {
   return [...groups.entries()]
     .sort(([a], [b]) => (type === 'skills' ? Number(a === HIDDEN_SKILL_CATEGORY) - Number(b === HIDDEN_SKILL_CATEGORY) : 0)
       || a.localeCompare(b, 'zh'))
-    .flatMap(([category, options]) => {
+    .map(([category, options]) => {
       options.sort((a, b) => a.label.localeCompare(b.label, 'zh'))
-      if (type === 'skills' && category === HIDDEN_SKILL_CATEGORY) return [{ id: category, label: '隐藏', options }]
-      if (type !== 'skills' || category !== 'Android') return [{ id: category, label: category, options }]
-
-      const stackNames = new Set(ANDROID_STACK_TABS.flatMap(([, names]) => names))
-      const tabs = [
-        ['Android 通用', options.filter(option => !stackNames.has(option.value))],
-        ...ANDROID_STACK_TABS.map(([label, names]) => [label, options.filter(option => names.includes(option.value))]),
-      ]
-      return tabs.filter(([, entries]) => entries.length).map(([label, entries]) => ({ id: label, label, options: entries }))
+      if (type === 'skills' && category === 'Android') {
+        const stacks = [...ANDROID_STACKS.keys()]
+        options.sort((a, b) => stacks.indexOf(a.value) - stacks.indexOf(b.value))
+        for (const option of options) {
+          option.label = `[${ANDROID_STACKS.get(option.value) ?? '通用'}] ${option.label}`
+        }
+      }
+      const label = type === 'skills' && category === HIDDEN_SKILL_CATEGORY ? '隐藏' : category
+      return { id: category, label, options }
     })
 }
 
