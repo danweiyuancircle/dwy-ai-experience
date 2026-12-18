@@ -1,3 +1,9 @@
+/// 应用的相对字号偏好。标准档保留宿主字号，按平台应用到主题或动态字体。
+public enum EBusinessTextSize: String, CaseIterable, Identifiable, Sendable {
+    case small, standard, large
+    public var id: String { rawValue }
+}
+
 /// 输入语义决定原生编辑器。密码不能通过普通文本框或多行输入展示。
 public enum ETextFieldType: Sendable { case text, password, search }
 

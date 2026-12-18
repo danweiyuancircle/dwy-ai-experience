@@ -7,24 +7,41 @@ import XCTest
 
 @MainActor
 final class BusinessSettingsRowsTests: XCTestCase {
+    // 原生 GroupBox 需要 AppKit 宿主，ImageRenderer 无法绘制它。
+    private func renderGroup<V: View>(_ view: V) throws -> NSBitmapImageRep {
+        let host = NSHostingView(rootView: view)
+        let window = NSWindow(contentRect: CGRect(origin: .zero, size: host.fittingSize),
+                              styleMask: [.borderless], backing: .buffered, defer: false)
+        window.appearance = NSAppearance(named: .aqua)
+        window.contentView = host
+        host.layoutSubtreeIfNeeded()
+        window.display()
+        let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
+        host.cacheDisplay(in: host.bounds, to: bitmap)
+        return bitmap
+    }
+
     func testGeneralSettingsRenderThreeLeadingIcons() throws {
         // 留空标题，避免缺失图标时左移的文字被误识别为图标。
+        var theme = EControlTheme.standard
+        theme.colors.secondaryText = Color(red: 1, green: 0, blue: 1)
         let settings = EBusinessGeneralSettings(
             languages: [AppLanguage.system], language: .constant(.system),
             appearance: .constant(.system), textSize: .constant(.standard),
             languageTitle: Text(""), appearanceTitle: Text(""),
             languageName: { _ in Text("System") }, appearanceName: { _ in Text("System") },
             sizeTitle: Text("")
-        ).frame(width: 480).environment(\.colorScheme, .light)
-        let bitmap = NSBitmapImageRep(cgImage: try XCTUnwrap(ImageRenderer(content: settings).cgImage))
-        let theme = EControlTheme.standard
-        let left = Int(theme.spacing.cardInset + theme.spacing.group)
-        let rowHeight = (bitmap.pixelsHigh - 2 * Int(theme.spacing.cardInset)) / 3
+        ).frame(width: 480).environment(\.colorScheme, .light).eControlTheme(theme)
+        let bitmap = try renderGroup(settings)
+        let scale = CGFloat(bitmap.pixelsWide) / 480
+        let left = Int(theme.spacing.group * scale)
+        let rowHeight = bitmap.pixelsHigh / 3
         for row in 0..<3 {
-            let center = Int(theme.spacing.cardInset) + rowHeight * row + rowHeight / 2
-            let hasIcon = (left..<(left + Int(theme.iconGlyph))).contains { x in
+            let center = rowHeight * row + rowHeight / 2
+            let hasIcon = (left..<(left + Int((theme.spacing.group + theme.iconGlyph) * scale))).contains { x in
                 (center - 8...center + 8).contains { y in
-                    (bitmap.colorAt(x: x, y: y)?.usingColorSpace(.sRGB)?.brightnessComponent ?? 1) < 0.8
+                    guard let color = bitmap.colorAt(x: x, y: y)?.usingColorSpace(.sRGB) else { return false }
+                    return min(color.redComponent, color.blueComponent) - color.greenComponent > 0.45
                 }
             }
             XCTAssertTrue(hasIcon, "Missing icon in row \(row)")
@@ -89,13 +106,14 @@ final class BusinessSettingsRowsTests: XCTestCase {
         .frame(width: 320)
         .environment(\.colorScheme, .light)
         .environment(\.eControlTheme, EControlTheme(accent: .blue))
-        let bitmap = NSBitmapImageRep(cgImage: try XCTUnwrap(ImageRenderer(content: group).cgImage))
+        let bitmap = try renderGroup(group)
+        let scale = CGFloat(bitmap.pixelsWide) / 320
         let highlighted = try (0..<bitmap.pixelsHigh).filter { y in
-            let color = try XCTUnwrap(bitmap.colorAt(x: 160, y: y)?.usingColorSpace(.sRGB))
+            let color = try XCTUnwrap(bitmap.colorAt(x: bitmap.pixelsWide / 2, y: y)?.usingColorSpace(.sRGB))
             return color.blueComponent - color.redComponent > 0.08
         }
         let theme = EControlTheme.standard
-        XCTAssertEqual(CGFloat(highlighted.count), theme.fieldHeight + 2 * theme.spacing.formRow, accuracy: 1)
+        XCTAssertEqual(CGFloat(highlighted.count) / scale, theme.fieldHeight + 2 * theme.spacing.formRow, accuracy: 1)
     }
 
     private func fittingSize<V: View>(_ view: V, width: CGFloat = 480) -> CGSize {

@@ -80,7 +80,7 @@ iOS `IOSControlTests` 与 macOS `MacControlHostTests` 的 `testVerticalTextField
 
 macOS `MacControlHostTests.testPublicNativeSelectionAndMenuCompositionBuildInAHost` 同时挂载内联与单选按钮样式，验证可在原生宿主中布局。
 
-macOS `MacControlHostTests.testLabelValueFormRowKeepsNativeSizing` 比较共享键值行和同内容原生表单行的宿主尺寸。`testTextFieldAccessoriesMatchesConvenienceFieldAndSupportsNativeAccessory` 覆盖普通、搜索、密码和带附件的 `ETextField`。
+macOS `MacControlHostTests.testLabelValueFormRowKeepsNativeSizing` 比较共享键值行和同内容原生表单行的宿主尺寸。`testTextFieldAccessoriesMatchesConvenienceFieldAndSupportsNativeAccessory` 覆盖明文、密码和附件。`testInputClearButtonTracksContentAndOptOut` 覆盖空值、非空值及隐藏清空按钮。
 
 macOS `SystemMacTests` 的 `testMixedLocationPanelCanShowHiddenFilesAndTreatPackagesAsDirectories` 验证混合选择及显示规则，`testSavePanelKeepsSuggestedNameAndType` 验证保存名称和类型，`testCancelledDirectorySelectionDoesNotOpenPanel` 验证已取消任务提前结束。
 
@@ -98,7 +98,9 @@ iOS `IOSControlTests` 覆盖 Toast 紧凑尺寸、切换实色时尺寸保持、
 
 ## Mac 基础组件与 Playground
 
-`HelpButtonTests` 覆盖上下文帮助按钮继承宿主图标尺寸。`EPlaygroundCatalogTests` 验证加载组件只有一个入口。`LoadingTests` 覆盖行内加载、局部百分比遮罩尺寸保持、不定进度、带取消的确定进度，以及任务状态变化时原生 sheet 挂载到所属窗口和解除。
+`MacControlHostTests` 验证原生搜索输入与清空、宿主字号与尺寸档、普通选择器与系统等宽以及语言选择限宽。`MacFoundationComponentsTests` 验证切换强调色时的前景对比度和状态色独立性。`EStatusMenuTests` 验证面板行高继承。
+
+`HelpButtonTests` 覆盖上下文帮助按钮继承宿主图标尺寸。`EPlaygroundCatalogTests` 验证加载和任务进度共用 `EProgressView` 入口且移除旧 ID。`LoadingTests` 覆盖行内加载、局部百分比遮罩尺寸保持、不定进度、带取消的确定进度，以及任务状态变化时原生 sheet 挂载到所属窗口和解除。
 
 `EStatusMenuTests` 覆盖真实菜单行的单行/双行高度、注入字号与悬停切换。`SettingsRowsTests` 同时装配带图标及省略图标的标准设置行。独立宿主手动验收入口见 `apple/Examples/MacControls/README.md`。
 
@@ -122,7 +124,7 @@ macOS 统一目录测试覆盖工作区、指南、各能力入口解析，能�
 
 `StoreKitPurchaseEntitlementTests` 检查买断、续订到期、宽限期、撤销和升级的权益判断。真实商品和账号的端到端验证由消费 App 在沙盒及目标系统完成。
 
-修改示例后运行 `python3 apple/Sources/macOS/edesign-kit-mac-playground/Scripts/sync-examples.py --check`。测试不连接设备、不写应用偏好；离屏宿主与回调测试不能替代真实 IME、VoiceOver、下拉鼠标和屏幕边缘验收。
+修改示例后运行 `python3 apple/Sources/macOS/emac-playground/Scripts/sync-examples.py --check`。测试不连接设备、不写应用偏好；离屏宿主与回调测试不能替代真实 IME、VoiceOver、下拉鼠标和屏幕边缘验收。
 
 ## 邮箱密码组件
 

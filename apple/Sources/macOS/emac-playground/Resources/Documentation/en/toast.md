@@ -9,7 +9,7 @@ Package: 0.11.0
 Display a single nonblocking message without buttons.
 
 ## Capabilities
-- Status — neutral by default, success, warning or error.
+- Status — icons and labels share neutral gray, success green, warning amber and danger red. The deletion example uses the trash symbol with the danger color.
 - Icon — systemImage overrides the SF Symbol without changing the tone.
 - Replacement — each call replaces the previous message and restarts the two-second timer.
 

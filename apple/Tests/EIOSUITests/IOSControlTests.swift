@@ -6,6 +6,14 @@ import UIKit
 
 @MainActor
 final class IOSControlTests: XCTestCase {
+    func testRelativeTextSize() {
+        XCTAssertEqual(EBusinessTextSize.small.applying(to: .large), .medium)
+        XCTAssertEqual(EBusinessTextSize.standard.applying(to: .xLarge), .xLarge)
+        XCTAssertEqual(EBusinessTextSize.large.applying(to: .large), .xLarge)
+        XCTAssertEqual(EBusinessTextSize.small.applying(to: .accessibility2), .accessibility2)
+        XCTAssertEqual(EBusinessTextSize.large.applying(to: .accessibility5), .accessibility5)
+    }
+
     func testShortActionTitlesKeepTheirWidthWithoutStretchingIcons() {
         func size<V: View>(_ view: V) -> CGSize {
             UIHostingController(rootView: view).sizeThatFits(in: CGSize(width: 320, height: 200))

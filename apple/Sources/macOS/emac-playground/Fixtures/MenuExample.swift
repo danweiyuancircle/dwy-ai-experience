@@ -4,16 +4,18 @@ import EMacUI
 
 /// 独立可复制示例；默认使用应用 bundle，Playground 显式注入其资源 bundle。
 struct MenuExample: View {
+    @Environment(\.eControlTheme) private var theme
     private let bundle: Bundle
     @State private var count = 0
     @State private var enabled = false
+    @State private var dark = false
 
     init(bundle: Bundle = .main) {
         self.bundle = bundle
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: theme.spacing.group) {
             EActionGroup {
                 EMenu(resource("Actions"), systemImage: "slider.horizontal.3") {
                     Button(resource("Run action")) { count += 1 }
@@ -49,11 +51,15 @@ struct MenuExample: View {
                 Toggle(isOn: $enabled) {
                     Label { Text("Enabled", bundle: bundle) } icon: { Image(systemName: "bell") }
                 }
-                Menu {
+                EMenu {
                     Button { count += 1 } label: {
                         Label { Text("Retry", bundle: bundle) } icon: { Image(systemName: "arrow.clockwise") }
                     }
-                    Button { count += 1 } label: { Text("Cancel", bundle: bundle) }
+                    EMenu(resource("Appearance")) {
+                        Toggle(isOn: $dark) {
+                            Label { Text("Dark", bundle: bundle) } icon: { Image(systemName: "moon") }
+                        }
+                    }
                 } label: {
                     Label { Text("More actions", bundle: bundle) } icon: { Image(systemName: "folder") }
                 }
@@ -63,6 +69,7 @@ struct MenuExample: View {
                 Label { Text("Mixed menu", bundle: bundle) } icon: { Image(systemName: "ellipsis.circle") }
             }.accessibilityIdentifier("playground.designkit.mac.menu.trigger")
             Text("Action count: \(count)", bundle: bundle).accessibilityIdentifier("playground.designkit.mac.menu.result")
+            Text(dark ? LocalizedStringKey("Dark") : LocalizedStringKey("Light"), bundle: bundle)
             Text(enabled ? LocalizedStringKey("On") : LocalizedStringKey("Off"), bundle: bundle)
         }
     }

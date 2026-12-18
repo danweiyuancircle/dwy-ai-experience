@@ -20,7 +20,7 @@ Trigger an explicit action with native primary, secondary, plain, destructive, b
 
 ## Capabilities
 - Label — pass a title for text, add systemImage for an icon and text, or set iconOnly to true to show only the icon. The title remains the accessibility name and tooltip.
-- Emphasis — text and labeled buttons default to secondary and follow the system style. Use primary for the main action. Standard icon-only buttons in content and sheet headers are transparent until hovered, when they show a neutral gray background. The star is an independent native Toggle.
+- Emphasis — text and labeled buttons default to secondary and follow the system style. Use primary for the main action. Standard icon-only buttons in content and sheet headers use the system plain style for hover feedback. The star is an independent native Toggle.
 - Role — ButtonRole.destructive switches the tint to the danger color.
 - Busy — shows a small spinner and disables this button. For a systemImage button, the spinner replaces the icon and keeps the button size stable.
 - Async action — pass an async closure and the button spins, ignores repeated clicks and recovers when the action returns.
@@ -46,7 +46,7 @@ Package: 0.11.0
 
 ## 能力
 - 标签 — 只传标题显示文字，传 systemImage 显示图文，增加 iconOnly: true 仅显示图标。标题保留为辅助功能名称和悬停提示。
-- 强调度 — 文字和图文按钮默认使用 secondary，跟随系统样式。主操作用 primary。内容区和弹窗标题栏的普通纯图标按钮默认透明，悬停显示中性灰底。星标使用独立的原生 Toggle。
+- 强调度 — 文字和图文按钮默认使用 secondary，跟随系统样式。主操作用 primary。内容区和弹窗标题栏的普通纯图标按钮默认透明，悬停反馈交给系统。星标使用独立的原生 Toggle。
 - 角色 — ButtonRole.destructive 将着色切换为危险色。
 - 忙碌 — 显示小型进度并仅禁用当前按钮。使用 systemImage 的按钮在原图标位置转圈，保持按钮尺寸。
 - 异步动作 — 传入 async 闭包时按钮自动转圈、忽略连点，动作返回后恢复。
@@ -119,43 +119,43 @@ struct ButtonExample: View {
 #endif
 ```
 
-## designkit.mac.icon
+## designkit.mac.image
 
-Source: `apple/Sources/macOS/emac-playground/Fixtures/IconExample.swift`
+Source: `apple/Sources/macOS/emac-playground/Fixtures/ImageExample.swift`
 
-# EIcon
+# EImage
 
-ID: designkit.mac.icon
+ID: designkit.mac.image
 Module: EMacUI
 Platform: macOS 26.0+
 Package: 0.11.0
 
 ## Purpose
-Display a system symbol using the current control theme.
+Display a system symbol or an image asset.
 
 ## Capabilities
 - Typography — the theme supplies the symbol's point size and weight.
 - Placement — a toolbar uses the theme's toolbar glyph size.
 
 ## Parameters, state and constraints
-Pass an SF Symbol name. Give a meaningful standalone icon a localized accessibility label. Hide decorative icons from accessibility.
+Use EImage(systemName:) for SF Symbols or EImage(_:bundle:) for assets. Give a meaningful standalone icon a localized accessibility label. Hide decorative icons from accessibility.
 
-# EIcon
+# EImage
 
-ID: designkit.mac.icon
+ID: designkit.mac.image
 Module: EMacUI
 Platform: macOS 26.0+
 Package: 0.11.0
 
 ## 用途
-使用当前控件主题展示系统符号。
+展示系统符号或资源图片。
 
 ## 能力
 - 字体 — 主题提供符号字号和字重。
 - 场景 — 工具栏使用主题的工具栏图标尺寸。
 
 ## 参数、状态与约束
-传入 SF Symbol 名称。独立表达含义的图标应有本地化辅助功能名称，装饰图标应从辅助功能树隐藏。
+系统符号用 EImage(systemName:)，普通资源图片用 EImage(_:bundle:)，保留原始尺寸。独立表达含义的图标应有本地化辅助功能名称，装饰图标应从辅助功能树隐藏。
 
 ```swift
 #if os(macOS)
@@ -163,11 +163,11 @@ import SwiftUI
 import EMacUI
 
 /// 独立状态图标使用产品本地化名称，字号和字重由当前主题提供。
-struct IconExample: View {
+struct ImageExample: View {
     var bundle: Bundle = .main
 
     var body: some View {
-        EIcon(systemName: "star")
+        EImage(systemName: "star")
             .accessibilityLabel(Text("Custom icon", bundle: bundle))
     }
 }
@@ -231,6 +231,7 @@ import EMacUI
 
 /// 两个无外部副作用的原生模态示例，关闭和提交由宿主控制。
 struct SheetExample: View {
+    @Environment(\.eControlTheme) private var theme
     private let bundle: Bundle
     @State private var draft: NameDraft?
     @State private var showsSettings = false
@@ -246,7 +247,7 @@ struct SheetExample: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: ESpace.row) {
+        VStack(alignment: .leading, spacing: theme.spacing.group) {
             EActionGroup {
                 EButton(resource("Show sheet")) {
                     draft = NameDraft(name)
@@ -266,7 +267,7 @@ struct SheetExample: View {
             @Bindable var draft = draft
             ESheet(title: Text("Edit name", bundle: bundle), onClose: { self.draft = nil }) {
                 EField(Text("Name", bundle: bundle)) {
-                    ETextField(Text("Name", bundle: bundle), text: $draft.name)
+                    EInputView(Text("Name", bundle: bundle), text: $draft.name)
                         .accessibilityIdentifier("playground.designkit.mac.sheet.name")
                 }
             } footer: {
@@ -372,7 +373,7 @@ Show a short selection or contextual content in a native popover anchored to its
 
 ## Parameters, state and constraints
 - The popover attaches to the trigger's bounds by default. Omit `arrowEdge` to let SwiftUI choose its direction.
-- Size and pad the content for the task. Use a native picker for single selection where it fits the platform.
+- Size and pad the content for the task. The example uses `EPicker` with `.radioGroup` to display native radio buttons.
 
 # EPopover
 
@@ -391,7 +392,7 @@ Playground Package: 0.11.0
 
 ## 参数、状态与约束
 - 默认锚定触发控件的边界。省略 `arrowEdge` 时由 SwiftUI 决定箭头方向。
-- 内容按实际任务设置尺寸和留白。单选时可使用平台原生选择器。
+- 内容按实际任务设置尺寸和留白。示例使用 `EPicker` 的 `.radioGroup` 展示系统单选按钮。
 
 ```swift
 #if os(macOS)
@@ -412,16 +413,15 @@ struct PopoverExample: View {
     var body: some View {
         HStack {
             EPopover("Quality", systemImage: "slider.horizontal.3") { dismiss in
-                Picker("Quality", selection: Binding(get: { quality }, set: {
+                EPicker("Quality", selection: Binding(get: { quality }, set: {
                     quality = $0
                     dismiss()
-                })) {
+                }), presentation: .radioGroup) {
                     ForEach(Quality.allCases, id: \.self) { option in
                         Text(option.rawValue).tag(option)
                     }
                 }
                 .labelsHidden()
-                .pickerStyle(.radioGroup)
                 .frame(minWidth: 130, alignment: .leading)
                 .padding()
             }
@@ -590,13 +590,13 @@ struct CopyButtonExample: View {
 #endif
 ```
 
-## designkit.mac.share-button
+## designkit.mac.share-link
 
-Source: `apple/Sources/macOS/emac-playground/Fixtures/ShareButtonExample.swift`
+Source: `apple/Sources/macOS/emac-playground/Fixtures/ShareLinkExample.swift`
 
-# EShareButton
+# EShareLink
 
-ID: designkit.mac.share-button
+ID: designkit.mac.share-link
 Module: EMacUI
 Platform: macOS 26.0+
 Package: 0.11.0
@@ -612,9 +612,9 @@ Open the system share menu for a link, file or generated content.
 ## Parameters, state and constraints
 Pass a localized title and a URL or ESharedFile. Use EMacUI EFileActions for a separate Save As entry.
 
-# EShareButton
+# EShareLink
 
-ID: designkit.mac.share-button
+ID: designkit.mac.share-link
 Module: EMacUI
 Platform: macOS 26.0+
 Package: 0.11.0
@@ -636,13 +636,13 @@ import SwiftUI
 import EMacUI
 
 /// 系统分享菜单：链接直接分享，文件在用户选择目标后才生成。
-struct ShareButtonExample: View {
+struct ShareLinkExample: View {
     var bundle: Bundle = .main
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            EShareButton(resource("Share link"), url: URL(string: "https://www.apple.com")!)
-            EShareButton(resource("Share log"), file: ESharedFile(fileName: "playground-log.txt") {
+            EShareLink(resource("Share link"), url: URL(string: "https://www.apple.com")!)
+            EShareLink(resource("Share log"), file: ESharedFile(fileName: "playground-log.txt") {
                 Data("Generated when a share target is chosen.\n".utf8)
             }, emphasis: .primary)
         }
@@ -670,6 +670,7 @@ Package: 0.11.0
 Present actions, grouped items and native toggle semantics.
 
 ## Capabilities
+- Nested commands — Open Mixed menu, More actions, then Appearance. The system opens and closes submenus.
 - Native menu — items, state marks and keyboard behavior are rendered by the system.
 - Custom trigger — a ViewBuilder label supports icons or images; icon-only triggers need an accessibility label.
 - Localized title — a LocalizedStringResource title builds a text trigger.
@@ -698,6 +699,7 @@ Package: 0.11.0
 展示动作、分组条目和原生菜单勾选。
 
 ## 能力
+- 多级命令 — 依次打开混合菜单、更多操作、外观。子菜单展开和关闭由系统处理。
 - 原生菜单 — 菜单项、状态标记和键盘行为由系统渲染。
 - 自定义触发器 — ViewBuilder 标签支持图标或图片，仅图标时需提供可访问标签。
 - 本地化标题 — LocalizedStringResource 标题生成文字触发器。
@@ -722,16 +724,18 @@ import EMacUI
 
 /// 独立可复制示例；默认使用应用 bundle，Playground 显式注入其资源 bundle。
 struct MenuExample: View {
+    @Environment(\.eControlTheme) private var theme
     private let bundle: Bundle
     @State private var count = 0
     @State private var enabled = false
+    @State private var dark = false
 
     init(bundle: Bundle = .main) {
         self.bundle = bundle
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: theme.spacing.group) {
             EActionGroup {
                 EMenu(resource("Actions"), systemImage: "slider.horizontal.3") {
                     Button(resource("Run action")) { count += 1 }
@@ -767,11 +771,15 @@ struct MenuExample: View {
                 Toggle(isOn: $enabled) {
                     Label { Text("Enabled", bundle: bundle) } icon: { Image(systemName: "bell") }
                 }
-                Menu {
+                EMenu {
                     Button { count += 1 } label: {
                         Label { Text("Retry", bundle: bundle) } icon: { Image(systemName: "arrow.clockwise") }
                     }
-                    Button { count += 1 } label: { Text("Cancel", bundle: bundle) }
+                    EMenu(resource("Appearance")) {
+                        Toggle(isOn: $dark) {
+                            Label { Text("Dark", bundle: bundle) } icon: { Image(systemName: "moon") }
+                        }
+                    }
                 } label: {
                     Label { Text("More actions", bundle: bundle) } icon: { Image(systemName: "folder") }
                 }
@@ -781,6 +789,7 @@ struct MenuExample: View {
                 Label { Text("Mixed menu", bundle: bundle) } icon: { Image(systemName: "ellipsis.circle") }
             }.accessibilityIdentifier("playground.designkit.mac.menu.trigger")
             Text("Action count: \(count)", bundle: bundle).accessibilityIdentifier("playground.designkit.mac.menu.result")
+            Text(dark ? LocalizedStringKey("Dark") : LocalizedStringKey("Light"), bundle: bundle)
             Text(enabled ? LocalizedStringKey("On") : LocalizedStringKey("Off"), bundle: bundle)
         }
     }
@@ -875,7 +884,7 @@ Provide a compact action or submenu entry in a status menu.
 
 ## Capabilities
 - Selection — a one-line action or a title with a subtitle shares the theme’s typography and hover feedback.
-- Submenu — pair the disclosure indicator with `eStatusMenuSubmenu` for pointer and keyboard navigation.
+- Submenu — use `eStatusMenuSubmenu` for panels with sliders or previews. Nest `EMenu` for ordinary commands.
 
 ## Parameters, state and constraints
 The host supplies the action, selection and any shortcut binding. The example updates a local choice displayed in the row.
@@ -892,7 +901,7 @@ Package: 0.11.0
 
 ## 能力
 - 选中反馈 — 单行操作和带副标题的双行操作都读取当前主题的字号与悬停色。
-- 子菜单 — 展开箭头配合 `eStatusMenuSubmenu`，支持指针和键盘进入。
+- 子菜单 — 含滑块和预览的自定义面板用 `eStatusMenuSubmenu`。普通多级命令用嵌套 `EMenu`。
 
 ## 参数、状态与约束
 宿主提供动作、选中状态及快捷键绑定。示例中的外观选项仅更新本行显示的值。
@@ -903,8 +912,10 @@ import SwiftUI
 import EMacUI
 
 struct StatusMenuRowExample: View {
+    @Environment(\.eControlTheme) private var theme
     @State private var submenus = EStatusMenuSubmenus<String>()
     @State private var dark = false
+    @State private var size = 16.0
 
     var body: some View {
         EStatusMenuRow(title: Text("Appearance", bundle: .module), systemImage: "circle.lefthalf.filled",
@@ -913,11 +924,17 @@ struct StatusMenuRowExample: View {
             submenus.select("appearance")
         }
         .eStatusMenuSubmenu("appearance", in: submenus) {
-            VStack(spacing: 2) {
+            VStack(spacing: theme.spacing.controlGroup) {
+                Text("Aa").font(.system(size: size))
+                    .foregroundStyle(theme.colors.text)
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .background(theme.colors.surface, in: RoundedRectangle(cornerRadius: theme.fieldRadius))
+                    .environment(\.colorScheme, dark ? .dark : .light)
+                Slider(value: $size, in: 12...32) { Text("Text size", bundle: .module) }
                 choice(Text("Light", bundle: .module), symbol: "sun.max", dark: false)
                 choice(Text("Dark", bundle: .module), symbol: "moon", dark: true)
             }
-            .padding(6).frame(width: 170)
+            .padding(theme.spacing.group).frame(width: 220)
         }
         .frame(width: 240)
         .onDisappear { submenus.select(nil) }
@@ -1031,7 +1048,7 @@ Package: 0.11.0
 Choose a strongly typed or Optional value through a native menu or segments.
 
 ## Capabilities
-- Menu presentation — the default pop-up menu that shows only the selected value.
+- Menu presentation — the system picker controls sizing and the menu indicator. Use selectedLabel only to limit long values.
 - Segmented presentation — EPickerPresentation.segmented for a few mutually exclusive options.
 - Typed selection — options carry tags that match the Selection type; disabled items are kept.
 - Selected label — selectedLabel and maxLabelWidth shorten the collapsed label without trimming the menu.
@@ -1059,7 +1076,7 @@ Package: 0.11.0
 通过原生菜单或分段选择强类型或 Optional 值。
 
 ## 能力
-- 菜单呈现 — 默认弹出菜单，收起时只显示当前值。
+- 菜单呈现 — 系统 Picker 决定默认宽度和指示器。语言名过长时才使用 selectedLabel 限宽。
 - 分段呈现 — EPickerPresentation.segmented 适合少量互斥选项。
 - 强类型选择 — 选项 tag 与 Selection 类型一致，保留禁用项语义。
 - 选中标签 — selectedLabel 与 maxLabelWidth 只缩短收起状态的标签，不影响菜单内完整选项。
@@ -1205,52 +1222,52 @@ struct ToggleExample: View {
 #endif
 ```
 
-## designkit.mac.text-field
+## designkit.mac.input-view
 
-Source: `apple/Sources/macOS/emac-playground/Fixtures/TextFieldExample.swift`
+Source: `apple/Sources/macOS/emac-playground/Fixtures/InputViewExample.swift`
 
-# ETextField
+# EInputView
 
-ID: designkit.mac.text-field
+ID: designkit.mac.input-view
 Module: EMacUI
 Platform: macOS 26.0+
 Package: 0.11.0
 
 ## Purpose
-Edit a single line while preserving native input, submit and focus behavior.
+Edit plain text or a masked password. Clear the value without submitting.
 
 ## Capabilities
-- Usage — Use type: .password for SecureField and .search for clearable search. Add accessories with leading and trailing.
-- Single-line text — plain text field inside the shared field chrome.
+- Input mode — Plain text by default. Use type: .password for a masked SecureField.
+- Clear button — Shown for nonempty values. Set showsClearButton: false to hide it.
 - Title as placeholder — the title is both placeholder and accessibility name.
 - Rich title — accepts LocalizedStringResource or Text.
 
 ## Parameters, state and constraints
-No trim, case conversion, history or business validation occurs. The fixture displays verbatim Binding text and a submit count; marked text must remain intact.
+No trim, case conversion, history or business validation occurs. The fixture displays the plain text submission count; marked text must remain intact.
 
 The fixture owns only local @State and resets on component changes or reset. Its bundle parameter defaults to .main; the catalog explicitly injects its own resource bundle. Copy into an app or resource-bearing SwiftPM consumer. Preview settings live in one window-level popover and persist while switching components, affecting only the preview subtree. System information and full documentation/code start collapsed.
 
 ## Validation status and known limits
 Available: compiled fixtures use public APIs. Requires host capabilities: windows, keyboard and accessibility. Resource/source consistency is checked automatically. macOS 26 foreground interaction, IME, VoiceOver, dynamic materials and cross-window edges require separate acceptance; displayed state is not business success.
 
-# ETextField
+# EInputView
 
-ID: designkit.mac.text-field
+ID: designkit.mac.input-view
 Module: EMacUI
 Platform: macOS 26.0+
 Package: 0.11.0
 
 ## 用途
-编辑单行文本，保留原生输入、提交与焦点行为。
+输入明文或密码。清空时保留焦点，不触发提交。
 
 ## 能力
-- 用法 — 密码使用 type: .password，搜索使用 .search。前后附件用 leading 和 trailing。
-- 单行文本 — 在统一字段外观内的纯文本输入。
+- 输入模式 — 默认明文，type: .password 使用原生 SecureField 遮蔽输入。
+- 清空按钮 — 有内容时显示，传 showsClearButton: false 隐藏。
 - 标题即占位 — title 同时是占位文字和辅助功能名称。
 - 标题形式 — 支持 LocalizedStringResource 或 Text。
 
 ## 参数、状态与约束
-不裁剪空白、不改大小写、不保存历史、不执行业务校验。示例显示 Binding 原文与提交次数；输入法组合文本必须保留。
+不裁剪空白、不改大小写、不保存历史、不执行业务校验。示例显示 明文输入的提交次数；输入法组合文本必须保留。
 
 示例只持局部 @State，切换组件或重置后恢复。bundle 参数默认 .main；目录显式注入所属资源 bundle，可复制到应用或带资源的 SwiftPM 消费方。预览设置集中在 Playground 顶部弹出层，当前窗口切换组件时保留，仅作用预览子树；系统信息与完整说明/代码默认折叠。
 
@@ -1263,32 +1280,104 @@ import SwiftUI
 import EMacUI
 
 /// 独立可复制示例；默认使用应用 bundle，Playground 显式注入其资源 bundle。
-struct TextFieldExample: View {
+struct InputViewExample: View {
     private let bundle: Bundle
-    @State private var value = "  original text  "
+    @State private var value = "Studio Mac"
+    @State private var password = "example"
+    @State private var note = "MacBook Air"
     @State private var submits = 0
 
     init(bundle: Bundle = .main) {
         self.bundle = bundle
     }
 
-    @State private var password = ""
-    @State private var query = ""
-
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            ETextField(resource("Password"), text: $password, type: .password)
-                .textContentType(.newPassword)
-            ETextField(resource("Search"), text: $query, type: .search)
-            ETextField(resource("Name"), text: $value)
-                .onSubmit { submits += 1 }.accessibilityIdentifier("playground.designkit.mac.text-field.input")
-            Text(verbatim: value).textSelection(.enabled).accessibilityIdentifier("playground.designkit.mac.text-field.result")
+            EField(resource("Plain text")) {
+                EInputView(resource("Name"), text: $value)
+                    .onSubmit { submits += 1 }
+                    .accessibilityIdentifier("playground.designkit.mac.input-view.input")
+            }
+            EField(resource("Password")) {
+                EInputView(resource("Password"), text: $password, type: .password)
+                    .textContentType(.newPassword)
+            }
+            EField(resource("Without clear button")) {
+                EInputView(resource("Name"), text: $note, showsClearButton: false)
+            }
             Text("Submit count: \(submits)", bundle: bundle)
         }
     }
 
     private func resource(_ value: String.LocalizationValue) -> LocalizedStringResource {
         LocalizedStringResource(value, bundle: .atURL(bundle.bundleURL))
+    }
+}
+#endif
+```
+
+## designkit.mac.search-field
+
+Source: `apple/Sources/macOS/emac-playground/Fixtures/SearchFieldExample.swift`
+
+# ESearchField
+
+ID: designkit.mac.search-field
+Module: EMacUI
+Platform: macOS 26.0+
+Package: 0.11.0
+
+## Purpose
+Filter devices or files inside a view. Type Mac, then clear the search.
+
+## Capabilities
+- Native search — NSSearchField owns the search icon, clear button, focus and keyboard behavior.
+- Theme — The field inherits the host font size, control size and minimum search area height.
+- Binding — The field updates the query. The host handles filtering and requests.
+
+## Parameters, state and constraints
+Prefer searchable for toolbars and sidebars. Use EInputView for plain or secure entry. The field does not save search history.
+
+# ESearchField
+
+ID: designkit.mac.search-field
+Module: EMacUI
+Platform: macOS 26.0+
+Package: 0.11.0
+
+## 用途
+在内容区按关键词筛选设备或文件。试试输入 Mac，再点右侧清空按钮。
+
+## 能力
+- 原生搜索 — NSSearchField 管理放大镜、清空按钮、焦点和键盘操作。
+- 全局主题 — 跟随宿主字号、尺寸档和搜索区最小高度。
+- 绑定 — 组件更新查询词，筛选和异步请求由宿主负责。
+
+## 参数、状态与约束
+工具栏和侧边栏优先使用系统 searchable。明文和密码使用 EInputView。组件不保存搜索历史。
+
+```swift
+#if os(macOS)
+import SwiftUI
+import EMacUI
+
+/// 宿主维护查询词并决定如何筛选，清空查询时恢复全部内容。
+struct SearchFieldExample: View {
+    var bundle: Bundle = .main
+    @Environment(\.eControlTheme) private var theme
+    @State private var query = ""
+    private let names = ["Studio Mac", "MacBook Air", "iPhone"]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: theme.spacing.group) {
+            ESearchField(LocalizedStringResource("Search devices", bundle: .atURL(bundle.bundleURL)), text: $query)
+            let matches = names.filter { query.isEmpty || $0.localizedStandardContains(query) }
+            if matches.isEmpty {
+                Text("No matching devices", bundle: bundle).foregroundStyle(theme.colors.secondaryText)
+            }
+            ForEach(matches, id: \.self) { name in Text(verbatim: name) }
+        }
+        .frame(maxWidth: 360, alignment: .leading)
     }
 }
 #endif
@@ -1409,7 +1498,7 @@ Combine a label, editor, hint and validation error.
 ## Capabilities
 - Label and hint — wraps any input with a title and optional hint text.
 - Error state — an error message replaces the hint and is shown in the danger color.
-- Any content — works with ETextField inputs and native controls.
+- Any content — works with EInputView inputs and native controls.
 
 ## Parameters, state and constraints
 Error replaces hint without changing input or focus. The caller owns validation and provides an editor with the correct accessible title.
@@ -1432,7 +1521,7 @@ Package: 0.11.0
 ## 能力
 - 标签与提示 — 给任意输入加标题和可选提示文字。
 - 错误状态 — error 文案取代提示，并以危险色显示。
-- 任意内容 — 可包裹 ETextField 输入或原生控件。
+- 任意内容 — 可包裹 EInputView 输入或原生控件。
 
 ## 参数、状态与约束
 错误优先显示，但不改输入或焦点。校验由宿主负责，编辑器必须有正确的可访问标题。
@@ -1462,7 +1551,7 @@ struct FieldExample: View {
         VStack(alignment: .leading, spacing: 12) {
             EField(resource("Name"), hint: resource("Whitespace and marked text are preserved"),
                    error: isInvalid ? resource("Review this long validation message and correct the value without losing your input") : nil) {
-                ETextField(resource("Name"), text: $value).accessibilityIdentifier("playground.designkit.mac.field.input")
+                EInputView(resource("Name"), text: $value).accessibilityIdentifier("playground.designkit.mac.field.input")
             }
             Text(verbatim: value)
         }
@@ -1702,7 +1791,7 @@ struct LabelValueExample: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            ETextField(resource("Original text"), text: $value)
+            EInputView(resource("Original text"), text: $value)
             ELabelValue(resource("Value"), value: Text(verbatim: value))
                 .accessibilityIdentifier("playground.designkit.mac.label-value.result")
         }
@@ -1815,7 +1904,7 @@ Package: 0.11.0
 Present neutral, success, warning and failure with text plus an icon.
 
 ## Capabilities
-- Four tones — neutral, success, warning and failure, each with its own SF Symbol.
+- Four tones — neutral gray, success green, warning amber and error red. Both the symbol and the label share the same theme colors as EToast.
 - Text plus icon — status never relies on color alone.
 - Compact — caption font for inline status.
 
@@ -1838,7 +1927,7 @@ Package: 0.11.0
 通过文字和图标展示普通、成功、警告与失败状态。
 
 ## 能力
-- 四种语义 — neutral、success、warning、failure，各有对应 SF Symbol。
+- 四种语义 — neutral 普通灰、success 成功绿、warning 警告琥珀色、error 错误红。图标和文字与 EToast 共用主题状态色。
 - 文字加图标 — 状态不只靠颜色区分。
 - 紧凑 — 使用说明字号，适合行内状态。
 
@@ -1992,7 +2081,7 @@ Package: 0.11.0
 Display a single nonblocking message without buttons.
 
 ## Capabilities
-- Status — neutral by default, success, warning or error.
+- Status — icons and labels share neutral gray, success green, warning amber and danger red. The deletion example uses the trash symbol with the danger color.
 - Icon — systemImage overrides the SF Symbol without changing the tone.
 - Replacement — each call replaces the previous message and restarts the two-second timer.
 
@@ -2015,7 +2104,7 @@ Package: 0.11.0
 展示一条无按钮、不阻塞操作的短提示。
 
 ## 能力
-- 状态 — 默认普通，支持成功、警告和错误。
+- 状态 — 图标和文字共用普通灰、成功绿、警告琥珀色和危险红。删除示例使用危险色和垃圾桶图标。
 - 自定义图标 — systemImage 替换 SF Symbol，保留状态颜色。
 - 连续触发 — 新消息替换上一条，重新计时两秒。
 
@@ -2050,7 +2139,7 @@ struct ToastExample: View {
                 EButton(resource("Operation failed")) { toast.show(resource("Operation failed"), tone: .error) }
             }
             EActionGroup {
-                EButton(resource("Deleted")) { toast.show(resource("Deleted"), systemImage: "trash") }
+                EButton(resource("Deleted")) { toast.show(resource("Deleted"), tone: .error, systemImage: "trash") }
                 EButton(resource("Added to favorites")) { toast.show(resource("Added to favorites"), tone: .success, systemImage: "star.fill") }
             }
         }
@@ -2065,13 +2154,13 @@ struct ToastExample: View {
 #endif
 ```
 
-## designkit.mac.progress
+## designkit.mac.progress-view
 
-Source: `apple/Sources/macOS/emac-playground/Fixtures/ProgressExample.swift`
+Source: `apple/Sources/macOS/emac-playground/Fixtures/ProgressViewExample.swift`
 
-# EProgress
+# EProgressView
 
-ID: designkit.mac.progress
+ID: designkit.mac.progress-view
 Module: EMacUI
 Platform: macOS 26.0+
 Package: 0.11.0
@@ -2080,10 +2169,11 @@ Package: 0.11.0
 Display determinate or indeterminate external task progress and explicit actions.
 
 ## Capabilities
-- Usage — Use onCancel to request cancellation once. Use .eProgress for blocking tasks.
-- Determinate progress — EProgressValue accepts only finite values within 0 to 1.
-- Indeterminate progress — a nil fraction shows an indeterminate indicator.
-- Explicit actions — pass onCancel for cancellation and actions for other controls.
+- Inline waiting — EProgressView() shows a spinner. Add a title for context.
+- Task progress — Pass a fraction in 0...1 for a progress bar. Use hint for details and actions for additional controls.
+- Local loading — .eProgressView blocks only its host. Use it on a section that cannot be edited while updating.
+- Window loading — Add scope: .window on the window root only when the whole window must wait.
+- Cancellation — onCancel requests cancellation once. Keep the task visible until cleanup finishes.
 
 ## Parameters, state and constraints
 Validate finite fractions in 0...1 with EProgressValue. Requesting cancellation is not completion; the fixture waits for a separate confirmation and starts no real task.
@@ -2093,9 +2183,9 @@ The fixture owns only local @State and resets on component changes or reset. Its
 ## Validation status and known limits
 Available: compiled fixtures use public APIs. Requires host capabilities: windows, keyboard and accessibility. Resource/source consistency is checked automatically. macOS 26 foreground interaction, IME, VoiceOver, dynamic materials and cross-window edges require separate acceptance; displayed state is not business success.
 
-# EProgress
+# EProgressView
 
-ID: designkit.mac.progress
+ID: designkit.mac.progress-view
 Module: EMacUI
 Platform: macOS 26.0+
 Package: 0.11.0
@@ -2104,10 +2194,11 @@ Package: 0.11.0
 展示外部任务的定量或不定量进度与明确操作。
 
 ## 能力
-- 用法 — 用 onCancel 发起一次取消请求，需要阻断时使用 .eProgress。
-- 确定进度 — EProgressValue 只接受 0 到 1 的有限值。
-- 不确定进度 — progress 为 nil 时显示不确定指示。
-- 显式操作 — 取消传 onCancel，其他操作放在 actions 插槽。
+- 行内等待 — 列表行刷新或已有弹窗内等待时用 EProgressView()，可传标题，不阻止其他操作。
+- 任务进度 — 已知总量时传 progress: 0...1 展示进度条。hint 放说明，actions 放其他操作。
+- 局部加载 — 仅当前区域不能编辑时，把 .eProgressView 挂在该区域，其他区域仍可操作。
+- 窗口加载 — 整个窗口必须等待时，在窗口根视图使用 .eProgressView 并传 scope: .window。
+- 取消 — onCancel 只请求一次取消。宿主清理完成后再关闭等待状态。
 
 ## 参数、状态与约束
 用 EProgressValue 校验有限的 0...1 数值。请求取消不等于取消完成；示例等待独立确认，不启动真实任务。
@@ -2123,8 +2214,9 @@ import SwiftUI
 import EMacUI
 
 /// 独立可复制示例；默认使用应用 bundle，Playground 显式注入其资源 bundle。
-struct ProgressExample: View {
+struct ProgressViewExample: View {
     private let bundle: Bundle
+    @State private var window = false
     @State private var playing = false
     @State private var blocking = false
     @State private var fraction = 0.4
@@ -2137,10 +2229,14 @@ struct ProgressExample: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
+            Text("Inline waiting", bundle: bundle).font(.headline)
+            EProgressView(resource("Reading files"))
+            Divider()
+            Text("Task progress", bundle: bundle).font(.headline)
             if cancelled {
                 EStatusBadge(resource("Cancelled"), tone: .neutral)
             } else {
-                EProgress(resource("Transferring"), progress: fraction,
+                EProgressView(resource("Transferring"), progress: fraction,
                           phase: cancelRequested ? .cancelling : .running,
                           onCancel: {
                               playing = false
@@ -2148,14 +2244,14 @@ struct ProgressExample: View {
                           })
             }
             Slider(value: $fraction, in: 0...1)
-                .disabled(cancelRequested)
+                .disabled(cancelRequested || cancelled)
             EButton(action: {
                 if fraction == 1 { fraction = 0 }
                 playing.toggle()
             }) {
                 Text(playing ? "Pause demo" : "Play demo", bundle: bundle)
             }
-            .disabled(cancelRequested)
+            .disabled(cancelRequested || cancelled)
             .task(id: playing) {
                 guard playing else { return }
                 while fraction < 1 {
@@ -2164,108 +2260,29 @@ struct ProgressExample: View {
                 }
                 playing = false
             }
-            EButton(resource("Preparing")) { blocking = true }
-            if cancelRequested && !cancelled { Text("Cancellation requested; waiting for confirmation", bundle: bundle) }
-            EButton(resource("Confirm cancellation")) { cancelled = true }
-                .disabled(!cancelRequested || cancelled)
-            EProgress(resource("Preparing"))
-        }
-        .eProgress(blocking, title: Text("Preparing", bundle: bundle), progress: fraction,
-                   onCancel: { blocking = false })
-    }
-
-    private func resource(_ value: String.LocalizationValue) -> LocalizedStringResource {
-        LocalizedStringResource(value, bundle: .atURL(bundle.bundleURL))
-    }
-}
-#endif
-```
-
-## designkit.mac.loading
-
-Source: `apple/Sources/macOS/emac-playground/Fixtures/LoadingExample.swift`
-
-# ELoading
-
-ID: designkit.mac.loading
-Module: EMacUI
-Platform: macOS 26.0+
-Package: 0.11.0
-
-## Purpose
-Show progress in the region that owns the task.
-
-## Capabilities
-- Inline — ELoading() shows a spinner with an optional localized Text title.
-- Local — .eLoading blocks only its host and offers optional cancellation. Reduce Transparency uses a solid surface.
-- Window — .eLoading(isLoading, title: title, scope: .window) attaches to the current window and supports Escape to cancel.
-
-## Parameters, state and constraints
-The host clears loading after completion or cancellation cleanup. A cancellation request does not imply completion.
-
-# ELoading
-
-ID: designkit.mac.loading
-Module: EMacUI
-Platform: macOS 26.0+
-Package: 0.11.0
-
-## 用途
-在任务所属区域显示加载状态，保留其他区域的交互。
-
-## 能力
-- 行内加载 — ELoading() 仅显示转圈，可传入本地化 Text 标题。
-- 局部加载 — .eLoading 只禁用当前区域，取消按钮可选，降低透明度时改用实色。
-- 窗口加载 — .eLoading(isLoading, title: title, scope: .window) 附着在当前窗口，支持 Esc 取消。
-
-## 参数、状态与约束
-任务结束后由调用方关闭。取消回调只发出请求，不表示清理已完成。
-
-```swift
-#if os(macOS)
-import SwiftUI
-import EMacUI
-
-struct LoadingExample: View {
-    @Environment(\.eControlTheme) private var theme
-    @State private var local = false
-    @State private var window = false
-    private let bundle: Bundle
-
-    init(bundle: Bundle = .main) { self.bundle = bundle }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: theme.spacing.section) {
-            HStack {
-                ELoading(Text("Reading files", bundle: bundle))
-                Spacer()
-                EButton(action: { local = true }) { Text("Load section", bundle: bundle) }
-                    .disabled(local)
-            }
-            VStack(spacing: theme.spacing.group) {
-                row("doc.text", "Notes.md", "12 KB")
-                row("photo", "Cover.png", "1.8 MB")
-                row("doc.richtext", "Guide.pdf", "640 KB")
-            }
-            .padding(theme.spacing.cardInset)
-            .background(theme.colors.surface)
-            .eLoading(local, title: Text("Loading", bundle: bundle)) { local = false }
-            .clipShape(RoundedRectangle(cornerRadius: theme.cardRadius))
-            .task(id: local) {
-                guard local else { return }
-                do { try await Task.sleep(for: .seconds(5)) } catch { return }
-                local = false
+            if cancelRequested && !cancelled {
+                Text("Cancellation requested; waiting for confirmation", bundle: bundle)
+                EButton(resource("Confirm cancellation")) { cancelled = true }
             }
             Divider()
+            Text("Local loading", bundle: bundle).font(.headline)
             HStack {
-                Text("Window loading", bundle: bundle).font(theme.typography.body)
+                Label("Notes.md", systemImage: "doc.text")
                 Spacer()
-                EButton(emphasis: .primary, action: { window = true }) {
-                    Text("Run 5-second task", bundle: bundle)
-                }
+                EButton(resource("Load section")) { blocking = true }
             }
+            .padding()
+            .eProgressView(blocking, title: Text("Preparing", bundle: bundle)) { blocking = false }
+            .task(id: blocking) {
+                guard blocking else { return }
+                do { try await Task.sleep(for: .seconds(5)) } catch { return }
+                blocking = false
+            }
+            Divider()
+            Text("Window loading", bundle: bundle).font(.headline)
+            EButton(resource("Run 5-second task")) { window = true }
         }
-        .eLoading(window, title: Text("Reading files", bundle: bundle), scope: .window) { window = false }
+        .eProgressView(window, title: Text("Reading files", bundle: bundle), scope: .window) { window = false }
         .task(id: window) {
             guard window else { return }
             do { try await Task.sleep(for: .seconds(5)) } catch { return }
@@ -2273,13 +2290,8 @@ struct LoadingExample: View {
         }
     }
 
-    private func row(_ icon: String, _ name: String, _ size: String) -> some View {
-        HStack(spacing: theme.spacing.controlGroup) {
-            Image(systemName: icon).foregroundStyle(.secondary).frame(width: 16)
-            Text(verbatim: name)
-            Spacer()
-            Text(verbatim: size).font(theme.typography.secondary).foregroundStyle(.secondary)
-        }
+    private func resource(_ value: String.LocalizationValue) -> LocalizedStringResource {
+        LocalizedStringResource(value, bundle: .atURL(bundle.bundleURL))
     }
 }
 #endif
@@ -2360,10 +2372,10 @@ struct FormExample: View {
         VStack(alignment: .leading, spacing: 12) {
             EForm {
                 EField(resource("Name"), error: isInvalid ? resource("Name is required") : nil) {
-                    ETextField(resource("Name"), text: $value)
+                    EInputView(resource("Name"), text: $value)
                 }
                 Text("Long form content remains scrollable while actions stay reachable", bundle: bundle)
-                ETextField(resource("Read only"), text: .constant("Original value")).disabled(true)
+                EInputView(resource("Read only"), text: .constant("Original value")).disabled(true)
             } actions: {
                 EActionGroup {
                     EButton(resource("Cancel")) { count += 1 }
@@ -2469,7 +2481,7 @@ import EMacUI
 
 struct SettingsPageExample: View {
     var body: some View {
-        ESettingsPage { EPageHeader(title: Text("Settings")); ETextField("Name", text: .constant("Example")) }.frame(height: 220)
+        ESettingsPage { EPageHeader(title: Text("Settings")); EInputView("Name", text: .constant("Example")) }.frame(height: 220)
     }
 }
 #endif
@@ -2528,9 +2540,9 @@ struct BusinessSettingsPanelExample: View {
 
     var body: some View {
         EBusinessSettingsPanel(
-            title: Text("Settings"),
+            title: Text("Settings", bundle: .module),
             sections: [
-                EBusinessSettingsSection(id: "general", title: Text("General"), systemImage: "gearshape") {
+                EBusinessSettingsSection(id: "general", title: Text("General", bundle: .module), systemImage: "gearshape") {
                     EBusinessGeneralSettings(
                         languages: Array(AppLanguage.allCases),
                         language: $language,
@@ -2538,11 +2550,10 @@ struct BusinessSettingsPanelExample: View {
                         textSize: $textSize
                     )
                 },
-                EBusinessSettingsSection(id: "about", title: Text("About"), systemImage: "info.circle") {
+                EBusinessSettingsSection(id: "about", title: Text("About", bundle: .module), systemImage: "info.circle") {
                     EBusinessAboutSettings(bundle: .module)
                 }
-            ],
-            onClose: {}
+            ]
         )
     }
 }

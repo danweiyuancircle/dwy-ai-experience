@@ -9,7 +9,7 @@ Package: 0.11.0
 通过文字和图标展示普通、成功、警告与失败状态。
 
 ## 能力
-- 四种语义 — neutral、success、warning、failure，各有对应 SF Symbol。
+- 四种语义 — neutral 普通灰、success 成功绿、warning 警告琥珀色、error 错误红。图标和文字与 EToast 共用主题状态色。
 - 文字加图标 — 状态不只靠颜色区分。
 - 紧凑 — 使用说明字号，适合行内状态。
 

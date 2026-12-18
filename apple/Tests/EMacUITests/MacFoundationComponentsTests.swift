@@ -27,7 +27,7 @@ final class MacFoundationComponentsTests: XCTestCase {
     }
 
     func testTaskActionsSitBelowTheProgress() {
-        let view = EProgress("Loading") {
+        let view = EProgressView("Loading") {
             Color.clear.frame(width: 180, height: 70)
         }
         let size = NSHostingView(rootView: view).fittingSize
@@ -44,7 +44,7 @@ final class MacFoundationComponentsTests: XCTestCase {
             XCTAssertEqual(NSHostingView(rootView: button).fittingSize, CGSize(width: 30, height: 30))
             XCTAssertEqual(NSHostingView(rootView: EMenu("Action", systemImage: name) { Button("Choose") {} }.eControlTheme(theme)).fittingSize,
                            CGSize(width: 30, height: 30))
-            let icon = EIcon(systemName: name).eControlTheme(theme)
+            let icon = EImage(systemName: name).eControlTheme(theme)
             XCTAssertEqual(NSHostingView(rootView: icon).fittingSize, CGSize(width: 15, height: 15))
         }
         let add = EButton("Add", systemImage: "plus", iconOnly: true) {}.eControlPlacement(.toolbar)
@@ -62,7 +62,7 @@ final class MacFoundationComponentsTests: XCTestCase {
             let glyphSide = placement == .toolbar ? theme.toolbarGlyph : theme.iconGlyph
             for name in ["pencil", "trash", "info.circle", "plus", "xmark"] {
                 let icon = EButton(Text("Action"), iconOnly: true, action: {}) {
-                    EIcon(systemName: name).foregroundStyle(.red)
+                    EImage(systemName: name).foregroundStyle(.red)
                 }.eControlPlacement(placement).eControlTheme(theme)
                     .environment(\.colorScheme, .light)
                     .frame(width: 46, height: 46).background(.white)
@@ -111,8 +111,8 @@ final class MacFoundationComponentsTests: XCTestCase {
     func testShareAndCopyActionsBuildFromPublicAPI() {
         let file = ESharedFile(fileName: "logs.txt") { Data("log".utf8) }
         let views: [NSView] = [
-            NSHostingView(rootView: EShareButton("Share", url: URL(string: "https://example.com")!)),
-            NSHostingView(rootView: EShareButton("Share logs", file: file, emphasis: .primary)),
+            NSHostingView(rootView: EShareLink("Share", url: URL(string: "https://example.com")!)),
+            NSHostingView(rootView: EShareLink("Share logs", file: file, emphasis: .primary)),
             NSHostingView(rootView: ECopyButton("value", title: "Copy", confirmation: "Copied")),
         ]
         for view in views { XCTAssertGreaterThan(view.fittingSize.width, 0) }
@@ -130,6 +130,9 @@ final class MacFoundationComponentsTests: XCTestCase {
         XCTAssertEqual(toast.message?.systemImage, "trash")
         XCTAssertEqual(EStatusTone.allCases.map(\.symbolName),
                        ["info.circle", "checkmark.circle", "exclamationmark.triangle", "exclamationmark.circle"])
+        toast.show("Deleted", tone: .error, systemImage: "trash")
+        XCTAssertEqual(toast.message?.systemImage, "trash")
+        XCTAssertEqual(toast.message?.tone.color(.init()), ESemanticColors().danger)
         toast.dismiss()
         XCTAssertNil(toast.message)
     }
@@ -193,7 +196,16 @@ final class MacFoundationComponentsTests: XCTestCase {
         XCTAssertEqual(compact.applyingDensity(.standard).spacing.group, base.spacing.group)
         XCTAssertLessThan(compact.spacing.section, comfortable.spacing.section)
         XCTAssertEqual(compact.accent, .purple)
-        XCTAssertEqual(comfortable.typography.nativeBodySize, 13)
+        XCTAssertEqual(comfortable.typography.nativeBodySize, base.typography.nativeBodySize)
+    }
+
+    func testCustomAccentKeepsForegroundReadableAndStatusIndependent() {
+        var theme = EControlTheme.standard
+        for color in [Color.black, .white, Color(nsColor: .systemIndigo), Color(nsColor: .controlAccentColor)] {
+            theme.accent = color
+            XCTAssertGreaterThanOrEqual(contrast(theme.accent, theme.colors.onAccent), 4.5)
+            XCTAssertEqual(theme.colors.warning, EControlTheme.standard.colors.warning)
+        }
     }
 
     func testDefaultThemeMatchesMacGeometryAndDynamicBrandContrast() {
@@ -207,29 +219,39 @@ final class MacFoundationComponentsTests: XCTestCase {
         XCTAssertEqual(theme.searchHeight, 36)
         XCTAssertEqual(theme.fieldRadius, 8)
         XCTAssertEqual(theme.cardRadius, 8)
-        XCTAssertEqual(theme.typography.nativeBodySize, 13)
-        XCTAssertEqual(theme.typography.body, .system(size: 13))
-        XCTAssertEqual(theme.typography.secondary, .system(size: 11))
+        XCTAssertEqual(theme.typography.nativeBodySize, NSFont.preferredFont(forTextStyle: .body).pointSize)
+        XCTAssertEqual(theme.typography.body, .body)
+        XCTAssertEqual(theme.typography.secondary, .subheadline)
+        XCTAssertEqual(theme.typography.caption, .caption)
+        XCTAssertEqual(theme.typography.monospaced, .body.monospaced())
         for name in [NSAppearance.Name.aqua, .darkAqua, .accessibilityHighContrastAqua, .accessibilityHighContrastDarkAqua] {
             let colors = ESemanticColors(appearance: name)
             let increasedContrast = name == .accessibilityHighContrastAqua || name == .accessibilityHighContrastDarkAqua
             let isDark = name == .darkAqua || name == .accessibilityHighContrastDarkAqua
-            XCTAssertEqual(rgb(colors.background), isDark ? 0x0A0A0B : 0xFAFAFA)
-            XCTAssertEqual(rgb(colors.surface), isDark ? 0x18181B : 0xFFFFFF)
             if increasedContrast {
                 XCTAssertGreaterThanOrEqual(contrast(colors.border, colors.surface), 3)
-            } else {
-                XCTAssertEqual(rgb(colors.border), isDark ? 0x3A3A40 : 0xDEDEE3)
             }
-            XCTAssertEqual(rgb(colors.elevatedSurface), isDark ? 0x1F1F23 : 0xFFFFFF)
             var systemAccent = Color.clear
             NSAppearance(named: name)!.performAsCurrentDrawingAppearance {
-                systemAccent = Color(nsColor: NSColor.controlAccentColor.usingColorSpace(.sRGB)!)
+                XCTAssertEqual(rgb(colors.background), rgb(Color(nsColor: .windowBackgroundColor)))
+                XCTAssertEqual(rgb(colors.surface), rgb(Color(nsColor: .textBackgroundColor)))
+                XCTAssertEqual(rgb(colors.elevatedSurface), rgb(Color(nsColor: .controlBackgroundColor)))
+                XCTAssertEqual(rgb(colors.canvas), rgb(Color(nsColor: .windowBackgroundColor)))
+                XCTAssertEqual(rgb(colors.text), rgb(Color(nsColor: .labelColor)))
+                if !increasedContrast {
+                    XCTAssertEqual(rgb(colors.separator), rgb(Color(nsColor: .separatorColor)))
+                    XCTAssertEqual(rgb(colors.border), rgb(Color(nsColor: .separatorColor)))
+                }
+                systemAccent = Color(nsColor: NSColor.systemBlue.usingColorSpace(.sRGB)!)
             }
             XCTAssertEqual(rgb(colors.accent), increasedContrast
                            ? (isDark ? 0x93C5FD : 0x1E40AF)
                            : rgb(systemAccent))
             let minimum = increasedContrast ? 7.0 : 4.5
+            XCTAssertEqual(rgb(colors.warning), increasedContrast
+                           ? (isDark ? 0xFFE082 : 0x654000)
+                           : (isDark ? 0xFBBF24 : 0x946000))
+            XCTAssertNotEqual(rgb(colors.warning), rgb(colors.danger))
             XCTAssertGreaterThanOrEqual(contrast(colors.accent, colors.onAccent), minimum)
             for foreground in [colors.text, colors.secondaryText, colors.tertiaryText, colors.success, colors.warning, colors.danger] {
                 for background in [colors.background, colors.surface, colors.elevatedSurface, colors.canvas] {
@@ -346,7 +368,7 @@ final class MacFoundationComponentsTests: XCTestCase {
             }
             EStatusBadge("Failure", tone: .error)
             EStateView(.empty, title: "Empty") { EButton("Add") {} }
-            EProgress("Transferring", progress: 0.4) { EButton("Cancel") {} }
+            EProgressView("Transferring", progress: 0.4) { EButton("Cancel") {} }
             EToggle("Remember", isOn: .constant(false), style: .checkbox)
         }.frame(width: 280))
         let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 280, height: 1000),
@@ -365,7 +387,10 @@ final class MacFoundationComponentsTests: XCTestCase {
     }
 
     private func contrast(_ foreground: Color, _ background: Color) -> Double {
-        let a = luminance(foreground), b = luminance(background)
+        let ink = NSColor(foreground).usingColorSpace(.sRGB)!
+        let surface = NSColor(background).usingColorSpace(.sRGB)!
+        let composited = surface.blended(withFraction: ink.alphaComponent, of: ink.withAlphaComponent(1))!
+        let a = luminance(Color(nsColor: composited)), b = luminance(background)
         return (max(a, b) + 0.05) / (min(a, b) + 0.05)
     }
 

@@ -15,4 +15,4 @@ Show a short selection or contextual content in a native popover anchored to its
 
 ## Parameters, state and constraints
 - The popover attaches to the trigger's bounds by default. Omit `arrowEdge` to let SwiftUI choose its direction.
-- Size and pad the content for the task. Use a native picker for single selection where it fits the platform.
+- Size and pad the content for the task. The example uses `EPicker` with `.radioGroup` to display native radio buttons.

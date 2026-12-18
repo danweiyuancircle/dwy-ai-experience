@@ -1,6 +1,6 @@
-# EProgress
+# EProgressView
 
-ID: designkit.mac.progress
+ID: designkit.mac.progress-view
 Module: EMacUI
 Platform: macOS 26.0+
 Package: 0.11.0
@@ -9,10 +9,11 @@ Package: 0.11.0
 展示外部任务的定量或不定量进度与明确操作。
 
 ## 能力
-- 用法 — 用 onCancel 发起一次取消请求，需要阻断时使用 .eProgress。
-- 确定进度 — EProgressValue 只接受 0 到 1 的有限值。
-- 不确定进度 — progress 为 nil 时显示不确定指示。
-- 显式操作 — 取消传 onCancel，其他操作放在 actions 插槽。
+- 行内等待 — 列表行刷新或已有弹窗内等待时用 EProgressView()，可传标题，不阻止其他操作。
+- 任务进度 — 已知总量时传 progress: 0...1 展示进度条。hint 放说明，actions 放其他操作。
+- 局部加载 — 仅当前区域不能编辑时，把 .eProgressView 挂在该区域，其他区域仍可操作。
+- 窗口加载 — 整个窗口必须等待时，在窗口根视图使用 .eProgressView 并传 scope: .window。
+- 取消 — onCancel 只请求一次取消。宿主清理完成后再关闭等待状态。
 
 ## 参数、状态与约束
 用 EProgressValue 校验有限的 0...1 数值。请求取消不等于取消完成；示例等待独立确认，不启动真实任务。

@@ -10,9 +10,9 @@ struct BusinessSettingsPanelExample: View {
 
     var body: some View {
         EBusinessSettingsPanel(
-            title: Text("Settings"),
+            title: Text("Settings", bundle: .module),
             sections: [
-                EBusinessSettingsSection(id: "general", title: Text("General"), systemImage: "gearshape") {
+                EBusinessSettingsSection(id: "general", title: Text("General", bundle: .module), systemImage: "gearshape") {
                     EBusinessGeneralSettings(
                         languages: Array(AppLanguage.allCases),
                         language: $language,
@@ -20,11 +20,10 @@ struct BusinessSettingsPanelExample: View {
                         textSize: $textSize
                     )
                 },
-                EBusinessSettingsSection(id: "about", title: Text("About"), systemImage: "info.circle") {
+                EBusinessSettingsSection(id: "about", title: Text("About", bundle: .module), systemImage: "info.circle") {
                     EBusinessAboutSettings(bundle: .module)
                 }
-            ],
-            onClose: {}
+            ]
         )
     }
 }

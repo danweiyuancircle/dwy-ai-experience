@@ -3,21 +3,14 @@ import ESharedCore
 import EDesignCore
 import SwiftUI
 
-/// 应用可以把所选字号档保存到本机或自己的同步存储。
-public enum EBusinessTextSize: String, CaseIterable, Identifiable, Sendable {
-    case standard
-    case large
-    case extraLarge
-
-    public var id: String { rawValue }
-
+extension EBusinessTextSize {
     /// 保留应用原有的品牌和布局。较大字号从应用给定的正文基线派生。
     public func applying(to theme: EControlTheme) -> EControlTheme {
         let increase: CGFloat
         switch self {
         case .standard: return theme
         case .large: increase = 2
-        case .extraLarge: increase = 4
+        case .small: increase = -1
         }
         var theme = theme
         theme.typography = ETypography(bodySize: theme.typography.nativeBodySize + increase)
@@ -28,7 +21,7 @@ public enum EBusinessTextSize: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .standard: Text("Standard", tableName: "Settings", bundle: .module)
         case .large: Text("Large", tableName: "Settings", bundle: .module)
-        case .extraLarge: Text("Extra Large", tableName: "Settings", bundle: .module)
+        case .small: Text("Small", tableName: "Settings", bundle: .module)
         }
     }
 }
@@ -53,7 +46,8 @@ public final class EBusinessPreferences {
     ) {
         self.defaults = defaults
         self.textSizeKey = textSizeKey
-        textSize = defaults.string(forKey: textSizeKey).flatMap(EBusinessTextSize.init(rawValue:)) ?? .standard
+        let saved = defaults.string(forKey: textSizeKey)
+        textSize = saved == "extraLarge" ? .large : saved.flatMap(EBusinessTextSize.init(rawValue:)) ?? .standard
     }
 
     /// 获取应用当前字号对应的共享主题。
@@ -62,16 +56,31 @@ public final class EBusinessPreferences {
     }
 }
 
+extension EnvironmentValues {
+    /// 新窗口需要从未缩放的主题派生字号，避免复用父窗口计算后的字号再次放大。
+    @Entry package var eBusinessBaseTheme: EControlTheme?
+}
+
 public extension View {
     /// 在每个独立 Scene 或 AppKit 宿主根节点注入同一个偏好实例和应用主题。
     @MainActor
     func eBusinessPreferences(_ preferences: EBusinessPreferences, theme: EControlTheme = .standard) -> some View {
-        let resolvedTheme = preferences.controlTheme(from: theme)
-        return environment(\.locale, preferences.localization.locale)
+        modifier(EBusinessPreferencesModifier(preferences: preferences, theme: theme))
+    }
+}
+
+// NSHostingView 的根视图只安装一次，在 body 中读取偏好才能持续观察字号与外观变化。
+private struct EBusinessPreferencesModifier: ViewModifier {
+    let preferences: EBusinessPreferences
+    let theme: EControlTheme
+
+    func body(content: Content) -> some View {
+        content.environment(\.locale, preferences.localization.locale)
+            .environment(preferences)
+            .environment(\.eBusinessBaseTheme, theme)
             .environment(preferences.localization)
             .environment(preferences.appearance)
-            .font(resolvedTheme.typography.body)
-            .eControlTheme(resolvedTheme)
+            .eControlTheme(preferences.controlTheme(from: theme))
             .preferredColorScheme(preferences.appearance.preferredColorScheme)
             .onAppear { preferences.appearance.applyAppAppearance() }
     }

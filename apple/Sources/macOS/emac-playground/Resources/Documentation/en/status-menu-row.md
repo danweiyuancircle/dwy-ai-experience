@@ -10,7 +10,7 @@ Provide a compact action or submenu entry in a status menu.
 
 ## Capabilities
 - Selection — a one-line action or a title with a subtitle shares the theme’s typography and hover feedback.
-- Submenu — pair the disclosure indicator with `eStatusMenuSubmenu` for pointer and keyboard navigation.
+- Submenu — use `eStatusMenuSubmenu` for panels with sliders or previews. Nest `EMenu` for ordinary commands.
 
 ## Parameters, state and constraints
 The host supplies the action, selection and any shortcut binding. The example updates a local choice displayed in the row.

@@ -1,31 +1,41 @@
 #if os(macOS)
 import SwiftUI
 
-/// 统一文本、密码和搜索输入。前后操作放在同一个字段内，焦点、提交和校验由宿主管理。
-public struct ETextField<Leading: View, Trailing: View>: View {
+/// 明文支持单行和多行，密码始终使用原生单行安全输入。
+public enum EInputType: Sendable {
+    case text
+    case password
+}
+
+/// 输入框默认在有内容时提供清空操作，不附加搜索图标。提交与校验由宿主管理。
+public struct EInputView<Leading: View, Trailing: View>: View {
+    @FocusState private var focused: Bool
     @Environment(\.eControlTheme) private var theme
     private let title: Text
     @Binding private var text: String
-    private let type: ETextFieldType
+    private let type: EInputType
     private let prompt: Text?
     private let isInvalid: Bool
     private let axis: Axis
+    private let showsClearButton: Bool
     private let clearTitle: Text?
     private let leading: Leading
     private let trailing: Trailing
 
-    /// 默认使用单行输入。搜索清除仅清空绑定，密码始终使用原生安全编辑器。
-    public init(_ title: LocalizedStringResource, text: Binding<String>, type: ETextFieldType = .text,
-                prompt: Text? = nil, isInvalid: Bool = false, axis: Axis = .horizontal, clearTitle: Text? = nil,
+    /// 默认使用单行明文。传 showsClearButton: false 隐藏清空按钮，clearTitle 自定义其辅助功能名称。
+    public init(_ title: LocalizedStringResource, text: Binding<String>, type: EInputType = .text,
+                prompt: Text? = nil, isInvalid: Bool = false, axis: Axis = .horizontal,
+                showsClearButton: Bool = true, clearTitle: Text? = nil,
                 @ViewBuilder leading: () -> Leading = { EmptyView() },
                 @ViewBuilder trailing: () -> Trailing = { EmptyView() }) {
         self.init(Text(title), text: text, type: type, prompt: prompt, isInvalid: isInvalid, axis: axis,
-                  clearTitle: clearTitle, leading: leading, trailing: trailing)
+                  showsClearButton: showsClearButton, clearTitle: clearTitle, leading: leading, trailing: trailing)
     }
 
-    /// 已解析的标题可显式传 Text。axis 只对普通文本生效，clearTitle 只用于搜索。
-    public init(_ title: Text, text: Binding<String>, type: ETextFieldType = .text,
-                prompt: Text? = nil, isInvalid: Bool = false, axis: Axis = .horizontal, clearTitle: Text? = nil,
+    /// 已解析的标题可显式传 Text。axis 只对明文生效，清空操作只更新绑定并恢复焦点。
+    public init(_ title: Text, text: Binding<String>, type: EInputType = .text,
+                prompt: Text? = nil, isInvalid: Bool = false, axis: Axis = .horizontal,
+                showsClearButton: Bool = true, clearTitle: Text? = nil,
                 @ViewBuilder leading: () -> Leading = { EmptyView() },
                 @ViewBuilder trailing: () -> Trailing = { EmptyView() }) {
         self.title = title
@@ -34,33 +44,51 @@ public struct ETextField<Leading: View, Trailing: View>: View {
         self.prompt = prompt
         self.isInvalid = isInvalid
         self.axis = axis
+        self.showsClearButton = showsClearButton
         self.clearTitle = clearTitle
         self.leading = leading()
         self.trailing = trailing()
     }
 
+    var clearButtonVisible: Bool { showsClearButton && !text.isEmpty }
+
     public var body: some View {
         HStack(spacing: theme.spacing.fieldLabel) {
             leading
-            if type == .search {
-                Image(systemName: "magnifyingglass").foregroundStyle(.secondary).accessibilityHidden(true)
-            }
-            if type == .password {
-                SecureField(text: $text, prompt: prompt) { title }
-            } else if type == .text && axis == .vertical {
-                TextField(text: $text, prompt: prompt, axis: .vertical) { title }
-            } else {
-                TextField(text: $text, prompt: prompt) { title }
-            }
-            if type == .search && !text.isEmpty {
-                EButton(clearTitle ?? Text("shortcuts.clear", tableName: "Workflow", bundle: .module), iconOnly: true, action: { text = "" }) {
-                    EIcon(systemName: "xmark.circle.fill")
+            Group {
+                if type == .password {
+                    SecureField(text: $text, prompt: prompt) { title }
+                } else {
+                    TextField(text: $text, prompt: prompt, axis: axis) { title }
                 }
+            }
+            .textFieldStyle(.plain)
+            .focused($focused)
+            if clearButtonVisible {
+                Button {
+                    text = ""
+                    focused = true
+                } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .frame(minWidth: 18, minHeight: 18)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(theme.colors.secondaryText)
+                .accessibilityLabel(clearTitle ?? Text("shortcuts.clear", tableName: "Workflow", bundle: .module))
             }
             trailing
         }
-        .textFieldStyle(.plain)
-        .modifier(EFieldChrome(isSearch: type == .search, isInvalid: isInvalid))
+        .padding(.horizontal, theme.spacing.controlGroup)
+        .frame(minHeight: theme.fieldHeight)
+        .accessibilityElement(children: .contain)
+        .background(theme.colors.surface, in: RoundedRectangle(cornerRadius: theme.fieldRadius))
+        .overlay {
+            let border = focused ? Color(nsColor: .keyboardFocusIndicatorColor) : theme.colors.border
+            RoundedRectangle(cornerRadius: theme.fieldRadius)
+                .strokeBorder(isInvalid ? theme.colors.danger : border, lineWidth: focused ? 3 : theme.borderWidth)
+                .allowsHitTesting(false)
+        }
     }
 }
 
@@ -125,6 +153,8 @@ public struct EForm<Content: View, Actions: View>: View {
                     VStack(alignment: .leading, spacing: theme.spacing.formRow) { content }
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
+                // 原生输入框的焦点环会超出布局边界，给滚动裁剪区留出绘制空间。
+                .contentMargins(.all, theme.spacing.fieldLabel, for: .scrollContent)
             }
             if Actions.self != EmptyView.self {
                 Divider()

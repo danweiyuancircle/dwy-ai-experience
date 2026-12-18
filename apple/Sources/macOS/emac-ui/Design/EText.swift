@@ -31,9 +31,9 @@ public enum ETextRole: Sendable, CaseIterable {
         }
     }
 
-    /// `tone` 为空或 `.neutral` 时保持角色自身的颜色；其余语义色覆盖角色颜色。
+    /// 不传状态时保留角色颜色，显式状态与徽章和提示共用前景色。
     func color(_ colors: ESemanticColors, tone: EStatusTone? = nil) -> Color {
-        if let tone, tone != .neutral { return tone.color(colors) }
+        if let tone { return tone.color(colors) }
         switch self {
         case .secondary, .caption: return colors.secondaryText
         case .body, .title, .sectionTitle, .pageTitle, .monospaced: return colors.text

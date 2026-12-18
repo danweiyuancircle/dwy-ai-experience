@@ -2,7 +2,11 @@
 
 ## 统一目录
 
-独立 Gallery 支持 `--page workspace` 打开三栏设备样板，`--page guides` 阅读离线指南和接入示例，`--page capability.permissions` 打开权限示例。应用与系统分组按能力名或标识搜索。设备为本地样例，账户、购买和同步涉及宿主配置的步骤见集成指南。工作区左下角设置由 `EPlayground(openSettings:)` 交给宿主打开附属模态框，省略时打开预览设置。预览设置可独立调整布局密度、字号、语言和外观。
+左侧用「基础组件」浏览原生基础组件、通用组合组件、系统能力与主题，用「业务组件」浏览工作区、业务设置面板、账户、购买、帮助、评分、同步、快捷键和宿主提供的组合。搜索只筛选当前菜单，切换菜单会清空搜索。右侧保留交互预览，工具栏书本按钮打开集成指南。
+
+打开 `--page designkit.mac.progress-view` 对照行内等待、任务进度、局部加载和窗口加载。只有任务独占当前窗口时才选择窗口级等待。
+
+独立 Gallery 支持 `--page workspace` 打开三栏设备样板，`--page guides` 阅读离线指南和接入示例，`--page capability.permissions` 打开权限示例。设备为本地样例，账户、购买和同步涉及宿主配置的步骤见集成指南。工作区左下角设置由 `EPlayground(openSettings:)` 交给宿主打开附属模态框，省略时打开预览设置。预览设置可独立调整强调色、布局密度、字号、语言和外观。搜索组件 `ESearchField` 演示原生输入与清空，`EMenu` 演示多级命令。
 
 修改指南或示例后，在仓库根目录执行 `node apple/Sources/macOS/emac-playground/Scripts/sync-guides.mjs`。追加 `--check` 校验离线副本。生成时使用前端 Playground 已安装的 markdown-it，运行时无需 Node。
 
@@ -40,7 +44,7 @@ python3 apple/Sources/macOS/emac-playground/Scripts/sync-examples.py --check
 
 默认继承宿主主题、字号、locale 和 placement。窗口顶部「预览设置」弹出层统一调整这些值，切换组件时保留，关闭当前 Playground 后不保存；不再为每个组件显示覆盖开关或环境长表。实际系统与辅助功能信息放在设置内默认折叠区域。
 
-详情先展示真实预览，状态与重置在同一行，随后只有用途摘要和复制按钮。完整说明与 Swift 代码默认折叠，展开、阅读与复制仍使用同源资源。父布局不设置会向后代传播的 AX identifier，保留示例各操作/输入/结果的稳定角色标识。
+详情标题旁可切换状态和重置示例，窄窗口自动换行。下方展示真实预览和用途摘要。完整说明与 Swift 代码默认折叠，展开、阅读与复制仍使用同源资源。父布局不设置会向后代传播的 AX identifier，保留示例各操作/输入/结果的稳定角色标识。
 
 预览设置只作用子树；独立 `NSHostingView` 的 `appearance` 让原生 AppKit 字段也采用局部明暗。不会调用 `EThemeManager`、`ELocalizationManager`、`NSApp.appearance` 或写入用户偏好。大字号同步语义正文和 `nativeBodySize`，不缩小触点。实际辅助功能值来自系统环境，不提供伪造“已通过”开关。
 

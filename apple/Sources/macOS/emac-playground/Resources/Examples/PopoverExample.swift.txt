@@ -16,16 +16,15 @@ struct PopoverExample: View {
     var body: some View {
         HStack {
             EPopover("Quality", systemImage: "slider.horizontal.3") { dismiss in
-                Picker("Quality", selection: Binding(get: { quality }, set: {
+                EPicker("Quality", selection: Binding(get: { quality }, set: {
                     quality = $0
                     dismiss()
-                })) {
+                }), presentation: .radioGroup) {
                     ForEach(Quality.allCases, id: \.self) { option in
                         Text(option.rawValue).tag(option)
                     }
                 }
                 .labelsHidden()
-                .pickerStyle(.radioGroup)
                 .frame(minWidth: 130, alignment: .leading)
                 .padding()
             }

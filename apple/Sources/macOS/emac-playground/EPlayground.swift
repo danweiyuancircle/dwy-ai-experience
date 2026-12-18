@@ -26,13 +26,13 @@ public struct EPlayground<ProjectContent: View>: View {
         Group {
             if openSettings != nil {
                 content.toolbar {
-                    ToolbarItem(placement: .navigation) { backButton }
+                    ToolbarItem(placement: .navigation) { guidesButton }
                     ToolbarItem(placement: .primaryAction) { previewButton }
                 }
             } else {
                 VStack(spacing: 0) {
                     HStack {
-                        backButton
+                        guidesButton
                         Spacer()
                         previewButton
                     }
@@ -45,12 +45,11 @@ public struct EPlayground<ProjectContent: View>: View {
         .frame(minWidth: 640, minHeight: 500)
     }
 
-    @ViewBuilder private var backButton: some View {
-        if selection == .foundation(.workspace) {
-            Button { selection = .foundation(.tokens) } label: {
-                Label { Text("Back", bundle: .module) } icon: { Image(systemName: "chevron.left") }
-            }
+    private var guidesButton: some View {
+        Button { selection = .foundation(.guides) } label: {
+            Label { Text("Integration guides", bundle: .module) } icon: { Image(systemName: "book") }
         }
+        .help(Text("Integration guides", bundle: .module))
     }
 
     private var previewButton: some View {
@@ -65,48 +64,26 @@ public struct EPlayground<ProjectContent: View>: View {
         }
     }
 
-    @ViewBuilder private var content: some View {
-        if selection == .foundation(.workspace) {
-            EWorkspacePreview {
-                if let openSettings { openSettings() } else { showPreviewSettings = true }
-            }
-            .eControlTheme(previewOptions.theme(theme))
-            .environment(\.locale, previewOptions.locale ?? locale)
-            .environment(\.colorScheme, previewOptions.scheme ?? scheme)
-        } else {
-            catalog
-        }
-    }
+    @State private var menu = EPlaygroundLaunch.current.selection.menu
 
-    private var catalog: some View {
-        HSplitView {
-            VStack(spacing: 0) {
-                ETextField(resource("Search components"), text: $query, type: .search, clearTitle: Text(resource("Clear search")))
-                    .accessibilityIdentifier("playground.catalog.search")
-                    .padding(12)
-                List(selection: $selection) {
-                    Section {
-                        Text("Workspace", bundle: .module)
-                            .tag(EPlaygroundSelection.foundation(.workspace))
-                        Text("Integration guides", bundle: .module)
-                            .tag(EPlaygroundSelection.foundation(.guides))
-                        Text("Theme and tokens", bundle: .module)
-                            .tag(EPlaygroundSelection.foundation(.tokens))
-                            .accessibilityIdentifier("playground.tokens.row")
-                        Text("Interaction animations", bundle: .module)
-                            .tag(EPlaygroundSelection.foundation(.motion))
-                            .accessibilityIdentifier("playground.motion.row")
-                    } header: { Text("Foundations", bundle: .module) }
-                    if !capabilities.isEmpty {
+    private var content: some View {
+        NavigationSplitView {
+            List(selection: $selection) {
+                if menu == .business {
+                    if matches("Workspace") || matches("Business settings") || EPlaygroundComponent.settingsPanel.matches(query) {
                         Section {
-                            ForEach(capabilities) { item in
-                                Label {
-                                    Text(item.title, tableName: "Capabilities", bundle: .module)
-                                } icon: { Image(systemName: item.symbol) }
-                                .tag(EPlaygroundSelection.capability(item))
+                            if matches("Workspace") {
+                                Label { Text("Workspace", bundle: .module) } icon: { Image(systemName: "macwindow") }
+                                    .tag(EPlaygroundSelection.foundation(.workspace))
                             }
-                        } header: { Text("App and system", bundle: .module) }
+                            if matches("Business settings") || EPlaygroundComponent.settingsPanel.matches(query) {
+                                Label { Text("Business settings", bundle: .module) } icon: { Image(systemName: "gearshape") }
+                                    .tag(EPlaygroundSelection.component(.settingsPanel))
+                                    .accessibilityIdentifier("playground.\(EPlaygroundComponent.settingsPanel.id).row")
+                            }
+                        } header: { Text("App examples", bundle: .module) }
                     }
+                } else {
                     ForEach(EPlaygroundCategory.allCases) { category in
                         let components = components(in: category)
                         if !components.isEmpty {
@@ -121,22 +98,68 @@ public struct EPlayground<ProjectContent: View>: View {
                             }
                         }
                     }
-                    if let projectTitle {
-                        Section {
-                            projectTitle.tag(EPlaygroundSelection.project)
-                                .accessibilityIdentifier("playground.project.row")
-                        } header: { Text("Project compositions", bundle: .module) }
+                }
+                if !capabilities.isEmpty {
+                    Section {
+                        ForEach(capabilities) { item in
+                            Label {
+                                Text(item.title, tableName: "Capabilities", bundle: .module)
+                            } icon: { Image(systemName: item.symbol) }
+                            .tag(EPlaygroundSelection.capability(item))
+                        }
+                    } header: {
+                        if menu == .basic { Text("System capabilities", bundle: .module) }
+                        else { Text("Business workflows", bundle: .module) }
                     }
                 }
-                .listStyle(.sidebar)
+                if menu == .basic && (matches("Theme and tokens") || matches("Interaction animations")) {
+                    Section {
+                        if matches("Theme and tokens") {
+                            Text("Theme and tokens", bundle: .module)
+                                .tag(EPlaygroundSelection.foundation(.tokens))
+                                .accessibilityIdentifier("playground.tokens.row")
+                        }
+                        if matches("Interaction animations") {
+                            Text("Interaction animations", bundle: .module)
+                                .tag(EPlaygroundSelection.foundation(.motion))
+                                .accessibilityIdentifier("playground.motion.row")
+                        }
+                    } header: { Text("Foundations", bundle: .module) }
+                }
+                if menu == .business, let projectTitle, query.isEmpty {
+                    Section {
+                        projectTitle.tag(EPlaygroundSelection.project)
+                            .accessibilityIdentifier("playground.project.row")
+                    } header: { Text("Project compositions", bundle: .module) }
+                }
             }
-            .frame(minWidth: 190, idealWidth: 220, maxWidth: 300)
+            .listStyle(.sidebar)
+            .safeAreaInset(edge: .top, spacing: 0) {
+                EPicker(Text("Components", bundle: .module), selection: $menu, presentation: .segmented) {
+                    Text("Basic components", bundle: .module).tag(EPlaygroundSelection.Menu.basic)
+                    Text("Business components", bundle: .module).tag(EPlaygroundSelection.Menu.business)
+                }
+                .labelsHidden()
+                .padding(theme.spacing.controlGroup)
+                .onChange(of: menu) {
+                    query = ""
+                    selection = .component(menu == .basic ? .button : .settingsPanel)
+                }
+            }
+            .searchable(text: $query, placement: .sidebar, prompt: Text("Search components", bundle: .module))
+            .navigationSplitViewColumnWidth(min: 235, ideal: 265, max: 340)
+        } detail: {
             Group {
                 switch selection {
                 case .component(let component):
                     EPlaygroundDetail(component: component, options: previewOptions).id(component)
                 case .foundation(.workspace):
-                    EmptyView()
+                    EWorkspacePreview {
+                        if let openSettings { openSettings() } else { showPreviewSettings = true }
+                    }
+                    .eControlTheme(previewOptions.theme(theme))
+                    .environment(\.locale, previewOptions.locale ?? locale)
+                    .environment(\.colorScheme, previewOptions.scheme ?? scheme)
                 case .foundation(.guides):
                     EIntegrationGuides()
                 case .capability(let item):
@@ -158,25 +181,26 @@ public struct EPlayground<ProjectContent: View>: View {
         }
     }
 
+    private func matches(_ key: String, table: String? = nil) -> Bool {
+        query.isEmpty || key.localizedStandardContains(query)
+            || Bundle.module.localizedString(forKey: key, value: nil, table: table).localizedStandardContains(query)
+    }
+
     private var capabilities: [ECapabilityItem] {
-        ECapabilityItem.allCases.filter { item in
-            query.isEmpty || item.id.localizedCaseInsensitiveContains(query)
-                || Bundle.module.localizedString(forKey: item.id, value: nil, table: "Capabilities")
-                    .localizedCaseInsensitiveContains(query)
+        ECapabilityItem.allCases.filter {
+            EPlaygroundSelection.capability($0).menu == menu && matches($0.id, table: "Capabilities")
         }
     }
 
     private func components(in category: EPlaygroundCategory) -> [EPlaygroundComponent] {
-        EPlaygroundComponent.catalogComponents.filter { $0.category == category && $0.matches(query) }
-    }
-
-    private func resource(_ key: String.LocalizationValue) -> LocalizedStringResource {
-        LocalizedStringResource(key, bundle: .atURL(Bundle.module.bundleURL))
+        EPlaygroundComponent.catalogComponents.filter {
+            $0.category == category && EPlaygroundSelection.component($0).menu == menu && $0.matches(query)
+        }
     }
 }
 
 public extension EPlayground where ProjectContent == EmptyView {
-    /// 仅展示基础组件；不会创建空的项目业务模块。
+    /// 仅展示库内组件；不会创建空的项目业务模块。
     init() {
         projectTitle = nil
         projectContent = EmptyView()
@@ -189,7 +213,21 @@ public extension EPlayground where ProjectContent == EmptyView {
     }
 }
 
-private enum EPlaygroundSelection: Hashable {
+enum EPlaygroundSelection: Hashable {
+    enum Menu { case basic, business }
+
+    var menu: Menu {
+        switch self {
+        case .component(.settingsPanel), .foundation(.workspace), .project: .business
+        case .capability(let item):
+            switch item {
+            case .account, .purchase, .help, .review, .sync, .shortcuts: .business
+            case .permissions, .files, .windows, .logs, .cache, .formatting: .basic
+            }
+        case .component, .foundation: .basic
+        }
+    }
+
     case component(EPlaygroundComponent)
     case foundation(EPlaygroundLaunch.FoundationPage)
     case capability(ECapabilityItem)
@@ -222,32 +260,49 @@ private struct EPlaygroundDetail: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-                Text(verbatim: component.symbol).font(.title2).accessibilityAddTraits(.isHeader)
-                Text(verbatim: "\(component.id) · \(component.module) · \(component.minimumOS)")
-                    .font(.caption).foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: 16) {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 16) {
+                        heading
+                        Spacer(minLength: 0)
+                        controls
+                    }
+                    VStack(alignment: .leading, spacing: 10) {
+                        heading
+                        controls
+                    }
+                }
                 EPreviewArea(options: options) {
                     EPlaygroundFixture(component: component, scenario: scenario)
                         .id(resetID)
                         .disabled(scenario == .disabled)
                 }
-                HStack {
-                    EPicker(resource("Example state"), selection: $scenario) {
-                        ForEach(component.scenarios) { item in
-                            Text(LocalizedStringKey(item.rawValue), bundle: .module).tag(item)
-                        }
-                    }
-                    .frame(maxWidth: 220)
-                    .accessibilityIdentifier("playground.\(component.id).state")
-                    Spacer()
-                    EButton(resource("Reset example")) { resetID += 1 }
-                        .accessibilityIdentifier("playground.\(component.id).reset")
-                }
                 documentation
-                if let copyResult { Text(copyResult).font(.caption) }
             }
             .padding(20)
             .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    private var heading: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(verbatim: component.symbol).font(.title2).accessibilityAddTraits(.isHeader)
+            Text(verbatim: "\(component.id) · \(component.module) · \(component.minimumOS)")
+                .font(.caption).foregroundStyle(.secondary).textSelection(.enabled)
+        }
+    }
+
+    private var controls: some View {
+        EActionGroup {
+            EPicker(resource("Example state"), selection: $scenario) {
+                ForEach(component.scenarios) { item in
+                    Text(LocalizedStringKey(item.rawValue), bundle: .module).tag(item)
+                }
+            }
+            .fixedSize()
+            .accessibilityIdentifier("playground.\(component.id).state")
+            EButton(resource("Reset example")) { resetID += 1 }
+                .accessibilityIdentifier("playground.\(component.id).reset")
         }
     }
 
@@ -259,12 +314,18 @@ private struct EPlaygroundDetail: View {
             VStack(alignment: .leading, spacing: 12) {
                 Text(verbatim: document.summary).textSelection(.enabled)
                     .foregroundStyle(.secondary)
-                capabilityList(document.capabilities)
                 EActionGroup {
                     EButton(resource("Copy Swift example")) { copy(document.swift) }
                         .accessibilityIdentifier("playground.\(component.id).copy-swift")
                     EButton(resource("Copy Markdown")) { copy(document.markdown) }
                         .accessibilityIdentifier("playground.\(component.id).copy-markdown")
+                }
+                if let copyResult { Text(copyResult).font(.caption) }
+                Divider()
+                DisclosureGroup {
+                    capabilityList(document.capabilities).padding(.top, 8)
+                } label: {
+                    Text("Supported capabilities", bundle: .module)
                 }
                 DisclosureGroup(isExpanded: $showDocumentation) {
                     Text(verbatim: document.markdown).textSelection(.enabled)
@@ -289,7 +350,6 @@ private struct EPlaygroundDetail: View {
 
     private func capabilityList(_ capabilities: [EPlaygroundCatalog.Capability]) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Supported capabilities", bundle: .module).eText(.sectionTitle)
             ForEach(capabilities, id: \.self) { capability in
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Image(systemName: "checkmark.circle.fill").foregroundStyle(theme.colors.success).accessibilityHidden(true)
@@ -320,13 +380,18 @@ private struct EPlaygroundProjectDetail<Content: View>: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-                if let title { title.font(.title2).accessibilityAddTraits(.isHeader) }
-                Text("Project examples are supplied and documented by the host", bundle: .module)
-                    .foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: 16) {
+                HStack {
+                    VStack(alignment: .leading, spacing: 4) {
+                        if let title { title.font(.title2).accessibilityAddTraits(.isHeader) }
+                        Text("Project examples are supplied and documented by the host", bundle: .module)
+                            .font(.caption).foregroundStyle(.secondary)
+                    }
+                    Spacer()
+                    EButton(LocalizedStringResource("Reset example", bundle: .atURL(Bundle.module.bundleURL))) { resetID += 1 }
+                        .accessibilityIdentifier("playground.project.reset")
+                }
                 EPreviewArea(options: options) { content.id(resetID) }
-                EButton(LocalizedStringResource("Reset example", bundle: .atURL(Bundle.module.bundleURL))) { resetID += 1 }
-                    .accessibilityIdentifier("playground.project.reset")
             }
             .padding(20)
         }
@@ -368,20 +433,20 @@ struct EPlaygroundFixture: View {
     @ViewBuilder var body: some View {
         switch component {
         case .button: ButtonExample(bundle: .module, isBusy: scenario == .busy)
-        case .icon: IconExample(bundle: .module)
+        case .image: ImageExample(bundle: .module)
         case .sheet, .sheetCloseButton: SheetExample(bundle: .module)
         case .popover: PopoverExample()
         case .helpButton: HelpButtonExample(bundle: .module)
-        case .loading: LoadingExample(bundle: .module)
         case .copyAction: CopyButtonExample(bundle: .module)
-        case .shareButton: ShareButtonExample(bundle: .module)
+        case .shareLink: ShareLinkExample(bundle: .module)
         case .menu: MenuExample(bundle: .module)
         case .statusMenuLayout: StatusMenuLayoutExample()
         case .statusMenuRow: StatusMenuRowExample()
         case .actionGroup: ActionGroupExample(bundle: .module, isBusy: scenario == .busy)
         case .picker: PickerExample(bundle: .module, isEmpty: scenario == .empty)
         case .toggle: ToggleExample(bundle: .module)
-        case .textField: TextFieldExample(bundle: .module)
+        case .inputView: InputViewExample(bundle: .module)
+        case .searchField: SearchFieldExample(bundle: .module)
         case .comboBox: ComboBoxExample(bundle: .module, isEmpty: scenario == .empty)
         case .field: FieldExample(bundle: .module, isInvalid: scenario == .invalid)
         case .card: CardExample(bundle: .module)
@@ -391,7 +456,7 @@ struct EPlaygroundFixture: View {
         case .statusBadge: StatusBadgeExample(bundle: .module)
         case .stateView: StateViewExample(bundle: .module)
         case .toast: ToastExample(bundle: .module)
-        case .progress: ProgressExample(bundle: .module)
+        case .progressView: ProgressViewExample(bundle: .module)
         case .form: FormExample(bundle: .module, isBusy: scenario == .busy, isInvalid: scenario == .invalid)
         case .pageHeader: PageHeaderExample()
         case .settingsPage: SettingsPageExample()

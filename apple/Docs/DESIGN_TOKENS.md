@@ -48,7 +48,7 @@
 
 | token | 默认值 / 策略 | 覆盖规则 |
 |---|---|---|
-| accent，普通明暗 | iOS 使用 UIKit 系统蓝，macOS 使用系统强调色 | 品牌覆盖时同步定义 onAccent 并验证对比 |
+| accent，普通明暗 | iOS 使用 UIKit 系统蓝，macOS 使用 AppKit 系统蓝 | 品牌覆盖时同步定义 onAccent 并验证对比 |
 | onAccent，普通明暗 | iOS 默认系统蓝配黑色，macOS 按亮度选择黑色或白色 | 仅用于不透明强调底，原生玻璃保留系统前景 |
 | accent / onAccent，增加对比度浅色 | #1E40AF / #FFFFFF | 自有品牌色的高对比映射，不能关闭系统增加对比度效果 |
 | accent / onAccent，增加对比度深色 | #93C5FD / #0A1A33 | 同上；静态色对目标至少 7:1，实际材质仍单独验收 |

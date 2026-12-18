@@ -9,7 +9,7 @@ Package: 0.11.0
 通过原生菜单或分段选择强类型或 Optional 值。
 
 ## 能力
-- 菜单呈现 — 默认弹出菜单，收起时只显示当前值。
+- 菜单呈现 — 系统 Picker 决定默认宽度和指示器。语言名过长时才使用 selectedLabel 限宽。
 - 分段呈现 — EPickerPresentation.segmented 适合少量互斥选项。
 - 强类型选择 — 选项 tag 与 Selection 类型一致，保留禁用项语义。
 - 选中标签 — selectedLabel 与 maxLabelWidth 只缩短收起状态的标签，不影响菜单内完整选项。

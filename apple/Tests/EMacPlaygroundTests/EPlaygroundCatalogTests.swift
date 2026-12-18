@@ -6,6 +6,18 @@ import EMacUI
 @testable import EMacPlayground
 
 final class EPlaygroundCatalogTests: XCTestCase {
+    func testMenusSeparateReusableControlsFromWorkflows() {
+        XCTAssertEqual(EPlaygroundComponent.catalogComponents.filter {
+            EPlaygroundSelection.component($0).menu == .business
+        }, [.settingsPanel])
+        XCTAssertEqual(ECapabilityItem.allCases.filter {
+            EPlaygroundSelection.capability($0).menu == .business
+        }, [.account, .purchase, .help, .review, .sync, .shortcuts])
+        XCTAssertEqual(EPlaygroundSelection.foundation(.workspace).menu, .business)
+        XCTAssertEqual(EPlaygroundSelection.project.menu, .business)
+        XCTAssertEqual(EPlaygroundSelection.foundation(.tokens).menu, .basic)
+    }
+
     @MainActor
     func testWorkspaceFitsNarrowAndDesktopWidths() {
         for width: CGFloat in [480, 640, 1100] {
@@ -140,8 +152,13 @@ final class EPlaygroundCatalogTests: XCTestCase {
     @MainActor
     func testTokenColorsResolveForTheRequestedScheme() {
         let background = EControlTheme.standard.colors.background
-        XCTAssertEqual(EPlaygroundTokens.hex(background, scheme: .light), "#FAFAFA")
-        XCTAssertEqual(EPlaygroundTokens.hex(background, scheme: .dark), "#0A0A0B")
+        let system = Color(nsColor: .windowBackgroundColor)
+        for scheme in [ColorScheme.light, .dark] {
+            XCTAssertEqual(EPlaygroundTokens.hex(background, scheme: scheme), EPlaygroundTokens.hex(system, scheme: scheme))
+        }
+        let probe = Color(nsColor: NSColor(name: nil) { $0.name == .darkAqua ? .black : .white })
+        XCTAssertEqual(EPlaygroundTokens.hex(probe, scheme: .light), "#FFFFFF")
+        XCTAssertEqual(EPlaygroundTokens.hex(probe, scheme: .dark), "#000000")
     }
 
     func testLaunchArgumentsSelectPageAppearanceScenarioAndLanguage() {
@@ -163,11 +180,17 @@ final class EPlaygroundCatalogTests: XCTestCase {
 
     func testSearchIncludesStableIDAndSymbol() {
         XCTAssertTrue(EPlaygroundComponent.helpButton.matches("帮助"))
-        XCTAssertTrue(EPlaygroundComponent.loading.matches("全局加载"))
-        XCTAssertEqual(EPlaygroundComponent.catalogComponents.filter { $0.matches("ELoading") }, [.loading])
-        XCTAssertTrue(EPlaygroundComponent.loading.matches("局部加载"))
-        XCTAssertEqual(EPlaygroundLaunch(arguments: ["--page", "loading"]).component, .loading)
-        XCTAssertTrue(EPlaygroundComponent.textField.matches("secure"))
+        XCTAssertEqual(EPlaygroundComponent.progressView.category, .native)
+        XCTAssertEqual(EPlaygroundComponent.inputView.category, .composition)
+        XCTAssertTrue(EPlaygroundComponent.progressView.matches("全局加载"))
+        XCTAssertEqual(EPlaygroundComponent.catalogComponents.filter { $0.matches("EProgressView") }, [.progressView])
+        XCTAssertTrue(EPlaygroundComponent.progressView.matches("局部加载"))
+        XCTAssertEqual(EPlaygroundLaunch(arguments: ["--page", "progress-view"]).component, .progressView)
+        XCTAssertNil(EPlaygroundComponent(rawValue: "loading"))
+        XCTAssertNil(EPlaygroundComponent(rawValue: "progress"))
+        XCTAssertTrue(EPlaygroundComponent.inputView.matches("secure"))
+        XCTAssertEqual(EPlaygroundComponent.catalogComponents.filter { $0.matches("搜索") }, [.searchField])
+        XCTAssertEqual(EPlaygroundComponent.searchField.category, .native)
         XCTAssertTrue(EPlaygroundComponent.comboBox.matches("designkit.mac.combo-box"))
         XCTAssertFalse(EPlaygroundComponent.button.matches("checkbox"))
     }
@@ -184,21 +207,32 @@ final class EPlaygroundCatalogTests: XCTestCase {
 
     func testPreviewSettingsInheritByDefaultAndResetWithoutChangingHostState() {
         var options = EPreviewOptions()
+        let host = EControlTheme(accent: .purple)
+        XCTAssertEqual(options.theme(host).accent, .purple)
+        options.accent = .indigo
+        XCTAssertEqual(options.theme(host).accent, Color(nsColor: .systemIndigo))
+        XCTAssertEqual(options.theme(host).colors.danger, host.colors.danger)
+        options.accent = .system
+        XCTAssertEqual(options.theme(host).accent, Color(nsColor: .controlAccentColor))
         XCTAssertNil(options.scheme)
         XCTAssertNil(options.locale)
         XCTAssertNil(options.controlPlacement)
         options.appearance = 2
         options.language = 2
-        options.largeText = true
+        options.textSize = .small
+        XCTAssertEqual(options.theme(.standard).typography.nativeBodySize, 12)
+        options.textSize = .large
+        XCTAssertEqual(options.theme(.standard).typography.nativeBodySize, 15)
         options.placement = 3
         XCTAssertTrue(options.scheme == .dark)
         XCTAssertEqual(options.locale?.identifier, "zh-Hans")
         XCTAssertTrue(options.controlPlacement == .floating)
         options = EPreviewOptions()
+        XCTAssertEqual(options.theme(host).accent, .purple)
         XCTAssertNil(options.scheme)
         XCTAssertNil(options.locale)
         XCTAssertNil(options.controlPlacement)
-        XCTAssertFalse(options.largeText)
+        XCTAssertEqual(options.textSize, .standard)
     }
 
     @MainActor

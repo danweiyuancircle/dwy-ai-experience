@@ -9,7 +9,7 @@ Package: 0.11.0
 Present neutral, success, warning and failure with text plus an icon.
 
 ## Capabilities
-- Four tones — neutral, success, warning and failure, each with its own SF Symbol.
+- Four tones — neutral gray, success green, warning amber and error red. Both the symbol and the label share the same theme colors as EToast.
 - Text plus icon — status never relies on color alone.
 - Compact — caption font for inline status.
 

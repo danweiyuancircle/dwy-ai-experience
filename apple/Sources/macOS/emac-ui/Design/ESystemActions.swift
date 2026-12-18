@@ -39,7 +39,7 @@ public struct ECopyButton: View {
 
 /// 系统分享菜单。直接使用 ShareLink，隔空投送、邮件和已安装的分享扩展由系统提供。
 /// 内容需要延迟生成时传 ESharedFile；保存到本机用 EMacUI 的 EFileActions。
-public struct EShareButton<Item: Transferable>: View {
+public struct EShareLink<Item: Transferable>: View {
     @Environment(\.eControlTheme) private var theme
     private let title: LocalizedStringResource
     private let item: Item
@@ -56,7 +56,7 @@ public struct EShareButton<Item: Transferable>: View {
 
     public var body: some View {
         ShareLink(item: item, preview: preview) {
-            Label { Text(title) } icon: { EIcon(systemName: "square.and.arrow.up") }
+            Label { Text(title) } icon: { EImage(systemName: "square.and.arrow.up") }
                 .font(theme.typography.body)
         }
         .modifier(EButtonChrome(emphasis: emphasis))
@@ -64,14 +64,14 @@ public struct EShareButton<Item: Transferable>: View {
     }
 }
 
-public extension EShareButton where Item == URL {
+public extension EShareLink where Item == URL {
     /// 分享链接或已存在的本地文件；文件须保持可读到分享完成。
     init(_ title: LocalizedStringResource, url: URL, emphasis: EButtonEmphasis = .secondary) {
         self.init(title, item: url, preview: url.isFileURL ? url.lastPathComponent : url.absoluteString, emphasis: emphasis)
     }
 }
 
-public extension EShareButton where Item == ESharedFile {
+public extension EShareLink where Item == ESharedFile {
     /// 用户选择分享目标后才生成文件内容。
     init(_ title: LocalizedStringResource, file: ESharedFile, emphasis: EButtonEmphasis = .secondary) {
         self.init(title, item: file, preview: file.fileName, emphasis: emphasis)

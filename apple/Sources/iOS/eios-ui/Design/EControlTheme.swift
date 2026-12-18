@@ -188,10 +188,21 @@ public extension EnvironmentValues {
     }
 }
 
+extension EBusinessTextSize {
+    /// 相对系统字号调整一档。保留辅助字号，避免应用偏好削弱系统可访问性。
+    public func applying(to size: DynamicTypeSize) -> DynamicTypeSize {
+        guard self != .standard, !size.isAccessibilitySize else { return size }
+        let sizes = DynamicTypeSize.allCases
+        guard let index = sizes.firstIndex(of: size) else { return size }
+        let target = index + (self == .small ? -1 : 1)
+        return sizes.indices.contains(target) ? sizes[target] : size
+    }
+}
+
 public extension View {
     /// 对当前 scene/子树注入值主题，不申请权限或写入用户偏好。
-    func eControlTheme(_ theme: EControlTheme) -> some View {
-        modifier(EControlThemeModifier(theme: theme))
+    func eControlTheme(_ theme: EControlTheme, textSize: EBusinessTextSize = .standard) -> some View {
+        modifier(EControlThemeModifier(theme: theme, textSize: textSize))
     }
 
     /// 明确材质场景；不改变系统导航或弹层的所有权。
@@ -202,11 +213,15 @@ public extension View {
 
 private struct EControlThemeModifier: ViewModifier {
     let theme: EControlTheme
+    let textSize: EBusinessTextSize
+    @Environment(\.dynamicTypeSize) private var size
     @Environment(\.colorScheme) private var scheme
     @Environment(\.colorSchemeContrast) private var contrast
 
     func body(content: Content) -> some View {
         content.environment(\.eControlTheme, theme)
+            .font(theme.typography.body)
+            .dynamicTypeSize(textSize.applying(to: size))
             .tint(theme.accentPair(scheme: scheme, contrast: contrast).accent)
     }
 }

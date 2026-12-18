@@ -20,10 +20,10 @@ struct FormExample: View {
         VStack(alignment: .leading, spacing: 12) {
             EForm {
                 EField(resource("Name"), error: isInvalid ? resource("Name is required") : nil) {
-                    ETextField(resource("Name"), text: $value)
+                    EInputView(resource("Name"), text: $value)
                 }
                 Text("Long form content remains scrollable while actions stay reachable", bundle: bundle)
-                ETextField(resource("Read only"), text: .constant("Original value")).disabled(true)
+                EInputView(resource("Read only"), text: .constant("Original value")).disabled(true)
             } actions: {
                 EActionGroup {
                     EButton(resource("Cancel")) { count += 1 }

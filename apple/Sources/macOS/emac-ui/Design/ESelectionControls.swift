@@ -38,20 +38,20 @@ public struct EMenu<Label: View, Content: View>: View {
 
     /// 纯图标菜单保留菜单项、下拉提示、VoiceOver 名称和键鼠提示。
     public init(_ title: LocalizedStringResource, systemImage: String,
-                @ViewBuilder content: () -> Content) where Label == SwiftUI.Label<Text, EIcon> {
+                @ViewBuilder content: () -> Content) where Label == SwiftUI.Label<Text, EImage> {
         self.init(Text(title), systemImage: systemImage, content: content)
     }
 
     /// 有主动作时系统分开处理主区点击与菜单展开。
     public init(_ title: LocalizedStringResource, systemImage: String,
                 primaryAction: @escaping () -> Void,
-                @ViewBuilder content: () -> Content) where Label == SwiftUI.Label<Text, EIcon> {
+                @ViewBuilder content: () -> Content) where Label == SwiftUI.Label<Text, EImage> {
         self.init(Text(title), systemImage: systemImage, primaryAction: primaryAction, content: content)
     }
 
     /// 接收已本地化的标签。省略 primaryAction 时，整个触发器打开菜单。
     public init(_ title: Text, systemImage: String, primaryAction: (() -> Void)? = nil,
-                @ViewBuilder content: () -> Content) where Label == SwiftUI.Label<Text, EIcon> {
+                @ViewBuilder content: () -> Content) where Label == SwiftUI.Label<Text, EImage> {
         self.init(trigger: .systemImage(title: title, name: systemImage), content: content(),
                   primaryAction: primaryAction)
     }
@@ -78,9 +78,9 @@ public struct EMenu<Label: View, Content: View>: View {
         case let .systemImage(title, name):
             nativeMenu {
                 if primaryAction == nil {
-                    EIcon(systemName: name).frame(maxWidth: .infinity, maxHeight: .infinity)
+                    EImage(systemName: name).frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else {
-                    SwiftUI.Label { title } icon: { EIcon(systemName: name) }.labelStyle(.iconOnly)
+                    SwiftUI.Label { title } icon: { EImage(systemName: name) }.labelStyle(.iconOnly)
                 }
             }
             .labelStyle(.titleAndIcon)
@@ -166,17 +166,7 @@ public struct EPicker<Selection: Hashable, Content: View>: View {
             .accessibilityValue(value)
         } else {
             switch presentation {
-            case .menu:
-                LabeledContent {
-                    Group(subviews: content) { options in
-                        // 仅复用选中项的标签，勾选、禁用与选择仍由原生 Picker 管理。
-                        EMenu {
-                            picker.pickerStyle(.inline).labelsHidden()
-                        } label: {
-                            options.first { $0.containerValues.hasTag(selection) }
-                        }
-                    }
-                } label: { title }
+            case .menu: picker.pickerStyle(.menu).labelStyle(.titleAndIcon)
             case .segmented: picker.pickerStyle(.segmented)
             case .inline: picker.pickerStyle(.inline)
             case .radioGroup: picker.pickerStyle(.radioGroup)

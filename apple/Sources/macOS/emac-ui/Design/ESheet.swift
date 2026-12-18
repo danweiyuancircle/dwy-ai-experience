@@ -77,10 +77,10 @@ public struct ESheet<Content: View, Toolbar: View, Footer: View>: View {
         switch task {
         case let .running(title, progress, cancel):
             if let progress {
-                EProgress(title, progress: progress, onCancel: cancel)
+                EProgressView(title, progress: progress, onCancel: cancel)
             } else {
                 VStack(spacing: theme.spacing.group) {
-                    ELoading().accessibilityHidden(true)
+                    EProgressView().accessibilityHidden(true)
                     title
                     if let cancel {
                         EButton(emphasis: .secondary, role: .cancel, action: cancel) {
@@ -92,8 +92,8 @@ public struct ESheet<Content: View, Toolbar: View, Footer: View>: View {
             }
         case let .failed(title, detail, close, retry):
             VStack(spacing: theme.spacing.group) {
-                title.font(.headline)
-                detail?.foregroundStyle(.secondary)
+                title.font(theme.typography.sectionTitle)
+                detail?.foregroundStyle(theme.colors.secondaryText)
                 HStack {
                     EButton(emphasis: .secondary, role: .cancel, action: close.action) { close.title }
                         .keyboardShortcut(.cancelAction)

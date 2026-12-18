@@ -91,8 +91,16 @@ public final class EToolWindow: NSWindow {
         isReleasedWhenClosed = false
     }
 
-    public func setContent<Content: View>(@ViewBuilder content: () -> Content) {
-        contentView = NSHostingView(rootView: content().eControlTheme(.standard))
+    /// 独立宿主不继承其他窗口的环境。传入应用共享偏好与未缩放的基础主题，可持续跟随字号、语言和外观。
+    public func setContent<Content: View>(
+        preferences: EBusinessPreferences? = nil, theme: EControlTheme = .standard,
+        @ViewBuilder content: () -> Content
+    ) {
+        if let preferences {
+            contentView = NSHostingView(rootView: content().eBusinessPreferences(preferences, theme: theme))
+        } else {
+            contentView = NSHostingView(rootView: content().eControlTheme(theme))
+        }
     }
 }
 

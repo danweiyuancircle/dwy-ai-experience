@@ -171,7 +171,11 @@ final class IOSPlaygroundCatalogTests: XCTestCase {
         XCTAssertFalse(options.alternateBrand)
         XCTAssertFalse(options.floatingPlacement)
         options.appearance = .dark
-        XCTAssertEqual(options.scale, .inherit)
+        XCTAssertEqual(options.scale, .standard)
+        options.scale = .small
+        XCTAssertFalse(options.largeText)
+        options.largeText = false
+        XCTAssertEqual(options.scale, .standard)
         XCTAssertEqual(options.material, .inherit)
         XCTAssertEqual(options.brand, .inherit)
         options.language = .chinese

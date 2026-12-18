@@ -17,7 +17,7 @@ struct FieldExample: View {
         VStack(alignment: .leading, spacing: 12) {
             EField(resource("Name"), hint: resource("Whitespace and marked text are preserved"),
                    error: isInvalid ? resource("Review this long validation message and correct the value without losing your input") : nil) {
-                ETextField(resource("Name"), text: $value).accessibilityIdentifier("playground.designkit.mac.field.input")
+                EInputView(resource("Name"), text: $value).accessibilityIdentifier("playground.designkit.mac.field.input")
             }
             Text(verbatim: value)
         }

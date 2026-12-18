@@ -36,15 +36,17 @@ final class LoadingTests: XCTestCase {
 
     func testInlineAndLocalLoadingPreserveLayout() {
         _ = NSApplication.shared
-        let spinner = NSHostingView(rootView: ELoading())
-        let labeled = NSHostingView(rootView: ELoading(Text("Loading")))
+        let task = NSHostingView(rootView: EProgressView("Copy", progress: 0.5, hint: Text("1 of 2")))
+        XCTAssertGreaterThan(task.fittingSize.height, NSHostingView(rootView: EProgressView("Copy")).fittingSize.height)
+        let spinner = NSHostingView(rootView: EProgressView())
+        let labeled = NSHostingView(rootView: EProgressView(Text("Loading")))
         XCTAssertGreaterThan(labeled.fittingSize.width, spinner.fittingSize.width)
         for loading in [false, true] {
             let host = Color.clear.frame(width: 250, height: 92)
-            let waiting = host.eLoading(loading, title: Text("Reading files"))
+            let waiting = host.eProgressView(loading, title: Text("Reading files"))
             XCTAssertEqual(NSHostingView(rootView: waiting).fittingSize, CGSize(width: 250, height: 92))
             let view = host
-                .eProgress(loading, title: Text("Reading files"), progress: 0.42, onCancel: {})
+                .eProgressView(loading, title: Text("Reading files"), progress: 0.42, onCancel: {})
             XCTAssertEqual(NSHostingView(rootView: view).fittingSize, CGSize(width: 250, height: 92))
         }
     }
@@ -87,11 +89,7 @@ private struct LoadingHost: View {
 
     var body: some View {
         let host = Text("Workspace").frame(width: 600, height: 360)
-        if let progress {
-            host.eProgress(state.running, title: Text("Preparing"), scope: .window, progress: progress, onCancel: onCancel)
-        } else {
-            host.eLoading(state.running, title: Text("Preparing"), scope: .window, onCancel: onCancel)
-        }
+        host.eProgressView(state.running, title: Text("Preparing"), scope: .window, progress: progress, onCancel: onCancel)
     }
 }
 

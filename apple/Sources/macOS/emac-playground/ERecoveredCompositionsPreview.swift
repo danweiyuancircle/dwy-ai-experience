@@ -4,6 +4,7 @@ import EMacUI
 
 /// 页面组合的独立演示；仅修改局部状态，不读写业务配置、文件或主题单例。
 public struct ERecoveredCompositionsPreview: View {
+    @Environment(\.eControlTheme) private var theme
     @Environment(\.locale) private var locale
     @State private var enabled = true
     @State private var name = "Example"
@@ -13,7 +14,7 @@ public struct ERecoveredCompositionsPreview: View {
     public init() {}
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: ESpace.section) {
+        VStack(alignment: .leading, spacing: theme.spacing.section) {
             EPageHeader(title: text("Shared page compositions", "共享页面组合"),
                         subtitle: text("The same theme drives pages, rows and tools.", "页面、列表行与工具使用同一主题。"))
             EItemRow(isSelected: true) {
@@ -24,7 +25,7 @@ public struct ERecoveredCompositionsPreview: View {
             }
             ESidebarItem { Label { text("Sidebar item", "侧栏项") } icon: { Image(systemName: "folder") } }
             EForm {
-                EField(text("Name", "名称")) { ETextField(text("Name", "名称"), text: $name) }
+                EField(text("Name", "名称")) { EInputView(text("Name", "名称"), text: $name) }
                 ELabelValue(text("Current value", "当前值"), value: Text(verbatim: name))
             } actions: {
                 EButton(emphasis: .primary, action: { toast.show(verbatim: string("Example state updated", "示例状态已更新"), tone: .success) }) { text("Save locally", "仅在示例中保存") }
@@ -37,7 +38,7 @@ public struct ERecoveredCompositionsPreview: View {
             }
             .frame(height: 130)
             EStateView(.empty, title: text("No results", "暂无结果"), systemImage: "folder")
-            EProgress(text("Processing", "正在处理"), progress: 0.5,
+            EProgressView(text("Processing", "正在处理"), progress: 0.5,
                                   hint: text("Cancellation belongs to the host task.", "取消由宿主任务处理。")) {
                 EButton(action: { enabled = false }) { text("Cancel example", "取消示例") }
             }

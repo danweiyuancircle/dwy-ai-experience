@@ -6,10 +6,16 @@ import XCTest
 
 @MainActor
 final class MacRecoveredCompositionTests: XCTestCase {
-    func testSharedLayoutAliasesUseThemeRoles() {
-        XCTAssertEqual(ESpace.row, EControlTheme.standard.spacing.group)
-        XCTAssertEqual(ESpace.xl, EControlTheme.standard.spacing.pageInset)
-        XCTAssertEqual(ERadius.control, EControlTheme.standard.fieldRadius)
+    func testDensityKeepsHostGeometryAndDoesNotAccumulate() {
+        var base = EControlTheme(fieldHeight: 36, fieldRadius: 10)
+        base.spacing.group = 18
+        base.spacing.pageInset = 30
+        let compact = base.applyingDensity(.compact).applyingDensity(.compact)
+        XCTAssertEqual(compact.fieldHeight, 32)
+        XCTAssertEqual(compact.spacing.group, 14)
+        XCTAssertEqual(compact.spacing.pageInset, 26)
+        XCTAssertEqual(compact.fieldRadius, 10)
+        XCTAssertEqual(compact.applyingDensity(.comfortable).applyingDensity(.standard).spacing.group, 18)
     }
 
     func testReorderDestinationMatchesNativeInsertionSemantics() {
@@ -49,11 +55,11 @@ final class MacRecoveredCompositionTests: XCTestCase {
     func testContentStateAndFormBuildWithLocalizedAndVerbatimContent() {
         let size = measure(VStack {
             EStateView(.empty, title: Text(verbatim: "No files"), detail: Text("Choose another folder"), systemImage: "folder")
-            EForm { ETextField("Name", text: .constant("")) } actions: { EButton("Save") {} }
+            EForm { EInputView("Name", text: .constant("")) } actions: { EButton("Save") {} }
                 .frame(height: 150)
             ESidebarItem { Label("Files", systemImage: "folder") }
             List { Text("Managed item") }.modifier(EManagementListStyle()).frame(height: 60)
-            EProgress(Text("Processing"), progress: 0.5, hint: Text("Completed files stay available")) {
+            EProgressView(Text("Processing"), progress: 0.5, hint: Text("Completed files stay available")) {
                 EButton("Cancel") {}
             }
         })

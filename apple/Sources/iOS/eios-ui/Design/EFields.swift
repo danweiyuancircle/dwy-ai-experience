@@ -59,17 +59,14 @@ public struct ETextField<Leading: View, Trailing: View>: View {
             }
             trailing
         }
-        .textFieldStyle(.plain)
-        .font(theme.typography.body)
-        .padding(.horizontal, theme.spacing.formRow)
+        .textFieldStyle(.roundedBorder)
         .frame(minHeight: type == .search ? theme.size.search : theme.size.field)
-        .background(theme.colors.surface, in: RoundedRectangle(cornerRadius: theme.radius.field))
         .overlay {
-            RoundedRectangle(cornerRadius: theme.radius.field)
-                .strokeBorder(
-                    isInvalid ? theme.colors.danger : theme.colors.border,
-                    lineWidth: theme.borderWidth
-                )
+            if isInvalid {
+                RoundedRectangle(cornerRadius: theme.radius.field)
+                    .strokeBorder(theme.colors.danger, lineWidth: theme.borderWidth)
+                    .allowsHitTesting(false)
+            }
         }
     }
 }

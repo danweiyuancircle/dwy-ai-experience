@@ -1,6 +1,6 @@
-# EProgress
+# EProgressView
 
-ID: designkit.mac.progress
+ID: designkit.mac.progress-view
 Module: EMacUI
 Platform: macOS 26.0+
 Package: 0.11.0
@@ -9,10 +9,11 @@ Package: 0.11.0
 Display determinate or indeterminate external task progress and explicit actions.
 
 ## Capabilities
-- Usage — Use onCancel to request cancellation once. Use .eProgress for blocking tasks.
-- Determinate progress — EProgressValue accepts only finite values within 0 to 1.
-- Indeterminate progress — a nil fraction shows an indeterminate indicator.
-- Explicit actions — pass onCancel for cancellation and actions for other controls.
+- Inline waiting — EProgressView() shows a spinner. Add a title for context.
+- Task progress — Pass a fraction in 0...1 for a progress bar. Use hint for details and actions for additional controls.
+- Local loading — .eProgressView blocks only its host. Use it on a section that cannot be edited while updating.
+- Window loading — Add scope: .window on the window root only when the whole window must wait.
+- Cancellation — onCancel requests cancellation once. Keep the task visible until cleanup finishes.
 
 ## Parameters, state and constraints
 Validate finite fractions in 0...1 with EProgressValue. Requesting cancellation is not completion; the fixture waits for a separate confirmation and starts no real task.

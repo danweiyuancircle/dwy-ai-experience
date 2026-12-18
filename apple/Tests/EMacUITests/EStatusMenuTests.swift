@@ -17,6 +17,9 @@ final class EStatusMenuTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(detailed, 42)
         XCTAssertGreaterThan(detailed, single)
         var large = EControlTheme.standard
+        large.menuRowHeight = 48
+        XCTAssertGreaterThanOrEqual(height(subtitle: nil, theme: large), 48)
+        large = .standard
         large.typography.body = .system(size: 38)
         XCTAssertGreaterThan(height(subtitle: nil, theme: large), single)
     }

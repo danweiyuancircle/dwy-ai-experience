@@ -20,7 +20,7 @@ struct ToastExample: View {
                 EButton(resource("Operation failed")) { toast.show(resource("Operation failed"), tone: .error) }
             }
             EActionGroup {
-                EButton(resource("Deleted")) { toast.show(resource("Deleted"), systemImage: "trash") }
+                EButton(resource("Deleted")) { toast.show(resource("Deleted"), tone: .error, systemImage: "trash") }
                 EButton(resource("Added to favorites")) { toast.show(resource("Added to favorites"), tone: .success, systemImage: "star.fill") }
             }
         }

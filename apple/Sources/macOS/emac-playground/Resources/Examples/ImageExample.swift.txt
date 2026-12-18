@@ -3,11 +3,11 @@ import SwiftUI
 import EMacUI
 
 /// 独立状态图标使用产品本地化名称，字号和字重由当前主题提供。
-struct IconExample: View {
+struct ImageExample: View {
     var bundle: Bundle = .main
 
     var body: some View {
-        EIcon(systemName: "star")
+        EImage(systemName: "star")
             .accessibilityLabel(Text("Custom icon", bundle: bundle))
     }
 }

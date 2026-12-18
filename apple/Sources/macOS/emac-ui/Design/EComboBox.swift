@@ -21,7 +21,7 @@ enum ESuggestionList {
 public struct EComboBox: View {
     @Environment(\.eControlTheme) private var theme
     @Environment(\.locale) private var locale
-    private let title: EComboTitle
+    private let title: EEditorTitle
     @Binding private var text: String
     private let suggestions: [String]
     private let isFocused: Binding<Bool>?
@@ -58,7 +58,7 @@ public struct EComboBox: View {
     }
 }
 
-private enum EComboTitle {
+enum EEditorTitle {
     case localized(LocalizedStringResource)
     case verbatim(String)
 
@@ -91,16 +91,7 @@ struct ENativeComboBox: NSViewRepresentable {
 
     func updateNSView(_ combo: NSComboBox, context: Context) {
         context.coordinator.parent = self
-        combo.isEnabled = isEnabled
-        switch controlSize {
-        case .mini: combo.controlSize = .mini
-        case .small: combo.controlSize = .small
-        case .large, .extraLarge: combo.controlSize = .large
-        default: combo.controlSize = .regular
-        }
-        combo.font = NSFont.systemFont(ofSize: nativeBodySize)
-        combo.placeholderString = title
-        combo.setAccessibilityLabel(title)
+        combo.applyEditorStyle(title: title, enabled: isEnabled, size: controlSize, bodySize: nativeBodySize)
         context.coordinator.updateFocus(combo)
         let editor = combo.currentEditor() as? NSTextView
         // 标记文本属于输入法；SwiftUI 的回流与候选刷新不能中断正在组合的原文。

@@ -11,14 +11,14 @@
 ## 当前接口示例
 
 - 字段或操作旁的简短说明使用 `EHelpButton(_:message:)`。按钮负责锚定 popover，包含它的 sheet 保持打开。
-- 行内使用 `ELoading()` 或 `ELoading(Text("正在读取…"))`。局部遮罩用 `.eLoading(isLoading, title: title)`，窗口独占任务在窗口根节点加 `scope: .window`。等待可传 `onCancel`，任务进度单独使用 `EProgress` 或 `.eProgress`。任务结束或取消清理完成后由宿主复位。已有弹窗内嵌 `ELoading(title)`，避免叠加弹窗。
-- 破坏性变更：已移除独立的窗口加载组件和修饰符。升级时将原展示绑定改为布尔值，使用 `.eProgress(isLoading, title: title, scope: .window, progress: ratio, onCancel: cancel)`。
+- 行内等待用 `EProgressView()`，任务进度用 `EProgressView("上传", progress: ratio, onCancel: cancel)`。只锁定当前区域用 `.eProgressView(running, title: title)`，必须独占当前窗口时在窗口根视图加 `scope: .window`。省略比例显示转圈，取消清理完成后再关闭。
+- 破坏性变更：macOS 的 `ELoading` 和 `EProgress` 合并为 `EProgressView`，`.eLoading` 和 `.eProgress` 合并为 `.eProgressView`。显式类型 `ELoading.Scope` 改用 `EProgressScope`。`EIcon`、`EShareButton`、`EStatusMenu` 分别改用 `EImage`、`EShareLink`、`EMenuBarExtra`。菜单行和布局组件沿用原名。
 
 ### 可选菜单图标（0.8.0-beta.5）
 
 EMenu 继续接受原生 Button / Toggle / Section / Menu：选项用 Text 表示纯文字，用 Label 表示图文。组件在原生 Menu 上设置 titleAndIcon 默认策略，兼容 macOS 27 的菜单图标默认隐藏行为；不为纯文字补默认图标。触发器的 Label / Text 由调用方独立提供，纯图标触发器直接使用 `EMenu(_:systemImage:content:)`。
 
-EPicker 仅在 menu 分支使用图文策略，原生 tag、选中勾号、禁用与 Binding 保留；带图标选项的闭合选中值也遵循原生展示。segmented 分支不变。实际示例位于 `apple/Sources/macOS/edesign-kit-mac-playground/Fixtures/MenuExample.swift` 与 `apple/Sources/macOS/edesign-kit-mac-playground/Fixtures/PickerExample.swift`。
+EPicker 默认使用系统 Picker 的 menu 样式，长语言名称可显式使用 selectedLabel 限宽，原生 tag、选中勾号、禁用与 Binding 保留；带图标选项的闭合选中值也遵循原生展示。segmented 分支不变。实际示例位于 `apple/Sources/macOS/emac-playground/Fixtures/MenuExample.swift` 与 `apple/Sources/macOS/emac-playground/Fixtures/PickerExample.swift`。
 
 最低支持及各版本的编译、运行与未验范围统一记录在 `apple/Docs/PLATFORM_COMPATIBILITY.md`。锁定 0.8.0-beta.4 的消费项目须显式升级至 0.8.0-beta.5 才获得此改动。
 
@@ -36,7 +36,7 @@ struct ControlsExample: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             EField("名称", hint: "输入由应用保存") {
-                ETextField("名称", text: $name)
+                EInputView("名称", text: $name)
             }
             EPicker("模式", selection: $mode) {
                 Text("标准").tag("standard")

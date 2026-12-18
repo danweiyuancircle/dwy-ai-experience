@@ -1,6 +1,6 @@
-# EShareButton
+# EShareLink
 
-ID: designkit.mac.share-button
+ID: designkit.mac.share-link
 Module: EMacUI
 Platform: macOS 26.0+
 Package: 0.11.0

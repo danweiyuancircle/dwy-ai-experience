@@ -84,7 +84,6 @@ struct EIOSScenes: View {
         let names = [t("Travel notes", "旅行手记"), t("Design references", "设计参考"), t("Reading list", "阅读清单")]
         let ids = names.indices.filter { (!favoritesOnly || favorites.contains($0)) && (query.isEmpty || names[$0].localizedStandardContains(query)) }
         return VStack(alignment: .leading, spacing: 16) {
-            ETextField(Text(t("Search library", "搜索资料库")), text: $query, type: .search, clearTitle: Text(t("Clear", "清空")))
             Picker(t("Filter", "筛选"), selection: $favoritesOnly) {
                 Text(t("All", "全部")).tag(false)
                 Text(t("Favorites", "收藏")).tag(true)
@@ -107,6 +106,7 @@ struct EIOSScenes: View {
                 }
             }
         }
+        .searchable(text: $query, prompt: Text(t("Search library", "搜索资料库")))
     }
 
     private var account: some View {

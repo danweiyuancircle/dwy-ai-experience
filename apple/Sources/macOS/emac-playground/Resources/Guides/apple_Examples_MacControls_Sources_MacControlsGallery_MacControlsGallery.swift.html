@@ -12,7 +12,6 @@ struct MacControlsGallery: App {
 
     init() {
         _ = EAppLog.bootstrap()
-        EThemeManager.shared.configureDefault(.system)
     }
 
     var body: some Scene {
@@ -63,7 +62,7 @@ struct MacControlsGallery: App {
             }
         }
 
-        EStatusMenu {
+        EMenuBarExtra {
             EGalleryStatusMenu(preferences: preferences, openGallery: presentGallery)
                 .eBusinessPreferences(preferences)
         } label: {
@@ -84,7 +83,6 @@ private struct EGalleryStatusMenu: View {
     @Environment(\.eStatusMenuPresentation) private var presentation
     @Environment(\.eControlTheme) private var theme
     @Environment(\.locale) private var locale
-    @State private var submenus = EStatusMenuSubmenus&lt;String&gt;()
 
     var body: some View {
         EStatusMenuLayout(footer: [
@@ -94,30 +92,24 @@ private struct EGalleryStatusMenu: View {
             Text(verbatim: &quot;EMacUI Playground&quot;)
                 .font(theme.typography.sectionTitle).padding(theme.spacing.group)
         } content: {
-            VStack(spacing: 2) {
+            VStack(spacing: theme.spacing.inline) {
                 EStatusMenuRow(title: Text(&quot;Open Playground&quot;, bundle: .module), systemImage: &quot;macwindow&quot;) {
                     presentation.perform { openGallery(false) }
                 }
-                EStatusMenuRow(title: Text(&quot;Appearance&quot;, bundle: .module), systemImage: &quot;circle.lefthalf.filled&quot;,
-                               isSelected: submenus.selection == &quot;appearance&quot;, showsSubmenu: true) { submenus.select(&quot;appearance&quot;) }
-                .eStatusMenuSubmenu(&quot;appearance&quot;, in: submenus) {
-                    VStack(spacing: 2) {
-                        ForEach(ThemeMode.allCases) { mode in
-                            let selected = preferences.appearance.mode == mode
-                            EStatusMenuRow(title: Text(label(for: mode), bundle: .module),
-                                           systemImage: selected ? &quot;checkmark&quot; : mode.symbolName, isSelected: selected) {
-                                preferences.appearance.mode = mode
-                                submenus.select(nil)
-                            }
-                        }
+                EPicker(Text(&quot;Appearance&quot;, bundle: .module), selection: Binding(
+                    get: { preferences.appearance.mode }, set: { preferences.appearance.mode = $0 }
+                )) {
+                    ForEach(ThemeMode.allCases) { mode in
+                        Label { Text(label(for: mode), bundle: .module) } icon: {
+                            Image(systemName: mode.symbolName)
+                        }.tag(mode)
                     }
-                    .padding(6).frame(width: 176)
                 }
+                .padding(.horizontal, theme.spacing.controlGroup)
             }
-            .padding(.horizontal, 6).padding(.bottom, 6)
+            .padding(.horizontal, theme.spacing.fieldLabel).padding(.bottom, theme.spacing.fieldLabel)
         }
         .frame(width: 272)
-        .onDisappear { submenus.select(nil) }
     }
 
     private func label(for mode: ThemeMode) -&gt; LocalizedStringKey {

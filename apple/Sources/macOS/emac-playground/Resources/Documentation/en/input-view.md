@@ -1,21 +1,21 @@
-# ETextField
+# EInputView
 
-ID: designkit.mac.text-field
+ID: designkit.mac.input-view
 Module: EMacUI
 Platform: macOS 26.0+
 Package: 0.11.0
 
 ## Purpose
-Edit a single line while preserving native input, submit and focus behavior.
+Edit plain text or a masked password. Clear the value without submitting.
 
 ## Capabilities
-- Usage — Use type: .password for SecureField and .search for clearable search. Add accessories with leading and trailing.
-- Single-line text — plain text field inside the shared field chrome.
+- Input mode — Plain text by default. Use type: .password for a masked SecureField.
+- Clear button — Shown for nonempty values. Set showsClearButton: false to hide it.
 - Title as placeholder — the title is both placeholder and accessibility name.
 - Rich title — accepts LocalizedStringResource or Text.
 
 ## Parameters, state and constraints
-No trim, case conversion, history or business validation occurs. The fixture displays verbatim Binding text and a submit count; marked text must remain intact.
+No trim, case conversion, history or business validation occurs. The fixture displays the plain text submission count; marked text must remain intact.
 
 The fixture owns only local @State and resets on component changes or reset. Its bundle parameter defaults to .main; the catalog explicitly injects its own resource bundle. Copy into an app or resource-bearing SwiftPM consumer. Preview settings live in one window-level popover and persist while switching components, affecting only the preview subtree. System information and full documentation/code start collapsed.
 

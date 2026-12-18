@@ -3,8 +3,10 @@ import SwiftUI
 import EMacUI
 
 struct StatusMenuRowExample: View {
+    @Environment(\.eControlTheme) private var theme
     @State private var submenus = EStatusMenuSubmenus<String>()
     @State private var dark = false
+    @State private var size = 16.0
 
     var body: some View {
         EStatusMenuRow(title: Text("Appearance", bundle: .module), systemImage: "circle.lefthalf.filled",
@@ -13,11 +15,17 @@ struct StatusMenuRowExample: View {
             submenus.select("appearance")
         }
         .eStatusMenuSubmenu("appearance", in: submenus) {
-            VStack(spacing: 2) {
+            VStack(spacing: theme.spacing.controlGroup) {
+                Text("Aa").font(.system(size: size))
+                    .foregroundStyle(theme.colors.text)
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .background(theme.colors.surface, in: RoundedRectangle(cornerRadius: theme.fieldRadius))
+                    .environment(\.colorScheme, dark ? .dark : .light)
+                Slider(value: $size, in: 12...32) { Text("Text size", bundle: .module) }
                 choice(Text("Light", bundle: .module), symbol: "sun.max", dark: false)
                 choice(Text("Dark", bundle: .module), symbol: "moon", dark: true)
             }
-            .padding(6).frame(width: 170)
+            .padding(theme.spacing.group).frame(width: 220)
         }
         .frame(width: 240)
         .onDisappear { submenus.select(nil) }

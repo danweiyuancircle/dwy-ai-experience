@@ -78,7 +78,8 @@ public struct EButton<Label: View>: View {
                 Button(role: role) { action.perform(with: task) } label: {
                     icon.modifier(ESymbolSlot())
                         .opacity(busy ? 0 : 1)
-                        .frame(minWidth: theme.size.actionHeight)
+                        .frame(minWidth: theme.size.actionHeight, minHeight: theme.size.actionHeight)
+                        .contentShape(Rectangle())
                         .overlay { if busy { ProgressView().accessibilityHidden(true) } }
                 }
                 .modifier(EActionStyle(emphasis: emphasis, role: role))
@@ -133,26 +134,17 @@ struct EActionButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var enabled
     @Environment(\.eActionIsSelected) private var selected
     let tint: Color
-    var isCard = false
-
     func makeBody(configuration: Configuration) -> some View {
-        let shape = RoundedRectangle(cornerRadius: isCard ? theme.radius.card : theme.radius.field)
-        Group {
-            if isCard {
-                configuration.label
-            } else {
-                configuration.label
-                    .frame(minWidth: theme.size.actionHeight, minHeight: theme.size.actionHeight)
-                    .foregroundStyle(tint)
-            }
-        }
-        .contentShape(shape)
-        .background(tint.opacity(enabled && configuration.isPressed ? 0.20 : (selected ? 0.12 : 0)), in: shape)
-        .opacity(enabled ? 1 : 0.45)
+        let shape = RoundedRectangle(cornerRadius: theme.radius.card)
+        configuration.label
+            .contentShape(shape)
+            .background(tint.opacity(enabled && configuration.isPressed ? 0.20 : (selected ? 0.12 : 0)), in: shape)
+            .opacity(enabled ? 1 : 0.45)
     }
 }
 
 struct EActionStyle: ViewModifier {
+    @Environment(\.eActionIsSelected) private var selected
     @Environment(\.eControlTheme) private var theme
     @Environment(\.eControlPlacement) private var placement
     @Environment(\.colorScheme) private var scheme
@@ -166,7 +158,8 @@ struct EActionStyle: ViewModifier {
         if placement == .navigation {
             button
         } else if emphasis == .plain {
-            button.buttonStyle(EActionButtonStyle(tint: tint))
+            button.buttonStyle(.borderless).tint(tint)
+                .background(selected ? tint.opacity(0.12) : .clear, in: .rect(cornerRadius: theme.radius.field))
         } else if placement.usesGlass(for: emphasis), !reduceTransparency {
             if emphasis == .primary {
                 button.buttonStyle(.glassProminent).tint(tint)

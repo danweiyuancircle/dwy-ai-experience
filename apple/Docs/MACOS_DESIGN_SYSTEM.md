@@ -15,7 +15,7 @@
 
 ### 主题入口与宿主
 
-- 应用在入口根据用户偏好生成 `EControlTheme`，通过 `.eControlTheme(_:)` 注入。主窗口、设置 sheet、独立创建的菜单栏内容宿主使用同一来源。可随主题变化的组件从当前环境读取语义色、字体和间距；直接读取 `.standard` 的静态令牌只用于明确固定的标准值。
+- 应用在入口根据用户偏好生成 `EControlTheme`，通过 `.eControlTheme(_:)` 注入。主窗口、设置 sheet、独立创建的菜单栏内容宿主使用同一来源。可随主题变化的组件从当前环境读取语义色、字体和间距；`.standard` 只作为创建主题的起点。
 - 设置从所属主窗口呈现为模态 sheet。多分类设置使用玻璃侧栏，右侧使用实底设置区。系统菜单栏中的“设置”先收起菜单，再打开所属主窗口的设置 sheet。
 
 ### 顶部系统菜单栏
@@ -45,7 +45,7 @@
 | 扫读任务或密集记录 | 原生 List / Table 管理选择和键盘导航。自定义多操作行 EItemRow 的选中使用 selection，悬停使用 hover，焦点留给内部控件。 |
 | 连续阅读、编辑文档或预览作品 | 正文使用稳定底面；编辑器优先使用平台原生滚动和文本选择。属性按组放在检查器。 |
 
-默认强调色跟随 macOS，增加对比度时使用高对比蓝色。正文默认 13 pt。通过入口注入 `.eControlTheme(EControlTheme.standard.applyingDensity(.compact))` 可切换布局密度。紧凑、标准、宽松（`.compact`、`.standard`、`.comfortable`）的输入框高度分别为 24、28、32 pt，字号和原生工具栏不随密度变化。品牌应用可覆盖 accent 与 onAccent；普通悬停沿用中性反馈，选中使用独立的 selection。内容区普通图标按钮悬停时保持透明，按下和键盘聚焦时显示反馈。原生工具栏继续使用系统材质。
+默认强调色为系统蓝，增加对比度时使用高对比蓝色。要跟随系统强调色，在入口设置 `theme.accent = Color(nsColor: .controlAccentColor)`。替换不透明强调色会同时推导 `colors.onAccent`，保留成功、警告和危险状态色。标准正文跟随系统语义字体。通过 `.eControlTheme(.standard, textSize: .small)` 注入字号，小、标准、大相对基准分别为 −1、0、+2 pt。破坏性变更：原 `EBusinessTextSize.extraLarge` 调用改为 `.large`，已存特大偏好按大号读取。通过入口注入 `.eControlTheme(EControlTheme.standard.applyingDensity(.compact))` 可切换布局密度。紧凑、标准、宽松（`.compact`、`.standard`、`.comfortable`）的输入框高度分别为 24、28、32 pt，字号和原生工具栏不随密度变化。品牌应用可覆盖 accent 与 onAccent；普通悬停沿用中性反馈，选中使用独立的 selection。内容区普通图标按钮悬停时保持透明，按下和键盘聚焦时显示反馈。原生工具栏继续使用系统材质。
 
 在共享 Playground 的“主题与令牌”页，用同一主题查看设备卡、任务列表和带检查器的编辑区。切换明暗外观及非蓝品牌色，核对选中行与相邻悬停行仍可区分；在提高对比度、减少透明度的系统环境中检查正文可读性和焦点可见性。
 
@@ -86,7 +86,8 @@
 - `apple/Sources/macOS/emac-ui/Design/EControlTheme.swift`：主题、场景、输入外壳。
 - `apple/Sources/macOS/emac-ui/Design/EButtons.swift`：EButton、EActionGroup。
 - `apple/Sources/macOS/emac-ui/Design/ESelectionControls.swift`：EMenu、EPicker、EToggle。
-- `apple/Sources/macOS/emac-ui/Design/EFields.swift`：ETextField、EField。
+- `apple/Sources/macOS/emac-ui/Design/EFields.swift`：EInputView、EField。
+- `apple/Sources/macOS/emac-ui/Design/ESearchField.swift`：内容区使用 NSSearchField。侧边栏与工具栏使用系统 searchable。输入候选列表用 EComboBox。
 - `apple/Sources/macOS/emac-ui/Design/EComboBox.swift`：建议下拉与输入法键盘守卫。
 
 业务示例用于说明来源；组件接口和实际行为以应用锁定的 EMacUI 版本为准。
@@ -107,7 +108,7 @@
 - 同一业务动作可以在各场景复用组件，但 toolbar 与独立浮动区域不能都强制画一层相同背景。
 - `EField` 不决定业务校验；`EMenu` 不持有应用路由；`EActionGroup` 不向全局注册快捷键；组件库不记录用户密码、设备或账号票据。
 - 编辑弹框由宿主提供稳定尺寸，使用 ESheet 默认滚动正文，标题和操作栏留在正文外。避免对整张动态表单使用纵向 fixedSize。长错误、辅助字号和多行输入不得挤掉关闭或保存按钮。
-- 字段校验使用 EField 的 error 和 ETextField 的 isInvalid，错误替代普通提示。允许中间态的输入在编辑中只禁用提交，失焦后再提示。存储失败保留在表单级，输入和焦点不重置。
+- 字段校验使用 EField 的 error 和 EInputView 的 isInvalid，错误替代普通提示。允许中间态的输入在编辑中只禁用提交，失焦后再提示。存储失败保留在表单级，输入和焦点不重置。
 - 文案从调用方传入或使用库自身完整本地化资源，不读 ADBox loc 单例或要求应用必须存在某些 key。
 
 ## 验收与迁移
@@ -127,7 +128,7 @@
 
 ## 纯图标按钮尺寸
 
-执行操作统一用 `EButton`，默认显示文字，传 `systemImage` 显示图文，再传 `iconOnly: true` 仅显示图标，弹出操作菜单用 `EMenu`。macOS 文字和图文按钮使用系统按钮背景。内容区和弹窗标题栏的普通纯图标按钮和纯图标菜单默认透明，悬停显示中性灰底。iOS 普通操作默认透明。macOS 和 iOS 的文字菜单与下拉式 `EPicker` 统一使用单向下箭头。选项逐项设置与绑定类型一致的 `tag`。iOS 自定义复合标签自行布局指示器，纯图标菜单无需添加箭头。macOS 其余悬停、按下和焦点反馈由系统处理，iOS 触控区域至少 44 × 44 pt。持续选中使用 `.eActionSelected(_:)`，业务层无需指定位置、底色或按压样式。
+执行操作统一用 `EButton`，默认显示文字，传 `systemImage` 显示图文，再传 `iconOnly: true` 仅显示图标，弹出操作菜单用 `EMenu`。macOS 文字和图文按钮使用系统按钮背景。内容区和弹窗标题栏的普通纯图标按钮和纯图标菜单默认透明，悬停反馈交给系统。iOS 普通操作默认透明。macOS 的 `EMenu` 与 `EPicker` 保留系统指示器，只有长选中值需要限制宽度时才传 `selectedLabel`。iOS 文字菜单与下拉式 `EPicker` 使用单向下箭头。选项逐项设置与绑定类型一致的 `tag`。iOS 自定义复合标签自行布局指示器，纯图标菜单无需添加箭头。macOS 其余悬停、按下和焦点反馈由系统处理，iOS 触控区域至少 44 × 44 pt。持续选中使用 `.eActionSelected(_:)`，业务层无需指定位置、底色或按压样式。
 
 纯图标菜单与按钮共用主题边长和符号槽。标题栏整组继承同一尺寸，关闭用 `ESheetCloseButton`，帮助用 `EHelpButton`，无需逐个指定样式。
 

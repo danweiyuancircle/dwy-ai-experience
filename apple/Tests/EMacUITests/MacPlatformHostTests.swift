@@ -76,6 +76,38 @@ final class MacPlatformHostTests: XCTestCase {
         window.close()
     }
 
+    func testApplyingAppAppearancePreservesIndependentWindowOverride() throws {
+        _ = NSApplication.shared
+        let window = EToolWindow(title: "Local preview", size: NSSize(width: 320, height: 180))
+        defer { window.close() }
+        let manager = EThemeManager.shared
+        window.appearance = NSAppearance(named: manager.preferredColorScheme == .dark
+                                         ? .accessibilityHighContrastAqua : .accessibilityHighContrastDarkAqua)
+        // AppKit 会把高对比外观规范化为 Aqua 或 DarkAqua，比较窗口实际接受的显式覆盖。
+        let overrideName = try XCTUnwrap(window.appearance?.name)
+        manager.applyAppAppearance()
+        XCTAssertEqual(window.appearance?.name, overrideName)
+    }
+
+    func testToolWindowTracksSharedTextSizeWithoutResettingHostTheme() async throws {
+        let suite = "ToolTheme.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let preferences = EBusinessPreferences(defaults: defaults)
+        var theme = EControlTheme.standard
+        theme.typography = ETypography(bodySize: 14)
+        theme.accent = .purple
+        let window = EToolWindow(title: "Tool", size: NSSize(width: 320, height: 180))
+        defer { window.close() }
+        window.setContent(preferences: preferences, theme: theme) { ToolThemeProbe() }
+        let host = try XCTUnwrap(window.contentView)
+        XCTAssertEqual(host.fittingSize, NSSize(width: 140, height: 40))
+        preferences.textSize = .large
+        await Task.yield()
+        host.layoutSubtreeIfNeeded()
+        XCTAssertEqual(host.fittingSize, NSSize(width: 160, height: 40))
+    }
+
     func testSettingsSceneAppliesWindowChromeAfterAttachment() {
         let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 800, height: 600),
                               styleMask: [.titled, .closable], backing: .buffered, defer: false)
@@ -85,6 +117,14 @@ final class MacPlatformHostTests: XCTestCase {
         XCTAssertTrue(window.styleMask.contains(.miniaturizable))
         XCTAssertEqual(window.toolbarStyle, .unifiedCompact)
         window.close()
+    }
+}
+
+private struct ToolThemeProbe: View {
+    @Environment(\.eControlTheme) private var theme
+
+    var body: some View {
+        Color.clear.frame(width: theme.typography.nativeBodySize * 10, height: theme.accent == .purple ? 40 : 20)
     }
 }
 

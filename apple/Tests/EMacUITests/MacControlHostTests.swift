@@ -2,7 +2,7 @@
 import AppKit
 import SwiftUI
 import XCTest
-import EMacUI
+@testable import EMacUI
 
 @MainActor
 final class MacControlHostTests: XCTestCase {
@@ -186,7 +186,7 @@ final class MacControlHostTests: XCTestCase {
         _ = NSApplication.shared
         let size = NSSize(width: 420, height: 240)
         var theme = EControlTheme.standard
-        theme.colors.text = Color(red: 1, green: 0, blue: 1)
+        theme.colors.secondaryText = Color(red: 1, green: 0, blue: 1)
         let toast = EToastCenter()
         toast.show("Copied")
         let content = Color.white.frame(width: size.width, height: size.height)
@@ -217,23 +217,52 @@ final class MacControlHostTests: XCTestCase {
 
     func testTextFieldAccessoriesMatchesConvenienceFieldAndSupportsNativeAccessory() {
         let title = Text(verbatim: "Name")
-        let plain = measure(ETextField(title, text: .constant("Text")))
-        let composite = measure(ETextField(title, text: .constant("Text"), leading: { Image(systemName: "person") }))
+        let plain = measure(EInputView(title, text: .constant("Text")))
+        let composite = measure(EInputView(title, text: .constant("Text"), leading: { Image(systemName: "person") }))
         XCTAssertEqual(composite.height, plain.height, accuracy: 0.5)
         let accessory = Button("Reveal") {}
-        let wrapped = measure(ETextField(Text("Password"), text: .constant("secret"), type: .password,
+        let wrapped = measure(EInputView(Text("Password"), text: .constant("secret"), type: .password,
                                          trailing: { accessory }))
         XCTAssertGreaterThanOrEqual(wrapped.height, max(EControlTheme.standard.fieldHeight, measure(accessory).height))
-        let search = measure(ETextField("Search", text: .constant(""), type: .search)
-            .eControlTheme(EControlTheme(searchHeight: 52)))
+        let search = measure(EInputView("Search", text: .constant(""))
+            .eControlTheme(EControlTheme(fieldHeight: 52, searchHeight: 52)))
         XCTAssertGreaterThanOrEqual(search.height, 52)
     }
 
+    func testInputClearButtonTracksContentAndOptOut() {
+        for type in [EInputType.text, .password] {
+            XCTAssertFalse(EInputView("Value", text: .constant(""), type: type).clearButtonVisible)
+            XCTAssertTrue(EInputView("Value", text: .constant("abc"), type: type).clearButtonVisible)
+            XCTAssertFalse(EInputView("Value", text: .constant("abc"), type: type, showsClearButton: false).clearButtonVisible)
+        }
+    }
+
     func testLargeTextFieldCanGrowBeyondTheNormalFieldHeight() {
-        let normal = measure(ETextField("Name", text: .constant("Text")))
-        let large = measure(ETextField("Name", text: .constant("Text")).font(.system(size: 40)))
+        let normal = measure(EInputView("Name", text: .constant("Text")))
+        let large = measure(EInputView("Name", text: .constant("Text")).font(.system(size: 40)))
         XCTAssertGreaterThanOrEqual(normal.height, 28)
         XCTAssertGreaterThan(large.height, normal.height)
+    }
+
+    func testInputUsesThemeSurfaceAndKeepsClearButtonInside() throws {
+        var theme = EControlTheme.standard
+        theme.colors.surface = Color(red: 1, green: 0, blue: 1)
+        theme.fieldHeight = 48
+        let view = EInputView("Search", text: .constant("1241"))
+            .eControlTheme(theme).frame(width: 320)
+        let host = NSHostingView(rootView: view)
+        let window = NSWindow(contentRect: CGRect(origin: .zero, size: host.fittingSize),
+                              styleMask: [.borderless], backing: .buffered, defer: false)
+        window.contentView = host
+        host.layoutSubtreeIfNeeded()
+        window.display()
+        let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
+        host.cacheDisplay(in: host.bounds, to: bitmap)
+        XCTAssertEqual(host.fittingSize.height, theme.fieldHeight, accuracy: 1)
+        for x in [bitmap.pixelsWide / 16, bitmap.pixelsWide / 2, bitmap.pixelsWide * 15 / 16] {
+            let color = try XCTUnwrap(bitmap.colorAt(x: x, y: bitmap.pixelsHigh / 5)?.usingColorSpace(.sRGB))
+            XCTAssertGreaterThan(min(color.redComponent, color.blueComponent) - color.greenComponent, 0.5)
+        }
     }
 
     func testFileSharingActionUsesTheProvidedTitleAndSkipsMissingSymbol() {
@@ -244,8 +273,8 @@ final class MacControlHostTests: XCTestCase {
 
     func testVerticalTextFieldGrowsForMultilineContent() {
         let value = Binding.constant("First line\nSecond line\nThird line")
-        let single = measure(ETextField("Command", text: value), width: 220)
-        let multiple = measure(ETextField("Command", text: value, axis: .vertical)
+        let single = measure(EInputView("Command", text: value), width: 220)
+        let multiple = measure(EInputView("Command", text: value, axis: .vertical)
             .lineLimit(1...4), width: 220)
         XCTAssertGreaterThan(multiple.height, single.height)
     }
@@ -270,9 +299,38 @@ final class MacControlHostTests: XCTestCase {
         XCTAssertEqual(try XCTUnwrap(find(host)?.font).pointSize, 26)
     }
 
+    func testNativeSearchTracksBindingAndInheritsTheme() throws {
+        _ = NSApplication.shared
+        var query = "Mac"
+        let binding = Binding(get: { query }, set: { query = $0 })
+        var theme = EControlTheme()
+        theme.typography = ETypography(bodySize: 19)
+        let host = NSHostingView(rootView: ESearchField("Search", text: binding)
+            .controlSize(.small).eControlTheme(theme).frame(width: 320))
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 320, height: 80),
+                              styleMask: [.titled], backing: .buffered, defer: false)
+        window.contentView = host
+        host.layoutSubtreeIfNeeded()
+        func find(_ view: NSView) -> NSSearchField? {
+            if let field = view as? NSSearchField { return field }
+            for child in view.subviews { if let field = find(child) { return field } }
+            return nil
+        }
+        let field = try XCTUnwrap(find(host))
+        XCTAssertEqual(field.stringValue, "Mac")
+        XCTAssertEqual(field.controlSize, .small)
+        XCTAssertEqual(field.font?.pointSize, 19)
+        XCTAssertEqual(field.placeholderString, "Search")
+        for value in ["设备", ""] {
+            field.stringValue = value
+            XCTAssertTrue(field.sendAction(field.action, to: field.target))
+            XCTAssertEqual(query, value)
+        }
+    }
+
     func testThemeAppliesToSearchAndComboWithoutAdboxDependencies() {
-        let theme = EControlTheme(searchHeight: 52)
-        let search = measure(ETextField("Search", text: .constant(""), type: .search, clearTitle: Text("Clear")).eControlTheme(theme))
+        let theme = EControlTheme(fieldHeight: 52, searchHeight: 52)
+        let search = measure(ESearchField("Search", text: .constant("")).eControlTheme(theme))
         let combo = measure(EComboBox("Choose", text: .constant(""), suggestions: ["One"]) { _ in }
             .eControlTheme(theme))
         XCTAssertGreaterThanOrEqual(search.height, 52)
@@ -280,9 +338,9 @@ final class MacControlHostTests: XCTestCase {
     }
 
     func testLongValidationMessageWrapsRatherThanClipping() {
-        let short = measure(EField("Name", error: "Error") { ETextField("Name", text: .constant("")) })
+        let short = measure(EField("Name", error: "Error") { EInputView("Name", text: .constant("")) })
         let long = measure(EField(Text("Name"), error: Text(verbatim: String(repeating: "A long validation message. ", count: 12))) {
-            ETextField("Name", text: .constant(""))
+            EInputView("Name", text: .constant(""))
         })
         XCTAssertGreaterThan(long.height, short.height)
     }
@@ -337,7 +395,7 @@ final class MacControlHostTests: XCTestCase {
                 EButton("Camera", systemImage: "camera", iconOnly: true) {}
                 EButton("Busy", isBusy: true) {}
             }.eControlPlacement(.floating)
-            ETextField("Password", text: .constant(""), type: .password)
+            EInputView("Password", text: .constant(""), type: .password)
         })
         XCTAssertTrue(size.width.isFinite && size.height.isFinite)
         XCTAssertGreaterThan(size.height, 100)
@@ -374,7 +432,11 @@ final class MacControlHostTests: XCTestCase {
                 Text(verbatim: id == 0 ? "System" : longName).tag(id)
             }
         }.labelsHidden().fixedSize(), width: nil)
-        XCTAssertEqual(automatic.width, short, accuracy: 1)
+        let system = measure(Picker("Language", selection: .constant(0)) {
+            Text("System").tag(0)
+            Text(verbatim: longName).tag(1)
+        }.pickerStyle(.menu).labelsHidden().fixedSize(), width: nil)
+        XCTAssertEqual(automatic.width, system.width, accuracy: 1)
         XCTAssertEqual(width(candidate: longName, selected: 0), short, accuracy: 1)
         XCTAssertEqual(width(candidate: longName, selected: 0, maximum: 100), short, accuracy: 1)
         let capped = width(candidate: longName, selected: 1, maximum: 100)

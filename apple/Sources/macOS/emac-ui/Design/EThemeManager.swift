@@ -51,10 +51,10 @@ public final class EThemeManager {
     /// 持有 observer token；单例生命周期与进程一致，无需 remove。
     private var systemThemeObserver: NSObjectProtocol?
 
-    /// 默认深色（菜单栏类产品常见）；产品可改默认或靠持久化覆盖。
+    /// 首次启动跟随系统；产品可指定默认档，既有偏好优先。
     private init() {
         let saved = UserDefaults.standard.string(forKey: Self.modeKey)
-        mode = saved.flatMap(ThemeMode.init(rawValue:)) ?? .dark
+        mode = saved.flatMap(ThemeMode.init(rawValue:)) ?? .system
         scheduleApplyAppAppearance()
         startObservingSystemTheme()
     }
@@ -73,23 +73,10 @@ public final class EThemeManager {
         }
     }
 
-    #if canImport(AppKit)
-    /// 系统菜单栏状态项窗口（私有类 `NSStatusBarWindow`）。
-    /// 写 App 主题会让模板图跟 App 而不是跟菜单栏（壁纸明暗）；浅色菜单栏上图标变白。
-    /// 不能用 `window.level == .statusBar`：业务 popover 也可能是这个 level。
-    public static func isSystemStatusBarWindow(_ window: NSWindow) -> Bool {
-        NSStringFromClass(type(of: window)).contains("StatusBarWindow")
-    }
-    #endif
-
-    /// 把档位落到 `NSApp.appearance`，并清掉窗口级覆盖以免卡住。
-    /// 跳过 `NSStatusBarWindow`：菜单栏图标必须跟菜单栏，不能跟 App 主题。
+    /// 只设置应用的默认外观。系统菜单栏及明确指定外观的窗口保留各自的设置。
     public func applyAppAppearance() {
         #if canImport(AppKit)
-        guard let app = NSApp else {
-            scheduleApplyAppAppearance()
-            return
-        }
+        guard let app = NSApp else { return }
         let appearance: NSAppearance?
         switch mode {
         case .dark:
@@ -97,13 +84,10 @@ public final class EThemeManager {
         case .light:
             appearance = NSAppearance(named: .aqua)
         case .system:
-            // nil = 跟随系统；同时清窗口级 appearance，避免从强制浅/深色切回时粘住。
+            // AppKit 恢复继承，SwiftUI 根视图仍显式解析当前系统方案。
             appearance = nil
         }
         app.appearance = appearance
-        for window in app.windows where !Self.isSystemStatusBarWindow(window) {
-            window.appearance = appearance
-        }
         #endif
     }
 

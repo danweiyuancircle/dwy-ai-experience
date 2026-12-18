@@ -17,6 +17,10 @@ final class BusinessSettingsTests: XCTestCase {
         base.typography = ETypography(bodySize: 14)
         let preferences = EBusinessPreferences(defaults: defaults)
         XCTAssertEqual(preferences.controlTheme(from: base).typography.nativeBodySize, 14)
+        preferences.textSize = .small
+        XCTAssertEqual(preferences.controlTheme(from: base).typography.nativeBodySize, 13)
+        defaults.set("extraLarge", forKey: "business.appearance.textSize")
+        XCTAssertEqual(EBusinessPreferences(defaults: defaults).textSize, .large)
         preferences.textSize = .large
 
         let restored = EBusinessPreferences(defaults: defaults)

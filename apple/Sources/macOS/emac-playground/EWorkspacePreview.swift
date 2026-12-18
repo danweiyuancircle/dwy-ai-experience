@@ -82,7 +82,7 @@ public struct EWorkspacePreview: View {
                         Text(LocalizedStringKey(filter.rawValue), bundle: .module)
                             .font(theme.typography.title)
                         Spacer()
-                        ETextField(text("Search devices"), text: $query, type: .search, clearTitle: text("Clear search"))
+                        ESearchField(LocalizedStringResource("Search devices", bundle: .atURL(Bundle.module.bundleURL)), text: $query)
                             .frame(maxWidth: 190)
                         addButton
                     }
@@ -192,10 +192,10 @@ public struct EWorkspacePreview: View {
 
     private var addButton: some View {
         EPopover(isPresented: $adding) { show in
-            EButton(text("Add sample device"), iconOnly: true, action: show) { EIcon(systemName: "plus") }
+            EButton(text("Add sample device"), iconOnly: true, action: show) { EImage(systemName: "plus") }
         } content: { dismiss in
             VStack(alignment: .leading) {
-                ETextField(text("Device name"), text: $name)
+                EInputView(text("Device name"), text: $name)
                 EButton(emphasis: .primary) {
                     let entry = Device(name: name.trimmingCharacters(in: .whitespacesAndNewlines),
                                        connection: "Wi-Fi", online: true, battery: 100, used: 0)

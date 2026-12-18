@@ -16,9 +16,9 @@ struct EIOSPreviewArea<Content: View>: View {
     var body: some View {
         let theme = options.resolvedTheme(inherited)
         let size: DynamicTypeSize = switch options.scale {
-        case .inherit: typeSize
-        case .standard: .large
-        case .large: .xxxLarge
+        case .small: EBusinessTextSize.small.applying(to: typeSize)
+        case .standard: typeSize
+        case .large: EBusinessTextSize.large.applying(to: typeSize)
         case .accessibility: .accessibility2
         }
         content
@@ -94,7 +94,7 @@ struct EIOSPreviewControls: View {
                         Text("English").tag(IOSPreviewOptions.Language.english)
                     }
                     Picker(text("Text size", "字号"), selection: $options.scale) {
-                        Text(text("Inherit", "跟随宿主")).tag(IOSPreviewOptions.TextScale.inherit)
+                        Text(text("Small", "小号")).tag(IOSPreviewOptions.TextScale.small)
                         Text(text("Standard", "标准")).tag(IOSPreviewOptions.TextScale.standard)
                         Text(text("Large", "大号")).tag(IOSPreviewOptions.TextScale.large)
                         Text(text("Accessibility", "辅助字号")).tag(IOSPreviewOptions.TextScale.accessibility)

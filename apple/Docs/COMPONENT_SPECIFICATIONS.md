@@ -47,7 +47,7 @@
 
 ## 2. 操作按钮与图标按钮
 
-执行操作统一用 `EButton`，默认显示文字，传 `systemImage` 显示图文，再传 `iconOnly: true` 仅显示图标，弹出操作菜单用 `EMenu`。macOS 文字和图文按钮使用系统按钮背景。内容区和弹窗标题栏的普通纯图标按钮和纯图标菜单默认透明，悬停显示中性灰底。iOS 普通操作默认透明。macOS 和 iOS 的文字菜单与下拉式 `EPicker` 统一使用单向下箭头。选项逐项设置与绑定类型一致的 `tag`。iOS 自定义复合标签自行布局指示器，纯图标菜单无需添加箭头。macOS 其余悬停、按下和焦点反馈由系统处理，iOS 触控区域至少 44 × 44 pt。持续选中使用 `.eActionSelected(_:)`，业务层无需指定位置、底色或按压样式。
+执行操作统一用 `EButton`，默认显示文字，传 `systemImage` 显示图文，再传 `iconOnly: true` 仅显示图标，弹出操作菜单用 `EMenu`。macOS 文字和图文按钮使用系统按钮背景。内容区和弹窗标题栏的普通纯图标按钮和纯图标菜单默认透明，悬停反馈交给系统。iOS 普通操作默认透明。macOS 的 `EMenu` 与 `EPicker` 保留系统指示器，只有长选中值需要限制宽度时才传 `selectedLabel`。iOS 文字菜单与下拉式 `EPicker` 使用单向下箭头。选项逐项设置与绑定类型一致的 `tag`。iOS 自定义复合标签自行布局指示器，纯图标菜单无需添加箭头。macOS 其余悬停、按下和焦点反馈由系统处理，iOS 触控区域至少 44 × 44 pt。持续选中使用 `.eActionSelected(_:)`，业务层无需指定位置、底色或按压样式。
 
 **结构**：可本地化 Label（文字、SF Symbol 或调用方图片）、可选进度展示、原生 Button。Pro 锁标和购买判断仍由产品组合。
 
@@ -170,7 +170,7 @@
 
 **剪贴板**：`EPasteboard.copy(_:)` 统一两端写入语义（Mac 先清空再写，避免旧类型残留）。`ECopyButton` 是带确认的复制按钮：原位显示对勾并自动复位、向 VoiceOver 播报确认文案，iOS 还触发系统成功触感。需要页面级轻提示时用 `EPasteboard` 自行组合，不两处同时反馈。
 
-**分享**：`EShareButton` 直接使用系统 `ShareLink`，系统提供隔空投送、邮件、已安装的分享扩展和 iOS 的“存储到文件”。外观与同层级 `EButton` 一致。内容生成成本高时传 `ESharedFile`，只在用户选择目标后生成；生成失败由系统终止分享。Mac 需要“保存到…”单独入口时用 `EMacUI.EFileActions`。不写死第三方分享按钮，不接 SDK。
+**分享**：macOS `EShareLink` 和 iOS `EShareButton` 直接使用系统 `ShareLink`，系统提供隔空投送、邮件、已安装的分享扩展和 iOS 的“存储到文件”。外观与同层级 `EButton` 一致。内容生成成本高时传 `ESharedFile`，只在用户选择目标后生成；生成失败由系统终止分享。Mac 需要“保存到…”单独入口时用 `EMacUI.EFileActions`。不写死第三方分享按钮，不接 SDK。
 
 **验收**：复制后粘贴内容正确、确认态自动恢复、VoiceOver 播报；分享面板正常弹出、取消后可再次分享、延迟内容只在选目标后生成。
 

@@ -30,6 +30,8 @@ SwiftUI 错误弹框使用 `.eAlert(_:error:dismissTitle:)`。传入非 nil 消�
 
 确认操作使用 `EAlert`。`EToolWindow` 提供可缩放的独立工具窗，通过 `setContent` 安装内容。需要 AppKit 面板行为时，宿主使用 `NSPanel`，显式设置关闭策略，负责任务取消、代理和授权的生命周期。
 
+工具窗与主窗口共用偏好时调用 `window.setContent(preferences: preferences, theme: baseTheme) { … }`。传入未应用字号的主题，避免二次缩放。独立工具窗只需传 `theme`。Mac 首启默认跟随系统，已有偏好不变。需要其他默认值时在应用初始化阶段调用 `configureDefault`。移除 `EThemeManager.isSystemStatusBarWindow`，不再遍历并改写窗口外观。希望随应用变化的 AppKit 窗口应保持 `appearance = nil`。
+
 窗口内容默认接入共享控件主题；语言、locale 和应用主题实例由宿主显式注入。SwiftUI Settings 场景通过 `ESettingsWindowChrome` 在挂载后应用统一标题栏与缩放策略。
 
 `EMainWindow(id:)` 统一 Window 菜单和 Dock 的主窗恢复。SwiftUI 场景使用同一个 ID，并把 `main.marker` 放进场景内容的 `.background`。AppKit 宿主直接设置目标窗的 `identifier = main.identifier`。显式菜单入口调用 `main.show { openWindow(id: sceneID) }`，优先调前同 ID 的非最小化窗口，其次恢复已最小化窗口，最后由宿主新建。工具窗和设置窗使用各自的标识。

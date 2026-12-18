@@ -75,11 +75,11 @@ public struct EBusinessGeneralSettings<Language: Hashable & Identifiable>: View 
     public var body: some View {
         EBusinessSettingsGroup {
             ESettingsRow(appearanceTitle, systemImage: "circle.lefthalf.filled") {
-                EPicker(appearanceTitle, selection: $appearance, selectedLabel: appearanceName) {
+                EPicker(appearanceTitle, selection: $appearance) {
                     ForEach(ThemeMode.allCases) { mode in
                         appearanceName(mode).tag(mode)
                     }
-                }
+                }.labelsHidden()
             }
             ESettingsRow(languageTitle, systemImage: "globe") {
                 EPicker(languageTitle, selection: $language, selectedLabel: languageName, maxLabelWidth: 100) {
@@ -89,11 +89,11 @@ public struct EBusinessGeneralSettings<Language: Hashable & Identifiable>: View 
                 }
             }
             ESettingsRow(sizeTitle, systemImage: "textformat.size") {
-                EPicker(sizeTitle, selection: $textSize, selectedLabel: sizeName) {
+                EPicker(sizeTitle, selection: $textSize) {
                     ForEach(EBusinessTextSize.allCases) { size in
                         sizeName(size).tag(size)
                     }
-                }
+                }.labelsHidden()
             }
             additionalRows()
         }

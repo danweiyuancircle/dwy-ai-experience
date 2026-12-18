@@ -5,10 +5,12 @@ import EMacUI
 
 /// 仅局部预览值；不写入 EThemeManager、ELocalizationManager 或 UserDefaults。
 struct EPreviewOptions: Equatable {
+    enum Accent { case inherit, system, indigo }
+    var accent = Accent.inherit
     var appearance = 0
     var language = 0
     var density: EControlTheme.Density?
-    var largeText = false
+    var textSize = EBusinessTextSize.standard
     var placement = 0
 
     var scheme: ColorScheme? { appearance == 0 ? nil : appearance == 1 ? .light : .dark }
@@ -41,6 +43,11 @@ struct EPreviewControls: View {
                 Text("Light", bundle: .module).tag(1)
                 Text("Dark", bundle: .module).tag(2)
             }.accessibilityIdentifier("playground.preview.appearance")
+            EPicker(resource("Accent color"), selection: $options.accent) {
+                Text("Inherit", bundle: .module).tag(EPreviewOptions.Accent.inherit)
+                Text("System accent", bundle: .module).tag(EPreviewOptions.Accent.system)
+                Text("Indigo", bundle: .module).tag(EPreviewOptions.Accent.indigo)
+            }.accessibilityIdentifier("playground.preview.accent")
             EPicker(resource("Language"), selection: $options.language) {
                 Text("Inherit", bundle: .module).tag(0)
                 Text("English", bundle: .module).tag(1)
@@ -52,8 +59,11 @@ struct EPreviewControls: View {
                 Text("Standard", bundle: .module).tag(EControlTheme.Density.standard)
                 Text("Comfortable", bundle: .module).tag(EControlTheme.Density.comfortable)
             }.accessibilityIdentifier("playground.preview.density")
-            EToggle(resource("Larger preview text"), isOn: $options.largeText)
-                .accessibilityIdentifier("playground.preview.large-text")
+            EPicker(resource("Text size"), selection: $options.textSize) {
+                Text("Small", bundle: .module).tag(EBusinessTextSize.small)
+                Text("Standard", bundle: .module).tag(EBusinessTextSize.standard)
+                Text("Large", bundle: .module).tag(EBusinessTextSize.large)
+            }.accessibilityIdentifier("playground.preview.large-text")
             EPicker(resource("Material placement"), selection: $options.placement) {
                 Text("Inherit", bundle: .module).tag(0)
                 Text("Content", bundle: .module).tag(1)
@@ -110,9 +120,9 @@ struct EPreviewArea<Content: View>: View {
     var body: some View {
         ELocalPreviewHost(scheme: options.scheme ?? inheritedScheme, increasedContrast: contrast == .increased) {
             content
-                .font(theme.typography.body)
                 .eControlTheme(theme)
                 .eControlPlacement(placement)
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(16)
                 .background(theme.colors.background, in: RoundedRectangle(cornerRadius: theme.cardRadius))
                 .environment(\.locale, options.locale ?? inheritedLocale)
@@ -128,16 +138,12 @@ struct EPreviewArea<Content: View>: View {
 extension EPreviewOptions {
     func theme(_ inheritedTheme: EControlTheme) -> EControlTheme {
         var theme = density.map { inheritedTheme.applyingDensity($0) } ?? inheritedTheme
-        if largeText {
-            theme.typography.nativeBodySize *= 1.35
-            theme.typography.body = .system(size: theme.typography.nativeBodySize)
-            theme.typography.secondary = .body
-            theme.typography.caption = .callout
-            theme.typography.monospaced = .system(size: theme.typography.nativeBodySize).monospaced()
-            theme.typography.sectionTitle = .title2
-            theme.typography.title = .title
+        switch accent {
+        case .inherit: break
+        case .system: theme.accent = Color(nsColor: .controlAccentColor)
+        case .indigo: theme.accent = Color(nsColor: .systemIndigo)
         }
-        return theme
+        return textSize.applying(to: theme)
     }
 }
 
@@ -172,7 +178,8 @@ private struct ELocalPreviewHost<Content: View>: NSViewRepresentable {
     }
 
     func sizeThatFits(_ proposal: ProposedViewSize, nsView: NSHostingView<EPreviewRoot<Content>>, context: Context) -> CGSize? {
-        let width = proposal.width ?? 500
+        // ScrollView 也会探测理想尺寸，只有实际可用宽度才参与换行和高度测量。
+        guard let width = proposal.width, width.isFinite, width > 0 else { return nil }
         if nsView.rootView.width != width { nsView.rootView = EPreviewRoot(content: content, width: width) }
         return CGSize(width: width, height: nsView.fittingSize.height)
     }
@@ -181,6 +188,9 @@ private struct ELocalPreviewHost<Content: View>: NSViewRepresentable {
 private struct EPreviewRoot<Content: View>: View {
     let content: Content
     var width: CGFloat?
-    var body: some View { content.frame(width: width, alignment: .leading) }
+    var body: some View {
+        // 试算宽度只用于测量换行高度，实际布局跟随宿主最终分配的宽度。
+        content.frame(idealWidth: width, maxWidth: .infinity, alignment: .leading)
+    }
 }
 #endif

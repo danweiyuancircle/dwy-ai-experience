@@ -26,7 +26,7 @@ public struct ECard<Content: View>: View {
             if let action {
                 Button(action: action) { label }
                     .buttonStyle(EActionButtonStyle(
-                        tint: theme.accentPair(scheme: scheme, contrast: contrast).accent, isCard: true))
+                        tint: theme.accentPair(scheme: scheme, contrast: contrast).accent))
             } else {
                 label
             }

@@ -34,8 +34,7 @@ final class MacTextStyleTests: XCTestCase {
         XCTAssertEqual(ETextRole.caption.color(colors, tone: .error), colors.danger)
         XCTAssertEqual(ETextRole.body.color(colors, tone: .success), colors.success)
         XCTAssertEqual(ETextRole.body.color(colors, tone: .warning), colors.warning)
-        // neutral 不改变角色原有颜色，避免把正文意外降为次要色。
-        XCTAssertEqual(ETextRole.body.color(colors, tone: .neutral), colors.text)
+        XCTAssertEqual(ETextRole.body.color(colors, tone: .neutral), colors.secondaryText)
         XCTAssertEqual(ETextRole.body.color(colors, tone: nil), colors.text)
     }
 

@@ -62,6 +62,8 @@ enum EPlaygroundTokens {
         [
             Metric(name: "fieldHeight", value: theme.fieldHeight),
             Metric(name: "searchHeight", value: theme.searchHeight),
+            Metric(name: "menuRowHeight", value: theme.menuRowHeight),
+            Metric(name: "menuDetailRowHeight", value: theme.menuDetailRowHeight),
             Metric(name: "iconSide", value: theme.iconSide),
             Metric(name: "chromeIconSide", value: theme.chromeIconSide),
             Metric(name: "iconGlyph", value: theme.iconGlyph),

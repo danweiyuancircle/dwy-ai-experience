@@ -52,7 +52,7 @@ public struct EFileActions: View {
                 Label { supportText("Save As") } icon: { Image(systemName: "arrow.down.document") }
             }
             if presenter.busy {
-                ELoading().accessibilityLabel(supportText("Preparing file"))
+                EProgressView().accessibilityLabel(supportText("Preparing file"))
             }
         }
         .disabled(presenter.busy)

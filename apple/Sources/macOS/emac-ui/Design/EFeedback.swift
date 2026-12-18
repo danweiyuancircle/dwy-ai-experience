@@ -2,18 +2,16 @@
 import SwiftUI
 import EDesignCore
 
-/// 行内使用 ELoading()，局部或窗口独占任务使用 eLoading 修饰符。
-public struct ELoading: View {
-    /// 默认只锁定宿主区域，window 使用所属窗口的原生模态面板。
-    public enum Scope { case local, window }
+/// 局部只阻止被修饰区域的交互，窗口级等待使用所属窗口的模态面板。
+public enum EProgressScope { case local, window }
 
+private struct EInlineProgress: View {
     @Environment(\.eControlTheme) private var theme
     private let title: Text?
 
-    /// 行内加载可省略本地化标题。
-    public init(_ title: Text? = nil) { self.title = title }
+    init(_ title: Text? = nil) { self.title = title }
 
-    public var body: some View {
+    var body: some View {
         HStack(spacing: theme.spacing.controlGroup) {
             ProgressView().controlSize(.small).accessibilityHidden(title != nil)
             if let title { title.font(theme.typography.body) }
@@ -23,24 +21,17 @@ public struct ELoading: View {
 }
 
 public extension View {
-    /// 不定时等待，取消后由宿主结束遮罩。
-    func eLoading(_ isLoading: Bool, title: Text? = nil, scope: ELoading.Scope = .local,
-                  onCancel: (() -> Void)? = nil) -> some View {
-        modifier(ELoadingModifier(isLoading: isLoading, scope: scope, title: title,
-                                  progress: nil, phase: .running, onCancel: onCancel))
-    }
-
-    /// 局部或所属窗口的任务进度，宿主在清理结束后复位 isPresented。
-    func eProgress(_ isPresented: Bool, title: Text, scope: ELoading.Scope = .local,
+    /// 任务阻止继续操作时使用，默认只覆盖局部。省略 progress 表示未知进度，宿主完成清理后再复位 isPresented。
+    func eProgressView(_ isPresented: Bool, title: Text? = nil, scope: EProgressScope = .local,
                    progress: Double? = nil, phase: ETaskPhase = .running, onCancel: (() -> Void)? = nil) -> some View {
-        modifier(ELoadingModifier(isLoading: isPresented, scope: scope, title: title,
+        modifier(EProgressViewModifier(isLoading: isPresented, scope: scope, title: title,
                                   progress: progress, phase: phase, onCancel: onCancel))
     }
 }
 
-private struct ELoadingModifier: ViewModifier {
+private struct EProgressViewModifier: ViewModifier {
     let isLoading: Bool
-    let scope: ELoading.Scope
+    let scope: EProgressScope
     @Environment(\.eControlTheme) private var theme
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     let title: Text?
@@ -62,7 +53,7 @@ private struct ELoadingModifier: ViewModifier {
     }
 
     private var windowContent: some View {
-        EProgress(title ?? Text("common.loading", tableName: "Workflow", bundle: .module),
+        EProgressView(title ?? Text("common.loading", tableName: "Workflow", bundle: .module),
                   progress: progress, phase: phase, onCancel: onCancel)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(theme.spacing.pageInset)
@@ -91,7 +82,7 @@ private struct ELoadingModifier: ViewModifier {
                 Text(fraction.fraction, format: .percent.precision(.fractionLength(0)).rounded(rule: .down))
                     .monospacedDigit().fixedSize()
             } else {
-                ELoading(title).lineLimit(1).truncationMode(.middle)
+                EInlineProgress(title).lineLimit(1).truncationMode(.middle)
             }
             if let onCancel, phase == .running {
                 Button(role: .cancel, action: {
@@ -99,7 +90,7 @@ private struct ELoadingModifier: ViewModifier {
                 }) {
                     Image(systemName: "xmark.circle.fill")
                         .symbolRenderingMode(.hierarchical)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(theme.colors.secondaryText)
                         .frame(width: theme.iconSide, height: theme.iconSide)
                         .contentShape(Circle())
                 }
@@ -116,23 +107,25 @@ private struct ELoadingModifier: ViewModifier {
 }
 
 /// 任务进度由宿主回写。无有效比例时显示不定进度，取消请求不结束任务。
-public struct EProgress<Actions: View>: View {
+public struct EProgressView<Actions: View>: View {
     @Environment(\.eControlTheme) private var theme
     @State private var cancellation = ETaskCancellation()
-    private let title: Text
+    private let title: Text?
     private let progress: EProgressValue?
     private let phase: ETaskPhase
     private let hint: Text?
     private let onCancel: (() -> Void)?
     private let actions: Actions
 
+    /// 行内等待省略 progress。任务有可量化的总量时传入 0...1 的完成比例。
     public init(_ title: LocalizedStringResource, progress: Double? = nil, phase: ETaskPhase = .running,
                 hint: Text? = nil, @ViewBuilder actions: () -> Actions = { EmptyView() },
                 onCancel: (() -> Void)? = nil) {
         self.init(Text(title), progress: progress, phase: phase, hint: hint, actions: actions, onCancel: onCancel)
     }
 
-    public init(_ title: Text, progress: Double? = nil, phase: ETaskPhase = .running,
+    /// 传入已本地化标题和说明。onCancel 只请求取消，宿主用 phase 和实际任务状态驱动界面。
+    public init(_ title: Text? = nil, progress: Double? = nil, phase: ETaskPhase = .running,
                 hint: Text? = nil, @ViewBuilder actions: () -> Actions = { EmptyView() },
                 onCancel: (() -> Void)? = nil) {
         self.title = title
@@ -152,16 +145,16 @@ public struct EProgress<Actions: View>: View {
                     title
                     Spacer(minLength: theme.spacing.controlGroup)
                     Text(progress.fraction, format: .percent.precision(.fractionLength(0)).rounded(rule: .down))
-                        .monospacedDigit().foregroundStyle(.secondary).fixedSize()
+                        .monospacedDigit().foregroundStyle(theme.colors.secondaryText).fixedSize()
                 }
                 ProgressView(value: progress.fraction)
                     .progressViewStyle(.linear)
                     .controlSize(.small)
-                    .accessibilityLabel(title)
+                    .accessibilityLabel(title ?? Text("common.loading", tableName: "Workflow", bundle: .module))
             } else {
-                ELoading(title)
+                EInlineProgress(title)
             }
-            hint?.font(theme.typography.secondary).foregroundStyle(.secondary)
+            hint?.font(theme.typography.secondary).foregroundStyle(theme.colors.secondaryText)
             if let onCancel, phase == .running {
                 EButton(role: .cancel, action: {
                     cancellation.request(onCancel)
@@ -191,11 +184,11 @@ public struct EToast: View {
             if let message = center.message {
                 HStack(spacing: theme.spacing.controlGroup) {
                     Image(systemName: message.systemImage)
-                        .foregroundStyle(message.tone.color(theme.colors)).accessibilityHidden(true)
+                        .accessibilityHidden(true)
                     message.title.text(locale: locale)
-                        .foregroundStyle(theme.colors.text)
                         .fixedSize(horizontal: false, vertical: true)
                 }
+                .foregroundStyle(message.tone.color(theme.colors))
                 .font(theme.typography.body)
                 .padding(.horizontal, theme.spacing.group)
                 .padding(.vertical, theme.spacing.controlGroup)
@@ -213,7 +206,7 @@ public extension View {
         overlay(alignment: .bottom) {
             EToast(center)
                 .frame(maxWidth: 360)
-                .padding(.horizontal, 16)
+                .padding(.horizontal)
                 .padding(.bottom, 44)
         }
     }

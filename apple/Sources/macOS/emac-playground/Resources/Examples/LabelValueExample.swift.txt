@@ -13,7 +13,7 @@ struct LabelValueExample: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            ETextField(resource("Original text"), text: $value)
+            EInputView(resource("Original text"), text: $value)
             ELabelValue(resource("Value"), value: Text(verbatim: value))
                 .accessibilityIdentifier("playground.designkit.mac.label-value.result")
         }

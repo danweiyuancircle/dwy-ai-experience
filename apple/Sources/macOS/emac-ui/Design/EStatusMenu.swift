@@ -3,7 +3,7 @@ import SwiftUI
 
 /// A single system status item with a SwiftUI menu window. Install it once in the app's scenes.
 @MainActor
-public struct EStatusMenu<Label: View, Content: View>: Scene {
+public struct EMenuBarExtra<Label: View, Content: View>: Scene {
     private let label: () -> Label
     private let content: () -> Content
 
@@ -128,6 +128,7 @@ public struct EStatusMenuFooterItem: Identifiable {
 /// Stacks a caller's header and body above an optional footer. Apps own scrolling and custom content.
 public struct EStatusMenuLayout<Header: View, Content: View>: View {
     @Environment(\.eStatusMenuPresentation) private var presentation
+    @Environment(\.eControlTheme) private var theme
     private let footer: [EStatusMenuFooterItem]
     private let header: Header
     private let content: Content
@@ -145,12 +146,12 @@ public struct EStatusMenuLayout<Header: View, Content: View>: View {
             content
             if !footer.isEmpty {
                 Divider()
-                VStack(spacing: 2) {
+                VStack(spacing: theme.spacing.inline / 2) {
                     ForEach(footer) { item in
                         EStatusMenuFooterButton(item: item, presentation: presentation)
                     }
                 }
-                .padding(6)
+                .padding(theme.spacing.fieldLabel)
             }
         }
     }
@@ -197,12 +198,12 @@ public struct EStatusMenuRow: View {
 
     public var body: some View {
         Button(action: action) {
-            HStack(spacing: 8) {
+            HStack(spacing: theme.spacing.controlGroup) {
                 Image(systemName: systemImage)
                     .foregroundStyle(theme.colors.secondaryText)
-                    .frame(width: 16)
+                    .frame(width: theme.iconGlyph + theme.spacing.inline)
                     .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: theme.spacing.inline / 2) {
                     title.lineLimit(1)
                     if let subtitle {
                         subtitle.font(theme.typography.caption).foregroundStyle(theme.colors.secondaryText).lineLimit(1)
@@ -220,11 +221,11 @@ public struct EStatusMenuRow: View {
             }
             .font(theme.typography.body.weight(.medium))
             .foregroundStyle(enabled ? theme.colors.text : theme.colors.secondaryText)
-            .padding(.horizontal, 8)
-            .padding(.vertical, 4)
-            .frame(minHeight: subtitle == nil ? 24 : 42)
+            .padding(.horizontal, theme.spacing.controlGroup)
+            .padding(.vertical, theme.spacing.inline)
+            .frame(minHeight: subtitle == nil ? theme.menuRowHeight : theme.menuDetailRowHeight)
             .background((hovered || isSelected) && enabled ? theme.colors.hover : .clear,
-                        in: RoundedRectangle(cornerRadius: 7))
+                        in: RoundedRectangle(cornerRadius: theme.fieldRadius))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

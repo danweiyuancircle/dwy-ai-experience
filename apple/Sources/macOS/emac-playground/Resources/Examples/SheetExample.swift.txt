@@ -4,6 +4,7 @@ import EMacUI
 
 /// 两个无外部副作用的原生模态示例，关闭和提交由宿主控制。
 struct SheetExample: View {
+    @Environment(\.eControlTheme) private var theme
     private let bundle: Bundle
     @State private var draft: NameDraft?
     @State private var showsSettings = false
@@ -19,7 +20,7 @@ struct SheetExample: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: ESpace.row) {
+        VStack(alignment: .leading, spacing: theme.spacing.group) {
             EActionGroup {
                 EButton(resource("Show sheet")) {
                     draft = NameDraft(name)
@@ -39,7 +40,7 @@ struct SheetExample: View {
             @Bindable var draft = draft
             ESheet(title: Text("Edit name", bundle: bundle), onClose: { self.draft = nil }) {
                 EField(Text("Name", bundle: bundle)) {
-                    ETextField(Text("Name", bundle: bundle), text: $draft.name)
+                    EInputView(Text("Name", bundle: bundle), text: $draft.name)
                         .accessibilityIdentifier("playground.designkit.mac.sheet.name")
                 }
             } footer: {

@@ -36,7 +36,7 @@ public struct EPopover<Trigger: View, Content: View>: View {
     }
 }
 
-public extension EPopover where Trigger == EButton<EIcon> {
+public extension EPopover where Trigger == EButton<EImage> {
     /// Uses a themed icon button. `title` supplies its accessible name and tooltip.
     init(
         _ title: LocalizedStringResource,

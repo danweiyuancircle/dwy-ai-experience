@@ -161,7 +161,7 @@ private struct BusinessGalleryHome: View {
         .sheet(isPresented: $showForm) {
             ESheet(title: Text(&quot;Example Form&quot;), onClose: { showForm = false }) {
                 ECard {
-                    ESettingsRow(Text(&quot;Note&quot;)) { ETextField(Text(&quot;Note&quot;), text: $note) }
+                    ESettingsRow(Text(&quot;Note&quot;)) { EInputView(Text(&quot;Note&quot;), text: $note) }
                 }
             } footer: {
                 HStack {

@@ -78,7 +78,7 @@ private struct EAccountCapability: View {
 
     var body: some View {
         capText("Signing in requires a configured authentication backend. This local check sends no data.")
-        ETextField(capText("Example email address"), text: $email)
+        EInputView(capText("Example email address"), text: $email)
         if !email.isEmpty {
             capText(EEmailPasswordRules.isValidEmail(email) ? "Valid email format" : "Invalid email format")
         }
@@ -91,7 +91,7 @@ private struct EPurchaseCapability: View {
 
     var body: some View {
         capText("Enter a product ID configured for this app in StoreKit or App Store Connect to look up its price.")
-        ETextField(Text(verbatim: "Product ID"), text: $productID)
+        EInputView(Text(verbatim: "Product ID"), text: $productID)
             .onChange(of: productID) { result = nil }
         EButton(action: {
             let requested = productID
@@ -204,7 +204,7 @@ private struct ECacheCapability: View {
     private let key = "capability-demo"
 
     var body: some View {
-        ETextField(capText("Cache value"), text: $value)
+        EInputView(capText("Cache value"), text: $value)
         EActionGroup {
             EButton(action: {
                 do {
@@ -232,10 +232,10 @@ private struct EFormattingCapability: View {
     @State private var seconds = "125"
 
     var body: some View {
-        EField(capText("Bytes")) { ETextField(capText("Bytes"), text: $bytes) }
+        EField(capText("Bytes")) { EInputView(capText("Bytes"), text: $bytes) }
         if let value = UInt64(bytes) { Text(verbatim: EByteCount.compact(value)) }
         else { capText("Enter a nonnegative whole number.") }
-        EField(capText("Seconds")) { ETextField(capText("Seconds"), text: $seconds) }
+        EField(capText("Seconds")) { EInputView(capText("Seconds"), text: $seconds) }
         if let value = Int(seconds), value >= 0 { Text(verbatim: ETimeFormat.mmss(value)) }
         else { capText("Enter a nonnegative whole number.") }
     }

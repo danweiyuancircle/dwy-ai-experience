@@ -113,9 +113,9 @@ private struct EEmailSignInSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: theme.spacing.group) {
             EPageHeader(title: workflowText("account.signIn"))
-            ETextField(workflowText("account.email"), text: $email)
+            EInputView(workflowText("account.email"), text: $email)
                 .textContentType(.emailAddress)
-            ETextField(workflowText("account.password"), text: $password, type: .password)
+            EInputView(workflowText("account.password"), text: $password, type: .password)
                 .textContentType(.password)
             if failed {
                 EStatusBadge(workflowText("account.signInFailed"), tone: .error)

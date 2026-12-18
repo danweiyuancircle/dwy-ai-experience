@@ -226,17 +226,17 @@ public struct IOSPreviewOptions: Equatable, Sendable {
     /// 局部预览语言，不更改宿主偏好。
     public enum Language: String, CaseIterable, Sendable { case inherit, chinese, english }
     public var language = Language.inherit
-    enum TextScale: Sendable { case inherit, standard, large, accessibility }
+    enum TextScale: Sendable { case small, standard, large, accessibility }
     enum Material: Sendable { case inherit, content, floating }
     enum Brand: Sendable { case inherit, standard, alternate }
-    var scale = TextScale.inherit
+    var scale = TextScale.standard
     var material = Material.inherit
     var brand = Brand.inherit
 
     /// 沿用旧版开关语义，关闭时恢复宿主设置。
     public var largeText: Bool {
         get { scale == .accessibility }
-        set { scale = newValue ? .accessibility : .inherit }
+        set { scale = newValue ? .accessibility : .standard }
     }
     public var alternateBrand: Bool {
         get { brand == .alternate }

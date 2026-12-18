@@ -4,20 +4,33 @@ import EDesignCore
 import SwiftUI
 
 /// 系统符号沿用当前场景的主题字体；独立传达含义时由调用方提供本地化辅助功能名称。
-public struct EIcon: View {
+public struct EImage: View {
     @Environment(\.eControlTheme) private var theme
     @Environment(\.eControlPlacement) private var placement
-    private let systemName: String
+    private let image: Image
+    private let isSymbol: Bool
 
-    public init(systemName: String) { self.systemName = systemName }
+    /// SF Symbol 的字号和字重由主题提供。
+    public init(systemName: String) {
+        image = Image(systemName: systemName)
+        isSymbol = true
+    }
+
+    /// 普通资源图片保留原生尺寸与渲染模式。
+    public init(_ name: String, bundle: Bundle? = nil) {
+        image = Image(name, bundle: bundle)
+        isSymbol = false
+    }
 
     public var body: some View {
-        let side = placement == .toolbar ? theme.toolbarGlyph : theme.iconGlyph
-        Image(systemName: systemName)
-            .resizable()
-            .scaledToFit()
-            .fontWeight(theme.iconWeight)
-            .frame(width: side, height: side)
+        if isSymbol {
+            let side = placement == .toolbar ? theme.toolbarGlyph : theme.iconGlyph
+            image.resizable().scaledToFit()
+                .fontWeight(theme.iconWeight)
+                .frame(width: side, height: side)
+        } else {
+            image
+        }
     }
 }
 
@@ -187,19 +200,19 @@ struct EActionSelection: ViewModifier {
     }
 }
 
-public extension EButton where Label == EIcon {
+public extension EButton where Label == EImage {
     /// 默认显示图标和文字。iconOnly 保留本地化名称，忙碌时进度占用原图标位置。
     init(_ title: LocalizedStringResource, systemImage: String, iconOnly: Bool = false, emphasis: EButtonEmphasis = .secondary,
          role: ButtonRole? = nil, isBusy: Bool = false, action: @escaping () -> Void) {
         self.init(emphasis: emphasis, role: role, isBusy: isBusy, action: .sync(action),
-                  label: .image(title: Text(title), icon: EIcon(systemName: systemImage), iconOnly: iconOnly))
+                  label: .image(title: Text(title), icon: EImage(systemName: systemImage), iconOnly: iconOnly))
     }
 
     /// 异步按钮与同步按钮共用图标布局，执行期间禁止重复点击。
     init(_ title: LocalizedStringResource, systemImage: String, iconOnly: Bool = false, emphasis: EButtonEmphasis = .secondary,
          role: ButtonRole? = nil, isBusy: Bool = false, action: @escaping @MainActor () async -> Void) {
         self.init(emphasis: emphasis, role: role, isBusy: isBusy, action: .async(action),
-                  label: .image(title: Text(title), icon: EIcon(systemName: systemImage), iconOnly: iconOnly))
+                  label: .image(title: Text(title), icon: EImage(systemName: systemImage), iconOnly: iconOnly))
     }
 }
 
@@ -215,7 +228,7 @@ public struct ESheetCloseButton: View {
 
     public var body: some View {
         EButton(title, iconOnly: true, role: .cancel, action: action) {
-            EIcon(systemName: "xmark")
+            EImage(systemName: "xmark")
         }
         .keyboardShortcut(.cancelAction)
     }
@@ -225,9 +238,6 @@ struct EButtonChrome: ViewModifier {
     @Environment(\.eControlPlacement) private var placement
     @Environment(\.eControlTheme) private var theme
     let emphasis: EButtonEmphasis
-    @Environment(\.isEnabled) private var enabled
-    @Environment(\.eActionIsSelected) private var selected
-    @State private var hovered = false
     var iconOnly = false
 
     @ViewBuilder
@@ -243,12 +253,6 @@ struct EButtonChrome: ViewModifier {
         switch (placement, emphasis) {
         case (_, .secondary) where iconOnly && placement != .floating:
             content.buttonStyle(.plain)
-                .background {
-                    if enabled && hovered && !selected {
-                        RoundedRectangle(cornerRadius: theme.fieldRadius).fill(theme.colors.hover)
-                    }
-                }
-                .onHover { hovered = $0 }
         case (.floating, .primary): content.buttonStyle(.glassProminent)
         case (.floating, .secondary): content.buttonStyle(.glass)
         case (_, .primary): content.buttonStyle(.borderedProminent)

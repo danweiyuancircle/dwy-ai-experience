@@ -138,11 +138,11 @@ public struct ESettingsRow<Label: View, Control: View>: View {
         switch trailing {
         case .navigation:
             Image(systemName: "chevron.forward").font(theme.typography.secondary)
-                .foregroundStyle(.secondary).accessibilityHidden(true)
+                .foregroundStyle(theme.colors.secondaryText).accessibilityHidden(true)
         case .value(let value):
-            value.foregroundStyle(.secondary).textSelection(.enabled)
+            value.foregroundStyle(theme.colors.secondaryText).textSelection(.enabled)
         case .toggle(let title, let isOn):
-            EToggle(title, isOn: isOn).labelsHidden().controlSize(.small).fixedSize()
+            EToggle(title, isOn: isOn).labelsHidden().fixedSize()
         case .custom(let control, let title):
             if let title { control.accessibilityLabel(title) } else { control }
         }
@@ -153,11 +153,11 @@ public struct ESettingsRow<Label: View, Control: View>: View {
             if let systemImage {
                 Image(systemName: systemImage)
                     .frame(width: theme.iconGlyph, alignment: .leading)
-                    .foregroundStyle(.secondary).accessibilityHidden(true)
+                    .foregroundStyle(theme.colors.secondaryText).accessibilityHidden(true)
             }
             VStack(alignment: .leading, spacing: theme.spacing.inline) {
                 label.font(theme.typography.body)
-                detail?.font(theme.typography.secondary).foregroundStyle(.secondary)
+                detail?.font(theme.typography.secondary).foregroundStyle(theme.colors.secondaryText)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -192,7 +192,8 @@ public struct ELabelValue: View {
 }
 
 extension EStatusTone {
-    func color(_ colors: ESemanticColors) -> Color {
+    /// 用当前环境主题解析状态前景色，图标与文字共用同一颜色。
+    public func color(_ colors: ESemanticColors) -> Color {
         switch self {
         case .neutral: colors.secondaryText
         case .success: colors.success
@@ -229,6 +230,14 @@ public struct EStatusBadge: View {
 
 /// 首屏加载、空态与错误共用的展示组合；动作由调用方提供，不隐式启动或重试任务。
 public struct EStateView<Actions: View>: View {
+    private var tone: EStatusTone {
+        switch phase {
+        case .failure: .error
+        case .success: .success
+        case .idle, .empty, .loading: .neutral
+        }
+    }
+
     @Environment(\.eControlTheme) private var theme
     private let phase: EContentState
     private let title: Text
@@ -256,10 +265,11 @@ public struct EStateView<Actions: View>: View {
                 ProgressView().accessibilityHidden(true)
             } else {
                 Image(systemName: systemImage ?? phase.symbol)
-                    .foregroundStyle(phase == .failure ? theme.colors.danger : theme.colors.secondaryText)
+                    .foregroundStyle(tone.color(theme.colors))
                     .accessibilityHidden(true)
             }
-            title.font(theme.typography.sectionTitle).foregroundStyle(theme.colors.text)
+            title.font(theme.typography.sectionTitle)
+                .foregroundStyle(tone == .neutral ? theme.colors.text : tone.color(theme.colors))
             if let detail {
                 detail.foregroundStyle(theme.colors.secondaryText).fixedSize(horizontal: false, vertical: true)
             }

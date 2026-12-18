@@ -9,6 +9,7 @@ Package: 0.11.0
 Present actions, grouped items and native toggle semantics.
 
 ## Capabilities
+- Nested commands — Open Mixed menu, More actions, then Appearance. The system opens and closes submenus.
 - Native menu — items, state marks and keyboard behavior are rendered by the system.
 - Custom trigger — a ViewBuilder label supports icons or images; icon-only triggers need an accessibility label.
 - Localized title — a LocalizedStringResource title builds a text trigger.

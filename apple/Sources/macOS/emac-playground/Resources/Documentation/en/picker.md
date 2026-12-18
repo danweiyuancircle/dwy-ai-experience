@@ -9,7 +9,7 @@ Package: 0.11.0
 Choose a strongly typed or Optional value through a native menu or segments.
 
 ## Capabilities
-- Menu presentation — the default pop-up menu that shows only the selected value.
+- Menu presentation — the system picker controls sizing and the menu indicator. Use selectedLabel only to limit long values.
 - Segmented presentation — EPickerPresentation.segmented for a few mutually exclusive options.
 - Typed selection — options carry tags that match the Selection type; disabled items are kept.
 - Selected label — selectedLabel and maxLabelWidth shorten the collapsed label without trimming the menu.
