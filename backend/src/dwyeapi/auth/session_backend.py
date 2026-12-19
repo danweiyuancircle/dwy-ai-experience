@@ -7,9 +7,10 @@ import time
 from collections.abc import Callable
 from uuid import UUID, uuid4
 
-import jwt
 from sqlalchemy import delete, func, insert, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
+
+from dwyeapi.security import create_token, decode_token
 
 from .contracts import AuthPrincipal, SessionTokens, VerifiedIdentity
 from .models import AuthError
@@ -70,7 +71,7 @@ class EJWTSessionBackend:
         """签发限用途JWT，期限受family绝对到期约束；不写数据库或记录凭据。"""
         # 接近 family 绝对到期时，返回值与 JWT 期限都不能超过数据库实际允许的期限。
         expires_in = min(self.access_ttl, family_expires_at - now)
-        access = jwt.encode(
+        access = create_token(
             {
                 "iss": self.issuer,
                 "aud": self.audience,
@@ -85,7 +86,6 @@ class EJWTSessionBackend:
                 "jti": jti,
             },
             self._secret,
-            algorithm="HS256",
         )
         return SessionTokens(access, refresh, expires_in, principal)
 
@@ -126,16 +126,16 @@ class EJWTSessionBackend:
         if not isinstance(token, str) or not 1 <= len(token) <= 8192:
             raise _invalid()
         try:
-            claims = jwt.decode(
+            claims = decode_token(
                 token,
                 self._secret,
-                algorithms=["HS256"],
                 audience=self.audience,
                 issuer=self.issuer,
-                options={"require": ["exp", "iat", "sub", "aud", "iss", "jti"]},
+                required_claims=("exp", "iat", "sub", "aud", "iss", "jti"),
             )
             if (
-                claims.get("app_id") != self.app_id
+                claims is None
+                or claims.get("app_id") != self.app_id
                 or claims.get("type") != "access"
                 or type(claims["iat"]) is not int
                 or type(claims["exp"]) is not int
@@ -153,7 +153,7 @@ class EJWTSessionBackend:
                 claims["method"],
                 UUID(claims["device_id"]) if claims.get("device_id") is not None else None,
             )
-        except (jwt.PyJWTError, ValueError, TypeError, KeyError, AttributeError, RecursionError):
+        except (ValueError, TypeError, KeyError, AttributeError):
             raise _invalid() from None
         s = self.tables.sessions
         async with self.session_factory() as db:

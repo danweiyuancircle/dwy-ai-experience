@@ -5,6 +5,7 @@ import time
 import pytest
 
 from dwyeapi.auth import AuthError, GoogleConfig, EOfficialGoogleVerifier
+from dwyeapi.security import create_token
 
 CLIENT_ID = "12345-sample.apps.googleusercontent.com"
 
@@ -13,7 +14,6 @@ CLIENT_ID = "12345-sample.apps.googleusercontent.com"
 def signed_token(monkeypatch):
     from cryptography.hazmat.primitives import serialization
     from cryptography.hazmat.primitives.asymmetric import rsa
-    from google.auth import crypt, jwt
     from google.oauth2 import id_token
 
     key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
@@ -24,7 +24,6 @@ def signed_token(monkeypatch):
         serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo
     )
     monkeypatch.setattr(id_token, "_fetch_certs", lambda request, certs_url: {"test-key": public_pem})
-    signer = crypt.RSASigner.from_string(private_pem, key_id="test-key")
 
     def encode(**changes):
         claims = {
@@ -38,7 +37,7 @@ def signed_token(monkeypatch):
             "name": "Person",
         }
         claims.update(changes)
-        return jwt.encode(signer, claims).decode()
+        return create_token(claims, private_pem.decode(), algorithm="RS256", key_id="test-key")
 
     return encode
 
@@ -47,6 +46,19 @@ async def test_official_signature_verifier_accepts_expected_audience(signed_toke
     identity = await EOfficialGoogleVerifier(GoogleConfig(client_id=CLIENT_ID)).verify(signed_token())
     assert identity.subject == "google-stable-subject"
     assert identity.email == "person@example.com"
+
+
+async def test_authorized_party_requires_a_verified_native_client(signed_token):
+    native = "12345-native.apps.googleusercontent.com"
+    config = GoogleConfig(client_id=CLIENT_ID)
+    verifier = EOfficialGoogleVerifier(config, allowed_client_ids=(native,))
+    assert (await verifier.verify(signed_token(azp=native))).subject == "google-stable-subject"
+    with pytest.raises(AuthError):
+        await EOfficialGoogleVerifier(config, allowed_client_ids=()).verify(signed_token(azp=native))
+    for token in (signed_token(), signed_token(azp=CLIENT_ID), signed_token(azp=[native]),
+                  signed_token(azp=native, aud="other")):
+        with pytest.raises(AuthError, match="Google 凭据无效"):
+            await verifier.verify(token)
 
 
 @pytest.mark.parametrize(

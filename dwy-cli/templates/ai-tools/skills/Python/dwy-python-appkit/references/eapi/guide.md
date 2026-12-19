@@ -1,5 +1,7 @@
 # dwyeapi 核心
 
+0.19.1 起，业务和测试统一使用 `dwyeapi.security.create_token` 与 `decode_token`，不直接导入 JWT 实现。签发时传 expires_minutes 或声明中的整数 exp，可用 key_id 指定密钥标识。验签时传预期 audience、issuer 及 required_claims，失败返回 None。登录会话仍须通过会话后端校验撤销状态和用户绑定。
+
 0.19 起要求 FastAPI >=0.136.1,<1 和 Starlette >=1.7.0。更新宿主锁文件并重建镜像。微信支付回调路径不得与子路由重复。认证使用 PyJWT，检查业务及测试中的 `from jose`，改用 `import jwt`，验签时显式指定允许的算法和预期受众，核对旧令牌的签发时间与密钥要求。
 
 0.18.1 起，固定窗口计数用 `dwyeapi.cache.incr_with_ttl(redis, key, ttl_seconds=...)`，需 Redis 7 及以上。滑动过期不能使用该接口。自定义 API Key 鉴权通过 `dwyeapi.apikey.signing.nonce_window_seconds` 计算完整双向验签窗口。

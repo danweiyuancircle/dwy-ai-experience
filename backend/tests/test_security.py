@@ -1,5 +1,7 @@
 """Tests for dwyeapi.security."""
 
+import pytest
+
 from dwyeapi.security import create_token, decode_token, hash_password, verify_password
 
 
@@ -36,6 +38,21 @@ class TestJWTTokens:
     def test_decode_with_wrong_secret_returns_none(self):
         token = create_token({"sub": "1"}, secret=self.SECRET, expires_minutes=30)
         assert decode_token(token, secret="wrong-secret") is None
+
+    def test_expected_audience_and_issuer_are_enforced(self):
+        claims = {"sub": "42", "aud": "native", "iss": "accounts"}
+        token = create_token(claims, self.SECRET, 5)
+        assert decode_token(token, self.SECRET, audience="native", issuer="accounts")["sub"] == "42"
+        assert decode_token(token, self.SECRET, audience="other", issuer="accounts") is None
+        assert decode_token(token, self.SECRET, audience="native", issuer="other") is None
+        assert decode_token(token, self.SECRET) is None
+
+    def test_explicit_expiry_and_required_claims(self):
+        with pytest.raises(ValueError, match="exp"):
+            create_token({"sub": "42"}, self.SECRET)
+        token = create_token({"sub": "42", "exp": 4102444800}, self.SECRET)
+        assert decode_token(token, self.SECRET, required_claims=("sub",))["exp"] == 4102444800
+        assert decode_token(token, self.SECRET, required_claims=("jti",)) is None
 
     def test_expired_token_returns_none(self):
         token = create_token({"sub": "1"}, secret=self.SECRET, expires_minutes=-1)

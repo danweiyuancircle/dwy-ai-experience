@@ -1,5 +1,11 @@
 # dwyeapi
 
+## 0.19.1 - 2026-12-19
+
+- 应用通过 dwyeapi.security.create_token 和 decode_token 签发与验证令牌。支持指定整数 exp、签名密钥标识、受众、签发方及必需声明。会话、Apple 登录和 App Store Connect 复用统一签发接口。
+- EOfficialGoogleVerifier 可通过 allowed_client_ids 校验官方验签后的 azp，宿主无需二次解码。
+- Skill 同步检查：已更新 dwy-cli/templates/ai-tools/skills/Python/dwy-python-appkit/references/eapi/guide.md 和 dwy-cli/templates/ai-tools/skills/Python/dwy-python-appkit/references/auth/guide.md。
+
 ## 0.19.0 - 2026-12-19
 
 - 认证改用 PyJWT，移除 python-jose 和间接依赖 ecdsa。签发与验签函数保留原签名。直接导入 jose 的调用方和测试须迁移到 PyJWT，核对令牌算法、受众、签发时间与密钥要求。

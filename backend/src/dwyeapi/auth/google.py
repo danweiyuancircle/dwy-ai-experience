@@ -10,8 +10,14 @@ from .models import AuthError, GoogleConfig, GoogleIdentity
 class EOfficialGoogleVerifier:
     """只信任指定应用 audience 的 Google 签名，不按邮件地址关联账户。"""
 
-    def __init__(self, config: GoogleConfig | None):
-        """缺配置时显式关闭登录；每应用最多四个外部验签工作线程。"""
+    def __init__(self, config: GoogleConfig | None, *, allowed_client_ids: tuple[str, ...] | None = None):
+        """共享 Web 受众时传原生客户端白名单。省略时只校验 Web 受众，空元组拒绝全部来源。"""
+        if allowed_client_ids is not None and (
+            not isinstance(allowed_client_ids, tuple)
+            or not all(isinstance(value, str) and value.strip() for value in allowed_client_ids)
+        ):
+            raise ValueError("Expected a tuple of nonempty Google client IDs")
+        self._allowed_client_ids = allowed_client_ids
         self.config = config
         self._workers = asyncio.Semaphore(4)
 
@@ -59,6 +65,8 @@ class EOfficialGoogleVerifier:
             # Official verifier validates aud/exp/iat/signature/issuer. Subject must exist as well.
             if claims.get("iss") not in ("accounts.google.com", "https://accounts.google.com"):
                 raise ValueError("issuer")
+            if self._allowed_client_ids is not None and claims.get("azp") not in self._allowed_client_ids:
+                raise ValueError("authorized party")
             return GoogleIdentity(
                 subject=claims.get("sub"),
                 email=claims.get("email") if claims.get("email_verified") is True else None,

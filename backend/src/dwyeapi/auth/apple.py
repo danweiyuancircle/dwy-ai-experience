@@ -17,6 +17,8 @@ from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import ec
 from pydantic import BaseModel, ConfigDict, Field, SecretStr, field_validator
 
+from dwyeapi.security import create_token
+
 from .models import AuthError
 from .providers import ExternalIdentity
 
@@ -257,7 +259,7 @@ class EAppleGateway:
     def _client_secret(self) -> str:
         now = int(self._now())
         try:
-            return jwt.encode(
+            return create_token(
                 {
                     "iss": self.config.team_id,
                     "iat": now,
@@ -267,9 +269,9 @@ class EAppleGateway:
                 },
                 self.config.private_key.get_secret_value(),
                 algorithm="ES256",
-                headers={"kid": self.config.key_id},
+                key_id=self.config.key_id,
             )
-        except (jwt.PyJWTError, ValueError, TypeError):
+        except (ValueError, TypeError):
             raise AuthError("APPLE_UNAVAILABLE", "Apple 登录服务暂不可用", 503) from None
 
     async def _send(self, method: str, path: str, data: dict | None) -> dict:

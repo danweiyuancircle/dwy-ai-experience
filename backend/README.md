@@ -6,6 +6,8 @@ Lightweight FastAPI infrastructure package for shared use across projects.
 
 ## Install
 
+From 0.19.1, use `dwyeapi.security.create_token` and `decode_token` for application JWTs. Set the expected `audience`, `issuer` and `required_claims` when verifying tokens. Application sessions must still use the session backend to enforce revocation. For a shared Google Web audience, pass a tuple of native client IDs to `EOfficialGoogleVerifier(config, allowed_client_ids=...)`.
+
 Version 0.19 requires FastAPI >=0.136.1,<1 and Starlette >=1.7.0. Refresh the consumer lockfile and rebuild deployment images. JWT helpers now use PyJWT. Replace direct imports of python-jose in applications and tests, and check existing token timestamps, audiences and signing algorithms.
 
 Version 0.18 requires Redis 7 or later for fixed-window counters. Email verification uses multi-key transactions on a single Redis instance. Cross-slot Redis Cluster transactions are unsupported. Custom email providers must accept the optional `max_attempts` argument when enforcing per-code limits.

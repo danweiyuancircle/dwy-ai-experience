@@ -8,6 +8,7 @@ from typing import Any
 
 import bcrypt
 import jwt
+from cryptography.hazmat.primitives.asymmetric.ec import EllipticCurvePrivateKey
 
 from dwyeapi import dt
 
@@ -44,34 +45,44 @@ def verify_password(plain: str, hashed: str) -> bool:
 
 def create_token(
     data: dict[str, Any],
-    secret: str,
-    expires_minutes: int,
+    secret: str | EllipticCurvePrivateKey,
+    expires_minutes: int | None = None,
     algorithm: str = "HS256",
+    *,
+    key_id: str | None = None,
 ) -> str:
     """生成签名的 JWT 令牌。
 
     过期时间使用 UTC 时间写入 ``exp`` 声明,符合 JWT 协议要求,避免本地时区导致的判定偏差。
 
     Args:
-        data: 写入 token 的业务字段(user_id、role 等),函数内部会复制后再追加 exp,不会污染入参。
+        data: 写入 token 的声明，不修改入参。
         secret: 用于签名的密钥,应来自环境变量。
-        expires_minutes: 过期时间偏移(分钟),从当前 UTC 时刻起算。
+        expires_minutes: 从当前 UTC 时刻起算的分钟数。省略时 data 必须包含整数秒级 exp。
         algorithm: JWT 签名算法,默认 HS256。
+        key_id: 多密钥验签使用的 kid。
 
     Returns:
         编码后的 JWT 字符串。
     """
-    to_encode = data.copy()
-    # JWT exp 必须用 UTC aware;时长与当前时刻统一走 dt
-    expire = dt.utc_after(minutes=expires_minutes)
-    to_encode["exp"] = expire
-    return jwt.encode(to_encode, secret, algorithm=algorithm)
+    if expires_minutes is not None:
+        data = {**data, "exp": dt.utc_after(minutes=expires_minutes)}
+    elif type(data.get("exp")) is not int:
+        raise ValueError("An integer exp is required when expires_minutes is omitted")
+    try:
+        return jwt.encode(data, secret, algorithm=algorithm, headers={"kid": key_id} if key_id is not None else None)
+    except jwt.PyJWTError:
+        raise ValueError("Invalid token signing parameters") from None
 
 
 def decode_token(
     token: str,
     secret: str,
     algorithm: str = "HS256",
+    *,
+    audience: str | None = None,
+    issuer: str | None = None,
+    required_claims: tuple[str, ...] = (),
 ) -> dict[str, Any] | None:
     """解析并校验 JWT 令牌。
 
@@ -82,11 +93,17 @@ def decode_token(
         token: 待校验的 JWT 字符串。
         secret: 与签发时一致的密钥。
         algorithm: 与签发时一致的算法,默认 HS256。
+        audience: 预期受众。未指定时拒绝带非空 aud 的令牌。
+        issuer: 指定时要求 iss 与预期签发方一致。
+        required_claims: 必须存在且值不为 None 的声明名。
 
     Returns:
         校验成功返回 payload 字典;否则返回 None。
     """
     try:
-        return jwt.decode(token, secret, algorithms=[algorithm])
+        return jwt.decode(
+            token, secret, algorithms=[algorithm], audience=audience, issuer=issuer,
+            options={"require": list(required_claims)},
+        )
     except (jwt.PyJWTError, ValueError, TypeError, RecursionError):
         return None

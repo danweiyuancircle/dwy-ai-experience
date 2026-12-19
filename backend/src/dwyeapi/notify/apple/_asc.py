@@ -1,9 +1,10 @@
 """App Store Connect account-key validation shared by reviews and analytics."""
 
-import jwt
 from cryptography.exceptions import UnsupportedAlgorithm
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import ec
+
+from dwyeapi.security import create_token
 
 
 def asc_private_key(secret):
@@ -21,11 +22,11 @@ def asc_token(config, key, clock) -> str:
     """为当前宿主凭据签发五分钟 ASC token，不缓存或记录签名结果。"""
     try:
         issued = int(clock())
-        return jwt.encode(
+        return create_token(
             {"iss": config.issuer_id, "iat": issued, "exp": issued + 300, "aud": "appstoreconnect-v1"},
             key,
             algorithm="ES256",
-            headers={"kid": config.key_id, "typ": "JWT"},
+            key_id=config.key_id,
         )
-    except (ValueError, TypeError, jwt.PyJWTError):
+    except (ValueError, TypeError):
         raise ValueError("Invalid ASC credentials") from None
