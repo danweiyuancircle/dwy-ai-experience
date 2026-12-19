@@ -5,11 +5,11 @@ import json
 from urllib.error import HTTPError
 from urllib.request import Request
 
+import jwt
 import pytest
 from cryptography.fernet import Fernet
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import ec, rsa
-from jose import jwk, jwt
 from pydantic import ValidationError
 
 from dwyeapi.auth.models import AuthError
@@ -28,7 +28,7 @@ def apple():
     private = client_key.private_bytes(
         serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption()
     ).decode()
-    public = jwk.construct(signing.public_key(), "RS256").to_dict()
+    public = jwt.algorithms.RSAAlgorithm.to_jwk(signing.public_key(), as_dict=True)
     public.update(kid="apple-key", alg="RS256", use="sig")
     config = AppleSignInConfig(
         client_id=CLIENT,
@@ -92,7 +92,7 @@ async def test_authorize_verifies_both_tokens_and_signs_client_secret(apple):
         algorithms=["ES256"],
         audience=ISSUER,
         issuer=config.team_id,
-        options={"verify_exp": False},
+        options={"verify_exp": False, "verify_iat": False},
     )
     assert secret["sub"] == CLIENT and secret["iat"] == NOW
     assert 0 < secret["exp"] - NOW <= 600
@@ -238,7 +238,7 @@ async def test_jwks_cache_handles_rotation_and_bounds_unknown_key_fetches(apple)
     gateway, token, state, calls, *_ = apple
     await gateway.authorize(token(), "first", "challenge-nonce")
     new_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
-    public = jwk.construct(new_key.public_key(), "RS256").to_dict()
+    public = jwt.algorithms.RSAAlgorithm.to_jwk(new_key.public_key(), as_dict=True)
     public.update(kid="rotated", alg="RS256", use="sig")
     state["keys"] = [public]
     state["exchange_changes"] = {}

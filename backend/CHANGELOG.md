@@ -1,5 +1,12 @@
 # dwyeapi
 
+## 0.19.0 - 2026-12-19
+
+- 认证改用 PyJWT，移除 python-jose 和间接依赖 ecdsa。签发与验签函数保留原签名。直接导入 jose 的调用方和测试须迁移到 PyJWT，核对令牌算法、受众、签发时间与密钥要求。
+- FastAPI 最低版本调整到 0.136.1，Starlette 最低版本调整到 1.7.0。CI 验证 FastAPI 0.168.0 与 Starlette 1.10.0。微信支付回调注册检查包含嵌套的同路径路由。
+- 提高 certifi、opentelemetry-api、pyasn1 和 oauthlib 的安全版本下限。接入方需重新解析依赖并重建部署产物。
+- Skill 同步检查：已更新 dwy-cli/templates/ai-tools/skills/Python/dwy-python-appkit/references/version-resolution.md 和 dwy-cli/templates/ai-tools/skills/Python/dwy-python-appkit/references/eapi/guide.md。
+
 ## 0.18.2 - 2026-12-18
 
 - Apple 精简经营日报展示曝光、产品页浏览、总下载、首次下载和重新下载及其较前一 UTC 日的变化。区分收益报表待更新、无当日金额和实际零收益。

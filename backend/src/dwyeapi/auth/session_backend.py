@@ -7,7 +7,7 @@ import time
 from collections.abc import Callable
 from uuid import UUID, uuid4
 
-from jose import JWTError, jwt
+import jwt
 from sqlalchemy import delete, func, insert, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -132,14 +132,7 @@ class EJWTSessionBackend:
                 algorithms=["HS256"],
                 audience=self.audience,
                 issuer=self.issuer,
-                options={
-                    "require_exp": True,
-                    "require_iat": True,
-                    "require_sub": True,
-                    "require_aud": True,
-                    "require_iss": True,
-                    "require_jti": True,
-                },
+                options={"require": ["exp", "iat", "sub", "aud", "iss", "jti"]},
             )
             if (
                 claims.get("app_id") != self.app_id
@@ -160,7 +153,7 @@ class EJWTSessionBackend:
                 claims["method"],
                 UUID(claims["device_id"]) if claims.get("device_id") is not None else None,
             )
-        except (JWTError, ValueError, TypeError, KeyError, AttributeError):
+        except (jwt.PyJWTError, ValueError, TypeError, KeyError, AttributeError, RecursionError):
             raise _invalid() from None
         s = self.tables.sessions
         async with self.session_factory() as db:

@@ -1,13 +1,13 @@
 """JWT 令牌与 bcrypt 密码哈希工具。
 
-封装 python-jose 与 bcrypt,业务代码统一通过本模块做认证凭证处理。
+封装 PyJWT 与 bcrypt,业务代码统一通过本模块做认证凭证处理。
 所有函数保持无状态 — 密钥和算法由调用方以参数显式传入,方便在不同环境或密钥版本之间切换。
 """
 
 from typing import Any
 
 import bcrypt
-from jose import JWTError, jwt
+import jwt
 
 from dwyeapi import dt
 
@@ -88,5 +88,5 @@ def decode_token(
     """
     try:
         return jwt.decode(token, secret, algorithms=[algorithm])
-    except JWTError:
+    except (jwt.PyJWTError, ValueError, TypeError, RecursionError):
         return None

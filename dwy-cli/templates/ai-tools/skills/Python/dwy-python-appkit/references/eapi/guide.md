@@ -1,5 +1,7 @@
 # dwyeapi 核心
 
+0.19 起要求 FastAPI >=0.136.1,<1 和 Starlette >=1.7.0。更新宿主锁文件并重建镜像。微信支付回调路径不得与子路由重复。认证使用 PyJWT，检查业务及测试中的 `from jose`，改用 `import jwt`，验签时显式指定允许的算法和预期受众，核对旧令牌的签发时间与密钥要求。
+
 0.18.1 起，固定窗口计数用 `dwyeapi.cache.incr_with_ttl(redis, key, ttl_seconds=...)`，需 Redis 7 及以上。滑动过期不能使用该接口。自定义 API Key 鉴权通过 `dwyeapi.apikey.signing.nonce_window_seconds` 计算完整双向验签窗口。
 
 按[版本与源码定位](../version-resolution.md)核实应用解释器和统一发行版本。宿主显式装配配置、日志、数据库、Redis、异常处理和资源关闭。用 `register_exception_handlers` 统一处理异常，响应与分页沿用公开模型。

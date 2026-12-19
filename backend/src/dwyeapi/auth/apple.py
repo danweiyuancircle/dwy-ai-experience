@@ -11,10 +11,10 @@ from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 
 import anyio
+import jwt
 from cryptography.fernet import Fernet
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import ec
-from jose import JOSEError, jwt
 from pydantic import BaseModel, ConfigDict, Field, SecretStr, field_validator
 
 from .models import AuthError
@@ -202,11 +202,11 @@ class EAppleGateway:
             key = await self._key(kid)
             claims = jwt.decode(
                 token,
-                key,
+                jwt.PyJWK.from_dict(key, algorithm="RS256"),
                 algorithms=["RS256"],
                 issuer=_ISSUER,
                 audience=self.config.client_id,
-                options={"verify_exp": False, "verify_iat": False, "verify_at_hash": False},
+                options={"verify_exp": False, "verify_iat": False},
             )
             now = self._now()
             issued, expires = claims.get("iat"), claims.get("exp")
@@ -221,7 +221,7 @@ class EAppleGateway:
             else:
                 self._subject(claims.get("sub"))
             return claims
-        except (JOSEError, ValueError, TypeError, KeyError, RecursionError):
+        except (jwt.PyJWTError, ValueError, TypeError, KeyError, RecursionError):
             raise self._invalid() from None
 
     async def _key(self, kid: str) -> dict:
@@ -269,7 +269,7 @@ class EAppleGateway:
                 algorithm="ES256",
                 headers={"kid": self.config.key_id},
             )
-        except (JOSEError, ValueError, TypeError):
+        except (jwt.PyJWTError, ValueError, TypeError):
             raise AuthError("APPLE_UNAVAILABLE", "Apple 登录服务暂不可用", 503) from None
 
     async def _send(self, method: str, path: str, data: dict | None) -> dict:

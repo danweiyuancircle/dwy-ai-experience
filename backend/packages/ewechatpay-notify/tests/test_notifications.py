@@ -12,7 +12,7 @@ import pytest
 from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import padding, rsa
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
-from fastapi import FastAPI
+from fastapi import APIRouter, FastAPI
 from pydantic import ValidationError
 from wechatpayv3.async_ import AsyncWeChatPay
 from wechatpayv3.async_.type import WeChatPayType
@@ -487,3 +487,9 @@ def test_installer_preserves_lifecycle_and_refuses_conflicting_routes():
     fresh.add_api_route(config().path, lambda: None, methods=["POST"])
     with pytest.raises(ValueError):
         api().install_wechatpay_notifications(fresh, config(), verifier=verifier, sink=sink)
+    nested = FastAPI()
+    router = APIRouter()
+    router.add_api_route(config().path, lambda: None, methods=["POST"])
+    nested.include_router(router)
+    with pytest.raises(ValueError, match="callback path already registered"):
+        api().install_wechatpay_notifications(nested, config(), verifier=verifier, sink=sink)

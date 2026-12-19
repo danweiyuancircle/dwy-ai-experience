@@ -68,7 +68,7 @@ class TestAfterBefore:
     def test_utc_after_compatible_with_jwt_exp(self):
         """utc_after 结果可直接写入 JWT exp(aware UTC)。"""
         exp = dt.utc_after(minutes=10)
-        # python-jose 接受 datetime;这里只校验形态
+        # PyJWT 接受 datetime，这里只校验形态
         assert isinstance(exp, datetime)
         assert exp.tzinfo is not None
         # 与 timezone.utc 兼容

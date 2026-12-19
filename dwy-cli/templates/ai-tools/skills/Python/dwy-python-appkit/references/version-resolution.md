@@ -4,6 +4,7 @@
 
 | 实际安装版本 | 适用资料 |
 |---|---|
+| dwyeapi 0.19.x | 先核对[框架下限和 PyJWT 迁移](eapi/guide.md)，保留 0.18.x 的迁移要求 |
 | dwyeapi 0.18.x | 沿用下列模块指南。迁移须核对[微信查单返回类型](payment/guide.md)、[邮件核销](eapi/mail.md)及[固定窗口计数](eapi/guide.md) |
 | dwyeapi 0.17.x | 沿用 0.16.x 模块指南，Apple 报表与评分新增可选模式 |
 | dwyeapi 0.16.0 起的 0.16.x | [核心](eapi/guide.md)、[认证](auth/guide.md)、[支付](payment/guide.md)、[通知](notify/guide.md)、[Webhook 来源](webhooks/guide.md)、[设备](device-fingerprint/guide.md) |

@@ -2,14 +2,12 @@
 name = "dwy-shared-ci"
 version = "0.0.0"
 requires-python = ">=3.11,<3.13"
-dependencies = ["dwyeapi[dev]==0.18.2"]
+dependencies = ["dwyeapi[dev]==0.19.0"]
 
 [tool.uv]
 package = false
 # 固定发布时间上界，避免重建锁文件时引入发布不足七天的新依赖。
-exclude-newer = "2026-10-13T00:00:00Z"
-# 通知能力已确认使用 2026-10-24 发布的 Apprise 2.1.0，其余依赖继续冻结。
-exclude-newer-package = { boto3 = "2026-11-18T00:00:00Z", botocore = "2026-11-18T00:00:00Z", s3transfer = "2026-11-18T00:00:00Z", apprise = "2026-10-25T00:00:00Z" }
+exclude-newer = "2026-12-12T00:00:00Z"
 
 [tool.uv.sources]
 dwyeapi = { path = "../backend", editable = true }

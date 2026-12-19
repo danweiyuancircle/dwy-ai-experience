@@ -8,8 +8,8 @@ import time
 from dataclasses import replace
 from uuid import uuid4
 
+import jwt
 import pytest
-from jose import jwt
 from sqlalchemy import MetaData, func, insert, select, update
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
@@ -230,7 +230,7 @@ async def test_subject_revocation_uses_callers_transaction_and_app_scope(environ
 )
 async def test_signed_wrong_claims_are_rejected(environment, claim, value):
     backend, tokens = await issue(environment)
-    claims = jwt.get_unverified_claims(tokens.access_token)
+    claims = jwt.decode(tokens.access_token, SECRET, algorithms=["HS256"], audience="native-app")
     claims[claim] = value
     with pytest.raises(AuthError):
         await backend.verify(jwt.encode(claims, SECRET, algorithm="HS256"))
@@ -241,7 +241,7 @@ async def test_signed_wrong_claims_are_rejected(environment, claim, value):
 )
 async def test_missing_required_claims_are_rejected(environment, claim):
     backend, tokens = await issue(environment)
-    claims = jwt.get_unverified_claims(tokens.access_token)
+    claims = jwt.decode(tokens.access_token, SECRET, algorithms=["HS256"], audience="native-app")
     del claims[claim]
     with pytest.raises(AuthError):
         await backend.verify(jwt.encode(claims, SECRET, algorithm="HS256"))
@@ -255,7 +255,7 @@ async def test_expired_family_cannot_verify_or_refresh_and_rotation_preserves_de
         await db.execute(update(tables.sessions).values(expires_at=deadline))
     rotated = await backend.refresh(tokens.refresh_token)
     assert 0 < rotated.expires_in <= 30
-    assert jwt.get_unverified_claims(rotated.access_token)["exp"] == deadline
+    assert jwt.decode(rotated.access_token, SECRET, algorithms=["HS256"], audience="native-app")["exp"] == deadline
     async with sessions() as db:
         assert (await db.scalar(select(tables.sessions.c.expires_at))) == deadline
     async with sessions() as db, db.begin():
@@ -275,7 +275,12 @@ async def test_rolling_refresh_extends_30_days_from_each_success(environment, mo
         now[0] = 2_000_000_000 + day * 86400
         tokens = await backend.refresh(tokens.refresh_token)
         assert tokens.expires_in == 900
-        assert jwt.get_unverified_claims(tokens.access_token)["exp"] == now[0] + 900
+        # PyJWT 使用系统 UTC 时钟，测试按模拟时钟单独核对两个时间戳。
+        claims = jwt.decode(
+            tokens.access_token, SECRET, algorithms=["HS256"], audience="native-app",
+            options={"verify_iat": False, "verify_exp": False},
+        )
+        assert (claims["iat"], claims["exp"]) == (now[0], now[0] + 900)
         async with sessions() as db:
             assert await db.scalar(select(tables.sessions.c.expires_at)) == now[0] + 30 * 86400
 

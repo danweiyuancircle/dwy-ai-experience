@@ -1,7 +1,7 @@
 """可选 FastAPI 入口；只负责接收事件，不管理宿主账本或通知队列。"""
 
 from dwyeapi.notify.events import EventSink
-from fastapi import FastAPI, Request, Response
+from fastapi import FastAPI, Request, Response, routing
 
 from .events import wechatpay_notification_event
 from .models import WechatPayNotifyConfig
@@ -18,7 +18,9 @@ def install_wechatpay_notifications(
         raise ValueError("verifier and route configuration must match")
     if hasattr(app.state, "dwy_wechatpay_notify"):
         raise ValueError("Wechat Pay notifications already installed")
-    if any(getattr(route, "path", None) == config.path for route in app.routes):
+    # FastAPI 0.136 直接展开子路由，延迟装配的版本须读取带前缀的有效路径。
+    routes = routing.iter_route_contexts(app.routes) if hasattr(routing, "iter_route_contexts") else app.routes
+    if any(getattr(route, "path", None) == config.path for route in routes):
         raise ValueError("Wechat Pay callback path already registered")
 
     async def receive(request: Request) -> Response:
