@@ -141,7 +141,7 @@ public struct ESettingsRow<Label: View, Control: View>: View {
             Image(systemName: "chevron.forward").font(theme.typography.secondary)
                 .foregroundStyle(.secondary).accessibilityHidden(true)
         case .value(let value):
-            value.foregroundStyle(.secondary).textSelection(.enabled)
+            value.foregroundStyle(theme.colors.secondary).textSelection(.enabled)
         case .toggle(let title, let isOn):
             EToggle(title, isOn: isOn).labelsHidden()
         case .custom(let control, let title):
@@ -156,7 +156,7 @@ public struct ESettingsRow<Label: View, Control: View>: View {
             }
             VStack(alignment: .leading, spacing: theme.spacing.inline) {
                 label.font(theme.typography.body)
-                detail?.font(theme.typography.secondary).foregroundStyle(.secondary)
+                detail?.font(theme.typography.secondary).foregroundStyle(theme.colors.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -184,7 +184,7 @@ public struct ELabelValue<Label: View, Value: View>: View {
         switch presentation {
         case .standard:
             VStack(alignment: .leading, spacing: theme.spacing.fieldLabel) {
-                label.font(theme.typography.caption).foregroundStyle(.secondary)
+                label.font(theme.typography.caption).foregroundStyle(theme.colors.secondary)
                 value.font(theme.typography.body).textSelection(.enabled)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -270,8 +270,8 @@ public struct EStateView<Actions: View>: View {
             } else {
                 Image(systemName: systemImage ?? phase.symbol).font(.title).foregroundStyle(.secondary).accessibilityHidden(true)
             }
-            title.font(theme.typography.sectionTitle)
-            if let detail { detail.font(theme.typography.secondary).foregroundStyle(.secondary) }
+            title.font(theme.typography.sectionTitle).foregroundStyle(theme.colors.primary)
+            if let detail { detail.font(theme.typography.secondary).foregroundStyle(theme.colors.secondary) }
             actions
         }
         .multilineTextAlignment(.center)

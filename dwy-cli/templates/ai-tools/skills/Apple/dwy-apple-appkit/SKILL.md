@@ -42,7 +42,7 @@ macOS 和 iOS 同组同层级的按钮及菜单触发器共用主题、底色或
 
 ## 双端组件命名与平台分工
 
-支持三档字号的版本在各场景根使用 `.eControlTheme(.standard, textSize: .standard)`，主题默认系统蓝。小、标准、大对应 `.small`、`.standard`、`.large`。iOS 相对系统动态字体调整并保留辅助字号，macOS 相对宿主正文调整。使用 Mac 业务偏好时由 `.eBusinessPreferences` 一次注入。旧版 Mac 的 `.extraLarge` 迁移到 `.large`，接入前核对锁定版本。按钮和输入框沿用系统样式，避免重复绘制常态底板。
+支持三档字号的版本在各场景根使用 `.eControlTheme(.standard, textSize: .standard)`，当前源码的标准主题在普通浅色下使用冷白配色和蓝底白字，普通深色保留系统蓝。旧版本按对应标签核对。小、标准、大对应 `.small`、`.standard`、`.large`。iOS 相对系统动态字体调整并保留辅助字号，macOS 相对宿主正文调整。使用 Mac 业务偏好时由 `.eBusinessPreferences` 一次注入。旧版 Mac 的 `.extraLarge` 迁移到 `.large`，接入前核对锁定版本。按钮和输入框沿用系统样式，避免重复绘制常态底板。
 
 - 从 0.22.0 起，`EMacUI` 和 `EIOSUI` 公开 UI 类型统一用大写 `E` 前缀，视图修饰器用小写 `e` 前缀。标准业务设置使用 `EBusinessStandardSettings` 和 `.eBusinessSettingsSheet`，外观管理使用 `EThemeManager`。已锁定 0.21.0 的项目继续按旧 tag 查证名称。
 - 从 0.22.0 起，双端原生 Sheet 内容可使用 `ESheet`。macOS `.eSheet` 继承宿主语言和主题，由系统管理焦点与输入隔离；iOS 在原生 `.sheet` 内容闭包中使用本端 `ESheet`。标准业务设置继续用 `.eBusinessSettingsSheet`。

@@ -28,9 +28,9 @@ public struct EAccentColors: Sendable {
         self.onHighContrastDark = onHighContrastDark
     }
 
-    /// 普通外观跟随 UIKit 动态蓝，增强对比时沿用独立的高对比色对。
+    /// 浅色使用冷白主题蓝，深色保留系统蓝，增强对比时沿用独立色对。
     public static let standard = Self(
-        light: Color(uiColor: .systemBlue), onLight: .black,
+        light: Color(red: 7 / 255, green: 107 / 255, blue: 227 / 255), onLight: .white,
         dark: Color(uiColor: .systemBlue), onDark: .black,
         highContrastLight: Color(red: 30 / 255, green: 64 / 255, blue: 175 / 255),
         onHighContrastLight: .white,
@@ -42,7 +42,7 @@ public struct EAccentColors: Sendable {
 /// 本端唯一默认设计来源；仅包含值，不持有任务、服务、回调或持久化偏好。
 public struct EControlTheme: Sendable {
     public var accent: EAccentColors
-    public var colors = Colors()
+    public var colors = Colors.standard
     public var typography = Typography()
     public var spacing = Spacing()
     public var size = Size() {
@@ -69,14 +69,27 @@ public struct EControlTheme: Sendable {
     /// 自绘控件边框宽度，单位为 pt，与屏幕倍率无关。
     public var borderWidth: CGFloat = 1
 
-    /// UIKit 动态语义映射，随系统外观及辅助功能变化。
+    /// 仅普通浅色使用冷白配色，深色和增强对比度由 UIKit 解析。
     public struct Colors: Sendable {
-        public var background = Color(uiColor: .systemGroupedBackground)
-        public var surface = Color(uiColor: .secondarySystemGroupedBackground)
+        fileprivate static let standard = Colors()
+
+        private static func adaptive(_ rgb: UInt32, system: UIColor) -> Color {
+            let light = UIColor(red: CGFloat(rgb >> 16) / 255, green: CGFloat(rgb >> 8 & 255) / 255,
+                                blue: CGFloat(rgb & 255) / 255, alpha: 1)
+            return Color(uiColor: UIColor { traits in
+                guard traits.userInterfaceStyle == .light, traits.accessibilityContrast != .high else {
+                    return system.resolvedColor(with: traits)
+                }
+                return light
+            })
+        }
+
+        public var background = adaptive(0xF4F7FA, system: .systemGroupedBackground)
+        public var surface = adaptive(0xFFFFFF, system: .secondarySystemGroupedBackground)
         public var elevatedSurface = Color(uiColor: .tertiarySystemGroupedBackground)
-        public var primary = Color.primary
-        public var secondary = Color.secondary
-        public var separator = Color(uiColor: .separator)
+        public var primary = adaptive(0x20262C, system: .label)
+        public var secondary = adaptive(0x64707B, system: .secondaryLabel)
+        public var separator = adaptive(0xE8EBEF, system: .separator)
         /// 控件描边独立于分隔线，增强对比度时使用系统不透明分隔色。
         public var border = Color(uiColor: UIColor { traits in
             if traits.accessibilityContrast == .high { return .opaqueSeparator }
@@ -87,7 +100,7 @@ public struct EControlTheme: Sendable {
         public var success = Color(uiColor: .systemGreen)
         public var warning = Color(uiColor: .systemOrange)
         public var danger = Color(uiColor: .systemRed)
-        public var selection = Color(uiColor: .tertiarySystemFill)
+        public var selection = adaptive(0xF1F4F7, system: .tertiarySystemFill)
     }
 
     /// 语义字体保留 Dynamic Type，不暴露另一份固定字号表。

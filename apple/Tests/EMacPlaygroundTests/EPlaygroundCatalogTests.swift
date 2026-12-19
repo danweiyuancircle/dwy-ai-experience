@@ -20,10 +20,10 @@ final class EPlaygroundCatalogTests: XCTestCase {
 
     @MainActor
     func testWorkspaceFitsNarrowAndDesktopWidths() {
-        for width: CGFloat in [480, 640, 1100] {
+        for (width, language): (CGFloat, String) in [(480, "en"), (640, "en"), (760, "en"), (835, "zh-Hans"), (1100, "en")] {
             let host = NSHostingView(rootView: EWorkspacePreview(openSettings: {})
                 .eControlTheme(EControlTheme.standard.applyingDensity(.comfortable))
-                .environment(\.locale, Locale(identifier: "en"))
+                .environment(\.locale, Locale(identifier: language))
                 .frame(width: width, height: 640))
             host.layoutSubtreeIfNeeded()
             XCTAssertEqual(host.fittingSize.width, width, accuracy: 1)
@@ -153,9 +153,8 @@ final class EPlaygroundCatalogTests: XCTestCase {
     func testTokenColorsResolveForTheRequestedScheme() {
         let background = EControlTheme.standard.colors.background
         let system = Color(nsColor: .windowBackgroundColor)
-        for scheme in [ColorScheme.light, .dark] {
-            XCTAssertEqual(EPlaygroundTokens.hex(background, scheme: scheme), EPlaygroundTokens.hex(system, scheme: scheme))
-        }
+        XCTAssertEqual(EPlaygroundTokens.hex(background, scheme: .light), "#FFFFFF")
+        XCTAssertEqual(EPlaygroundTokens.hex(background, scheme: .dark), EPlaygroundTokens.hex(system, scheme: .dark))
         let probe = Color(nsColor: NSColor(name: nil) { $0.name == .darkAqua ? .black : .white })
         XCTAssertEqual(EPlaygroundTokens.hex(probe, scheme: .light), "#FFFFFF")
         XCTAssertEqual(EPlaygroundTokens.hex(probe, scheme: .dark), "#000000")

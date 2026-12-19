@@ -33,7 +33,7 @@
 
 升级前检查应用自己的类型别名、字号枚举和云端存储。旧的 `.extraLarge` 与新的 `.small` 含义不同，不能直接强制转换。应用需要保留旧字号时，可将旧偏好映射为明确的 `ETypography(bodySize:)`，不可直接改写同步数据。
 
-`EControlTheme.standard` 使用系统蓝和 AppKit 动态背景、文本与分隔线颜色。`colors.background` 用于内容页，`surface` 用于卡片与输入，`elevatedSurface` 用于 Toast 等浮层。配色跟随明暗外观，在增加对比度时提升强调色、辅助文字、状态文字和分隔线的对比度。原生窗口材质、选中态与键盘焦点继续由系统控件处理。
+`EControlTheme.standard` 在普通浅色下使用冷白主题，主区和卡片为白色，侧栏为浅冷灰，不透明强调底使用 #076BE3 配白字。普通深色保留系统蓝和 AppKit 动态颜色。`colors.background` 用于内容页，`surface` 用于卡片与输入，`elevatedSurface` 用于 Toast 等浮层。配色跟随明暗外观，在增加对比度时提升强调色、辅助文字、状态文字和分隔线的对比度。原生窗口材质、选中态与键盘焦点继续由系统控件处理。
 
 标准字号使用系统语义字体，AppKit 编辑器从 `NSFont.preferredFont(forTextStyle: .body)` 获取字号。应用可从 `.standard` 出发，使用 `ETypography(bodySize:)` 同步调整 SwiftUI 内容字体与 AppKit 编辑器字号，也可修改间距、圆角或个别颜色。替换不透明 `accent` 时按亮度推导黑白 `onAccent`，需要自定义前景时再覆盖 `colors.onAccent`，验证浅色、深色与增加对比度下的组合。普通悬停默认采用中性底色，可通过 colors.hover 单独配置。每个独立窗口、AppKit 宿主或需要覆盖的子树通过 `.eControlTheme(theme)` 注入。
 

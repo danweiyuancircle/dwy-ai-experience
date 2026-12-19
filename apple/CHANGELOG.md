@@ -25,6 +25,23 @@ Apple App Kit（统一公开仓库中的 Apple 产品）版本记录。
 
 ---
 
+## 0.42.0 - 2026-12-19
+
+- EMacUI 和 EIOSUI 的标准浅色主题改用冷白配色。macOS 主区为白色，设置侧栏保留系统材质并叠加浅冷灰。iOS 表单采用浅冷灰背景与白色卡片。两端不透明主按钮使用 `#076BE3` 配白字。
+- macOS Playground 工作区侧栏按内容确定最小宽度，避免设备筛选名称换行，选中行计数改用正文色。
+
+### 兼容性
+
+- macOS 公开接口不变。依赖旧版底色、系统蓝或截图基线的应用需复核浅色外观。
+- iOS 与 iPadOS 公开接口不变。普通深色、增强对比度和自定义主题入口保留。
+- 最低 macOS 26.0（Apple Silicon）、iOS 和 iPadOS 26.0，工具链、依赖、初始化、权限与存储均不变。
+- 需要冷白主题的应用将 AppleAppKit 更新到 0.42.0，无需迁移调用。暂不调整外观的应用可保留 0.41.0。
+
+Skill 同步检查：已更新 `dwy-cli/templates/ai-tools/skills/Apple/dwy-apple-appkit/SKILL.md` 和 `dwy-cli/templates/ai-tools/skills/Apple/dwy-apple-appkit/references/ui.md`。
+Skill 同步检查：已更新 `dwy-cli/templates/ai-tools/skills/Apple/dwy-macos/references/design-system.md`。
+Skill 同步检查：已更新 `dwy-cli/templates/ai-tools/skills/Apple/dwy-ios/references/appearance.md`。
+Skill 同步检查：dwy-swift 无需更新，本版不涉及 Swift 语言、并发、工具链或共享接口变化。
+
 ## 0.41.0 - 2026-12-18
 
 - macOS 反馈渠道支持应用图片、按需生成链接和复制成功回调。关闭界面会取消等待中的链接操作。

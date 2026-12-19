@@ -146,11 +146,38 @@ final class IOSControlTests: XCTestCase {
         }
     }
 
-    func testAutomaticGlassAndSystemBlue() {
-        let theme = EControlTheme.standard
-        for scheme in [ColorScheme.light, .dark] {
-            XCTAssertEqual(theme.accentPair(scheme: scheme, contrast: .standard).accent, Color(uiColor: .systemBlue))
+    func testCoolWhiteColorsAndSystemFallbacks() {
+        let colors = EControlTheme.standard.colors
+        let light = UITraitCollection(userInterfaceStyle: .light)
+        let dark = UITraitCollection(userInterfaceStyle: .dark)
+        let high = UITraitCollection(traitsFrom: [light, UITraitCollection(accessibilityContrast: .high)])
+        let cases: [(Color, UInt32, UIColor)] = [
+            (colors.background, 0xF4F7FA, .systemGroupedBackground),
+            (colors.surface, 0xFFFFFF, .secondarySystemGroupedBackground),
+            (colors.primary, 0x20262C, .label),
+            (colors.secondary, 0x64707B, .secondaryLabel),
+            (colors.separator, 0xE8EBEF, .separator),
+            (colors.selection, 0xF1F4F7, .tertiarySystemFill)
+        ]
+        for (color, rgb, system) in cases {
+            let value = UIColor(color)
+            let expected = UIColor(red: CGFloat(rgb >> 16) / 255, green: CGFloat(rgb >> 8 & 255) / 255,
+                                   blue: CGFloat(rgb & 255) / 255, alpha: 1)
+            XCTAssertEqual(value.resolvedColor(with: light), expected)
+            for traits in [dark, high] {
+                XCTAssertEqual(value.resolvedColor(with: traits), system.resolvedColor(with: traits))
+            }
         }
+    }
+
+    func testAutomaticGlassAndAdaptiveAccent() {
+        let theme = EControlTheme.standard
+        let light = theme.accentPair(scheme: .light, contrast: .standard)
+        XCTAssertEqual(light.accent, Color(red: 7 / 255, green: 107 / 255, blue: 227 / 255))
+        XCTAssertEqual(light.foreground, .white)
+        let dark = theme.accentPair(scheme: .dark, contrast: .standard)
+        XCTAssertEqual(dark.accent, Color(uiColor: .systemBlue))
+        XCTAssertEqual(dark.foreground, .black)
         XCTAssertEqual(EnvironmentValues().eControlPlacement, .automatic)
         XCTAssertTrue(EControlPlacement.automatic.usesGlass(for: .primary))
         XCTAssertTrue(EControlPlacement.automatic.usesGlass(for: .secondary))

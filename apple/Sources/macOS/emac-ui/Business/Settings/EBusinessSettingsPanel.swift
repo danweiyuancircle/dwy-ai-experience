@@ -28,6 +28,8 @@ public struct EBusinessSettingsSection: Identifiable {
 public struct EBusinessSettingsPanel: View {
     @Environment(\.eControlTheme) private var theme
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.colorSchemeContrast) private var contrast
     @State private var selection: String?
     private let title: Text
     private let sections: [EBusinessSettingsSection]
@@ -111,6 +113,11 @@ public struct EBusinessSettingsPanel: View {
                 theme.colors.background.overlay(theme.colors.sidebarSurface)
             } else {
                 ESettingsSidebarMaterial()
+                    .overlay {
+                        if scheme == .light && contrast == .standard {
+                            theme.colors.sidebarSurface.opacity(0.7)
+                        }
+                    }
             }
         }
     }

@@ -13,8 +13,8 @@
 ## 2. 默认设计
 
 - 两端默认风格均为中性底色、清晰文字、蓝强调、克制分隔和原生材质。平台控件密度、触点、导航和呈现分别遵循各端规范。
-- 默认强调蓝沿用 ADBox 当前色系，具体值见下表；静态不透明色对已计算对比，明暗、玻璃与增加对比度的真实界面仍须验证，不能把“已过 AA”注释当作当前组件组合的验收结果。
-- 系统背景、正文和分隔色优先用平台语义 API，不抄系统当前 RGB。危险、错误和焦点不被品牌覆盖。
+- 普通浅色采用冷白主题，深色和增加对比度保留独立映射；静态不透明色对已计算对比，明暗、玻璃与增加对比度的真实界面仍须验证，不能把“已过 AA”注释当作当前组件组合的验收结果。
+- 自绘内容读取主题语义色，原生控件保留系统动态色。危险、错误和焦点不被品牌覆盖。
 - 默认配置开箱可用；业务无需逐个配置颜色、圆角或字号。
 
 ## 3. 三层模型
@@ -42,23 +42,23 @@
 | 动效 | feedback、selection、expand、presentation 的角色 | iOS/Mac 曲线与幅度分别决定；原生反馈优先，减少动态效果时提供对应策略 |
 | 材质 | contentSurface、navigation、floatingAction、modalSurface | iOS 26 与 Mac 26 按场景用玻璃；不提供“所有控件统一透明度”开关 |
 
-### 4.1 第一版默认色与系统映射
+### 4.1 默认色与系统映射
 
-这些是供实施使用的默认定义，不表示主题资源或全部 API 已落地。除自有品牌色外，系统语义色不抄 RGB。
+下表中的冷白配色只用于普通浅色。深色和增加对比度时，背景、正文与分隔线保留平台动态映射。
 
 | token | 默认值 / 策略 | 覆盖规则 |
 |---|---|---|
-| accent，普通明暗 | iOS 使用 UIKit 系统蓝，macOS 使用 AppKit 系统蓝 | 品牌覆盖时同步定义 onAccent 并验证对比 |
-| onAccent，普通明暗 | iOS 默认系统蓝配黑色，macOS 按亮度选择黑色或白色 | 仅用于不透明强调底，原生玻璃保留系统前景 |
+| accent / onAccent，普通浅色 | #076BE3 / #FFFFFF | 品牌覆盖时同步定义 onAccent 并验证对比 |
+| accent / onAccent，普通深色 | 系统蓝，iOS 配黑色，macOS 按亮度选择黑色或白色 | 仅用于不透明强调底，原生玻璃保留系统前景 |
 | accent / onAccent，增加对比度浅色 | #1E40AF / #FFFFFF | 自有品牌色的高对比映射，不能关闭系统增加对比度效果 |
 | accent / onAccent，增加对比度深色 | #93C5FD / #0A1A33 | 同上；静态色对目标至少 7:1，实际材质仍单独验收 |
-| text.primary / secondary | SwiftUI .primary / .secondary，对应平台动态文本色 | 不允许产品为了品牌整体覆盖正文或降低对比 |
-| background / surface | iOS 的 systemGroupedBackground / secondarySystemGroupedBackground；Mac 的 windowBackgroundColor / controlBackgroundColor | 封装在本端资源/映射中，随外观及系统设置变化 |
+| text.primary / secondary | 普通浅色 #20262C / #64707B | 不允许产品为了品牌整体覆盖正文或降低对比 |
+| background / surface | 普通浅色 iOS 分组 #F4F7FA、卡片 #FFFFFF，macOS 主区和卡片 #FFFFFF，侧栏 #F0F4F8 | 封装在本端资源/映射中，随外观及系统设置变化 |
 | elevatedSurface | 原生 popover/sheet/面板背景；自绘卡只用本端 surface 与明确分隔 | 不默认给内容卡套玻璃 |
-| border | `theme.colors.border` 浅色 #DEDEE3、深色 #3A3A40 | 卡片与输入框等自绘控件使用，增强对比度时单独适配 |
-| separator | 平台 separator 动态色 | 普通分隔线使用，系统边线不额外叠画 |
+| border | `theme.colors.border` 在 iOS 浅色为 #DEDEE3、深色为 #3A3A40，macOS 保留系统分隔色 | 卡片与输入框等自绘控件使用，增强对比度时单独适配 |
+| separator | 普通浅色 #E8EBEF | 普通分隔线使用，系统边线不额外叠画 |
 | danger / warning / success | 系统动态 red / orange / green 及原生 role | 危险色不能被 accent 覆盖，状态仍包含文字或必要图标 |
-| selection / focus | 优先原生选择与焦点机制 | 自绘选中条只有在原生机制无法覆盖时引用本端语义，不用颜色单独表达 |
+| selection / focus | 普通浅色 iOS 自绘选择底为 #F1F4F7，macOS 自绘选中行叠加 20% 的 #3282E6，原生控件保留系统选择和焦点机制 | 自绘选中条只有在原生机制无法覆盖时引用本端语义，不用颜色单独表达 |
 
 iOS 左滑操作使用 `ESwipeAction`。删除传 `role: .destructive`，组件同时保留系统危险角色并应用动态红色。警告传 `tone: .warning`，组件应用动态橙色。普通动作沿用系统外观。应用传标签和回调，危险角色优先于传入的其他状态；确认删除的交互由调用方决定。
 

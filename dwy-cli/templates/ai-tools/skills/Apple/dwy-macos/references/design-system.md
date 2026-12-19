@@ -2,7 +2,7 @@
 
 - 在提供 `EStatusTone.color(_:)` 的版本，状态文字和图标从当前主题取色。普通灰、成功绿、警告琥珀色、危险红共用全局定义。替换 SF Symbol 时仍需明确指定状态。设置行按组放入 `EBusinessSettingsGroup`，不逐行绘制圆角。
 
-- AppleAppKit 项目先按 `dwy-apple-appkit` 的组件选型与迁移指南查同版本 `EMacPlayground`。窗口、菜单栏和设置共享入口注入的主题与外观偏好。新版标准主题使用系统蓝。
+- AppleAppKit 项目先按 `dwy-apple-appkit` 的组件选型与迁移指南查同版本 `EMacPlayground`。窗口、菜单栏和设置共享入口注入的主题与外观偏好。标准主题的配色以接入版本为准。
 - 标准设置从主窗口呈现附属模态框，沿用组件的系统材质侧栏。菜单栏、齿轮与 ⌘, 共用一个入口。字段简短说明使用锚定按钮的 `EHelpButton`。
 - 悬停与选中采用局部反馈，避免整行闪动和夸张回弹。优先复用 `.eMotion` 和 `.eTransition`，验证键盘焦点与减少动态效果。
 
@@ -29,7 +29,7 @@
 - 工具栏、菜单、窗口与弹层通过相应 `E` 入口接入，组件保留系统键鼠、焦点、菜单和窗口行为。锁定版本确实没有入口且当前无法完成封装时，按通用 Skill 记录最小例外。`BizFoundation` 保持纯逻辑，组件通过值、Binding 和动作回调接入，任务、授权与危险操作语义留在业务层。
 - 独立示例只验证公开产品的可用性；最低系统、产物最低版本/架构和实际应用窗口仍分别验收。设计候选与原型不标为稳定组件；不因共享控件升级修改用户数据、全局隐私设置或产品业务权限。
 - 文本的主题语义使用 `EText` 或 `.eText(_:tone:)`；需要保留原生 Text 类型时使用锁定版本提供的 `ETextContent`。具体替换清单见 `dwy-apple-appkit` Skill。
-- 当前源码的 `EMacUI` 默认使用系统蓝、AppKit 动态颜色和系统语义正文。支持 `applyingDensity` 的版本可选 `.compact`、`.standard`、`.comfortable`，密度与字号独立。应用有品牌或密度需求时，从标准主题改相应角色并在窗口或子树注入 `.eControlTheme(theme)`。组件读 `@Environment(\.eControlTheme)`，静态令牌仅反映标准主题。改强调色须同时验证 `onAccent` 在浅色、深色和增加对比度下的可读性。
+- 当前源码的 `EMacUI` 普通浅色默认使用白色主区、浅冷灰侧栏和蓝底白字，普通深色保留系统蓝和 AppKit 动态颜色，正文使用系统语义字体。支持 `applyingDensity` 的版本可选 `.compact`、`.standard`、`.comfortable`，密度与字号独立。应用有品牌或密度需求时，从标准主题改相应角色并在窗口或子树注入 `.eControlTheme(theme)`。组件读 `@Environment(\.eControlTheme)`，静态令牌仅反映标准主题。改强调色须同时验证 `onAccent` 在浅色、深色和增加对比度下的可读性。
 - AppleAppKit 0.13.0 起，共享业务页面可选用 Mac 业务组件（0.19.0 起并入 `EMacUI`，此前为 `BusinessKitMac`）的设置面板、购买、帮助反馈、文件保存分享、快捷键、评分、账号与同步入口。应用提供自定义页面、商品、偏好保存与权限策略。设置场景及其弹层使用所选版本提供的入口，接口查 `apple/Docs/Mac-Business-Kit.md`。
 - macOS 菜单式 `EPicker` 从 AppleAppKit 0.13.1 起支持 `selectedLabel`，用于按选中值布局收起按钮。长文案可设置 `maxLabelWidth`，菜单项保持完整文案与原生单选勾选。
 

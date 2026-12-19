@@ -7,8 +7,8 @@
 <h2 id="2-默认设计">2. 默认设计</h2>
 <ul>
 <li>两端默认风格均为中性底色、清晰文字、蓝强调、克制分隔和原生材质。平台控件密度、触点、导航和呈现分别遵循各端规范。</li>
-<li>默认强调蓝沿用 ADBox 当前色系，具体值见下表；静态不透明色对已计算对比，明暗、玻璃与增加对比度的真实界面仍须验证，不能把“已过 AA”注释当作当前组件组合的验收结果。</li>
-<li>系统背景、正文和分隔色优先用平台语义 API，不抄系统当前 RGB。危险、错误和焦点不被品牌覆盖。</li>
+<li>普通浅色采用冷白主题，深色和增加对比度保留独立映射；静态不透明色对已计算对比，明暗、玻璃与增加对比度的真实界面仍须验证，不能把“已过 AA”注释当作当前组件组合的验收结果。</li>
+<li>自绘内容读取主题语义色，原生控件保留系统动态色。危险、错误和焦点不被品牌覆盖。</li>
 <li>默认配置开箱可用；业务无需逐个配置颜色、圆角或字号。</li>
 </ul>
 <h2 id="3-三层模型">3. 三层模型</h2>
@@ -101,8 +101,8 @@
 </tr>
 </tbody>
 </table>
-<h3 id="41-第一版默认色与系统映射">4.1 第一版默认色与系统映射</h3>
-<p>这些是供实施使用的默认定义，不表示主题资源或全部 API 已落地。除自有品牌色外，系统语义色不抄 RGB。</p>
+<h3 id="41-默认色与系统映射">4.1 默认色与系统映射</h3>
+<p>下表中的冷白配色只用于普通浅色。深色和增加对比度时，背景、正文与分隔线保留平台动态映射。</p>
 <table>
 <thead>
 <tr>
@@ -113,13 +113,13 @@
 </thead>
 <tbody>
 <tr>
-<td>accent，普通明暗</td>
-<td>iOS 使用 UIKit 系统蓝，macOS 使用 AppKit 系统蓝</td>
+<td>accent / onAccent，普通浅色</td>
+<td>#076BE3 / #FFFFFF</td>
 <td>品牌覆盖时同步定义 onAccent 并验证对比</td>
 </tr>
 <tr>
-<td>onAccent，普通明暗</td>
-<td>iOS 默认系统蓝配黑色，macOS 按亮度选择黑色或白色</td>
+<td>accent / onAccent，普通深色</td>
+<td>系统蓝，iOS 配黑色，macOS 按亮度选择黑色或白色</td>
 <td>仅用于不透明强调底，原生玻璃保留系统前景</td>
 </tr>
 <tr>
@@ -134,12 +134,12 @@
 </tr>
 <tr>
 <td>text.primary / secondary</td>
-<td>SwiftUI .primary / .secondary，对应平台动态文本色</td>
+<td>普通浅色 #20262C / #64707B</td>
 <td>不允许产品为了品牌整体覆盖正文或降低对比</td>
 </tr>
 <tr>
 <td>background / surface</td>
-<td>iOS 的 systemGroupedBackground / secondarySystemGroupedBackground；Mac 的 windowBackgroundColor / controlBackgroundColor</td>
+<td>普通浅色 iOS 分组 #F4F7FA、卡片 #FFFFFF，macOS 主区和卡片 #FFFFFF，侧栏 #F0F4F8</td>
 <td>封装在本端资源/映射中，随外观及系统设置变化</td>
 </tr>
 <tr>
@@ -149,12 +149,12 @@
 </tr>
 <tr>
 <td>border</td>
-<td><code>theme.colors.border</code> 浅色 #DEDEE3、深色 #3A3A40</td>
+<td><code>theme.colors.border</code> 在 iOS 浅色为 #DEDEE3、深色为 #3A3A40，macOS 保留系统分隔色</td>
 <td>卡片与输入框等自绘控件使用，增强对比度时单独适配</td>
 </tr>
 <tr>
 <td>separator</td>
-<td>平台 separator 动态色</td>
+<td>普通浅色 #E8EBEF</td>
 <td>普通分隔线使用，系统边线不额外叠画</td>
 </tr>
 <tr>
@@ -164,7 +164,7 @@
 </tr>
 <tr>
 <td>selection / focus</td>
-<td>优先原生选择与焦点机制</td>
+<td>普通浅色 iOS 自绘选择底为 #F1F4F7，macOS 自绘选中行叠加 20% 的 #3282E6，原生控件保留系统选择和焦点机制</td>
 <td>自绘选中条只有在原生机制无法覆盖时引用本端语义，不用颜色单独表达</td>
 </tr>
 </tbody>

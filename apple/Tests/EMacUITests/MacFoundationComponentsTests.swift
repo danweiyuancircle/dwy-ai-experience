@@ -233,6 +233,23 @@ final class MacFoundationComponentsTests: XCTestCase {
             }
             var systemAccent = Color.clear
             NSAppearance(named: name)!.performAsCurrentDrawingAppearance {
+                if name == .aqua {
+                    XCTAssertEqual(rgb(colors.background), 0xFFFFFF)
+                    XCTAssertEqual(rgb(colors.canvas), 0xFFFFFF)
+                    XCTAssertEqual(rgb(colors.surface), 0xFFFFFF)
+                    XCTAssertEqual(rgb(colors.elevatedSurface), 0xFFFFFF)
+                    XCTAssertEqual(rgb(colors.sidebarSurface), 0xF0F4F8)
+                    XCTAssertEqual(rgb(colors.selection), 0x3282E6)
+                    let selected = NSColor(colors.sidebarSurface).blended(withFraction: 0.20, of: NSColor(colors.selection))!
+                    XCTAssertGreaterThanOrEqual(contrast(colors.text, Color(nsColor: selected)), 4.5)
+                    XCTAssertGreaterThanOrEqual(contrast(colors.secondaryText, colors.sidebarSurface), 4.5)
+                    XCTAssertEqual(rgb(colors.text), 0x20262C)
+                    XCTAssertEqual(rgb(colors.secondaryText), 0x64707B)
+                    XCTAssertEqual(rgb(colors.separator), 0xE8EBEF)
+                    XCTAssertEqual(rgb(colors.border), rgb(Color(nsColor: .separatorColor)))
+                    XCTAssertEqual(rgb(colors.onAccent), 0xFFFFFF)
+                    return
+                }
                 XCTAssertEqual(rgb(colors.background), rgb(Color(nsColor: .windowBackgroundColor)))
                 XCTAssertEqual(rgb(colors.surface), rgb(Color(nsColor: .textBackgroundColor)))
                 XCTAssertEqual(rgb(colors.elevatedSurface), rgb(Color(nsColor: .controlBackgroundColor)))
@@ -246,7 +263,7 @@ final class MacFoundationComponentsTests: XCTestCase {
             }
             XCTAssertEqual(rgb(colors.accent), increasedContrast
                            ? (isDark ? 0x93C5FD : 0x1E40AF)
-                           : rgb(systemAccent))
+                           : (isDark ? rgb(systemAccent) : 0x076BE3))
             let minimum = increasedContrast ? 7.0 : 4.5
             XCTAssertEqual(rgb(colors.warning), increasedContrast
                            ? (isDark ? 0xFFE082 : 0x654000)

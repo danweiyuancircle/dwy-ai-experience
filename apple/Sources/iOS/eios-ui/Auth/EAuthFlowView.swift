@@ -19,6 +19,7 @@ public struct EAuthUIConfiguration: Sendable {
 /// 注册/登录只通过传入会话管理器安装凭据；退出视图会失效未完成的认证操作。
 @MainActor
 public struct EAuthFlowView: View {
+    @Environment(\.eControlTheme) private var theme
     @State private var model: EAuthFlowModel
     @State private var showsPassword = false
     @Environment(\.locale) private var locale
@@ -86,7 +87,7 @@ public struct EAuthFlowView: View {
             Form {
                 Section {
                     Text(copy(subtitleKey))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(theme.colors.secondary)
                         .listRowBackground(Color.clear)
                 }
                 Section {
@@ -192,14 +193,15 @@ public struct EAuthFlowView: View {
                 }
                 if configuration.termsURL != nil || configuration.privacyPolicyURL != nil {
                     Section {
-                        Text(copy("legalNotice")).font(.footnote).foregroundStyle(.secondary)
+                        Text(copy("legalNotice")).font(.footnote).foregroundStyle(theme.colors.secondary)
                         if let url = configuration.termsURL { Link(copy("terms"), destination: url) }
                         if let url = configuration.privacyPolicyURL { Link(copy("privacy"), destination: url) }
                     }
                 }
             }
             .scrollDismissesKeyboard(.interactively)
-            .background(Color(uiColor: .systemGroupedBackground).onTapGesture { focusedField = nil })
+            .scrollContentBackground(.hidden)
+            .background(theme.colors.background.onTapGesture { focusedField = nil })
     }
 
     private var passwordField: some View {

@@ -45,7 +45,7 @@
 | 扫读任务或密集记录 | 原生 List / Table 管理选择和键盘导航。自定义多操作行 EItemRow 的选中使用 selection，悬停使用 hover，焦点留给内部控件。 |
 | 连续阅读、编辑文档或预览作品 | 正文使用稳定底面；编辑器优先使用平台原生滚动和文本选择。属性按组放在检查器。 |
 
-默认强调色为系统蓝，增加对比度时使用高对比蓝色。要跟随系统强调色，在入口设置 `theme.accent = Color(nsColor: .controlAccentColor)`。替换不透明强调色会同时推导 `colors.onAccent`，保留成功、警告和危险状态色。标准正文跟随系统语义字体。通过 `.eControlTheme(.standard, textSize: .small)` 注入字号，小、标准、大相对基准分别为 −1、0、+2 pt。破坏性变更：原 `EBusinessTextSize.extraLarge` 调用改为 `.large`，已存特大偏好按大号读取。通过入口注入 `.eControlTheme(EControlTheme.standard.applyingDensity(.compact))` 可切换布局密度。紧凑、标准、宽松（`.compact`、`.standard`、`.comfortable`）的输入框高度分别为 24、28、32 pt，字号和原生工具栏不随密度变化。品牌应用可覆盖 accent 与 onAccent；普通悬停沿用中性反馈，选中使用独立的 selection。内容区普通图标按钮悬停时保持透明，按下和键盘聚焦时显示反馈。原生工具栏继续使用系统材质。
+普通浅色默认采用白色主区、冷灰侧栏和浅蓝选中行，不透明强调底使用 #076BE3 配白字。普通深色保留系统蓝，增加对比度时使用高对比蓝色。要跟随系统强调色，在入口设置 `theme.accent = Color(nsColor: .controlAccentColor)`。替换不透明强调色会同时推导 `colors.onAccent`，保留成功、警告和危险状态色。标准正文跟随系统语义字体。通过 `.eControlTheme(.standard, textSize: .small)` 注入字号，小、标准、大相对基准分别为 −1、0、+2 pt。破坏性变更：原 `EBusinessTextSize.extraLarge` 调用改为 `.large`，已存特大偏好按大号读取。通过入口注入 `.eControlTheme(EControlTheme.standard.applyingDensity(.compact))` 可切换布局密度。紧凑、标准、宽松（`.compact`、`.standard`、`.comfortable`）的输入框高度分别为 24、28、32 pt，字号和原生工具栏不随密度变化。品牌应用可覆盖 accent 与 onAccent；普通悬停沿用中性反馈，选中使用独立的 selection。内容区普通图标按钮悬停时保持透明，按下和键盘聚焦时显示反馈。原生工具栏继续使用系统材质。
 
 在共享 Playground 的“主题与令牌”页，用同一主题查看设备卡、任务列表和带检查器的编辑区。切换明暗外观及非蓝品牌色，核对选中行与相邻悬停行仍可区分；在提高对比度、减少透明度的系统环境中检查正文可读性和焦点可见性。
 

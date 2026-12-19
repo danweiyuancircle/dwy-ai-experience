@@ -210,7 +210,7 @@ public struct EProgress<Actions: View>: View {
                     title
                     Spacer(minLength: theme.spacing.controlGroup)
                     Text(progress.fraction, format: .percent.precision(.fractionLength(0)).rounded(rule: .down))
-                        .monospacedDigit().foregroundStyle(.secondary).fixedSize()
+                        .monospacedDigit().foregroundStyle(theme.colors.secondary).fixedSize()
                 }
                 ProgressView(value: progress.fraction)
                     .progressViewStyle(.linear)
@@ -218,7 +218,7 @@ public struct EProgress<Actions: View>: View {
             } else {
                 ELoading(title)
             }
-            hint?.font(theme.typography.secondary).foregroundStyle(.secondary)
+            hint?.font(theme.typography.secondary).foregroundStyle(theme.colors.secondary)
             if let onCancel, phase == .running {
                 EButton(role: .cancel, action: {
                     cancellation.request(onCancel)

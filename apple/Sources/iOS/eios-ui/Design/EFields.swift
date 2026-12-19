@@ -112,7 +112,7 @@ public struct EField<Label: View, Content: View>: View {
                     .font(theme.typography.caption)
                     .foregroundStyle(theme.colors.danger)
             } else if let hint {
-                hint.font(theme.typography.caption).foregroundStyle(.secondary)
+                hint.font(theme.typography.caption).foregroundStyle(theme.colors.secondary)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -173,6 +173,8 @@ public struct EForm<Content: View, Actions: View>: View {
             switch style {
             case .grouped:
                 Form { content }.formStyle(.grouped)
+                    .scrollContentBackground(.hidden)
+                    .background(theme.colors.background)
             case .plain:
                 ScrollView {
                     VStack(alignment: .leading, spacing: theme.spacing.section) { content }

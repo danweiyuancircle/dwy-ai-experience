@@ -5,6 +5,8 @@ import EMacUI
 /// 设备工作区以本地样例数据演示筛选、选择和检查器。设置入口由所属窗口提供。
 public struct EWorkspacePreview: View {
     @Environment(\.eControlTheme) private var theme
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.colorSchemeContrast) private var contrast
     @State private var devices = Device.samples
     @State private var filter = Filter.all
     @State private var query = ""
@@ -73,7 +75,9 @@ public struct EWorkspacePreview: View {
             let inspectorFits = geometry.size.width >= 560
             HStack(spacing: 0) {
                 if sidebarFits && sidebarVisible {
-                    sidebar.frame(width: min(195, geometry.size.width * 0.18))
+                    sidebar
+                        .frame(minWidth: min(195, geometry.size.width * 0.18))
+                        .fixedSize(horizontal: true, vertical: false)
                     Divider()
                 }
                 VStack(alignment: .leading, spacing: theme.spacing.group) {
@@ -155,8 +159,9 @@ public struct EWorkspacePreview: View {
                 Button { filter = item } label: {
                     EItemRow(isSelected: item == filter) {
                         Label { text(item.rawValue) } icon: { Image(systemName: item.icon) }
-                        Spacer()
-                        Text(devices.filter(item.includes).count.formatted()).foregroundStyle(theme.colors.secondaryText)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        Text(devices.filter(item.includes).count.formatted())
+                            .foregroundStyle(item == filter ? theme.colors.text : theme.colors.secondaryText)
                     }
                 }.buttonStyle(.plain)
             }
@@ -170,7 +175,13 @@ public struct EWorkspacePreview: View {
         }
         .padding(theme.spacing.group)
         .frame(maxHeight: .infinity)
-        .background(.regularMaterial)
+        .background {
+            if scheme == .light && contrast == .standard {
+                theme.colors.sidebarSurface
+            } else {
+                Rectangle().fill(.regularMaterial)
+            }
+        }
     }
 
     private func tool(_ item: Panel, symbol: String) -> some View {

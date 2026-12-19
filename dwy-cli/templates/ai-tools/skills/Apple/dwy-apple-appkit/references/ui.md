@@ -22,7 +22,7 @@
 ## macOS 环境主题（当前源码）
 
 - 在 App 创建一份基础主题，给主窗口、菜单栏和独立窗口复用。启用用户偏好时使用 `.eBusinessPreferences(preferences, theme: baseTheme)`，否则使用 `.eControlTheme(baseTheme)`。各组件读取环境主题，避免在子页面重新注入标准值。
-- 默认使用系统蓝。跟随用户强调色可设 `baseTheme.accent = Color(nsColor: .controlAccentColor)`。不透明强调色自动推导黑白前景，状态语义单独使用 success、warning、danger。系统焦点环、菜单、搜索按钮和选中材质留给 macOS。
+- 当前标准主题普通浅色使用冷白配色，macOS 为白色主区和浅冷灰侧栏，iOS 为浅冷灰分组底和白色卡片。两端不透明强调底均使用 #076BE3 配白字，普通深色保留系统蓝。跟随用户强调色可设 `baseTheme.accent = Color(nsColor: .controlAccentColor)`。不透明强调色自动推导黑白前景，状态语义单独使用 success、warning、danger。系统焦点环、菜单、搜索按钮和选中材质留给 macOS。
 - 侧栏和工具栏用 `.searchable`，内容区用 `ESearchField`，可编辑候选用 `EComboBox`。常规单选用 `EPicker`，长语言名需限制收起宽度时才传 selectedLabel 和 maxLabelWidth。普通子菜单嵌套 `EMenu`，含预览和滑块的面板才使用 `EStatusMenuSubmenus`。
 
 - 系统控件的薄封装沿用系统原名，只加 `E` 前缀，如 `Button` 对应 `EButton`、`Picker` 对应 `EPicker`。组合组件按用途命名。布局、状态和修饰符直接使用 SwiftUI API，不为命名新增包装。

@@ -11,7 +11,7 @@ public struct ESemanticColors: Sendable {
     public var secondaryText: Color
     public var tertiaryText: Color
     public var canvas: Color
-    public var sidebarSurface = Color.primary.opacity(0.025)
+    public var sidebarSurface: Color
     /// 未选中内容的指针反馈；宿主可独立覆盖，不随品牌色变化。
     public var hover = Color.primary.opacity(0.07)
     public var separator: Color
@@ -36,10 +36,10 @@ public struct ESemanticColors: Sendable {
     public var success: Color
     public var warning: Color
     public var danger: Color
-    public var selection = Color(nsColor: .selectedContentBackgroundColor)
+    public var selection: Color
     private static let standard = ESemanticColors(appearance: nil)
 
-    /// AppKit 语义色与系统蓝，随系统明暗和增加对比度设置解析。
+    /// 普通浅色使用冷白主题，深色和增加对比度时随系统外观解析。
     public init() { self = Self.standard }
 
     private static func foreground(for color: NSColor) -> NSColor {
@@ -53,9 +53,15 @@ public struct ESemanticColors: Sendable {
 
     // AppKit 按系统设置选择有效外观，传入名称可独立检验各套色值。
     init(appearance: NSAppearance.Name?) {
+        @Sendable func rgb(_ value: UInt32) -> NSColor {
+            NSColor(srgbRed: Double((value >> 16) & 255) / 255,
+                    green: Double((value >> 8) & 255) / 255,
+                    blue: Double(value & 255) / 255, alpha: 1)
+        }
+
         func adaptive(light: UInt32, dark: UInt32, highLight: UInt32? = nil, highDark: UInt32? = nil,
                       systemAccentForeground: Bool? = nil) -> Color {
-            // 系统蓝随外观变化，按亮度选黑白前景。增强对比时保留已验证的色对。
+            // 深色沿用系统蓝，按亮度选黑白前景。
             @Sendable func systemAccent(_ name: NSAppearance.Name, foreground: Bool) -> NSColor {
                 var color = NSColor.systemBlue
                 NSAppearance(named: name)?.performAsCurrentDrawingAppearance {
@@ -71,26 +77,27 @@ public struct ESemanticColors: Sendable {
                     value = dark
                 case .accessibilityHighContrastAqua, .accessibilityHighContrastVibrantLight: value = highLight ?? light
                 case .accessibilityHighContrastDarkAqua, .accessibilityHighContrastVibrantDark: value = highDark ?? dark
-                default:
-                    if let systemAccentForeground { return systemAccent(name, foreground: systemAccentForeground) }
-                    value = light
+                default: value = light
                 }
-                return NSColor(srgbRed: Double((value >> 16) & 255) / 255,
-                               green: Double((value >> 8) & 255) / 255,
-                               blue: Double(value & 255) / 255, alpha: 1)
+                return rgb(value)
             }
 
             if let appearance { return Color(nsColor: color(appearance)) }
             return Color(nsColor: NSColor(name: nil) { color($0.name) })
         }
 
-        func system(_ color: NSColor, alpha: CGFloat? = nil, increased: CGFloat? = nil) -> Color {
+        func system(_ color: NSColor, light: UInt32? = nil, alpha: CGFloat? = nil, increased: CGFloat? = nil) -> Color {
             // 先在目标外观中解析，再设置透明度，避免初始化时锁定另一套外观的文字色。
             @Sendable func resolve(_ traits: NSAppearance) -> NSColor {
                 var resolved = color
                 traits.performAsCurrentDrawingAppearance {
                     // 系统未打开增加对比度时，AppKit 会将传入的高对比外观名称归一化。
                     switch appearance ?? traits.name {
+                    case .aqua, .vibrantLight:
+                        if let light {
+                            resolved = rgb(light)
+                            return
+                        }
                     case .accessibilityHighContrastAqua, .accessibilityHighContrastDarkAqua,
                          .accessibilityHighContrastVibrantLight, .accessibilityHighContrastVibrantDark:
                         if let increased {
@@ -105,21 +112,23 @@ public struct ESemanticColors: Sendable {
                 return resolved
             }
             if let appearance, let traits = NSAppearance(named: appearance) { return Color(nsColor: resolve(traits)) }
-            guard increased != nil else { return Color(nsColor: color) }
+            guard light != nil || increased != nil else { return Color(nsColor: color) }
             return Color(nsColor: NSColor(name: nil, dynamicProvider: resolve))
         }
 
-        background = system(.windowBackgroundColor)
-        surface = system(.textBackgroundColor)
-        elevatedSurface = system(.controlBackgroundColor)
-        text = system(.labelColor)
+        background = system(.windowBackgroundColor, light: 0xFFFFFF)
+        surface = system(.textBackgroundColor, light: 0xFFFFFF)
+        elevatedSurface = system(.controlBackgroundColor, light: 0xFFFFFF)
+        sidebarSurface = system(.labelColor, light: 0xF0F4F8, alpha: 0.025)
+        selection = system(.selectedContentBackgroundColor, light: 0x3282E6)
+        text = system(.labelColor, light: 0x20262C)
         // 两个说明文字角色都可承载正文，避免半透明次级标签在分组背景上对比不足。
-        secondaryText = system(.labelColor, alpha: 0.68, increased: 0.82)
+        secondaryText = system(.labelColor, light: 0x64707B, alpha: 0.68, increased: 0.82)
         tertiaryText = secondaryText
         canvas = background
-        separator = system(.separatorColor, increased: 0.62)
-        border = separator
-        accent = adaptive(light: 0x1E40AF, dark: 0x93C5FD, systemAccentForeground: false)
+        separator = system(.separatorColor, light: 0xE8EBEF, increased: 0.62)
+        border = system(.separatorColor, increased: 0.62)
+        accent = adaptive(light: 0x076BE3, dark: 0x93C5FD, highLight: 0x1E40AF, systemAccentForeground: false)
         onAccent = adaptive(light: 0xFFFFFF, dark: 0x0A1A33, systemAccentForeground: true)
         success = adaptive(light: 0x047857, dark: 0x4ADE80, highLight: 0x064E3B, highDark: 0x86EFAC)
         warning = adaptive(light: 0x946000, dark: 0xFBBF24, highLight: 0x654000, highDark: 0xFFE082)
