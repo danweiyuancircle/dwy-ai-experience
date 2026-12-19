@@ -45,7 +45,7 @@
 "always" = "Always";
 "unknown" = "Unknown";
 "unsupported" = "Unsupported";
-"Write one diagnostic entry, then save or share this app’s log archive." = "Write one diagnostic entry, then save or share this app’s log archive.";
+"Write one diagnostic entry, then share the app logs and system information." = "Write one diagnostic entry, then share the app logs and system information.";
 "Write diagnostic entry" = "Write diagnostic entry";
 "Initialize the app logger at startup to enable diagnostic logs." = "Initialize the app logger at startup to enable diagnostic logs.";
 "Diagnostic entry submitted" = "Diagnostic entry submitted";

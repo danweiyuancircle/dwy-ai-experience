@@ -51,19 +51,26 @@ public enum ELogExport {
         let contents = (try? FileManager.default.contentsOfDirectory(atPath: dir.path)) ?? []
         guard !contents.isEmpty else { throw ExportError.noLogs }
 
+        let dest = FileManager.default.temporaryDirectory.appendingPathComponent("\(fileName).zip")
+        try archive(dir, to: dest)
+        return dest
+    }
+
+    /// 调用方持有源目录和目标文件的生命周期。压缩失败时不能返回上次同名文件。
+    package static func archive(_ dir: URL, to dest: URL) throws {
         let coordinator = NSFileCoordinator()
         var coordError: NSError?
-        var resultURL: URL?
+        var copied = false
         coordinator.coordinate(readingItemAt: dir, options: [.forUploading], error: &coordError) { zippedURL in
-            let dest = FileManager.default.temporaryDirectory.appendingPathComponent("\(fileName).zip")
-            try? FileManager.default.removeItem(at: dest)
-            try? FileManager.default.copyItem(at: zippedURL, to: dest)
-            resultURL = dest
+            do {
+                let fm = FileManager.default
+                if fm.fileExists(atPath: dest.path) { try fm.removeItem(at: dest) }
+                try fm.copyItem(at: zippedURL, to: dest)
+                copied = true
+            } catch {
+                EAppLog.error("Log archive copy failed (\((error as NSError).code))")
+            }
         }
-        if coordError != nil { throw ExportError.zipFailed }
-        guard let url = resultURL, FileManager.default.fileExists(atPath: url.path) else {
-            throw ExportError.zipFailed
-        }
-        return url
+        guard coordError == nil, copied else { throw ExportError.zipFailed }
     }
 }

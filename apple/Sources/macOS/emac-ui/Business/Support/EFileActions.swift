@@ -16,10 +16,12 @@ public struct EFileActions: View {
     @Environment(\.eControlTheme) private var theme
     @Environment(\.locale) private var locale
     @State private var presenter = MacFileActionPresenter()
+    private let allowsSave: Bool
     private let prepare: @MainActor () async throws -> EPreparedExportFile
 
     /// 每次操作时才读取文件或生成数据。现有文件须保持可读，直到原生操作结束。
     public init(fileName: String, load: @escaping @MainActor () async throws -> EFileExportSource) {
+        allowsSave = true
         prepare = {
             let source = try await load()
             return try await Task.detached(priority: .userInitiated) {
@@ -28,17 +30,18 @@ public struct EFileActions: View {
         }
     }
 
-    private init(prepare: @escaping @MainActor () async throws -> EPreparedExportFile) {
-        self.prepare = prepare
+    private init(appName: String) {
+        allowsSave = false
+        prepare = {
+            try await Task.detached(priority: .userInitiated) {
+                try EPreparedExportFile.exportLogs(appName: appName)
+            }.value
+        }
     }
 
-    /// 用户发起操作后打包当前 EAppLog 日志。应用须先初始化独立的日志目录。
-    public static func logs(fileNamePrefix: String) -> Self {
-        Self(prepare: {
-            try await Task.detached(priority: .userInitiated) {
-                try EPreparedExportFile.exportLogs(fileNamePrefix: fileNamePrefix)
-            }.value
-        })
+    /// 显示一个分享按钮。启动时须初始化本应用的 EAppLog，点击后才采集版本、硬件和日志。
+    public static func logs(appName: String) -> Self {
+        Self(appName: appName)
     }
 
     public var body: some View {
@@ -48,8 +51,10 @@ public struct EFileActions: View {
                 Label { supportText("Share") } icon: { Image(systemName: "square.and.arrow.up") }
             }
             .background(EFileActionAnchor(presenter: presenter))
-            EButton(action: { run(.save) }) {
-                Label { supportText("Save As") } icon: { Image(systemName: "arrow.down.document") }
+            if allowsSave {
+                EButton(action: { run(.save) }) {
+                    Label { supportText("Save As") } icon: { Image(systemName: "arrow.down.document") }
+                }
             }
             if presenter.busy {
                 EProgressView().accessibilityLabel(supportText("Preparing file"))
@@ -111,20 +116,57 @@ public struct EPreparedExportFile: Sendable {
         }
     }
 
-    static func exportLogs(fileNamePrefix: String) throws -> Self {
-        guard EAppLog.directoryURL != nil else { throw SupportFileError.noLogs }
-        let name = ELogExport.makeFileName(prefix: fileNamePrefix) + ".zip"
+    static func exportLogs(appName: String) throws -> Self {
+        guard let config = EAppLog.currentConfig else { throw SupportFileError.noLogs }
+        let name = ELogExport.makeFileName(prefix: appName) + ".zip"
         try validate(fileName: name)
-        let archive: URL
+        EAppLog.flush()
+        let fm = FileManager.default
+        let staging = fm.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        let logs = staging.appendingPathComponent("Logs", isDirectory: true)
+        try fm.createDirectory(at: logs, withIntermediateDirectories: true)
+        defer { try? fm.removeItem(at: staging) }
         do {
-            archive = try ELogExport.exportZip(fileName: UUID().uuidString)
-        } catch ELogExport.ExportError.noLogs {
+            // 只复制 Puppy 当前文件和编号轮转文件，不把同目录的其他应用数据带进分享包。
+            let names = Set((0...config.maxArchivedFilesCount).map { $0 == 0 ? config.fileName : "\(config.fileName).\($0)" })
+            let keys: Set<URLResourceKey> = [.isRegularFileKey, .fileSizeKey, .isSymbolicLinkKey]
+            let files = try fm.contentsOfDirectory(at: config.directoryURL, includingPropertiesForKeys: Array(keys))
+            var hasLogs = false
+            for url in files where names.contains(url.lastPathComponent) {
+                let values = try url.resourceValues(forKeys: keys)
+                guard values.isRegularFile == true, values.isSymbolicLink == false, let size = values.fileSize, size > 0 else { continue }
+                try fm.copyItem(at: url, to: logs.appendingPathComponent(url.lastPathComponent))
+                hasLogs = true
+            }
+            guard hasLogs else { throw SupportFileError.noLogs }
+            let data = try JSONSerialization.data(withJSONObject: diagnostics(appName: appName), options: [.prettyPrinted, .sortedKeys])
+            try data.write(to: staging.appendingPathComponent("diagnostics.json"))
+            return try temporaryFile(named: name) { try ELogExport.archive(staging, to: $0) }
+        } catch SupportFileError.noLogs {
             throw SupportFileError.noLogs
-        } catch ELogExport.ExportError.zipFailed {
+        } catch {
+            EAppLog.error("Diagnostic export failed (\((error as NSError).code))")
             throw SupportFileError.logExportFailed
         }
-        defer { try? FileManager.default.removeItem(at: archive) }
-        return try temporaryFile(named: name) { try FileManager.default.moveItem(at: archive, to: $0) }
+    }
+
+    private static func diagnostics(appName: String) -> [String: String] {
+        func hardware(_ key: String) -> String? {
+            var size = 0
+            guard sysctlbyname(key, nil, &size, nil, 0) == 0, size > 0 else { return nil }
+            var bytes = [UInt8](repeating: 0, count: size)
+            guard sysctlbyname(key, &bytes, &size, nil, 0) == 0 else { return nil }
+            return String(decoding: bytes.prefix { $0 != 0 }, as: UTF8.self)
+        }
+
+        let process = ProcessInfo.processInfo
+        var info = ["appName": appName, "systemVersion": process.operatingSystemVersionString,
+                    "memoryBytes": String(process.physicalMemory)]
+        info["appVersion"] = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
+        info["buildNumber"] = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String
+        info["hardwareModel"] = hardware("hw.model")
+        info["chip"] = hardware("machdep.cpu.brand_string")
+        return info
     }
 
     func save(to destination: URL) throws {

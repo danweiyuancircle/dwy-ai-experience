@@ -76,13 +76,15 @@ macOS 和 iOS 同组同层级的按钮及菜单触发器共用主题、底色或
 从 0.25.0 起，SwiftUI 菜单继续使用 `EMenu` 或 `.eContextMenu`。AppKit 响应者必须返回原生菜单，或需要保留已有系统菜单项时，使用 `EAppKitMenu.make` 构造菜单。调用方负责已本地化标题、动作 target 和呈现位置，并持有 target 直到菜单关闭。
 
 macOS 0.41.0 起，反馈渠道使用 `EFeedbackContacts`。原 `EFeedbackContact(systemImage:)` 迁移到 `image: EDesignCore.EImage(systemName: name)`，品牌图片用 `EDesignCore.EImage("Asset")` 加载应用资源。固定链接用 `.open`，需要点击时读取业务上下文才用 `.openOnDemand`，返回 URL 或 nil，宿主不自行打开。复制成功回调用 `onCopy`，系统接受打开后调用 `onOpen`。
-自定义分享入口用 `EPreparedExportFile.prepare(_:fileName:)`，同名数据隔离存放。服务读取结束、失败或取消后调用 `cleanUp()`，借用文件由原持有方管理。标准分享与另存继续用 `EFileActions`。
+自定义分享入口用 `EPreparedExportFile.prepare(_:fileName:)`，同名数据隔离存放。服务读取结束、失败或取消后调用 `cleanUp()`，借用文件由原持有方管理。标准分享与另存继续用 `EFileActions(fileName:load:)`。
+
+macOS 诊断分享（当前源码，未发布）将 `EFileActions.logs(fileNamePrefix:)` 迁移为 `EFileActions.logs(appName:)`，传入实际应用名称。启动时用 `EAppLog.bootstrap(config:)` 配置应用独立日志目录。此入口仅显示一个原生分享按钮，ZIP 包含应用日志和 `diagnostics.json`，记录应用名称、版本、构建号、macOS 版本、硬件型号、芯片、总内存。接入已发布版本前先核对对应标签的接口。
 
 从 0.26.0 起，`EHelpCenter` 的 HTTP 和 HTTPS 文档链接通过系统浏览器打开，FAQ 正文继续在帮助页展开。
 
 0.40.0 起，双端 `ETabView` 内的系统标签项通过 `ETab` 声明。
 
-应用诊断日志使用 `EAppLog` 与 `ELogExport`。0.40.0 起，独立的原文日志使用 `ESharedCore` 的 `ERotatingTextFile`，调用方创建专用目录并串行访问同一文件，负责归档读取与清理。禁止混放用户文件，文件名加任意扩展名都会被当作归档轮转或删除。
+应用日志使用 `EAppLog`，底层导出使用 `ELogExport`。macOS 诊断分享直接接入上述 `EFileActions.logs(appName:)`。0.40.0 起，独立的原文日志使用 `ESharedCore` 的 `ERotatingTextFile`，调用方创建专用目录并串行访问同一文件，负责归档读取与清理。禁止混放用户文件，文件名加任意扩展名都会被当作归档轮转或删除。
 
 应用页面通过 `E` 组件和 `e` 修饰器构建 UI。要求覆盖文本、图片、布局容器、导航、列表、标签页、工具栏、菜单、弹窗、文件选择和进度指示等系统 UI，也覆盖按钮、输入、选择和反馈等交互控件。
 

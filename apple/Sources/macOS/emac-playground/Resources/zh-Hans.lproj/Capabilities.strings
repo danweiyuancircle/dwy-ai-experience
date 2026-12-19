@@ -45,7 +45,7 @@
 "always" = "始终";
 "unknown" = "未知";
 "unsupported" = "不支持";
-"Write one diagnostic entry, then save or share this app’s log archive." = "写入一条诊断记录后，可保存或分享当前应用的日志归档。";
+"Write one diagnostic entry, then share the app logs and system information." = "写入一条诊断记录后，分享应用日志和系统信息。";
 "Write diagnostic entry" = "写入诊断记录";
 "Initialize the app logger at startup to enable diagnostic logs." = "宿主在启动时初始化日志后，即可写入和导出诊断记录。";
 "Diagnostic entry submitted" = "已提交诊断记录";

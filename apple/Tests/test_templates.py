@@ -66,7 +66,14 @@ class TemplateSmokeTests(unittest.TestCase):
                     self.assertIn(".background(controlTheme.colors.background)", home)
                     self.assertIn(".font(controlTheme.typography.pageTitle)", home)
                     self.assertIn(".eBusinessPreferences(preferences)", (root / "App/MigrationAppApp.swift").read_text())
-                    self.assertIn("EBusinessStandardSettings(", (root / "Features/Settings/SettingsView.swift").read_text())
+                    settings = (root / "Features/Settings/SettingsView.swift").read_text()
+                    self.assertIn("EBusinessStandardSettings(", settings)
+                    self.assertEqual(settings.count('EFileActions.logs(appName: "MigrationApp")'), 1)
+                    self.assertIn('ESettingsRow(Text(verbatim: loc("settings_export_diagnostics"))', settings)
+                    self.assertNotIn("ELogExport", settings)
+                    self.assertNotIn("NSSharingServicePicker", settings)
+                    self.assertNotIn("settings_export_logs", (root / "Resources/Localizable.xcstrings").read_text())
+                    self.assertIn("EAppLog.bootstrap(", (root / "App/MigrationAppApp.swift").read_text())
                     with (root / "App/Info.plist").open("rb") as stream:
                         self.assertEqual(plistlib.load(stream)["LSMinimumSystemVersion"], "26.0")
                 else:

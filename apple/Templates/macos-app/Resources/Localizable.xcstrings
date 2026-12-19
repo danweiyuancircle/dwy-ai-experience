@@ -81,50 +81,18 @@
         }
       }
     },
-    "settings_export_logs": {
+    "settings_export_diagnostics": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Export Logs"
+            "value": "Export Diagnostics"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "导出日志"
-          }
-        }
-      }
-    },
-    "settings_export_logs_footer": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Local logs rotate by size. Export packs active and archived files."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "日志在本地按大小循环写入。导出会打包当前文件与归档。"
-          }
-        }
-      }
-    },
-    "settings_export_logs_failed": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Export Failed"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "导出失败"
+            "value": "导出诊断"
           }
         }
       }

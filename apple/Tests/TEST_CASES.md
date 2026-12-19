@@ -21,7 +21,7 @@ Mac 模板固定消费当前版本的 `EMacUI`。设置回归覆盖标准分类�
 | 用例 | 实际边界 |
 | --- | --- |
 | `test_ios_template_uses_four_layers` | 真实生成 ios 与单一产品核心包；确认版本、平台产品、根主题、目录替换和 UI 产品使用，不生成 macos 或空 Foundation。 |
-| `test_macos_template_uses_four_layers` | 真实生成 macos 与产品核心；核对 macOS 26、arm64、产品链接与主题，不生成 ios。 |
+| `test_macos_template_uses_four_layers` | 真实生成 macos 与产品核心；核对 macOS 26、arm64、产品链接与主题，不生成 ios。确认启动时初始化日志，设置页只接入一次 `EFileActions.logs(appName:)`，不保留手写导出、分享选择器或旧文案。 |
 | `test_apple_template_shares_one_business_core` | 双端同时生成并引用同一产品核心；独立 Bundle Identifier，保留四层职责，不复制业务核心。 |
 | `test_repository_root_override_locates_templates` | 显式传统一仓库根给 `--skeleton`，应找到 `apple/Templates`。 |
 | `test_add_platform_preserves_existing_sources_and_version` | 从单端追加另一端，保留旧端源码和核心清单；新端沿用已有基础库版本，不覆盖已存在目标。 |
@@ -119,6 +119,10 @@ macOS 统一目录测试覆盖工作区、指南、各能力入口解析，能�
 ## macOS 业务 UI
 
 `swift test --filter EMacUITests` 覆盖设置分类和 AppKit 宿主布局、字号持久化与主题覆盖、购买待批准和取消、恢复后单次回调、过期弹框结果隔离、帮助链接与分享文件边界、日志初始化与临时文件清理、快捷键冲突与注册失败保留原设置、评分冷却和同步状态。使用 `swift run MacBusinessGallery` 预览全部接入点。
+
+`SupportTests.testDiagnosticShareIncludesOnlyProjectLogsAndEnvironment` 解压 ZIP，验证当前日志、轮转日志及诊断字段，排除其他日志和符号链接，检查空日志报错、原目录隔离与临时文件清理。
+
+macOS 诊断分享手动验收。启动 `MacBusinessGallery`，确认通用文件仍有分享和另存为，日志区只有一个原生分享按钮。取消系统分享后应能再次打开。将诊断 ZIP 分享到测试目标并解压，核对当前应用日志和 `diagnostics.json` 中的应用名称、版本、构建号、macOS 版本、硬件型号、芯片及总内存。
 
 `BusinessSettingsRowsTests` 验证信息、开关、菜单、导航四种设置行铺满给定宽度且高度合理，`EBusinessSettingsGroup` 只在行与行之间加分隔线，条件行不显示时不留下多余分隔线。
 

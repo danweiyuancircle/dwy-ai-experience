@@ -50,9 +50,14 @@ let developer = EBusinessDeveloperSettings(unlockAll: Bindable(purchases).debugU
 <td>在应用内显示 FAQ，文档链接交给系统浏览器。支持打开邮件及复制联系信息。作为 sheet 展示时传入 <code>onClose</code></td>
 </tr>
 <tr>
-<td>文件保存、分享及日志</td>
-<td><code>EFileActions</code>、<code>EFileActions.logs(fileNamePrefix:)</code></td>
-<td>文件、生成数据，或日志文件名前缀。启用日志导出前初始化 App 自己的 ESharedCore 目录。已存在的文件由 App 持有访问权直到操作结束</td>
+<td>文件分享与另存为</td>
+<td><code>EFileActions(fileName:load:)</code></td>
+<td>提供文件名和数据加载闭包。已有文件由应用持有访问权直到操作结束</td>
+</tr>
+<tr>
+<td>诊断分享</td>
+<td><code>EFileActions.logs(appName:)</code></td>
+<td>传入应用名称，只显示一个原生分享按钮。启动时用 <code>EAppLog.bootstrap(config:)</code> 配置应用独立日志目录</td>
 </tr>
 <tr>
 <td>快捷键</td>
@@ -71,6 +76,9 @@ let developer = EBusinessDeveloperSettings(unlockAll: Bindable(purchases).debugU
 </tr>
 </tbody>
 </table>
+<h2 id="诊断分享未发布">诊断分享（未发布）</h2>
+<p>破坏性变更。将 <code>EFileActions.logs(fileNamePrefix:)</code> 改为 <code>EFileActions.logs(appName: &quot;MacBusinessGallery&quot;)</code>，传入实际应用名称。诊断入口移除了独立的“另存为”按钮，通用文件操作不变。</p>
+<p>分享的 ZIP 包含当前应用日志和 <code>diagnostics.json</code>。诊断信息包括应用名称、版本、构建号、macOS 版本、硬件型号、芯片和总内存。应用应使用专属日志目录，避免将用户文件混入归档。由用户在系统分享面板选择目标或取消。</p>
 <h2 id="应用自定义">应用自定义</h2>
 <p><code>EMacGlobalHotkey</code> 提供系统级热键注册。调用方传入 macOS 虚拟键码与 <code>NSEvent.ModifierFlags</code>，并在应用级状态持有返回的实例。注册失败会抛错，松键时在主线程调用动作。禁用或改绑前显式调用 <code>invalidate()</code>，确保旧组合立即释放。需要跟随连接、前后台或功能开关时，由宿主根据状态建立或释放注册。注册使用系统热键接口，无需监听所有按键或申请辅助功能权限。</p>
 <p><code>EBusinessShortcutStore</code> 的全局设置仍通过 <code>applyGlobal</code> 接入。其设置按字符保存，<code>EMacGlobalHotkey</code> 接收物理键码，宿主应采用与其录入方式一致的转换。只需要固定组合时可直接使用 <code>EMacGlobalHotkey</code>。<code>MacBusinessGallery</code> 提供显式启停示例，并用热键调前主窗。</p>

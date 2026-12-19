@@ -115,7 +115,7 @@ private struct BusinessGalleryHome: View {
                 }
                 Divider()
                 ESettingsRow(Text("Diagnostics")) {
-                    EFileActions.logs(fileNamePrefix: "MacBusinessGallery")
+                    EFileActions.logs(appName: "MacBusinessGallery")
                 }
                 Divider()
                 ESettingsRow(Text("Form Sheet and Shortcut")) {

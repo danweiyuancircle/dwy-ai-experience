@@ -181,7 +181,7 @@ private struct ELogCapability: View {
     @State private var result: LocalizedStringKey?
 
     var body: some View {
-        capText("Write one diagnostic entry, then save or share this app’s log archive.")
+        capText("Write one diagnostic entry, then share the app logs and system information.")
         if EAppLog.currentConfig != nil {
             EButton(action: {
                 EAppLog.info("EMacUI Playground diagnostic")
@@ -189,7 +189,7 @@ private struct ELogCapability: View {
                 result = "Diagnostic entry submitted"
             }) { capText("Write diagnostic entry") }
             if let result { capText(result) }
-            EFileActions.logs(fileNamePrefix: "EMacUI-Playground")
+            EFileActions.logs(appName: "EMacUI Playground")
         } else {
             capText("Initialize the app logger at startup to enable diagnostic logs.")
         }
