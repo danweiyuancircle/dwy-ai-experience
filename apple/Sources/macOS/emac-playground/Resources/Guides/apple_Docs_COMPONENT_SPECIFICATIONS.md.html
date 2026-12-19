@@ -135,6 +135,22 @@
 <p><strong>剪贴板</strong>：macOS 的 <code>EPasteboard.copy(_:to:)</code> 默认清空并写入系统剪贴板，返回写入是否成功。iOS 的 <code>EPasteboard.copy(_:)</code> 保留原签名。<code>ECopyButton</code> 成功后原位显示对勾并自动复位、向 VoiceOver 播报确认文案，iOS 还触发系统成功触感。macOS 可通过 <code>onFailure</code> 处理失败。需要页面级成功提示时用 <code>EPasteboard</code> 自行组合，不两处同时反馈。</p>
 <p><strong>分享</strong>：macOS <code>EShareLink</code> 和 iOS <code>EShareButton</code> 直接使用系统 <code>ShareLink</code>，系统提供隔空投送、邮件、已安装的分享扩展和 iOS 的“存储到文件”。外观与同层级 <code>EButton</code> 一致。内容生成成本高时传 <code>ESharedFile</code>，只在用户选择目标后生成；生成失败由系统终止分享。Mac 需要“保存到…”单独入口时用 <code>EMacUI.EFileActions</code>。不写死第三方分享按钮，不接 SDK。</p>
 <p><strong>验收</strong>：复制后粘贴内容正确、确认态自动恢复、VoiceOver 播报；分享面板正常弹出、取消后可再次分享、延迟内容只在选目标后生成。</p>
+<h2 id="11b-意见反馈">11b. 意见反馈</h2>
+<p>macOS 和 iOS 均使用 <code>EFeedbackCenter(contacts:)</code>。空数组隐藏入口。点击入口后，macOS 与 iPad 显示 popover，iPhone 显示 sheet。每个渠道占一行，按数组顺序显示，点击整行执行对应动作。</p>
+<pre><code class="language-swift">EFeedbackCenter(contacts: [
+    .email(&quot;help@example.com&quot;),
+    .qqGroup(&quot;123456789&quot;),
+    .qq(&quot;123&quot;),
+    .wechat(&quot;AppSupport&quot;)
+])
+</code></pre>
+<ul>
+<li>邮件预填应用名称和版本，用户在邮件客户端确认发送，不自动附加日志。</li>
+<li>QQ 群、QQ 和微信复制对应号码或账号。Discord、Telegram 和 GitHub 分别用 <code>.discord(url)</code>、<code>.telegram(url)</code>、<code>.github(url)</code>，传入应用提供的目标 URL。</li>
+<li>预设默认 ID 为 <code>feedback.email</code>、<code>feedback.discord</code>、<code>feedback.qqGroup</code>、<code>feedback.qq</code>、<code>feedback.wechat</code>、<code>feedback.telegram</code>、<code>feedback.github</code>。同一渠道配置多个目标时，为每项传入不同的 <code>id:</code>。</li>
+<li>自定义行使用 <code>EFeedbackContact(id:title:detail:action:image:accessibilityLabel:accessibilityHint:)</code>，为每一行提供唯一 ID。邮件用 <code>.email(address)</code>，固定目标用 <code>.open(url)</code>，复制用 <code>.copy(text)</code>。需要点击后再异步获取链接时用 <code>.openOnDemand</code>，返回 URL 交由组件打开，返回 nil 则不打开。</li>
+<li>自定义入口可写 <code>EFeedbackCenter(contacts: contacts) { Text(&quot;联系我们&quot;) }</code>。尾闭包只提供标签，避免嵌套按钮。</li>
+</ul>
 <h2 id="12-首批交付检查表">12. 首批交付检查表</h2>
 <table>
 <thead>

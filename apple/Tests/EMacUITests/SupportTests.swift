@@ -7,9 +7,23 @@ import SwiftUI
 
 final class SupportTests: XCTestCase {
     @MainActor
-    func testFeedbackContactUsesHostImage() {
-        let contact = EFeedbackContact(id: "chat", title: Text("Chat"), action: .copy("123"), image: Image("Chat"))
-        XCTAssertNotNil(contact.image)
+    func testFeedbackSettingsShowOneRowOnlyWhenConfigured() throws {
+        let contacts: [EFeedbackContact] = [
+            .email("help@example.com"), .discord(try XCTUnwrap(URL(string: "https://discord.gg/example"))),
+            .qqGroup("123456789"), .wechat("AppSupport"),
+            EFeedbackContact(id: "chat", title: Text("Chat"), action: .copy("123"), image: Image("Chat"))
+        ]
+        let privacy = EBusinessSettingsAction(Text("Privacy")) { XCTFail("Unexpected navigation") }
+        func height(_ contacts: [EFeedbackContact]) -> CGFloat {
+            NSHostingView(rootView: EBusinessHelpSettings(contacts: contacts, privacy: privacy)
+                .frame(width: 480)).fittingSize.height
+        }
+        let single = height([contacts[0]])
+        XCTAssertGreaterThan(single, height([]))
+        XCTAssertEqual(height([.email("")]), height([]), accuracy: 1)
+        XCTAssertEqual(height(contacts), single, accuracy: 1)
+        let center = EHelpCenter(title: Text("Help"), contacts: contacts)
+        XCTAssertGreaterThan(NSHostingView(rootView: center.frame(width: 480)).fittingSize.height, 0)
     }
 
     func testConcurrentExportsKeepTheirNamesAndSeparateData() throws {
@@ -25,14 +39,13 @@ final class SupportTests: XCTestCase {
         XCTAssertEqual(try Data(contentsOf: second.url), Data([2]))
     }
 
-    func testHelpDocumentAndContactUseSeparateURLPolicies() throws {
+    func testHelpDocumentAllowsOnlyWebURLs() throws {
         let web = try XCTUnwrap(URL(string: "https://example.com/help"))
         let email = try XCTUnwrap(URL(string: "mailto:help@example.com"))
         let script = try XCTUnwrap(URL(string: "javascript:example()"))
         XCTAssertTrue(SupportLink.canOpenDocument(web))
-        XCTAssertTrue(SupportLink.canOpen(email))
         XCTAssertFalse(SupportLink.canOpenDocument(email))
-        XCTAssertFalse(SupportLink.canOpen(script))
+        XCTAssertFalse(SupportLink.canOpenDocument(script))
         XCTAssertFalse(SupportLink.canOpenDocument(URL(fileURLWithPath: "/example")))
     }
 

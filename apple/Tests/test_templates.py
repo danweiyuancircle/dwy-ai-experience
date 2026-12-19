@@ -58,6 +58,11 @@ class TemplateSmokeTests(unittest.TestCase):
                 self.assertTrue((root / "MigrationAppTests/SmokeTests.swift").is_file())
                 bundle = "com.example.migration" + (f".{current}" if platform == "apple" else "")
                 self.assertIn(f"PRODUCT_BUNDLE_IDENTIFIER: {bundle}\n", project)
+                settings = (root / "Features/Settings/SettingsView.swift").read_text()
+                self.assertIn("contacts: [.email(AppConfig.feedbackEmail)]", settings)
+                self.assertNotIn("sendFeedback", settings)
+                self.assertNotIn("feedback_mail_", (root / "Resources/Localizable.xcstrings").read_text())
+                self.assertNotIn("feedbackMailtoURL", (core / "Sources/BizFoundation/AppConfig.swift").read_text())
                 if current == "macos":
                     self.assertEqual(project.count("ARCHS: arm64"), 2)
                     self.assertIn('MACOSX_DEPLOYMENT_TARGET: "26.0"', project)
@@ -66,7 +71,6 @@ class TemplateSmokeTests(unittest.TestCase):
                     self.assertIn(".background(controlTheme.colors.background)", home)
                     self.assertIn(".font(controlTheme.typography.pageTitle)", home)
                     self.assertIn(".eBusinessPreferences(preferences)", (root / "App/MigrationAppApp.swift").read_text())
-                    settings = (root / "Features/Settings/SettingsView.swift").read_text()
                     self.assertIn("EBusinessStandardSettings(", settings)
                     self.assertEqual(settings.count('EFileActions.logs(appName: "MigrationApp")'), 1)
                     self.assertIn('ESettingsRow(Text(verbatim: loc("settings_export_diagnostics"))', settings)
@@ -78,7 +82,7 @@ class TemplateSmokeTests(unittest.TestCase):
                         self.assertEqual(plistlib.load(stream)["LSMinimumSystemVersion"], "26.0")
                 else:
                     self.assertIn('IPHONEOS_DEPLOYMENT_TARGET: "26.0"', project)
-                    settings = (root / "Features/Settings/SettingsView.swift").read_text()
+                    self.assertIn("EFeedbackCenter(", settings)
                     self.assertIn("ELanguagePickerView()", settings)
                     self.assertIn("EButton(", settings)
                     self.assertIn("ESwitch(", settings)

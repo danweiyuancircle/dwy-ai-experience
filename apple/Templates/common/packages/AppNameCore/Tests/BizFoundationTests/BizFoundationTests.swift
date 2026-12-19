@@ -23,16 +23,4 @@ final class BizFoundationTests: XCTestCase {
         XCTAssertEqual(AppConfig.privacyURL(localeIdentifier: "zh-Hans"), AppConfig.privacyURLZh)
         XCTAssertEqual(AppConfig.privacyURL(localeIdentifier: "en"), AppConfig.privacyURLEn)
     }
-
-    func testFeedbackMailtoEncodesSubjectAndTargetsInbox() {
-        let url = AppConfig.feedbackMailtoURL(
-            subject: "EasyJPG 意见反馈",
-            body: "\n\n---\nEasyJPG 1.0 (1)\n"
-        )
-        XCTAssertNotNil(url)
-        XCTAssertEqual(url?.scheme, "mailto")
-        XCTAssertTrue(url?.absoluteString.hasPrefix("mailto:tianxiake1994@gmail.com") == true)
-        XCTAssertTrue(url?.absoluteString.contains("subject=") == true)
-        XCTAssertTrue(url?.absoluteString.contains("%") == true)
-    }
 }

@@ -13,7 +13,6 @@
 "Frequently asked questions" = "常见问题";
 "How do I open settings?" = "如何打开设置？";
 "Use the toolbar gear or press Command–Comma." = "点击工具栏齿轮，或按 ⌘,。";
-"Copy library name" = "复制组件库名称";
 "Connect a sync coordinator and a remote endpoint to enable synchronization." = "接入同步协调器并配置服务端后可启用同步。";
 "Save or share a UTF-8 sample file using the system panel." = "通过系统面板保存或分享 UTF-8 示例文件。";
 "Signing in requires a configured authentication backend. This local check sends no data." = "登录需要配置认证后端。这里仅在本机检查邮箱格式。";

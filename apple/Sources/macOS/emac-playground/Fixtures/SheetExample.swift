@@ -2,8 +2,15 @@
 import SwiftUI
 import EMacUI
 
-/// 两个无外部副作用的原生模态示例，关闭和提交由宿主控制。
+/// 关闭和提交由宿主控制。反馈示例可打开外部应用或复制内容，接入时替换示例渠道。
 struct SheetExample: View {
+    static var exampleContacts: [EFeedbackContact] {
+        [
+            .email("help@example.com"), .discord(URL(string: "https://discord.com")!),
+            .qqGroup("123456789"), .wechat("AppSupport")
+        ]
+    }
+
     @Environment(\.eControlTheme) private var theme
     private let bundle: Bundle
     @State private var draft: NameDraft?
@@ -89,7 +96,7 @@ struct SheetExample: View {
             help: {
                 EBusinessHelpSettings(
                     help: previewAction("Help", in: .helpFeedback),
-                    feedback: previewAction("Feedback", in: .helpFeedback),
+                    contacts: Self.exampleContacts,
                     privacy: previewAction("Privacy Policy", in: .helpFeedback)
                 )
                 actionResult(in: .helpFeedback)

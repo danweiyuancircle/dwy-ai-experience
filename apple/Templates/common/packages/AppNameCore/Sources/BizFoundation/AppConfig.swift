@@ -30,18 +30,6 @@ public enum AppConfig: Sendable {
         return privacyURLEn
     }
 
-    /// 意见反馈收件箱。点设置会 `mailto:` 拉起系统邮箱。
+    /// 反馈中心使用的收件地址，投递前请替换成产品邮箱。
     public static let feedbackEmail = "tianxiake1994@gmail.com"
-
-    /// 预填主题和正文的 mailto。用 URLComponents 编码，避免空格 / 中文把链接拆坏。
-    public static func feedbackMailtoURL(subject: String, body: String) -> URL? {
-        var components = URLComponents()
-        components.scheme = "mailto"
-        components.path = feedbackEmail
-        components.queryItems = [
-            URLQueryItem(name: "subject", value: subject),
-            URLQueryItem(name: "body", value: body),
-        ]
-        return components.url
-    }
 }

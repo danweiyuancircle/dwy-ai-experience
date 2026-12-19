@@ -423,6 +423,20 @@ final class IOSControlTests: XCTestCase {
         }
     }
 
+    func testFeedbackCenterOnlyShowsConfiguredContacts() {
+        let size = CGSize(width: 320, height: 200)
+        let empty = EFeedbackCenter(contacts: []) { Text("Contact us") }
+        XCTAssertEqual(UIHostingController(rootView: empty).sizeThatFits(in: size).height, 0)
+        let contacts: [EFeedbackContact] = [
+            .email("help@example.com"), .discord(URL(string: "https://discord.com")!),
+            .qqGroup("123456789"), .wechat("AppSupport")
+        ]
+        let standard = EFeedbackCenter(contacts: contacts)
+        let custom = EFeedbackCenter(contacts: contacts) { Text("Contact us") }
+        XCTAssertGreaterThan(UIHostingController(rootView: standard).sizeThatFits(in: size).height, 0)
+        XCTAssertGreaterThan(UIHostingController(rootView: custom).sizeThatFits(in: size).height, 0)
+    }
+
     func testPasteboardCopyAndSystemActionsBuild() {
         // 读取 string 会触发系统“允许粘贴”提示；只用不弹窗的 hasStrings 确认写入。
         EPasteboard.copy("192.168.1.2")

@@ -122,6 +122,8 @@ macOS 统一目录测试覆盖工作区、指南、各能力入口解析，能�
 
 `SupportTests.testDiagnosticShareIncludesOnlyProjectLogsAndEnvironment` 解压 ZIP，验证当前日志、轮转日志及诊断字段，排除其他日志和符号链接，检查空日志报错、原目录隔离与临时文件清理。
 
+`SupportTests.testFeedbackSettingsShowOneRowOnlyWhenConfigured` 检查空配置隐藏入口，单渠道与多渠道占用同一行高度。
+
 macOS 诊断分享手动验收。启动 `MacBusinessGallery`，确认通用文件仍有分享和另存为，日志区只有一个原生分享按钮。取消系统分享后应能再次打开。将诊断 ZIP 分享到测试目标并解压，核对当前应用日志和 `diagnostics.json` 中的应用名称、版本、构建号、macOS 版本、硬件型号、芯片及总内存。
 
 `BusinessSettingsRowsTests` 验证信息、开关、菜单、导航四种设置行铺满给定宽度且高度合理，`EBusinessSettingsGroup` 只在行与行之间加分隔线，条件行不显示时不留下多余分隔线。
@@ -129,6 +131,14 @@ macOS 诊断分享手动验收。启动 `MacBusinessGallery`，确认通用文�
 `StoreKitPurchaseEntitlementTests` 检查买断、续订到期、宽限期、撤销和升级的权益判断。真实商品和账号的端到端验证由消费 App 在沙盒及目标系统完成。
 
 修改示例后运行 `python3 apple/Sources/macOS/emac-playground/Scripts/sync-examples.py --check`。测试不连接设备、不写应用偏好；离屏宿主与回调测试不能替代真实 IME、VoiceOver、下拉鼠标和屏幕边缘验收。
+
+## 双端意见反馈
+
+- `FeedbackContactTests` 验证预设顺序和动作、自定义图片、邮件参数编码与收件人注入拦截、链接检查和复制目标。
+- `IOSControlTests.testFeedbackCenterOnlyShowsConfiguredContacts` 验证空配置、默认和自定义标签。macOS 行高检查见 `SupportTests`。
+- `IOSControlsUITests.testFeedbackChannelsAndCopyDismissal` 检查四个渠道的顺序、操作提示、整行复制关闭和再次打开。
+- 两端模板测试检查 `.email(AppConfig.feedbackEmail)` 接入，移除模板自建邮件链接、发送函数和旧文案。
+- 手动验收时，空数组应隐藏入口。配置多渠道后，分别在 Mac、iPad 检查 popover，在 iPhone 检查 sheet。核对显示顺序、一行一个动作、默认和自定义入口。复制后粘贴检查号码，打开链接核对目标，异步返回 nil 时不跳转。邮件检查应用名、版本和无日志附件，取消后仍能再次打开。macOS 设置和帮助页应使用相同渠道。
 
 ## 邮箱密码组件
 

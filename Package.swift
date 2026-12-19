@@ -49,7 +49,8 @@ let package = Package(
         .target(
             name: "EDesignCore",
             dependencies: ["ESharedCore"],
-            path: "apple/Sources/Shared/edesign-core"
+            path: "apple/Sources/Shared/edesign-core",
+            resources: [.process("Resources")]
         ),
         .target(
             name: "EMacCore",

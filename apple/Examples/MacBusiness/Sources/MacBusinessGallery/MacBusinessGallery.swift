@@ -152,7 +152,8 @@ private struct BusinessGalleryHome: View {
                                  summary: Text("Appearance and shortcut settings are saved locally. Account and purchases are simulated.")),
                 ],
                 contacts: [
-                    EFeedbackContact(id: "reference", title: Text("Copy Example Reference"), action: .copy("gallery-example")),
+                    .email("help@example.com"), .discord(URL(string: "https://discord.com")!),
+                    .qqGroup("123456789"), .wechat("AppSupport")
                 ],
                 onClose: { showHelp = false }
             )

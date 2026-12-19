@@ -69,6 +69,17 @@ extension IOSPlaygroundComponent {
                 constraints: [
                     t("Use EPasteboard.copy directly when the page shows its own toast.", "页面自己显示轻提示时直接用 EPasteboard.copy。"),
                 ])
+        case .feedbackCenter:
+            IOSPlaygroundDocumentation(
+                summary: t("Let people choose how to contact support.", "让用户选择反馈渠道。"),
+                capabilities: [
+                    t("Email includes the app name and version.", "邮件自动附带应用名和版本。"),
+                    t("Offer Discord, QQ groups and WeChat alongside email.", "还可配置 Discord、QQ 群和微信。"),
+                    t("Use the default button or provide a custom label.", "可使用默认按钮或自定义标签。"),
+                ],
+                constraints: [
+                    t("An empty contact list hides the entry.", "渠道列表为空时隐藏入口。"),
+                ])
         case .shareButton:
             IOSPlaygroundDocumentation(
                 summary: t("Open the system share sheet for a link, file or generated content.", "为链接、文件或生成的内容打开系统分享面板。"),

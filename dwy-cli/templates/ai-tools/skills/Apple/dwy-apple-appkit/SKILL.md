@@ -75,10 +75,12 @@ macOS 和 iOS 同组同层级的按钮及菜单触发器共用主题、底色或
 
 从 0.25.0 起，SwiftUI 菜单继续使用 `EMenu` 或 `.eContextMenu`。AppKit 响应者必须返回原生菜单，或需要保留已有系统菜单项时，使用 `EAppKitMenu.make` 构造菜单。调用方负责已本地化标题、动作 target 和呈现位置，并持有 target 直到菜单关闭。
 
-macOS 0.41.0 起，反馈渠道使用 `EFeedbackContacts`。原 `EFeedbackContact(systemImage:)` 迁移到 `image: EDesignCore.EImage(systemName: name)`，品牌图片用 `EDesignCore.EImage("Asset")` 加载应用资源。固定链接用 `.open`，需要点击时读取业务上下文才用 `.openOnDemand`，返回 URL 或 nil，宿主不自行打开。复制成功回调用 `onCopy`，系统接受打开后调用 `onOpen`。
+双端意见反馈（0.43.0 起）统一使用 `EFeedbackCenter(contacts:)`。从 macOS 0.41.0 的 `EFeedbackContacts` 迁移时，`EBusinessHelpSettings` 移除 `feedback`、`showFeedback`、`feedbackOptions`，与 `EHelpCenter` 共用 `contacts: [EFeedbackContact] = []`。空数组隐藏入口，非空按顺序每行一个动作。macOS 和 iPad 使用 popover，iPhone 使用 sheet。自定义入口时尾闭包只提供标签，不嵌套按钮。
+
+优先用 `.email("help@example.com")`、`.discord(url)`、`.qqGroup("123456789")`、`.qq("123")`、`.wechat("AppSupport")`、`.telegram(url)`、`.github(url)`。邮件预填应用名和版本，不自动附日志。重复使用同一预设时用 `id:` 区分目标。自定义 `EFeedbackContact` 传唯一 ID，图标用 `image: EDesignCore.EImage(systemName: name)` 或应用资源 `EDesignCore.EImage("Asset")`。邮件用 `.email(address)`，固定链接用 `.open(url)`，复制用 `.copy(text)`，点击后异步解析链接用 `.openOnDemand`，返回 URL 或 nil，宿主不重复打开。
 自定义分享入口用 `EPreparedExportFile.prepare(_:fileName:)`，同名数据隔离存放。服务读取结束、失败或取消后调用 `cleanUp()`，借用文件由原持有方管理。标准分享与另存继续用 `EFileActions(fileName:load:)`。
 
-macOS 诊断分享（当前源码，未发布）将 `EFileActions.logs(fileNamePrefix:)` 迁移为 `EFileActions.logs(appName:)`，传入实际应用名称。启动时用 `EAppLog.bootstrap(config:)` 配置应用独立日志目录。此入口仅显示一个原生分享按钮，ZIP 包含应用日志和 `diagnostics.json`，记录应用名称、版本、构建号、macOS 版本、硬件型号、芯片、总内存。接入已发布版本前先核对对应标签的接口。
+macOS 诊断分享（0.43.0 起）将 `EFileActions.logs(fileNamePrefix:)` 迁移为 `EFileActions.logs(appName:)`，传入实际应用名称。启动时用 `EAppLog.bootstrap(config:)` 配置应用独立日志目录。此入口仅显示一个原生分享按钮，ZIP 包含应用日志和 `diagnostics.json`，记录应用名称、版本、构建号、macOS 版本、硬件型号、芯片、总内存。接入已发布版本前先核对对应标签的接口。
 
 从 0.26.0 起，`EHelpCenter` 的 HTTP 和 HTTPS 文档链接通过系统浏览器打开，FAQ 正文继续在帮助页展开。
 

@@ -40,14 +40,18 @@ macOS 弹窗的显式关闭入口使用 `ESheetCloseButton`，与标题同行。
 | --- | --- | --- |
 | 语言、外观、字号 | `EBusinessPreferences`、`EBusinessGeneralSettings` | 支持语言、主题，或绑定既有偏好存储 |
 | 购买、恢复与解锁 | `EPurchaseStore` 配 `ELifetimeStore`、`EStoreKitPurchaseStore` 或自有服务 | 商品 ID、推荐方案、权益要求和解锁后的操作 |
-| 帮助与反馈 | `EHelpCenter` | 在应用内显示 FAQ，文档链接交给系统浏览器。支持打开邮件及复制联系信息。作为 sheet 展示时传入 `onClose` |
+| 帮助与反馈 | `EHelpCenter` | 在应用内显示 FAQ，文档链接交给系统浏览器。传入 `contacts` 后通过 `EFeedbackCenter` 展示渠道。作为 sheet 展示时传入 `onClose` |
 | 文件分享与另存为 | `EFileActions(fileName:load:)` | 提供文件名和数据加载闭包。已有文件由应用持有访问权直到操作结束 |
 | 诊断分享 | `EFileActions.logs(appName:)` | 传入应用名称，只显示一个原生分享按钮。启动时用 `EAppLog.bootstrap(config:)` 配置应用独立日志目录 |
 | 快捷键 | `EBusinessShortcutsView`、`EBusinessShortcutStore` | 动作与默认组合。全局热键交给 App 提供的注册器，应用内动作使用得到的 `KeyboardShortcut` |
 | 评分 | `EBusinessReviewRow`、`EBusinessReviewPrompter` | App Store 评分地址、触发事件、次数和冷却时间 |
 | 登录与同步状态 | `EBusinessAccountView`、`EBusinessSyncView` | `EAuthSessionStore`、登录入口以及 `ESyncCoordinator` 或既有状态快照 |
 
-## 诊断分享（未发布）
+## 反馈入口迁移（0.43.0）
+
+破坏性变更。将 `EFeedbackContacts` 替换为 `EFeedbackCenter(contacts:)`。`EBusinessHelpSettings` 移除 `feedback`、`showFeedback` 和 `feedbackOptions`，改用 `contacts: [EFeedbackContact] = []`。原先关闭反馈的场景传入空数组。`EHelpCenter` 和设置页可以复用同一份渠道配置。预设渠道和自定义动作见 [意见反馈](COMPONENT_SPECIFICATIONS.md#11b-意见反馈)。
+
+## 诊断分享（0.43.0）
 
 破坏性变更。将 `EFileActions.logs(fileNamePrefix:)` 改为 `EFileActions.logs(appName: "MacBusinessGallery")`，传入实际应用名称。诊断入口移除了独立的“另存为”按钮，通用文件操作不变。
 

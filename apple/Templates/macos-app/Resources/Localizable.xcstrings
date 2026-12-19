@@ -560,54 +560,6 @@
           }
         }
       }
-    },
-    "settings_feedback": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Feedback"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "意见反馈"
-          }
-        }
-      }
-    },
-    "feedback_mail_subject": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ Feedback"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ 意见反馈"
-          }
-        }
-      }
-    },
-    "feedback_mail_body": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "\n\n---\n%@ %@\n"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "\n\n---\n%@ %@\n"
-          }
-        }
-      }
     }
   },
   "version": "1.0"

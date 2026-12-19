@@ -199,7 +199,7 @@ Present a short task or custom settings in the current window’s native sheet.
 Keep edits in a draft when Cancel needs to discard them. Set an appropriate frame for a scrollable sheet, as the example does. Choose Show sheet to see the close button in the title bar. The close button, Escape, and Cancel discard the draft. Return saves it. A custom title bar can use `ESheetCloseButton` directly. Use EAlert for short confirmations and EToolWindow for tools that can remain open while work continues.
 
 ## Validation status and known limits
-The preview uses local state. Foreground keyboard, cancel and settings selection should be checked in a native window.
+Draft edits stay in the preview. Selecting a feedback channel can open a mail draft or a link, or copy the displayed contact. Foreground keyboard, cancel and settings selection should be checked in a native window.
 
 # ESheet
 
@@ -222,15 +222,22 @@ Playground Package: 0.11.0
 需要取消编辑时，先把修改留在草稿里。带滚动正文的弹窗可参照示例给出适合内容的尺寸。点击「显示弹窗」后可在标题栏看到关闭按钮。点击关闭、按 Esc 或点击「取消」都会丢弃草稿，按回车会保存。自定义标题栏可以直接使用 `ESheetCloseButton`。简短确认用 EAlert，需要与主窗口并行操作的工具用 EToolWindow。
 
 ## 验证状态与已知限制
-示例只写入本地视图状态。在原生窗口检验键盘、取消和设置分类切换。
+草稿只保存在示例中。选择反馈渠道可打开邮件草稿、跳转链接或复制联系方式。在原生窗口检验键盘、取消和设置分类切换。
 
 ```swift
 #if os(macOS)
 import SwiftUI
 import EMacUI
 
-/// 两个无外部副作用的原生模态示例，关闭和提交由宿主控制。
+/// 关闭和提交由宿主控制。反馈示例可打开外部应用或复制内容，接入时替换示例渠道。
 struct SheetExample: View {
+    static var exampleContacts: [EFeedbackContact] {
+        [
+            .email("help@example.com"), .discord(URL(string: "https://discord.com")!),
+            .qqGroup("123456789"), .wechat("AppSupport")
+        ]
+    }
+
     @Environment(\.eControlTheme) private var theme
     private let bundle: Bundle
     @State private var draft: NameDraft?
@@ -316,7 +323,7 @@ struct SheetExample: View {
             help: {
                 EBusinessHelpSettings(
                     help: previewAction("Help", in: .helpFeedback),
-                    feedback: previewAction("Feedback", in: .helpFeedback),
+                    contacts: Self.exampleContacts,
                     privacy: previewAction("Privacy Policy", in: .helpFeedback)
                 )
                 actionResult(in: .helpFeedback)
@@ -546,7 +553,7 @@ Copy a value to the system pasteboard with in-place confirmation.
 - Pasteboard — previous pasteboard types are cleared so paste targets never read stale rich content.
 
 ## Parameters, state and constraints
-Pass the value, a localized action name and a localized confirmation. Use EPasteboard.copy directly when the page shows its own toast.
+Pass the value, a localized action name and a localized confirmation. Use onFailure to report a failed write. Check the result of EPasteboard.copy when the page shows its own toast.
 
 # ECopyButton
 
@@ -564,7 +571,7 @@ API 起始版本：AppleAppKit 0.18.0
 - 剪贴板 — 先清空旧类型，粘贴方不会读到上一次的富文本。
 
 ## 参数、状态与约束
-传入值、本地化的操作名和确认文案。页面自己显示轻提示时直接用 EPasteboard.copy。
+传入值、本地化的操作名和确认文案。可通过 onFailure 提示写入失败。页面自行提示时检查 EPasteboard.copy 的返回值。
 
 ```swift
 #if os(macOS)

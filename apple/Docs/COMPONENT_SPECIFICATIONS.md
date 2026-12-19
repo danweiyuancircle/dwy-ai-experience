@@ -174,6 +174,25 @@
 
 **验收**：复制后粘贴内容正确、确认态自动恢复、VoiceOver 播报；分享面板正常弹出、取消后可再次分享、延迟内容只在选目标后生成。
 
+## 11b. 意见反馈
+
+macOS 和 iOS 均使用 `EFeedbackCenter(contacts:)`。空数组隐藏入口。点击入口后，macOS 与 iPad 显示 popover，iPhone 显示 sheet。每个渠道占一行，按数组顺序显示，点击整行执行对应动作。
+
+```swift
+EFeedbackCenter(contacts: [
+    .email("help@example.com"),
+    .qqGroup("123456789"),
+    .qq("123"),
+    .wechat("AppSupport")
+])
+```
+
+- 邮件预填应用名称和版本，用户在邮件客户端确认发送，不自动附加日志。
+- QQ 群、QQ 和微信复制对应号码或账号。Discord、Telegram 和 GitHub 分别用 `.discord(url)`、`.telegram(url)`、`.github(url)`，传入应用提供的目标 URL。
+- 预设默认 ID 为 `feedback.email`、`feedback.discord`、`feedback.qqGroup`、`feedback.qq`、`feedback.wechat`、`feedback.telegram`、`feedback.github`。同一渠道配置多个目标时，为每项传入不同的 `id:`。
+- 自定义行使用 `EFeedbackContact(id:title:detail:action:image:accessibilityLabel:accessibilityHint:)`，为每一行提供唯一 ID。邮件用 `.email(address)`，固定目标用 `.open(url)`，复制用 `.copy(text)`。需要点击后再异步获取链接时用 `.openOnDemand`，返回 URL 交由组件打开，返回 nil 则不打开。
+- 自定义入口可写 `EFeedbackCenter(contacts: contacts) { Text("联系我们") }`。尾闭包只提供标签，避免嵌套按钮。
+
 ## 12. 首批交付检查表
 
 | 阶段 | 必需证据 |

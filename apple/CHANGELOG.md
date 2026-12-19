@@ -25,6 +25,23 @@ Apple App Kit（统一公开仓库中的 Apple 产品）版本记录。
 
 ---
 
+## 0.43.0 - 2026-12-19
+
+- EMacUI 和 EIOSUI 统一使用 `EFeedbackCenter(contacts:)`。应用按顺序注入渠道，组件负责写邮件、打开链接、复制和操作反馈。空数组隐藏入口，邮件不自动附带日志。
+- macOS 诊断导出改为单个分享按钮。ZIP 包含应用日志和 `diagnostics.json`，记录应用名称、版本、构建号、系统版本及硬件环境。用户在系统分享面板选择目标或取消。
+
+### 兼容性
+
+- macOS 有破坏性变更。将 `EFeedbackContacts` 替换为 `EFeedbackCenter(contacts:)`，移除旧的 `onCopy` 和 `onOpen` 回调，组件统一处理操作反馈。显式声明 `EBusinessHelpSettings<Extra, Feedback>` 时改为 `EBusinessHelpSettings<Extra>`。将 `EBusinessHelpSettings` 的 `feedback`、`showFeedback`、`feedbackOptions` 改为 `contacts`。诊断分享从 `EFileActions.logs(fileNamePrefix:)` 迁移至 `EFileActions.logs(appName:)`，使用应用专属日志目录。
+- iOS 和 iPadOS 新增反馈组件，原有调用无需修改。iPhone 使用 sheet，iPad 与 macOS 使用 popover。
+- 最低 macOS 26.0（Apple Silicon）、iOS 和 iPadOS 26.0，工具链、外部依赖、权限和持久化格式不变。EDesignCore 新增反馈图标和本地化资源。
+- 使用新反馈或诊断分享的应用升级至 0.43.0，迁移示例见 `apple/Docs/COMPONENT_SPECIFICATIONS.md` 和 `apple/Docs/Mac-Business-Kit.md`。暂不迁移的应用可保留 0.42.0。
+
+Skill 同步检查：已更新 `dwy-cli/templates/ai-tools/skills/Apple/dwy-apple-appkit/SKILL.md`，覆盖反馈配置、按需打开链接和诊断分享迁移。
+Skill 同步检查：dwy-macos 无需更新，平台指南未引用旧反馈与诊断接口，窗口和授权流程未变。
+Skill 同步检查：dwy-ios 无需更新，平台指南未定义反馈入口，应用初始化和权限配置未变。
+Skill 同步检查：dwy-swift 无需更新，未改变工具链、并发接入规则或 SwiftPM 依赖声明方式。
+
 ## 0.42.0 - 2026-12-19
 
 - EMacUI 和 EIOSUI 的标准浅色主题改用冷白配色。macOS 主区为白色，设置侧栏保留系统材质并叠加浅冷灰。iOS 表单采用浅冷灰背景与白色卡片。两端不透明主按钮使用 `#076BE3` 配白字。

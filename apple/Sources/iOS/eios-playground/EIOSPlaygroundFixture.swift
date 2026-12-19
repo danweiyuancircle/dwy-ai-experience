@@ -13,6 +13,7 @@ struct EIOSPlaygroundFixture: View {
         case .keyboardButton: KeyboardButtonExample()
         case .copyAction: CopyButtonExample()
         case .shareButton: ShareButtonExample()
+        case .feedbackCenter: FeedbackCenterExample()
         case .menu: MenuExample()
         case .menuItem: MenuItemExample()
         case .swipeAction: SwipeActionExample()

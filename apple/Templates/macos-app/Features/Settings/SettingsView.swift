@@ -29,7 +29,7 @@ struct SettingsView: View {
             ),
             developer: developer,
             help: EBusinessHelpSettings(
-                feedback: EBusinessSettingsAction(Text(verbatim: loc("settings_feedback")), perform: sendFeedback),
+                contacts: [.email(AppConfig.feedbackEmail)],
                 privacy: EBusinessSettingsAction(Text(verbatim: loc("settings_privacy"))) {
                     if let url = AppConfig.privacyURL(localeIdentifier: localization.locale.identifier) { openURL(url) }
                 },
@@ -68,27 +68,5 @@ struct SettingsView: View {
         defer { isRestoring = false }
         do { try await store.restore() }
         catch { restoreError = error.localizedDescription }
-    }
-
-    private var versionText: String {
-        let info = Bundle.main.infoDictionary
-        let short = info?["CFBundleShortVersionString"] as? String ?? "—"
-        let build = info?["CFBundleVersion"] as? String ?? "—"
-        return "\(short) (\(build))"
-    }
-
-    private var appDisplayName: String {
-        (Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String)
-            ?? (Bundle.main.object(forInfoDictionaryKey: "CFBundleName") as? String)
-            ?? "__APP_NAME__"
-    }
-
-    /// 拉起系统邮箱，主题/正文预填 App 名和版本。没装邮箱时由系统自己提示。
-    private func sendFeedback() {
-        let subject = String(format: loc("feedback_mail_subject"), appDisplayName)
-        let body = String(format: loc("feedback_mail_body"), appDisplayName, versionText)
-        if let url = AppConfig.feedbackMailtoURL(subject: subject, body: body) {
-            openURL(url)
-        }
     }
 }

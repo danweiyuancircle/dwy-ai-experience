@@ -19,4 +19,4 @@ Present a short task or custom settings in the current window’s native sheet.
 Keep edits in a draft when Cancel needs to discard them. Set an appropriate frame for a scrollable sheet, as the example does. Choose Show sheet to see the close button in the title bar. The close button, Escape, and Cancel discard the draft. Return saves it. A custom title bar can use `ESheetCloseButton` directly. Use EAlert for short confirmations and EToolWindow for tools that can remain open while work continues.
 
 ## Validation status and known limits
-The preview uses local state. Foreground keyboard, cancel and settings selection should be checked in a native window.
+Draft edits stay in the preview. Selecting a feedback channel can open a mail draft or a link, or copy the displayed contact. Foreground keyboard, cancel and settings selection should be checked in a native window.

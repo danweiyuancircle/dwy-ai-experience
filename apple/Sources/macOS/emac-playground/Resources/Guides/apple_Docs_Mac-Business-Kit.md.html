@@ -47,7 +47,7 @@ let developer = EBusinessDeveloperSettings(unlockAll: Bindable(purchases).debugU
 <tr>
 <td>帮助与反馈</td>
 <td><code>EHelpCenter</code></td>
-<td>在应用内显示 FAQ，文档链接交给系统浏览器。支持打开邮件及复制联系信息。作为 sheet 展示时传入 <code>onClose</code></td>
+<td>在应用内显示 FAQ，文档链接交给系统浏览器。传入 <code>contacts</code> 后通过 <code>EFeedbackCenter</code> 展示渠道。作为 sheet 展示时传入 <code>onClose</code></td>
 </tr>
 <tr>
 <td>文件分享与另存为</td>
@@ -76,7 +76,9 @@ let developer = EBusinessDeveloperSettings(unlockAll: Bindable(purchases).debugU
 </tr>
 </tbody>
 </table>
-<h2 id="诊断分享未发布">诊断分享（未发布）</h2>
+<h2 id="反馈入口迁移0430">反馈入口迁移（0.43.0）</h2>
+<p>破坏性变更。将 <code>EFeedbackContacts</code> 替换为 <code>EFeedbackCenter(contacts:)</code>。<code>EBusinessHelpSettings</code> 移除 <code>feedback</code>、<code>showFeedback</code> 和 <code>feedbackOptions</code>，改用 <code>contacts: [EFeedbackContact] = []</code>。原先关闭反馈的场景传入空数组。<code>EHelpCenter</code> 和设置页可以复用同一份渠道配置。预设渠道和自定义动作见 <a href="apple_Docs_COMPONENT_SPECIFICATIONS.md.html#11b-%E6%84%8F%E8%A7%81%E5%8F%8D%E9%A6%88">意见反馈</a>。</p>
+<h2 id="诊断分享0430">诊断分享（0.43.0）</h2>
 <p>破坏性变更。将 <code>EFileActions.logs(fileNamePrefix:)</code> 改为 <code>EFileActions.logs(appName: &quot;MacBusinessGallery&quot;)</code>，传入实际应用名称。诊断入口移除了独立的“另存为”按钮，通用文件操作不变。</p>
 <p>分享的 ZIP 包含当前应用日志和 <code>diagnostics.json</code>。诊断信息包括应用名称、版本、构建号、macOS 版本、硬件型号、芯片和总内存。应用应使用专属日志目录，避免将用户文件混入归档。由用户在系统分享面板选择目标或取消。</p>
 <h2 id="应用自定义">应用自定义</h2>

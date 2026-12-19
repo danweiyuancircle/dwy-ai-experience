@@ -23,6 +23,7 @@ public enum IOSPlaygroundComponent: String, CaseIterable, Identifiable, Sendable
     case keyboardButton = "keyboard-button"
     case copyAction = "copy-action"
     case shareButton = "share-button"
+    case feedbackCenter = "feedback-center"
     case menu = "menu"
     case menuItem = "menu-item"
     case swipeAction = "swipe-action"
@@ -56,6 +57,7 @@ public enum IOSPlaygroundComponent: String, CaseIterable, Identifiable, Sendable
         case .keyboardButton: "EKeyboardButton"
         case .copyAction: "ECopyButton"
         case .shareButton: "EShareButton"
+        case .feedbackCenter: "EFeedbackCenter"
         case .menu: "EMenu"
         case .menuItem: "EMenuItem"
         case .swipeAction: "ESwipeAction"
@@ -89,7 +91,7 @@ public enum IOSPlaygroundComponent: String, CaseIterable, Identifiable, Sendable
         case .picker, .toggle: .selection
         case .textField, .field, .form: .input
         case .icon, .card, .settingsRow, .labelValue, .statusBadge, .stateView, .videoPlayer: .content
-        case .toast, .loading, .progress: .feedback
+        case .toast, .loading, .progress, .feedbackCenter: .feedback
         case .alert, .sheet, .popover: .dialogs
         }
     }
@@ -112,6 +114,7 @@ public enum IOSPlaygroundComponent: String, CaseIterable, Identifiable, Sendable
         case .keyboardButton: "键盘按钮"
         case .copyAction: "复制"
         case .shareButton: "分享"
+        case .feedbackCenter: "意见反馈"
         case .menu: "菜单"
         case .menuItem: "菜单项"
         case .swipeAction: "侧滑操作"

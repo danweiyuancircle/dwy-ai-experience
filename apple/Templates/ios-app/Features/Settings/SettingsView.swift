@@ -66,9 +66,7 @@ struct SettingsView: View {
                 } label: {
                     Label(loc("settings_privacy"), systemImage: "hand.raised")
                 }
-                EButton(emphasis: .tertiary) {
-                    sendFeedback()
-                } label: {
+                EFeedbackCenter(contacts: [.email(AppConfig.feedbackEmail)]) {
                     Label(loc("settings_feedback"), systemImage: "envelope")
                 }
                 EButton(emphasis: .tertiary) {
@@ -128,21 +126,6 @@ struct SettingsView: View {
         let short = info?["CFBundleShortVersionString"] as? String ?? "—"
         let build = info?["CFBundleVersion"] as? String ?? "—"
         return "\(short) (\(build))"
-    }
-
-    private var appDisplayName: String {
-        (Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String)
-            ?? (Bundle.main.object(forInfoDictionaryKey: "CFBundleName") as? String)
-            ?? "__APP_NAME__"
-    }
-
-    /// 拉起系统邮箱，主题/正文预填 App 名和版本。没装邮箱时由系统自己提示。
-    private func sendFeedback() {
-        let subject = String(format: loc("feedback_mail_subject"), appDisplayName)
-        let body = String(format: loc("feedback_mail_body"), appDisplayName, versionText)
-        if let url = AppConfig.feedbackMailtoURL(subject: subject, body: body) {
-            openURL(url)
-        }
     }
 
     private func exportLogs() {

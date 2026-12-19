@@ -30,7 +30,7 @@ public struct EBusinessStandardSettings {
     public init(
         preferences: EBusinessPreferences, shortcuts: EBusinessShortcutStore,
         unlock: EBusinessUnlockSettings, developer: EBusinessDeveloperSettings,
-        help: EBusinessHelpSettings<some View, some View>, about: EBusinessAboutSettings,
+        help: EBusinessHelpSettings<some View>, about: EBusinessAboutSettings,
         customSections: [EBusinessSettingsSection] = []
     ) {
         self.init(customSections: customSections, general: { EBusinessGeneralSettings(preferences: preferences) },
@@ -151,33 +151,38 @@ public struct EBusinessUnlockSettings: View {
     }
 }
 
-/// 帮助、项目文档、联系反馈及隐私的统一位置。可选弹出内容始终锚定反馈行。
-public struct EBusinessHelpSettings<Extra: View, Feedback: View>: View {
+/// 帮助、项目文档、联系反馈及隐私的统一位置。未配置渠道时隐藏反馈行。
+public struct EBusinessHelpSettings<Extra: View>: View {
+    @Environment(\.eControlTheme) private var theme
     private let help: EBusinessSettingsAction?
-    private let feedback: EBusinessSettingsAction
+    private let contacts: [EFeedbackContact]
     private let privacy: EBusinessSettingsAction
     private let extra: Extra
-    private let feedbackOptions: () -> Feedback
-    @Binding private var showFeedback: Bool
 
-    public init(help: EBusinessSettingsAction? = nil, feedback: EBusinessSettingsAction, privacy: EBusinessSettingsAction,
-                showFeedback: Binding<Bool> = .constant(false),
-                @ViewBuilder additionalRows: () -> Extra = { EmptyView() },
-                @ViewBuilder feedbackOptions: @escaping () -> Feedback = { EmptyView() }) {
+    /// 反馈渠道按传入顺序展示，额外设置行放在帮助与反馈之间。
+    public init(help: EBusinessSettingsAction? = nil, contacts: [EFeedbackContact] = [], privacy: EBusinessSettingsAction,
+                @ViewBuilder additionalRows: () -> Extra = { EmptyView() }) {
         self.help = help
-        self.feedback = feedback
+        self.contacts = contacts
         self.privacy = privacy
-        _showFeedback = showFeedback
         extra = additionalRows()
-        self.feedbackOptions = feedbackOptions
     }
 
     public var body: some View {
         EBusinessSettingsGroup {
             if let help { help.row("questionmark.circle").accessibilityIdentifier("help.open") }
             extra
-            feedback.row("ellipsis.message.fill").accessibilityIdentifier("feedback.open")
-                .popover(isPresented: $showFeedback, content: feedbackOptions)
+            if contacts.contains(where: \.isConfigured) {
+                EFeedbackCenter(contacts: contacts) {
+                    ESettingsRow(feedbackText("Contact us"), systemImage: "ellipsis.message.fill") {
+                        Image(systemName: "chevron.forward").font(theme.typography.secondary)
+                            .foregroundStyle(theme.colors.secondaryText).accessibilityHidden(true)
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("feedback.open")
+            }
             privacy.row("hand.raised.fill")
         }
     }

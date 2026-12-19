@@ -171,6 +171,12 @@ private struct IOSControlsShowcase: View {
         ECard {
             VStack(alignment: .leading) {
                 Text("Feedback").font(.headline)
+                EFeedbackCenter(contacts: [
+                    .email("help@example.com"),
+                    .discord(URL(string: "https://discord.com")!),
+                    .qqGroup("123456789"),
+                    .wechat("AppSupport")
+                ])
                 ForEach(EStatusTone.allCases, id: \.self) { tone in
                     EStatusBadge(Text(verbatim: tone.rawValue), tone: tone)
                 }

@@ -9,6 +9,28 @@ final class IOSControlsUITests: XCTestCase {
         app.launch()
     }
 
+    func testFeedbackChannelsAndCopyDismissal() {
+        app.terminate()
+        app.launchArguments = ["--feedback-preview", "-AppleLanguages", "(en)"]
+        app.launch()
+        let entry = app.buttons["Contact us"]
+        XCTAssertTrue(entry.waitForExistence(timeout: 5))
+        entry.tap()
+        let rows = ["email", "discord", "qqGroup", "wechat"].map { app.buttons["feedback." + $0] }
+        XCTAssertTrue(rows[0].waitForExistence(timeout: 3))
+        for (row, action) in zip(rows, ["Write email", "Open", "Copy", "Copy"]) {
+            XCTAssertTrue(row.isHittable)
+            XCTAssertTrue(row.label.contains(action))
+        }
+        for (first, second) in zip(rows, rows.dropFirst()) {
+            XCTAssertLessThan(first.frame.midY, second.frame.midY)
+        }
+        rows[2].tap()
+        XCTAssertTrue(rows[2].waitForNonExistence(timeout: 3))
+        entry.tap()
+        XCTAssertTrue(rows[3].waitForExistence(timeout: 3))
+    }
+
     func testTextInputUpdatesVisibleBindingWithoutTrimming() {
         let field = app.textFields["showcase.name"]
         reveal(field)
