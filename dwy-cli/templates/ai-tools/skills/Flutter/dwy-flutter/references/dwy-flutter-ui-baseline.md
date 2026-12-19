@@ -15,11 +15,11 @@
 
 ## Flutter 3.50 UI 基线
 
-Flutter 3.50 的 DWY UI 使用独立 `cupertino_ui`，统一采用 Apple 风格。UI 包与 Flutter SDK 独立选版本，按工作区解析结果核对。
+新项目从 `flutter/README.md` 核对 SDK 与依赖树。Flutter 3.50 的玻璃底座使用 `liquid_glass_widgets`，两端沿用其默认主题。
 
 1. 查 [官方迁移说明](https://docs.flutter.dev/release/breaking-changes/material-ui-and-cupertino-ui)，跟踪源码、测试、示例和第三方依赖使用的公开 UI 类型。直接导入上游包的共享库成员自行声明依赖，使用共享入口的应用依赖 `dwy_design`。
-2. 应用从 `dwy_design` 导入 `CupertinoApp`、`ETheme.create` 和 `GlobalCupertinoLocalizations`。项目令牌通过 `ETheme.withTokens` 装配。配置并验证产品实际支持的语言。
-3. Flutter 核心布局使用核心 Widget。已由 `dwy_design` 导出的 Cupertino 控件沿用官方 API，共用样式和交互使用 DWY 组件。只有实际消费旧 SDK Cupertino Widget 时才核对 `CupertinoUiCompatibilityBridge` 的上下文适用范围。
+2. 启动时等待 `EApp.initialize()`，应用根使用 `EApp`，指定产品支持的语言，默认亮度跟随系统。
+3. 布局使用 Flutter 核心 Widget，页面使用 E 组件。验证新库与 Playground 的依赖树未引入独立 UI 包。上游使用已弃用的 SDK Cupertino 入口，升级时复测主题、国际化和文本选择。
 4. 用共用 Widget 用例验证主题、输入、弹层和导航，再用同一条流程验证 iOS 和 Android 安全区、键盘与返回。公开主题类型变化需同步消费方接入。
 
 ## 升级闭环

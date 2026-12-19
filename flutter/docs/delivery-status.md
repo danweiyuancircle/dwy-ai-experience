@@ -1,5 +1,12 @@
 # Flutter 基础库交付状态
 
+## 2026-12-19 · Flutter Glass 合并
+
+- flutter/packages/edesign 和 flutter/packages/eimage 使用 0.3.0。原 9 个非 UI 包保持不变，全部成员由 flutter/pubspec.yaml 统一解析。旧目录已移除。
+- 运行 bash flutter/verify.sh --offline，静态分析通过，11 个包及示例的 193 项测试通过。设计库 100 项包含 85 个单项挂载用例和 1 个目录对照用例。使用 Flutter 官方 flutter-add-widget-test、dart-run-static-analysis 工作流。
+- flutter/examples/component_gallery 的 Web 构建、中文目录显示、Android 11 模拟器 Debug APK 签名校验与安装启动、iPhone 18 Pro 模拟器安装启动均已验证。macOS 宿主保留，本次未构建。未验证移动真机、商店支付、登录服务及所有玻璃交互的性能。
+- [接入与迁移](design-system.md) · [目录统计](glass-coverage.md)。以下均为历史版本记录。
+
 ## 2026-11-16 · 前一版验证
 
 下表记录迁移 Cupertino 之前的基础库与工具链验证。当前界面基线及旧代码归档见 `flutter/docs/design-system.md`。

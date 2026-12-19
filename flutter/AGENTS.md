@@ -14,18 +14,18 @@
 ## 产品与包边界
 
 - 工作区开发工具链固定 Flutter 3.50.0 stable / 内置 Dart 3.14.0，具体来源、UI 包与验证范围见 `flutter/docs/development-baseline.md`。首次封装的全部包从此基线开始：Dart 下限统一为 3.14，依赖 Flutter 的包下限统一为 3.50；不保留旧版兼容入口、适配层或旧下限。不自动升级到下一补丁或浮动 latest/stable。
-- UI 使用独立 `cupertino_ui`。公开主题使用该包的 `CupertinoThemeData`，基础 Widget 使用 Flutter 核心库。
+- UI 使用 `dwy_design`，由基础库内部封装 `liquid_glass_widgets`。根节点使用 `EApp`，布局使用 Flutter 核心 Widget。
 - 统一移动端基线：iOS 18+，Android 10+（minSdk 29）。targetSdk/compileSdk 分别核实；插件升级不得静默提高最低支持版本。
 - 四层：Assembly、Features、BizFoundation、Foundation；业务包不得依赖 Widget、设计主题和应用路由；Feature 互不引用。
-- iOS 和 Android 共用 Cupertino 控件与 `dwy_design` 主题。共享包只封装通用视觉和交互约定，页面按需直接使用其余官方控件。
-- 默认清爽中性灰白 + 蓝强调色，浅深跟随系统；产品可覆盖品牌、令牌、组件主题。新组件提供 Playground 示例及必要测试。
-- 网络 Dio、日志 logger、偏好 shared_preferences、安全存储 flutter_secure_storage、数据库 Drift/SQLite、相册 photo_manager/image_picker、图片 cached_network_image 是当前用户选定底座；精确版本、传递依赖和原生约束仍须核实。
+- iOS 和 Android 共用 E 组件。上游演示仅从 `package:dwy_design/playground.dart` 导入，不由正式入口导出。
+- 沿用上游主题，浅深跟随系统。导航与浮层使用玻璃，长列表使用实色。新组件补充 Playground、测试和用例表。
+- 网络 Dio、日志 logger、偏好 shared_preferences、安全存储 flutter_secure_storage、数据库 Drift/SQLite、相册 photo_manager/image_picker、图片 `dwy_image` 与 `flutter_cache_manager` 是当前用户选定底座；精确版本、传递依赖和原生约束仍须核实。
 - 共享包按需依赖，无 UI 插件不等于纯 Dart。基础包不包含产品 DTO、数据库表、全局认证或导航。
 - 每个成员声明直接依赖，workspace 统一解析；测试依赖与 SDK 的 flutter_test 约束一起检查，不随意 overrides 或删除锁文件。
 
 ## 验证与交付
 
-- 修改公共能力同步 README、TEST_CASES.md、导出与消费者；执行对应的分析、测试和必要构建。
+- 修改公共能力同步 README、TEST_CASES.md、导出与消费者；在仓库根执行 `bash flutter/verify.sh` 及必要的平台构建。
 - 代码生成先运行已选官方/生态工具，再分析测试；SDK 或设备缺失时明确阻断，不把文件语法检查写成运行通过。
 - 分开记录依赖解析、分析、单测、构建、Web Playground、模拟器及真机结果；Web 预览不能证明相册、安全存储或移动端系统交互通过。
 - SDK、工具及全局插件安装沿用工具发现规则；确认安装方案前不执行下载后的代码，不自动升级环境。

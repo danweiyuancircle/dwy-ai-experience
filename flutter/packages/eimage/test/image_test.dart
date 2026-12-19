@@ -2,11 +2,17 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:dwy_image/dwy_image.dart';
-import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support.dart';
+
+PageRoute<T> _route<T>(RouteSettings settings, WidgetBuilder builder) =>
+    PageRouteBuilder<T>(
+      settings: settings,
+      pageBuilder: (context, _, _) => builder(context),
+    );
 
 void main() {
   testWidgets('memory images decode to bounds while preserving aspect ratio', (
@@ -16,7 +22,9 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
     final bytes = await tester.runAsync(imageBytes);
     await tester.pumpWidget(
-      CupertinoApp(
+      WidgetsApp(
+        color: const Color(0xff007aff),
+        pageRouteBuilder: _route,
         home: Center(
           child: EImage(
             source: EImageSource.memory(bytes!),
@@ -43,7 +51,9 @@ void main() {
     (tester) async {
       final source = EImageSource.memory(Uint8List.fromList([0, 1, 2]));
       await tester.pumpWidget(
-        CupertinoApp(
+        WidgetsApp(
+          color: const Color(0xff007aff),
+          pageRouteBuilder: _route,
           builder: (context, child) => MediaQuery(
             data: MediaQuery.of(context)
                 .copyWith(textScaler: const TextScaler.linear(2)),
@@ -78,7 +88,13 @@ void main() {
   testWidgets(
     'network prefetch caches, invalidation reloads and scope clear is isolated',
     (tester) async {
-      await tester.pumpWidget(const CupertinoApp(home: SizedBox()));
+      await tester.pumpWidget(
+        WidgetsApp(
+          color: const Color(0xff007aff),
+          pageRouteBuilder: _route,
+          home: const SizedBox(),
+        ),
+      );
       final context = tester.element(find.byType(SizedBox));
       await tester.runAsync(
         () => HttpOverrides.runWithHttpOverrides(() async {

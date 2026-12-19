@@ -1,40 +1,13 @@
-/// DWY Cupertino theme and shared UI behavior for iOS and Android.
+/// DWY shared UI. Keep the renderer and platform theme inside the package.
 library;
 
-export 'package:cupertino_ui/cupertino_ui.dart'
-    show
-        CupertinoActionSheet,
-        CupertinoActionSheetAction,
-        CupertinoActivityIndicator,
-        CupertinoAlertDialog,
-        CupertinoApp,
-        CupertinoButton,
-        CupertinoColors,
-        CupertinoDatePicker,
-        CupertinoDatePickerMode,
-        CupertinoIcons,
-        CupertinoListTile,
-        CupertinoNavigationBar,
-        CupertinoNavigationBarBackButton,
-        CupertinoPageRoute,
-        CupertinoPageScaffold,
-        CupertinoSlidingSegmentedControl,
-        CupertinoSliverRefreshControl,
-        CupertinoSwitch,
-        CupertinoTabBar,
-        CupertinoTextField,
-        CupertinoTheme,
-        CupertinoThemeData,
-        GlobalCupertinoLocalizations,
-        cupertinoTextSelectionHandleControls,
-        showCupertinoDialog,
-        showCupertinoModalPopup;
+// The renderer uses the SDK's icon font, independent of the extracted UI package.
+// ignore: deprecated_member_use
+export 'package:flutter/cupertino.dart' show CupertinoIcons;
 
-export 'src/button.dart';
-export 'src/dialog.dart';
-export 'src/glass.dart';
-export 'src/input.dart';
-export 'src/settings.dart';
-export 'src/status.dart';
-export 'src/theme.dart';
-export 'src/tokens.dart';
+export 'src/app.dart';
+export 'src/navigation.dart';
+export 'src/controls.dart';
+export 'src/content.dart';
+export 'src/overlays.dart';
+export 'src/selection.dart';

@@ -34,6 +34,9 @@ test('Flutter 四个职责入口可发现，随同步安装后本地引用仍可
     await checkReferences(installed)
     if (skill.name === 'dwy-flutter-appkit' || skill.name === 'dwy-flutter') {
       const entry = await fs.readFile(path.join(installed, 'SKILL.md'), 'utf8')
+      assert.match(entry, /flutter\/examples\/component_gallery/)
+      assert.match(entry, /`liquid_glass_widgets`/)
+      assert.match(entry, /`EApp`/)
       assert.match(entry, /`cupertino_ui`/)
       assert.doesNotMatch(entry, /`material_ui`|Material 3/)
     }

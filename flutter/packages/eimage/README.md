@@ -1,15 +1,11 @@
 # dwy_image
 
-独立 Flutter 图片包，基于 `cached_network_image`，不依赖 `dwy_design`。统一资源、本地文件、内存和网络图片入口；主题从宿主读取，不复制一套颜色配置。
+独立图片包。通过 Flutter ImageProvider 和 flutter_cache_manager 加载网络图片，沿用 liquid_glass_widgets 的进度与重试控件。宿主在应用根节点安装玻璃主题。局部外观可用 placeholderBuilder 和 errorBuilder 自定义。
 
-## 支持与状态
-
-- 共享移动端约束：iOS 18+、Android 10+（API 29）。具体插件最低版本、原生构建和真机结果由工作区集成验证，当前没有通过这项验收。
-- Dart `>=3.14.0 <4.0.0`，Flutter `>=3.50.0`；开发工具链固定版本见 `flutter/docs/development-baseline.md`。
-- 本地文件入口不支持 Web。上游 Web 实现不提供与移动端相同的磁盘缓存，不把 Web Playground 当作移动端缓存证明。
-- 当前只完成源码、测试源码与静态检查；尚未安装 SDK、解析依赖、运行测试或进行 GUI/真机验收。
+移动端基线 Android 10 和 iOS 18。Web 不支持本地文件，跨域网络图片需要正确配置 CORS，不承诺持久磁盘缓存。
 
 ## 使用
+
 
 ```dart
 import 'package:dwy_image/dwy_image.dart';
@@ -53,27 +49,3 @@ Widget 强制提供逻辑尺寸，加载/失败时布局不改变；按设备像
 5. 注销时先移除消费者，并等待应用的预加载操作，再依次 `await images.clear()`、`await images.dispose()`。禁止在仍展示私有图片的页面上宣称已完成清理。
 6. 清理会等待已开始的缓存流，以免后台下载在清空后重新落盘。上游缓存管理器没有公开的通用 HTTP 取消接口；网络响应迟迟不结束时清理会等待，不能把“发起清理”当作已经完成。
 7. `custom` 构造器允许高级宿主/测试注入缓存仓库、文件系统和 FileService；这些必须属于本 namespace。`manager` 是高级缓存适配入口，不应从业务页面直接调用或另起未被管理的下载。
-
-## 选型与精确版本
-
-| 依赖 | 版本 | Registry 首次发布时间（UTC） | 许可 |
-| --- | --- | --- | --- |
-| cached_network_image | 4.0.6 | 2026-10-29 12:16:31.892001 | MIT |
-| flutter_cache_manager | 3.5.0 | 2026-11-04 07:11:52.925282 | MIT |
-| file（仅测试） | 7.0.1 | 2024-10-08 15:54:11.380188 | BSD-3-Clause |
-
-前两者均为 Baseflow 维护，选型时正式版已发布满 7 天；未升级到 `4.0.7`。默认加载、错误重试和占位使用独立 `cupertino_ui`。缓存与图片来源仍使用现有上游实现。消费方可以用 `placeholderBuilder` 和 `errorBuilder` 提供自身样式。
-
-来源：[精确图片包元数据](https://pub.dev/api/packages/cached_network_image/versions/4.0.6)、[缓存管理器元数据](https://pub.dev/api/packages/flutter_cache_manager/versions/3.5.0)、[图片包源码](https://github.com/Baseflow/flutter_cached_network_image)、[缓存管理器源码](https://github.com/Baseflow/flutter_cache_manager)。许可声明见 `THIRD_PARTY.md`；应用发布时把锁定版本与许可加入隐私协议的「第三方开源组件」附录。
-
-## 验证
-
-工作区主代理把本包加入 `flutter/pubspec.yaml` 后，在已批准并安装的 SDK 上执行：
-
-```bash
-cd flutter/packages/eimage
-flutter analyze
-flutter test
-```
-
-测试范围见 `TEST_CASES.md`。本包不修改 Playground；主代理将图片示例集成到现有展示应用。

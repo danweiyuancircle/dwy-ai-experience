@@ -30,6 +30,11 @@ void main() {
         headers: const {'Authorization': 'Bearer private'},
       );
       expect(a.provider(), isNot(b.provider()));
+      expect(
+        a.provider(),
+        EImageSource.network(uri, cache: first.cache).provider(),
+      );
+      expect(a.provider().toString(), isNot(contains(uri.toString())));
       expect(a.provider(cacheWidth: 40), isNot(b.provider(cacheWidth: 40)));
       expect(a.toString(), isNot(contains('private')));
       expect(a.toString(), isNot(contains(uri.toString())));
@@ -64,10 +69,7 @@ void main() {
       (source.provider() as AssetImage).keyName,
       'packages/demo/images/icon.png',
     );
-    expect(
-      EImageSource.file('/tmp/example.png').provider(),
-      isA<FileImage>(),
-    );
+    expect(EImageSource.file('/tmp/example.png').provider(), isA<FileImage>());
     expect(
       EImageSource.memory(Uint8List.fromList([1])).provider(),
       isA<MemoryImage>(),
@@ -81,10 +83,7 @@ void main() {
 
   test('namespace ownership is exclusive and dispose rejects reuse', () async {
     final cache = await TestCache.create('source_lifecycle');
-    expect(
-      () => EImageCache(namespace: 'source_lifecycle'),
-      throwsStateError,
-    );
+    expect(() => EImageCache(namespace: 'source_lifecycle'), throwsStateError);
     expect(() => EImageCache(namespace: '../unsafe'), throwsArgumentError);
     expect(
       () => EImageCache(namespace: 'invalid_limits', maxObjects: 0),

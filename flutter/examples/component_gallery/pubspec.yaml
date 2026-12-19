@@ -1,20 +1,21 @@
-name: dwy_component_gallery
-description: Interactive DWY Material 3 component playground.
+name: glass_playground
+description: DWY mobile glass component playground
+version: 0.3.0+1
 publish_to: none
-version: 0.1.0
-environment:
-  sdk: '>=3.14.0 <4.0.0'
-  flutter: '>=3.50.0'
 resolution: workspace
+environment:
+  sdk: ^3.14.0
+  flutter: '>=3.50.0'
 dependencies:
   flutter:
     sdk: flutter
-  cupertino_ui: 1.1.7
-  dwy_design: ^0.2.0
-  dwy_image: ^0.2.0
+  dwy_design: ^0.3.0
+  dwy_image: ^0.3.0
 dev_dependencies:
   flutter_test:
     sdk: flutter
 flutter:
   assets:
     - assets/sample.png
+    - path: assets/fonts/
+      platforms: [web]

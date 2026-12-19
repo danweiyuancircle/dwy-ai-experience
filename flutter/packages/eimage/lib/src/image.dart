@@ -1,4 +1,5 @@
-import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 import 'source.dart';
 
@@ -100,7 +101,7 @@ final class _EImageState extends State<EImage> {
       widget.placeholderBuilder?.call(context) ??
       Semantics(
         label: widget.loadingLabel,
-        child: const Center(child: CupertinoActivityIndicator()),
+        child: const Center(child: GlassProgressIndicator.circular()),
       );
 
   Widget _failed(BuildContext context, Object error) =>
@@ -108,8 +109,9 @@ final class _EImageState extends State<EImage> {
       Center(
         child: Semantics(
           label: widget.errorLabel,
-          child: CupertinoButton(
-            onPressed: _retry,
+          child: GlassButton.custom(
+            surfaceStyle: GlassSurfaceStyle.solid,
+            onTap: _retry,
             child: Text(
               widget.retryLabel,
               maxLines: 1,
@@ -161,10 +163,7 @@ final class _EImageState extends State<EImage> {
         child: SizedBox(
           width: widget.width,
           height: widget.height,
-          child: ColoredBox(
-            color: CupertinoColors.tertiarySystemFill.resolveFrom(context),
-            child: content,
-          ),
+          child: content,
         ),
       ),
     );

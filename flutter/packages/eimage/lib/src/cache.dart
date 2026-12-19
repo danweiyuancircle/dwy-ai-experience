@@ -152,7 +152,7 @@ final class EImageCache {
 final class _ManagedCache extends CacheManager {
   _ManagedCache(super.config);
 
-  // Upstream 3.5.0 closes the repository before open completes; the store waits.
+  // Upstream 3.6.0 closes the repository before open completes; the store waits.
   @override
   Future<void> dispose() => store.dispose();
 

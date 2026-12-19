@@ -1,71 +1,60 @@
-# DWY Flutter 设计系统
+# DWY Flutter 移动框架
 
-iOS 和 Android 共用官方 Cupertino 控件和 DWY 主题。应用声明品牌色和字体，通过根应用配置系统浅深色。常用间距和圆角集中在 `ETokens`，有共用样式或交互约定的组件通过 `dwy_design` 使用。
+新项目从这里接入。Flutter 3.50.0 stable，Dart 3.14.0，Android 10（API 29）与 iOS 18 起。设计与图片包均为 0.3.0，应用按 flutter/README.md 选择各包已发布的 Git 标签。
 
-## 应用接入
+~~~mermaid
+flowchart TD
+  A[Assembly · 启动与依赖注入] --> F[Features · 页面与交互]
+  A --> B[BizFoundation · 产品共享业务]
+  F --> B
+  F --> D[dwy_design · E 组件]
+  F --> I[dwy_image · 图片]
+  B --> S[Foundation · 按需选择网络与存储]
+  D --> G[liquid_glass_widgets 1.31.0]
+  I --> G
+  I --> C[flutter_cache_manager]
+  G --> SDK[Flutter SDK]
+~~~
 
-应用在 pubspec 中声明 `dwy_design`，从其公开入口导入 DWY 组件和常用 Cupertino 控件。共享库统一管理 `cupertino_ui` 与图标字体的版本，Flutter 基础布局通过 `flutter/widgets.dart` 使用。
+## 新项目从哪里开始
 
-```dart
-import 'package:dwy_design/dwy_design.dart';
-import 'package:flutter/widgets.dart';
+1. 用 Flutter CLI 创建移动宿主，设置对应的部署下限。移除默认模板的 Material 计数器与其测试，替换应用入口后再检查依赖。启动骨架见 [flutter/examples/component_gallery/lib/starter.dart](../examples/component_gallery/lib/starter.dart)，只需要 dwy_design。它演示双栏导航、设置联动与详情返回，设置仅保存在内存。
+2. 本地接入时执行下列命令，环境变量 DWY_SHARED_ROOT 指向本仓库根目录。生产项目在源码推送后使用对应 Git 路径并固定经验证的提交。两个工作区包名相同，禁止混用或用 dependency_overrides 掩盖版本问题。
 
-void main() => runApp(const ExampleApp());
+~~~sh
+flutter pub add "dwy_design:{path: $DWY_SHARED_ROOT/flutter/packages/edesign}"
+# 需要图片再安装
+flutter pub add "dwy_image:{path: $DWY_SHARED_ROOT/flutter/packages/eimage}"
+~~~
 
-class ExampleApp extends StatelessWidget {
-  const ExampleApp({super.key});
+3. 应用层等待 EApp.initialize() 后启动 EApp。业务可传入亮度、语言和支持的语言列表。控件主题来自上游，默认 iOS 27。SDK 内置 Cupertino 仍用于宿主、导航及本地化，未安装独立 cupertino_ui。升级 SDK 时先核对上游对已弃用 SDK API 的适配。
+4. 页面组合 E 组件与 Flutter 布局。Feature 之间由装配层连接，业务状态、持久化、权限、鉴权与路由目标留在项目。既有非 UI 能力可从 flutter/packages/ 的 enetwork、elog、edatabase 等按需选用，先核对解依赖结果。11 个包共享同一工作区，工作区内 dwy_network 自动解析到 dwy_log。独立应用本地 path 接入时见 [依赖说明](../README.md)。
+5. 查 [设计库](../packages/edesign/README.md)、[图片库](../packages/eimage/README.md) 和 [交互示例](../examples/component_gallery/README.md)。全量验证在仓库根运行 bash flutter/verify.sh。
 
-  @override
-  Widget build(BuildContext context) => CupertinoApp(
-    theme: ETheme.create(
-      brand: const DwyBrand(primary: CupertinoColors.systemTeal),
-    ),
-    localizationsDelegates: GlobalCupertinoLocalizations.delegates,
-    supportedLocales: const [Locale('zh'), Locale('en')],
-    builder: (context, child) => ETheme.withTokens(
-      tokens: const ETokens(pageInset: 24),
-      child: child!,
-    ),
-    home: CupertinoPageScaffold(
-      navigationBar: const CupertinoNavigationBar(middle: Text('设置')),
-      child: SafeArea(
-        child: Center(
-          child: EButton(label: '继续', onPressed: () {}),
-        ),
-      ),
-    ),
-  );
-}
-```
+## 运行
 
-`ETheme.create` 返回独立包的 `CupertinoThemeData`。省略亮度时跟随系统。需要自定义令牌时，在根应用的 `builder` 使用 `ETheme.withTokens`，页面和弹层通过 `ETheme.tokensOf(context)` 读到同一组令牌。单个按钮可通过 `EButton.padding` 覆盖内容内边距。
+~~~sh
+cd flutter
+flutter pub get
+cd examples/component_gallery
+flutter devices
+flutter run -d chrome
+# 将 DEVICE_ID 设为上一条设备列表中的移动设备标识
+flutter run -d "$DEVICE_ID" -t lib/starter.dart
+flutter run -d "$DEVICE_ID" -t lib/main.dart
+~~~
 
-## 共享组件
+原生构建使用完整 Xcode 27 与 JDK 17 或更高版本。若系统默认开发目录指向 CommandLineTools，先核实原生钩子所在环境能执行 xcrun --sdk iphonesimulator --show-sdk-path。编译 Android 时核对 Gradle 的 org.gradle.java.home，用户级配置可能覆盖 JAVA_HOME。
 
-| 入口 | 共用约定 |
-|---|---|
-| `EButton` | 主、次、文字、危险四种层级，加载时保留标签并禁止重复触发 |
-| `ETextField`、`ESearchField` | Cupertino 风格输入，调用方持有控制器和焦点，提供校验、文案、输入长度上限与自动填充语义 |
-| `ESettingsGroup`、`ESettingsTile` | 圆角分组、可换行标题和说明，独立尾部动作与整行点击由调用方配置 |
-| `EStatusView` | 空态、加载、错误及调用方提供的重试 |
-| `showDwyConfirmation` | 仅确认返回 `true`，其余退出返回 `false` |
-| `showDwySheet<T>` | 底部安全区、键盘避让、滚动与拖拽联动，使用 `Navigator.pop(context, result)` 返回结果 |
+## 旧版迁移
 
-### 玻璃效果（可选）
+| 旧调用 | 新入口 |
+| --- | --- |
+| CupertinoApp、EGlass.initialize / wrap | EApp.initialize 与 EApp，移除兼容桥 |
+| DwyBrand、ETokens、ETheme.create | 上游 GlassThemeData.ios27，ETheme 查询当前外观 |
+| DwyBarAction、导航栏单个 trailing | EBarAction、EScaffold.actions |
+| showDwySheet、showDwyConfirmation | ESheet.show、EDialog.confirm |
+| 直接使用 Cupertino 控件 | 使用对应 E 入口，先核对参数和回调 |
+| CachedNetworkImageProvider | EImageSource.network，继续由 EImageCache 管理隔离 |
 
-玻璃材质由 `liquid_glass_widgets 1.17.5` 提供，只在 `dwy_design` 内部依赖，调用方不直接引用。官方实现可用后在包内替换，调用方代码不变。
-
-- `main()` 中 `await EGlass.initialize()`，预加载 shader。
-- `CupertinoApp.builder` 中用 `EGlass.wrap(child: ...)` 包住子树。后端库读取 SDK 自带的 Cupertino 主题，本工作区使用 `cupertino_ui`，所以内部加了官方兼容桥；该桥已被上游标记为弃用，随后端库一起移除。
-- 页面用 `EScaffold` 替换 `CupertinoPageScaffold` + `CupertinoNavigationBar`。栏按钮用 `DwyBarAction`，必须提供无障碍标签。
-- `EScaffold` 让 body 延伸到玻璃栏下方，只抬高 `MediaQuery.padding.top`。`SafeArea`、`ListView` 会自动避开；`SingleChildScrollView` 要自己读这个值。
-- 纯色背景看不出折射效果，需要传渐变或图片作为 `background`。
-- 其余控件（按钮、输入、设置行）仍是 Cupertino 控件，没有玻璃化。
-
-导航栏、Tab、日期选择器等从 `dwy_design` 导入，使用官方控件原有 API。编辑表单、筛选面板等业务组件放在对应 Feature 或应用共享 UI，由业务层提供数据、校验与动作。跨项目出现相同交互后再评估抽取范围。
-
-Gallery 在 `flutter/examples/component_gallery/`，是文档式 Playground：目录、搜索、组件详情（实时预览、状态切换、能力、约束、Dart 示例），覆盖浅深、品牌色、令牌、输入搜索、分组、弹层、玻璃导航栏和图片示例。`dwy_design` / `dwy_image` 的公开 API 必须在 `lib/catalog/catalog.dart` 有目录条目，由 `test/catalog_test.dart` 强制。
-
-## 旧实现归档 · 停用
-
-旧 Material UI 全部源码可从本地 Git 归档标签 `archive/flutter-material-ui-2026-11-20` 恢复。归档指向 `241f504f`，包括旧设计包、图片 UI、Gallery、依赖锁和配套 Skill。仅用于查阅或恢复，新项目采用当前 Cupertino 接入方式。
+[上游版本与使用要求](https://pub.dev/packages/liquid_glass_widgets/versions/1.31.0) · [Flutter 渲染后端](https://docs.flutter.dev/perf/impeller)。渲染能力由平台和 GPU 决定。Web 用轻量玻璃，模拟器与 Web 都无法证明真机帧率。

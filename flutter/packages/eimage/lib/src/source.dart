@@ -1,7 +1,10 @@
 import 'dart:async';
 import 'dart:typed_data';
 
-import 'package:cached_network_image/cached_network_image.dart';
+import 'dart:ui' as ui;
+
+import 'package:flutter/foundation.dart' show SynchronousFuture;
+import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:flutter/widgets.dart';
 
 import 'cache.dart';
@@ -57,15 +60,8 @@ final class EImageSource {
       );
     }
     final key = cache.keyFor(uri);
-    // Upstream equality ignores headers/cacheManager; namespacing the key prevents
-    // decoded images from one account being reused in another account's widget.
     return EImageSource._(
-      CachedNetworkImageProvider(
-        uri.toString(),
-        cacheManager: cache.manager,
-        cacheKey: key,
-        headers: Map<String, String>.unmodifiable(headers),
-      ),
+      _ScopedImage(uri, cache, key, Map.unmodifiable(headers)),
       cache: cache,
       uri: uri,
     );
@@ -157,4 +153,40 @@ final class EImageSource {
 
   @override
   String toString() => 'EImageSource(${_uri == null ? 'local' : 'network'})';
+}
+
+// The cache namespace, not the request headers, identifies the account.
+final class _ScopedImage extends ImageProvider<_ScopedImage> {
+  const _ScopedImage(this.uri, this.cache, this.key, this.headers);
+
+  final Uri uri;
+  final EImageCache cache;
+  final String key;
+  final Map<String, String> headers;
+
+  @override
+  Future<_ScopedImage> obtainKey(ImageConfiguration configuration) =>
+      SynchronousFuture(this);
+
+  @override
+  ImageStreamCompleter loadImage(
+    _ScopedImage key,
+    ImageDecoderCallback decode,
+  ) => MultiFrameImageStreamCompleter(codec: _load(decode), scale: 1);
+
+  Future<ui.Codec> _load(ImageDecoderCallback decode) async {
+    // Drain the stream so stale entries finish refreshing before cache teardown.
+    final bytes = await cache.manager
+        .getFileStream(uri.toString(), key: key, headers: headers)
+        .where((response) => response is FileInfo)
+        .asyncMap((response) => (response as FileInfo).file.readAsBytes())
+        .last;
+    return decode(await ui.ImmutableBuffer.fromUint8List(bytes));
+  }
+
+  @override
+  bool operator ==(Object other) => other is _ScopedImage && key == other.key;
+
+  @override
+  int get hashCode => key.hashCode;
 }

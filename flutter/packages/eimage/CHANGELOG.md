@@ -1,11 +1,7 @@
 # Changelog
 
-## 0.2.0 - 2026-12-06
+## 0.3.0 - 2026-12-19
 
-- 自有组件和工具类统一使用 E 前缀，调用方须更新类型引用。
-
-## 0.1.0
-
-- 新增四种图片来源、固定布局图片 Widget、按显示尺寸解码、可定制加载和失败重试。
-- 基于成熟图片/缓存库提供命名空间隔离、预加载、指定失效和作用域清理。
-- 新增来源、缓存生命周期与真实本机 HTTP 场景测试源码；SDK 分析、测试和双端验收尚未执行。
+- 新工作区保留 EImage、EImageSource 与 EImageCache 调用方式。默认加载指示和重试切换到 liquid_glass_widgets。
+- 网络图片使用 Flutter ImageProvider 和 flutter_cache_manager。调用方不应再依赖 provider 的具体实现类型。缓存过期时等待更新流结束后解码最后一份数据。
+- Skill 同步检查：更新 dwy-cli/templates/ai-tools/skills/Flutter/dwy-flutter-appkit/references/design-images.md 的图片接入说明，公开来源、账号隔离和清理顺序不变。

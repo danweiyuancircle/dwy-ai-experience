@@ -21,13 +21,13 @@
 | 裸 `CupertinoTextField`、`CupertinoSearchTextField` | `ETextField`、`ESearchField` |
 | 手写设置分组与行 | `ESettingsGroup`、`ESettingsTile` |
 | 手写空态、加载、错误与重试 | `EStatusView` |
-| 直接 `showCupertinoDialog` / `showCupertinoModalPopup` 做确认或底部面板 | `showDwyConfirmation`、`showDwySheet` |
+| 直接 `showCupertinoDialog` / `showCupertinoModalPopup` 做确认或底部面板 | `EDialog.confirm`、`ESheet.show` |
 | 手写 `CupertinoPageScaffold` + 导航栏做玻璃页面 | `EScaffold` |
-| 页面里硬编码颜色、间距、圆角 | `ETheme.tokensOf(context)` 与主题色 |
+| 页面里重复定义控件外观 | `ETheme` 与上游默认样式 |
 
-  以上以所用版本 `dwy_design` 实际导出为准。导航栏、Tab、日期选择器优先组合现有 E 组件。缺少等价能力时，仅在专用 E 组件内部使用 `dwy_design` 导出的官方控件，页面和业务组件不直接使用。
+  以实际导出为准。分栏使用 `ETabScaffold`，日期使用 `EDatePicker`。缺少通用能力时在基础库封装，页面不直接调用上游。
 - 通用组件属于 Foundation，产品专属组合留在 Feature。
-- 默认中性灰白 + 蓝强调色、系统字体、浅深跟随系统；通过主题令牌及组件主题定制，不在各页面散写另一套颜色和尺寸。
+- 浅深跟随系统，沿用上游主题。导航和弹层使用玻璃，长列表保持实色。
 - 基础组件处理禁用、加载、错误、语义标签及足够的点击区域；禁用父组件时检查内部开关和按钮是否仍可触发。
 - 用约束和响应式布局处理手机/平板/桌面预览；测试窄屏、大字体、长文案、键盘及安全区域，不写死状态栏/手势区高度。
 - 保持双端约定视觉；系统返回、文本选择、键盘、安全区域及权限入口依平台验证。Flutter 风格组件不等于系统原生控件。

@@ -1,10 +1,10 @@
 # DWY Flutter 基础库
 
-iOS 和 Android 共用 Flutter 官方 Cupertino 控件与 DWY 主题。品牌、令牌和共享组件接入见 `flutter/docs/design-system.md`。
+iOS 和 Android 使用同一套 Glass 组件。设计、图片与 9 个非 UI 包共用一个 Dart workspace。见 [接入与迁移](docs/design-system.md)。
 
 ## 当前内容
 
-- `flutter/packages/edesign`：主题、令牌、基础组件与 widget 测试。
+- `flutter/packages/edesign`：应用装配、导航、表单、弹层和独立的示例入口。
 - `flutter/packages/eimage`：图片加载、缓存作用域、缩略解码与统一图片组件。
 - `flutter/packages/elog`：日志分类、脱敏、轮转、落盘及导出。
 - `flutter/packages/enetwork`：Dio 客户端、解码、取消、真实传输进度和文件提交。
@@ -15,7 +15,7 @@ iOS 和 Android 共用 Flutter 官方 Cupertino 控件与 DWY 主题。品牌、
 - `flutter/packages/epermission`：无界面的 iOS / Android 运行时权限，宿主按能力配置用途声明。
 - `flutter/packages/eiap`：无界面的商店内购门面（当前适配 `in_app_purchase`），凭据由业务后端验证。
 - `flutter/packages/esign-in`：Apple / Google 第三方登录凭据获取，identityToken 由业务后端验证。
-- `flutter/examples/component_gallery`：可交互的组件 Playground，提供 Web 启动入口。
+- `flutter/examples/component_gallery`：移动应用骨架、旅行场景、7 类 85 个上游入口和 5 个组合示例。
 - `flutter/docs/design-system.md`：默认规范、组件接口与定制方式。
 - `flutter/docs/architecture.md`：四层边界与后续基础包接入位置。
 
@@ -27,34 +27,36 @@ iOS 和 Android 共用 Flutter 官方 Cupertino 控件与 DWY 主题。品牌、
 
 ## 启动与检查
 
-使用基线中固定的 Flutter SDK，先核对 `flutter --version --machine` 和 Dart 来源，再执行检查。开发版本和各包声明下限的验证范围分别记录。
+在仓库根执行：
 
-```bash
-cd flutter
-flutter pub get
-cd packages/edatabase
-dart run build_runner build
-cd ../..
-dart format --output=none --set-exit-if-changed packages examples
-flutter analyze
-```
+~~~sh
+bash flutter/verify.sh
+cd flutter/examples/component_gallery
+flutter run -d chrome
+~~~
 
-依赖解析与代码生成成功后，纯 Dart 包（`dwy_database`、`dwy_log`、`dwy_network`）分别在包目录执行 `dart test`；其余 Flutter 包分别执行 `flutter test`。Playground 另行运行：
+脚本检查锁文件、UI 和 Gallery 的格式、工作区静态分析、11 个包和 Playground 的测试。新检出缺少数据库示例生成文件时，先在 flutter/ 运行 flutter pub get，再在 flutter/packages/edatabase/ 运行 dart run build_runner build。原生插件需按实际项目验证，不能用 Widget 用例代替设备操作。
 
-```bash
-cd examples/component_gallery
-flutter test
-flutter run -d web-server --web-hostname 127.0.0.1 --web-port 5188
-```
+- [最小启动模板](examples/component_gallery/lib/starter.dart) 只依赖 dwy_design 和 Flutter SDK。运行时指定 -t lib/starter.dart。
+- [组件示例](examples/component_gallery/README.md) 通过独立的 package:dwy_design/playground.dart 加载，生产入口不会导入演示代码。
+- 设计与图片包均为 0.3.0，其他包版本不变。各包保留 publish_to: none，按包名和版本打 Git 标签。
 
-Playground 地址：`http://127.0.0.1:5188/`。文档式布局：目录支持搜索和分类（窄屏为面板），详情页提供实时预览、状态切换与重置、能力与约束、可复制的 Dart 示例，主题与令牌页可切换明暗、品牌色、圆角和组件主题覆盖。目录结构和防漂移测试见 `flutter/examples/component_gallery/README.md`。
+## 应用按版本接入
 
-UI 包、测试与 Gallery 使用独立 `cupertino_ui` 1.1.7，公开主题类型来源保持一致。新增 UI 依赖或国际化配置时核对实际版本接口，不直接采用在线最新示例。各包依赖、版本来源和限制见包 README 及迁移记录。
+工作区内统一解析。独立应用按包固定远端 Git 标签，提交应用锁文件，CI 执行 flutter pub get --enforce-lockfile。git 下的 path 指定远端包子目录，不要求本机检出共享仓库。
 
-本例已生成 Web、iOS（部署目标 18.0）、macOS 宿主，但本机 Xcode 安装不完整、未安装 CocoaPods，iOS / macOS 未构建、未运行；Android 宿主未生成。签名、设备构建仍待 SDK 环境就绪后验收，不要将 Web 可运行等同于多端验收完成。
+~~~yaml
+dependencies:
+  dwy_design:
+    git:
+      url: https://github.com/danweiyuancircle/dwy-ai-experience.git
+      ref: dwy_design@0.3.0
+      path: flutter/packages/edesign
+  dwy_preferences:
+    git:
+      url: https://github.com/danweiyuancircle/dwy-ai-experience.git
+      ref: dwy_preferences@0.2.0
+      path: flutter/packages/epreferences
+~~~
 
-## 验收状态
-
-本机 SDK 已升级到 3.50.0 / Dart 3.14.0；各项检查与未完成的设备验收见 `flutter/docs/flutter-3.50-migration.md`。测试清单见各包 TEST_CASES.md，SDK 版本回读不能代替功能验收。
-
-包暂为 `publish_to: none`；未确定分发许可证、发布版本和注册表流程，不执行发布。
+购买、登录、媒体和权限仍由宿主按业务提供配置并发起系统授权。仅使用 UI 不会自动加入这些插件。

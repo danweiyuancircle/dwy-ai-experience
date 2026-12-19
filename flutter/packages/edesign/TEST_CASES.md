@@ -1,0 +1,10 @@
+# 组件测试
+
+| flutter/packages/edesign/test 下的文件 | 判定 |
+| --- | --- |
+| navigation_test.dart | 切栏保留详情与独立栈，系统返回只退出当前详情 |
+| controls_test.dart | 异步按钮防重，表单校验与限长，禁用行阻止开关，分段映射，搜索清空，侧滑需明确操作 |
+| selection_test.dart | 调整选择控件，受控值和进度随宿主更新 |
+| overlays_test.dart | 菜单和提示、面板键盘避让与返回值、确认取消、单选取消、日期零点 |
+| paging_test.dart | 第二页失败保留第一页，重试仍请求第二页，到底隐藏加载入口 |
+| gallery_test.dart | 对照 1.31.0 README 的 7 组 85 个主条目逐项校验顺序、去重，在 375 × 812 下逐项挂载和卸载 |

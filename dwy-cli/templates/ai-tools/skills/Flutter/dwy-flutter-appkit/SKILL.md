@@ -5,7 +5,7 @@ description: 使用或排查 DWY 自有 Flutter、Dart 基础包、设计组件�
 
 # Flutter 自有基础包
 
-本仓库 Flutter 包从 0.2.0 起使用 E 前缀，例如 EButton、EHttpClient。通过源码工作区消费。
+本仓库 Flutter 包从 0.2.0 起使用 E 前缀，例如 EButton、EHttpClient。工作区内统一解析。独立应用使用 https://github.com/danweiyuancircle/dwy-ai-experience.git 的已发布 Git 标签（包名@版本），在 git 下用 path 指定远端包子目录，提交应用锁文件。接入示例见 flutter/README.md。不要依赖本机共享目录或浮动分支。
 
 ## 先确认项目实际使用的代码
 
@@ -31,10 +31,10 @@ description: 使用或排查 DWY 自有 Flutter、Dart 基础包、设计组件�
 - 按需依赖，不建立强制引入全部能力的聚合入口。无 UI 的 Flutter 插件仍可能依赖引擎和原生配置，不能当作纯 Dart。
 - **项目接入自有基础包或 UI 库后，新增和修改的代码必须直接复用实际版本中满足需求的公开能力。** 适用于 `dwy_design` 组件以及网络、缓存、数据库等基础能力。禁止手写、复制、另接入第三方等价实现或再套同功能包装。只有核实能力缺失或接口确实无法满足需求时，才补具体缺口，优先组合已有能力。开发和评审时检查本次涉及的页面、业务组件及模块。
 - 产品 schema、DTO、账户策略留在产品。UI 缺口处理见 `dwy-flutter`，架构归属使用 `dwy-flutter-architecture`。
-- Flutter 3.50 基线使用独立 `cupertino_ui` 与 `dwy_design` 统一 Android 和 iOS 的 Apple 风格。以实际版本的 `CupertinoThemeData`、公开入口和示例为准，UI 包版本与 SDK 分开核对。
+- 新项目采用 `flutter` 下的 `dwy_design`、`dwy_image`，应用根使用 `EApp`。基础库统一管理 `liquid_glass_widgets`，不依赖独立 `cupertino_ui`。旧项目先验证实际解析出的包路径和版本。
 - 区分包声明下限、项目开发版本和实测范围。Gallery 或 Preview 的较高要求不自动成为所有包的最低要求；改包下限时追踪消费方。
 
-团队仓库模块和示例从 `flutter/README.md`、`flutter/packages/<包名>/`、`flutter/examples/component_gallery/` 查找，以所用版本实际存在的内容为准。平台配置和设备验收配合 `dwy-flutter`，纯 Dart 行为配合 `dwy-dart`。
+UI 示例从 `flutter/examples/component_gallery/` 查找，网络、日志、存储等非 UI 能力继续从 `flutter/packages/` 按需接入。平台配置和设备验收配合 `dwy-flutter`，纯 Dart 行为配合 `dwy-dart`。
 
 ## 维护基础包时
 
