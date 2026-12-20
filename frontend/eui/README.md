@@ -1,5 +1,61 @@
 # @dwydev/eui
 
+## Blue 独立预览入口
+
+第二版 Playground 位于 `frontend/eui/playground`，与第一版 `frontend/playground` 分开。在 `frontend/eui` 运行 `pnpm dev:playground`，使用 `pnpm build:playground` 生成独立站点。目录支持中文和组件名搜索，技术组件、业务组件和 Cloud 系统示例共用 Blue 主题。系统示例可通过顶部返回目录。业务组件仅演示本地数据，认证示例不连接服务，勿输入真实凭据。
+
+当前仅在本地构建包中提供。应用从 `@dwydev/eui/blue` 按需导入组件，在全局 CSS 中导入 `@dwydev/eui/blue/theme`。亮色默认蓝色，根节点可加 `dark` 或 `theme-green` 等预设，也可以在导入之后覆盖 CSS 变量。原根入口和原主题保持独立。
+
+- `frontend/eui/src/blue/ui` 由 shadcn-vue 的 new-york-v4 注册表生成。同步时映射组件路径、cn、Lucide 依赖，对与文件同名的 Reka 导入使用别名以避免声明生成器误判递归。版权与许可见 `frontend/eui/SHADCN-LICENSE`。
+- `frontend/eui/docs/upstream/sidebar-07` 保存官方区块原稿，仅用于对照。EAdminLayout、EAppSidebar 将官方示例数据换成业务菜单和插槽，子菜单通过 children 传入。路由应用可以在 navigate 事件里调用 preventDefault 交给路由器。默认链接保留新窗口打开行为。
+- EButton 增加加载禁用。EDataTable 提供本地搜索、分页和列插槽。真实后端分页继续用业务层已有的数据请求与分页逻辑。
+- 在 `frontend/eui` 运行 `pnpm dev:cloud` 查看本地示例，`pnpm build:cloud` 构建示例。示例数据、账号与订单不连接后端，示例源码不进入 npm 包。
+
+### 管理系统示例
+
+从 `#/admin` 进入管理员视图。侧栏同时展示用户入口和运营管理、交易管理、系统管理，展开父项后选择子页。顶部「用户控制台」切回普通用户视图。直接打开 `#/admin/traffic-packs` 可操作示例流量包、上下架和优惠。公告与配置中心复用业务组件。操作只影响内存中的演示数据，切换模块或刷新可能重置，无真实账号权限或服务端写入。
+
+### 基础组件与语言
+
+在 Playground 打开 `#/play/components` 查看全部形态，`#/play/components/EButton` 进入属性调试。新增公开组件时同步更新 `frontend/eui/playground/preview/library.ts`、形态清单及交互示例。
+
+根节点 `<EConfigProvider>` 默认使用中文。需要英文时使用 `<EConfigProvider locale="en-US">`，运行时切换绑定 `:locale="locale"`。嵌套配置只影响子树。EUI 内置文案支持中文和英文，应用负责翻译菜单、列名、规则消息、插槽及服务端返回内容。原生日期与时间控件的最终显示由浏览器和操作系统决定。静态支付标签函数可显式传入第二个语言参数。组件外直接使用 useMessageBox 默认为中文，需要继承配置时在 setup 中获取实例。
+
+数值输入 ENumberField 的 step 支持数字和原生 `any`。单位换算后的下限无法对齐步长时可用 `any`，min、max 与输出精度独立生效。
+
+### 业务接入
+
+后台组件组合与验收见 [Blue 后台交互规范](../../docs/eui-blue-admin.md)。先按业务场景选择组件，再传入实际数据和可执行操作。
+
+管理列表优先使用 EPageTable，工具栏用 EListToolbar。服务端排序将 `{ key, order }` 传给 `sort-state`，用 `sort` 事件请求数据。列表决定当前记录，ERecordPreview 通过 `v-model:open` 控制右侧速览，`fields` 只接收有权展示的已格式化标签和值，标签在记录内唯一。附加内容放默认插槽，完整档案入口放 `actions`，由宿主跳转。返回时恢复筛选、排序、页码、有效勾选与滚动，不把敏感查询词写入 URL。
+
+页面布局沿用 4 px 基准。标签与说明用 4 px，同行控件用 8 px，表单与内容组用 16 px，独立区块用 24 px。组件内部沿用上游样式。当前页、悬停、危险操作按各自的语义变量取色。切换主题时把颜色类和暗色类放在文档根节点，让传送到 body 的弹窗和抽屉也能继承。
+
+EPageTable 默认在有高度限制的父容器内滚动表身，工具栏和页码留在外侧。等宽布局可传 `table-class="table-fixed"` 并为各列指定宽度。普通字符串超长时单行省略，悬停或聚焦可查看完整文本。插槽内容按业务需要换行，需单行展示时可使用 ERecordEllipsis。侧栏一级和二级当前链接使用 `--sidebar-accent` 和 `--sidebar-accent-foreground`，以半粗体区别于悬停。主按钮和当前页码保留主题主色。
+
+应用根节点使用 EConfigProvider，消息入口需要导入 `vue-sonner/style.css`。表单和对话框从 `@dwydev/eui/blue` 导入。ECard 保留官方插槽，EPanel 将标题、描述、操作和内容组合到卡片中。
+
+| 子入口 | 用途 |
+| --- | --- |
+| `@dwydev/eui/blue/shell` | 菜单、路由、面包屑与分页状态 |
+| `@dwydev/eui/blue/admin` | EPageTable 服务端分页、工具栏与统计卡 |
+| `@dwydev/eui/blue/auth` | 登录注册、密码策略、设置和密钥 |
+| `@dwydev/eui/blue/management` | 配置字段、配置中心与公告管理 |
+| `@dwydev/eui/blue/payment` | 收银台、订单状态和取消流程 |
+| `@dwydev/eui/kit` | 沿用请求、日期、存储等非 UI 能力 |
+
+认证、配置、支付组件均由宿主传入接口。不要从旧 UI 入口引入组件或旧主题。上游属性兼容的更新由基础库吸收，破坏性接口变更需在组合组件中适配并验证消费项目。
+
+### 同步官方组件与主题
+
+shadcn-vue 以源码分发。重装依赖不会拉取上游组件和主题。基础库维护者先比较已接入项的差异，审核后再写入；新组件需单独指定，检查导出和事件透传。更新 Reka UI 等运行时依赖要另查锁文件。验证安装包、浅深主题、浮层与消费页面后再发版。应用升级 EUI 并重新构建后获得兼容改动，新增参数、插槽和破坏性改动依据发版记录接入。
+
+在 `frontend/eui` 运行 `pnpm sync:blue --all` 对比已安装组件和主题，加 `--write` 才写入。只检查主题用 `pnpm sync:blue theme`。默认配色来自 [官方主题注册表](https://github.com/unovue/shadcn-vue/blob/dev/apps/v4/registry/themes.ts) 的 Neutral 与 Blue。应用业务状态色独立管理。升级后运行 `node --test tests/sync-blue.test.mjs`。
+
+在 `frontend/eui` 运行 `pnpm sync:blue button` 预查变化。确认后运行 `pnpm sync:blue button --write`，检查 Git 差异并回归。可指定多个组件，已有共享依赖须显式指定才更新。生成器拒绝覆盖未提交的目标改动，不自动删除文件或安装依赖。更新 `sidebar-07` 只替换原稿，需单独核对业务布局。主题变量与依赖升级单独审查。
+
+检查明暗预设、移动端、焦点、插槽和原消费代码。运行 `pnpm test`、`node --test cloud/*/*.test.mjs`、`pnpm build` 和 `node scripts/smoke-admin.mjs`。通过后随 EUI 一起发布。
+
 从 4.1.0 起，自定义设密表单可从 `@dwydev/eui/auth/account` 导入 `EPasswordFields` 和 `createPasswordRules`。将 `EAuthCapabilities` 插槽的 `passwordPolicy` 传入字段的 `policy`，并用 `createPasswordRules(() => passwordPolicy, () => form.password)` 生成 EForm 规则。旧密码仅在修改已有密码时启用 `requireCurrentPassword`。宿主负责提交、会话校验和关闭时清空明文。
 
 ## EUI 4 按需接入

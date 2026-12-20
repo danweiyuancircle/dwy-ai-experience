@@ -1,0 +1,13 @@
+/** 账号组件由宿主注入接口与路由，密钥组件仅在对应权限下挂载。 */
+export { default as EAuthCapabilities } from './EAuthCapabilities.vue'
+export { default as EPasswordFields } from './EPasswordFields.vue'
+export { default as EAccountLogin } from './EAccountLogin.vue'
+export { default as ERegisterPage } from './ERegisterPage.vue'
+export { default as EPasswordResetPage } from './EPasswordResetPage.vue'
+export { default as EAccountSettings } from './EAccountSettings.vue'
+export { default as EApiKeyPage } from './EApiKeyPage.vue'
+export { default as EAdminAiKeyCard } from './EAdminAiKeyCard.vue'
+export type * from '../../auth/api-key/types'
+export type * from '../../auth/account/model/types'
+export type { PasswordPolicy } from '../../auth/account/password'
+export { createPasswordRules, type PasswordRulesOptions } from '../../auth/account/components/rules'

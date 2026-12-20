@@ -1,0 +1,126 @@
+import { mount } from '@vue/test-utils'
+import { createApp, h, nextTick } from 'vue'
+import { expect, it, vi } from 'vitest'
+import { ESheet, EDialog, EConfigProvider, EDatePicker, EAdminLayout, EButton, EDataTable } from '../src/blue'
+import { renderToString } from 'vue/server-renderer'
+
+it('详情页直接进入时展开并标记当前子菜单', async () => {
+  const html = await renderToString(h(EAdminLayout, {
+    title: 'Cloud', home: '/', active: '/orders', page: '订单',
+    menu: [{ title: '账单', url: 'billing', children: [{ title: '订单', url: '/orders' }] }],
+  }))
+  expect(html).toContain('href="/orders"')
+  expect(html).toContain('aria-current="page"')
+  const current = html.match(/<a[^>]+aria-current="page"[^>]*>/)?.[0]
+  expect(current).toContain('data-[active=true]:bg-sidebar-accent')
+  expect(current).toContain('data-[active=true]:text-sidebar-accent-foreground')
+  expect(current).not.toContain('data-[active=true]:bg-primary')
+  expect(html.match(/<nav[^>]*data-slot="breadcrumb"[^>]*>[\s\S]*?<\/nav>/)?.[0]).toContain('账单')
+  expect(html.match(/data-active="true"/g)).toHaveLength(1)
+})
+
+it('一级菜单也使用独立侧栏配色', async () => {
+  const html = await renderToString(h(EAdminLayout, {
+    title: 'Cloud', home: '/', active: '/usage', page: '用量统计',
+    menu: [{ title: '用量统计', url: '/usage' }],
+  }))
+  const current = html.match(/<a[^>]+aria-current="page"[^>]*>/)?.[0]
+  expect(current).toContain('data-[active=true]:bg-sidebar-accent')
+  expect(current).not.toContain('data-[active=true]:bg-primary')
+})
+
+it('加载时禁用按钮，同时传递原有属性和事件', async () => {
+  const onClick = vi.fn()
+  const el = document.createElement('div')
+  const app = createApp(EButton, { loading: true, onClick, 'aria-label': '保存' })
+  app.mount(el)
+  const button = el.querySelector('button')!
+  expect(button.getAttribute('aria-label')).toBe('保存')
+  button.click()
+  expect(onClick).not.toHaveBeenCalled()
+  app.unmount()
+  const buttonApp = createApp(() => h(EButton, { onClick, variant: 'outline', size: 'sm' }, () => '继续'))
+  buttonApp.mount(el)
+  expect(el.textContent).toBe('继续')
+  expect(el.querySelector('button')?.dataset.variant).toBe('outline')
+  expect(el.querySelector('button')?.dataset.size).toBe('sm')
+  el.querySelector('button')!.click()
+  expect(onClick).toHaveBeenCalledOnce()
+  buttonApp.unmount()
+})
+
+it('加载时阻止 asChild 链接跳转', () => {
+  const el = document.createElement('div')
+  const app = createApp(() => h(EButton, { asChild: true, loading: true }, () => h('a', { href: '#/admin' }, '管理')))
+  app.mount(el)
+  const event = new MouseEvent('click', { bubbles: true, cancelable: true })
+  el.querySelector('a')!.dispatchEvent(event)
+  expect(event.defaultPrevented).toBe(true)
+  app.unmount()
+})
+
+it('翻页后搜索会回到第一页，支持自定义单元格和空结果', async () => {
+  const el = document.createElement('div')
+  const app = createApp(() => h(EDataTable, {
+    columns: [{ key: 'name', label: '名称' }], rows: [{ name: 'Alpha' }, { name: 'Beta' }],
+    searchable: true, pageSize: 1,
+  }, { name: ({ value }: { value: string }) => '组 ' + value }))
+  app.mount(el)
+  el.querySelector<HTMLButtonElement>('[aria-label="下一页"]')!.click()
+  await nextTick()
+  expect(el.textContent).toContain('组 Beta')
+  const input = el.querySelector('input')!
+  for (const [query, result] of [['alpha', '组 Alpha'], ['none', '暂无数据']]) {
+    input.value = query
+    input.dispatchEvent(new Event('input'))
+    await nextTick()
+    expect(el.textContent).toContain(result)
+  }
+  app.unmount()
+})
+
+it('Blue 默认中文，切换英文及恢复中文不改业务提供的文案', async () => {
+  const host = document.createElement('div')
+  const app = createApp({
+    data: () => ({ locale: undefined as string | undefined }),
+    render() {
+      return h(EConfigProvider, { locale: this.locale }, () => [
+        h(EDataTable, { searchable: true, columns: [{ key: 'name', label: '姓名' }], rows: [] }),
+        h(EDatePicker),
+      ])
+    },
+  })
+  const vm = app.mount(host) as unknown as { locale?: string }
+  try {
+    expect(host.textContent).toContain('暂无数据')
+    vm.locale = 'en-US'
+    await nextTick()
+    expect(host.textContent).toContain('No data')
+    expect(host.textContent).toContain('姓名')
+    expect(host.querySelector('input[type=date]')?.getAttribute('lang')).toBe('en-US')
+    vm.locale = 'zh-CN'
+    await nextTick()
+    expect(host.querySelector('input[type=search]')?.getAttribute('placeholder')).toBe('搜索…')
+  } finally { app.unmount() }
+})
+
+it('窄屏限制对话框宽度，底部抽屉长内容可滚动', async () => {
+  const dialog = mount(EDialog, { props: { open: true, title: '编辑', maxWidth: '48rem' } })
+  await nextTick()
+  expect(document.querySelector('[data-slot=dialog-content]')?.classList.contains('w-[calc(100%-2rem)]')).toBe(true)
+  dialog.unmount()
+  const sheet = mount(ESheet, { props: { open: true, title: '详情', side: 'bottom', 'aria-describedby': undefined } })
+  await nextTick()
+  expect(document.querySelector('[data-slot=sheet-content]')?.classList.contains('overflow-y-auto')).toBe(true)
+  sheet.unmount()
+})
+
+it('局部语言示例继承外层语言且只保留一个消息出口', async () => {
+  const w = mount(EConfigProvider, {
+    props: { locale: 'en-US' },
+    slots: { default: () => h(EConfigProvider, {}, () => h(EDatePicker)) },
+  })
+  expect(w.get('input').attributes('lang')).toBe('en-US')
+  expect(w.findAllComponents({ name: 'Toaster' })).toHaveLength(1)
+  w.unmount()
+})

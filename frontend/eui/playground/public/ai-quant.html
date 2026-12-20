@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Quant · Blue 管理组件方案</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#171717;background:#fafafa;font:14px/1.55 system-ui,sans-serif;--blue:#1447e6;--line:#e5e5e5}
+main{max-width:1420px;margin:auto;padding:32px 4%}h1,h2,h3,p{margin:0}h1{font-size:26px;letter-spacing:-.6px}h2{font-size:20px}h3{font-size:15px}small,p{color:#666}small{display:block;font-size:12px}header,.bar,nav,.filters{display:flex;flex-wrap:wrap;align-items:center;gap:10px}header,.bar{justify-content:space-between}nav{background:#eee;border-radius:10px;padding:4px;gap:3px}button,select,input{border:1px solid var(--line);background:white;color:inherit;border-radius:7px;padding:8px 12px;font:inherit;line-height:1.25}button,select{cursor:pointer}nav button{background:none;border-color:transparent}nav [aria-pressed=true]{background:white;box-shadow:0 1px 4px #0002;color:var(--blue);font-weight:600}button:hover{background:#f4f4f5}button:focus-visible,input:focus-visible{outline:2px solid var(--blue)}.scene,aside,article,dialog{background:white;border:1px solid var(--line);border-radius:13px;padding:22px;box-shadow:0 1px 2px #00000008;min-width:0}.scene{margin:20px 0}#note{margin:12px 0}#layout{display:grid;gap:16px}#layout.split{grid-template-columns:minmax(0,1.6fr) minmax(320px,1fr)}section{min-width:0}.scroll{overflow:auto;border:1px solid var(--line);border-radius:9px}table{width:100%;border-collapse:collapse;white-space:nowrap;text-align:left;font-size:13px}th,td{padding:11px 13px}th{background:#fafafa;font-weight:500;color:#525252}td{border-top:1px solid var(--line)}tr:hover,tr.active{background:#f5f8ff}td button{font-size:13px;padding:6px 9px}.link{color:var(--blue);font-weight:550;background:transparent;border-color:transparent}span.tag{background:#ecfdf5;color:#047857;border-radius:6px;padding:3px 7px;font-size:12px}.tag.off{color:#525252;background:#eee}.filters{margin:16px 0}input{width:min(100%,290px)}dl{display:grid;grid-template-columns:auto 1fr;gap:12px}dt{color:#737373}dd{margin:0;text-align:right;overflow-wrap:anywhere}aside h3{margin:18px 0 6px}hr{border:0;border-top:1px solid var(--line);margin:16px 0}dialog{width:min(480px,100%);margin:0 0 0 auto;height:100dvh;max-height:100dvh;max-width:100%;border-radius:12px 0 0 12px}dialog::backdrop{background:#09090b45}dialog aside{border:none;padding:0;box-shadow:none}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:14px}article p{margin-top:8px}b,code{font-weight:550}code{color:var(--blue);font-size:12px}footer{margin-top:16px;color:#666;font-size:13px}a{color:var(--blue)}[hidden]{display:none!important}
+@media(max-width:960px){td:last-child,th:last-child{position:sticky;right:0;background:white;box-shadow:-1px 0 #eee}main{padding:16px}.cards,#layout.split{grid-template-columns:1fr}.scene,article{padding:14px}nav button{padding:8px;font-size:12px}td,th{padding:10px}header{align-items:flex-start}}
+</style>
+<main>
+<header><div><small>AI QUANT　/　EUI BLUE</small><h1>管理列表与详情</h1></div>
+<nav aria-label="选择方案"><button data-mode="A">A　独立详情</button><button data-mode="B">B　侧边速览</button><button data-mode="C">C　左右分栏</button></nav></header>
+<p id="note"></p>
+<div class="scene">
+<div class="bar"><h2>用户管理</h2><small>交互草图 · 示例数据 · 不执行真实操作</small></div>
+<div id="layout"><section id="list">
+<div class="filters"><input type="search" placeholder="用户名或邮箱" aria-label="用户名或邮箱"><select aria-label="用户状态"><option>全部状态</option><option>正常</option><option>已禁用</option></select><button id="reset">重置</button><small id="total"></small></div>
+<div class="scroll"><table><thead></thead><tbody></tbody></table></div>
+</section><section id="panel"></section></div>
+<dialog aria-label="用户详情"></dialog>
+</div>
+<h2>优先改进的共用组件</h2>
+<div class="cards">
+<article><code>01　EPageTable · EListToolbar</code><h3>列表、筛选和操作</h3><p>用户、因子、支付共用。搜索与常用条件在第一行，其余条件收进筛选面板，显示生效条件和一键清除。排序、筛选和翻页仍由页面发起请求。</p><p>支付查询的默认十列合计 1,674 px。优先保留时间、订单、金额、状态和操作，渠道单号等放在详情，完整字段可展开。退款入口保留原有权限和确认。</p></article>
+<article><code>02　ERecordProfile · ERecordBoard</code><h3>资料、流水和回到列表</h3><p>用户档案顶部只放身份、状态和常用动作。套餐、购买账单、支付流水分组查看。流量明细复用日期区间、渠道和筛选汇总。</p><p>返回时保留关键词、排序、当前页、勾选和滚动位置。恢复、禁用、改角色和额度调整均由应用决定是否显示。</p></article>
+<article><code>03　ERecordCode · ERecordEllipsis</code><h3>长文本和状态</h3><p>因子名称与简介支持键盘、触摸查看全文。订单号、渠道单号和请求 ID 可以复制原值。状态用文字配合统一语义色，避免只看颜色判断。</p><p>基础库只管展示、交互和插槽。订阅时效、支付状态映射、账号权限与接口留在业务项目。</p></article>
+</div>
+<div class="scene" id="workflow">
+<small>第一批试点　/　运营管理</small>
+<h2>全站流量</h2>
+<p>出站流量有 11 列，声明宽度合计 1,220 px。配额用量有日期、范围、排序等多个条件。两种口径共用一套页面布局，仍由 URL 决定当前视图。</p>
+<hr>
+<div class="bar"><h3>查询区布局草图</h3><small>切换口径查看差异，示例值不参与真实计费</small></div>
+<div class="filters" id="traffic"><button data-view="outbound">出站流量</button><button data-view="quota">配额用量</button></div>
+<div id="outbound">
+<p>用户名或邮箱　／　查询　／　列设置　／　统计说明</p>
+<details><summary>今日可用与费用口径</summary>今日可用 = 日配额 − 日已用 − 冻结 + 当日奖励 + 扩容包余量。出站费率由应用提供，独立统计。</details>
+<div class="scroll"><table><thead><tr><th>用户与邮箱</th><th>日配额</th><th>扩容包</th><th>今日可用</th><th>今日已用</th><th>累计费用</th></tr></thead>
+<tbody><tr><td>lin<small>lin@example.com</small></td><td>5 GB</td><td>12 GB</td><td>16 GB</td><td>1 GB</td><td>¥ 0.80</td></tr></tbody></table></div>
+<details><summary>其余字段</summary>注册日期、近 7 天、近 30 天、累计已用可恢复为独立列，原有排序字段在列隐藏时仍能选择。</details>
+</div>
+<div id="quota" hidden>
+<p>用户名或邮箱　／　时间范围　／　记录范围　／　更多筛选（业务日期、排序字段、方向）　／　重置</p>
+<div class="cards"><article>活跃用户　38</article><article>请求　1,260　·　失败　4</article><article>实扣　8.2 GB</article></div>
+<p>选择指定日期但尚未填写时，保留上次生效日期及结果。查询成功后同时更新指标和明细，失败时保留筛选条件并可重试。</p>
+</div>
+</div>
+<h2>后续项目如何复用</h2>
+<div class="cards">
+<article><code>查询页　EPageTable + EListToolbar</code><h3>全站流量 → 用户管理 → 支付查询</h3><p>基础库管理控件排布、条件展开与清除、列显示、分页和空状态。应用提供列定义、筛选项、查询参数与请求。改变条件回第一页，打开详情再返回保留原位置。</p></article>
+<article><code>操作区　拟新增 ERecordActions</code><h3>行操作 → 确认 → 局部刷新</h3><p>列表行和详情页共用同一份动作配置。主操作直达，次要动作收进菜单，危险动作分隔并确认。提交期间防重复，失败保留输入，成功再刷新。</p><p>应用按角色和记录状态提供可用动作。本人不能改角色或禁用，禁用账号仍可查历史和恢复。后端继续校验权限。</p></article>
+<article><code>编辑与反馈　EFormDialog + ERequestFeedback</code><h3>额度调整 → 角色修改 → 公告编辑</h3><p>复用表单校验、保存中、取消、失败提示与重试交互。金额、流量单位换算和二次验证由应用负责。复杂流程保留独立页面。</p><p>先在 Playground 验证正常、空、加载、失败和只读状态，再接入第二个业务场景核对复用性。</p></article>
+</div>
+<footer>建议验收 1440、1280 与 390 px，深浅主题，空结果、请求失败和重试。用同一账号核对新旧版字段、可用操作与请求参数。草图仅演示搜索、状态筛选、详情路径和口径切换。<br>参考 <a href="https://ui.shadcn.com/docs/components/base/data-table">shadcn 数据表</a> 与 <a href="https://carbondesignsystem.com/components/data-table/usage/">Carbon 数据表</a>。</footer>
+</main>
+<script>
+const $=s=>document.querySelector(s)
+const users=['lin','chen','mia','alex','shu','karen'].map((name,i)=>({name,email:name+'@example.com',role:i===1?'管理员':'用户',state:i===3?'已禁用':'正常',daily:[5,10,2,1,1,2][i]+' GB',extra:[12,8,0,0,10,5][i]+' GB',date:'2026-12-'+(18-i)}))
+const notes={A:'完整表格配独立档案。适合按列比较、深度处理售后，查看不同用户需要往返列表。',B:'推荐。保留列表，点“速览”查看配额与账单摘要，再按需打开完整档案。适合频繁核对，窄屏使用全屏详情。',C:'左侧选人，右侧即时切换档案。适合连续处理多条记录，列表能同时显示的列更少。窄屏改为上下排列。'}
+let mode,selected
+const badge=u=>'<span class="tag '+(u.state==='正常'?'':'off')+'">'+u.state+'</span>'
+function draw(){
+ const query=$('input').value.trim().toLowerCase(),status=$('select').value
+ const rows=users.filter(u=>u.email.includes(query)&&(!$('select').selectedIndex||u.state===status))
+ const split=mode==='C',wide=mode==='A'
+ $('#total').textContent='共 '+rows.length+' 人'
+ $('#list').hidden=false
+ $('#layout').className=split?'split':''
+ $('#panel').replaceChildren()
+ if(!rows.includes(selected))selected=rows[0]
+ const heads=wide?['用户名','邮箱','注册日期','角色','状态','每日流量','扩容包','操作']:split?['账号','状态','操作']:['账号','角色','状态','每日流量 / 扩容包','注册日期','操作']
+ $('thead').innerHTML='<tr>'+heads.map(x=>'<th>'+x+'</th>').join('')+'</tr>'
+ $('tbody').innerHTML=rows.map((u,i)=>{
+ const who='<b>'+u.name+'</b><small>'+u.email+'</small>'
+ const cols=wide?[u.name,u.email,u.date,u.role,badge(u),u.daily,u.extra]:split?[who,badge(u)]:[who,u.role,badge(u),u.daily+' / '+u.extra,u.date]
+ return '<tr class="'+(split&&u===selected?'active':'')+'">'+cols.map(x=>'<td>'+x+'</td>').join('')+'<td><button class="link" data-i="'+i+'">'+(wide?'查看':split?'详情':'速览')+'</button></td></tr>'
+ }).join('')||'<tr><td colspan="'+heads.length+'">未找到用户，试试重置筛选。</td></tr>'
+ $('tbody').onclick=e=>{const i=e.target.dataset.i;if(i==null)return;selected=rows[i];if(split){draw();if(innerWidth<=960)$('#panel').scrollIntoView()}else detail(wide)}
+ if(split&&selected)detail(false)
+}
+function detail(full){
+ const u=selected,d=$('dialog'),drawer=!full&&mode==='B'
+ if(d.open)d.close()
+ d.replaceChildren()
+ const target=drawer?d:$('#panel')
+ if(full){$('#list').hidden=true;$('#layout').className=''}
+ const actions=u.state==='已禁用'?'流量明细 · 恢复':'设每日流量 · 加流量 · 流量明细'+(u.name==='chen'?'':' · 改角色 · 禁用')
+ target.innerHTML='<aside><div class="bar"><h2>'+u.name+'　'+badge(u)+'</h2>'+(full||drawer?'<button id="back">'+(drawer?'关闭':'返回列表')+'</button>':'')+'</div><p>'+u.email+'</p><hr><dl><dt>角色</dt><dd>'+u.role+(u.name==='chen'?'（本人）':'')+'</dd><dt>注册日期</dt><dd>'+u.date+'</dd><dt>每日流量</dt><dd>'+u.daily+'</dd><dt>扩容包余量</dt><dd>'+u.extra+'</dd></dl><hr><h3>当前套餐</h3>基础版<h3>购买账单</h3>流量包 · 10 GB　¥ 10.00<h3>支付流水</h3>微信支付 · 已支付'+(full?'<p>订单号　DEMO-202612-'+u.name.toUpperCase()+'</p>':'')+'<hr><small>可用操作示意</small><p>'+actions+'</p><br>'+(full?'':'<button class="link" id="full">打开完整档案</button>')+'</aside>'
+ if(drawer)d.showModal()
+ if(full||drawer)$('#back').onclick=()=>drawer?d.close():draw()
+ if(!full)$('#full').onclick=()=>detail(true)
+}
+function choose(){mode=['A','B','C'].includes(location.hash.slice(1))?location.hash.slice(1):'B';$('dialog').close();$('#note').textContent=notes[mode];document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode));draw()}
+$('nav').onclick=e=>{if(e.target.dataset.mode)location.hash=e.target.dataset.mode}
+$('input').oninput=$('select').onchange=draw
+$('#reset').onclick=()=>{$('input').value='';$('select').selectedIndex=0;draw()}
+onhashchange=choose
+choose()
+function showView(view){
+ for(const b of document.querySelectorAll('#traffic button')){
+  const active=b.dataset.view===view
+  b.setAttribute('aria-pressed',active)
+  b.className=active?'link':''
+  document.getElementById(b.dataset.view).hidden=!active
+ }
+}
+$('#traffic').onclick=e=>{if(e.target.dataset.view)showView(e.target.dataset.view)}
+showView('outbound')
+</script>
+</html>

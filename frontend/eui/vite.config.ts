@@ -20,6 +20,12 @@ export default defineConfig({
   build: {
     lib: {
       entry: {
+        'blue/admin/index': resolve(__dirname, 'src/blue/admin/index.ts'),
+        'blue/auth/index': resolve(__dirname, 'src/blue/auth/index.ts'),
+        'blue/management/index': resolve(__dirname, 'src/blue/management/index.ts'),
+        'blue/payment/index': resolve(__dirname, 'src/blue/payment/index.ts'),
+        'blue/shell/index': resolve(__dirname, 'src/blue/shell/index.ts'),
+        'blue/index': resolve(__dirname, 'src/blue/index.ts'),
         'kit/index': resolve(__dirname, 'src/kit/index.ts'),
         'admin/index': resolve(__dirname, 'src/admin/index.ts'),
         'admin/config/index': resolve(__dirname, 'src/admin/config/index.ts'),

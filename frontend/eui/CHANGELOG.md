@@ -1,5 +1,13 @@
 # @dwydev/eui
 
+## 4.2.0 - 2026-12-20
+
+- 新增 `@dwydev/eui/blue` 薄封装入口，沿用 shadcn-vue 默认组件结构和交互，仅通过主题变量提供 Blue 配色。
+- 新增 Blue 管理、认证、配置和支付业务组件，支持中英文 `EConfigProvider.locale` 配置以及手机端后台表格布局。
+- 新增独立 Blue Playground，展示基础组件、业务组件和管理系统的常用形态，管理后台支持父子菜单、查询、筛选、增删改查、分页、详情和确认操作。
+- 新增官方主题同步脚本、移动端和国际化回归测试，并同步 Vue AppKit 接入说明。
+- Skill 同步检查：已更新 `dwy-cli/templates/ai-tools/skills/Vue/dwy-vue-appkit/SKILL.md` 及 `references/eui/eui-blue-admin.md`。
+
 ## 4.1.0 - 2026-12-17
 
 - `@dwydev/eui/auth/account` 新增公开的 `EPasswordFields`、`createPasswordRules` 和 `PasswordRulesOptions`，自定义设密表单可与注册、重置和设置页共用动态密码策略。

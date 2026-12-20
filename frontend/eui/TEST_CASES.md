@@ -2,7 +2,24 @@
 
 轮播测试使用 Vue ref 绑定视口；配置测试在 EConfigProvider 默认插槽中挂载消费组件，验证默认尺寸和层级。
 
-> 回测基准：833 个测试用例，93 个测试文件。版本变更后必须全部通过。
+> 本轮 Vitest 基准为 153 个文件、1285 个用例。Node 26 下如原生 Web Storage 遮蔽 jsdom，使用 NODE_OPTIONS=--no-experimental-webstorage。
+
+- `frontend/eui/tests/blue-playground.test.ts` 对照 Blue 根入口检查组件及消息函数目录、形态数量和去重，同时验证管理深链接、父级展开、选中项与详情面包屑。浏览器验收在 320、390、768 px 逐项打开概览和详情，确认没有整页横向溢出，检查触屏搜索、形态切换、重置、抽屉和翻页。
+- `frontend/eui/tests/blue.test.ts`、`frontend/eui/tests/blue-admin.test.ts` 检查语言切换、窄屏弹窗与分页、分行模式全选和排序。认证、支付和管理测试分别验证中英文配置与宿主文案。配置中心验证最小 300 秒时可输入 2 小时并传回 7200 秒，保留原生上下限校验。
+- `frontend/eui/playground/catalog.test.mjs` 验证第二版目录链接唯一、系统路径及组件名搜索。Cloud 测试检查父子菜单的分组及路径，流量包覆盖价格、优惠日期、查询与保存校验。在 `frontend/eui` 执行 `node --test playground/catalog.test.mjs cloud/*/*.test.mjs`。
+- `frontend/eui/tests/blue.test.ts` 验证一级和二级当前菜单使用侧栏强调色，详情路径自动展开所属分组。
+- `frontend/eui/tests/blue-admin.test.ts` 验证速览零值、操作插槽、关闭通知及服务端排序回显。`frontend/eui/tests/blue-auth.test.ts` 核对注册协议勾选框的可见标签和关联关系。
+
+- `frontend/eui/tests/blue-business.test.ts` 验证确认弹窗取消及卸载、行操作键盘选择、空菜单和加载禁用。
+- `frontend/eui/tests/blue-forms.test.ts` 验证异步建议、日期、数值、开关及选择器。
+- `frontend/eui/tests/blue-auth.test.ts` 验证策略、登录、设密、凭证及邮箱冷却。
+- `frontend/eui/tests/blue-admin.test.ts` 验证四列指标、图表卡说明与筛选、跨页选择、排序、行操作、输入法、状态语义、长文本省略、分页与表身分离、翻页回顶和当前页主题色。
+- `frontend/eui/tests/blue-management.test.ts` 验证单位换算和公告、配置加载边界。
+- `frontend/eui/tests/blue-payment.test.ts` 验证付款码、过期时间及关闭与取消分离。
+- `frontend/eui/tests/blue.test.ts` 同时覆盖按钮加载禁用与事件、链接禁用和表格搜索翻页。
+- `frontend/eui/tests/fixtures/bundle.mjs` 用安装后的 Blue 按钮入口检查按需加载、侧栏样式和预设，防止混入原布局。
+- `frontend/eui/cloud` 的五个 Node 用例覆盖公开路由、控制台菜单、后台列表、详情入口和日活日期。
+- `frontend/eui/tests/sync-blue.test.mjs` 检查独立主题使用官方变量，并拒绝执行远程表达式。
 
 `frontend/eui/tests/components/expandable-text.test.ts` 覆盖两行刚好放下、行尾操作留位、展开与收起、替换原文、单行和组合字符截断。
 

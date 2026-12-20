@@ -1,6 +1,6 @@
 {
   "name": "@dwydev/eui",
-  "version": "4.1.0",
+  "version": "4.2.0",
   "type": "module",
   "description": "Vue 3 UI, utilities, admin, authentication and payments",
   "license": "MIT",
@@ -17,6 +17,31 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./blue": {
+      "types": "./dist/blue/index.d.ts",
+      "import": "./dist/blue/index.js"
+    },
+    "./blue/admin": {
+      "types": "./dist/blue/admin/index.d.ts",
+      "import": "./dist/blue/admin/index.js"
+    },
+    "./blue/auth": {
+      "types": "./dist/blue/auth/index.d.ts",
+      "import": "./dist/blue/auth/index.js"
+    },
+    "./blue/management": {
+      "types": "./dist/blue/management/index.d.ts",
+      "import": "./dist/blue/management/index.js"
+    },
+    "./blue/payment": {
+      "types": "./dist/blue/payment/index.d.ts",
+      "import": "./dist/blue/payment/index.js"
+    },
+    "./blue/shell": {
+      "types": "./dist/blue/shell/index.d.ts",
+      "import": "./dist/blue/shell/index.js"
+    },
+    "./blue/theme": "./src/blue/theme.css",
     "./charts": {
       "types": "./dist/charts/index.d.ts",
       "import": "./dist/charts/index.js"
@@ -77,6 +102,9 @@
     "dist",
     "!dist/**/*.map",
     "src/theme",
+    "src/blue/theme.css",
+    "src/blue/defaults.css",
+    "SHADCN-LICENSE",
     "README.md"
   ],
   "publishConfig": {
@@ -160,6 +188,11 @@
     "vue-router": "^4.6.4"
   },
   "scripts": {
+    "dev:cloud": "vite cloud",
+    "dev:playground": "vite playground --config cloud/vite.config.ts",
+    "build:playground": "vite build playground --config cloud/vite.config.ts",
+    "build:cloud": "vite build cloud",
+    "sync:blue": "node scripts/sync-blue.mjs",
     "build": "vite build && node scripts/gen-manifest.mjs && node scripts/gen-kit-manifest.mjs",
     "dev": "vite build --watch",
     "test": "vitest run",
