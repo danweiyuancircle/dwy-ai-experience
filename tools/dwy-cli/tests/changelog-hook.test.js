@@ -64,3 +64,24 @@ test('Changelog 只检查暂存的变更条目，原生提交和 AI 命令均拦
   stage(git('show', 'HEAD:CHANGELOG.md') + '\n')
   git('-c', 'dwy.testcodeConfirmed=' + git('write-tree'), 'commit', '-qm', 'confirmed')
 })
+
+test('Changelog 纯目录重命名且内容不变时放行', t => {
+  const cwd = mkdtempSync(path.join(tmpdir(), 'dwy-changelog-rename-'))
+  t.after(() => rmSync(cwd, { recursive: true, force: true }))
+  const git = (...args) => execFileSync('git', args, { cwd, encoding: 'utf8' }).trim()
+  git('init', '-q')
+  git('config', 'user.name', 'Test')
+  git('config', 'user.email', 'test@example.org')
+  git('config', 'commit.gpgsign', 'false')
+  const oldFile = path.join(cwd, 'old', 'CHANGELOG.md')
+  const newDir = path.join(cwd, 'renamed')
+  execFileSync('mkdir', ['-p', path.dirname(oldFile), newDir])
+  writeFileSync(oldFile, '## 0.1.0\n- 历史记录\n')
+  git('add', 'old/CHANGELOG.md')
+  git('commit', '-qm', 'initial')
+  git('mv', 'old/CHANGELOG.md', 'renamed/CHANGELOG.md')
+  const result = spawnSync('bash', [hook], {
+    encoding: 'utf8', input: JSON.stringify({ cwd, tool_input: { cmd: 'git commit -m rename' } }),
+  })
+  assert.equal(result.status, 0, result.stderr)
+})

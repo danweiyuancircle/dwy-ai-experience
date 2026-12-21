@@ -11,6 +11,7 @@
 | React | @dwydev/eui-react@版本 | dwy-react-appkit |
 | Python 含 extras | dwyeapi@版本 | dwy-python-appkit |
 | 独立 Webhooks | dwy-webhooks@版本 | dwy-python-appkit |
+| Go | foundations/backend-go/v版本 和 foundations/backend-go/CHANGELOG.md | dwy-go-appkit |
 | Flutter | foundations/flutter/packages 各 pubspec.yaml 的 name@版本 | dwy-flutter-appkit，保持 publish_to: none |
 
 1. 先核对同包上一可达标签以来的公开接口、默认行为、权限、初始化、依赖和迁移说明。首次发版检查完整接入说明。Flutter 无标签时，推送 develop 比较远端原提交。逐个核对 Skill 正文、引用和示例，移除失效用法。

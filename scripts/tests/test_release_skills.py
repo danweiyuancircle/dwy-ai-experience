@@ -114,8 +114,8 @@ class ReleaseSkills(unittest.TestCase):
                       f"refs/tags/1.1.0 {tag} refs/tags/1.1.0 {'0'*40}\n"))
 
     def test_python_and_react(self):
-        for root, name, skill in (("foundations/backend", "dwyeapi", "python"),
-                                  ("foundations/backend/packages/ewebhooks", "dwy-webhooks", "python"),
+        for root, name, skill in (("foundations/backend-py", "dwyeapi", "python"),
+                                  ("foundations/backend-py/packages/ewebhooks", "dwy-webhooks", "python"),
                                   ("foundations/web/eui-react", "@dwydev/eui-react", "react")):
             with self.subTest(name=name):
                 if skill == "react":
@@ -125,6 +125,18 @@ class ReleaseSkills(unittest.TestCase):
                 self.write(root + "/CHANGELOG.md", "## 1.0.0\n")
                 self.commit()
                 self.assertIn(f"dwy-{skill}-appkit", self.check(name + "@1.0.0", False))
+
+    def test_go_backend_release(self):
+        log = "foundations/backend-go/CHANGELOG.md"
+        go_skill = SKILLS + "Go/dwy-go-appkit/SKILL.md"
+        self.write(log, "## 0.1.0 - 2026-12-21\n")
+        self.commit()
+        self.assertIn("dwy-go-appkit", self.check("foundations/backend-go/v0.1.0", False))
+        self.write(go_skill, "---\nname: dwy-go-appkit\n---\n")
+        self.write(log, f"## 0.1.0 - 2026-12-21\n- Skill 同步检查：已更新 {go_skill}\n")
+        self.commit()
+        self.check("foundations/backend-go/v0.1.0", True)
+        self.check("foundations/backend-go/v0.1.1", False)
 
     def test_real_push_rejects_missing_record(self):
         remote = self.root / ".git" / "remote.git"

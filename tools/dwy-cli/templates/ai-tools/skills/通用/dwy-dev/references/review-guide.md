@@ -15,6 +15,7 @@
 - Vue 按 `dwy-vue-appkit` 检查 EUI 的文字、按钮、输入、表单、表格、弹窗等基础组件，以及 EKit、EAdmin、EAuth 已提供的能力。
 - Apple 按 `dwy-apple-appkit` 分别检查 macOS 的 EMacUI、iOS 的 EIOSUI，以及权限、日志、缓存、同步、认证、购买等已接入能力。
 - Python 按 `dwy-python-appkit` 核对实际解释器与导入路径，检查 `dwyeapi` 响应、数据库、任务及独立认证、支付、通知、Webhook、设备指纹等包。
+- Go 按 `dwy-go-appkit` 核对 `go.mod` 与实际解析版本，检查 `foundations/backend-go`（`eapi/*`）配置、日志、错误、响应信封、GORM 数据库、Redis 缓存、JWT/密码与 Gin 服务装配。
 - Flutter 按 `dwy-flutter-appkit` 检查 `dwy_design` 组件及已接入的图片、网络、日志、存储和数据库能力。
 
 从业务入口追到最终实现。当前版本已有满足需求的公开能力时必须直接复用，只有一处手写、复制、第三方替代或无业务语义的同功能包装也算违规。允许组合已有能力表达业务差异。核对平台限制、配置和错误语义，区分必要桥接、基础库内部实现和实际能力缺口。

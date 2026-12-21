@@ -12,13 +12,14 @@ PACKAGES = {
     "": ("foundations/apple", "Apple/dwy-apple-appkit"),
     "@dwydev/eui@": ("foundations/web/eui", "Vue/dwy-vue-appkit"),
     "@dwydev/eui-react@": ("foundations/web/eui-react", "React/dwy-react-appkit"),
-    "dwyeapi@": ("foundations/backend", "Python/dwy-python-appkit"),
-    "dwy-webhooks@": ("foundations/backend/packages/ewebhooks", "Python/dwy-python-appkit"),
+    "dwyeapi@": ("foundations/backend-py", "Python/dwy-python-appkit"),
+    "dwy-webhooks@": ("foundations/backend-py/packages/ewebhooks", "Python/dwy-python-appkit"),
+    "foundations/backend-go/v": ("foundations/backend-go", "Go/dwy-go-appkit"),
 }
 
 
 def manifest(root):
-    if root == "foundations/apple":
+    if root in ("foundations/apple", "foundations/backend-go"):
         return root + "/CHANGELOG.md"
     if root.startswith("foundations/web/"):
         return root + "/package.json"

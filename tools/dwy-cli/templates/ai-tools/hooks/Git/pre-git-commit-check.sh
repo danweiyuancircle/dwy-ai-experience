@@ -94,21 +94,33 @@ paths = git("diff", "--cached", "--name-only", "--diff-filter=ACMRT", "-z", chec
 failed = False
 placeholder = re.compile(r"unreleased|未发布", re.I)
 
-def renamed_without_content(path):
-    result = git("diff", "--cached", "--name-status", "-M", "--", path, check=True)
-    for line in result.stdout.decode("utf-8", "surrogateescape").splitlines():
-        fields = line.split("\t")
-        if len(fields) == 3 and fields[0].startswith("R") and fields[2] == path:
-            old = git("show", "HEAD:" + fields[1], check=True).stdout
-            new = git("show", ":" + path, check=True).stdout
-            return old == new
-    return False
+def renamed_without_content_map():
+    # 不带 pathspec 运行 -M，避免 pathspec 过滤掉原删除路径导致纯重命名被误判为新增文件。
+    result = git("diff", "--cached", "--name-status", "-M", "-z", check=True).stdout.split(b"\0")
+    unchanged = set()
+    idx = 0
+    while idx < len(result) and result[idx]:
+        status = os.fsdecode(result[idx])
+        if status.startswith(("R", "C")) and idx + 2 < len(result):
+            old_path = os.fsdecode(result[idx + 1])
+            new_path = os.fsdecode(result[idx + 2])
+            if os.path.basename(new_path).lower() == "changelog.md":
+                old = git("show", "HEAD:" + old_path, check=True).stdout
+                new = git("show", ":" + new_path, check=True).stdout
+                if old == new:
+                    unchanged.add(new_path)
+            idx += 3
+        else:
+            idx += 2
+    return unchanged
+
+unchanged_renames = renamed_without_content_map()
 
 for path in paths:
     if os.path.basename(os.fsdecode(path)).lower() != "changelog.md":
         continue
     path = os.fsdecode(path)
-    if renamed_without_content(path):
+    if path in unchanged_renames:
         continue
     diff = git("diff", "--cached", "--no-ext-diff", "--no-textconv", "-U0", "--", path, check=True).stdout.decode("utf-8", "surrogateescape")
     changed = set()
