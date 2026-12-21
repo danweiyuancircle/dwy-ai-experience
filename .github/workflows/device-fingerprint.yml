@@ -5,8 +5,8 @@ on:
   workflow_dispatch:
   pull_request:
     paths:
-      - 'foundations/backend/src/dwyeapi/device/**'
-      - 'foundations/backend/packages/edevice-fingerprint/**'
+      - 'foundations/backend-py/src/dwyeapi/device/**'
+      - 'foundations/backend-py/packages/edevice-fingerprint/**'
       - '.github/workflows/device-fingerprint.yml'
 
 permissions:
@@ -28,7 +28,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     defaults:
       run:
-        working-directory: foundations/backend
+        working-directory: foundations/backend-py
         shell: bash
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262

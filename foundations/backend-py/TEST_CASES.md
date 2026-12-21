@@ -8,16 +8,16 @@
 - 认证回归覆盖 Apple 公钥轮换、会话必填声明、过期和模拟时钟滚动续期。更新锁文件后在 ci 目录执行 `uv audit --frozen`，逐项核对漏洞与归档状态。
 
 - 执行发布工作流中的全量 pytest 命令，认证、支付、通知、设备、存储和脚本用例须全部通过，需外部环境的跳过项单列。
-- 构建一个 wheel 后运行 `python scripts/check_eapi_extras.py foundations/backend/dist/*.whl`。每组使用全新虚拟环境，核心不安装可选 SDK，单项和组合的导入及依赖检查通过，且不能安装任何旧的 dwy-* 组件。
+- 构建一个 wheel 后运行 `python scripts/check_eapi_extras.py foundations/backend-py/dist/*.whl`。每组使用全新虚拟环境，核心不安装可选 SDK，单项和组合的导入及依赖检查通过，且不能安装任何旧的 dwy-* 组件。
 - 对实际安装的 wheel 执行认证会话、支付模型、通知队列、Apple、Resend 与微信事件验证。检查版本和导入来源，防止工作区源码遮蔽已发布模块。
 
 ## 下载签名与对账
 
-`foundations/backend/tests/test_downloads.py` 使用本地 SQLite 及注入的 Provider。验证路径转义、有效期、拒绝越权、按请求去重、迟到补扣和超时解冻。重复扫描同一批日志不得重复计费。
+`foundations/backend-py/tests/test_downloads.py` 使用本地 SQLite 及注入的 Provider。验证路径转义、有效期、拒绝越权、按请求去重、迟到补扣和超时解冻。重复扫描同一批日志不得重复计费。
 
 > 本文件列出 eapi 核心模块和本轮 environment 机制相关的用例。providers 模块的完整用例清单暂未全量纳入。
 >
-> 运行命令：`cd foundations/backend && python -m pytest tests/ -v`
+> 运行命令：`cd foundations/backend-py && python -m pytest tests/ -v`
 
 ---
 
@@ -52,7 +52,7 @@
 在仓库根目录运行核心常规测试：
 
 ```bash
-uv run --directory foundations/backend/packages/edevice-fingerprint --extra dev --frozen pytest
+uv run --directory foundations/backend-py/packages/edevice-fingerprint --extra dev --frozen pytest
 ```
 
 macOS/Windows/Linux 原生验收在 `.github/workflows/device-fingerprint.yml` 的 Python 3.9/3.11/3.15 矩阵执行。Windows runner 不运行依赖 POSIX 匿名管道的 macOS 内部测试，该部分由 Linux/macOS runner 验证。
@@ -645,7 +645,7 @@ Gmail plus / 点号 / googlemail 折成同一收件箱；其它域名只做大�
 
 ```bash
 # 1. 全量测试
-cd foundations/backend && python -m pytest tests/ -v
+cd foundations/backend-py && python -m pytest tests/ -v
 
 # 2. 期望结果
 # 全部 passed(SMS 模块已删除,仅保留 email + 其余基础设施模块)
@@ -673,8 +673,8 @@ python -m pytest tests/test_health.py -v
 
 ## 通用认证运行时（2026-10-22）
 
-- `foundations/backend/tests/test_auth_runtime.py`：真实 SQLite/HTTP 邮箱闭环、应用资料与权限、可选匿名、凭据不回显、160KiB 总限制与 128KiB 准入证明、投递失败、Google 与通用 Provider 登录、绑定/解绑二次认证与请求 IP、用户名共享密码、改密撤销、应用非 JWT 会话、宿主 Authorization 上限；新增原子注册/登录准入、当前账号邮箱更新、登录入口列表及旧会话撤销。
-- `foundations/backend/tests/test_auth_apple.py`：Apple 专用登录与绑定保持原信封；准入材料转发；限用途管理挑战要求当前会话，Apple-only 重新认证走专用授权服务；错误及请求超限不回显凭据。
+- `foundations/backend-py/tests/test_auth_runtime.py`：真实 SQLite/HTTP 邮箱闭环、应用资料与权限、可选匿名、凭据不回显、160KiB 总限制与 128KiB 准入证明、投递失败、Google 与通用 Provider 登录、绑定/解绑二次认证与请求 IP、用户名共享密码、改密撤销、应用非 JWT 会话、宿主 Authorization 上限；新增原子注册/登录准入、当前账号邮箱更新、登录入口列表及旧会话撤销。
+- `foundations/backend-py/tests/test_auth_apple.py`：Apple 专用登录与绑定保持原信封；准入材料转发；限用途管理挑战要求当前会话，Apple-only 重新认证走专用授权服务；错误及请求超限不回显凭据。
 - `packages/eauth/tests/test_runtime.py`：23 项（含参数化），业务用户适配、app_id 隔离、方法禁用、challenge/证明用途与单次核销、凭据版本失效、外部身份显式关联与最后身份保护、注销同库回滚、Provider 保留名、PostgreSQL 表名长度预算。
 - `packages/eauth/tests/test_session_backend.py`：默认 JWT 真实 SQLite，claims/期限/跨应用、refresh CAS/重放撤销、事务回滚、64 字符 Provider、4096 次轮换资源上限。PostgreSQL 场景仅在 `APP_CLOUD_TEST_POSTGRES_URL` 配置时运行。
 - `packages/eauth/tests/test_lifecycle.py`：legacy Google-only 三表实际登录、轮换、注销、重建账号兼容；不对已有产品隐式增加邮箱迁移。

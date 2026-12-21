@@ -456,12 +456,12 @@ dependencies = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "dwyeapi", extras = ["dev"], editable = "../foundations/backend" }]
+requires-dist = [{ name = "dwyeapi", extras = ["dev"], editable = "../foundations/backend-py" }]
 
 [[package]]
 name = "dwyeapi"
 version = "0.19.3"
-source = { editable = "../foundations/backend" }
+source = { editable = "../foundations/backend-py" }
 dependencies = [
     { name = "bcrypt" },
     { name = "certifi" },

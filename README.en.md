@@ -11,9 +11,9 @@ A public source monorepo for shared libraries and development tools, with public
 | `tools/dwy-cli/` | `create-dwy`: CLI, project scaffolding, and AI configuration sync |
 | `tools/dwy-cli/templates/ai-tools/` | Distributable skills, rules, hooks, and hook manifests |
 | `tools/dwy-cli/templates/project/` | Project scaffolding templates |
-| `foundations/backend/src/dwyeapi/` | `dwyeapi`: FastAPI infrastructure |
-| `foundations/backend/src/dwyeapi/device/` | `dwyeapi[device]`: device identity |
-| `foundations/backend/src/dwyeapi/auth/` | `dwyeapi[auth]`: application authentication and separate admin sessions |
+| `foundations/backend-py/src/dwyeapi/` | `dwyeapi`: FastAPI infrastructure |
+| `foundations/backend-py/src/dwyeapi/device/` | `dwyeapi[device]`: device identity |
+| `foundations/backend-py/src/dwyeapi/auth/` | `dwyeapi[auth]`: application authentication and separate admin sessions |
 | `foundations/web/eui/` | `@dwydev/eui`: Vue components |
 | `foundations/web/playground/` | Documentation and component demos |
 | `foundations/apple/` | AppleAppKit: iOS/macOS frameworks, authentication, tests, and templates |
@@ -43,7 +43,7 @@ The locked Python development environment under `ci/` references the local EAPI,
 ## Validation
 
 ```bash
-uv run --project ci --frozen pytest foundations/backend/tests foundations/backend/src/dwyeapi/auth/tests scripts/tests -q -o asyncio_mode=auto
+uv run --project ci --frozen pytest foundations/backend-py/tests foundations/backend-py/src/dwyeapi/auth/tests scripts/tests -q -o asyncio_mode=auto
 pnpm --dir foundations/web/eui test
 pnpm --dir tools/dwy-cli test
 swift test

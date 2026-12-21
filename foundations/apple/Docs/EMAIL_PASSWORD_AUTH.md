@@ -56,7 +56,7 @@ func makeAuthSession(baseURL: URL, namespace: String) throws -> EAuthSessionStor
 
 ## 服务端与长期登录
 
-服务端实现位于 `foundations/backend/packages/eauth/src/dwy_auth/`；具体装配、错误码和迁移步骤见 `foundations/backend/packages/eauth/README.md`。
+服务端实现位于 `foundations/backend-py/packages/eauth/src/dwy_auth/`；具体装配、错误码和迁移步骤见 `foundations/backend-py/packages/eauth/README.md`。
 
 - 邮箱功能通过 EmailAuthConfig 和 EmailCodeSender 显式装配；EapiEmailCodeSender 复用本轮 eapi 邮件传输接口与 Resend 模板。
 - 验证码、尝试次数、限流使用应用数据库事务，不依赖 Redis；HMAC secret 由宿主密钥配置提供，所有 worker 一致，不写客户端。
@@ -82,7 +82,7 @@ func makeAuthSession(baseURL: URL, namespace: String) throws -> EAuthSessionStor
 
 ```sh
 DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer swift test --disable-automatic-resolution
-PYTHONPATH=foundations/backend/packages/eauth/src:foundations/backend/src foundations/backend/.venv/bin/python -m pytest foundations/backend/packages/eauth/tests -q
+PYTHONPATH=foundations/backend-py/packages/eauth/src:foundations/backend-py/src foundations/backend-py/.venv/bin/python -m pytest foundations/backend-py/packages/eauth/tests -q
 ```
 
 在示例目录生成工程：

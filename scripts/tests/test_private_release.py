@@ -64,7 +64,7 @@ class PrivateReleaseTests(unittest.TestCase):
 
     def test_python_packages_allow_public_uploads(self):
         """在用 Python 分发包都允许上传公开 PyPI。"""
-        value = tomllib.loads((ROOT / "foundations/backend/pyproject.toml").read_text())
+        value = tomllib.loads((ROOT / "foundations/backend-py/pyproject.toml").read_text())
         self.assertNotIn("Private :: Do Not Upload", value["project"].get("classifiers", []))
         self.assertEqual(value["project"]["name"], "dwyeapi")
 
@@ -84,14 +84,14 @@ class PrivateReleaseTests(unittest.TestCase):
         for directory in ("eauth", "enotify", "eapple-notify", "eemail-notify", "epayment",
                           "ewechatpay-notify", "edevice-fingerprint"):
             for run in (workflow, public):
-                self.assertIn(f"foundations/backend/packages/{directory}/tests", run)
-                self.assertNotIn("uv build --project foundations/backend/packages/", run)
-            self.assertFalse((ROOT / "foundations/backend/packages" / directory / "pyproject.toml").exists())
+                self.assertIn(f"foundations/backend-py/packages/{directory}/tests", run)
+                self.assertNotIn("uv build --project foundations/backend-py/packages/", run)
+            self.assertFalse((ROOT / "foundations/backend-py/packages" / directory / "pyproject.toml").exists())
         self.assertIn("scripts/check_eapi_extras.py", public)
         self.assertNotIn("override-dependencies", manifest["tool"]["uv"])
         self.assertEqual(len(manifest["project"]["dependencies"]), 1)
         self.assertTrue(manifest["project"]["dependencies"][0].startswith("dwyeapi[dev]"))
-        self.assertNotIn("foundations/backend/packages/ewebhooks", workflow)
+        self.assertNotIn("foundations/backend-py/packages/ewebhooks", workflow)
         self.assertFalse((ROOT / ".github/workflows/publish-webhooks.yml").exists())
 
     def test_github_public_and_private_repositories_are_accessible(self):

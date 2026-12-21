@@ -46,9 +46,9 @@ jobs:
           uv sync --project ci --frozen
       - name: Python contracts and package tests
         run: |
-          uv run --project ci --frozen pytest foundations/backend/tests foundations/backend/packages/eauth/tests foundations/backend/packages/enotify/tests foundations/backend/packages/epayment/tests foundations/backend/packages/edevice-fingerprint/tests foundations/backend/packages/eapple-notify/tests foundations/backend/packages/eemail-notify/tests foundations/backend/packages/ewechatpay-notify/tests scripts/tests -q -o asyncio_mode=auto
-          uv run --project ci --frozen ruff check foundations/backend/src/dwyeapi/identity.py scripts/private_release.py
-          uv run --project ci --frozen ruff check --select F,E9 foundations/backend/src/dwyeapi scripts/check_eapi_extras.py
+          uv run --project ci --frozen pytest foundations/backend-py/tests foundations/backend-py/packages/eauth/tests foundations/backend-py/packages/enotify/tests foundations/backend-py/packages/epayment/tests foundations/backend-py/packages/edevice-fingerprint/tests foundations/backend-py/packages/eapple-notify/tests foundations/backend-py/packages/eemail-notify/tests foundations/backend-py/packages/ewechatpay-notify/tests scripts/tests -q -o asyncio_mode=auto
+          uv run --project ci --frozen ruff check foundations/backend-py/src/dwyeapi/identity.py scripts/private_release.py
+          uv run --project ci --frozen ruff check --select F,E9 foundations/backend-py/src/dwyeapi scripts/check_eapi_extras.py
       - name: Web and CLI regression
         run: |
           pnpm --dir foundations/web/eui build
@@ -59,7 +59,7 @@ jobs:
           mkdir -p private-dist
           pnpm --dir foundations/web/eui pack --pack-destination "$GITHUB_WORKSPACE/private-dist"
           pnpm --dir tools/dwy-cli pack --pack-destination "$GITHUB_WORKSPACE/private-dist"
-          uv build --project foundations/backend --out-dir "$GITHUB_WORKSPACE/private-dist"
+          uv build --project foundations/backend-py --out-dir "$GITHUB_WORKSPACE/private-dist"
           # uv 自动生成的目录忽略标记不是发布产物；其余非白名单文件仍需拒绝。
           rm -f private-dist/.gitignore
           python3 scripts/private_release.py manifest --directory private-dist --tag "0.0.0-ci.$GITHUB_RUN_ID" --revision "$GITHUB_SHA"

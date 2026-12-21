@@ -24,7 +24,7 @@ Compact instructions for OpenCode sessions working in `dwy-shared`.
 ## 基础库单包发布（强制）
 
 - EUI 新增模块放入 foundations/web/eui/src，使用 @dwydev/eui 的独立子入口。只维护一个 package.json、版本、变更记录和发布工作流。根入口禁止引入业务模块或自动全量注册。各模块复用同一主题，业务按需导入，重模块延迟加载。每次发布回归全部模块、实际安装包及首屏 JS/CSS。
-- Python 新增模块统一随 foundations/backend/pyproject.toml 的 dwyeapi 发布。可按职责分目录，通过 extras 声明可选依赖，未安装扩展时基础导入须可用。只维护一个发行版本、变更记录和 PyPI 发布流程，禁止为新模块另建发行包、标签或发布工作流。发布前回归基础安装及受影响扩展。
+- Python 新增模块统一随 foundations/backend-py/pyproject.toml 的 dwyeapi 发布。可按职责分目录，通过 extras 声明可选依赖，未安装扩展时基础导入须可用。只维护一个发行版本、变更记录和 PyPI 发布流程，禁止为新模块另建发行包、标签或发布工作流。发布前回归基础安装及受影响扩展。
 - 两端同步更新测试、示例、文档和对应 AppKit Skill。消费项目按需接入。
 
 ## Monorepo Layout
@@ -34,9 +34,10 @@ Compact instructions for OpenCode sessions working in `dwy-shared`.
 | `foundations/web/eui/` | pnpm | `@dwydev/eui` | Vue 3 component library (~95 components) |
 | `foundations/web/playground/` | pnpm | — | Docs portal (Vite SPA) |
 | `tools/dwy-cli/` | pnpm | `create-dwy` | CLI scaffold + Claude config sync |
-| `foundations/backend/` | uv | `dwyeapi` | FastAPI infrastructure (Python 3.11+) |
-| `foundations/backend/src/dwyeapi/device/` | uv | `dwyeapi[device]` | native device fingerprint package |
-| `foundations/backend/src/dwyeapi/auth/` | uv | `dwyeapi[auth]` | Application authentication and independent administrator sessions |
+| `foundations/backend-py/` | uv | `dwyeapi` | FastAPI infrastructure (Python 3.11+) |
+| `foundations/backend-py/src/dwyeapi/device/` | uv | `dwyeapi[device]` | native device fingerprint package |
+| `foundations/backend-py/src/dwyeapi/auth/` | uv | `dwyeapi[auth]` | Application authentication and independent administrator sessions |
+| `foundations/backend-go/` | Go Modules | `foundations/backend-go` | Gin + GORM backend foundation (Go 1.27+) |
 | `foundations/apple/` | SwiftPM (root `Package.swift`) | `AppleAppKit` | iOS/macOS frameworks, authentication, tests, and templates |
 
 `pnpm-workspace.yaml` only covers `foundations/web/*` and `dwy-cli`. Python backend is managed separately by uv and **not** in the pnpm workspace.
@@ -64,7 +65,7 @@ Compact instructions for OpenCode sessions working in `dwy-shared`.
 
 ```bash
 pnpm install                                          # frontend + CLI only
-cd foundations/backend && uv venv && uv pip install -e ".[dev]"  # backend deps
+cd foundations/backend-py && uv venv && uv pip install -e ".[dev]"  # backend deps
 ```
 
 ### Build
@@ -93,14 +94,14 @@ cd foundations/web/eui && pnpm vitest run tests/utils/cn.test.ts
 cd foundations/web/eui && pnpm vitest run tests/kit
 
 # eapi — pytest + pytest-asyncio (asyncio_mode = "auto")
-cd foundations/backend && pytest tests/ -v
-cd foundations/backend && pytest tests/test_security.py -v             # single module
+cd foundations/backend-py && pytest tests/ -v
+cd foundations/backend-py && pytest tests/test_security.py -v             # single module
 ```
 
 ### Lint
 
 ```bash
-cd foundations/backend && ruff check src/ && ruff format --check src/  # ruff only; no frontend linter
+cd foundations/backend-py && ruff check src/ && ruff format --check src/  # ruff only; no frontend linter
 ```
 
 ### Public package release
@@ -131,7 +132,7 @@ Keep the Git source public and publish installable packages to public npm/PyPI t
 - **Environment**: `BaseSettings.environment` defaults to `"prod"` (safe-by-default). Use `is_dev()` / `is_prod()` / `get_environment()`.
 - **FastAPI docs**: only expose `/docs`, `/redoc`, `/openapi.json` when `is_dev()`.
 - **Ruff config**: line length 120, rules `E,W,F,I,N,UP,B,SIM,RUF`.
-- **Conftest quirk**: `foundations/backend/tests/conftest.py` has an `autouse` fixture that resets the global environment back to `"prod"` after every test to prevent state leakage.
+- **Conftest quirk**: `foundations/backend-py/tests/conftest.py` has an `autouse` fixture that resets the global environment back to `"prod"` after every test to prevent state leakage.
 - **Tasks module**: requires `[tasks]` extra (`arq`).
 
 ### CLI (create-dwy)
@@ -193,8 +194,8 @@ Playground imports `docs/eui-integration-guide.md` via `?raw`; it does **not** n
 
 - **eui lib entry**: `foundations/web/eui/src/index.ts`
 - **ekit lib entry**: `foundations/web/eui/src/kit/index.ts`
-- **eapi lib entry**: `foundations/backend/src/dwyeapi/__init__.py`
-- **eapi test root**: `foundations/backend/tests/conftest.py`
+- **eapi lib entry**: `foundations/backend-py/src/dwyeapi/__init__.py`
+- **eapi test root**: `foundations/backend-py/tests/conftest.py`
 - **Playground entry**: `foundations/web/playground/src/main.ts`
 
 ## File Ownership
@@ -202,7 +203,7 @@ Playground imports `docs/eui-integration-guide.md` via `?raw`; it does **not** n
 - Component source: `foundations/web/eui/src/components/{name}/EName.vue` + `types.ts` + `index.ts`
 - eui test files: `foundations/web/eui/tests/components/{name}.test.ts` and `foundations/web/eui/tests/composables/`
 - ekit test files: `foundations/web/eui/tests/kit/{module}/{module}.test.ts`
-- eapi test files: `foundations/backend/tests/test_{module}.py`
+- eapi test files: `foundations/backend-py/tests/test_{module}.py`
 - eui theme CSS: `foundations/web/eui/src/theme/` (tokens.css, dark.css, index.css)
 - CLI templates: `tools/dwy-cli/templates/project/{template}/`
 - Distributable AI skills: `tools/dwy-cli/templates/ai-tools/skills/`

@@ -10,4 +10,4 @@ package = false
 # 继续使用 exclude-newer 会让本地和 CI 无法解析 setuptools。
 
 [tool.uv.sources]
-dwyeapi = { path = "../foundations/backend", editable = true }
+dwyeapi = { path = "../foundations/backend-py", editable = true }

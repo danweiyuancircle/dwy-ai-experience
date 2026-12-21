@@ -6,7 +6,7 @@ import tomllib
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-BACKEND = Path(__file__).resolve().parents[1] / "foundations" / "backend"
+BACKEND = Path(__file__).resolve().parents[1] / "foundations" / "backend-py"
 IMPORTS = {
     "auth": "dwyeapi.auth.routes dwyeapi.auth_apple google.auth",
     "device": "dwyeapi.device",

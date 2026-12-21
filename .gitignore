@@ -40,7 +40,7 @@ tools/dwy-cli/.opencode/
 tools/dwy-cli/AGENTS.md
 
 # uv lock (library should not lock dependencies)
-foundations/backend/uv.lock
+foundations/backend-py/uv.lock
 .playwright-mcp/
 .pentest-results/
 .gstack/

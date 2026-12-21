@@ -1,6 +1,6 @@
 # 账户与会话测试
 
-在 `foundations/backend/packages/eauth` 目录执行 `python -m pytest tests -q`，覆盖独立用户认证与管理员认证测试。
+在 `foundations/backend-py/packages/eauth` 目录执行 `python -m pytest tests -q`，覆盖独立用户认证与管理员认证测试。
 
 | 文件 | 覆盖行为 |
 | --- | --- |
@@ -54,15 +54,15 @@ The four Google/user/session test files were migrated from app-cloud with their 
 - 邮箱被其他账号占用、会话后端失败整体回滚，不合并账号或核销可重试挑战。
 - 真实 SQLite 并发消费只有一个成功；任一凭据变更永久核销其他挑战，绑定再解绑恢复原内容也不复活发信中的旧快照。
 - 入口列表仅包含当前账号已启用且可用的入口，不输出凭据摘要；已有最后登录方式保护保持。
-- `foundations/backend/tests/test_auth_runtime.py` 通过真实 HTTP/JWT 验证两接口、当前 Bearer、受限字段、主邮箱资料与旧 access/refresh 撤销。
+- `foundations/backend-py/tests/test_auth_runtime.py` 通过真实 HTTP/JWT 验证两接口、当前 Bearer、受限字段、主邮箱资料与旧 access/refresh 撤销。
 
 Review 修补回归：password_reset 发码绑定 subject/凭据代次，改邮箱核销旧邮箱的 legacy NULL subject 重置挑战；重置在主体锁后重查邮箱归属及挑战版本。`test_reset_rechecks_email_owner_after_subject_lock` 使用 SQLite 适配器边界模拟；`test_postgres_reset_waiting_for_email_update_lock_cannot_revoke_rotated_session` 使用专用 PostgreSQL URL 验证真实锁交错，未配置时明确跳过。
 
 ## 准入与 Apple 管理整合
 
-- `foundations/backend/packages/eauth/tests/test_admission.py`：注册、首次外部登录、会话签发失败时原子回滚；低层入口不能绕过准入；外部证明独立预算；拒绝刷新不消费旧 token。
-- `foundations/backend/packages/eauth/tests/test_apple_auth.py`：Apple 准入先于上游授权，拒绝后回滚主体与会话并保留撤销任务；Apple 管理挑战绑定当前主体与用途，proof 和挑战只消费一次，非法材料不访问上游。
-- `foundations/backend/tests/test_auth_apple.py`：管理挑战要求当前会话，邮箱管理将 Apple 重新认证路由到专用授权服务；请求总预算覆盖准入证明。
+- `foundations/backend-py/packages/eauth/tests/test_admission.py`：注册、首次外部登录、会话签发失败时原子回滚；低层入口不能绕过准入；外部证明独立预算；拒绝刷新不消费旧 token。
+- `foundations/backend-py/packages/eauth/tests/test_apple_auth.py`：Apple 准入先于上游授权，拒绝后回滚主体与会话并保留撤销任务；Apple 管理挑战绑定当前主体与用途，proof 和挑战只消费一次，非法材料不访问上游。
+- `foundations/backend-py/tests/test_auth_apple.py`：管理挑战要求当前会话，邮箱管理将 Apple 重新认证路由到专用授权服务；请求总预算覆盖准入证明。
 
 ## JWT 滑动会话 (`test_session_backend.py`)
 

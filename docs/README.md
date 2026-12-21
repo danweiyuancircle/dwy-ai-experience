@@ -8,7 +8,7 @@
 | 仓库目录布局 | [docs/repository-layout.md](repository-layout.md) |
 | CLI 同步、全局 Skills 覆盖与包内模板更新 | [docs/cli-sync.md](cli-sync.md) |
 | 跨端认证入口 | [docs/auth.md](auth.md) |
-| 后端认证装配与迁移 | [foundations/backend/packages/eauth/README.md](../foundations/backend/packages/eauth/README.md) |
+| 后端认证装配与迁移 | [foundations/backend-py/packages/eauth/README.md](../foundations/backend-py/packages/eauth/README.md) |
 | 网页认证组件 | [foundations/web/eui/docs/auth/README.md](../foundations/web/eui/docs/auth/README.md) |
 | EUI 接入 | [docs/eui-integration-guide.md](eui-integration-guide.md) |
 | 中后台设计规范 | [docs/eui-design-guide.md](eui-design-guide.md) |

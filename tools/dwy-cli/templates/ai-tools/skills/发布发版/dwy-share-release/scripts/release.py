@@ -126,6 +126,8 @@ def legacy_manifest(path, ref):
         ("foundations/apple", "apple"),
         ("foundations/flutter", "flutter"),
         ("foundations/web", "frontend"),
+        ("foundations/backend-py", "foundations/backend"),
+        ("foundations/backend-py", "backend"),
         ("foundations/backend", "backend"),
         ("tools/dwy-cli", "dwy-cli"),
     )

@@ -78,9 +78,9 @@ python -m pip install 'dwyeapi[device]'
 在仓库根目录运行：
 
 ```bash
-uv run --directory foundations/backend/packages/edevice-fingerprint --extra dev --frozen pytest
-uv run --directory foundations/backend/packages/edevice-fingerprint --extra dev --frozen ruff check src tests
-uv build --project foundations/backend/packages/edevice-fingerprint --default-index https://pypi.org/simple
+uv run --directory foundations/backend-py/packages/edevice-fingerprint --extra dev --frozen pytest
+uv run --directory foundations/backend-py/packages/edevice-fingerprint --extra dev --frozen ruff check src tests
+uv build --project foundations/backend-py/packages/edevice-fingerprint --default-index https://pypi.org/simple
 ```
 
 macOS/Windows/Linux 原生读取测试需要设置 `DWY_DEVICE_NATIVE_TEST=1`；常规测试使用受控系统边界模拟，不打印真实原始身份。

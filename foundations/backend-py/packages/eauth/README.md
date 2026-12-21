@@ -12,7 +12,7 @@ The host model needs an increasing integer id, user_id, family_id (36 characters
 
 Upgrading runtime hosts from 0.1.1 requires a host-owned Alembic revision: add the `auth_runtime_credential_versions` table from `build_runtime_tables`, plus nullable `subject` and `credential_version` columns on `auth_runtime_email_challenges`. Snapshot these definitions in the revision; do not import a future builder inside historical migrations. Existing accounts and sessions remain intact; application admission remains opt-in.
 
-Use dwyeapi.auth from foundations/backend/src/dwyeapi/auth. Release tags use dwyeapi@VERSION.
+Use dwyeapi.auth from foundations/backend-py/src/dwyeapi/auth. Release tags use dwyeapi@VERSION.
 
 User authentication uses the existing Google subject identity, app-scoped SQL tables, 15-minute opaque access tokens, rotating refresh families, device revocation and transactional account deletion. The application owns its engine/session factory, metadata and Alembic history. No migrations are created or run automatically. Google configuration accepts one explicit Web OAuth audience; a missing configuration closes login.
 

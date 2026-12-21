@@ -12,9 +12,9 @@
 | `tools/dwy-cli/templates/ai-tools/` | 分发用 skills、rules、hooks 与 hook 清单 |
 | `tools/dwy-cli/templates/project/` | 项目脚手架模板 |
 | [`assets/notification-icons/`](assets/notification-icons/README.md) | 共享通知图标：购买、订阅、退款、告警、审核、报表、邮件与普通通知，提供 SVG / PNG |
-| `foundations/backend/src/dwyeapi/` | `dwyeapi`：FastAPI 基础设施 |
-| `foundations/backend/src/dwyeapi/device/` | `dwyeapi[device]`：设备指纹模块 |
-| `foundations/backend/src/dwyeapi/auth/` | `dwyeapi[auth]`：应用认证与独立管理员会话 |
+| `foundations/backend-py/src/dwyeapi/` | `dwyeapi`：FastAPI 基础设施 |
+| `foundations/backend-py/src/dwyeapi/device/` | `dwyeapi[device]`：设备指纹模块 |
+| `foundations/backend-py/src/dwyeapi/auth/` | `dwyeapi[auth]`：应用认证与独立管理员会话 |
 | `foundations/web/eui/` | `@dwydev/eui`：Vue 组件库 |
 | `foundations/web/eui-react/` | React 组件库 |
 | `foundations/web/playground/` | 文档与组件演示站 |
@@ -47,7 +47,7 @@ Python 锁定开发环境统一位于 `ci/`，其中引用本仓库的 EAPI、�
 ## 验证
 
 ```bash
-uv run --project ci --frozen pytest foundations/backend/tests scripts/tests -q -o asyncio_mode=auto
+uv run --project ci --frozen pytest foundations/backend-py/tests scripts/tests -q -o asyncio_mode=auto
 pnpm --dir foundations/web/eui test
 pnpm --dir tools/dwy-cli test
 swift test

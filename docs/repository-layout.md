@@ -47,9 +47,11 @@ dwy-shared/
 
 ### Backend
 
-- `foundations/backend/src/dwyeapi/`：`dwyeapi` 主包
-- `foundations/backend/packages/`：后端可选扩展包
-- `foundations/backend/tests/`：后端测试
+- `foundations/backend-py/src/dwyeapi/`：`dwyeapi` Python FastAPI 主包
+- `foundations/backend-py/packages/`：Python 后端可选扩展包
+- `foundations/backend-py/tests/`：Python 后端测试
+- `foundations/backend-go/eapi/`：Go + Gin 后端基础库子包
+- `foundations/backend-go/cmd/example/`：Go 后端示例服务与集成测试
 
 ### CLI 与 Skills
 
@@ -69,7 +71,8 @@ Skills 不在根目录重复维护。CLI 发布包携带 `templates/`，用户�
 | Apple | SwiftPM | 根 `Package.swift` |
 | Flutter | Dart/Flutter | `foundations/flutter/pubspec.yaml` 与各 package 的 `pubspec.yaml` |
 | Web | pnpm | 根 `pnpm-workspace.yaml` |
-| Backend | uv | `foundations/backend/pyproject.toml` |
+| Backend (Python) | uv | `foundations/backend-py/pyproject.toml` |
+| Backend (Go) | Go Modules | `foundations/backend-go/go.mod` |
 | CLI | pnpm/npm | `tools/dwy-cli/package.json` |
 
 生成物和缓存不属于源码布局。`.build/`、`build/`、`dist/`、`.pytest_cache/`、`.ruff_cache/` 和 `.swiftpm/` 不应作为新的业务目录使用。

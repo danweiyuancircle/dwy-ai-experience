@@ -1,8 +1,8 @@
 # Email Provider 回归用例
 
-运行：在 `foundations/backend/` 执行 `.venv/bin/python -m pytest tests/providers -q`。
+运行：在 `foundations/backend-py/` 执行 `.venv/bin/python -m pytest tests/providers -q`。
 
-既有工厂、域名策略、Redis 验证码与 SDK 异常用例共 30 项，原清单保留在 `foundations/backend/TEST_CASES.md` 第 10.1、13 节。
+既有工厂、域名策略、Redis 验证码与 SDK 异常用例共 30 项，原清单保留在 `foundations/backend-py/TEST_CASES.md` 第 10.1、13 节。
 
 ## 邮件中英文（`test_email_language.py`，8 项）
 
