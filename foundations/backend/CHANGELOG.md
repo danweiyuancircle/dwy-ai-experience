@@ -1,5 +1,10 @@
 # dwyeapi
 
+## 0.19.3 - 2026-12-21
+
+- 更新 SQLAlchemy、pydantic-settings、bcrypt、asyncpg、pytest 和 Ruff 到已验证的稳定版本。运行时 API、配置和数据库协议保持不变。
+- Skill 同步检查：dwy-python-appkit 无需更新，public API and configuration remain unchanged.
+
 ## 0.19.2 - 2026-12-21
 
 - Apple 日报、周报和月报统一拼接经营数据与评分。周报恢复经营指标，评分展示当前评分和评分人数，日报评分日期跟随经营统计日。
