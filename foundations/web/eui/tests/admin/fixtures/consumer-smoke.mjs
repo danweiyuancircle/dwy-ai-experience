@@ -3,13 +3,16 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { createSSRApp, effectScope, h } from 'vue'
 import { renderToString } from 'vue/server-renderer'
-import { EConfigProvider, ECodeBlock, ETrace, EAttachment, EQuestionnaire, EFileTree } from '@dwydev/eui'
+import { EConfigProvider, EButton, EToggle } from '@dwydev/eui'
+import { EConfigCenterPage } from '@dwydev/eui/management'
+import { EAdminPageHeader } from '@dwydev/eui/shell'
+import { EAccountLogin } from '@dwydev/eui/auth/account'
 import { EAdminShell, createAdminShell } from '@dwydev/eui/admin'
 import { EPageTable, ERequestFeedback, ERecordCode, EAdvancedFilter, EBatchActionBar, EColumnSettings, EActivityLog, EWorkspaceSwitcher, EImportWizard } from '@dwydev/eui/admin/components'
 import { usePagedList } from '@dwydev/eui/admin/composables'
 import { STATUS_TONE } from '@dwydev/eui/admin/status/tone'
 
-for (const component of [EAdminShell, ECodeBlock, ETrace, EAttachment, EQuestionnaire, EFileTree, EAdvancedFilter, EBatchActionBar, EColumnSettings, EActivityLog, EWorkspaceSwitcher, EImportWizard]) {
+for (const component of [EAdminShell, EButton, EToggle, EConfigCenterPage, EAdminPageHeader, EAccountLogin, EAdvancedFilter, EBatchActionBar, EColumnSettings, EActivityLog, EWorkspaceSwitcher, EImportWizard]) {
   assert.equal(typeof component, 'object')
 }
 assert.equal(createAdminShell({ title: 'Consumer', modules: [] }).shellProps.title, 'Consumer')
@@ -35,7 +38,7 @@ const html = await renderToString(createSSRApp({
     h(EPageTable, { columns: [{ key: 'name', title: 'Name' }], data: [{ name: 'Consumer row' }], rowKey: 'name' }),
     h(ERequestFeedback, { error: 'unavailable' }),
     h(ERecordCode, { text: 'artifact-record' }),
-    h(EBatchActionBar, { modelValue: ['user'] }, () => h(ECodeBlock, { code: '<artifact>' })),
+    h(EBatchActionBar, { modelValue: ['user'] }, () => h(EButton, () => '<artifact>')),
   ]),
 }))
 assert.ok(html.includes('Consumer row'))

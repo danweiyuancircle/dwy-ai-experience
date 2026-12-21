@@ -29,10 +29,6 @@ function mountOverview(props: Record<string, unknown>, slot = '') {
     global: {
       plugins: [router],
       stubs: {
-        ECard: defineComponent({
-          name: 'ECard',
-          template: '<div class="card"><slot /></div>',
-        }),
         EStatistic: defineComponent({
           name: 'EStatistic',
           props: { title: String, value: [String, Number] },
@@ -72,7 +68,7 @@ describe('EDataOverview', () => {
     expect(text.indexOf('日活')).toBeLessThan(text.indexOf('含今天'))
     expect(wrapper.find('.demo-icon').exists()).toBe(true)
     expect(wrapper.find('a[href="/users"]').exists()).toBe(true)
-    const cardOf = (title: string) => wrapper.findAll('.card').find((card) => card.text().includes(title))
+    const cardOf = (title: string) => wrapper.findAll('[data-slot="card"]').find((card) => card.text().includes(title))
     expect(cardOf('股票总数')?.find('.lucide-arrow-up-right').exists()).toBe(false)
     expect(cardOf('正常用户')?.find('.lucide-arrow-up-right').exists()).toBe(true)
     expect(cardOf('API Key')?.find('.lucide-arrow-up-right').exists()).toBe(true)

@@ -13,7 +13,9 @@ describe('EChartCard', () => {
     })
 
     expect(wrapper.get('[data-slot="card-title"]').text()).toBe('用户增长')
-    expect(wrapper.get('[data-slot="card-action"]').text()).toContain('近 7 天')
+    const action = wrapper.get('button.days')
+    expect(action.text()).toBe('近 7 天')
+    expect(action.element.previousElementSibling).toBe(wrapper.get('[data-slot="card-title"]').element)
     expect(wrapper.text()).toContain('含今天')
     expect(wrapper.find('.plot').exists()).toBe(true)
   })
@@ -23,7 +25,7 @@ describe('EChartCard', () => {
       props: { title: '每日日活' },
     })
 
-    expect(wrapper.find('[data-slot="card-action"]').exists()).toBe(false)
+    expect(wrapper.get('[data-slot="card-title"]').element.nextElementSibling).toBeNull()
     expect(wrapper.find('p').exists()).toBe(false)
   })
 })

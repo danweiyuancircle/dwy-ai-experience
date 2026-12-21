@@ -1,6 +1,6 @@
 # Blue 后台交互规范
 
-适用于已导出下列组件的 `@dwydev/eui/blue`、`@dwydev/eui/blue/admin` 和 `@dwydev/eui/blue/management`。从已安装版本核对能力，避免混入旧主题。
+适用于 EUI 5.0 的 `@dwydev/eui`、`@dwydev/eui/management` 和 `@dwydev/eui/shell`。从已安装版本核对能力，避免混入旧主题。EUI 5.0 不再提供 `@dwydev/eui/blue` 别名。
 
 ## 手机布局与语言
 

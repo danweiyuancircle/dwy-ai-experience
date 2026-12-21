@@ -1,5 +1,5 @@
 /** 使用正式 EUI 表格与分页，验证可见行、单元格插槽及翻页。 */
-import { ETable } from '@/index'
+import { ETable } from '@/components/table'
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import { EPageTable } from '../../../../src/admin/components'

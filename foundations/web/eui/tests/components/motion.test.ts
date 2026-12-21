@@ -1,7 +1,7 @@
 import { mount } from '@vue/test-utils'
 import { defineComponent, h, nextTick, ref } from 'vue'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { ETransition } from '../../src'
+import { ETransition } from '../../src/components/transition'
 import { EMotionList } from '../../src/motion'
 
 afterEach(() => vi.unstubAllGlobals())

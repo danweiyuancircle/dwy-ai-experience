@@ -1,10 +1,12 @@
 # @dwydev/eui 测试用例清单
 
+5.0 回归覆盖配置日期选择与清空、记录标题、搜索清空事件和窄屏键盘提示。安装包用例检查默认 Blue 主题、首屏 JS/CSS、账号、管理和 shell 入口。
+
 轮播测试使用 Vue ref 绑定视口；配置测试在 EConfigProvider 默认插槽中挂载消费组件，验证默认尺寸和层级。
 
-> 本轮 Vitest 基准为 153 个文件、1285 个用例。Node 26 下如原生 Web Storage 遮蔽 jsdom，使用 NODE_OPTIONS=--no-experimental-webstorage。
+> 本轮 Vitest 基准为 154 个文件、1299 个用例。Node 26 下如原生 Web Storage 遮蔽 jsdom，使用 NODE_OPTIONS=--no-experimental-webstorage。
 
-- `foundations/web/eui/tests/blue-playground.test.ts` 对照 Blue 根入口检查组件及消息函数目录、形态数量和去重，同时验证管理深链接、父级展开、选中项与详情面包屑。浏览器验收在 320、390、768 px 逐项打开概览和详情，确认没有整页横向溢出，检查触屏搜索、形态切换、重置、抽屉和翻页。
+- `foundations/web/eui/tests/blue-playground.test.ts` 验证菜单和三种切换组件的八种示例渲染，对照 Blue 根入口检查组件及消息函数目录、形态数量和去重，同时验证管理深链接、父级展开、选中项与详情面包屑。浏览器验收在 320、390、768 px 逐项打开概览和详情，确认没有整页横向溢出，检查触屏搜索、形态切换、重置、抽屉和翻页。
 - `foundations/web/eui/tests/blue.test.ts`、`foundations/web/eui/tests/blue-admin.test.ts` 检查语言切换、窄屏弹窗与分页、分行模式全选和排序。认证、支付和管理测试分别验证中英文配置与宿主文案。配置中心验证最小 300 秒时可输入 2 小时并传回 7200 秒，保留原生上下限校验。
 - `foundations/web/eui/playground/catalog.test.mjs` 验证第二版目录链接唯一、系统路径及组件名搜索。Cloud 测试检查父子菜单的分组及路径，流量包覆盖价格、优惠日期、查询与保存校验。在 `foundations/web/eui` 执行 `node --test playground/catalog.test.mjs cloud/*/*.test.mjs`。
 - `foundations/web/eui/tests/blue.test.ts` 验证一级和二级当前菜单使用侧栏强调色，详情路径自动展开所属分组。

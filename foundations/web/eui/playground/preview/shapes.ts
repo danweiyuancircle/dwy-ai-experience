@@ -5,6 +5,10 @@ import { feedbackShapes } from './feedbackShapes'
 export const shapes: Record<string, string[]> = {
   ...formShapes,
   ...feedbackShapes,
+  EToggle: ['默认', '描边'],
+  EToggleGroup: ['单选', '多选'],
+  EToggleGroupItem: ['可选', '禁用项'],
+  EMenu: ['单层', '分组'],
   EButton: ['默认', '次要', '描边', '幽灵', '链接', '危险', '带图标', '图标按钮', '尺寸', '加载中', '禁用'],
   EBadge: ['默认', '次要', '描边', '危险', '带图标'],
   EAvatar: ['文字', '缩写', '尺寸'],

@@ -1,6 +1,7 @@
 /** 只索引 Blue 根入口的公开组件和消息函数，业务套件保留独立目录。 */
 export const library = {
   '基础': {
+    EToggle: '切换按钮', EToggleGroup: '切换组', EToggleGroupItem: '切换项',
     EButton: '按钮', EInput: '输入框', ELabel: '标签', EBadge: '徽标', EAvatar: '头像', ESeparator: '分隔线',
   },
   '表单': {
@@ -22,6 +23,7 @@ export const library = {
     ECardAction: '卡片操作', ECardContent: '卡片内容', ECardFooter: '卡片底部',
   },
   '布局与配置': {
+    EMenu: '导航菜单',
     EPanel: '面板', EPageHeader: '页头', EAdminLayout: '后台布局', EConfigProvider: '全局配置',
   },
   '消息函数': { useMessage: '消息提示', useMessageBox: '消息确认' },

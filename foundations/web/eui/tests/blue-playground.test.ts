@@ -4,6 +4,17 @@ import { expect, it, vi } from 'vitest'
 import * as blue from '../src/blue'
 import { shapes } from '../playground/preview/shapes'
 import { entries } from '../playground/preview/library'
+import ESample from '../playground/preview/ESample.vue'
+
+it('菜单和切换控件的每个预览形态均渲染对应组件', () => {
+  for (const name of ['EMenu', 'EToggle', 'EToggleGroup', 'EToggleGroupItem'] as const) {
+    for (const shape of shapes[name]) {
+      const sample = mount(ESample, { props: { name, shape, disabled: false, size: 'default', loading: false } })
+      expect(sample.findComponent(blue[name]).exists(), name + shape).toBe(true)
+      sample.unmount()
+    }
+  }
+})
 
 it('每个公开组件和消息函数有且仅有一个入口', () => {
   expect(Object.keys(shapes).sort()).toEqual(Object.keys(blue).sort())

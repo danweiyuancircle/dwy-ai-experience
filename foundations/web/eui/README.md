@@ -1,10 +1,16 @@
 # @dwydev/eui
 
+## 从 4.x 升级
+
+5.0 将 Blue 设为默认实现。4.x 项目可继续锁定原版本。升级时将 `@dwydev/eui/blue` 和 `@dwydev/eui/blue/theme` 分别改为 `@dwydev/eui` 和 `@dwydev/eui/theme`，账号组件从 `@dwydev/eui/auth/account` 导入。
+
+根入口导出和组件用法有破坏性变化。ECard 的标题改用 ECardHeader 和 ECardTitle 插槽组合。ECodeBlock、ETrace、EAttachment、EQuestionnaire、EFileTree、ETransition 等不再从根入口导出，依赖这些组件的项目请先完成替换再升级。
+
 ## Blue 独立预览入口
 
 第二版 Playground 位于 `foundations/web/eui/playground`，与第一版 `foundations/web/playground` 分开。在 `foundations/web/eui` 运行 `pnpm dev:playground`，使用 `pnpm build:playground` 生成独立站点。目录支持中文和组件名搜索，技术组件、业务组件和 Cloud 系统示例共用 Blue 主题。系统示例可通过顶部返回目录。业务组件仅演示本地数据，认证示例不连接服务，勿输入真实凭据。
 
-当前仅在本地构建包中提供。应用从 `@dwydev/eui/blue` 按需导入组件，在全局 CSS 中导入 `@dwydev/eui/blue/theme`。亮色默认蓝色，根节点可加 `dark` 或 `theme-green` 等预设，也可以在导入之后覆盖 CSS 变量。原根入口和原主题保持独立。
+应用从 `@dwydev/eui` 按需导入组件，在全局 CSS 中导入 `@dwydev/eui/theme`。亮色默认蓝色，根节点可加 `dark` 或 `theme-green` 等预设，也可以在导入之后覆盖 CSS 变量。
 
 - `foundations/web/eui/src/blue/ui` 由 shadcn-vue 的 new-york-v4 注册表生成。同步时映射组件路径、cn、Lucide 依赖，对与文件同名的 Reka 导入使用别名以避免声明生成器误判递归。版权与许可见 `foundations/web/eui/SHADCN-LICENSE`。
 - `foundations/web/eui/docs/upstream/sidebar-07` 保存官方区块原稿，仅用于对照。EAdminLayout、EAppSidebar 将官方示例数据换成业务菜单和插槽，子菜单通过 children 传入。路由应用可以在 navigate 事件里调用 preventDefault 交给路由器。默认链接保留新窗口打开行为。
@@ -33,15 +39,15 @@
 
 EPageTable 默认在有高度限制的父容器内滚动表身，工具栏和页码留在外侧。等宽布局可传 `table-class="table-fixed"` 并为各列指定宽度。普通字符串超长时单行省略，悬停或聚焦可查看完整文本。插槽内容按业务需要换行，需单行展示时可使用 ERecordEllipsis。侧栏一级和二级当前链接使用 `--sidebar-accent` 和 `--sidebar-accent-foreground`，以半粗体区别于悬停。主按钮和当前页码保留主题主色。
 
-应用根节点使用 EConfigProvider，消息入口需要导入 `vue-sonner/style.css`。表单和对话框从 `@dwydev/eui/blue` 导入。ECard 保留官方插槽，EPanel 将标题、描述、操作和内容组合到卡片中。
+应用根节点使用 EConfigProvider，消息入口需要导入 `vue-sonner/style.css`。表单和对话框从 `@dwydev/eui` 导入。ECard 保留官方插槽，EPanel 将标题、描述、操作和内容组合到卡片中。
 
 | 子入口 | 用途 |
 | --- | --- |
-| `@dwydev/eui/blue/shell` | 菜单、路由、面包屑与分页状态 |
-| `@dwydev/eui/blue/admin` | EPageTable 服务端分页、工具栏与统计卡 |
-| `@dwydev/eui/blue/auth` | 登录注册、密码策略、设置和密钥 |
-| `@dwydev/eui/blue/management` | 配置字段、配置中心与公告管理 |
-| `@dwydev/eui/blue/payment` | 收银台、订单状态和取消流程 |
+| `@dwydev/eui/shell` | 菜单、路由、面包屑与分页状态 |
+| `@dwydev/eui/admin` | EPageTable 服务端分页、工具栏与统计卡 |
+| `@dwydev/eui/auth/account` | 登录注册、密码策略、设置和密钥 |
+| `@dwydev/eui/management` | 配置字段、配置中心与公告管理 |
+| `@dwydev/eui/payment` | 收银台、订单状态和取消流程 |
 | `@dwydev/eui/kit` | 沿用请求、日期、存储等非 UI 能力 |
 
 认证、配置、支付组件均由宿主传入接口。不要从旧 UI 入口引入组件或旧主题。上游属性兼容的更新由基础库吸收，破坏性接口变更需在组合组件中适配并验证消费项目。

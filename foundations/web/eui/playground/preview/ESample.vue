@@ -5,6 +5,7 @@ import {
   EButton, EBadge, EAvatar, ESeparator, ETable, EDataTable, EPagination, EAccordion, ETabs,
   EExpandableText, ECard, ECardHeader, ECardTitle, ECardDescription, ECardAction, ECardContent,
   ECardFooter, EPanel, EPageHeader, EConfigProvider, ESelect,
+  EMenu, EToggle, EToggleGroup, EToggleGroupItem,
 } from '../../src/blue'
 import EFormSample from './EFormSample.vue'
 import EFeedbackSample from './EFeedbackSample.vue'
@@ -20,6 +21,8 @@ const props = defineProps<{
 }>()
 const page = ref(1)
 const tab = ref('day')
+const menu = ref('members')
+const menuItems = [{ key: 'members', label: '成员' }, { key: 'roles', label: '角色' }]
 const count = ref(0)
 const locale = ref(props.shape === 'English' ? 'en-US' : 'zh-CN')
 const pageSize = ref(10)
@@ -44,6 +47,14 @@ const selected = ref<number[]>([])
   <div class="flex w-full min-w-0 flex-wrap items-center justify-center gap-4" :data-sample="name">
     <EFormSample v-if="name in library.表单 || name === 'EInput' || name === 'ELabel'" :name :shape :disabled :size />
     <EFeedbackSample v-else-if="name in library.反馈与浮层 || name in library.消息函数 || name === 'EEmpty'" :name :shape :disabled :size />
+    <EMenu v-else-if="name === 'EMenu'" v-model="menu"
+      :items="shape === '分组' ? [{ key: 'team', label: '团队', children: menuItems }] : menuItems" />
+    <EToggle v-else-if="name === 'EToggle'" :variant="shape === '描边' ? 'outline' : 'default'">置顶</EToggle>
+    <EToggleGroup v-else-if="name === 'EToggleGroup' || name === 'EToggleGroupItem'"
+      :type="shape === '多选' ? 'multiple' : 'single'" variant="outline">
+      <EToggleGroupItem value="pending">待办</EToggleGroupItem>
+      <EToggleGroupItem value="done" :disabled="shape === '禁用项'">已完成</EToggleGroupItem>
+    </EToggleGroup>
     <template v-else-if="name === 'EButton'">
       <template v-if="shape === '尺寸'">
         <EButton v-for="spec in buttonSizes" :key="spec" :size="spec" :disabled :loading @click="count++">{{ spec }}</EButton>

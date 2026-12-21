@@ -5,7 +5,7 @@
 -->
 <script setup lang="ts">
 import { useSlots } from 'vue'
-import { EButton, ECard } from '../../../index'
+import { EButton, ECard, ECardHeader, ECardTitle, ECardContent } from '../../../index'
 
 defineOptions({ name: 'ERecordProfile' })
 
@@ -30,8 +30,9 @@ const slots = useSlots()
       <!-- type=button：避免将来套进表单时被当成提交。 -->
       <EButton size="sm" variant="outline" type="button" @click="emit('back')">{{ backLabel }}</EButton>
     </div>
-    <ECard v-if="title" :title="title" class="gap-3 shadow-none">
-      <div class="flex flex-col gap-3">
+    <ECard v-if="title" class="gap-3 shadow-none">
+      <ECardHeader><ECardTitle>{{ title }}</ECardTitle></ECardHeader>
+      <ECardContent class="flex flex-col gap-3">
         <div v-if="slots.meta" class="flex flex-wrap items-center gap-2">
           <slot name="meta" />
         </div>
@@ -41,7 +42,7 @@ const slots = useSlots()
         <div v-if="slots.actions" class="flex flex-wrap gap-2">
           <slot name="actions" />
         </div>
-      </div>
+      </ECardContent>
     </ECard>
     <slot />
   </div>

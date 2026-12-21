@@ -4,6 +4,8 @@
 -->
 <script setup lang="ts">
 import { EButton, EInput } from '../../../index'
+import { X } from 'lucide-vue-next'
+import { useBlueLocale } from '../../../blue/locale'
 import { ref, useId } from 'vue'
 
 defineOptions({ name: 'ERecordSearch' })
@@ -37,6 +39,7 @@ const emit = defineEmits<{
   clear: []
 }>()
 
+const { t } = useBlueLocale()
 const inputId = `record-search-${useId()}`
 const composing = ref(false)
 
@@ -47,7 +50,7 @@ const composing = ref(false)
 function onInput(value: string | number) {
   const keyword = String(value ?? '')
   emit('update:modelValue', keyword)
-  // EInput 清空按钮也先抛 update，统一在此处理，避免 clear + update 发两次请求。
+  // 按钮和手动删空共用同一个入口，避免重复查询。
   if (keyword === '' && props.modelValue !== '') {
     emit('clear')
     emit('search')
@@ -62,21 +65,26 @@ function onEnter(event: KeyboardEvent) {
 
 <template>
   <label :for="inputId" class="sr-only">{{ label || placeholder || '搜索关键词' }}</label>
-  <EInput
-    :id="inputId"
-    type="search"
-    autocomplete="off"
-    enterkeyhint="search"
-    :model-value="modelValue"
-    :class="[inputClass, '[&_input::-webkit-search-cancel-button]:hidden']"
-    :placeholder="placeholder"
-    :maxlength="maxlength"
-    clearable
-    @update:model-value="onInput"
-    @compositionstart="composing = true"
-    @compositionend="composing = false"
-    @keydown.enter="onEnter"
-  />
+  <div :class="['relative', inputClass]">
+    <EInput
+      :id="inputId"
+      type="search"
+      autocomplete="off"
+      enterkeyhint="search"
+      :model-value="modelValue"
+      class="pr-9 [&::-webkit-search-cancel-button]:hidden"
+      :placeholder="placeholder"
+      :maxlength="maxlength"
+      @update:model-value="onInput"
+      @compositionstart="composing = true"
+      @compositionend="composing = false"
+      @keydown.enter="onEnter"
+    />
+    <EButton v-if="modelValue" type="button" variant="ghost" size="icon-sm"
+      class="absolute right-1 top-1/2 -translate-y-1/2" :aria-label="t('清空搜索', 'Clear search')" @click="onInput('')">
+      <X aria-hidden="true" />
+    </EButton>
+  </div>
   <EButton type="button" :loading="loading" @click="emit('search')">
     {{ buttonText }}
   </EButton>

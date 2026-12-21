@@ -1,6 +1,10 @@
 import { mount } from '@vue/test-utils'
 import { expect, it } from 'vitest'
-import { ECodeBlock, ETrace, EAttachment, EQuestionnaire, EFileTree } from '../../src'
+import { ECodeBlock } from '../../src/components/code-block'
+import { ETrace } from '../../src/components/trace'
+import { EAttachment } from '../../src/components/attachment'
+import { EQuestionnaire } from '../../src/components/questionnaire'
+import { EFileTree } from '../../src/components/file-tree'
 
 it('日志按纯文本显示，保留换行和行标记', () => {
   const w = mount(ECodeBlock, { props: { code: '<img>\nerror', highlight: [2] } })

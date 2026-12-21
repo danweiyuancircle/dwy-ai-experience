@@ -2,9 +2,10 @@
 
 ## 5.0.0 - 2026-12-21
 
-- Blue 实现成为默认根入口，现有 `@dwydev/eui` 导入无需修改。
+- 5.0 将 Blue 设为默认实现。4.x 项目可继续锁定原版本。升级时将 `@dwydev/eui/blue` 和 `@dwydev/eui/blue/theme` 分别改为 `@dwydev/eui` 和 `@dwydev/eui/theme`，账号组件从 `@dwydev/eui/auth/account` 导入。
+- 根入口导出和组件用法有破坏性变化。ECard 的标题改用 ECardHeader 和 ECardTitle 插槽组合。ECodeBlock、ETrace、EAttachment、EQuestionnaire、EFileTree、ETransition 等不再从根入口导出，依赖这些组件的项目请先完成替换再升级。
 - `auth/account` 入口切换到 Blue 账号实现，其他既有子入口保持原路径和 API，新增 `management` 和 `shell` 入口。
-- 删除 `@dwydev/eui/blue` 别名入口，主题入口统一使用 Blue 主题。
+- 修复日期配置写入与清空、记录搜索清空按钮、资料卡标题和窄屏截断文本的键盘操作。补齐菜单和切换控件预览。
 - Skill 同步检查：已更新 `tools/dwy-cli/templates/ai-tools/skills/Vue/dwy-vue-appkit/SKILL.md` 和 `references/eui/eui-blue-admin.md`，移除旧 Blue 别名用法并补充 EUI 5.0 入口说明。
 
 ## 4.2.0 - 2026-12-20

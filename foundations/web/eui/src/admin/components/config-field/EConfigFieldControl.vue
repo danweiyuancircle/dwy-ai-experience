@@ -165,14 +165,6 @@ function onDurationUnit(unit: string | number | (string | number)[] | undefined)
   durationUnit.value = unit
 }
 
-/**
- * 日期。清空写成空串，单日以外的值忽略。
- * @param value 日期控件的值。
- */
-function onDate(value: string | [string, string] | undefined) {
-  if (Array.isArray(value)) return
-  emit('update:modelValue', value ?? '')
-}
 </script>
 
 <template>
@@ -224,7 +216,7 @@ function onDate(value: string | [string, string] | undefined) {
     class="w-auto"
     :model-value="typeof modelValue === 'string' && modelValue ? modelValue : undefined"
     :clearable="!spec.required"
-    @change="onDate"
+    @update:model-value="emit('update:modelValue', $event ?? '')"
   />
   <ESwitch
     v-else-if="spec.kind === 'bool'"

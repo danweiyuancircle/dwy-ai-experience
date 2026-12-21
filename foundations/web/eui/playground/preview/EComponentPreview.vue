@@ -29,7 +29,7 @@ const canDisable = computed(() => hasTrigger.value || current.value?.group === '
 const revision = ref(0)
 const copied = ref(false)
 const message = useMessage()
-const code = computed(() => "import { " + name.value + " } from '@dwydev/eui/blue'")
+const code = computed(() => "import { " + name.value + " } from '@dwydev/eui'")
 const visible = computed(() => current.value ? [{ group: current.value.group, items: [current.value] }] : groups.value)
 async function copy() {
   try {

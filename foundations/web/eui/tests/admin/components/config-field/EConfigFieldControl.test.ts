@@ -53,14 +53,20 @@ describe('EConfigFieldControl', () => {
       props: { modelValue: '', spec: { kind: 'date', required: false } },
     })
 
-    expect(wrapper.text()).toContain('请选择日期')
-    expect(wrapper.text()).not.toContain('Pick a date')
+    const date = () => wrapper.get<HTMLInputElement>('input[type="date"]')
+    expect(date().attributes('aria-label')).toBe('请选择日期')
+    expect(date().element.value).toBe('')
 
     await wrapper.setProps({ modelValue: '2026-10-01' })
-    expect(wrapper.text()).toContain('2026-10-01')
+    expect(date().element.value).toBe('2026-10-01')
     await wrapper.setProps({ modelValue: '' })
-    expect(wrapper.text()).toContain('请选择日期')
+    expect(date().element.value).toBe('')
+    expect(date().attributes('aria-label')).toBe('请选择日期')
     expect(wrapper.emitted('update:modelValue')).toBeUndefined()
+    await date().setValue('2026-10-02')
+    await wrapper.setProps({ modelValue: '2026-10-02' })
+    await wrapper.get('button[aria-label="清空日期"]').trigger('click')
+    expect(wrapper.emitted('update:modelValue')).toEqual([['2026-10-02'], ['']])
     wrapper.unmount()
   })
 

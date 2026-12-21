@@ -42,7 +42,8 @@ describe('ERecordSearch 正式 EUI 交互', () => {
       template: '<ERecordSearch v-model="keyword" label="查找用户" placeholder="用户名或邮箱" :maxlength="64" @search="searches++" />',
     }))
     const search = wrapper.getComponent(ERecordSearch)
-    await wrapper.get('[data-slot="input-wrapper"] button').trigger('click')
+    await wrapper.get('button[aria-label="清空搜索"]').trigger('click')
+    expect(wrapper.get('input').element.value).toBe('')
     expect(search.emitted('clear')).toHaveLength(1)
     expect(search.emitted('search')).toHaveLength(1)
     await wrapper.get('input').setValue('bob')

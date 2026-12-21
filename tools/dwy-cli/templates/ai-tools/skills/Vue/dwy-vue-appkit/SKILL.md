@@ -9,6 +9,8 @@ description: 项目已接入或明确选用 DWY Vue 基础包时使用，覆盖 
 
 EUI 5.0 起默认根入口就是 Blue 实现，基础组件从 `@dwydev/eui` 导入，主题使用 `@dwydev/eui/theme`。不再使用 `@dwydev/eui/blue` 别名。Sidebar 07 后台使用 EAdminLayout 的 menu、active、navigate 和页头插槽。保留应用自身的权限、数据请求与路由守卫。不要直接引用内部生成目录，需先核对实际安装版本。见源码仓库 `foundations/web/eui/README.md`。
 
+根入口导出和组件用法有破坏性变化。ECard 的标题改用 ECardHeader 和 ECardTitle 插槽组合。ECodeBlock、ETrace、EAttachment、EQuestionnaire、EFileTree、ETransition 等不再从根入口导出，依赖这些组件的项目请先完成替换再升级。账号组件使用 `@dwydev/eui/auth/account`。
+
 Blue 工程从 `@dwydev/eui` 根入口及其 `admin`、`shell`、`auth`、`management`、`payment` 子入口消费组件。通用 JS/TS 继续走 `@dwydev/eui/kit`。根节点放置 EConfigProvider，默认中文，英文配置 locale="en-US"，跟随应用时绑定 :locale。应用翻译菜单、列名和接口文案。EAdminLayout 分组用 children，父级 url 是唯一标识，active 传叶子链接，详情页仍选中来源列表。ENumberField 的 step 支持数字或原生 any，单位换算导致下限与步长不对齐时保留 min 和 max 校验。窄屏管理表按内容选择 mobile-layout="stack" 分行或默认表内横滑，核对全选、排序、分页、抽屉及返回。按需引入 `vue-sonner/style.css`。升级时只改组合层并用实际安装包回归，禁止为业务修改生成目录或引入旧组件主题。
 
 EUI 4.0.0 是统一发包的起点。先按[版本索引](references/version-resolution.md)匹配消费项目实际安装的版本，再读对应模块。下文通用约定与所选版本有差异时，以该版本指南和实际导出为准。

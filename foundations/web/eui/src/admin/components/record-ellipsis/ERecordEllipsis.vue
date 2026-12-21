@@ -4,7 +4,7 @@
 -->
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { ETooltip } from '../../../index'
+import { ETooltip } from '../../../components/tooltip'
 
 defineOptions({ name: 'ERecordEllipsis', inheritAttrs: false })
 
