@@ -4,7 +4,6 @@
 
 ## 已完成的准备
 
-- 当前 3 份 DolphinDB 文档中的 AWS Access Key ID / Secret Key、InfluxDB token、Superset SECRET_KEY 已替换为明确的 `YOUR_...` 占位符。
 - `scripts/private_release.py` 保留 GitHub API 访问和响应校验，允许 public/private 两种可见性；网络失败或无效响应仍中止发布。
 - 同步发布工作流的检查名称，以及当前 README、项目约定、分发文档和 `scripts/tests/TEST_CASES.md`。
 - 在 `ci` 锁定环境运行 `scripts/tests`：20 项通过；相关 Python 文件 Ruff 通过；真实仓库访问检查和 `git diff --check` 通过。系统 Python 直接运行全部脚本测试时，独立虚拟环境探针用例失败；使用项目 CI 环境后通过。

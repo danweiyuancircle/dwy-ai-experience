@@ -83,7 +83,7 @@
 
 ### Added
 
-- `dwy sync --show-hidden` 显示「隐藏」Tab。默认隐藏 DolphinDB、自媒体、产品 0 到 1 和内容创作，保留项目与全局已有的启用记录。
+- `dwy sync --show-hidden` 显示「隐藏」Tab。默认隐藏自媒体、产品 0 到 1 和内容创作，保留项目与全局已有的启用记录。
 - 新增「部署」Tab，集中展示 Docker 工程规范、部署优先、镜像源和部署巡检。
 
 ### Changed
@@ -415,7 +415,7 @@
 ### Minor Changes
 
 - 按包勾选改为顶部 Tab + 下方多选：技术栈和场景包同一屏，`←/→` 切 Tab，Space 勾子项，`a` 全选本 Tab。skill / rule / hook 用图标和颜色区分。
-- `skills/` 模板目录与包名对齐（`通用` / `Vue` / `Python` / `Docker` / `DolphinDB` 等）。对应 ai-tools `0.14.0`。
+- `skills/` 模板目录与包名对齐（`通用` / `Vue` / `Python` / `Docker` 等）。对应 ai-tools `0.14.0`。
 
 ---
 

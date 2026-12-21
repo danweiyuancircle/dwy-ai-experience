@@ -284,7 +284,7 @@ bash {scripts}/check_db.sh <target> [ssh_opts...]
 
 ### 4.11 凭证强度审计 — `{scripts}/check_secrets.sh`
 
-读取 7 类凭证源（.env / docker env / Redis requirepass / Postgres POSTGRES_PASSWORD / frps/frpc auth.token / DolphinDB / SSH 私钥），输出强度派生指标 `len / classes / strength / reason`，**强制脱敏不输出明文**。
+读取 6 类凭证源（.env / docker env / Redis requirepass / Postgres POSTGRES_PASSWORD / frps/frpc auth.token / SSH 私钥），输出强度派生指标 `len / classes / strength / reason`，**强制脱敏不输出明文**。
 
 → 完整检查范围、强度评级算法、SSH 私钥单独评级、脱敏样例、禁止事项与修复指引见 `references/checks-data.md` §「4.11 凭证强度审计」
 
@@ -407,9 +407,8 @@ bash {scripts}/check_db.sh <target> [ssh_opts...]
 | 4 | docker env (cloud-db) | POSTGRES_PASSWORD | critical | ✅ | len=20 classes=4 STRONG |
 | 5 | Redis --requirepass | (cloud-redis-1) | critical | ✅ | len=20 classes=4 STRONG |
 | 6 | frps.toml | auth.token | high | ⊘ | 未发现 frp 配置 |
-| 7 | DolphinDB cluster.cfg | adminPassword | high | ⊘ | 未发现 DolphinDB 配置 |
-| 8 | ~/.ssh/id_ed25519 | type+bits | high | ✅ | ED25519 perm=600 |
-| 9 | ~/.ssh/id_rsa | type+bits | medium | ❌ | RSA-2048 perm=600(建议升 ed25519) |
+| 7 | ~/.ssh/id_ed25519 | type+bits | high | ✅ | ED25519 perm=600 |
+| 8 | ~/.ssh/id_rsa | type+bits | medium | ❌ | RSA-2048 perm=600(建议升 ed25519) |
 
 ---
 

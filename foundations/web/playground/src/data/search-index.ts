@@ -129,7 +129,7 @@ const searchItems: SearchItem[] = [
   { title: 'dwy-git', module: 'Claude Code', path: '/claude/skills/dwy-git', content: 'Git commit 规范 提交前 pull rebase 远程 冲突 多人 type scope subject 中文 禁 AI 署名 敏感数据扫描 API Key Token 密钥 rule' },
   { title: 'dwy-pentest', module: 'Claude Code', path: '/claude/skills/dwy-pentest', content: '白帽渗透测试 安全评估 漏洞扫描 skill' },
   { title: 'dwy-publish', module: 'Claude Code', path: '/claude/skills/dwy-publish', content: '发版流程 测试 bump changelog publish tag skill' },
-  { title: 'dwy-tech-stack', module: 'Claude Code', path: '/claude/skills/dwy-tech-stack', content: '跨栈技术选型强制约束 FastAPI Vue Flutter UV pnpm Docker S3 DolphinDB skill' },
+  { title: 'dwy-tech-stack', module: 'Claude Code', path: '/claude/skills/dwy-tech-stack', content: '跨栈技术选型强制约束 FastAPI Vue Flutter UV pnpm Docker S3 skill' },
   // Claude Code · Rules · 项目结构
   { title: 'dwy-project-structure', module: 'Claude Code', path: '/claude/rules/dwy-project-structure', content: '项目结构 monorepo 目录约定 rule' },
   // Claude Code · Rules · 开发流程与提交

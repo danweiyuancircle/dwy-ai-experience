@@ -74,8 +74,7 @@
 | 3 | Redis `--requirepass` | `docker inspect <redis> .Args` | requirepass 启动参数值 |
 | 4 | Postgres `POSTGRES_PASSWORD` | docker container env | POSTGRES_PASSWORD |
 | 5 | frps/frpc `auth.token` | find `frps.toml` `frpc.toml` `*.ini` | `token = ...` / `auth.token = ...` |
-| 6 | DolphinDB 配置 | find `dolphindb.cfg` / `cluster.cfg` / `controller.cfg` | `password / passwd / adminPassword` |
-| 7 | SSH 私钥 | `ssh-keygen -l -f ~/.ssh/id_*` | type + bits + perm |
+| 6 | SSH 私钥 | `ssh-keygen -l -f ~/.ssh/id_*` | type + bits + perm |
 
 **强度评级算法(脚本侧):**
 

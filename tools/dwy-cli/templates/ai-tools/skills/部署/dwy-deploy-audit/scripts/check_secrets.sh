@@ -7,7 +7,6 @@
 #   3. Redis 容器 --requirepass 启动参数
 #   4. Postgres 容器 POSTGRES_PASSWORD
 #   5. frps/frpc auth.token (toml/ini)
-#   6. DolphinDB 配置文件 password
 #   7. SSH 私钥 类型 + 位数 (~/.ssh/id_*)
 #
 # 强制脱敏: 只输出派生指标 (len/classes/strength), 永不输出明文
@@ -64,7 +63,7 @@ evaluate_secret() {
   [[ -z "$val" ]] && { echo "  (空值)"; return; }
 
   # 判定是否真凭证字段 (key 名含 PASSWORD/SECRET/ACCESS_KEY_SECRET 等明确含义的)
-  # 这类即使值是纯数字短串(如 DolphinDB 默认 123456) 也必须评估为 WEAK 而非 SKIP
+  # 这类即使值是纯数字短串也必须评估为 WEAK 而非 SKIP
   local is_true_credential=0
   echo "$key" | grep -qiE '(PASSWORD|PASSWD|SECRET|PRIVATE[_-]?KEY|ACCESS[_-]?KEY[_-]?SECRET|_SK$|^SK_)' && is_true_credential=1
 
@@ -75,7 +74,7 @@ evaluate_secret() {
     return
   fi
   # Bug fix 1.b: 纯数字短值(像 30 / 86400 这种 TTL/expire) 跳过
-  # 但真凭证字段不跳过 (DolphinDB 默认 123456 / Redis 默认 123 这种弱密码必须报)
+  # 但真凭证字段不跳过
   if [[ "$is_true_credential" == "0" ]] && [[ "$val" =~ ^[0-9]+$ ]] && [[ ${#val} -lt 10 ]]; then
     printf "  %-30s [i] SKIP: 纯数字短值(看起来是配置参数, len=%d)\n" "$key" "${#val}"
     return
@@ -245,38 +244,9 @@ else
   done
 fi
 
-# ---------- 6. DolphinDB 密码 ----------
+# ---------- 6. SSH 私钥强度 ----------
 echo ""
-echo "########## 6. DolphinDB 配置密码强度 ##########"
-DDB_FILES=$(sudo -n find /etc /opt /home /root -maxdepth 6 -type f \
-              \( -name "dolphindb.cfg" -o -name "cluster.cfg" -o -name "controller.cfg" -o -name "agent.cfg" \) 2>/dev/null \
-            | grep -vE '\.bak|\.old|\.example' | sort -u | head -10)
-[[ -z "$DDB_FILES" ]] && DDB_FILES=$(find /etc /opt /home /root -maxdepth 6 -type f \
-              \( -name "dolphindb.cfg" -o -name "cluster.cfg" -o -name "controller.cfg" -o -name "agent.cfg" \) 2>/dev/null \
-            | grep -vE '\.bak|\.old|\.example' | sort -u | head -10)
-
-if [[ -z "$DDB_FILES" ]]; then
-  echo "[i] 未发现 DolphinDB 配置文件"
-else
-  for f in $DDB_FILES; do
-    echo ""
-    echo "[$f]"
-    # DolphinDB 用户密码通常在 users.cfg 或通过 createUser 写入, 这里只看配置文件里的
-    # adminPassword / password / encryptedPassword 等字段
-    found=0
-    while IFS='=' read -r key val; do
-      key=$(echo "$key" | tr -d ' \t')
-      val=$(echo "$val" | sed -E 's/^[[:space:]]*//; s/[[:space:]]*$//; s/^"//; s/"$//')
-      [[ -n "$val" ]] && { evaluate_secret "$key" "$val"; found=1; }
-    done < <(sudo -n grep -iE '(password|passwd|admin[Pp]ass)' "$f" 2>/dev/null \
-              || grep -iE '(password|passwd|admin[Pp]ass)' "$f" 2>/dev/null)
-    [[ "$found" == "0" ]] && echo "  [i] 配置文件中未直接含密码字段(可能用 users.cfg 或 createUser 写入)"
-  done
-fi
-
-# ---------- 7. SSH 私钥强度 ----------
-echo ""
-echo "########## 7. SSH 私钥类型 / 位数 ##########"
+echo "########## 6. SSH 私钥类型 / 位数 ##########"
 # 当前用户 + root 的 ~/.ssh/ (Bug fix 3: 去重, root 用户登录时 $HOME=/root 会重复)
 SSH_DIRS=$(printf '%s\n' "$HOME/.ssh" /root/.ssh /home/*/.ssh 2>/dev/null | sort -u)
 for ssh_dir in $SSH_DIRS; do

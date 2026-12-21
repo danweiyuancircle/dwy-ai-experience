@@ -15,28 +15,14 @@
 
 ## 应先处理的内容
 
-### 1. 第三方文档中的完整凭据
-
-| 当前路径与行号 | 内容 | 判断 |
-| --- | --- | --- |
-| `tools/dwy-cli/templates/ai-tools/skills/DolphinDB/dwy-dolphindb/references/official/progr/sql/createExternalTable.md:111`、`:112` | 完整 AWS Access Key ID 与 40 字符 Secret Key | 来自第三方公开文档；有效性、权限、归属未知 |
-| `tools/dwy-cli/templates/ai-tools/skills/DolphinDB/dwy-dolphindb/references/official/tutorials/Migrate_data_from_InfluxDB_to_DolphinDB.md:114` | 88 字符 InfluxDB token | 来自第三方公开文档；有效性、权限、归属未知 |
-| `tools/dwy-cli/templates/ai-tools/skills/DolphinDB/dwy-dolphindb/references/official/tools/superset.md:63` | 固定 Superset SECRET_KEY | 来自第三方公开文档；不应作为可复用部署密钥 |
-
-三个文件均有来源元数据。实时请求来源页面，确认页面仍包含相同的对应凭据值；未尝试用这些凭据访问 AWS、InfluxDB 或 Superset。这不是发现了本项目的生产密钥，也不能证明它们已失效。
-
-来源：[AWS 示例](https://docs.dolphindb.cn/zh/progr/sql/createExternalTable.html)、[InfluxDB 示例](https://docs.dolphindb.cn/zh/tutorials/Migrate_data_from_InfluxDB_to_DolphinDB.html)、[Superset 示例](https://docs.dolphindb.cn/zh/tools/superset.html)。
-
-建议将这些值替换为明确占位符，并检查后续文档同步是否会重新带入。它们从提交 `7e515229` 起已进入历史；只修改当前文件不会从旧提交和旧标签中移除。是否清理这些已经在第三方官网公开的历史示例值，应单独决定；本次未重写历史。
-
-### 2. 其他历史扫描命中
+### 1. 其他历史扫描命中
 
 - `foundations/backend/packages/webhooks/tests/test_sender_identity.py:59`（提交 `17999c67`）：固定测试签名密钥，按测试上下文判定为测试数据。
 - `foundations/backend/packages/webhooks/src/dwy_webhooks/reviews/storage.py:149`（提交 `4f0c1129`）：`lease_token=token` 等代码表达式，误报。
 - `foundations/backend/packages/webhooks/src/dwy_webhooks/delivery.py:105`（提交 `244e99b4`）：`lease_token=token` 等代码表达式，误报。
 - 历史路径 `docs/element-plus-dev/docs/.vitepress/config/index.mts:69`（提交 `d241b0d5`）：前端搜索配置中的 Algolia API Key。前端配置通常包含可公开的搜索 key，但本次未验证这个 key 的实际权限，不能据此认定为管理员密钥或保证其无风险。
 
-### 3. 个人与业务信息
+### 2. 个人与业务信息
 
 - Git 历史作者邮箱使用 `chances.com.cn` 域名；公开仓库会公开相应作者元数据。
 - `tools/dwy-cli/CHANGELOG.md:191`、`:193`、`:206` 包含本机用户名及目录结构。建议改为仓库相对路径。

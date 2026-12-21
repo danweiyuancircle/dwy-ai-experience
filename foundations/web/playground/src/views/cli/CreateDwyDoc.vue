@@ -21,7 +21,6 @@ dwy create [name]
 | projectName | 项目名称 | \`my-app\`（或传入的 name） | 只允许小写字母、数字和连字符 |
 | projectDescription | 项目描述 | 空 | — |
 | template | 项目模板 | — | 见下方模板列表 |
-| includeDolphindb | 是否引入 DolphinDB | \`false\` | yes/no |
 | sshAlias | SSH 部署别名 | \`{projectName}-server\` | — |
 | devDbPort | 本地开发 DB 端口 | \`5432\` | — |
 | devRedisPort | 本地开发 Redis 端口 | \`6379\` | — |

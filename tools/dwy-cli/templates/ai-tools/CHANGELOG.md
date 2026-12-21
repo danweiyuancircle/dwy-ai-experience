@@ -326,7 +326,6 @@
 - `skills/自媒体/media-platform-packaging/`：小红书 20 字、视频号 16 字、YouTube 逗号改为发布页先验。
 - `skills/自媒体/dwy-doubao-tts/`：endpoint 和 `seed-icl-2.0` 移出硬约束。
 - `skills/通用/dwy-shared/SKILL.md`：npm 官方源是先验。传播延迟和源不可达分开。
-- `skills/DolphinDB/dwy-dolphindb/`：某次机器的 IP、内存、SDK `3.0.4`、500K / 65536 / 255 改为先验。语言约束仍要改。
 
 ## 0.27.0 — 2026-09-29
 
@@ -468,7 +467,7 @@
 
 ### Changed
 
-- `skills/` 一级目录与同步 Tab 包名对齐：`通用` / `Vue` / `Python` / `Docker` / `DolphinDB`；不再使用 `元工具`、`基础库`、`脚手架`、`运维发布`、`开发流程`（skills）、`数据库`（skills）
+- `skills/` 一级目录与同步 Tab 包名对齐：`通用` / `Vue` / `Python` / `Docker`；不再使用 `元工具`、`基础库`、`脚手架`、`运维发布`、`开发流程`（skills）、`数据库`（skills）
 - 跨包条目仍一份文件：`dwy-fullstack-scaffold` 放 `Vue/`，Python 包 `skillNames` 点名；`dwy-semver` 放 `发布发版/`，通用包点名
 
 ### Removed
