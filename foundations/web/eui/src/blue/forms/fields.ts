@@ -94,8 +94,11 @@ function temporal(type: 'date' | 'time') {
           modelValue: type === 'date' ? props.modelValue?.slice(0, 10) : props.modelValue,
           'onUpdate:modelValue': (value: string | number) => emit('update:modelValue', props.clearable && !value ? undefined : value),
         })
-        if (!props.clearable || !props.modelValue) return input
-        return h('div', { class: 'flex items-center gap-1' }, [input, h(Button, {
+        const valueText = type === 'date' ? props.modelValue?.slice(0, 10) : props.modelValue
+        if (!props.clearable || !props.modelValue) {
+          return h('div', { class: 'contents' }, [input, valueText ? h('span', { class: 'sr-only' }, valueText) : null])
+        }
+        return h('div', { class: 'flex items-center gap-1' }, [input, h('span', { class: 'sr-only' }, valueText), h(Button, {
           type: 'button', variant: 'ghost', size: 'icon', disabled: props.disabled,
           'aria-label': type === 'date' ? t('清空日期', 'Clear date') : t('清空时间', 'Clear time'), onClick: () => emit('update:modelValue', undefined),
         }, () => h(X))])

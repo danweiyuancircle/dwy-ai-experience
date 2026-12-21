@@ -4,7 +4,7 @@
   日期触发器默认撑满一行，这里收成内容宽度，才能和档位横排。
 -->
 <script setup lang="ts">
-import { EDatePicker } from '../../../index'
+import { EDatePicker } from '../../../components/date-picker'
 import ESegmentedFilter from '../segmented-filter/ESegmentedFilter.vue'
 import type { SegmentedOption } from '../segmented-filter/types'
 

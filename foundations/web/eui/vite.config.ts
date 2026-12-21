@@ -20,12 +20,6 @@ export default defineConfig({
   build: {
     lib: {
       entry: {
-        'blue/admin/index': resolve(__dirname, 'src/blue/admin/index.ts'),
-        'blue/auth/index': resolve(__dirname, 'src/blue/auth/index.ts'),
-        'blue/management/index': resolve(__dirname, 'src/blue/management/index.ts'),
-        'blue/payment/index': resolve(__dirname, 'src/blue/payment/index.ts'),
-        'blue/shell/index': resolve(__dirname, 'src/blue/shell/index.ts'),
-        'blue/index': resolve(__dirname, 'src/blue/index.ts'),
         'kit/index': resolve(__dirname, 'src/kit/index.ts'),
         'admin/index': resolve(__dirname, 'src/admin/index.ts'),
         'admin/config/index': resolve(__dirname, 'src/admin/config/index.ts'),
@@ -34,9 +28,11 @@ export default defineConfig({
         'admin/composables/index': resolve(__dirname, 'src/admin/composables/index.ts'),
         'utils/status-tone': resolve(__dirname, 'src/utils/status-tone.ts'),
         'auth/index': resolve(__dirname, 'src/auth/index.ts'),
-        'auth/account/index': resolve(__dirname, 'src/auth/account/index.ts'),
+        'auth/account/index': resolve(__dirname, 'src/blue/auth/index.ts'),
         'auth/api-key/index': resolve(__dirname, 'src/auth/api-key/index.ts'),
         'payment/index': resolve(__dirname, 'src/payment/index.ts'),
+        'management/index': resolve(__dirname, 'src/blue/management/index.ts'),
+        'shell/index': resolve(__dirname, 'src/blue/shell/index.ts'),
         index: resolve(__dirname, 'src/index.ts'),
         'charts/index': resolve(__dirname, 'src/charts/index.ts'),
         'motion/index': resolve(__dirname, 'src/motion/index.ts'),

@@ -7,7 +7,11 @@
 -->
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, useSlots, watch, type Slots } from 'vue'
-import { EEmpty, EPagination, ESpinner, ETable, type ETableProps, type TableColumn } from '../../../index'
+import { EEmpty } from '../../../components/empty'
+import { EPagination } from '../../../index'
+import { ESpinner } from '../../../components/spinner'
+import { ETable, type ETableProps } from '../../../components/table'
+import type { TableColumn } from '../../../types'
 import { DEFAULT_LIST_PAGE_SIZE, LIST_PAGE_SIZES } from './pageSizes'
 
 defineOptions({ name: 'EPageTable' })
@@ -262,7 +266,7 @@ function handleExpanded(keys: (string | number)[]) {
     <EPagination
       v-if="showPagination"
       :model-value="page"
-      :total="total"
+      :total="total ?? 0"
       :page-size="pageSize"
       :page-sizes="pageSizes"
       :show-total="showTotal"

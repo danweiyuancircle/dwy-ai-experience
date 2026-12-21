@@ -1,6 +1,6 @@
 {
   "name": "@dwydev/eui",
-  "version": "4.2.0",
+  "version": "5.0.0",
   "type": "module",
   "description": "Vue 3 UI, utilities, admin, authentication and payments",
   "license": "MIT",
@@ -17,31 +17,6 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
-    "./blue": {
-      "types": "./dist/blue/index.d.ts",
-      "import": "./dist/blue/index.js"
-    },
-    "./blue/admin": {
-      "types": "./dist/blue/admin/index.d.ts",
-      "import": "./dist/blue/admin/index.js"
-    },
-    "./blue/auth": {
-      "types": "./dist/blue/auth/index.d.ts",
-      "import": "./dist/blue/auth/index.js"
-    },
-    "./blue/management": {
-      "types": "./dist/blue/management/index.d.ts",
-      "import": "./dist/blue/management/index.js"
-    },
-    "./blue/payment": {
-      "types": "./dist/blue/payment/index.d.ts",
-      "import": "./dist/blue/payment/index.js"
-    },
-    "./blue/shell": {
-      "types": "./dist/blue/shell/index.d.ts",
-      "import": "./dist/blue/shell/index.js"
-    },
-    "./blue/theme": "./src/blue/theme.css",
     "./charts": {
       "types": "./dist/charts/index.d.ts",
       "import": "./dist/charts/index.js"
@@ -50,7 +25,7 @@
       "types": "./dist/motion/index.d.ts",
       "import": "./dist/motion/index.js"
     },
-    "./theme": "./src/theme/index.css",
+    "./theme": "./src/blue/theme.css",
     "./theme/tokens": "./src/theme/tokens.css",
     "./theme/dark": "./src/theme/dark.css",
     "./kit": {
@@ -96,6 +71,14 @@
     "./payment": {
       "types": "./dist/payment/index.d.ts",
       "import": "./dist/payment/index.js"
+    },
+    "./management": {
+      "types": "./dist/management/index.d.ts",
+      "import": "./dist/management/index.js"
+    },
+    "./shell": {
+      "types": "./dist/shell/index.d.ts",
+      "import": "./dist/shell/index.js"
     }
   },
   "files": [

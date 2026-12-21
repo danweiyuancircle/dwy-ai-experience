@@ -37,7 +37,7 @@ function optionLabel(option: SegmentedOption): string {
  * 切换组取消选中时给出空串，保持原值。
  * @param value 新值。空串或空表示取消。
  */
-function onChange(value: string | string[] | undefined | null) {
+function onChange(value: unknown) {
   if (typeof value !== 'string' || value === '') return
   emit('update:modelValue', value)
 }

@@ -2,11 +2,12 @@ import { expect, it } from 'vitest'
 import metadata from '../package.json'
 import * as ui from '../src'
 
-it('业务入口独立，根入口不注册业务模块', () => {
+it('根入口使用 blue 实现，blue 不再作为别名入口', () => {
   for (const name of ['kit', 'admin', 'auth', 'payment']) {
     expect(metadata.exports).toHaveProperty(['./' + name])
   }
-  for (const name of ['EAdminShell', 'EAdminLogin', 'createRequest', 'EPaymentDialog']) {
-    expect(ui).not.toHaveProperty(name)
-  }
+  expect(metadata.exports).not.toHaveProperty('./blue')
+  expect(metadata.exports).not.toHaveProperty('./blue/theme')
+  expect(ui).toHaveProperty('EDataTable')
+  expect(ui).toHaveProperty('EPanel')
 })

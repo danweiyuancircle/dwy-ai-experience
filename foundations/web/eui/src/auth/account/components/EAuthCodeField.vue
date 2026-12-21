@@ -3,7 +3,8 @@
   输入框 + 定宽「获取验证码」按钮，注册/重置密码共用，避免倒计时导致按钮宽度跳动。
 -->
 <script setup lang="ts">
-import { EButton, EInput } from '../../../index'
+import { EButton } from '../../../components/button'
+import { EInput } from '../../../components/input'
 
 defineProps<{
   /** 验证码 v-model */

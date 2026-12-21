@@ -6,8 +6,8 @@
   鉴权 / 业务顶栏：#header-center（公告等）+ #header-extra（套餐 / 用户）。
 -->
 <script setup lang="ts">
-import { EAdminLayout } from '../../index'
-import type { MenuItem } from '../../index'
+import { EAdminLayout } from '../../components/admin-layout'
+import type { MenuItem } from '../../types'
 import { useStorage } from '../../kit'
 import { useRoute } from 'vue-router'
 import { Home } from 'lucide-vue-next'

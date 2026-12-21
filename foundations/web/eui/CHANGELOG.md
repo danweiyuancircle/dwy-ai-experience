@@ -1,5 +1,11 @@
 # @dwydev/eui
 
+## 5.0.0 - 2026-12-21
+
+- Blue 实现成为默认根入口，现有 `@dwydev/eui` 导入无需修改。
+- `auth/account` 入口切换到 Blue 账号实现，其他既有子入口保持原路径和 API，新增 `management` 和 `shell` 入口。
+- 删除 `@dwydev/eui/blue` 别名入口，主题入口统一使用 Blue 主题。
+
 ## 4.2.0 - 2026-12-20
 
 - 新增 `@dwydev/eui/blue` 薄封装入口，沿用 shadcn-vue 默认组件结构和交互，仅通过主题变量提供 Blue 配色。
