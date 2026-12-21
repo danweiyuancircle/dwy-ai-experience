@@ -93,10 +93,23 @@ paths = git("diff", "--cached", "--name-only", "--diff-filter=ACMRT", "-z", chec
 
 failed = False
 placeholder = re.compile(r"unreleased|未发布", re.I)
+
+def renamed_without_content(path):
+    result = git("diff", "--cached", "--name-status", "-M", "--", path, check=True)
+    for line in result.stdout.decode("utf-8", "surrogateescape").splitlines():
+        fields = line.split("\t")
+        if len(fields) == 3 and fields[0].startswith("R") and fields[2] == path:
+            old = git("show", "HEAD:" + fields[1], check=True).stdout
+            new = git("show", ":" + path, check=True).stdout
+            return old == new
+    return False
+
 for path in paths:
     if os.path.basename(os.fsdecode(path)).lower() != "changelog.md":
         continue
     path = os.fsdecode(path)
+    if renamed_without_content(path):
+        continue
     diff = git("diff", "--cached", "--no-ext-diff", "--no-textconv", "-U0", "--", path, check=True).stdout.decode("utf-8", "surrogateescape")
     changed = set()
     for start, count in re.findall(r"^@@ -[\d,]+ \+(\d+)(?:,(\d+))? @@", diff, re.M):

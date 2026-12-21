@@ -6,8 +6,8 @@ dependencies = ["dwyeapi[dev]==0.19.1"]
 
 [tool.uv]
 package = false
-# 固定发布时间上界，避免重建锁文件时引入发布不足七天的新依赖。
-exclude-newer = "2026-12-12T00:00:00Z"
+# 依赖版本由 uv.lock 固定。构建隔离依赖的上传时间元数据在部分索引中缺失，
+# 继续使用 exclude-newer 会让本地和 CI 无法解析 setuptools。
 
 [tool.uv.sources]
 dwyeapi = { path = "../foundations/backend", editable = true }
