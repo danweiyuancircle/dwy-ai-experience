@@ -125,6 +125,14 @@ test('Python 和 Vue 基础库仅保留统一入口，接入资料随安装分�
     const refs = path.join(installed, 'references')
     const index = await fs.readFile(path.join(refs, 'version-resolution.md'), 'utf8')
     assert.ok(index.includes(baseline), name)
+    if (name === 'dwy-vue-appkit') {
+      assert.match(index, /^\| EUI 4\.0\.0 .*4\.x .*\(eui\/guide\.md\)/m)
+      assert.match(index, /^\| EUI 5\.0\.0 .*5\.x .*\(eui\/v5\.md\)/m)
+      const migration = await fs.readFile(path.join(refs, 'eui/v5.md'), 'utf8')
+      for (const entry of ['@dwydev/eui/blue/theme', '@dwydev/eui/theme', '@dwydev/eui/auth/account', '@dwydev/eui/management', '@dwydev/eui/shell']) {
+        assert.ok(migration.includes(entry), entry)
+      }
+    }
     const retiredDirs = name === 'dwy-vue-appkit'
       ? ['eui/v1', 'eui/v2', 'eui/v3', 'eadmin/v0']
       : ['eapi/v0', 'auth/v0', 'payment/v0', 'notify/v0', 'device-fingerprint/v0',

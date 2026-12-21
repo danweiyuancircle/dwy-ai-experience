@@ -7,13 +7,10 @@ description: 项目已接入或明确选用 DWY Vue 基础包时使用，覆盖 
 
 ## 先选版本，再按需接入
 
-EUI 5.0 起默认根入口就是 Blue 实现，基础组件从 `@dwydev/eui` 导入，主题使用 `@dwydev/eui/theme`。不再使用 `@dwydev/eui/blue` 别名。Sidebar 07 后台使用 EAdminLayout 的 menu、active、navigate 和页头插槽。保留应用自身的权限、数据请求与路由守卫。不要直接引用内部生成目录，需先核对实际安装版本。见源码仓库 `foundations/web/eui/README.md`。
-
-根入口导出和组件用法有破坏性变化。ECard 的标题改用 ECardHeader 和 ECardTitle 插槽组合。ECodeBlock、ETrace、EAttachment、EQuestionnaire、EFileTree、ETransition 等不再从根入口导出，依赖这些组件的项目请先完成替换再升级。账号组件使用 `@dwydev/eui/auth/account`。
-
-Blue 工程从 `@dwydev/eui` 根入口及其 `admin`、`shell`、`auth`、`management`、`payment` 子入口消费组件。通用 JS/TS 继续走 `@dwydev/eui/kit`。根节点放置 EConfigProvider，默认中文，英文配置 locale="en-US"，跟随应用时绑定 :locale。应用翻译菜单、列名和接口文案。EAdminLayout 分组用 children，父级 url 是唯一标识，active 传叶子链接，详情页仍选中来源列表。ENumberField 的 step 支持数字或原生 any，单位换算导致下限与步长不对齐时保留 min 和 max 校验。窄屏管理表按内容选择 mobile-layout="stack" 分行或默认表内横滑，核对全选、排序、分页、抽屉及返回。按需引入 `vue-sonner/style.css`。升级时只改组合层并用实际安装包回归，禁止为业务修改生成目录或引入旧组件主题。
-
 EUI 4.0.0 是统一发包的起点。先按[版本索引](references/version-resolution.md)匹配消费项目实际安装的版本，再读对应模块。下文通用约定与所选版本有差异时，以该版本指南和实际导出为准。
+
+- 4.x 项目沿用原入口和主题。4.2 已采用 Blue 的项目保留对应的 `/blue` 子入口，不套用 5.x 的导入方式。
+- 5.x 项目或明确要求从 4.x 升级时，先读 [EUI 5.x 接入与迁移](references/eui/v5.md)。版本提示不触发升级。
 
 只安装 `@dwydev/eui`，所有子入口共享同一个版本。分页从 `@dwydev/eui/admin/composables` 导入。按实际使用的模块安装 peer，工具入口需要 axios、dayjs，后台路由需要 vue-router。
 
@@ -22,11 +19,11 @@ EUI 4.0.0 是统一发包的起点。先按[版本索引](references/version-res
 - UI 应用根部接入 EConfigProvider，Tailwind 之后只引入一次 `@dwydev/eui/theme`。所有模块复用主题，不另引业务 CSS，不额外扫描整个 node_modules 或 dist。统一主题包含公共样式和扫描生成的工具类，JS 摇树不会自动删除这些 CSS。
 - 生产构建检查首屏静态依赖、异步分块和 CSS 的 gzip 体积。仅按钮页面不得带入后台、认证、支付或工具模块，纯工具入口不得带入 UI 和主题。升级前后比较同一页面，发现首屏增加要定位具体导入链。
 
-## Blue 后台页面
+## EUI 5.x Blue 后台页面
 
 按 [Blue 后台交互规范](references/eui/eui-blue-admin.md) 选择查询、增删改查、速览、指标卡和图表组合。优先复用 ERecordActions 的常用操作插槽与次要菜单；新增和编辑共用 EFormDialog 与 EForm，危险动作使用 confirmThen。不要在每个列表重复编写菜单和确认流程。
 
-先检查实际安装包的公开导出，再查看 `foundations/web/eui/playground` 对应场景。Blue 项目只使用 Blue 的 UI 和主题入口，跳过旧版根入口和主题接入说明。不要通过重装运行时依赖更新 shadcn-vue 源码。由基础库同步上游并验证发布，应用升级 EUI 后重新构建。配色与暗色类放在文档根节点，覆盖传送到 body 的浮层。
+先检查实际安装包的公开导出，再查看 `foundations/web/eui/playground` 对应场景。5.x 使用默认根入口和主题，按需加载业务模块。不要通过重装运行时依赖更新 shadcn-vue 源码。由基础库同步上游并验证发布，应用升级 EUI 后重新构建。配色与暗色类放在文档根节点，覆盖传送到 body 的浮层。
 
 - 页面组合间距优先使用 4、8、16、24 px，分别对应紧邻文案、同行操作、内容组和独立区块。已有页面规范优先。不要覆盖上游控件内部间距，侧栏强调色与主按钮分开。
 - 查询页复用 EListToolbar、EPageTable、ERequestFeedback。排序和分页跟随实际请求，支持 sort-state 的版本从同一份状态恢复表头。条件变化从首屏查起，失败时保留条件并允许重试。
@@ -73,7 +70,7 @@ EUI 4.0.0 是统一发包的起点。先按[版本索引](references/version-res
 
 | 需求 | 入口 | 接入资料 |
 | --- | --- | --- |
-| 组件、主题、表单、弹层与设计规范 | `@dwydev/eui` | [EUI](references/eui/guide.md) |
+| 组件、主题、表单、弹层与设计规范 | `@dwydev/eui` | [4.x](references/eui/guide.md) 或 [5.x](references/eui/v5.md) |
 | 请求、存储、日期、校验与通用 hooks | `@dwydev/eui/kit` | [EKIT](references/ekit/guide.md) |
 | 管理后台装配、布局与分页列表 | `@dwydev/eui/admin` | [EAdmin](references/eadmin/guide.md) |
 | 管理员 Cookie 登录和会话界面 | `@dwydev/eui/auth` | [EAuth](references/eauth/guide.md) |
@@ -85,6 +82,6 @@ EUI 4.0.0 是统一发包的起点。先按[版本索引](references/version-res
 
 ## 后续迭代
 
-统一包只用一个 Skill。新增模块走同一包的子入口。兼容更新维护对应版本的指南，注明新增能力的最低版本。发布新主版本或不兼容变更时更新版本索引，保留统一发包以来仍有项目使用的版本说明，分别记录接口差异、迁移步骤和回归用例。例如发布 5.0 时保留 4.x 指南，另列 5.x 的适用范围。不要恢复合包前的独立包资料。
+统一包只用一个 Skill。新增模块走同一包的子入口。兼容更新维护对应版本的指南，注明新增能力的最低版本。发布新主版本或不兼容变更时更新版本索引，保留统一发包以来仍有项目使用的版本说明，分别记录接口差异、迁移步骤和回归用例。不要恢复合包前的独立包资料。
 
 发布时对照上一个统一包标签，核对公开接口、主题、可选依赖和首屏资源。
