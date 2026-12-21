@@ -38,10 +38,13 @@ def _rating_changes(territories, period, current, previous):
         if value is None:
             lines.append(f"{name}：评分暂不可用")
             continue
-        change = "暂无对比"
+        change = f"暂无对比｜当前评分：{value.average:.2f} 分，评分人数：{value.count}"
         if prior is not None:
             average = _average_change(value.average, prior.average)
-            change = f"评分数 {value.count - prior.count:+d}，均分变化 {average}"
+            change = (
+                f"评分数 {value.count - prior.count:+d}，均分变化 {average}"
+                f"｜当前评分：{value.average:.2f} 分，评分人数：{value.count}"
+            )
         if period == "monthly":
             change += f"｜累计 {value.count} 条，平均 {value.average:.2f} 分"
         lines.append(f"{name}：{change}")
@@ -62,9 +65,9 @@ async def rating_report_summary(
         return ""
     local_now = now.astimezone(ZoneInfo(config.timezone))
     daily = period == "daily"
-    day = local_now.date() if daily else end
+    day = end
     current = await store.load(config.timezone, app_id, day)
-    if daily and not current:
+    if daily and day == local_now.date() and not current:
         due = local_now.replace(hour=config.send_hour, minute=config.send_minute, second=0, microsecond=0)
         # 给独立采集的租约重试留出时间，同时在经营报表时区换日前结束等待。
         if local_now < due + timedelta(minutes=15) and (now.hour, now.minute) < (23, 55):

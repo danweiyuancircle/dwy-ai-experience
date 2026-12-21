@@ -1,5 +1,10 @@
 # dwyeapi
 
+## 0.19.2 - 2026-12-21
+
+- Apple 日报、周报和月报统一拼接经营数据与评分。周报恢复经营指标，评分展示当前评分和评分人数，日报评分日期跟随经营统计日。
+- Skill 同步检查：dwy-python-appkit 无需更新，public API and configuration remain unchanged.
+
 ## 0.19.1 - 2026-12-19
 
 - 应用通过 dwyeapi.security.create_token 和 decode_token 签发与验证令牌。支持指定整数 exp、签名密钥标识、受众、签发方及必需声明。会话、Apple 登录和 App Store Connect 复用统一签发接口。

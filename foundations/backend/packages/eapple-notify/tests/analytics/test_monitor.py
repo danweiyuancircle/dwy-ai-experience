@@ -389,7 +389,7 @@ async def test_real_store_restart_refreshes_corrections_without_historical_send_
         await engine.dispose()
 
 
-async def test_focused_daily_uses_one_sales_day_and_weekly_only_ratings():
+async def test_focused_daily_uses_one_sales_day_and_weekly_includes_business_data():
     worker, store, client = monitor()
     worker.config.focused_reports = True
     worker.config.apps["123"] = AnalyticsApp(name="工具", sales_history=SalesHistoryConfig(
@@ -402,8 +402,8 @@ async def test_focused_daily_uses_one_sales_day_and_weekly_only_ratings():
     parts = await worker.business_report_parts(now, now - timedelta(hours=1), day, "daily", worker.config.apps)
     assert "买断：3 笔" in parts[0] and "累计" not in parts[0] and "评分数 +0" in parts[0]
     assert client.collect_buyouts.call_args.args == ("123", day, day)
-    parts = await worker.business_report_parts(now, now, day, "weekly", worker.config.apps)
-    assert "评分周报" in parts[0] and "买断" not in parts[0]
+    parts = await worker.business_report_parts(now + timedelta(minutes=16), now, day, "weekly", worker.config.apps)
+    assert "经营周报" in parts[0] and "经营数据暂不可用" in parts[0] and "评分数 +0" in parts[0]
     assert client.collect_buyouts.await_count == 1
 
 

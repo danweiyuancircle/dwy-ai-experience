@@ -29,7 +29,7 @@ def test_renewal_icon_matches_subscription_style():
     from pathlib import Path
     from xml.etree import ElementTree
 
-    assets = Path(__file__).resolve().parents[4] / "assets" / "notification-icons"
+    assets = Path(__file__).resolve().parents[5] / "assets" / "notification-icons"
     subscription = ElementTree.parse(assets / "subscription.svg").getroot()
     renewal = ElementTree.parse(assets / "renewal.svg").getroot()
     assert renewal.attrib == subscription.attrib

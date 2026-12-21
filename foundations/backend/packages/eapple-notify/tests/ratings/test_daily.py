@@ -617,7 +617,7 @@ async def test_periodic_ratings_month_start_monday(storage):
     messages = {row["event_type"]: row["payload"]["content"]
                 for row in await rows(storage, storage[1].deliveries) if row["id"].startswith("2026-06-01")}
     assert len(messages) == 3
-    assert "评分数 +3，均分变化 +0.10" in messages["ratings.daily"]
-    assert "评分数 +0" in messages["ratings.weekly"]
-    assert "累计 12 条" in messages["ratings.monthly"]
+    assert "评分数 +3，均分变化 +0.10｜当前评分：4.80 分，评分人数：15" in messages["ratings.daily"]
+    assert "评分数 +0，均分变化 +0.00｜当前评分：4.70 分，评分人数：12" in messages["ratings.weekly"]
+    assert "暂无对比｜当前评分：4.70 分，评分人数：12｜累计 12 条" in messages["ratings.monthly"]
     assert all("累计" not in messages[key] for key in ("ratings.daily", "ratings.weekly"))

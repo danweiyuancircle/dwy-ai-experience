@@ -351,14 +351,6 @@ class EAnalyticsMonitor:
         if self.ratings is None:
             raise ValueError("Combined analytics reports require a ratings source")
         issuer = self.config.issuer_id
-        if self.config.focused_reports and period == "weekly":
-            sections = []
-            for app_id, app in apps.items():
-                rating = await self.ratings(app_id, period, target, now)
-                if rating:
-                    sections.append((app_id, app.name, rating.splitlines()))
-            header = f"**【Apple 评分周报】**\n{target - timedelta(days=6)} 至 {target}"
-            return _app_report_parts(header, sections) if sections else []
         days = 7 if period == "weekly" else 1
         start = target - timedelta(days=days - 1)
         rows = []
@@ -368,7 +360,7 @@ class EAnalyticsMonitor:
         for app_id, app in apps.items():
             historical = await self.store.load(issuer, app_id, history_start, target)
             snapshots = [item for item in historical if item.report_date >= start]
-            if len(snapshots) < days and now < boundary + timedelta(minutes=15):
+            if days == 1 and len(snapshots) < days and now < boundary + timedelta(minutes=15):
                 return None
             rating = await self.ratings(app_id, period, target, now)
             if rating is None:
@@ -390,7 +382,7 @@ class EAnalyticsMonitor:
                     app.name, snapshots, period="weekly", comparison=previous, section_only=True,
                 )
             rows.append((app_id, app.name, [*lines, *rating.splitlines()]))
-        if self.config.focused_reports:
+        if self.config.focused_reports and days == 1:
             return await self._focused_daily(daily_rows, target, _deadline)
         values = await self._history_by_app(apps, target, _sales_cache, _deadline)
         if days == 1:
