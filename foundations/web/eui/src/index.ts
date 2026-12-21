@@ -9,9 +9,7 @@ export {
   useConfigProvider,
   CONFIG_PROVIDER_KEY,
   useTheme,
-  useMessage,
   useNotification,
-  useMessageBox,
   useEuiMobile,
   DEFAULT_MOBILE_BREAKPOINT,
 } from './composables'

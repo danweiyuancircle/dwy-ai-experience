@@ -1,8 +1,11 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+@import "vue-sonner/style.css";
 @import "./defaults.css";
 @source "../../dist/blue/**/*.js";
+@source "../../dist/auth/**/*.js";
 @source "./**/*.{vue,ts}";
+@source "../auth/**/*.vue";
 
 @custom-variant dark (&:is(.dark *));
 

@@ -12,6 +12,10 @@ function render(login: ReturnType<typeof vi.fn>, redirect = '/') {
 it('品牌注入，真实表单的输入上界与错误反馈，失败不会导航', async () => {
   const login = vi.fn().mockRejectedValue(new Error('用户名或密码错误')), wrapper = render(login)
   expect(wrapper.text()).toContain('Test Console')
+  expect(wrapper.text()).toContain('登录管理后台')
+  expect(wrapper.text()).toContain('使用管理员账户继续')
+  expect(wrapper.find('[data-slot="card-header"]').exists()).toBe(true)
+  expect(wrapper.find('[data-slot="card-content"]').exists()).toBe(true)
   expect(wrapper.text()).toContain('管理账户与应用用户账户独立')
   expect(wrapper.get('input[name="username"]').attributes('maxlength')).toBe('64')
   expect(wrapper.get('input[name="password"]').attributes('maxlength')).toBe('256')

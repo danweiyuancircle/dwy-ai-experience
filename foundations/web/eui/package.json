@@ -1,6 +1,6 @@
 {
   "name": "@dwydev/eui",
-  "version": "5.0.0",
+  "version": "5.0.1",
   "type": "module",
   "description": "Vue 3 UI, utilities, admin, authentication and payments",
   "license": "MIT",

@@ -1,5 +1,12 @@
 # @dwydev/eui
 
+## 5.0.1 - 2026-12-21
+
+- 修复根入口 `@dwydev/eui` 误将 `useMessage` 与 `useMessageBox` 导出为旧版实现导致模态确认框样式和遮罩缺失的问题，统一由 Blue 实现（`vue-sonner` 与 Reka UI `AlertDialog`）导出。
+- `@dwydev/eui/theme` 内置引入 `vue-sonner/style.css`，并补充扫描 `dist/auth` 样式类。
+- 修复 `@dwydev/eui/auth` 的 `EAdminLogin` 卡片结构适配 5.0 `ECardHeader`/`ECardTitle`/`ECardDescription`/`ECardContent` 插槽；`@dwydev/eui/auth/api-key` 的 `EApiKeyPage` 与 `EAdminAiKeyCard` 切换至 Blue 实现。
+- Skill 同步检查：已更新 `tools/dwy-cli/templates/ai-tools/skills/Vue/dwy-vue-appkit/references/eui/v5.md`，注明 5.0.1 起 `@dwydev/eui/theme` 内置 `vue-sonner/style.css`。
+
 ## 5.0.0 - 2026-12-21
 
 - 5.0 将 Blue 设为默认实现。4.x 项目可继续锁定原版本。升级时将 `@dwydev/eui/blue` 和 `@dwydev/eui/blue/theme` 分别改为 `@dwydev/eui` 和 `@dwydev/eui/theme`，账号组件从 `@dwydev/eui/auth/account` 导入。
