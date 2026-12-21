@@ -1,26 +1,31 @@
 # dwy-ai-experience
 
-团队共享基础库与开发工具 monorepo，按 CLI、后端、前端网页和 Apple 客户端四类组织。
+团队共享基础库与开发工具 monorepo，按研发方向基础能力和工具职责组织。
 
-[English](README.en.md) · [文档索引](docs/README.md) · [CLI 同步](docs/cli-sync.md) · [源码与包分发](docs/private-distribution.md)
+[English](README.en.md) · [文档索引](docs/README.md) · [目录布局](docs/repository-layout.md) · [CLI 同步](docs/cli-sync.md) · [源码与包分发](docs/private-distribution.md)
 
 ## 目录与包
 
 | 路径 | 包 / 用途 |
 | --- | --- |
-| `dwy-cli/` | `create-dwy`：CLI、项目脚手架和 AI 配置同步 |
-| `dwy-cli/templates/ai-tools/` | 分发用 skills、rules、hooks 与 hook 清单 |
-| `dwy-cli/templates/project/` | 项目脚手架模板 |
+| `tools/dwy-cli/` | `create-dwy`：CLI、项目脚手架和 AI 配置同步 |
+| `tools/dwy-cli/templates/ai-tools/` | 分发用 skills、rules、hooks 与 hook 清单 |
+| `tools/dwy-cli/templates/project/` | 项目脚手架模板 |
 | [`assets/notification-icons/`](assets/notification-icons/README.md) | 共享通知图标：购买、订阅、退款、告警、审核、报表、邮件与普通通知，提供 SVG / PNG |
-| `backend/src/dwyeapi/` | `dwyeapi`：FastAPI 基础设施 |
-| `backend/src/dwyeapi/device/` | `dwyeapi[device]`：设备指纹模块 |
-| `backend/src/dwyeapi/auth/` | `dwyeapi[auth]`：应用认证与独立管理员会话 |
-| `frontend/eui/` | `@dwydev/eui`：Vue 组件库 |
-| `frontend/playground/` | 文档与组件演示站 |
-| `apple/` | AppleAppKit：iOS/macOS 框架、客户端认证、测试与模板 |
+| `foundations/backend/src/dwyeapi/` | `dwyeapi`：FastAPI 基础设施 |
+| `foundations/backend/src/dwyeapi/device/` | `dwyeapi[device]`：设备指纹模块 |
+| `foundations/backend/src/dwyeapi/auth/` | `dwyeapi[auth]`：应用认证与独立管理员会话 |
+| `foundations/web/eui/` | `@dwydev/eui`：Vue 组件库 |
+| `foundations/web/eui-react/` | React 组件库 |
+| `foundations/web/playground/` | 文档与组件演示站 |
+| `foundations/web/playground-react/` | React 文档与组件演示站 |
+| `foundations/flutter/` | Flutter 基础包、示例和 Playground 入口 |
+| `foundations/apple/` | AppleAppKit：iOS/macOS 框架、客户端认证、测试与模板 |
 | `ci/`、`scripts/`、`.github/` | 跨包验证与构建发布工具 |
 
-根 `Package.swift` 是远程 SwiftPM 入口，源码和测试位于 `apple/`。根 `package.json`、`pnpm-workspace.yaml`、`pnpm-lock.yaml` 统一管理 CLI 与前端；Python 使用 uv 独立管理。
+Apple 和 Flutter 的 Playground 统一说明入口分别位于 `foundations/apple/playground/` 和 `foundations/flutter/playground/`。可运行示例仍保留在各自的 `Examples` 或 `examples` 目录中。
+
+根 `Package.swift` 是远程 SwiftPM 入口，源码和测试位于 `foundations/apple/`。根 `package.json`、`pnpm-workspace.yaml`、`pnpm-lock.yaml` 统一管理 CLI 与前端；Python 使用 uv 独立管理。
 
 根 `.claude/`、`.agents/` 是开发本仓库时使用的配置，与 CLI 分发模板分开。
 
@@ -33,8 +38,8 @@ pnpm install --frozen-lockfile
 uv sync --project ci --frozen
 
 pnpm build:frontend
-pnpm --dir frontend/playground dev
-node dwy-cli/bin/index.js --help
+pnpm --dir foundations/web/playground dev
+node tools/dwy-cli/bin/index.js --help
 ```
 
 Python 锁定开发环境统一位于 `ci/`，其中引用本仓库的 EAPI、应用认证和设备指纹源码。
@@ -42,9 +47,9 @@ Python 锁定开发环境统一位于 `ci/`，其中引用本仓库的 EAPI、�
 ## 验证
 
 ```bash
-uv run --project ci --frozen pytest backend/tests backend/src/dwyeapi/auth/tests scripts/tests -q -o asyncio_mode=auto
-pnpm --dir frontend/eui test
-pnpm --dir dwy-cli test
+uv run --project ci --frozen pytest foundations/backend/tests scripts/tests -q -o asyncio_mode=auto
+pnpm --dir foundations/web/eui test
+pnpm --dir tools/dwy-cli test
 swift test
 ```
 
@@ -52,7 +57,7 @@ Apple 验证需要完整 Xcode 环境。本机使用 Node 26 时，如 Vitest/js
 
 ## AI 配置基线
 
-`dwy-cli/templates/ai-tools/AGENTS.md` 是通用基线源文件。`dwy` / `dwy sync` 按「范围 → Skills → 项目 Rules → 通用规范 → Hooks → CLI → 清单确认」执行。通用规范和 Hooks 默认启用；CLI 首次只选 Codex，并恢复当前范围已同步的其他 CLI。启动不联网检查模板；确认前不修改项目、全局配置或已安装共享 Skills。项目脚手架统一生成 `AGENTS.md`；Claude Code 的用户级全局入口使用原生的 `CLAUDE.md`。完整说明见 [docs/cli-sync.md](docs/cli-sync.md)。
+`tools/dwy-cli/templates/ai-tools/AGENTS.md` 是通用基线源文件。`dwy` / `dwy sync` 按「范围 → Skills → 项目 Rules → 通用规范 → Hooks → CLI → 清单确认」执行。通用规范和 Hooks 默认启用；CLI 首次只选 Codex，并恢复当前范围已同步的其他 CLI。启动不联网检查模板；确认前不修改项目、全局配置或已安装共享 Skills。项目脚手架统一生成 `AGENTS.md`；Claude Code 的用户级全局入口使用原生的 `CLAUDE.md`。完整说明见 [docs/cli-sync.md](docs/cli-sync.md)。
 
 - 当前项目：可选择 Skills、Hooks、Rules、AGENTS.md 通用规范。
 - 全局：可选择 Skills、Hooks、AGENTS.md 通用规范，不提供 Cursor。
@@ -98,13 +103,13 @@ dwy refresh
 
 旧项目需各执行一次迁移，之后无需逐项目更新 Skills。链接只在当前机器有效，跨机器使用需重新同步；正在运行的 AI 会话可能缓存 Skill，需要重新加载。macOS / Linux 使用目录软链接，Windows 使用目录 junction。
 
-开发中的命令可用 `node dwy-cli/bin/index.js migrate` 或 `node dwy-cli/bin/index.js refresh` 执行；迁移其他项目时，使用指向本仓库 CLI 入口的实际路径，并在目标项目根目录运行。
+开发中的命令可用 `node tools/dwy-cli/bin/index.js migrate` 或 `node tools/dwy-cli/bin/index.js refresh` 执行；迁移其他项目时，使用指向本仓库 CLI 入口的实际路径，并在目标项目根目录运行。
 
 ## 接入与分发
 
 - 认证总览：[docs/auth.md](docs/auth.md)。
 - EUI 接入与设计规范、Tasks 接入等：[docs/README.md](docs/README.md)。
-- Apple 框架与示例：[apple/README.md](apple/README.md)。
+- Apple 框架与示例：[foundations/apple/README.md](foundations/apple/README.md)。
 - 公开源码与包安装：[docs/private-distribution.md](docs/private-distribution.md)。
 
 GitHub 源码公开，npm/PyPI 包公开发布，允许任何人安装使用。按包标签触发 `.github/workflows/publish-*.yml`，发布使用 OIDC；`dwy upgrade` 从 npm 更新正式版。CLI 默认读取包内模板，无需源码仓库权限。SwiftPM 继续使用同一 Git 仓库的语义化标签，跨包 CI 和可选 GitHub 快照保留在 `.github/workflows/private-release.yml`。

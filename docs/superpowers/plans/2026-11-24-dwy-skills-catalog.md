@@ -16,15 +16,15 @@
 - 不自建下载器；只调官方命令
 - catalog 不存绝对路径与凭据
 - dwy 模板 skills 只读，remove 拒绝
-- `dwy --help` / `CLAUDE.md` / `dwy-cli/CHANGELOG.md` 同步；旧帮助测试里 `doesNotMatch(/dwy skills/)` 必须改为正向断言
+- `dwy --help` / `CLAUDE.md` / `tools/dwy-cli/CHANGELOG.md` 同步；旧帮助测试里 `doesNotMatch(/dwy skills/)` 必须改为正向断言
 
 ---
 
 ### Task 1: Catalog CRUD + export/import
 
 **Files:**
-- Create: `dwy-cli/src/skills-catalog.js`
-- Test: `dwy-cli/tests/skills-catalog.test.js`
+- Create: `tools/dwy-cli/src/skills-catalog.js`
+- Test: `tools/dwy-cli/tests/skills-catalog.test.js`
 
 **Interfaces:**
 - Produces: `catalogPath(homeDir)`, `loadCatalog(homeDir)`, `saveCatalog(homeDir, catalog)`, `addCatalogEntry(homeDir, entry)`, `removeCatalogEntry(homeDir, id)`, `exportCatalog(homeDir, file)`, `importCatalog(homeDir, file, { merge })`, `normalizeEntry(raw)`
@@ -100,7 +100,7 @@ Run: `cd dwy-cli && node --test tests/skills-catalog.test.js`
 - [ ] **Step 5: Commit**
 
 ```bash
-git add dwy-cli/src/skills-catalog.js dwy-cli/tests/skills-catalog.test.js docs/superpowers/specs/2026-11-24-dwy-skills-catalog-design.md docs/superpowers/plans/2026-11-24-dwy-skills-catalog.md
+git add tools/dwy-cli/src/skills-catalog.js tools/dwy-cli/tests/skills-catalog.test.js docs/superpowers/specs/2026-11-24-dwy-skills-catalog-design.md docs/superpowers/plans/2026-11-24-dwy-skills-catalog.md
 git commit -m "$(cat <<'EOF'
 feat(cli): add third-party skills catalog storage
 
@@ -114,8 +114,8 @@ EOF
 ### Task 2: Official command builders + runner
 
 **Files:**
-- Create: `dwy-cli/src/skills-install.js`
-- Test: `dwy-cli/tests/skills-install.test.js`
+- Create: `tools/dwy-cli/src/skills-install.js`
+- Test: `tools/dwy-cli/tests/skills-install.test.js`
 
 **Interfaces:**
 - Consumes: catalog entry shape from Task 1
@@ -181,7 +181,7 @@ Run: `cd dwy-cli && node --test tests/skills-install.test.js`
 - [ ] **Step 4: PASS + Commit**
 
 ```bash
-git add dwy-cli/src/skills-install.js dwy-cli/tests/skills-install.test.js
+git add tools/dwy-cli/src/skills-install.js tools/dwy-cli/tests/skills-install.test.js
 git commit -m "$(cat <<'EOF'
 feat(cli): build official skills/plugin install commands
 
@@ -195,8 +195,8 @@ EOF
 ### Task 3: Installed scan + provenance
 
 **Files:**
-- Create: `dwy-cli/src/skills-scan.js`
-- Test: `dwy-cli/tests/skills-scan.test.js`
+- Create: `tools/dwy-cli/src/skills-scan.js`
+- Test: `tools/dwy-cli/tests/skills-scan.test.js`
 
 **Interfaces:**
 - Consumes: `loadCatalog`, `GLOBAL_SKILL_DIR_SEGMENTS` / `resolveGlobalSkillDir`
@@ -217,12 +217,12 @@ EOF
 ### Task 4: CLI routing, help, non-interactive subcommands
 
 **Files:**
-- Create: `dwy-cli/src/skills-cmd.js`
-- Modify: `dwy-cli/bin/index.js`
-- Modify: `dwy-cli/src/cli-help.js`
-- Modify: `dwy-cli/tests/cli-help.test.js`（`doesNotMatch(/dwy skills/)` → 正向匹配）
-- Test: `dwy-cli/tests/skills-cmd.test.js`
-- Modify: `CLAUDE.md` 命令列表、`dwy-cli/CHANGELOG.md`
+- Create: `tools/dwy-cli/src/skills-cmd.js`
+- Modify: `tools/dwy-cli/bin/index.js`
+- Modify: `tools/dwy-cli/src/cli-help.js`
+- Modify: `tools/dwy-cli/tests/cli-help.test.js`（`doesNotMatch(/dwy skills/)` → 正向匹配）
+- Test: `tools/dwy-cli/tests/skills-cmd.test.js`
+- Modify: `CLAUDE.md` 命令列表、`tools/dwy-cli/CHANGELOG.md`
 
 **Interfaces:**
 - Produces: `runSkillsCommand(argv, deps)` 处理 `list|catalog|add|install|update|remove` 与无参交互入口（交互可先 stub 为提示用子命令，Task 5 补全）
@@ -237,8 +237,8 @@ EOF
 ### Task 5: Interactive `dwy skills` flow
 
 **Files:**
-- Modify: `dwy-cli/src/skills-cmd.js`
-- Test: `dwy-cli/tests/skills-cmd.test.js`（注入 prompts，断言预览命令与确认取消无副作用）
+- Modify: `tools/dwy-cli/src/skills-cmd.js`
+- Test: `tools/dwy-cli/tests/skills-cmd.test.js`（注入 prompts，断言预览命令与确认取消无副作用）
 
 - [ ] **Step 1: 操作选择 → 多选 → agents → 预览 → 确认 → runCommands**
 - [ ] **Step 2: 取消确认路径零调用 runner**

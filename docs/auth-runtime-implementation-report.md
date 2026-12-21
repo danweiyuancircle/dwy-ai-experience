@@ -42,9 +42,9 @@ Quadrant、RightFlow 使用明确的 legacy Google-only 三表 profile，不引�
 
 ## 本地使用
 
-按业务仓库 app-cloud 的 `backend/README.md` 先准备固定共享产物，再执行预览构建入口、`uv lock` 更新本机产物摘要和冻结安装。预览 wheel 位于业务仓库的 `.private-packages/auth-runtime-preview`，不覆盖原 `0.4.1` 缓存。当前同版本号仅供本地开发，不等于已发布版本。
+按业务仓库 app-cloud 的 `foundations/backend/README.md` 先准备固定共享产物，再执行预览构建入口、`uv lock` 更新本机产物摘要和冻结安装。预览 wheel 位于业务仓库的 `.private-packages/auth-runtime-preview`，不覆盖原 `0.4.1` 缓存。当前同版本号仅供本地开发，不等于已发布版本。
 
-配置参考业务仓库 app-cloud 的 `backend/.env.example`。先在开发数据库显式迁移，再启动服务，按 README 的双终端步骤体验真实邮箱闭环。应用接口示例：`http://127.0.0.1:8000/adbox/api/v1/auth/email/code`、`http://127.0.0.1:8000/adbox/api/v1/auth/login`。
+配置参考业务仓库 app-cloud 的 `foundations/backend/.env.example`。先在开发数据库显式迁移，再启动服务，按 README 的双终端步骤体验真实邮箱闭环。应用接口示例：`http://127.0.0.1:8000/adbox/api/v1/auth/email/code`、`http://127.0.0.1:8000/adbox/api/v1/auth/login`。
 
 ## 尚未验收
 

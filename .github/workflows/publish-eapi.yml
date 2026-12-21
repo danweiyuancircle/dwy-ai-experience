@@ -33,7 +33,7 @@ jobs:
 
       - name: Verify tag matches package version
         id: verify
-        working-directory: backend
+        working-directory: foundations/backend
         run: |
           PKG_NAME=$(python - <<'PY'
           import tomllib
@@ -63,32 +63,32 @@ jobs:
           echo "package_version=$PKG_VERSION" >> "$GITHUB_OUTPUT"
 
       - name: Build release notes
-        working-directory: backend
+        working-directory: foundations/backend
         run: |
-          python3 ../.github/scripts/extract_changelog_section.py \
+          python3 ../../.github/scripts/extract_changelog_section.py \
             CHANGELOG.md \
             "${{ steps.verify.outputs.package_version }}" \
             "${{ steps.verify.outputs.release_name }}" \
-            > ../.github/release-body-eapi.md
+            > ../../.github/release-body-eapi.md
 
       - name: Test
         run: |
           uv sync --project ci --frozen
-          uv run --project ci --frozen pytest backend/tests backend/packages/eauth/tests backend/packages/enotify/tests backend/packages/epayment/tests backend/packages/edevice-fingerprint/tests backend/packages/eapple-notify/tests backend/packages/eemail-notify/tests backend/packages/ewechatpay-notify/tests scripts/tests -q -o asyncio_mode=auto
+          uv run --project ci --frozen pytest foundations/backend/tests foundations/backend/packages/eauth/tests foundations/backend/packages/enotify/tests foundations/backend/packages/epayment/tests foundations/backend/packages/edevice-fingerprint/tests foundations/backend/packages/eapple-notify/tests foundations/backend/packages/eemail-notify/tests foundations/backend/packages/ewechatpay-notify/tests scripts/tests -q -o asyncio_mode=auto
 
       - name: Build
-        working-directory: backend
+        working-directory: foundations/backend
         run: uv build --out-dir dist --default-index https://pypi.org/simple
 
       - name: Verify installable distributions
         run: |
-          python scripts/check_python_distribution.py backend --module dwyeapi
-          python scripts/check_eapi_extras.py backend/dist/*.whl
+          python scripts/check_python_distribution.py foundations/backend --module dwyeapi
+          python scripts/check_eapi_extras.py foundations/backend/dist/*.whl
 
       - name: Publish
         uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086
         with:
-          packages-dir: backend/dist/
+          packages-dir: foundations/backend/dist/
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65

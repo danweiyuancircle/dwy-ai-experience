@@ -33,7 +33,7 @@
 | `dwy skills update [名…]` | 官方 update |
 | `dwy skills remove [名…]` | 官方 uninstall / remove |
 
-`dwy --help`、`CLAUDE.md` 命令列表、`dwy-cli/CHANGELOG.md` 必须同步。
+`dwy --help`、`CLAUDE.md` 命令列表、`tools/dwy-cli/CHANGELOG.md` 必须同步。
 
 ## 存储
 
@@ -130,11 +130,11 @@
 
 ## 实现落点（预期）
 
-- `dwy-cli/bin/index.js`：路由 `skills`
-- `dwy-cli/src/cli-help.js`：帮助文案
-- `dwy-cli/src/skills-catalog.js`：catalog 读写 / export / import
-- `dwy-cli/src/skills-scan.js`：本机扫描与来源标注
-- `dwy-cli/src/skills-install.js`：官方命令生成与执行
-- `dwy-cli/src/skills-cmd.js`：子命令与交互编排
-- `dwy-cli/tests/skills-*.test.js`：测试
-- 文档：`CLAUDE.md`、`dwy-cli/CHANGELOG.md`、必要时 `docs/cli-sync.md` 边界说明
+- `tools/dwy-cli/bin/index.js`：路由 `skills`
+- `tools/dwy-cli/src/cli-help.js`：帮助文案
+- `tools/dwy-cli/src/skills-catalog.js`：catalog 读写 / export / import
+- `tools/dwy-cli/src/skills-scan.js`：本机扫描与来源标注
+- `tools/dwy-cli/src/skills-install.js`：官方命令生成与执行
+- `tools/dwy-cli/src/skills-cmd.js`：子命令与交互编排
+- `tools/dwy-cli/tests/skills-*.test.js`：测试
+- 文档：`CLAUDE.md`、`tools/dwy-cli/CHANGELOG.md`、必要时 `docs/cli-sync.md` 边界说明

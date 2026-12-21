@@ -8,10 +8,10 @@ from pathlib import Path
 
 
 CHECK = Path(__file__).resolve().parents[1] / "check_release_skills.py"
-GENERIC = CHECK.parents[1] / "dwy-cli/templates/ai-tools/skills/发布发版/dwy-share-release/scripts/release.py"
-SKILLS = "dwy-cli/templates/ai-tools/skills/"
+GENERIC = CHECK.parents[1] / "tools/dwy-cli/templates/ai-tools/skills/发布发版/dwy-share-release/scripts/release.py"
+SKILLS = "tools/dwy-cli/templates/ai-tools/skills/"
 KIT = SKILLS + "Apple/dwy-apple-appkit/SKILL.md"
-LOG = "apple/CHANGELOG.md"
+LOG = "foundations/apple/CHANGELOG.md"
 
 
 class ReleaseSkills(unittest.TestCase):
@@ -50,7 +50,7 @@ class ReleaseSkills(unittest.TestCase):
         return output
 
     def test_tag_checks_committed_content_and_platform(self):
-        self.write("apple/Sources/macOS/Export.swift", "public struct EExport {}")
+        self.write("foundations/apple/Sources/macOS/Export.swift", "public struct EExport {}")
         self.write(LOG, f"## 1.1.0\nSkill 同步检查：已更新 {KIT}\n")
         bad = self.commit()
         self.write(KIT, "EExport")
@@ -65,7 +65,7 @@ class ReleaseSkills(unittest.TestCase):
                       f"HEAD {bad} refs/tags/1.1.0 {'0'*40}\n"))
 
     def test_shared_requires_both_platforms_and_swift(self):
-        self.write("apple/Sources/Shared/Core.swift", "internal struct Core {}")
+        self.write("foundations/apple/Sources/Shared/Core.swift", "internal struct Core {}")
         self.write(LOG, "## 1.1.0\nSkill 同步检查：dwy-apple-appkit 无需更新，仅调整私有实现\n")
         head = self.commit()
         output = self.check("--pre-push", False, f"HEAD {head} refs/heads/develop {self.base}\n")
@@ -73,8 +73,8 @@ class ReleaseSkills(unittest.TestCase):
             self.assertIn(name, output)
 
     def test_first_release_requires_current_section_and_reason(self):
-        self.write("frontend/eui/package.json", '{"name":"@dwydev/eui","version":"1.0.0"}')
-        log = "frontend/eui/CHANGELOG.md"
+        self.write("foundations/web/eui/package.json", '{"name":"@dwydev/eui","version":"1.0.0"}')
+        log = "foundations/web/eui/CHANGELOG.md"
         self.write(log, "## 1.0.0\nSkill 同步检查：dwy-vue-appkit 无需更新\n"
                         "## 0.9.0\nSkill 同步检查：dwy-vue-appkit 无需更新，仅修复内部实现\n")
         self.commit()
@@ -87,16 +87,16 @@ class ReleaseSkills(unittest.TestCase):
         self.check("@dwydev/eui@1.0.1", False)
 
     def test_flutter_version_and_ordinary_push(self):
-        self.write("flutter/packages/elog/pubspec.yaml", "name: dwy_log\nversion: 0.2.0\n")
+        self.write("foundations/flutter/packages/elog/pubspec.yaml", "name: dwy_log\nversion: 0.2.0\n")
         head = self.commit()
-        self.assertIn("flutter/packages/elog", self.check("--pre-push", False,
+        self.assertIn("foundations/flutter/packages/elog", self.check("--pre-push", False,
                       f"HEAD {head} refs/heads/develop {self.base}\n"))
-        self.write("flutter/packages/elog/lib/log.dart", "class ELog {}")
+        self.write("foundations/flutter/packages/elog/lib/log.dart", "class ELog {}")
         new = self.commit()
         self.check("--pre-push", True, f"HEAD {new} refs/heads/develop {head}\n")
 
     def test_ios_template_and_annotated_tag(self):
-        self.write("apple/Templates/ios-app/Main.swift", "public struct EMain {}")
+        self.write("foundations/apple/Templates/ios-app/Main.swift", "public struct EMain {}")
         self.write(LOG, "## 1.1.0\nSkill 同步检查：dwy-apple-appkit 无需更新，仅调整模板入口\n")
         self.commit()
         self.git("tag", "-a", "1.1.0", "-m", "release")
@@ -105,9 +105,9 @@ class ReleaseSkills(unittest.TestCase):
                       f"refs/tags/1.1.0 {tag} refs/tags/1.1.0 {'0'*40}\n"))
 
     def test_python_and_react(self):
-        for root, name, skill in (("backend", "dwyeapi", "python"),
-                                  ("backend/packages/ewebhooks", "dwy-webhooks", "python"),
-                                  ("frontend/eui-react", "@dwydev/eui-react", "react")):
+        for root, name, skill in (("foundations/backend", "dwyeapi", "python"),
+                                  ("foundations/backend/packages/ewebhooks", "dwy-webhooks", "python"),
+                                  ("foundations/web/eui-react", "@dwydev/eui-react", "react")):
             with self.subTest(name=name):
                 if skill == "react":
                     self.write(root + "/package.json", '{"version":"1.0.0"}')

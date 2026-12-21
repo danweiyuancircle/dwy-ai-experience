@@ -4,48 +4,48 @@ import sys
 from pathlib import Path, PurePosixPath
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] /
-                       "dwy-cli/templates/ai-tools/skills/发布发版/dwy-share-release/scripts"))
+                       "tools/dwy-cli/templates/ai-tools/skills/发布发版/dwy-share-release/scripts"))
 from release import git, main, read  # noqa: E402
 
-SKILLS = "dwy-cli/templates/ai-tools/skills/"
+SKILLS = "tools/dwy-cli/templates/ai-tools/skills/"
 PACKAGES = {
-    "": ("apple", "Apple/dwy-apple-appkit"),
-    "@dwydev/eui@": ("frontend/eui", "Vue/dwy-vue-appkit"),
-    "@dwydev/eui-react@": ("frontend/eui-react", "React/dwy-react-appkit"),
-    "dwyeapi@": ("backend", "Python/dwy-python-appkit"),
-    "dwy-webhooks@": ("backend/packages/ewebhooks", "Python/dwy-python-appkit"),
+    "": ("foundations/apple", "Apple/dwy-apple-appkit"),
+    "@dwydev/eui@": ("foundations/web/eui", "Vue/dwy-vue-appkit"),
+    "@dwydev/eui-react@": ("foundations/web/eui-react", "React/dwy-react-appkit"),
+    "dwyeapi@": ("foundations/backend", "Python/dwy-python-appkit"),
+    "dwy-webhooks@": ("foundations/backend/packages/ewebhooks", "Python/dwy-python-appkit"),
 }
 
 
 def manifest(root):
-    if root == "apple":
-        return "apple/CHANGELOG.md"
-    if root.startswith("frontend/"):
+    if root == "foundations/apple":
+        return root + "/CHANGELOG.md"
+    if root.startswith("foundations/web/"):
         return root + "/package.json"
-    if root.startswith("flutter/"):
+    if root.startswith("foundations/flutter/"):
         return root + "/pubspec.yaml"
     return root + "/pyproject.toml"
 
 
 def packages(ref):
     result = PACKAGES.copy()
-    for path in git("ls-tree", "-r", "--name-only", ref, "flutter/packages").splitlines():
-        if re.fullmatch("flutter/packages/[^/]+/pubspec.yaml", path):
+    for path in git("ls-tree", "-r", "--name-only", ref, "foundations/flutter/packages").splitlines():
+        if re.fullmatch("foundations/flutter/packages/[^/]+/pubspec.yaml", path):
             name = re.search(r"^name:\s*(\w+)", read(ref, path), re.M)
             if not name:
                 raise ValueError(f"{path} 缺少 name")
             result[name[1] + "@"] = (str(PurePosixPath(path).parent), "Flutter/dwy-flutter-appkit")
     specs = {
         prefix: {"manifest": manifest(root), "changelog": root + "/CHANGELOG.md",
-                 "skills": [SKILLS + kit], "untagged": root.startswith("flutter/")}
+                 "skills": [SKILLS + kit], "untagged": root.startswith("foundations/flutter/")}
         for prefix, (root, kit) in result.items()
     }
     ios = SKILLS + "Apple/dwy-ios"
     mac = SKILLS + "Apple/dwy-macos"
     specs[""]["platforms"] = {
-        ("apple/Sources/iOS/", "apple/Templates/ios-app/"): [ios],
-        ("apple/Sources/macOS/", "apple/Templates/macos-app/"): [mac],
-        ("Package.swift", "apple/Sources/Shared/", "apple/Templates/common/"): [ios, mac, SKILLS + "Apple/dwy-swift"],
+        ("foundations/apple/Sources/iOS/", "foundations/apple/Templates/ios-app/"): [ios],
+        ("foundations/apple/Sources/macOS/", "foundations/apple/Templates/macos-app/"): [mac],
+        ("Package.swift", "foundations/apple/Sources/Shared/", "foundations/apple/Templates/common/"): [ios, mac, SKILLS + "Apple/dwy-swift"],
     }
     return "develop", specs
 

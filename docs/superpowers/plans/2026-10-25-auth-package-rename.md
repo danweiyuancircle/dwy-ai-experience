@@ -2,7 +2,7 @@
 
 **Goal:** Publish the reusable Python authentication library as `dwy-auth==0.1.0`, importable as `dwy_auth`, without the former app-auth naming in active interfaces.
 
-**Scope:** Rename `backend/packages/app-auth` to `backend/packages/auth` and its import package to `dwy_auth`. Update EAPI integration, dependency manifests/lockfile, release workflows, active documentation, package policy tests, and isolated wheel acceptance. Preserve historical archive records and prior completed plans. App-cloud's pinned old wheels and existing unrelated changes remain separate consumer migration work.
+**Scope:** Rename `foundations/backend/packages/app-auth` to `foundations/backend/packages/auth` and its import package to `dwy_auth`. Update EAPI integration, dependency manifests/lockfile, release workflows, active documentation, package policy tests, and isolated wheel acceptance. Preserve historical archive records and prior completed plans. App-cloud's pinned old wheels and existing unrelated changes remain separate consumer migration work.
 
 **Release contract:** `.github/workflows/publish-auth.yml` publishes on `dwy-auth@*` tags, validates metadata/tag parity, and uses GitHub OIDC. PyPI authorization is project-specific; an existing `dwyeapi` publisher does not authorize `dwy-auth`. The new Pending Publisher must use project `dwy-auth`, owner `danweiyuancircle`, repository `dwy-ai-experience`, workflow `publish-auth.yml`, and no environment unless the job is changed to declare one. No publication is triggered by this rename.
 
@@ -10,7 +10,7 @@
 
 - [x] Run existing authentication tests before refactoring; update artifact/namespace expectations and observe failure against the old installed wheels.
 - [x] Rename package/module and update all active shared-library references and OIDC workflow identity.
-- [x] Validate lockfile consistency and run backend/authentication/package-policy regression tests.
+- [x] Validate lockfile consistency and run foundations/backend/authentication/package-policy regression tests.
 - [x] Build fresh wheels and install actual artifacts into a new environment; check new distribution/import names and absence of the old ones, real HTTP mail language, and existing authentication smoke contracts.
 - [x] Review remaining old-name references, final diff, and release readiness. Do not publish, push tags, or change PyPI permissions during this task.
 

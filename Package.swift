@@ -9,7 +9,7 @@ import PackageDescription
 /// - 可选：ESync（依赖 GRDB）、ESocialSignIn*（第三方登录 SDK，每家一个）、EIOSPermission*（链接即需 Info.plist 用途说明）。
 ///
 /// 部署底线：iOS 26.0+，macOS 26.0+（Apple Silicon）。
-/// SwiftPM 远程依赖要求保留仓库根入口；所有实现、模板和测试统一位于 apple/。
+/// SwiftPM 远程依赖要求保留仓库根入口；所有实现、模板和测试统一位于 foundations/apple/。
 let package = Package(
     name: "AppleAppKit",
     defaultLocalization: "en",
@@ -42,14 +42,14 @@ let package = Package(
         .target(
             name: "ESharedCore",
             dependencies: [.product(name: "Puppy", package: "Puppy")],
-            path: "apple/Sources/Shared/eshared-core",
+            path: "foundations/apple/Sources/Shared/eshared-core",
             resources: [.copy("Permission/Resources/ThirdPartyNotices.txt")]
         ),
         // 两个 UI 包共用的设计令牌与动效；不对外单独发布，由 EMacUI / EIOSUI 转导出。
         .target(
             name: "EDesignCore",
             dependencies: ["ESharedCore"],
-            path: "apple/Sources/Shared/edesign-core",
+            path: "foundations/apple/Sources/Shared/edesign-core",
             resources: [.process("Resources")]
         ),
         .target(
@@ -58,23 +58,23 @@ let package = Package(
                 "ESharedCore", "PermissionFlow", "PermissionFlowExtendedStatus", "SystemSettingsKit",
                 .product(name: "KeyboardShortcuts", package: "KeyboardShortcuts", condition: .when(platforms: [.macOS])),
             ],
-            path: "apple/Sources/macOS/emac-core"
+            path: "foundations/apple/Sources/macOS/emac-core"
         ),
         .target(
             name: "EIOSCore",
             dependencies: ["ESharedCore"],
-            path: "apple/Sources/iOS/eios-core"
+            path: "foundations/apple/Sources/iOS/eios-core"
         ),
         .target(
             name: "EMacUI",
             dependencies: ["EMacCore", "EDesignCore"],
-            path: "apple/Sources/macOS/emac-ui",
+            path: "foundations/apple/Sources/macOS/emac-ui",
             resources: [.process("Business/Resources")]
         ),
         .target(
             name: "EIOSUI",
             dependencies: ["EIOSCore", "EDesignCore"],
-            path: "apple/Sources/iOS/eios-ui",
+            path: "foundations/apple/Sources/iOS/eios-ui",
             resources: [.process("Auth/Resources"), .process("Settings/Resources")]
         ),
 
@@ -83,7 +83,7 @@ let package = Package(
         .target(
             name: "ESync",
             dependencies: ["ESharedCore", .product(name: "GRDB", package: "GRDB.swift")],
-            path: "apple/Sources/Shared/esync"
+            path: "foundations/apple/Sources/Shared/esync"
         ),
         .target(
             name: "ESocialSignInGoogle",
@@ -91,7 +91,7 @@ let package = Package(
                 "ESharedCore",
                 .product(name: "GoogleSignIn", package: "GoogleSignIn-iOS", condition: .when(platforms: [.iOS, .macOS])),
             ],
-            path: "apple/Sources/Shared/esocial-signin-google"
+            path: "foundations/apple/Sources/Shared/esocial-signin-google"
         ),
 
         // MARK: 开发工具
@@ -99,14 +99,14 @@ let package = Package(
         .target(
             name: "EIOSPlayground",
             dependencies: ["EIOSUI"],
-            path: "apple/Sources/iOS/eios-playground",
+            path: "foundations/apple/Sources/iOS/eios-playground",
             exclude: ["Scripts", "README.md"],
             resources: [.copy("Resources/Examples"), .copy("Resources/Guides")]
         ),
         .target(
             name: "EMacPlayground",
             dependencies: ["EMacUI"],
-            path: "apple/Sources/macOS/emac-playground",
+            path: "foundations/apple/Sources/macOS/emac-playground",
             exclude: ["Scripts", "README.md"],
             resources: [.process("Resources/en.lproj"), .process("Resources/zh-Hans.lproj"), .copy("Resources/Documentation"), .copy("Resources/Examples"), .copy("Resources/Index.md"), .copy("Resources/Guides")]
         ),
@@ -116,21 +116,21 @@ let package = Package(
         .testTarget(
             name: "ESharedCoreTests",
             dependencies: ["ESharedCore"],
-            path: "apple/Tests/ESharedCoreTests",
+            path: "foundations/apple/Tests/ESharedCoreTests",
             exclude: ["TEST_CASES.md"]
         ),
-        .testTarget(name: "EMacCoreTests", dependencies: ["EMacCore", "PermissionFlow"], path: "apple/Tests/EMacCoreTests"),
-        .testTarget(name: "EMacUITests", dependencies: ["EMacUI", "ESync"], path: "apple/Tests/EMacUITests"),
-        .testTarget(name: "EIOSUITests", dependencies: ["EIOSUI"], path: "apple/Tests/EIOSUITests"),
+        .testTarget(name: "EMacCoreTests", dependencies: ["EMacCore", "PermissionFlow"], path: "foundations/apple/Tests/EMacCoreTests"),
+        .testTarget(name: "EMacUITests", dependencies: ["EMacUI", "ESync"], path: "foundations/apple/Tests/EMacUITests"),
+        .testTarget(name: "EIOSUITests", dependencies: ["EIOSUI"], path: "foundations/apple/Tests/EIOSUITests"),
         .testTarget(
             name: "ESyncTests",
             dependencies: ["ESync"],
-            path: "apple/Tests/ESyncTests",
+            path: "foundations/apple/Tests/ESyncTests",
             exclude: ["TEST_CASES.md"]
         ),
-        .testTarget(name: "ESocialSignInGoogleTests", dependencies: ["ESocialSignInGoogle"], path: "apple/Tests/ESocialSignInGoogleTests"),
-        .testTarget(name: "EIOSPlaygroundTests", dependencies: ["EIOSPlayground"], path: "apple/Tests/EIOSPlaygroundTests"),
-        .testTarget(name: "EMacPlaygroundTests", dependencies: ["EMacPlayground"], path: "apple/Tests/EMacPlaygroundTests"),
+        .testTarget(name: "ESocialSignInGoogleTests", dependencies: ["ESocialSignInGoogle"], path: "foundations/apple/Tests/ESocialSignInGoogleTests"),
+        .testTarget(name: "EIOSPlaygroundTests", dependencies: ["EIOSPlayground"], path: "foundations/apple/Tests/EIOSPlaygroundTests"),
+        .testTarget(name: "EMacPlaygroundTests", dependencies: ["EMacPlayground"], path: "foundations/apple/Tests/EMacPlaygroundTests"),
     ]
 )
 
@@ -143,7 +143,7 @@ package.targets.append(.executableTarget(
         .target(name: "EMacUI", condition: .when(platforms: [.macOS])),
         .target(name: "EIOSUI", condition: .when(platforms: [.iOS])),
     ],
-    path: "apple/Examples/Motion",
+    path: "foundations/apple/Examples/Motion",
     exclude: ["project.yml", "README.md", "MotionGallery.xcodeproj"]
 ))
 // 示例只作为开发工具构建，应用仍只链接 EMacUI。
@@ -151,34 +151,34 @@ package.products.append(.executable(name: "MacControlsGallery", targets: ["MacCo
 package.targets.append(.executableTarget(
     name: "MacControlsGallery",
     dependencies: ["EMacPlayground", "EMacUI"],
-    path: "apple/Examples/MacControls/Sources/MacControlsGallery",
+    path: "foundations/apple/Examples/MacControls/Sources/MacControlsGallery",
     resources: [.process("Resources")]
 ))
 package.products.append(.executable(name: "MacBusinessGallery", targets: ["MacBusinessGallery"]))
 package.targets.append(.executableTarget(
     name: "MacBusinessGallery",
     dependencies: ["EMacUI", "ESync"],
-    path: "apple/Examples/MacBusiness/Sources/MacBusinessGallery"
+    path: "foundations/apple/Examples/MacBusiness/Sources/MacBusinessGallery"
 ))
 #endif
 
 // MARK: 内置第三方源码。内部 target 保留上游名称以便同步上游，不对外发布。
 package.targets += [
-    .target(name: "PermissionsKit", path: "apple/ThirdParty/PermissionsKit/Sources/PermissionsKit",
+    .target(name: "PermissionsKit", path: "foundations/apple/ThirdParty/PermissionsKit/Sources/PermissionsKit",
             resources: [.process("Resources")]),
-    .target(name: "SystemSettingsKit", path: "apple/ThirdParty/PermissionFlow/Sources/SystemSettingsKit"),
+    .target(name: "SystemSettingsKit", path: "foundations/apple/ThirdParty/PermissionFlow/Sources/SystemSettingsKit"),
     .target(name: "PermissionFlow", dependencies: ["SystemSettingsKit"],
-            path: "apple/ThirdParty/PermissionFlow/Sources/PermissionFlow", resources: [.process("Resources")]),
+            path: "foundations/apple/ThirdParty/PermissionFlow/Sources/PermissionFlow", resources: [.process("Resources")]),
 ]
 for status in ["Bluetooth", "Camera", "InputMonitoring", "Media", "ScreenRecording"] {
     package.targets.append(.target(name: "PermissionFlow\(status)Status", dependencies: ["PermissionFlow"],
-                                   path: "apple/ThirdParty/PermissionFlow/Sources/PermissionFlow\(status)Status"))
+                                   path: "foundations/apple/ThirdParty/PermissionFlow/Sources/PermissionFlow\(status)Status"))
 }
 package.targets.append(.target(
     name: "PermissionFlowExtendedStatus",
     dependencies: ["PermissionFlowBluetoothStatus", "PermissionFlowCameraStatus", "PermissionFlowInputMonitoringStatus",
                    "PermissionFlowMediaStatus", "PermissionFlowScreenRecordingStatus"],
-    path: "apple/ThirdParty/PermissionFlow/Sources/PermissionFlowExtendedStatus"
+    path: "foundations/apple/ThirdParty/PermissionFlow/Sources/PermissionFlowExtendedStatus"
 ))
 
 // MARK: iOS 隐私权限。链接即带来 Info.plist 用途说明和审核要求，所以每种权限单独成包，按需引入。
@@ -204,15 +204,15 @@ for (name, directory, upstream) in iosPermissions {
     var dependencies: [Target.Dependency] = ["EIOSCore"]
     if let upstream {
         package.targets.append(.target(name: upstream, dependencies: ["PermissionsKit"],
-                                       path: "apple/ThirdParty/PermissionsKit/Sources/\(upstream)"))
+                                       path: "foundations/apple/ThirdParty/PermissionsKit/Sources/\(upstream)"))
         dependencies += [.target(name: upstream), "PermissionsKit"]
     }
     package.targets.append(.target(name: "EIOSPermission\(name)", dependencies: dependencies,
-                                   path: "apple/Sources/iOS/eios-permission-\(directory)"))
+                                   path: "foundations/apple/Sources/iOS/eios-permission-\(directory)"))
     package.products.append(.library(name: "EIOSPermission\(name)", targets: ["EIOSPermission\(name)"]))
 }
 package.targets.append(.testTarget(
     name: "EIOSCoreTests",
     dependencies: ["EIOSCore"] + iosPermissions.map { .target(name: "EIOSPermission\($0.0)") },
-    path: "apple/Tests/EIOSCoreTests"
+    path: "foundations/apple/Tests/EIOSCoreTests"
 ))

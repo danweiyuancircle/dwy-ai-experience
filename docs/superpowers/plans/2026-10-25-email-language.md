@@ -29,7 +29,7 @@
 
 ### Task 1: Apple request header
 
-Files: `apple/Sources/Shared/AuthCore/AppCloudAuthClient.swift`, matching AuthCore tests and test inventory.
+Files: `foundations/apple/Sources/Shared/AuthCore/AppCloudAuthClient.swift`, matching AuthCore tests and test inventory.
 
 - [x] Add header tests with injectable preferred-language source; observe RED.
 - [x] Add a compatible initializer default and resolve language per request.
@@ -37,7 +37,7 @@ Files: `apple/Sources/Shared/AuthCore/AppCloudAuthClient.swift`, matching AuthCo
 
 ### Task 2: Provider templates and delivery
 
-Files: `backend/src/dwyeapi/providers/email/`, provider tests, configuration documentation.
+Files: `foundations/backend/src/dwyeapi/providers/email/`, provider tests, configuration documentation.
 
 Interfaces: `send_code(target, *, language="en")`, `send_verification_code(target, code, *, language="en")`, `_send(target, code, *, language="en")`.
 
@@ -48,7 +48,7 @@ Interfaces: `send_code(target, *, language="en")`, `send_verification_code(targe
 
 ### Task 3: Authentication header-to-delivery integration
 
-Files: `backend/packages/app-auth/src/dwy_app_auth/{email_auth,runtime,http}.py`, `backend/src/dwyeapi/auth.py`, matching authentication tests and inventories.
+Files: `foundations/backend/packages/app-auth/src/dwy_app_auth/{email_auth,runtime,http}.py`, `foundations/backend/src/dwyeapi/auth.py`, matching authentication tests and inventories.
 
 Interfaces: `resolve_email_language(accept_language: str | None) -> Literal["zh", "en"]`; `send_email_code(..., *, remote_key="local", language="en")`; `EmailCodeSender.send(..., *, language="en")`.
 
@@ -70,7 +70,7 @@ Interfaces: `resolve_email_language(accept_language: str | None) -> Literal["zh"
 - Provider RED: 8 failing new cases before implementation; GREEN: 38 provider tests passed.
 - HTTP RED: 7 expected failures (missing language propagation and header bound); GREEN: 32 language cases passed.
 - Swift RED: missing request header failed. GREEN: 43 AuthCore tests passed using a temporary SwiftPM package linking the real repository CoreKit/L10nKit/AuthCore sources and all AuthCoreTests. Root SwiftPM testing could not start because GRDB SQLiteLib submodule cloning timed out; root package acceptance is not claimed.
-- Built both actual wheels into `backend/build/email-language-verification/wheels`, installed into a new environment, and passed `python -I packages/app-auth/tests/packaging_smoke.py` with site-packages import-path assertions, fixed six-table inspection, English/Chinese header propagation and template-language checks.
+- Built both actual wheels into `foundations/backend/build/email-language-verification/wheels`, installed into a new environment, and passed `python -I packages/app-auth/tests/packaging_smoke.py` with site-packages import-path assertions, fixed six-table inspection, English/Chinese header propagation and template-language checks.
 - Changed Python files passed Ruff lint and format checks. Independent review found no critical/important issues; updated the outdated Playground custom-provider example it identified.
 - Validation did not send real Resend mail, publish packages, or deploy services. Source submission and release status are handled separately.
 

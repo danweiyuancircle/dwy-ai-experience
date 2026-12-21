@@ -37,8 +37,8 @@
 ## 任务 2：修复跨包测试收集冲突
 
 **Files:**
-- Rename: `backend/packages/webhooks/tests/analytics/test_runtime.py` → `backend/packages/webhooks/tests/analytics/test_analytics_runtime.py`
-- Modify: `backend/packages/webhooks/tests/TEST_CASES.md`
+- Rename: `foundations/backend/packages/webhooks/tests/analytics/test_runtime.py` → `foundations/backend/packages/webhooks/tests/analytics/test_analytics_runtime.py`
+- Modify: `foundations/backend/packages/webhooks/tests/TEST_CASES.md`
 
 - [x] 运行后端、认证、Webhook 和脚本组合测试，重现两个 test_runtime 模块的 import file mismatch。
 - [x] 仅重命名日报运行时测试文件，同步测试文档，不改变测试和产品逻辑。
@@ -76,8 +76,8 @@
 验证命令：
 
 ```bash
-ci/.venv/bin/python -m pytest backend/tests backend/packages/auth/tests backend/packages/webhooks/tests scripts/tests -q -o asyncio_mode=auto
-ci/.venv/bin/ruff check --config backend/packages/webhooks/pyproject.toml backend/packages/webhooks/src backend/packages/webhooks/tests
-pnpm --dir frontend/admin-shell test
+ci/.venv/bin/python -m pytest foundations/backend/tests foundations/backend/packages/auth/tests foundations/backend/packages/webhooks/tests scripts/tests -q -o asyncio_mode=auto
+ci/.venv/bin/ruff check --config foundations/backend/packages/webhooks/pyproject.toml foundations/backend/packages/webhooks/src foundations/backend/packages/webhooks/tests
+pnpm --dir foundations/web/admin-shell test
 git diff --check
 ```

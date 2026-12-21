@@ -27,7 +27,7 @@
 
 ### Task 1: 基线独立启停
 
-Files: `dwy-cli/src/sync-codex.js`、`dwy-cli/src/sync-inheritance.js`、`dwy-cli/tests/config-management.test.js`。
+Files: `tools/dwy-cli/src/sync-codex.js`、`tools/dwy-cli/src/sync-inheritance.js`、`tools/dwy-cli/tests/config-management.test.js`。
 
 Interfaces: `syncBaselineDoc(baseline, dest)` 只更新基线块，空文本移除；`hasManagedBaseline(dest)`、`globalBaselinePath(platform, homeDir, codexHome)` 只读识别。
 
@@ -36,7 +36,7 @@ Interfaces: `syncBaselineDoc(baseline, dest)` 只更新基线块，空文本移�
 
 ### Task 2: Hooks 有效继承和移除
 
-Files: `dwy-cli/src/sync-inheritance.js`、`dwy-cli/src/sync.js`、`dwy-cli/src/sync-codex.js`、`dwy-cli/src/sync-plan.js`、`dwy-cli/tests/config-management.test.js`。
+Files: `tools/dwy-cli/src/sync-inheritance.js`、`tools/dwy-cli/src/sync.js`、`tools/dwy-cli/src/sync-codex.js`、`tools/dwy-cli/src/sync-plan.js`、`tools/dwy-cli/tests/config-management.test.js`。
 
 Interfaces: `globalHookNames({platform, sourceDir, homeDir, codexHome})` 返回有效名称 Set；`buildSyncPlan` 接收 `contentActions`，其中 hooks/baseline 使用 sync 或 remove。
 
@@ -46,7 +46,7 @@ Interfaces: `globalHookNames({platform, sourceDir, homeDir, codexHome})` 返回�
 
 ### Task 3: 交互与状态
 
-Files: `dwy-cli/src/sync-all.js`、`dwy-cli/src/sync-plan.js`、`dwy-cli/tests/sync-selection.test.js`、`dwy-cli/tests/config-management.test.js`。
+Files: `tools/dwy-cli/src/sync-all.js`、`tools/dwy-cli/src/sync-plan.js`、`tools/dwy-cli/tests/sync-selection.test.js`、`tools/dwy-cli/tests/config-management.test.js`。
 
 Interfaces: `syncAll` 接收可选 `contentActions`；旧脚本不传动作时沿用 sync。平台状态 baseline 布尔值用于默认选择；原其他字段保留。
 
@@ -56,7 +56,7 @@ Interfaces: `syncAll` 接收可选 `contentActions`；旧脚本不传动作时�
 
 ### Task 4: 文档、版本和审查
 
-Files: `README.md`、`dwy-cli/src/cli-help.js`、`dwy-cli/CHANGELOG.md`、`dwy-cli/package.json`，审查记录位于 `.dwy/reviews/cli-config-management/review.md`。
+Files: `README.md`、`tools/dwy-cli/src/cli-help.js`、`tools/dwy-cli/CHANGELOG.md`、`tools/dwy-cli/package.json`，审查记录位于 `.dwy/reviews/cli-config-management/review.md`。
 
 - [x] 更新帮助、文档及带版本日期的变更记录，开发版本设为 0.24.0。
 - [x] 运行 `pnpm --filter create-dwy test`、`git diff --check`，完成独立只读审查及必要修复复测。

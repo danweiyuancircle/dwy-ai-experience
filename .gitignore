@@ -32,15 +32,15 @@ build/
 !/.dwy/
 /.dwy/*
 !/.dwy/dwy-project-learning/
-dwy-cli/.agents/
-dwy-cli/.claude/
-dwy-cli/.codex/
-dwy-cli/.cursor/
-dwy-cli/.opencode/
-dwy-cli/AGENTS.md
+tools/dwy-cli/.agents/
+tools/dwy-cli/.claude/
+tools/dwy-cli/.codex/
+tools/dwy-cli/.cursor/
+tools/dwy-cli/.opencode/
+tools/dwy-cli/AGENTS.md
 
 # uv lock (library should not lock dependencies)
-backend/uv.lock
+foundations/backend/uv.lock
 .playwright-mcp/
 .pentest-results/
 .gstack/

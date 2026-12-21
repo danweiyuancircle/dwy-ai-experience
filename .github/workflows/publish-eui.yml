@@ -38,7 +38,7 @@ jobs:
 
       - name: Verify tag matches package version
         id: verify
-        working-directory: frontend/eui
+        working-directory: foundations/web/eui
         run: |
           PKG_NAME=$(node -p "require('./package.json').name")
           PKG_VERSION=$(node -p "require('./package.json').version")
@@ -56,7 +56,7 @@ jobs:
           echo "package_version=$PKG_VERSION" >> "$GITHUB_OUTPUT"
 
       - name: Build release notes
-        working-directory: frontend/eui
+        working-directory: foundations/web/eui
         run: |
           python3 ../../.github/scripts/extract_changelog_section.py \
             CHANGELOG.md \
@@ -65,16 +65,16 @@ jobs:
             > ../../.github/release-body-eui.md
 
       - name: Test
-        run: pnpm --dir frontend/eui test
+        run: pnpm --dir foundations/web/eui test
 
       - name: Build
-        run: pnpm --dir frontend/eui build
+        run: pnpm --dir foundations/web/eui build
 
       - name: Verify packed consumers
-        run: pnpm --dir frontend/eui smoke:pack
+        run: pnpm --dir foundations/web/eui smoke:pack
 
       - name: Publish
-        working-directory: frontend/eui
+        working-directory: foundations/web/eui
         run: |
           VERSION="${{ steps.verify.outputs.package_version }}"
           # 预发布（含 -beta / -rc）打 dist-tag beta，避免覆盖 latest

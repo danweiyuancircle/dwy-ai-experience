@@ -20,10 +20,10 @@
 
 ## 任务
 
-- [x] 1. 重写 `apple/Tests/test_templates.py`：三种真实生成物、重复目标和无效输入拒绝、追加平台保留原文件、UI 检查。先运行并确认新布局断言失败。
-- [x] 2. 更新 `apple/scripts/new-app.sh` 与 `apple/Templates`：common 中只维护一份产品核心；平台模板链接 `../packages/<Product>Core`；新增 apple 和安全追加平台入口。
-- [x] 3. 新增 `apple/Templates/common/scripts/check-architecture.py` 与回归：调用原生 XcodeGen/SwiftPM 读取结构，验证四层依赖、跨平台源码、版本声明和已有锁文件；语义边界明确留审查。
-- [x] 4. 同步规范、Skill、模板说明，记录 ADBox 当前结构映射与审计限制；更新 `apple/Tests/TEST_CASES.md`。
+- [x] 1. 重写 `foundations/apple/Tests/test_templates.py`：三种真实生成物、重复目标和无效输入拒绝、追加平台保留原文件、UI 检查。先运行并确认新布局断言失败。
+- [x] 2. 更新 `foundations/apple/scripts/new-app.sh` 与 `foundations/apple/Templates`：common 中只维护一份产品核心；平台模板链接 `../packages/<Product>Core`；新增 apple 和安全追加平台入口。
+- [x] 3. 新增 `foundations/apple/Templates/common/scripts/check-architecture.py` 与回归：调用原生 XcodeGen/SwiftPM 读取结构，验证四层依赖、跨平台源码、版本声明和已有锁文件；语义边界明确留审查。
+- [x] 4. 同步规范、Skill、模板说明，记录 ADBox 当前结构映射与审计限制；更新 `foundations/apple/Tests/TEST_CASES.md`。
 - [x] 5. 运行模板完整回归，真实生成三种形态，XcodeGen/SwiftPM 验证与目标构建；运行生成包单测。记录外部解析、编译和 UI 验收的实际边界。
 - [x] 6. 独立审查并修复本轮阻断，回归受影响检查，更新方案与验收记录。
 

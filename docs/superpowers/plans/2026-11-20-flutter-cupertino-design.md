@@ -23,13 +23,13 @@
 
 ## 任务一 · 锁定主题和消费边界
 
-- [ ] 核对 `flutter/packages/dwy_design/pubspec.yaml`、`flutter/pubspec.lock`、Gallery 与仓库外已知消费者。记录哪些调用方依赖 `DwyTheme.create` 返回的 Material `ThemeData`，哪些使用 `ColorScheme`、`ButtonStyle` 或 `ThemeData.copyWith`。这些属于明确的接口迁移点。
-- [ ] 先在 `flutter/packages/dwy_design/test/theme_test.dart` 写预期，再迁移 `flutter/packages/dwy_design/lib/src/theme.dart` 和 `flutter/packages/dwy_design/lib/src/tokens.dart`。建议 `DwyTheme.create` 返回独立包的 `CupertinoThemeData`，应用通过 `CupertinoApp.theme` 安装。现有令牌采用可跟随 Widget 树更新的作用域，保留 `DwyTheme.tokensOf(context)` 调用方式。
+- [ ] 核对 `foundations/flutter/packages/dwy_design/pubspec.yaml`、`foundations/flutter/pubspec.lock`、Gallery 与仓库外已知消费者。记录哪些调用方依赖 `DwyTheme.create` 返回的 Material `ThemeData`，哪些使用 `ColorScheme`、`ButtonStyle` 或 `ThemeData.copyWith`。这些属于明确的接口迁移点。
+- [ ] 先在 `foundations/flutter/packages/dwy_design/test/theme_test.dart` 写预期，再迁移 `foundations/flutter/packages/dwy_design/lib/src/theme.dart` 和 `foundations/flutter/packages/dwy_design/lib/src/tokens.dart`。建议 `DwyTheme.create` 返回独立包的 `CupertinoThemeData`，应用通过 `CupertinoApp.theme` 安装。现有令牌采用可跟随 Widget 树更新的作用域，保留 `DwyTheme.tokensOf(context)` 调用方式。
 - [ ] 验证同一套组件可接受两个项目的品牌配置，系统浅深色切换后主题与组件一致，中文和大字号下可读。平台字体走系统回退，应用可以按需提供有双端分发许可的字体。保留产品级覆盖，避免把某个应用的品牌写到共享默认值中。
 
 ## 任务二 · 迁移现有组件并保持调用语义
 
-改动集中在 `flutter/packages/dwy_design/lib/src/`，每组先补 `flutter/packages/dwy_design/test/components_test.dart` 的行为断言。沿用 `flutter/packages/dwy_design/lib/dwy_design.dart` 作为公共入口。
+改动集中在 `foundations/flutter/packages/dwy_design/lib/src/`，每组先补 `foundations/flutter/packages/dwy_design/test/components_test.dart` 的行为断言。沿用 `foundations/flutter/packages/dwy_design/lib/dwy_design.dart` 作为公共入口。
 
 | 组件 | 官方底层 | 迁移验收 |
 |---|---|---|
@@ -41,16 +41,16 @@
 | `showDwySheet<T>` | `showCupertinoSheet` | 保留 `Navigator.pop` 的类型化结果、安全区、键盘避让和长内容滚动。拖拽关闭与内容滚动联动，取消时不产生提交结果。 |
 
 - [ ] 只为这些有共享默认值或行为的组件提供 DWY 入口。一处直接使用的官方控件留在页面内。出现跨项目复用需求时再评估扩展公共 API。
-- [ ] 处理 `flutter/packages/dwy_image/lib/src/image.dart` 的 Material 占位色与加载、错误控件。保持图片源、缓存、重试、占位 builder 和公开接口的原有行为，验证可在 Cupertino 根组件中挂载。图片包继续可被单独消费。
+- [ ] 处理 `foundations/flutter/packages/dwy_image/lib/src/image.dart` 的 Material 占位色与加载、错误控件。保持图片源、缓存、重试、占位 builder 和公开接口的原有行为，验证可在 Cupertino 根组件中挂载。图片包继续可被单独消费。
 
 ## 任务三 · 接入 Gallery 与项目复用入口
 
-- [ ] 将 `flutter/examples/component_gallery/lib/app/gallery_app.dart`、组件页、图片示例和 Widget Preview 迁到 Cupertino 根。保留 Gallery 的常用导航与组件入口。在现有示例中覆盖分组设置、搜索列表、带键盘和底部保存按钮的编辑 Sheet，以及浅深和品牌配置。
-- [ ] 在 `flutter/docs/design-system.md` 写清根主题安装、直接使用官方控件的边界，以及应用如何组合业务组件。同步 `flutter/AGENTS.md`、`flutter/docs/development-baseline.md` 和 Flutter 团队 Skill 中仍面向当前开发的 UI 基线。历史验证记录保留原时间和结果。
+- [ ] 将 `foundations/flutter/examples/component_gallery/lib/app/gallery_app.dart`、组件页、图片示例和 Widget Preview 迁到 Cupertino 根。保留 Gallery 的常用导航与组件入口。在现有示例中覆盖分组设置、搜索列表、带键盘和底部保存按钮的编辑 Sheet，以及浅深和品牌配置。
+- [ ] 在 `foundations/flutter/docs/design-system.md` 写清根主题安装、直接使用官方控件的边界，以及应用如何组合业务组件。同步 `foundations/flutter/AGENTS.md`、`foundations/flutter/docs/development-baseline.md` 和 Flutter 团队 Skill 中仍面向当前开发的 UI 基线。历史验证记录保留原时间和结果。
 - [ ] 验证一个已知消费者能用锁定的仓库版本接入 `dwy_design`。有现有消费者时优先选它做一次代表性页面迁移。需要用独立样例验证跨仓依赖时复用 Gallery 所示的入口，避免把本机绝对路径写入项目依赖。记录调用方 Material 特有 API 的替换方式和升级注意事项。
 
 ## 任务四 · 用一套用例验证双端
 
-- [ ] 从 `flutter/` 运行 `flutter pub get`、`flutter analyze packages/dwy_design packages/dwy_image examples/component_gallery`。分别在两个包和 Gallery 目录执行 `flutter test`。将实际通过的组件行为同步到对应的 `test/TEST_CASES.md`。
+- [ ] 从 `foundations/flutter/` 运行 `flutter pub get`、`flutter analyze packages/dwy_design packages/dwy_image examples/component_gallery`。分别在两个包和 Gallery 目录执行 `flutter test`。将实际通过的组件行为同步到对应的 `test/TEST_CASES.md`。
 - [ ] 在 Android 和 iOS 执行同一条设备流程「搜索列表 → 打开详情 → 编辑 → 打开 Sheet → 聚焦最后一个输入框 → 保存或取消 → 返回」。检查键盘避让、安全区、Tab 返回栈、浅深色、中文和大字号。Android 同时检查系统返回和较新系统的预测性返回，iOS 检查页面侧滑。分别记录构建、运行和交互结果。
 - [ ] 确认至少一个消费入口能用同一套 UI 在双端运行。验收标准包括切换共享主题后共用组件更新、确认与取消语义一致、底部保存可达。未覆盖的系统版本在记录里列明。

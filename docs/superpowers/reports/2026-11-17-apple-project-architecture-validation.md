@@ -6,10 +6,10 @@
 
 - 用户确认统一 iOS、macOS、双平台基础分包，并明确每端内部仍以四层为主。
 - ① App 装配，② Features / BusinessUI，③共享 BizFoundation 与产品平台适配，④ AppleAppKit 通用产品；目录、target、package 数量不是层数。
-- `apple/scripts/new-app.sh` 保留入口，生成由 `apple/scripts/new_app.py` 使用标准库执行。
-- `apple/Templates/common` 维护唯一的产品核心、项目规则、架构文档和检查器；平台模板只保留本端应用代码与工程配置。
+- `foundations/apple/scripts/new-app.sh` 保留入口，生成由 `foundations/apple/scripts/new_app.py` 使用标准库执行。
+- `foundations/apple/Templates/common` 维护唯一的产品核心、项目规则、架构文档和检查器；平台模板只保留本端应用代码与工程配置。
 - 支持 ios、macos、apple 三种形态；--add-platform 只写新平台，保留旧源码、配置、锁文件和依赖版本。输入校验使用 Swift 原生语法解析拒绝关键字等无效产品类型名；既有工程版本分歧时在写新平台前失败。
-- 相关规范同步到 `apple/Docs/ARCHITECTURE.md`、`apple/Docs/LAYERING.md`、`apple/README.md` 以及 Apple 架构 / 平台 / 基础库 Skill 源文件；未修改全局已安装 Skills。
+- 相关规范同步到 `foundations/apple/Docs/ARCHITECTURE.md`、`foundations/apple/Docs/LAYERING.md`、`foundations/apple/README.md` 以及 Apple 架构 / 平台 / 基础库 Skill 源文件；未修改全局已安装 Skills。
 - 基线 HEAD：`339920c65be4bbd7c5e275666a1c34ca3fc69ca4`，分支 develop。进入任务前已有大量 ios→apple 目录迁移、权限模块和其他未提交修改，本轮未将它们作为自己的新增功能或提交。
 - 最终执行快照摘要 SHA-256：`feb14beb9520ab968d6ebecfac3ee910f9a72938ae97277085b28f4711d188f7`。计算覆盖工作流、两个生成脚本、两份 Python 测试及模板下 py/sh/swift/yml 共 26 文件，按仓库相对路径排序，依次散列“路径 + NUL + 文件内容”。文档验收记录不计入执行快照。
 
@@ -17,7 +17,7 @@
 
 | 检查 | 结果与边界 |
 | --- | --- |
-| `APPLE_TEMPLATE_TOOL_TESTS=1 python3 -B -m unittest discover -s apple/Tests -p 'test_*.py'` | 34 项通过：9 项模板、25 项结构检查；含真实 XcodeGen、SwiftPM dump-package 和临时生成物，非静态文本替代执行。 |
+| `APPLE_TEMPLATE_TOOL_TESTS=1 python3 -B -m unittest discover -s foundations/apple/Tests -p 'test_*.py'` | 34 项通过：9 项模板、25 项结构检查；含真实 XcodeGen、SwiftPM dump-package 和临时生成物，非静态文本替代执行。 |
 | `swift test --package-path packages/FourLayerQACore` | 最终双端生成物的业务包 5 项通过，0 failures。 |
 | `xcodegen generate` | 单端 / 双端模板工具回归通过；独立双端验收工程两端均成功生成。 |
 | macOS `xcodebuild ... -destination 'generic/platform=macOS' CODE_SIGNING_ALLOWED=NO build` | 使用公开 AppleAppKit 0.8.0 实际解析并构建，BUILD SUCCEEDED；产物 Bundle ID com.example.fourlayerqa.macos，最低 macOS 26.0，架构 arm64。 |
@@ -45,7 +45,7 @@ GitHub 官方 macOS 26 runner 清单未列出 XcodeGen，因此不能依赖其�
 
 独立只读审查确认四层、三种生成形态与追加平台保护没有新的阻断；发现 XcodeGen excludes 的相对基准错误，会将实际未编译的业务 UI 误判为通过。
 
-主代理补充真实 XcodeGen 重现，先观察检查器错误通过，再按 source 目录解释 excludes，回归通过。同时补充 includes 过滤造成漏编译的重现与修复。最终两项用例与其余 32 项一起通过，见 `apple/Tests/TEST_CASES.md`。
+主代理补充真实 XcodeGen 重现，先观察检查器错误通过，再按 source 目录解释 excludes，回归通过。同时补充 includes 过滤造成漏编译的重现与修复。最终两项用例与其余 32 项一起通过，见 `foundations/apple/Tests/TEST_CASES.md`。
 
 复用现有 Python 标准库、SwiftPM、XcodeGen；没有新增运行时依赖、通用转发 UI 层或自制 Swift / YAML 解析器。独立审查与主代理测试后的自审均已完成。
 

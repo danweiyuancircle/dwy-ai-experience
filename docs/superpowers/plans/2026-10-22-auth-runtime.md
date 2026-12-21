@@ -30,7 +30,7 @@
 
 ## 任务 1：会话合同与默认实现
 
-文件：backend/packages/app-auth/src/dwy_app_auth/contracts.py、session_storage.py、session_backend.py；对应 tests/test_session_backend.py。
+文件：foundations/backend/packages/app-auth/src/dwy_app_auth/contracts.py、session_storage.py、session_backend.py；对应 tests/test_session_backend.py。
 
 - [x] 先写真实数据库行为测试：JWT claims、跨应用拒绝、同一 refresh 轮换及重放撤销、注销与事务回滚。
 - [x] 运行并记录缺功能失败。
@@ -39,7 +39,7 @@
 
 ## 任务 2：认证核心与用户适配
 
-文件：backend/packages/app-auth/src/dwy_app_auth/runtime.py、runtime_storage.py、subjects.py、providers.py、passwords.py；对应 runtime 测试。
+文件：foundations/backend/packages/app-auth/src/dwy_app_auth/runtime.py、runtime_storage.py、subjects.py、providers.py、passwords.py；对应 runtime 测试。
 
 - [x] 先写两种应用 User 模型、自定义 SessionBackend、方法开关、邮箱/用户名、challenge 重放与失败回滚测试。
 - [x] 运行并记录预期失败。
@@ -49,7 +49,7 @@
 
 ## 任务 3：EAPI 集成与独立制品
 
-文件：backend/src/dwyeapi/auth.py、backend/tests/test_auth_runtime.py；认证包公开入口与依赖清单；ci 锁文件。
+文件：foundations/backend/src/dwyeapi/auth.py、foundations/backend/tests/test_auth_runtime.py；认证包公开入口与依赖清单；ci 锁文件。
 
 - [x] 先写 HTTP 注册登录刷新退出、自定义会话、公共/可选认证、跨应用与失败响应契约测试。
 - [x] 实现实例化依赖与路由装配，映射应用 profile；复用 ApiResponse 和邮件组件。
@@ -58,7 +58,7 @@
 
 ## 任务 4：ADBox 后端首个应用适配
 
-文件：应用仓库 backend/packages/adbox-server 的工厂、应用账号 adapter、显式 Alembic 迁移，以及宿主类型化邮箱/JWT 配置和测试。
+文件：应用仓库 foundations/backend/packages/adbox-server 的工厂、应用账号 adapter、显式 Alembic 迁移，以及宿主类型化邮箱/JWT 配置和测试。
 
 - [x] 先写旧 UUID 保护、邮箱闭环、Google启用、公开健康、认证拒绝和权限边界测试。
 - [x] 接入独立业务账号模型与新 runtime；保留 IAP/sync 的身份合同，关闭未配置通道。

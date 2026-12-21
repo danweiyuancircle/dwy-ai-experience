@@ -22,7 +22,7 @@ jobs:
       RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
     defaults:
       run:
-        working-directory: dwy-cli
+        working-directory: tools/dwy-cli
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:

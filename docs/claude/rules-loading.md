@@ -13,7 +13,7 @@
 | `~/.claude/rules/*.md` | 用户级，所有项目生效 |
 | `.claude/rules/*.md` | 项目级，团队共享（提交进版本库） |
 
-支持递归子目录（`rules/frontend/*.md`）和 symlink。
+支持递归子目录（`rules/foundations/web/*.md`）和 symlink。
 
 ## 两种加载模式
 
@@ -86,7 +86,7 @@ managed CLAUDE.md
 
 ## dwy 项目当前状态
 
-规则模板按分类保存在 `dwy-cli/templates/ai-tools/rules/`。运行 `dwy sync`，选择所需规则、全局范围和 Claude Code 平台，确认后同步到 `~/.claude/rules/`；选择当前项目范围时写入项目 `.claude/rules/`。
+规则模板按分类保存在 `tools/dwy-cli/templates/ai-tools/rules/`。运行 `dwy sync`，选择所需规则、全局范围和 Claude Code 平台，确认后同步到 `~/.claude/rules/`；选择当前项目范围时写入项目 `.claude/rules/`。
 
 - 无 `paths`：`dwy-git.md`（短约束）每次注入。`dwy-tdd-development.md` 已删除，行为变更与测试位置写在 `dwy-code-craft.md`。
 - 有 `paths`：`dwy-python-backend.md` (`**/*.py`)、`dwy-vue-core.md` (Vue 相关) 等 → 读对应文件时注入

@@ -31,9 +31,9 @@
 
 ## 分工
 
-- 基础层执行者只编辑 backend/packages/notify。
-- Apple 执行者只编辑新 backend/packages/apple-notify。
-- 邮件执行者只编辑新 backend/packages/email-notify。
+- 基础层执行者只编辑 foundations/backend/packages/notify。
+- Apple 执行者只编辑新 foundations/backend/packages/apple-notify。
+- 邮件执行者只编辑新 foundations/backend/packages/email-notify。
 - 主执行者负责 CI、发布、App Cloud、审查、部署与最终验收；共同合同的变化先协调再修改。
 
 每个执行者不提交、不发布、不触碰其它执行者目录，回报测试命令、结果和实际公开 API。

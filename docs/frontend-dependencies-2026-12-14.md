@@ -1,6 +1,6 @@
 # 前端基础库依赖检查 · 2026-12-14
 
-范围覆盖 frontend/eui、frontend/eadmin、frontend/eauth、frontend/ekit 和 frontend/playground。下表记录升级前的 pnpm-lock.yaml 和当时的 registry 查询。告警按依赖路径归属，数量不等于实际可利用漏洞数。
+范围覆盖 foundations/web/eui、foundations/web/eadmin、foundations/web/eauth、foundations/web/ekit 和 foundations/web/playground。下表记录升级前的 pnpm-lock.yaml 和当时的 registry 查询。告警按依赖路径归属，数量不等于实际可利用漏洞数。
 
 后续已升级 Axios 1.22.0、js-cookie 3.0.8、qs 6.17.2、Vue 3.5.47。四个库的 Vue peer 和 EKit 的 Axios peer 同步提高下限。生产审计复查仍有 Playground 的 markdown-it、linkify-it、Zod 以及 CLI 的 Handlebars 告警。
 
@@ -18,7 +18,7 @@
 
 ## UI 依赖
 
-EUI 已使用 [Reka UI](https://reka-ui.com/docs/guides/migration)，锁文件中没有 radix-vue。frontend/eui/package.json 升级前声明 reka-ui ^2.10.4 和 Vue ^3.5.0。已有锁文件使用 2.10.4，新安装可能解析到 2.12.0。
+EUI 已使用 [Reka UI](https://reka-ui.com/docs/guides/migration)，锁文件中没有 radix-vue。foundations/web/eui/package.json 升级前声明 reka-ui ^2.10.4 和 Vue ^3.5.0。已有锁文件使用 2.10.4，新安装可能解析到 2.12.0。
 
 - 维持 Vue 3.5.0 下限时，先验证 Reka UI 2.11.0（Vue ≥3.4.0），发布依赖范围需排除 2.12。只更新本仓库锁文件不能约束下游解析。
 - 接受 Vue ≥3.5.22 时，建议统一消费方基线后验证 2.12.0。重点复测选择器、键盘焦点、弹层、日期、步骤条和 SSR。最低版本变动需写入迁移说明。
@@ -30,9 +30,9 @@ EUI 已使用 [Reka UI](https://reka-ui.com/docs/guides/migration)，锁文件�
 在仓库根目录使用 pnpm 10.19.0。升级后重新运行生产审计、各包测试和构建，并验证安装包消费路径。
 
 ```sh
-pnpm --filter './frontend/*' outdated --format json
+pnpm --filter './foundations/web/*' outdated --format json
 pnpm view reka-ui@2.11.0 peerDependencies
 pnpm view reka-ui@2.12.0 peerDependencies
 pnpm audit --prod --registry=https://registry.npmjs.org/
-pnpm -C frontend/eadmin smoke:pack
+pnpm -C foundations/web/eadmin smoke:pack
 ```

@@ -12,25 +12,7 @@ importers:
         specifier: ^0.6.2
         version: 0.6.2
 
-  dwy-cli:
-    dependencies:
-      '@clack/core':
-        specifier: ^1.4.3
-        version: 1.4.3
-      '@clack/prompts':
-        specifier: ^1.7.0
-        version: 1.7.0
-      chalk:
-        specifier: ^5.0.0
-        version: 5.6.2
-      fs-extra:
-        specifier: ^11.0.0
-        version: 11.3.4
-      handlebars:
-        specifier: ^4.7.0
-        version: 4.7.9
-
-  frontend/eui:
+  foundations/web/eui:
     dependencies:
       '@internationalized/date':
         specifier: ^3.12.0
@@ -151,7 +133,7 @@ importers:
         specifier: ^3.25.0
         version: 3.25.76
 
-  frontend/eui-react:
+  foundations/web/eui-react:
     dependencies:
       '@base-ui/react':
         specifier: 1.9.0
@@ -269,7 +251,7 @@ importers:
         specifier: ^3.0.0
         version: 3.2.4(@types/node@22.20.8)(jiti@2.6.1)(jsdom@26.1.0)(lightningcss@1.32.0)(yaml@2.8.3)
 
-  frontend/playground:
+  foundations/web/playground:
     dependencies:
       '@dwydev/eui':
         specifier: workspace:^
@@ -330,7 +312,7 @@ importers:
         specifier: ^8.0.0
         version: 8.0.3(@emnapi/core@1.9.1)(@emnapi/runtime@1.9.1)(@types/node@22.20.8)(esbuild@0.27.4)(jiti@2.6.1)(yaml@2.8.3)
 
-  frontend/playground-react:
+  foundations/web/playground-react:
     dependencies:
       '@dwydev/eui-react':
         specifier: workspace:*
@@ -360,6 +342,24 @@ importers:
       vite:
         specifier: ^8.0.0
         version: 8.0.3(@emnapi/core@1.9.1)(@emnapi/runtime@1.9.1)(@types/node@22.20.8)(esbuild@0.27.4)(jiti@2.6.1)(yaml@2.8.3)
+
+  tools/dwy-cli:
+    dependencies:
+      '@clack/core':
+        specifier: ^1.4.3
+        version: 1.4.3
+      '@clack/prompts':
+        specifier: ^1.7.0
+        version: 1.7.0
+      chalk:
+        specifier: ^5.0.0
+        version: 5.6.2
+      fs-extra:
+        specifier: ^11.0.0
+        version: 11.3.4
+      handlebars:
+        specifier: ^4.7.0
+        version: 4.7.9
 
 packages:
 

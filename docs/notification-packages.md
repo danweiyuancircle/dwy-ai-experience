@@ -32,7 +32,7 @@ Apple analytics 内部固定统计发送时区日期的前两天，默认北京�
 
 购买、审核、经营报表、邮件分别使用模块自己的名称与 Logo 预设，评论使用系统通知。应用可逐字段覆盖，单次调用优先于应用配置、URL 显式设置和模块默认。`dwyeapi[notify]` 不识别 Apple/Resend 业务来源，也不自带业务 Logo。
 
-PNG 使用固定 GitHub 资产提交，示例：`https://raw.githubusercontent.com/danweiyuancircle/dwy-ai-experience/091ad4fea18ed3840fec83dc833f18b759256ca7/backend/packages/webhooks/assets/purchase.png`。历史资产与 Lucide 许可保留，应用无需部署图片服务；本次迁移不改写已有固定地址。
+PNG 使用固定 GitHub 资产提交，示例：`https://raw.githubusercontent.com/danweiyuancircle/dwy-ai-experience/091ad4fea18ed3840fec83dc833f18b759256ca7/foundations/backend/packages/webhooks/assets/purchase.png`。历史资产与 Lucide 许可保留，应用无需部署图片服务；本次迁移不改写已有固定地址。
 
 ## 迁移与发布
 

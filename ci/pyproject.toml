@@ -10,4 +10,4 @@ package = false
 exclude-newer = "2026-12-12T00:00:00Z"
 
 [tool.uv.sources]
-dwyeapi = { path = "../backend", editable = true }
+dwyeapi = { path = "../foundations/backend", editable = true }

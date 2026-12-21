@@ -46,20 +46,20 @@ jobs:
           uv sync --project ci --frozen
       - name: Python contracts and package tests
         run: |
-          uv run --project ci --frozen pytest backend/tests backend/packages/eauth/tests backend/packages/enotify/tests backend/packages/epayment/tests backend/packages/edevice-fingerprint/tests backend/packages/eapple-notify/tests backend/packages/eemail-notify/tests backend/packages/ewechatpay-notify/tests scripts/tests -q -o asyncio_mode=auto
-          uv run --project ci --frozen ruff check backend/src/dwyeapi/identity.py scripts/private_release.py
-          uv run --project ci --frozen ruff check --select F,E9 backend/src/dwyeapi scripts/check_eapi_extras.py
+          uv run --project ci --frozen pytest foundations/backend/tests foundations/backend/packages/eauth/tests foundations/backend/packages/enotify/tests foundations/backend/packages/epayment/tests foundations/backend/packages/edevice-fingerprint/tests foundations/backend/packages/eapple-notify/tests foundations/backend/packages/eemail-notify/tests foundations/backend/packages/ewechatpay-notify/tests scripts/tests -q -o asyncio_mode=auto
+          uv run --project ci --frozen ruff check foundations/backend/src/dwyeapi/identity.py scripts/private_release.py
+          uv run --project ci --frozen ruff check --select F,E9 foundations/backend/src/dwyeapi scripts/check_eapi_extras.py
       - name: Web and CLI regression
         run: |
-          pnpm --dir frontend/eui build
-          pnpm --dir frontend/eui test
-          pnpm --dir dwy-cli test
+          pnpm --dir foundations/web/eui build
+          pnpm --dir foundations/web/eui test
+          pnpm --dir tools/dwy-cli test
       - name: Build and pack release artifacts
         run: |
           mkdir -p private-dist
-          pnpm --dir frontend/eui pack --pack-destination "$GITHUB_WORKSPACE/private-dist"
-          pnpm --dir dwy-cli pack --pack-destination "$GITHUB_WORKSPACE/private-dist"
-          uv build --project backend --out-dir "$GITHUB_WORKSPACE/private-dist"
+          pnpm --dir foundations/web/eui pack --pack-destination "$GITHUB_WORKSPACE/private-dist"
+          pnpm --dir tools/dwy-cli pack --pack-destination "$GITHUB_WORKSPACE/private-dist"
+          uv build --project foundations/backend --out-dir "$GITHUB_WORKSPACE/private-dist"
           # uv 自动生成的目录忽略标记不是发布产物；其余非白名单文件仍需拒绝。
           rm -f private-dist/.gitignore
           python3 scripts/private_release.py manifest --directory private-dist --tag "0.0.0-ci.$GITHUB_RUN_ID" --revision "$GITHUB_SHA"
@@ -72,7 +72,7 @@ jobs:
           if [[ "$RELEASE_TAG" == *-* ]]; then
             release_flags+=(--prerelease --latest=false)
           fi
-          gh release create "$RELEASE_TAG" private-dist/* --verify-tag "${release_flags[@]}" --title "Shared $RELEASE_TAG" --notes "Apple framework and EAPI package snapshots. See apple/CHANGELOG.md at this tag for compatibility, validation and known limitations. SwiftPM consumers use the semantic Git tag. Verify release-manifest.json and SHA256SUMS before installing snapshot artifacts."
+          gh release create "$RELEASE_TAG" private-dist/* --verify-tag "${release_flags[@]}" --title "Shared $RELEASE_TAG" --notes "Apple framework and EAPI package snapshots. See foundations/apple/CHANGELOG.md at this tag for compatibility, validation and known limitations. SwiftPM consumers use the semantic Git tag. Verify release-manifest.json and SHA256SUMS before installing snapshot artifacts."
       - name: Download the published release and verify bytes
         if: startsWith(github.ref, 'refs/tags/')
         run: |

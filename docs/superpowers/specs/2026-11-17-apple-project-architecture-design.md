@@ -128,7 +128,7 @@ BizFoundation ──→ AppleAppKit 的非 UI 产品及确有需要的非 UI 依
 | macOS | macos + ProductCore + 文档和检查 | ios、ProductUI、无需求的平台 target |
 | 双平台 | ios + macos + 同一份 ProductCore + 文档和检查 | 无实际共用展示的 ProductUI、空适配包 |
 
-拟扩展现有 `apple/scripts/new-app.sh`，保留 `--platform ios`、`--platform macos`，新增 `--platform apple` 表示一次创建双端。新结构对旧模板的目录变化必须在脚本帮助与模板文档明确说明，不静默覆盖已有输出目录。
+拟扩展现有 `foundations/apple/scripts/new-app.sh`，保留 `--platform ios`、`--platform macos`，新增 `--platform apple` 表示一次创建双端。新结构对旧模板的目录变化必须在脚本帮助与模板文档明确说明，不静默覆盖已有输出目录。
 
 新建项目后能够直接：生成对应 Xcode 工程、运行业务包测试、运行架构检查、构建所选平台。双平台可生成 workspace 汇总工程；workspace 只组织工程，不改变依赖与源码归属。不新增另一套脚手架工具。
 
@@ -166,9 +166,9 @@ ADBox 属于标准双平台形态，不另立例外架构。它已有的额外�
 
 确认后，按以下顺序实施：
 
-1. **统一规范**：更新 `apple/Docs/ARCHITECTURE.md`、`apple/Docs/LAYERING.md`、Apple 架构 Skill 的 layering/extraction 资料及 iOS/macOS 接入资料，消除旧分层与版本规则冲突。
-2. **生成模板**：更新 `apple/Templates` 和 `apple/scripts/new-app.sh`，支持三种形态；同步帮助、README、生成物架构说明及工程 sources。
-3. **自动验证**：扩展 `apple/Tests/test_templates.py` 与 `apple/Tests/TEST_CASES.md`，让生成结果而非模板字符串成为主要验收对象。
+1. **统一规范**：更新 `foundations/apple/Docs/ARCHITECTURE.md`、`foundations/apple/Docs/LAYERING.md`、Apple 架构 Skill 的 layering/extraction 资料及 iOS/macOS 接入资料，消除旧分层与版本规则冲突。
+2. **生成模板**：更新 `foundations/apple/Templates` 和 `foundations/apple/scripts/new-app.sh`，支持三种形态；同步帮助、README、生成物架构说明及工程 sources。
+3. **自动验证**：扩展 `foundations/apple/Tests/test_templates.py` 与 `foundations/apple/Tests/TEST_CASES.md`，让生成结果而非模板字符串成为主要验收对象。
 4. **ADBox 对齐审计**：输出实际差异、调用影响与迁移顺序；在其仓库另行确认具体改造范围后实施，不把这份方案视为已迁移。
 
 本次方案不包含发布、修改全局已安装 Skills、所有历史项目批量搬目录或新增运行时依赖。各项目后续按统一规范创建和评审，不承诺无人触发的后台巡检。

@@ -31,7 +31,7 @@
 
 ### Task 1: 公共管理组合组件
 
-**Files:** frontend/admin-shell/src/components/**、tests/components/**、src/components/index.ts。
+**Files:** foundations/web/admin-shell/src/components/**、tests/components/**、src/components/index.ts。
 
 **Interfaces:** 输出方案列明的纯展示组件、字段类型、confirmThen 和 pageSizes；不包括密码字段和分页状态机实现。
 
@@ -41,7 +41,7 @@
 
 ### Task 2: 合并分页请求状态机
 
-**Files:** frontend/admin-shell/src/composables/usePagedList.ts、src/composables/index.ts、tests/composables/usePagedList.test.ts。
+**Files:** foundations/web/admin-shell/src/composables/usePagedList.ts、src/composables/index.ts、tests/composables/usePagedList.test.ts。
 
 **Interfaces:** usePagedList<T>(PagedListOptions<T>)，导出既有分页类型和 pageSizes；fetcher(params, { isCurrent })，返回 error、reset、invalidate 与全部旧方法。
 
@@ -51,7 +51,7 @@
 
 ### Task 3: 独立制品与认证合同
 
-**Files:** frontend/admin-shell/package.json、vite.config.ts、README.md、CHANGELOG.md、scripts/smoke-pack.mjs、tests/fixtures/**；frontend/auth-web/docs/provider-contract.md。
+**Files:** foundations/web/admin-shell/package.json、vite.config.ts、README.md、CHANGELOG.md、scripts/smoke-pack.mjs、tests/fixtures/**；foundations/web/auth-web/docs/provider-contract.md。
 
 **Interfaces:** 新子路径 components、composables、status/tone、paged-list；真实 ESM 与 d.ts 制品。
 

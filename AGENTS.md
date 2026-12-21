@@ -9,7 +9,7 @@
 ## macOS 与 iOS 本地验证
 
 - 本仓库的 macOS、iOS 修改（含 AppleAppKit 共享代码）统一使用本机 Apple Silicon 和完整 Xcode 27 编译、测试、打包和验收。此规则优先于通用的多平台打包要求，禁止通过 GitHub Actions 执行或补跑 Apple 构建与验证。
-- macOS 修改运行 `bash apple/scripts/verify-macos.sh`，iOS 修改运行 `bash apple/scripts/verify-ios.sh`。共享代码修改及 AppleAppKit 发版前两项都要运行。
+- macOS 修改运行 `bash foundations/apple/scripts/verify-macos.sh`，iOS 修改运行 `bash foundations/apple/scripts/verify-ios.sh`。共享代码修改及 AppleAppKit 发版前两项都要运行。
 - 按改动在本机、模拟器或真机验证实际行为。分别报告编译、签名、安装和运行结果，真机 SDK 编译通过不代表真机验收通过。本地验证受阻时说明原因和未验证项。
 - GitHub 继续托管源码和 SwiftPM 语义化标签。npm、PyPI 发布及其他非 AppleAppKit 工作流沿用原流程。
 
@@ -23,23 +23,23 @@ Compact instructions for OpenCode sessions working in `dwy-shared`.
 
 ## 基础库单包发布（强制）
 
-- EUI 新增模块放入 frontend/eui/src，使用 @dwydev/eui 的独立子入口。只维护一个 package.json、版本、变更记录和发布工作流。根入口禁止引入业务模块或自动全量注册。各模块复用同一主题，业务按需导入，重模块延迟加载。每次发布回归全部模块、实际安装包及首屏 JS/CSS。
-- Python 新增模块统一随 backend/pyproject.toml 的 dwyeapi 发布。可按职责分目录，通过 extras 声明可选依赖，未安装扩展时基础导入须可用。只维护一个发行版本、变更记录和 PyPI 发布流程，禁止为新模块另建发行包、标签或发布工作流。发布前回归基础安装及受影响扩展。
+- EUI 新增模块放入 foundations/web/eui/src，使用 @dwydev/eui 的独立子入口。只维护一个 package.json、版本、变更记录和发布工作流。根入口禁止引入业务模块或自动全量注册。各模块复用同一主题，业务按需导入，重模块延迟加载。每次发布回归全部模块、实际安装包及首屏 JS/CSS。
+- Python 新增模块统一随 foundations/backend/pyproject.toml 的 dwyeapi 发布。可按职责分目录，通过 extras 声明可选依赖，未安装扩展时基础导入须可用。只维护一个发行版本、变更记录和 PyPI 发布流程，禁止为新模块另建发行包、标签或发布工作流。发布前回归基础安装及受影响扩展。
 - 两端同步更新测试、示例、文档和对应 AppKit Skill。消费项目按需接入。
 
 ## Monorepo Layout
 
 | Directory | Package Manager | Package | Type |
 |-----------|-----------------|---------|------|
-| `frontend/eui/` | pnpm | `@dwydev/eui` | Vue 3 component library (~95 components) |
-| `frontend/playground/` | pnpm | — | Docs portal (Vite SPA) |
-| `dwy-cli/` | pnpm | `create-dwy` | CLI scaffold + Claude config sync |
-| `backend/` | uv | `dwyeapi` | FastAPI infrastructure (Python 3.11+) |
-| `backend/src/dwyeapi/device/` | uv | `dwyeapi[device]` | native device fingerprint package |
-| `backend/src/dwyeapi/auth/` | uv | `dwyeapi[auth]` | Application authentication and independent administrator sessions |
-| `apple/` | SwiftPM (root `Package.swift`) | `AppleAppKit` | iOS/macOS frameworks, authentication, tests, and templates |
+| `foundations/web/eui/` | pnpm | `@dwydev/eui` | Vue 3 component library (~95 components) |
+| `foundations/web/playground/` | pnpm | — | Docs portal (Vite SPA) |
+| `tools/dwy-cli/` | pnpm | `create-dwy` | CLI scaffold + Claude config sync |
+| `foundations/backend/` | uv | `dwyeapi` | FastAPI infrastructure (Python 3.11+) |
+| `foundations/backend/src/dwyeapi/device/` | uv | `dwyeapi[device]` | native device fingerprint package |
+| `foundations/backend/src/dwyeapi/auth/` | uv | `dwyeapi[auth]` | Application authentication and independent administrator sessions |
+| `foundations/apple/` | SwiftPM (root `Package.swift`) | `AppleAppKit` | iOS/macOS frameworks, authentication, tests, and templates |
 
-`pnpm-workspace.yaml` only covers `frontend/*` and `dwy-cli`. Python backend is managed separately by uv and **not** in the pnpm workspace.
+`pnpm-workspace.yaml` only covers `foundations/web/*` and `dwy-cli`. Python backend is managed separately by uv and **not** in the pnpm workspace.
 
 自有库的源码目录统一使用 `e` 前缀。平台工作区目录、公开包名、模块名和导入入口保持各自的既有约定。
 
@@ -64,7 +64,7 @@ Compact instructions for OpenCode sessions working in `dwy-shared`.
 
 ```bash
 pnpm install                                          # frontend + CLI only
-cd backend && uv venv && uv pip install -e ".[dev]"  # backend deps
+cd foundations/backend && uv venv && uv pip install -e ".[dev]"  # backend deps
 ```
 
 ### Build
@@ -77,30 +77,30 @@ pnpm build:frontend    # EUI 全部模块
 ### Dev
 
 ```bash
-cd frontend/eui && pnpm dev      # vite build --watch (not a dev server)
-cd frontend/playground && pnpm dev   # vite --host (docs portal, LAN accessible)
+cd foundations/web/eui && pnpm dev      # vite build --watch (not a dev server)
+cd foundations/web/playground && pnpm dev   # vite --host (docs portal, LAN accessible)
 ```
 
 ### Test
 
 ```bash
 # eui — Vitest + jsdom
-cd frontend/eui && pnpm vitest run
-cd frontend/eui && pnpm vitest run tests/components/button.test.ts
-cd frontend/eui && pnpm vitest run tests/utils/cn.test.ts
+cd foundations/web/eui && pnpm vitest run
+cd foundations/web/eui && pnpm vitest run tests/components/button.test.ts
+cd foundations/web/eui && pnpm vitest run tests/utils/cn.test.ts
 
 # ekit — Vitest + jsdom
-cd frontend/eui && pnpm vitest run tests/kit
+cd foundations/web/eui && pnpm vitest run tests/kit
 
 # eapi — pytest + pytest-asyncio (asyncio_mode = "auto")
-cd backend && pytest tests/ -v
-cd backend && pytest tests/test_security.py -v             # single module
+cd foundations/backend && pytest tests/ -v
+cd foundations/backend && pytest tests/test_security.py -v             # single module
 ```
 
 ### Lint
 
 ```bash
-cd backend && ruff check src/ && ruff format --check src/  # ruff only; no frontend linter
+cd foundations/backend && ruff check src/ && ruff format --check src/  # ruff only; no frontend linter
 ```
 
 ### Public package release
@@ -131,7 +131,7 @@ Keep the Git source public and publish installable packages to public npm/PyPI t
 - **Environment**: `BaseSettings.environment` defaults to `"prod"` (safe-by-default). Use `is_dev()` / `is_prod()` / `get_environment()`.
 - **FastAPI docs**: only expose `/docs`, `/redoc`, `/openapi.json` when `is_dev()`.
 - **Ruff config**: line length 120, rules `E,W,F,I,N,UP,B,SIM,RUF`.
-- **Conftest quirk**: `backend/tests/conftest.py` has an `autouse` fixture that resets the global environment back to `"prod"` after every test to prevent state leakage.
+- **Conftest quirk**: `foundations/backend/tests/conftest.py` has an `autouse` fixture that resets the global environment back to `"prod"` after every test to prevent state leakage.
 - **Tasks module**: requires `[tasks]` extra (`arq`).
 
 ### CLI (create-dwy)
@@ -141,7 +141,7 @@ Keep the Git source public and publish installable packages to public npm/PyPI t
 - Commands: `dwy` / `dwy sync`（范围 → Skills → 项目 Rules → 通用规范 → Hooks → CLI → 确认）；`dwy refresh`（始终无交互，更新全部模板共享 Skills 及全局、当前项目已有的 Skills 和配置，不显示选择或确认页）；`dwy migrate`（迁移老项目入口）；`dwy upgrade`（更新到 npm 正式版 latest）；`dwy --help` / `dwy --version`。
 - Skills / Rules 按分类显示 Tab；通用规范和 Hooks 默认启用，项目已有有效全局提供者时跳过对应选择且不重复写入。CLI 最后选择，Codex 默认选中，并恢复当前范围已同步的其他 CLI。Commands 停用并保留本地文件，启动时展示 dwy 品牌。
 - 不存在 `dwy claude sync` / `dwy codex sync` / `dwy sync md` / `dwy skills install`（平台选择与刷新外部 skill 都在 `dwy` 交互里完成）。
-- AI 模板目录为 `dwy-cli/templates/ai-tools`；优先使用显式开发覆盖或本地来源，否则检查远端 `develop`，离线使用有效缓存或随包模板。模板内容变更不必单独发布 CLI。`dwy sync` 确认后修改目标配置和所选共享内容；`dwy refresh` 无交互更新共享内容及已有启用项，并清理模板已移除的受管 Skills，远端更新失败并回退时暂停清理。主动调整启用项使用 `dwy sync`。项目已被有效全局入口完整覆盖的 Skills 禁止重复勾选。详见 `docs/cli-sync.md`。
+- AI 模板目录为 `tools/dwy-cli/templates/ai-tools`；优先使用显式开发覆盖或本地来源，否则检查远端 `develop`，离线使用有效缓存或随包模板。模板内容变更不必单独发布 CLI。`dwy sync` 确认后修改目标配置和所选共享内容；`dwy refresh` 无交互更新共享内容及已有启用项，并清理模板已移除的受管 Skills，远端更新失败并回退时暂停清理。主动调整启用项使用 `dwy sync`。项目已被有效全局入口完整覆盖的 Skills 禁止重复勾选。详见 `docs/cli-sync.md`。
 
 ## Workflow Conventions
 
@@ -173,7 +173,7 @@ Never skip tests for base-library changes. Never let `TEST_CASES.md` drift from 
 #### AppleAppKit 版本与 Skill 同步（强制）
 
 - iOS/macOS 共用的 AppleAppKit 默认发布 `MAJOR.MINOR.PATCH` 正式版本（如 `0.8.2`、`0.8.3`）；只有用户主动明确要求时才发布 beta、alpha、rc 等预发布版本。按变更兼容性递增版本，保留历史预发布标签和记录。
-- AppleAppKit 每次变更版本、更新 `apple/CHANGELOG.md`、创建或发布新语义化 tag 前，必须以本次版本和上一发布 tag 的实际差异检查 `dwy-cli/templates/ai-tools/skills/Apple/dwy-apple-appkit/SKILL.md` 及其引用资料是否需要更新；iOS、macOS 任一侧变化都适用。
+- AppleAppKit 每次变更版本、更新 `foundations/apple/CHANGELOG.md`、创建或发布新语义化 tag 前，必须以本次版本和上一发布 tag 的实际差异检查 `tools/dwy-cli/templates/ai-tools/skills/Apple/dwy-apple-appkit/SKILL.md` 及其引用资料是否需要更新；iOS、macOS 任一侧变化都适用。
 - 检查公开产品/API、调用方式、初始化和生命周期、权限/配置、最低系统及工具链、废弃/迁移说明、示例和文档路径。消费规则受影响时，同步检查相应 `dwy-ios`、`dwy-macos`、`dwy-swift` 引用资料。
 - 需要更新时，必须在打 tag 前提交对应 Skill 源文件和资料并记录实际更新路径。无需更新时按必检项分别写明依据，例如“Skill 同步检查：dwy-macos 无需更新，平台指南未引用该接口”。不为凑记录强改 Skill。
 - 复用已存在 tag 时核对其代码与 Skill 检查记录，不重写标签。该检查不授权自动发布、推送或修改用户全局已安装 Skills。
@@ -182,30 +182,30 @@ When these docs change, sync to the dwy-cli template paths:
 
 | Source | Target sync path |
 |--------|------------------|
-| `docs/eui-integration-guide.md` | `dwy-cli/templates/ai-tools/skills/Vue/dwy-vue-appkit/references/eui/eui-integration-guide.md` |
-| `docs/eui-design-guide.md` | `dwy-cli/templates/ai-tools/skills/Vue/dwy-vue-appkit/references/eui/eui-design-guide.md` |
-| `docs/eui-landing-design-guide.md` | `dwy-cli/templates/ai-tools/skills/Vue/dwy-vue-appkit/references/eui/eui-landing-design-guide.md` |
-| `docs/tasks-integration-guide.md` | `dwy-cli/templates/ai-tools/skills/Python/dwy-python-appkit/references/eapi/tasks-integration-guide.md` |
+| `docs/eui-integration-guide.md` | `tools/dwy-cli/templates/ai-tools/skills/Vue/dwy-vue-appkit/references/eui/eui-integration-guide.md` |
+| `docs/eui-design-guide.md` | `tools/dwy-cli/templates/ai-tools/skills/Vue/dwy-vue-appkit/references/eui/eui-design-guide.md` |
+| `docs/eui-landing-design-guide.md` | `tools/dwy-cli/templates/ai-tools/skills/Vue/dwy-vue-appkit/references/eui/eui-landing-design-guide.md` |
+| `docs/tasks-integration-guide.md` | `tools/dwy-cli/templates/ai-tools/skills/Python/dwy-python-appkit/references/eapi/tasks-integration-guide.md` |
 
 Playground imports `docs/eui-integration-guide.md` via `?raw`; it does **not** need a separate copy.
 
 ## Entry Points
 
-- **eui lib entry**: `frontend/eui/src/index.ts`
-- **ekit lib entry**: `frontend/eui/src/kit/index.ts`
-- **eapi lib entry**: `backend/src/dwyeapi/__init__.py`
-- **eapi test root**: `backend/tests/conftest.py`
-- **Playground entry**: `frontend/playground/src/main.ts`
+- **eui lib entry**: `foundations/web/eui/src/index.ts`
+- **ekit lib entry**: `foundations/web/eui/src/kit/index.ts`
+- **eapi lib entry**: `foundations/backend/src/dwyeapi/__init__.py`
+- **eapi test root**: `foundations/backend/tests/conftest.py`
+- **Playground entry**: `foundations/web/playground/src/main.ts`
 
 ## File Ownership
 
-- Component source: `frontend/eui/src/components/{name}/EName.vue` + `types.ts` + `index.ts`
-- eui test files: `frontend/eui/tests/components/{name}.test.ts` and `frontend/eui/tests/composables/`
-- ekit test files: `frontend/eui/tests/kit/{module}/{module}.test.ts`
-- eapi test files: `backend/tests/test_{module}.py`
-- eui theme CSS: `frontend/eui/src/theme/` (tokens.css, dark.css, index.css)
-- CLI templates: `dwy-cli/templates/project/{template}/`
-- Distributable AI skills: `dwy-cli/templates/ai-tools/skills/`
+- Component source: `foundations/web/eui/src/components/{name}/EName.vue` + `types.ts` + `index.ts`
+- eui test files: `foundations/web/eui/tests/components/{name}.test.ts` and `foundations/web/eui/tests/composables/`
+- ekit test files: `foundations/web/eui/tests/kit/{module}/{module}.test.ts`
+- eapi test files: `foundations/backend/tests/test_{module}.py`
+- eui theme CSS: `foundations/web/eui/src/theme/` (tokens.css, dark.css, index.css)
+- CLI templates: `tools/dwy-cli/templates/project/{template}/`
+- Distributable AI skills: `tools/dwy-cli/templates/ai-tools/skills/`
 
 ## CLAUDE.md
 
@@ -213,4 +213,4 @@ See `CLAUDE.md` for full build/test/release details, design system references, a
 
 ## Flutter 开发
 
-`flutter/` 工作区另遵循 `flutter/AGENTS.md`。团队 Skills 位于 `dwy-cli/templates/ai-tools/skills/Flutter/`：Dart 代码使用 `dwy-dart`，分层与抽取使用 `dwy-flutter-architecture`，Widget 与平台使用 `dwy-flutter`，自有基础包使用 `dwy-flutter-appkit`。配合匹配的 Flutter/Dart 官方 Skill；本工作区工具链基线见 `flutter/docs/development-baseline.md`。使用官方 CLI 或已核实官方 MCP 验证，不能用静态文件检查代替运行结果。
+`foundations/flutter/` 工作区另遵循 `foundations/flutter/AGENTS.md`。团队 Skills 位于 `tools/dwy-cli/templates/ai-tools/skills/Flutter/`：Dart 代码使用 `dwy-dart`，分层与抽取使用 `dwy-flutter-architecture`，Widget 与平台使用 `dwy-flutter`，自有基础包使用 `dwy-flutter-appkit`。配合匹配的 Flutter/Dart 官方 Skill；本工作区工具链基线见 `foundations/flutter/docs/development-baseline.md`。使用官方 CLI 或已核实官方 MCP 验证，不能用静态文件检查代替运行结果。

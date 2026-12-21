@@ -38,7 +38,7 @@ jobs:
 
       - name: Verify tag matches package version
         id: verify
-        working-directory: frontend/eui-react
+        working-directory: foundations/web/eui-react
         run: |
           PKG_NAME=$(node -p "require('./package.json').name")
           PKG_VERSION=$(node -p "require('./package.json').version")
@@ -56,7 +56,7 @@ jobs:
           echo "package_version=$PKG_VERSION" >> "$GITHUB_OUTPUT"
 
       - name: Build release notes
-        working-directory: frontend/eui-react
+        working-directory: foundations/web/eui-react
         run: |
           python3 ../../.github/scripts/extract_changelog_section.py \
             CHANGELOG.md \
@@ -66,23 +66,23 @@ jobs:
 
       - name: Test
         run: |
-          pnpm --dir frontend/eui-react exec node scripts/upstream.mjs verify
-          pnpm --dir frontend/eui-react typecheck
-          pnpm --dir frontend/eui-react test
-          pnpm --dir frontend/eui exec vitest run tests/kit tests/payment
+          pnpm --dir foundations/web/eui-react exec node scripts/upstream.mjs verify
+          pnpm --dir foundations/web/eui-react typecheck
+          pnpm --dir foundations/web/eui-react test
+          pnpm --dir foundations/web/eui exec vitest run tests/kit tests/payment
 
       - name: Build
         run: |
-          pnpm --dir frontend/eui-react build
-          pnpm --dir frontend/eui-react ui:size
-          pnpm --dir frontend/playground-react build
-          node --test frontend/playground-react/tests/examples.test.mjs
+          pnpm --dir foundations/web/eui-react build
+          pnpm --dir foundations/web/eui-react ui:size
+          pnpm --dir foundations/web/playground-react build
+          node --test foundations/web/playground-react/tests/examples.test.mjs
 
       - name: Verify packed consumers
-        run: pnpm --dir frontend/eui-react smoke:pack
+        run: pnpm --dir foundations/web/eui-react smoke:pack
 
       - name: Publish
-        working-directory: frontend/eui-react
+        working-directory: foundations/web/eui-react
         run: |
           VERSION="${{ steps.verify.outputs.package_version }}"
           # 预发布（含 -beta / -rc）打 dist-tag beta，避免覆盖 latest

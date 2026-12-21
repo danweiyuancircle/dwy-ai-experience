@@ -45,11 +45,11 @@ Python 基础库统一选择 `dwy-python-appkit`，覆盖 EAPI、认证、支付
 
 使用包含合并逻辑的 CLI 执行 `dwy refresh` 时，已登记的旧提交检查会迁移到合并脚本，个人 Hook 保留。
 
-Changelog 检查只读取暂存区。新增或修改的二级版本标题及其正文必须归属带版本号和有效日期的条目，例如 `## [1.2.3] - 2026-12-16`。拦截后由执行提交的助手按任务范围修正并重新暂存，Hook 不改文件、不决定版本。可将 `dwy-cli/templates/ai-tools/hooks/Git/pre-git-commit-check.sh` 链接为仓库的可执行 `pre-commit`，已有钩子时保留原有检查。原生入口只能检查暂存区的临时测试标记和版本记录，命令替换和署名检查依赖执行前的 AI 工具入口。
+Changelog 检查只读取暂存区。新增或修改的二级版本标题及其正文必须归属带版本号和有效日期的条目，例如 `## [1.2.3] - 2026-12-16`。拦截后由执行提交的助手按任务范围修正并重新暂存，Hook 不改文件、不决定版本。可将 `tools/dwy-cli/templates/ai-tools/hooks/Git/pre-git-commit-check.sh` 链接为仓库的可执行 `pre-commit`，已有钩子时保留原有检查。原生入口只能检查暂存区的临时测试标记和版本记录，命令替换和署名检查依赖执行前的 AI 工具入口。
 
 不再单独选择内容类型。Skills 用左右键切分类、上下键移动、Space 勾选、`a` 全选或清空当前分类；Enter 确认当前步骤，Esc 或 Ctrl+C 取消。
 
-`dwy sync --show-hidden` 在选择页显示「隐藏」Tab。DolphinDB、自媒体、产品 0 到 1 和内容创作归入该 Tab。HarmonyOS 在普通选择页的 `HarmonyOS` 分类。普通同步保留已启用的隐藏 Skill，`dwy refresh` 仍会更新它们。维护模板时，将 Skill 目录移入或移出 `dwy-cli/templates/ai-tools/skills/_hidden/` 即可改变可见性，保持 Skill 目录名即可保留已有安装记录。更新目录只需分发模板。旧 CLI 会把 `_hidden` 显示成普通分类，升级后才支持默认隐藏。
+`dwy sync --show-hidden` 在选择页显示「隐藏」Tab。DolphinDB、自媒体、产品 0 到 1 和内容创作归入该 Tab。HarmonyOS 在普通选择页的 `HarmonyOS` 分类。普通同步保留已启用的隐藏 Skill，`dwy refresh` 仍会更新它们。维护模板时，将 Skill 目录移入或移出 `tools/dwy-cli/templates/ai-tools/skills/_hidden/` 即可改变可见性，保持 Skill 目录名即可保留已有安装记录。更新目录只需分发模板。旧 CLI 会把 `_hidden` 显示成普通分类，升级后才支持默认隐藏。
 
 鸿蒙开发 Skill 的历史 Rules 原文随目录迁移保留原文件名和内容，供 `dwy sync` 比对并清理未修改的 Claude Rules。开发指导以该 Skill 入口链接的资料为准。
 
@@ -143,7 +143,7 @@ dwy source --clear
 
 同步优先读取本地模板，包括尚未提交的修改；它不会自动拉取本地仓库的 Git 更新，也不保证本地内容与远端一致。配置不可用时提示并回退到 GitHub；`DWY_HOME` 指定时配置位于该目录。
 
-没有有效本地配置时，从公开仓库 `https://github.com/danweiyuancircle/dwy-ai-experience.git` 的 `develop` 分支获取 `dwy-cli/templates/ai-tools`。已获取的 Git 对象和验证后的模板缓存保存在用户目录 `.dwy`，更新时复用；网络失败时优先使用有效缓存，无有效缓存才回退当前 CLI 随包模板，并显示提示。环境变量 `DWY_TEMPLATE_SOURCE_DIR` 仍有最高优先级，指定的目录不存在时直接报错。
+没有有效本地配置时，从公开仓库 `https://github.com/danweiyuancircle/dwy-ai-experience.git` 的 `develop` 分支获取 `tools/dwy-cli/templates/ai-tools`。已获取的 Git 对象和验证后的模板缓存保存在用户目录 `.dwy`，更新时复用；网络失败时优先使用有效缓存，无有效缓存才回退当前 CLI 随包模板，并显示提示。环境变量 `DWY_TEMPLATE_SOURCE_DIR` 仍有最高优先级，指定的目录不存在时直接报错。
 
 远端更新需要本机 Git 和可访问 GitHub 的网络；首次获取较慢时会显示进度。成功检查后显示当前模板对应的仓库提交时间（含时区）；无法读取提交时间时显示未知。无法获取最新版本时，提示中的缓存或随包版本可能落后，不应当成已同步到最新。
 

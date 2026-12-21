@@ -6,9 +6,9 @@ GitHub 源码仓库 `https://github.com/danweiyuancircle/dwy-ai-experience` 公�
 
 | 包 | 目录 | 标签 | GitHub Actions |
 | --- | --- | --- | --- |
-| `@dwydev/eui` | `frontend/eui/` | `@dwydev/eui@VERSION` | `.github/workflows/publish-eui.yml` |
-| `create-dwy` | `dwy-cli/` | `create-dwy@VERSION` | `.github/workflows/publish-cli.yml` |
-| `dwyeapi` | `backend/` | `dwyeapi@VERSION` | `.github/workflows/publish-eapi.yml` |
+| `@dwydev/eui` | `foundations/web/eui/` | `@dwydev/eui@VERSION` | `.github/workflows/publish-eui.yml` |
+| `create-dwy` | `tools/dwy-cli/` | `create-dwy@VERSION` | `.github/workflows/publish-cli.yml` |
+| `dwyeapi` | `foundations/backend/` | `dwyeapi@VERSION` | `.github/workflows/publish-eapi.yml` |
 
 `VERSION` 必须与对应包元数据一致。正常分支推送只验证代码，不发布 registry 包。修改后需要发布新版本，不能覆盖已经存在的 npm/PyPI 版本，也不重打已交付标签。
 
@@ -26,7 +26,7 @@ npm 发布继续使用 Trusted Publishing；不添加强制 provenance 参数。
 
 ## 安装与更新
 
-模块选择与迁移见[统一发行说明](../backend/docs/unified.md)。
+模块选择与迁移见[统一发行说明](../foundations/backend/docs/unified.md)。
 
 ```bash
 pnpm add @dwydev/eui

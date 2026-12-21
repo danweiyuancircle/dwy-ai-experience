@@ -37,7 +37,7 @@
 
 - 默认在主目录 develop 工作，不新增分支或 worktree；保留其他未提交改动。
 - 原始源码纳管为普通仓库文件，不新增 Git submodule 或外部嵌套 Git 仓库，避免 SwiftPM 消费时额外检出。
-- 原样快照与团队补丁分开：原始快照放 `apple/ThirdParty/`，编译所需派生源码放平台模块的 `Upstream/`，记录文件映射与补丁。首次审查后若无需改上游，优先直接编译纳管源码，避免重复拷贝。
+- 原样快照与团队补丁分开：原始快照放 `foundations/apple/ThirdParty/`，编译所需派生源码放平台模块的 `Upstream/`，记录文件映射与补丁。首次审查后若无需改上游，优先直接编译纳管源码，避免重复拷贝。
 - 保留 MIT LICENSE、版权、上游 URL、tag/commit、导入日期和本地修改说明。禁止将第三方代码改头后标为完全自研。
 - 平台不支持、未知状态、查询失败、受限和用户拒绝不能合并为一个 Bool。
 - 本地网络没有通用授权查询/显式申请 API；完整磁盘访问不得以路径探测结果宣称确定授权。
@@ -59,13 +59,13 @@
 
 | 路径 | 职责 |
 |---|---|
-| `apple/ThirdParty/PermissionsKit/`、`apple/ThirdParty/PermissionFlow/` | 经审查的上游源码、许可证与来源记录 |
-| `apple/Sources/Shared/PermissionCore/` | 自有状态、可用能力描述、平台适配协议；不导入平台 UI |
-| `apple/Sources/iOS/PermissionIOS/` | iOS 权限适配和应用设置入口 |
-| `apple/Sources/macOS/PermissionMac/` | Mac 权限状态、设置入口、PermissionFlow 引导 |
-| `apple/Tests/PermissionCoreTests/`、`apple/Tests/PermissionIOSTests/`、`apple/Tests/PermissionMacTests/` | 模拟权限提供者测试、平台实现测试 |
-| `apple/Docs/Permissions.md`、`apple/Docs/Permissions-Upstream-Audit.md` | 接入文档、能力矩阵、上游审查及维护策略 |
-| `Package.swift`、`apple/Tests/TEST_CASES.md` | 可选产品导出、真实用例同步 |
+| `foundations/apple/ThirdParty/PermissionsKit/`、`foundations/apple/ThirdParty/PermissionFlow/` | 经审查的上游源码、许可证与来源记录 |
+| `foundations/apple/Sources/Shared/PermissionCore/` | 自有状态、可用能力描述、平台适配协议；不导入平台 UI |
+| `foundations/apple/Sources/iOS/PermissionIOS/` | iOS 权限适配和应用设置入口 |
+| `foundations/apple/Sources/macOS/PermissionMac/` | Mac 权限状态、设置入口、PermissionFlow 引导 |
+| `foundations/apple/Tests/PermissionCoreTests/`、`foundations/apple/Tests/PermissionIOSTests/`、`foundations/apple/Tests/PermissionMacTests/` | 模拟权限提供者测试、平台实现测试 |
+| `foundations/apple/Docs/Permissions.md`、`foundations/apple/Docs/Permissions-Upstream-Audit.md` | 接入文档、能力矩阵、上游审查及维护策略 |
+| `Package.swift`、`foundations/apple/Tests/TEST_CASES.md` | 可选产品导出、真实用例同步 |
 
 公开产品拟为 `PermissionCore`、`PermissionIOS`、`PermissionMac`。基础操作为状态查询、用户触发请求、打开设置及显式刷新；请求结果必须保留权限专有信息。具体 Swift 签名在源码审查后的 API 规格中锁定，避免当前未读实现就编造统一接口。
 
@@ -76,18 +76,18 @@
 - [ ] 逐项核查权限语义、API availability、主线程与 Swift 6 并发、取消、请求去重、回调次数、内存及窗口生命周期、设置跳转失败路径。
 - [ ] 特别审查 Full Disk Access 的探测依据、沙盒限制，以及是否存在误判成功；权限不足不能靠提权或改 TCC 数据库解决。
 - [ ] 使用 `xcrun swift --version`、`xcodebuild -version` 核对本机，核对既有 CI；选定具体基线，记录 SHA 与发布年龄。工具链变更不得静默带入其他模块。
-- [ ] 写入 `apple/Docs/Permissions-Upstream-Audit.md`：问题分级、复现、修复方案、可采用模块与不可采用部分；有阻断项先修并复测，无法修复则明确暂停对应能力，不声称“没有问题”。
+- [ ] 写入 `foundations/apple/Docs/Permissions-Upstream-Audit.md`：问题分级、复现、修复方案、可采用模块与不可采用部分；有阻断项先修并复测，无法修复则明确暂停对应能力，不声称“没有问题”。
 - [ ] 按能力决定纳管清单和 target 依赖，保留完整来源及版权。验证没有嵌套 `.git`、本机路径、未授权下载或公开包缺失文件。
 
 验收：源码版本可复现、许可清楚、编译条件明确、阻断问题均有结论，再进入公开 API 实现。
 
 ## Task 2：锁定接口并实现 iOS 权限闭环
 
-- [ ] 基于任务 1 的能力矩阵补齐 `apple/Docs/Permissions.md` 的确切 API、每种权限返回值及平台限制，保持上游能力可访问，不擅自缩减用户所需范围。
+- [ ] 基于任务 1 的能力矩阵补齐 `foundations/apple/Docs/Permissions.md` 的确切 API、每种权限返回值及平台限制，保持上游能力可访问，不擅自缩减用户所需范围。
 - [ ] 先写失败测试：未决定到允许、拒绝后不再自动请求、受限与有限授权保真、重复请求去重、请求取消、回到前台显式刷新、平台不支持。
 - [ ] 实现 PermissionCore 和 PermissionIOS，按需链接能力模块，避免消费者为相机授权被迫链接 HealthKit 等无关框架。
 - [ ] 提供简洁的 SwiftUI 拒绝说明/设置入口组合，标题、用途说明和业务完成动作由宿主传入；使用现有 DesignKit 能力，不复制业务页面。
-- [ ] 运行核心单元测试与 iOS Simulator 测试；同步 `apple/Tests/TEST_CASES.md`。验证消费者仅引入单项产品时也可编译。
+- [ ] 运行核心单元测试与 iOS Simulator 测试；同步 `foundations/apple/Tests/TEST_CASES.md`。验证消费者仅引入单项产品时也可编译。
 
 验收：iOS 示例从用户操作到系统申请、拒绝提示、设置返回走通；保留平台权限专有结果。
 
@@ -137,4 +137,4 @@
 - Ruling: 不新增第二份编译源码副本；直接编译 ThirdParty 中列出的纳管文件，补丁写入 DWY-UPSTREAM.md，避免源码与派生副本漂移。
 - Ruling: 不提高部署版本或更改全局 Xcode 选择。上游包清单不参与根包编译，本机以 Swift 6.4.2 验证；现有 CI 工具链的实际结果须由远端运行确认。
 - Ruling: 本机既有 GRDB 镜像使根 Xcode 解析失败；Xcode 权限验证使用从实际清单筛选的隔离依赖图，根 SwiftPM 验证单独执行，不修改用户镜像。
-- 一次独立审查提出的通知升级、定位升级等待、旧引导残留、页面任务生命周期、历史 Changelog 误改均已修复。权限回归在 macOS 与 iOS 18.6 各 27 项通过；记录与限制见 apple/Docs/Permissions-Upstream-Audit.md。
+- 一次独立审查提出的通知升级、定位升级等待、旧引导残留、页面任务生命周期、历史 Changelog 误改均已修复。权限回归在 macOS 与 iOS 18.6 各 27 项通过；记录与限制见 foundations/apple/Docs/Permissions-Upstream-Audit.md。

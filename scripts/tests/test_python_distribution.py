@@ -119,13 +119,15 @@ class PythonDistributionTests(unittest.TestCase):
                 import_modules=("example.reviews.client",),
             )
         probe = calls[-1]
-        root = Path(sysconfig.get_path("purelib"))
+        # Homebrew Python 的系统 purelib 可能位于 sys.prefix 外，不能拿它模拟 venv 的安装目录。
+        root = Path(sys.prefix) / "lib" / "python-test-site-packages"
         distribution = SimpleNamespace(version="1.2.3", locate_file=lambda _: root)
 
         def imported(name):
             return SimpleNamespace(__file__=root / name.replace(".", "/") / "__init__.py")
 
-        with patch.object(sys, "argv", ["-c", *probe[4:]]), \
+        with patch.object(sysconfig, "get_path", return_value=str(root)), \
+                patch.object(sys, "argv", ["-c", *probe[4:]]), \
                 patch("importlib.metadata.distribution", return_value=distribution), \
                 patch("importlib.import_module", side_effect=imported) as imports:
             exec(probe[3], {})
