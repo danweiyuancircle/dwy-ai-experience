@@ -27,6 +27,7 @@ export async function assertAntigravityScripts(paths, root) {
 
 function adaptHook(source) {
   return `${header}exec python3 - "$0" 3<&0 <<'DWY_PY'
+# -*- coding: utf-8 -*-
 import json, os, subprocess, sys
 
 try:
