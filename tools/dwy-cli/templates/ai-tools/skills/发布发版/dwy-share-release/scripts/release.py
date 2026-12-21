@@ -120,6 +120,24 @@ def check(tag, ref, packages, branch_base=None, *, direct=True):
         raise ValueError(f"{log} 缺少有效 Skill 同步检查：{', '.join(missing)}。记录实际更新路径或逐项说明无需更新的依据。")
 
 
+def legacy_manifest(path, ref):
+    """目录重组时识别原位置，避免把未升版的包迁移误判为发版。"""
+    roots = (
+        ("foundations/apple", "apple"),
+        ("foundations/flutter", "flutter"),
+        ("foundations/web", "frontend"),
+        ("foundations/backend", "backend"),
+        ("tools/dwy-cli", "dwy-cli"),
+    )
+    for current, legacy in roots:
+        if not path.startswith(current + "/"):
+            continue
+        candidate = legacy + path[len(current):]
+        if git("ls-tree", ref, "--", candidate):
+            return candidate
+    return None
+
+
 def pre_push(resolve, config_ref):
     for line in sys.stdin:
         _, head, dest, old = line.split()
@@ -143,6 +161,9 @@ def pre_push(resolve, config_ref):
             for prefix, spec in packages.items():
                 path = spec.get("manifest", spec["changelog"])
                 if path in paths:
+                    previous_path = legacy_manifest(path, old)
+                    if previous_path and version(head, path) == version(old, previous_path):
+                        continue
                     current = version(head, path)
                     if not git("ls-tree", old, "--", path) or current != version(old, path):
                         check(prefix + current, head, packages, old)

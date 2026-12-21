@@ -95,6 +95,15 @@ class ReleaseSkills(unittest.TestCase):
         new = self.commit()
         self.check("--pre-push", True, f"HEAD {new} refs/heads/develop {head}\n")
 
+    def test_workspace_move_with_same_version_is_not_a_release(self):
+        self.write("frontend/eui-react/package.json", '{"version":"1.0.0"}')
+        self.write("frontend/eui-react/CHANGELOG.md", "## 1.0.0\n")
+        old = self.commit()
+        (self.root / "foundations/web").mkdir(parents=True)
+        self.git("mv", "frontend/eui-react", "foundations/web/eui-react")
+        new = self.commit()
+        self.check("--pre-push", True, f"HEAD {new} refs/heads/develop {old}\n")
+
     def test_ios_template_and_annotated_tag(self):
         self.write("foundations/apple/Templates/ios-app/Main.swift", "public struct EMain {}")
         self.write(LOG, "## 1.1.0\nSkill 同步检查：dwy-apple-appkit 无需更新，仅调整模板入口\n")
