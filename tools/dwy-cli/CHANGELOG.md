@@ -5,6 +5,13 @@
 ### Fixed
 
 - 修复本地模板来源在仓库目录迁移到 `tools/dwy-cli/templates/ai-tools` 后无法识别的问题。
+- 修复 Antigravity Hook 生成脚本缺少 UTF-8 编码声明导致的中文环境执行失败。
+
+### Changed
+
+- 为 Python、Vue、Flutter 和 Apple AppKit Skill 增加上游稳定版本提示，提示不阻塞同步流程，也不会自动升级。
+- 暂时隐藏 React AppKit Skill，保留模板文件以便后续恢复。
+- Skill 同步检查：已更新 `tools/dwy-cli/templates/ai-tools/skills/{Python,Vue,Flutter,Apple}` 下的 AppKit Skill；React Skill 移至 `_hidden`。
 
 ## [0.48.0] - 2026-12-18
 
