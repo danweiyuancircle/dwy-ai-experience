@@ -47,7 +47,7 @@ jobs:
         run: |
           pnpm install --frozen-lockfile
           pnpm test
-          python3 ../.github/scripts/test_extract_changelog_section.py
+          python3 ../../.github/scripts/test_extract_changelog_section.py
 
       - name: Verify tag matches package version
         id: verify
@@ -68,7 +68,7 @@ jobs:
 
       - name: Build release notes
         run: |
-          python3 ../.github/scripts/extract_changelog_section.py \
+          python3 ../../.github/scripts/extract_changelog_section.py \
             CHANGELOG.md \
             "${{ steps.verify.outputs.package_version }}" \
             "${{ steps.verify.outputs.release_name }}" \
