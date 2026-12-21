@@ -72,7 +72,7 @@ jobs:
             CHANGELOG.md \
             "${{ steps.verify.outputs.package_version }}" \
             "${{ steps.verify.outputs.release_name }}" \
-            > ../.github/release-body-cli.md
+            > ../../.github/release-body-cli.md
 
       - name: Publish
         run: npm publish --access public
