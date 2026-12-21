@@ -4,6 +4,12 @@ on:
   push:
     tags:
       - '@dwydev/eui@*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: '已存在的 EUI 标签，例如 @dwydev/eui@5.0.0'
+        required: true
+        type: string
 
 jobs:
   publish:
@@ -11,13 +17,16 @@ jobs:
     permissions:
       contents: write
       id-token: write
+    env:
+      RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
+          ref: refs/tags/${{ env.RELEASE_TAG }}
           fetch-depth: 0
 
       - name: Check release skill synchronization
-        run: python3 scripts/check_release_skills.py "$GITHUB_REF_NAME"
+        run: python3 scripts/check_release_skills.py "$RELEASE_TAG"
 
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
@@ -42,8 +51,8 @@ jobs:
         run: |
           PKG_NAME=$(node -p "require('./package.json').name")
           PKG_VERSION=$(node -p "require('./package.json').version")
-          TAG_NAME="${GITHUB_REF_NAME%@*}"
-          TAG_VERSION="${GITHUB_REF_NAME##*@}"
+          TAG_NAME="${RELEASE_TAG%@*}"
+          TAG_VERSION="${RELEASE_TAG##*@}"
           if [ "$PKG_NAME" != "$TAG_NAME" ]; then
             echo "::error::tag package ($TAG_NAME) != package.json name ($PKG_NAME)"
             exit 1
@@ -56,13 +65,12 @@ jobs:
           echo "package_version=$PKG_VERSION" >> "$GITHUB_OUTPUT"
 
       - name: Build release notes
-        working-directory: foundations/web/eui
         run: |
-          python3 ../../.github/scripts/extract_changelog_section.py \
-            CHANGELOG.md \
+          python3 .github/scripts/extract_changelog_section.py \
+            foundations/web/eui/CHANGELOG.md \
             "${{ steps.verify.outputs.package_version }}" \
             "${{ steps.verify.outputs.release_name }}" \
-            > ../../.github/release-body-eui.md
+            > .github/release-body-eui.md
 
       - name: Test
         run: pnpm --dir foundations/web/eui test
@@ -87,7 +95,7 @@ jobs:
       - name: Create GitHub Release
         uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65
         with:
-          tag_name: ${{ github.ref_name }}
+          tag_name: ${{ env.RELEASE_TAG }}
           name: ${{ steps.verify.outputs.release_name }}
           draft: false
           prerelease: ${{ contains(steps.verify.outputs.package_version, '-') }}
