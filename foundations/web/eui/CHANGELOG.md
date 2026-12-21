@@ -5,6 +5,7 @@
 - Blue 实现成为默认根入口，现有 `@dwydev/eui` 导入无需修改。
 - `auth/account` 入口切换到 Blue 账号实现，其他既有子入口保持原路径和 API，新增 `management` 和 `shell` 入口。
 - 删除 `@dwydev/eui/blue` 别名入口，主题入口统一使用 Blue 主题。
+- Skill 同步检查：已更新 `tools/dwy-cli/templates/ai-tools/skills/Vue/dwy-vue-appkit/SKILL.md` 和 `references/eui/eui-blue-admin.md`，移除旧 Blue 别名用法并补充 EUI 5.0 入口说明。
 
 ## 4.2.0 - 2026-12-20
 
