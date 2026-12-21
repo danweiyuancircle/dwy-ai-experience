@@ -1,5 +1,11 @@
 # create-dwy
 
+## [0.48.1] - 2026-12-21
+
+### Fixed
+
+- 修复本地模板来源在仓库目录迁移到 `tools/dwy-cli/templates/ai-tools` 后无法识别的问题。
+
 ## [0.48.0] - 2026-12-18
 
 ### Changed
