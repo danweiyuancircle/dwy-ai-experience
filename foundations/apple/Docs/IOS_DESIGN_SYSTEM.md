@@ -7,7 +7,7 @@
 ## 平台目标
 
 - iOS / iPadOS 26.0 起，回归覆盖 iOS 26 和最新支持的大版本。
-- `EIOSUI` 只负责平台 UI。业务配置留调用方；公共语义和现有主题枚举沿用 `EMacUI / EIOSUI`。
+- `EIosKit` 只负责平台 UI。业务配置留调用方；公共语义和现有主题枚举沿用 `EMacKit / EIosKit`。
 - 系统栏沿用原生外观。自定义组件按用途和降低透明度设置选择 Liquid Glass 或常规材质。
 - iPhone、iPad、安全区、横竖屏、系统键盘、Dynamic Type、VoiceOver、外接键盘与指针都属于验收范围；不以屏幕尺寸推断只有触摸输入。
 
@@ -56,7 +56,7 @@
 | 进度遮罩 | `foundations/apple/Sources/Foundation/DesignKit/BlockingProgressOverlay.swift` | 显示进度和可选取消动作，不启动任务、不自行设置超时、不把取消显示成成功 |
 | 分享/收键盘/触觉 | `foundations/apple/Sources/Foundation/DesignKit/ShareSheet.swift`、`foundations/apple/Sources/Foundation/DesignKit/KeyboardDismiss.swift`、`foundations/apple/Sources/Foundation/DesignKit/Haptics.swift` | UIKit 适配留本端；分享锚点、多 scene、滚动不被手势拦截、偏好注入须验证 |
 
-通用组件落在 `foundations/apple/Sources/iOS/eios-ui/Design/`。建议按 Controls、Feedback、Presentation 分组，随着实际抽取创建，不预先铺空目录。
+通用组件落在 `foundations/apple/Sources/iOS/ekit/UI/Design/`。建议按 Controls、Feedback、Presentation 分组，随着实际抽取创建，不预先铺空目录。
 
 ## 不直接复制的内容
 

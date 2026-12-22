@@ -1,4 +1,4 @@
-import ESharedCore
+import ESharedKit
 import Foundation
 
 @MainActor

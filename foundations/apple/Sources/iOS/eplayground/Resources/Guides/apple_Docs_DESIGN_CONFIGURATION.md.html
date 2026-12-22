@@ -1,0 +1,155 @@
+<!doctype html><html lang="zh-Hans"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'"><link rel="stylesheet" href="reader.css"><title>组件库配置与使用规则</title><main><h1 id="组件库配置与使用规则">组件库配置与使用规则</h1>
+<p>日期：2026-11-12。状态：第二版配置契约；首批实现与验证见 <code>foundations/apple/Docs/UI_FOUNDATION_IMPLEMENTATION.md</code>，未实施部分不作为当前公开能力。</p>
+<h2 id="1-默认即能使用">1. 默认即能使用</h2>
+<p>新项目选择 <code>EIosKit</code> 或 <code>EMacKit</code> 后，使用本端标准主题即可构建页面。默认风格、交互、状态和布局由平台规范决定，应用不需要先填写几十个配置项。</p>
+<p>根配置只承载真实产品差异，常见页面的圆角、阴影、主次按钮和输入框样式由库维护。主题注入本身不做网络请求、注册全局快捷键、申请权限或持久化用户数据。</p>
+<h2 id="2-配置的所有权">2. 配置的所有权</h2>
+<table>
+<thead>
+<tr>
+<th>配置</th>
+<th>默认/所有者</th>
+<th>允许的覆盖</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>标准视觉与组件尺寸</td>
+<td>对应平台设计库</td>
+<td>产品用标准默认；已成立的密度/尺寸档通过公开场景选择，不逐页传像素</td>
+</tr>
+<tr>
+<td>强调色与品牌资源</td>
+<td>产品品牌配置</td>
+<td>应用根统一覆盖；资源内容通过原生 Label/图片槽，不在组件内部查应用文件名</td>
+</tr>
+<tr>
+<td>系统/浅色/深色偏好</td>
+<td>用户与应用装配</td>
+<td>复用已有 EThemeManager/ThemeMode，保留应用现有存储键和用户值；不新增第二套主题中心</td>
+</tr>
+<tr>
+<td>字号与可访问性</td>
+<td>系统优先，产品已有设置补充</td>
+<td>内容可增长，不允许强制关闭 Dynamic Type、减少透明度/动态效果或增加对比度</td>
+</tr>
+<tr>
+<td>文案与本地化</td>
+<td>产品文案及库自身资源分别负责</td>
+<td>保留 LocalizedStringKey / LocalizedStringResource 或 Text/Label builder；用户原文/已解析 String 明确区分，库文案使用所属 target 的资源</td>
+</tr>
+<tr>
+<td>按钮主次/危险/禁用/忙碌</td>
+<td>调用处根据真实状态提供</td>
+<td>使用标准语义参数和原生 role/disabled；页面不能自己覆盖危险色去隐藏风险</td>
+</tr>
+<tr>
+<td>材质场景</td>
+<td>平台规范与局部区域</td>
+<td>内容、浮动操作、系统工具栏等有明确含义的场景；不允许任意玻璃透明度组合</td>
+</tr>
+<tr>
+<td>菜单/表单/确认的宿主</td>
+<td>产品场景/窗口</td>
+<td>显式提供来源与动作，库负责本端呈现约束；不能全局找首个窗口代替真实来源</td>
+</tr>
+<tr>
+<td>触觉偏好</td>
+<td>iOS 产品</td>
+<td>只在适用交互注入策略；库不读取 ADBox remote.haptics 或自建产品偏好键</td>
+</tr>
+<tr>
+<td>设备、账号、服务、授权、缓存</td>
+<td>业务与既有领域模块</td>
+<td>不进入设计主题；通过业务组件明确接口连接</td>
+</tr>
+</tbody>
+</table>
+<p>全局主题不负责功能开关。AI、账号同步、购买、日志采集等是否开放由应用版本范围和业务配置决定。</p>
+<h2 id="3-作用域">3. 作用域</h2>
+<ol>
+<li><strong>应用/scene 根</strong>：标准主题、品牌与实际偏好；每个独立窗口都装配，不隐式继承另一个 NSHostingView 的环境。</li>
+<li><strong>页面/区域</strong>：仅选择已定义的材质/密度/呈现场景，例如 Mac toolbar 和浮动动作组。</li>
+<li><strong>组件</strong>：标题、Label、Binding、动作、真实状态及已定义变体。</li>
+<li><strong>业务</strong>：校验、提交、权限、请求、持久化和错误来源。</li>
+</ol>
+<p>公开组件使用 E 前缀；两端分别导入 EIosKit / EMacKit，再使用 <code>EButton</code>、<code>EPicker</code> 等类型。根主题通过 <code>.eControlTheme(...)</code> 注入，区域材质通过 <code>.eControlPlacement(...)</code> 选择。同名类型保持各端独立契约；不因命名统一而同时导入两端模块。</p>
+<p>禁止按页面重新定义整套品牌或复制 token 值。局部特例确有必要时先说明用途和受影响组件，不把临时外观覆盖升级为全局默认。</p>
+<h3 id="本地化契约">本地化契约</h3>
+<ul>
+<li>便利初始化器不能先把可本地化字面量全部收为 String，再期待 Text 自动提取。UI 文案使用受支持的 LocalizedStringKey / LocalizedStringResource 或 Text/Label builder，保留 locale、bundle 和插值信息。</li>
+<li>用户输入、日志内容、设备名等原文按 verbatim 语义展示；已由业务显式解析的 String 可以传入，但不冒充自动本地化入口。</li>
+<li>库自身文案从所属 target bundle 解析，优先使用最低维护工具链支持的机制；不硬编码 main bundle，不强推旧工具链不支持的宏。参数、数量、日期、列表使用资源插值/原生格式化，不拼接句子。</li>
+<li>独立消费工程同时验证 App 与库资源、语言切换、带参数文案、长文本和可访问名称，不能只检查一段固定中文。</li>
+</ul>
+<h3 id="environment-与数据流契约">Environment 与数据流契约</h3>
+<ul>
+<li>theme、placement、size 是稳定的值配置；自定义 Environment/FocusedValue 键不存闭包，包进 struct 也不能解决闭包比较问题。组件动作通过参数传递，openURL/dismiss/refresh 等使用系统 Action 类型。</li>
+<li>不在 @Entry 默认值中反复分配业务模型或服务；日志、帧、进度等高频更新留在读到它们的局部视图，不进入全局主题。</li>
+<li>不将缺少 Equatable 单独视为缺陷：值类型可逐字段比较，Equatable 是优化路径。对自有状态明确观察粒度、稳定 ID 与主线程/生命周期要求，再以实际更新行为验证。</li>
+<li>UIKit/AppKit UI 边界与可观察 UI 状态明确 MainActor 隔离；纯数据配置不持有应用服务。双端共享模块不因此引入任一平台的窗口生命周期。</li>
+</ul>
+<h2 id="4-页面开发规则">4. 页面开发规则</h2>
+<ul>
+<li>组件已覆盖的按钮、选择器、输入、反馈、表单等优先用公开组件；系统原生控件可在规范允许的组合中直接使用，例如 Menu 内的 Button/Toggle。</li>
+<li>页面负责布局和业务，引用语义间距/排版，不重复实现玻璃、圆角、边线、hover、按压和禁用效果。</li>
+<li>原生系统拥有的外观不重新仿制；DatePicker、系统文件面板、认证品牌按钮等不为“统一”而重画。</li>
+<li>自定义画布、图表、遥控方向盘等保留专用实现，记录其为何不能用基础件。不要把遥控 key 类型引入 EMacKit / EIosKit。</li>
+<li>不对整个应用根强制套一个 ButtonStyle 覆盖菜单/工具栏/所有业务交互；样式按组件与区域集中处理。</li>
+<li>不用 Gesture 替代普通 Button 来绕过原生行为；复杂手势需要独立的可访问和键盘设计。</li>
+<li>页面不按系统版本选择组件内部材质；iOS 26 的玻璃适用场景与辅助功能适配由 EIosKit 处理，Mac 26 直接用适用 API。</li>
+</ul>
+<h3 id="内容区的图标与操作">内容区的图标与操作</h3>
+<p>独立的系统符号在 macOS 使用 <code>EImage(systemName:)</code>，在 iOS 使用 <code>EIcon(systemName:)</code>。动作使用 <code>EButton</code>，图标菜单使用 <code>EMenu</code>。两者都接受本地化标题和 <code>systemImage</code>。图标菜单的标题也是它的辅助功能名称。</p>
+<p>执行操作统一用 <code>EButton</code>，默认显示文字，传 <code>systemImage</code> 显示图文，再传 <code>iconOnly: true</code> 仅显示图标，弹出操作菜单用 <code>EMenu</code>。macOS 文字和图文按钮使用系统按钮背景。内容区和弹窗标题栏的普通纯图标按钮和纯图标菜单默认透明，悬停反馈交给系统。iOS 普通操作默认透明。macOS 的 <code>EMenu</code> 与 <code>EPicker</code> 保留系统指示器，只有长选中值需要限制宽度时才传 <code>selectedLabel</code>。iOS 文字菜单与下拉式 <code>EPicker</code> 使用单向下箭头。选项逐项设置与绑定类型一致的 <code>tag</code>。iOS 自定义复合标签自行布局指示器，纯图标菜单无需添加箭头。macOS 其余悬停、按下和焦点反馈由系统处理，iOS 触控区域至少 44 × 44 pt。持续选中使用 <code>.eActionSelected(_:)</code>，业务层无需指定位置、底色或按压样式。</p>
+<p>同组、同层级的操作可以直接放在一个 <code>HStack</code> 中。业务传入菜单选项、状态及回调。基础组件组合系统 Button、Menu、Label 和 SF Symbols，通过平台主题选择系统支持的样式和尺寸。普通操作的视觉反馈由基础库统一提供，系统工具栏、拆分菜单和菜单项保持原生行为。独立图标需要朗读时，由页面提供有意义的辅助功能名称。</p>
+<p>默认使用平台的 <code>EControlTheme.standard</code>。需要调整产品外观时，在各 scene 根注入同一份配置。验证主题时将图标按钮、图标菜单和图文按钮并排，在默认和自定义主题下检查尺寸档、中心对齐和操作反馈。系统对菜单与按钮保留的几何差异按该版本的实际效果验收，不用自画底板或附加箭头抹平。iOS 另行检查触控区域和辅助字号，macOS 检查悬停提示和键盘焦点。</p>
+<table>
+<thead>
+<tr>
+<th>根主题配置</th>
+<th>iOS / iPadOS</th>
+<th>macOS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>普通操作尺寸</td>
+<td><code>size.action</code> 控制标签最小高度，<code>size.iconHit</code> 控制图标触点，原生样式可增加内边距</td>
+<td><code>actionControlSize</code> 默认为 <code>nil</code>，继承系统尺寸档。原有 <code>iconSide</code> 控制纯图标动作的最小占位；调整整组底板使用系统尺寸档</td>
+</tr>
+<tr>
+<td>系统图标</td>
+<td><code>size.iconGlyph</code>、<code>typography.iconWeight</code>，尺寸随 Dynamic Type 缩放</td>
+<td><code>iconGlyph</code>、<code>iconWeight</code>，工具栏使用 <code>toolbarGlyph</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="5-输入状态与错误">5. 输入、状态与错误</h2>
+<ul>
+<li>文本绑定保留用户输入；字数限制、IP/端口/命令校验留业务边界，不在输入控件里自动补默认值。</li>
+<li>选择器使用强类型 Binding 与稳定选项身份；候选移除不能悄悄选第一项并触发业务写入。</li>
+<li><code>isBusy</code> 表示真实任务状态；库显示并限制重复动作，但不自行启动任务、重试、吞异常或决定成功。</li>
+<li>取消按钮只在任务确实可取消时提供；取消、失败、pending 与成功有独立结果。</li>
+<li>简短成功提示可以非模态；需要用户处理的错误使用可持续阅读的合适呈现。普通提示不能让整个工具栏永久禁用。</li>
+<li>对外部数据、文件和网络输入保留必要验证。业务组件抽取时验证与错误处理不能丢失，也不在每层重复兜底。</li>
+</ul>
+<h2 id="6-产品接入与迁移">6. 产品接入与迁移</h2>
+<ul>
+<li>App 只选择对应平台 Kit；双端共享业务代码不依赖某一端 UI。</li>
+<li>接入使用已发布的固定版本或提交；示例/本地验证可以引用本地源码，但本机路径和临时镜像不进入业务工程提交。</li>
+<li>先通过本地薄适配保留旧组件名和业务参数，再逐页切换；桥接只转参数和组合，不能保留另一套样式实现。</li>
+<li>每迁移一种组件，同时检查所有实际调用方和代表性入口。隐藏或未发布的业务不因组件抽取恢复。</li>
+<li>新项目模板必须展示标准主题和代表性组件的接法，并依赖包含这些 API 的实际发布版本。</li>
+</ul>
+<h2 id="7-配置变更与发布">7. 配置变更与发布</h2>
+<ul>
+<li>新增 public 配置需说明真实使用场景、默认行为、影响范围与验证，不能把内部实现细节全部暴露出去。</li>
+<li>新品牌配置不改变全局业务语义；默认主题改变会影响所有使用者，需要视觉变更说明与回归。</li>
+<li>旧配置迁移保留用户设置，不批量重命名或清空 UserDefaults/Keychain。</li>
+<li>公共接口、默认 tokens、规范、示例和测试同步更新；版本兼容影响按仓库现有发布规则处理。</li>
+</ul>
+<h2 id="8-新项目可复用的验收">8. “新项目可复用”的验收</h2>
+<p>分别生成一个全新 iOS 和 Mac 项目，只使用公开产品与标准主题，完成：表单输入、选择绑定、操作/菜单、加载/空/错误状态与一个真实动作回调。随后只改品牌配置，检查全部组件同步变化且交互不变。</p>
+<p>全过程不引用 ADBox、没有复制旧组件、不手改组件内部源码、没有逐页拼同一套外观。iOS 最低 18 与当前最新支持大版本（相关场景保留 26 引入节点）、Mac 26 按平台矩阵验收后，才能标记完整交付。</p>
+</main></html>

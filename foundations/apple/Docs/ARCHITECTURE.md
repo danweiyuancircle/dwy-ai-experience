@@ -4,6 +4,12 @@ iOS、macOS 与双平台应用遵循同一套四层架构。**层是职责和依
 
 新项目最低支持 iOS/iPadOS 26、macOS 26（Apple Silicon arm64），使用 Swift 6。既有项目按已确认范围迁移，不因采用本规范自动升级系统下限、依赖或重命名公开模块。
 
+## 平台 Kit 的依赖边界
+
+`ESharedKit` 只放共享逻辑，禁止依赖 SwiftUI、UIKit、AppKit 或平台 Kit。`EIosKit` 和 `EMacKit` 各自导出 `ESharedKit`，互不依赖。
+
+各 Kit 的 Core 是底层，供其他层访问。系统适配、权限和快捷键不依赖 UI。Design 与 UI 在两个平台分别实现，布局、主题、交互、动效和无障碍按本端规范维护。相同用途优先同名，不强制触控与键鼠行为一致。
+
 ## 1. 四层职责
 
 | 层 | 落点 | 职责 | 边界 |
@@ -59,19 +65,19 @@ BusinessUI 属于②，不是第五层；产品专属的 IOSPlatform、MacFounda
 ```text
 ① App → 本端② Features / BusinessUI → ③ BizFoundation → ④ 非 UI 基础产品
 ① App → 本端③ Platform → ③ BizFoundation 协议
-① App / ② Features / BusinessUI → ④ EIOSUI 或 EMacUI
-按需② ProductUI → ③业务值 / ④ EMacUI / EIOSUI 与对应平台 UI
+① App / ② Features / BusinessUI → ④ EIosKit 或 EMacKit
+按需② ProductUI → ③业务值 / ④ EMacKit / EIosKit 与对应平台 UI
 ```
 
 - App 创建并注入平台实现；业务核心只定义所需协议，不引用具体 Platform target。应用会话、Store、导航与窗口状态由本端持有，不建立 AppShared 把两端壳状态混入业务核心。
-- 共享 BizFoundation 禁止依赖 SwiftUI、UIKit、AppKit、StoreKit、EMacUI / EIOSUI、DesignKit、ESharedCore、App 或本端 Platform；认证/同步等 UI 无关业务服务可使用实际需要的非 UI 产品。
+- 共享 BizFoundation 禁止依赖 SwiftUI、UIKit、AppKit、StoreKit、EMacKit / EIosKit、DesignKit、App 或本端 Platform；认证/同步等 UI 无关业务服务可使用实际需要的非 UI 产品。
 - 本端 Platform 可为真实系统能力使用相应系统框架，但不承载页面布局或跨端共同规则；MainActor、权限、任务取消、资源释放与窗口归属按实际 API 契约处理。
 - Feature 不直接访问另一 Feature 的内部页面、ViewModel 或状态；跨域由 App 编排，真实共享规则再进入③。同 target 的源码边界仍需语义审查，不将文件夹当作编译隔离。
 - 不编译另一端壳源码，不将同一公共 Swift 实现手工挂到两端 sources；公共实现通过 package product 引用。
 
 ## 4. UI 直接复用与业务定制
 
-1. iOS 使用 EIOSUI，macOS 使用 EMacUI。已有且满足需求的共享组件直接使用，禁止逐个再套同功能包装或复制实现。
+1. iOS 使用 EIosKit，macOS 使用 EMacKit。已有且满足需求的共享组件直接使用，禁止逐个再套同功能包装或复制实现。
 2. 有业务语义、产品样式或交互组合时，在本端 BusinessUI（既有项目可沿用同职责目录）封装业务基础组件，优先组合共享组件；不必等到第二个调用方，也不提前建无需求的包装。
 3. 共享组件缺失或不足时，允许自行实现所缺部分，UI 收敛在对应业务组件，不散写到页面。通过值、Binding 和动作回调接入，服务、权限、权益、持久化和任务所有权仍由业务/装配层持有。
 4. 真实双端共同需要且契约稳定的部分，可提到产品 UI 包；导航、窗口、触控、键鼠不强求共用。产品 UI 包属于②，不是第二套通用控件库或强制转发入口。

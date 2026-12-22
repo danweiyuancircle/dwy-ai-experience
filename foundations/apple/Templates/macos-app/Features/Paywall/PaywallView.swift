@@ -1,4 +1,4 @@
-import EMacUI
+import EMacKit
 import BizFoundation
 import SwiftUI
 

@@ -17,13 +17,13 @@
 | 当前卡片暂时不可编辑 | 在卡片上挂 `.eProgressView(running, title: Text("正在同步"))` |
 | 整个窗口必须等待 | 在所属窗口根视图挂 `.eProgressView(running, title: Text("正在导出"), scope: .window, progress: ratio, onCancel: cancel)`。已有 sheet 时优先在里面展示行内进度 |
 
-未知比例省略 progress，已知比例传有限的 0...1。局部遮罩显示百分比，行内和窗口显示进度条。onCancel 只请求取消，清理中传 phase: .cancelling，宿主确认结束后才关闭。示例见 `foundations/apple/Sources/macOS/emac-playground/Fixtures/ProgressViewExample.swift`。
+未知比例省略 progress，已知比例传有限的 0...1。局部遮罩显示百分比，行内和窗口显示进度条。onCancel 只请求取消，清理中传 phase: .cancelling，宿主确认结束后才关闭。示例见 `foundations/apple/Sources/macOS/eplayground/Fixtures/ProgressViewExample.swift`。
 
 迁移时将 ELoading、EProgress 合并到 EProgressView，将 .eLoading、.eProgress 合并到 .eProgressView，ELoading.Scope 改为 EProgressScope。EIcon、EShareButton、EStatusMenu 分别改为 EImage、EShareLink、EMenuBarExtra。iOS 沿用原接口。
 
 ## macOS 窗口工具栏（当前源码）
 
-先核对消费项目锁定版本是否包含 `eWindowToolbarActions`。单图标用 `EToolbarIconItem`。文字和图标需要共享系统玻璃时，在撑满窗口的根视图用 `eWindowToolbarActions(compactBelow:moreTitle:primary:leading:trailing:)`。主操作与弹层锚点放 primary，前后放带标题的原生 Button，窄窗自动收进更多。阈值按宿主布局和本地化确定。主操作的 Label 用 `eToolbarBadge(_:)`，不要给组内按钮叠加玻璃、负偏移角标或重复绘制外框。示例见 `foundations/apple/Sources/macOS/emac-playground/EPlatformHostPreview.swift`。验证宽窄往返、隐藏操作、零和多位数角标及菜单动作。
+先核对消费项目锁定版本是否包含 `eWindowToolbarActions`。单图标用 `EToolbarIconItem`。文字和图标需要共享系统玻璃时，在撑满窗口的根视图用 `eWindowToolbarActions(compactBelow:moreTitle:primary:leading:trailing:)`。主操作与弹层锚点放 primary，前后放带标题的原生 Button，窄窗自动收进更多。阈值按宿主布局和本地化确定。主操作的 Label 用 `eToolbarBadge(_:)`，不要给组内按钮叠加玻璃、负偏移角标或重复绘制外框。示例见 `foundations/apple/Sources/macOS/eplayground/EPlatformHostPreview.swift`。验证宽窄往返、隐藏操作、零和多位数角标及菜单动作。
 
 ## macOS 环境主题（当前源码）
 
@@ -53,8 +53,8 @@
 ## 从 Playground 查到真实调用
 
 1. 在同版本 Playground 按组件名或用途搜索，查看状态、用法约束和 Swift 示例。跨组件组合看应用场景，涉及权限、登录、同步时再查集成指南和所需宿主配置。
-2. 没有运行界面时，直接查 `foundations/apple/Sources/iOS/eios-playground/Fixtures/` 或 `foundations/apple/Sources/macOS/emac-playground/Fixtures/`。搜索 EToast 示例查看自定义图标，macOS 搜索 EProgressView、iOS 搜索 ELoading 查看加载范围。再核对对应 UI 模块的公开声明。示例中的定时器、演示数据和预览选项不进入产品。
-3. 应用只引入所需 UI 产品，Playground 仅供开发。按 `foundations/apple/Docs/COMPONENT_SPECIFICATIONS.md` 和 `foundations/apple/Docs/DESIGN_TOKENS.md` 核对主题、字号、命中区域与交互状态。
+2. 没有运行界面时，直接查 `foundations/apple/Sources/iOS/eplayground/Fixtures/` 或 `foundations/apple/Sources/macOS/eplayground/Fixtures/`。搜索 EToast 示例查看自定义图标，macOS 搜索 EProgressView、iOS 搜索 ELoading 查看加载范围。再核对对应 UI 模块的公开声明。示例中的定时器、演示数据和预览选项不进入产品。
+3. 应用只引入对应平台 Kit，Playground 仅供开发。按 `foundations/apple/Docs/COMPONENT_SPECIFICATIONS.md` 和 `foundations/apple/Docs/DESIGN_TOKENS.md` 核对主题、字号、命中区域与交互状态。
 
 ## 先按任务选入口
 
@@ -91,10 +91,10 @@
 同步更新公开声明、库内调用、测试、示例和双语说明。从仓库根运行对应平台的示例和离线指南同步脚本，修改源文件后先生成，再用下列命令校验。不要直接改生成副本。
 
 ```sh
-python3 -I foundations/apple/Sources/iOS/eios-playground/Scripts/sync-examples.py --check
-python3 -I foundations/apple/Sources/macOS/emac-playground/Scripts/sync-examples.py --check
-node foundations/apple/Sources/macOS/emac-playground/Scripts/sync-guides.mjs --ios --check
-node foundations/apple/Sources/macOS/emac-playground/Scripts/sync-guides.mjs --check
+python3 -I foundations/apple/Sources/iOS/eplayground/Scripts/sync-examples.py --check
+python3 -I foundations/apple/Sources/macOS/eplayground/Scripts/sync-examples.py --check
+node foundations/apple/Sources/macOS/eplayground/Scripts/sync-guides.mjs --ios --check
+node foundations/apple/Sources/macOS/eplayground/Scripts/sync-guides.mjs --check
 ```
 
 共享接口分别编译两端。目录测试只能证明资源和索引一致。涉及显示或交互时，从真实入口检查明暗主题、长文案、辅助字号、减少动态效果、降低透明度和取消后恢复。

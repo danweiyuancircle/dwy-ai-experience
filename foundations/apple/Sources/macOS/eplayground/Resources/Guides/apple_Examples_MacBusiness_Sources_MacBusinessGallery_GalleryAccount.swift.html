@@ -1,0 +1,44 @@
+<!doctype html><html lang="zh-Hans"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'"><link rel="stylesheet" href="reader.css"><title>业务示例的账号状态</title><main><h1>业务示例的账号状态</h1><pre><code>import ESharedKit
+import Foundation
+
+@MainActor
+func makeGalleryAccount() -&gt; EAuthSessionStore {
+    EAuthSessionStore(
+        backend: GalleryAuthBackend(),
+        provider: GallerySignIn(),
+        tokenStore: GalleryTokenStore(),
+        deviceID: UUID()
+    )
+}
+
+private struct GalleryAuthBackend: AuthBackend {
+    private let user = AuthUser(id: UUID(), email: &quot;demo@example.invalid&quot;, displayName: &quot;Demo Account&quot;)
+
+    func authenticate(googleIDToken: String, deviceID: UUID) async throws -&gt; AuthTokenResponse {
+        response()
+    }
+
+    func refresh(refreshToken: String) async throws -&gt; AuthTokenResponse {
+        response()
+    }
+
+    func logout(accessToken: String) async throws {}
+
+    private func response() -&gt; AuthTokenResponse {
+        AuthTokenResponse(accessToken: UUID().uuidString, refreshToken: UUID().uuidString, expiresIn: 3600, user: user)
+    }
+}
+
+private struct GallerySignIn: GoogleIDTokenProviding {
+    func signIn() async throws -&gt; String { &quot;local-preview&quot; }
+    func signOut() {}
+}
+
+private final class GalleryTokenStore: RefreshTokenStoring {
+    private var value: String?
+
+    func load() throws -&gt; String? { value }
+    func save(_ token: String) throws { value = token }
+    func delete() throws { value = nil }
+}
+</code></pre></main></html>

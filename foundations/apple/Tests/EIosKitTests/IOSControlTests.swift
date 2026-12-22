@@ -1,0 +1,519 @@
+#if os(iOS)
+import XCTest
+import SwiftUI
+import UIKit
+@testable import EIosKit
+
+@MainActor
+final class IOSControlTests: XCTestCase {
+    func testRelativeTextSize() {
+        XCTAssertEqual(EBusinessTextSize.small.applying(to: .large), .medium)
+        XCTAssertEqual(EBusinessTextSize.standard.applying(to: .xLarge), .xLarge)
+        XCTAssertEqual(EBusinessTextSize.large.applying(to: .large), .xLarge)
+        XCTAssertEqual(EBusinessTextSize.small.applying(to: .accessibility2), .accessibility2)
+        XCTAssertEqual(EBusinessTextSize.large.applying(to: .accessibility5), .accessibility5)
+    }
+
+    func testShortActionTitlesKeepTheirWidthWithoutStretchingIcons() {
+        func size<V: View>(_ view: V) -> CGSize {
+            UIHostingController(rootView: view).sizeThatFits(in: CGSize(width: 320, height: 200))
+        }
+        for emphasis in [EButtonEmphasis.plain, .primary, .secondary] {
+            let title = size(EButton(emphasis: emphasis, action: {}) { Text("取消") })
+            XCTAssertGreaterThanOrEqual(title.width, 80)
+            XCTAssertGreaterThan(title.width, title.height)
+            XCTAssertGreaterThanOrEqual(title.height, 44)
+            XCTAssertGreaterThanOrEqual(size(EButton("重试", systemImage: "arrow.clockwise", emphasis: emphasis) {}).width, 80)
+        }
+        let icon = size(EButton("关闭", systemImage: "xmark", iconOnly: true) {})
+        XCTAssertEqual(icon.width, icon.height, accuracy: 0.5)
+        XCTAssertLessThan(icon.width, 80)
+        XCTAssertLessThan(size(EButton("完成") {}.eControlPlacement(.navigation)).width, 80)
+    }
+
+    func testSheetTaskReplacesBusinessContentUntilCleared() {
+        var built = 0
+        func content() -> Text {
+            built += 1
+            return Text("Preview")
+        }
+        for task: ESheetTask? in [.running(Text("Capture"), onCancel: {}),
+                                 .failed(Text("Offline"), close: (Text("Close"), {}), retry: (Text("Retry"), {})), nil] {
+            let sheet = ESheet(title: Text("Screenshot"), dismissTitle: Text("Close"), task: task) { content() }
+            let size = UIHostingController(rootView: sheet).sizeThatFits(in: CGSize(width: 390, height: 780))
+            XCTAssertGreaterThan(size.width, 0)
+            XCTAssertEqual(built, task == nil ? 1 : 0)
+        }
+    }
+
+    func testGlassRequiresFloatingCardActionAndTransparency() {
+        for placement in [EControlPlacement.automatic, .content, .navigation, .floating] {
+            XCTAssertFalse(placement.usesCardGlass(hasAction: false, reduceTransparency: false))
+            XCTAssertFalse(placement.usesCardGlass(hasAction: true, reduceTransparency: true))
+            XCTAssertEqual(placement.usesCardGlass(hasAction: true, reduceTransparency: false), placement == .floating)
+        }
+    }
+
+    func testCardActionPreservesLayoutAcrossMaterials() {
+        func size<V: View>(_ view: V) -> CGSize {
+            UIHostingController(rootView: view).sizeThatFits(in: CGSize(width: 320, height: 200))
+        }
+        let content = Text("Details").frame(height: 48)
+        let expected = size(ECard { content })
+        let card = ECard(action: {}) { content }
+        XCTAssertEqual(size(card), expected)
+        XCTAssertEqual(size(card.eControlPlacement(.floating)), expected)
+        XCTAssertEqual(size(card.eControlPlacement(.content).eActionSelected(true)), expected)
+    }
+
+    func testIconOnlyHidesTheTitleAndPreservesTheSquareHitTarget() {
+        func size<V: View>(_ view: V) -> CGSize {
+            UIHostingController(rootView: view).sizeThatFits(in: CGSize(width: 320, height: 200))
+        }
+        let text = size(EButton("Refresh files", systemImage: "arrow.clockwise") {})
+        let explicit = size(EButton("Refresh files", systemImage: "arrow.clockwise", iconOnly: false) {})
+        let icon = size(EButton("Refresh files", systemImage: "arrow.clockwise", iconOnly: true) {})
+        XCTAssertEqual(text, explicit)
+        XCTAssertGreaterThan(text.width, icon.width)
+        XCTAssertEqual(icon.width, icon.height, accuracy: 0.5)
+        XCTAssertGreaterThanOrEqual(icon.width, 44)
+    }
+
+    func testSelectionHighlightsOnlyTheRequestedButton() throws {
+        let row = HStack(spacing: 0) {
+            EButton("First", systemImage: "plus", iconOnly: true) {}.eActionSelected(true)
+            EButton("Second", systemImage: "plus", iconOnly: true) {}
+        }
+        .environment(\.colorScheme, .light)
+        .background(Color.white)
+        let renderer = ImageRenderer(content: row)
+        renderer.scale = 2
+        let image = try XCTUnwrap(renderer.cgImage)
+        let context = try XCTUnwrap(CGContext(data: nil, width: image.width, height: image.height,
+            bitsPerComponent: 8, bytesPerRow: image.width * 4, space: CGColorSpaceCreateDeviceRGB(),
+            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+        context.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
+        let pixels = try XCTUnwrap(context.data).assumingMemoryBound(to: UInt8.self)
+        XCTAssertLessThan(pixels[6 * context.bytesPerRow + image.width], 250)
+        XCTAssertGreaterThan(pixels[6 * context.bytesPerRow + 3 * image.width], 252)
+    }
+
+    func testLoadingOverlayDoesNotResizeHost() {
+        for visible in [false, true] {
+            let host = UIHostingController(rootView: Color.blue.frame(width: 300, height: 180)
+                .eLoading(visible, title: Text("Loading…"), onCancel: {}))
+            XCTAssertEqual(host.sizeThatFits(in: CGSize(width: 360, height: 640)), CGSize(width: 300, height: 180))
+        }
+        let spinner = UIHostingController(rootView: ELoading())
+        let labeled = UIHostingController(rootView: ELoading(Text("Loading…")))
+        let proposal = CGSize(width: 320, height: 160)
+        XCTAssertGreaterThan(labeled.sizeThatFits(in: proposal).width, spinner.sizeThatFits(in: proposal).width)
+    }
+
+    func testLoadingFitsCompactAndFullPageHosts() {
+        for size in [CGSize(width: 230, height: 72), CGSize(width: 390, height: 760)] {
+            let host = UIHostingController(rootView: Color.clear.frame(width: size.width, height: size.height)
+                .eLoading(true, title: Text("Downloading documents…"), onCancel: {})
+                .dynamicTypeSize(.accessibility1))
+            XCTAssertEqual(host.sizeThatFits(in: size), size)
+            host.view.frame = CGRect(origin: .zero, size: size)
+            host.view.layoutIfNeeded()
+        }
+    }
+
+    func testProgressKeepsCustomActionsAndDoesNotResizeTheHost() {
+        let proposal = CGSize(width: 300, height: 500)
+        let progress = EProgress("Upload", progress: 0.5) {
+            Color.clear.frame(width: 180, height: 70)
+        }
+        XCTAssertGreaterThan(UIHostingController(rootView: progress).sizeThatFits(in: proposal).height, 70)
+        for visible in [false, true] {
+            let host = Color.blue.frame(width: 300, height: 180)
+                .eProgress(visible, title: Text("Upload"), progress: 0.5, onCancel: {})
+            XCTAssertEqual(UIHostingController(rootView: host).sizeThatFits(in: proposal), CGSize(width: 300, height: 180))
+        }
+    }
+
+    func testProgressRejectsNonFiniteAndOutOfRangeValues() {
+        for value in [Double.nan, .infinity, -.infinity, -0.01, 1.01] {
+            XCTAssertNil(EProgressValue(value))
+        }
+    }
+
+    func testProgressPreservesValidBoundaryValues() {
+        for value in [0.0, 0.25, 1.0] {
+            XCTAssertEqual(EProgressValue(value)?.fraction, value)
+        }
+    }
+
+    func testCoolWhiteColorsAndSystemFallbacks() {
+        let colors = EControlTheme.standard.colors
+        let light = UITraitCollection(userInterfaceStyle: .light)
+        let dark = UITraitCollection(userInterfaceStyle: .dark)
+        let high = UITraitCollection(traitsFrom: [light, UITraitCollection(accessibilityContrast: .high)])
+        let cases: [(Color, UInt32, UIColor)] = [
+            (colors.background, 0xF4F7FA, .systemGroupedBackground),
+            (colors.surface, 0xFFFFFF, .secondarySystemGroupedBackground),
+            (colors.primary, 0x20262C, .label),
+            (colors.secondary, 0x64707B, .secondaryLabel),
+            (colors.separator, 0xE8EBEF, .separator),
+            (colors.selection, 0xF1F4F7, .tertiarySystemFill)
+        ]
+        for (color, rgb, system) in cases {
+            let value = UIColor(color)
+            let expected = UIColor(red: CGFloat(rgb >> 16) / 255, green: CGFloat(rgb >> 8 & 255) / 255,
+                                   blue: CGFloat(rgb & 255) / 255, alpha: 1)
+            XCTAssertEqual(value.resolvedColor(with: light), expected)
+            for traits in [dark, high] {
+                XCTAssertEqual(value.resolvedColor(with: traits), system.resolvedColor(with: traits))
+            }
+        }
+    }
+
+    func testAutomaticGlassAndAdaptiveAccent() {
+        let theme = EControlTheme.standard
+        let light = theme.accentPair(scheme: .light, contrast: .standard)
+        XCTAssertEqual(light.accent, Color(red: 7 / 255, green: 107 / 255, blue: 227 / 255))
+        XCTAssertEqual(light.foreground, .white)
+        let dark = theme.accentPair(scheme: .dark, contrast: .standard)
+        XCTAssertEqual(dark.accent, Color(uiColor: .systemBlue))
+        XCTAssertEqual(dark.foreground, .black)
+        XCTAssertEqual(EnvironmentValues().eControlPlacement, .automatic)
+        XCTAssertTrue(EControlPlacement.automatic.usesGlass(for: .primary))
+        XCTAssertTrue(EControlPlacement.automatic.usesGlass(for: .secondary))
+        XCTAssertFalse(EControlPlacement.automatic.usesGlass(for: .plain))
+        XCTAssertFalse(EControlPlacement.content.usesGlass(for: .primary))
+        XCTAssertFalse(EControlPlacement.navigation.usesGlass(for: .secondary))
+        XCTAssertFalse(EControlPlacement.floating.usesGlass(for: .plain))
+    }
+
+    func testStandardGeometryUsesPointsAndAdaptiveInsets() {
+        let theme = EControlTheme.standard
+        XCTAssertEqual(theme.borderWidth, 1)
+        XCTAssertNotEqual(theme.colors.border, theme.colors.separator)
+        XCTAssertEqual(theme.spacing.pageInset(horizontalSizeClass: .compact), 16)
+        XCTAssertEqual(theme.spacing.pageInset(horizontalSizeClass: .regular), 24)
+        XCTAssertEqual(theme.size.iconHit, 44)
+        XCTAssertEqual(theme.size.field, 44)
+    }
+
+    func testBrandOverrideCannotChangeDangerAndBodyRoles() {
+        let standard = EControlTheme.standard
+        let custom = EControlTheme(accent: EAccentColors(
+            light: .purple, onLight: .white, dark: .cyan, onDark: .black,
+            highContrastLight: .black, onHighContrastLight: .white,
+            highContrastDark: .white, onHighContrastDark: .black
+        ))
+        XCTAssertEqual(standard.colors.danger, custom.colors.danger)
+        XCTAssertEqual(standard.colors.primary, custom.colors.primary)
+        XCTAssertEqual(custom.accentPair(scheme: .dark, contrast: .increased).accent, .white)
+        XCTAssertEqual(custom.accentPair(scheme: .light, contrast: .standard).accent, .purple)
+    }
+
+    func testMenuItemUsesDangerBeforeWarningAndInheritsTintByDefault() {
+        let theme = EControlTheme.standard
+        let danger = EMenuItem(Text("Delete"), systemImage: "trash", role: .destructive, tone: .warning) {}
+        let warning = EMenuItem(Text("Warn"), systemImage: "exclamationmark.triangle", tone: .warning) {}
+        let ordinary = EMenuItem(Text("Edit"), systemImage: "pencil") {}
+
+        XCTAssertEqual(danger.tint(in: theme), theme.colors.danger)
+        XCTAssertEqual(warning.tint(in: theme), theme.colors.warning)
+        XCTAssertNil(ordinary.tint(in: theme))
+    }
+
+    func testSwipeActionUsesDangerBeforeWarningAndKeepsDefaultAppearanceForOrdinaryActions() {
+        let theme = EControlTheme.standard
+        let danger = ESwipeAction(role: .destructive, tone: .warning, action: {}) { Text("Delete") }
+        let warning = ESwipeAction(tone: .warning, action: {}) { Text("Warn") }
+        let ordinary = ESwipeAction(action: {}) { Text("Edit") }
+
+        XCTAssertEqual(danger.tint(in: theme), theme.colors.danger)
+        XCTAssertEqual(warning.tint(in: theme), theme.colors.warning)
+        XCTAssertNil(ordinary.tint(in: theme))
+    }
+
+    func testKeyboardRequestRequiresKeyWindowAndDismissesOnlyItsInput() throws {
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let previous = scene.windows.first { $0.isKeyWindow }
+        let window = UIWindow(windowScene: scene)
+        let controller = UIViewController()
+        let field = UITextField(frame: CGRect(x: 0, y: 100, width: 180, height: 44))
+        XCTAssertFalse(EKeyboard.request(for: field))
+
+        window.rootViewController = controller
+        controller.view.addSubview(field)
+        window.makeKeyAndVisible()
+        defer {
+            window.isHidden = true
+            previous?.makeKey()
+        }
+        XCTAssertTrue(EKeyboard.request(for: field))
+        XCTAssertTrue(EKeyboard.request(for: field))
+        XCTAssertFalse(EKeyboard.dismiss(for: UITextField()))
+        XCTAssertTrue(field.isFirstResponder)
+        XCTAssertTrue(EKeyboard.dismiss(for: field))
+        XCTAssertFalse(field.isFirstResponder)
+    }
+
+    func testStandaloneIconActionsStaySquare() {
+        func check<V: View>(_ view: V) {
+            let size = UIHostingController(rootView: view)
+                .sizeThatFits(in: CGSize(width: 320, height: 200))
+            XCTAssertEqual(size.width, size.height, accuracy: 1)
+            XCTAssertGreaterThanOrEqual(size.height, 44)
+        }
+        for placement in [EControlPlacement.automatic, .floating] {
+            for symbol in ["star", "star.fill", "arrow.up.arrow.down"] {
+                check(EButton("Favorite", systemImage: symbol, iconOnly: true) {}.eControlPlacement(placement))
+            }
+            check(EMenu("Options", systemImage: "ellipsis") { Button("Reset") {} }.eControlPlacement(placement))
+        }
+    }
+
+    func testMixedActionsFollowThemeHeightAndKeepMinimumTouchSize() {
+        func measure<V: View>(_ view: V, theme: EControlTheme) -> CGSize {
+            UIHostingController(rootView: view.eControlTheme(theme))
+                .sizeThatFits(in: CGSize(width: 320, height: 200))
+        }
+        func sizes(_ theme: EControlTheme) -> [CGSize] {
+            [
+                measure(EButton("Add", systemImage: "plus", iconOnly: true) {}, theme: theme),
+                measure(EMenu("Options", systemImage: "ellipsis") { Button("Reset") {} }, theme: theme),
+                measure(EButton("Save", systemImage: "checkmark") {}, theme: theme)
+            ]
+        }
+        let standard = sizes(.standard)
+        var custom = EControlTheme.standard
+        custom.size.action = 60
+        let large = sizes(custom)
+        for index in standard.indices {
+            XCTAssertEqual(standard[index].height, standard[0].height, accuracy: 1)
+            XCTAssertEqual(large[index].height - standard[index].height, 16, accuracy: 1)
+        }
+        custom.size.action = 24
+        custom.size.iconHit = 24
+        for size in sizes(custom) {
+            XCTAssertGreaterThanOrEqual(size.height, 44)
+            XCTAssertGreaterThanOrEqual(size.width, 44)
+        }
+    }
+
+    func testMenuPickerUsesTextMenuTriggerWithOptionalSelection() {
+        func size(_ view: some View) -> CGSize {
+            UIHostingController(rootView: view.fixedSize())
+                .sizeThatFits(in: CGSize(width: 320, height: 200))
+        }
+        let menu = EMenu { Button("Other") {} } label: { Text(verbatim: "Default") }
+        let picker = EPicker(selection: .constant(nil as Int?)) {
+            Text(verbatim: "Default").tag(nil as Int?)
+            Text(verbatim: "Long unselected option").tag(1 as Int?)
+        } label: { Text("Language") }
+        let expected = size(menu)
+        XCTAssertGreaterThan(expected.width, size(Text(verbatim: "Default")).width)
+        XCTAssertEqual(size(picker.labelsHidden()).width, expected.width, accuracy: 1)
+    }
+
+    func testCustomMenuUsesSharedActionHeight() {
+        func measure(_ theme: EControlTheme) -> CGSize {
+            let menu = EMenu { Button("Open", action: {}) } label: { Text("Options") }
+            return UIHostingController(rootView: menu.eControlTheme(theme))
+                .sizeThatFits(in: CGSize(width: 320, height: 200))
+        }
+
+        var larger = EControlTheme.standard
+        larger.size.action = 64
+        XCTAssertEqual(measure(.standard).height, 44, accuracy: 1)
+        XCTAssertEqual(measure(larger).height, 64, accuracy: 1)
+    }
+
+    func testFloatingActionsKeepMinimumTouchTargets() {
+        let group = EActionGroup {
+            EButton("Settings", systemImage: "gearshape", iconOnly: true) {}
+            EButton("Save", emphasis: .primary) {}
+        }
+        .eControlPlacement(.floating)
+        let size = UIHostingController(rootView: group)
+            .sizeThatFits(in: CGSize(width: 320, height: 200))
+        XCTAssertGreaterThanOrEqual(size.height, 88)
+        XCTAssertGreaterThanOrEqual(size.width, 44)
+    }
+
+    func testSymbolsShareSquareSlotsAndButtonGeometry() throws {
+        let proposal = CGSize(width: 320, height: 200)
+        let theme = EControlTheme.standard
+        var firstButton: CGSize?
+        for symbol in ["pencil", "trash", "info.circle", "plus", "xmark"] {
+            let icon = EIcon(systemName: symbol).eControlTheme(theme).dynamicTypeSize(.large)
+            let slot = UIHostingController(rootView: icon).sizeThatFits(in: proposal)
+            XCTAssertEqual(slot.width, theme.size.iconGlyph, accuracy: 0.5, symbol)
+            XCTAssertEqual(slot.height, slot.width, accuracy: 0.5, symbol)
+            let renderer = ImageRenderer(content: icon.padding(4))
+            renderer.scale = 2
+            let image = try XCTUnwrap(renderer.cgImage)
+            let mask = try XCTUnwrap(CGContext(data: nil, width: image.width, height: image.height,
+                                               bitsPerComponent: 8, bytesPerRow: image.width * 4,
+                                               space: CGColorSpaceCreateDeviceRGB(),
+                                               bitmapInfo: CGBitmapInfo.byteOrder32Big.rawValue | CGImageAlphaInfo.premultipliedLast.rawValue))
+            mask.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
+            let alpha = try XCTUnwrap(mask.data).assumingMemoryBound(to: UInt8.self)
+            var ink = CGRect.null
+            for y in 0..<image.height {
+                for x in 0..<image.width where alpha[y * mask.bytesPerRow + 4 * x + 3] > 32 {
+                    ink = ink.union(CGRect(x: x, y: y, width: 1, height: 1))
+                }
+            }
+            XCTAssertFalse(ink.isNull, symbol)
+            XCTAssertEqual(max(ink.width, ink.height) / renderer.scale, slot.width, accuracy: 1, symbol)
+            let button = EButton("Action", systemImage: symbol, iconOnly: true) {}.eControlTheme(theme)
+            let size = UIHostingController(rootView: button).sizeThatFits(in: proposal)
+            if let firstButton { XCTAssertEqual(size, firstButton, symbol) }
+            else { firstButton = size }
+        }
+    }
+
+    func testSystemIconFollowsThemeAndDynamicType() {
+        func height(_ theme: EControlTheme, _ typeSize: DynamicTypeSize) -> CGFloat {
+            let icon = EIcon(systemName: "circle.fill").eControlTheme(theme).dynamicTypeSize(typeSize)
+            return UIHostingController(rootView: icon).sizeThatFits(in: CGSize(width: 200, height: 200)).height
+        }
+        var custom = EControlTheme.standard
+        custom.size.iconGlyph *= 1.5
+        XCTAssertGreaterThan(height(custom, .large), height(.standard, .large))
+        XCTAssertGreaterThan(height(custom, .accessibility3), height(custom, .large))
+    }
+
+    func testTouchTokensKeepClearButtonFieldsAndRowsUsable() {
+        var theme = EControlTheme.standard
+        theme.size.iconHit = 12
+        theme.size.action = 24
+        theme.size.field = 20
+        theme.size.search = 16
+        theme.size.row = 8
+        theme.size.toolbarAction = 22
+        XCTAssertEqual([theme.size.iconHit, theme.size.action, theme.size.field, theme.size.search,
+                        theme.size.row, theme.size.toolbarAction], Array(repeating: 44, count: 6))
+        let field = ETextField(Text("Search"), text: .constant("query"), type: .search, clearTitle: Text("Clear"))
+        XCTAssertGreaterThanOrEqual(UIHostingController(rootView: field.eControlTheme(theme))
+            .sizeThatFits(in: CGSize(width: 180, height: 200)).height, 44)
+    }
+
+    func testBusySystemImageButtonKeepsItsSize() {
+        func measure(isBusy: Bool) -> CGSize {
+            let button = EButton("Refresh", systemImage: "arrow.clockwise", isBusy: isBusy) {}
+            return UIHostingController(rootView: button)
+                .sizeThatFits(in: CGSize(width: 320, height: 200))
+        }
+
+        let idle = measure(isBusy: false)
+        let busy = measure(isBusy: true)
+        XCTAssertEqual(busy.width, idle.width, accuracy: 0.5)
+        XCTAssertEqual(busy.height, idle.height, accuracy: 0.5)
+    }
+
+    func testAsyncActionsCompileBesideSyncOverloads() {
+        // 同名重载不能让既有同步调用产生歧义，异步闭包也不需要显式标注。
+        _ = EButton("Save") {}
+        _ = EButton("Refresh") { await Task.yield() }
+        _ = EButton("Refresh", systemImage: "arrow.clockwise") { await Task.yield() }
+        _ = EButton(emphasis: .primary, action: { await Task.yield() }) { Text("Sync") }
+        _ = EButton("Refresh", systemImage: "arrow.clockwise", iconOnly: true) {}
+        _ = EButton("Refresh", systemImage: "arrow.clockwise", iconOnly: true) { await Task.yield() }
+        _ = EButton(Text("Refresh"), iconOnly: true, action: { await Task.yield() }) {
+            Image(systemName: "arrow.clockwise")
+        }
+    }
+
+    func testFeedbackCenterOnlyShowsConfiguredContacts() {
+        let size = CGSize(width: 320, height: 200)
+        let empty = EFeedbackCenter(contacts: []) { Text("Contact us") }
+        XCTAssertEqual(UIHostingController(rootView: empty).sizeThatFits(in: size).height, 0)
+        let contacts: [EFeedbackContact] = [
+            .email("help@example.com"), .discord(URL(string: "https://discord.com")!),
+            .qqGroup("123456789"), .wechat("AppSupport")
+        ]
+        let standard = EFeedbackCenter(contacts: contacts)
+        let custom = EFeedbackCenter(contacts: contacts) { Text("Contact us") }
+        XCTAssertGreaterThan(UIHostingController(rootView: standard).sizeThatFits(in: size).height, 0)
+        XCTAssertGreaterThan(UIHostingController(rootView: custom).sizeThatFits(in: size).height, 0)
+    }
+
+    func testPasteboardCopyAndSystemActionsBuild() {
+        // 读取 string 会触发系统“允许粘贴”提示；只用不弹窗的 hasStrings 确认写入。
+        EPasteboard.copy("192.168.1.2")
+        XCTAssertTrue(UIPasteboard.general.hasStrings)
+
+        let file = ESharedFile(fileName: "logs.txt") { Data("log".utf8) }
+        let size = CGSize(width: 320, height: 200)
+        XCTAssertGreaterThan(UIHostingController(rootView: EShareButton("Share", url: URL(string: "https://example.com")!))
+            .sizeThatFits(in: size).height, 0)
+        XCTAssertGreaterThan(UIHostingController(rootView: EShareButton("Share logs", file: file, emphasis: .primary))
+            .sizeThatFits(in: size).height, 0)
+        XCTAssertGreaterThan(UIHostingController(rootView: ECopyButton("value", title: "Copy", confirmation: "Copied"))
+            .sizeThatFits(in: size).height, 0)
+    }
+
+    func testBusyIconPreservesGeometry() {
+        func size<V: View>(_ view: V) -> CGSize {
+            UIHostingController(rootView: view)
+                .sizeThatFits(in: CGSize(width: 320, height: 200))
+        }
+        let normal = EButton("Add", systemImage: "plus", iconOnly: true) {}
+        let busy = EButton("Add", systemImage: "plus", iconOnly: true, isBusy: true) {}
+        XCTAssertEqual(size(normal), size(busy))
+    }
+
+    func testToastIsCompactAndGrowsWithoutClippingForAccessibility() {
+        let toast = EToastCenter()
+        toast.show("Copied")
+        let proposal = CGSize(width: 343, height: 500)
+        let short = UIHostingController(rootView: EToast(toast)).sizeThatFits(in: proposal)
+        XCTAssertGreaterThan(short.height, 0)
+        XCTAssertLessThan(short.width, 180)
+        XCTAssertLessThan(short.height, 60)
+        let solid = UIHostingController(rootView: EToast(toast).eControlPlacement(.content))
+            .sizeThatFits(in: proposal)
+        XCTAssertEqual(solid, short)
+        toast.show(verbatim: String(repeating: "Long feedback. ", count: 4), tone: .error, systemImage: "wifi.slash")
+        let long = UIHostingController(rootView: EToast(toast)).sizeThatFits(in: proposal)
+        let large = UIHostingController(rootView: EToast(toast).environment(\.dynamicTypeSize, .accessibility3))
+            .sizeThatFits(in: proposal)
+        XCTAssertGreaterThan(long.height, short.height)
+        XCTAssertGreaterThan(large.height, long.height)
+        XCTAssertLessThanOrEqual(large.width, proposal.width + 1)
+    }
+
+    func testLongFormFitsRequiredWidthsAndGrowsForAccessibility() {
+        for width in [375.0, 393.0, 430.0] {
+            let normal = measuredForm(width: width, typeSize: .large)
+            let accessible = measuredForm(width: width, typeSize: .accessibility3)
+            XCTAssertLessThanOrEqual(normal.width, width + 1)
+            XCTAssertLessThanOrEqual(accessible.width, width + 1)
+            XCTAssertGreaterThan(accessible.height, normal.height)
+        }
+    }
+
+    func testVerticalTextFieldGrowsForMultilineContent() {
+        let value = Binding.constant("First line\nSecond line\nThird line")
+        let proposal = CGSize(width: 220, height: 500)
+        let single = UIHostingController(rootView: ETextField(Text("Command"), text: value))
+            .sizeThatFits(in: proposal)
+        let multiple = UIHostingController(rootView: ETextField(Text("Command"), text: value, axis: .vertical)
+            .lineLimit(1...4))
+            .sizeThatFits(in: proposal)
+        XCTAssertGreaterThan(multiple.height, single.height)
+    }
+
+    private func measuredForm(width: CGFloat, typeSize: DynamicTypeSize) -> CGSize {
+        let view = VStack {
+            EField(Text("A long field title that must remain readable"), error: Text("A long validation error remains readable and does not discard the current value.")) {
+                ETextField(Text("Title"), text: .constant("  original text  "), isInvalid: true)
+            }
+            ESettingsRow(Text("Preference"), detail: Text("A long explanation that grows with the preferred text size"), isOn: .constant(true))
+        }
+        .environment(\.dynamicTypeSize, typeSize)
+        let host = UIHostingController(rootView: view)
+        return host.sizeThatFits(in: CGSize(width: width, height: .greatestFiniteMagnitude))
+    }
+}
+
+#endif

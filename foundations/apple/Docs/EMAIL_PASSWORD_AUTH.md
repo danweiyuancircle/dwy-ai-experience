@@ -1,13 +1,12 @@
 # 邮箱密码认证组件
 
-SwiftPM 产品：`ESharedCore`、`EIOSUI`。iOS 与 macOS 共用邮箱表单、Google 官方控件与 Apple 登录入口；宿主提供同一账号仓储的业务动作。
+SwiftPM 产品：`ESharedKit`、`EIosKit`。iOS 与 macOS 共用邮箱表单、Google 官方控件与 Apple 登录入口；宿主提供同一账号仓储的业务动作。
 
 ## 宿主接入
 
 ```swift
 import SwiftUI
-import ESharedCore
-import EIOSUI
+import EIosKit
 
 @MainActor
 struct SignInScreen: View {
@@ -52,7 +51,7 @@ func makeAuthSession(baseURL: URL, namespace: String) throws -> EAuthSessionStor
 
 邮箱统一去除首尾空白并转小写，不修改 Gmail 点号或 `+tag`。新密码至少15个 Unicode 标量、最多72个 UTF-8 字节；密码不去空格、不截断。登录只要求非空且不超过72字节，以便兼容已有凭据。前后端均校验。
 
-`AuthRegistrationError.installationError` 区分“注册失败”与“注册已完成、凭据安装失败”。调用 ESharedCore 自建 UI 的宿主同样需要处理这个分支。
+`AuthRegistrationError.installationError` 区分“注册失败”与“注册已完成、凭据安装失败”。调用 ESharedKit 自建 UI 的宿主同样需要处理这个分支。
 
 ## 服务端与长期登录
 

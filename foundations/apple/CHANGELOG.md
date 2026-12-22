@@ -6,7 +6,9 @@ Apple App Kit（统一公开仓库中的 Apple 产品）版本记录。
 当前远程：https://github.com/danweiyuancircle/dwy-ai-experience.git
 发版 = 改本文件 + 打 **同号 git tag**（首个完整私有发布版本 `0.4.1`）。
 
-## 版本规则（0.x）
+## 版本规则
+
+自 1.0.0 起按 SemVer 发布，破坏性变更升主版本，兼容新增功能升次版本，兼容修复升补丁版本。以下保留 0.x 的历史规则。
 
 | 升 | 含义 | 已上线 App |
 |----|------|------------|
@@ -24,6 +26,22 @@ Apple App Kit（统一公开仓库中的 Apple 产品）版本记录。
 当前工作区目录为 `foundations/apple/`；下面历史版本中的旧目录与迁移事件保留发布时原文，不将历史 `ios/` 目标改写为新目录。
 
 ---
+
+## 1.0.0 - 2026-12-22
+
+平台工具和 UI 合并为单一平台入口。两端各自维护设计、交互、动效和无障碍，ESharedKit 只提供逻辑。迁移清单见 `foundations/apple/Docs/MIGRATION.md`。
+
+### 兼容性
+
+- 破坏性变更。将 ESharedCore 替换为 ESharedKit，EIOSCore 和 EIOSUI 合并为 EIosKit，EMacCore 和 EMacUI 合并为 EMacKit，移除 EDesignCore 引用。
+- 将 EIOSPermissions、EMacPermissions 改为 EPermissions，EMacGlobalHotkey 改为 EGlobalHotkey。旧名称不提供别名。
+- iOS 隐私权限继续逐项链接，ESync 和 ESocialSignInGoogle 保持可选。最低系统仍为 iOS 26 和 macOS 26（Apple Silicon）。
+- 更新产品依赖、导入、类型名和版本锁后再升级。尚未迁移的应用可留在 0.45.0。
+
+Skill 同步检查：已更新 `tools/dwy-cli/templates/ai-tools/skills/Apple/dwy-apple-appkit/SKILL.md` 和 `tools/dwy-cli/templates/ai-tools/skills/Apple/dwy-apple-appkit/references/ui.md`，说明三个主入口、权限扩展与平台边界。
+Skill 同步检查：已更新 `tools/dwy-cli/templates/ai-tools/skills/Apple/dwy-ios/SKILL.md` 和 `tools/dwy-cli/templates/ai-tools/skills/Apple/dwy-macos/SKILL.md` 及各端设计参考，分别使用 EIosKit 和 EMacKit。
+Skill 同步检查：已更新 `tools/dwy-cli/templates/ai-tools/skills/Apple/dwy-apple-architecture/references/layering.md`，明确共享逻辑与平台 UI 的依赖方向。
+Skill 同步检查：dwy-swift 无需更新，Swift 语言、并发规则和工具链要求未变，指南未引用被移除的产品或类型。
 
 ## 0.45.0 - 2026-12-22
 

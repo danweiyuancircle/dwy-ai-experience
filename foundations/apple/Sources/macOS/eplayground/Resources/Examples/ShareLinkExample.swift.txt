@@ -1,0 +1,22 @@
+#if os(macOS)
+import SwiftUI
+import EMacKit
+
+/// 系统分享菜单：链接直接分享，文件在用户选择目标后才生成。
+struct ShareLinkExample: View {
+    var bundle: Bundle = .main
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            EShareLink(resource("Share link"), url: URL(string: "https://www.apple.com")!)
+            EShareLink(resource("Share log"), file: ESharedFile(fileName: "playground-log.txt") {
+                Data("Generated when a share target is chosen.\n".utf8)
+            }, emphasis: .primary)
+        }
+    }
+
+    private func resource(_ value: String.LocalizationValue) -> LocalizedStringResource {
+        LocalizedStringResource(value, bundle: .atURL(bundle.bundleURL))
+    }
+}
+#endif

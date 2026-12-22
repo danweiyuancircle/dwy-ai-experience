@@ -1,6 +1,6 @@
 # iOS 基础组件展示
 
-最低 iOS 26。应用仅消费 `EIOSUI` 公开产品，不依赖 ADBox 或 Mac UI。
+最低 iOS 26。应用仅消费 `EIosKit` 公开产品，不依赖 ADBox 或 Mac UI。
 
 在仓库根运行：
 
@@ -9,7 +9,7 @@ DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodegen generate --spe
 DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodebuild -project foundations/apple/Examples/IOSControls/IOSControls.xcodeproj -scheme IOSControls -destination 'platform=iOS Simulator,name=YOUR_EXISTING_SIMULATOR' test
 ```
 
-将 `YOUR_EXISTING_SIMULATOR` 替换为已有 iOS 26 或更新版本模拟器名称。`IOSControlsTests` 包含 `foundations/apple/Tests/EIOSUITests`；macOS 的 `swift test` 不代表这些 UIKit 测试已执行。
+将 `YOUR_EXISTING_SIMULATOR` 替换为已有 iOS 26 或更新版本模拟器名称。`IOSControlsTests` 包含 `foundations/apple/Tests/EIosKitTests`；macOS 的 `swift test` 不代表这些 UIKit 测试已执行。
 
 展示包含主题、按钮所有层级/角色/忙碌/禁用、菜单、Optional 单选、禁用与动态候选、分段、开关、普通/密码/搜索输入、字段错误、表单动作区、卡片、设置行、标签值、内容状态、状态 badge、无按钮轻提示、定量/不定量进度及取消阶段。数据均保存在展示视图的内存状态中，不调用业务服务。更改系统语言可查看中英文资源。
 
@@ -38,4 +38,4 @@ DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodegen generate --spe
 DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodebuild -project foundations/apple/Examples/IOSControls/IOSControls.xcodeproj -scheme IOSPlayground -destination 'platform=iOS Simulator,name=YOUR_EXISTING_SIMULATOR' build
 ```
 
-或在 Xcode 打开 `foundations/apple/Examples/IOSControls/IOSControls.xcodeproj`，选择 `IOSPlayground` scheme 运行。iPhone 为单栏导航，iPad 宽屏为双栏。目录、文档、搜索逻辑的测试在 macOS 执行 `swift test --filter EIOSPlaygroundTests`；视图渲染、复制与自适应布局需在模拟器或真机人工确认。详见 `foundations/apple/Sources/iOS/eios-playground/README.md`。
+或在 Xcode 打开 `foundations/apple/Examples/IOSControls/IOSControls.xcodeproj`，选择 `IOSPlayground` scheme 运行。iPhone 为单栏导航，iPad 宽屏为双栏。目录、文档、搜索逻辑的测试在 macOS 执行 `swift test --filter EIOSPlaygroundTests`；视图渲染、复制与自适应布局需在模拟器或真机人工确认。详见 `foundations/apple/Sources/iOS/eplayground/README.md`。

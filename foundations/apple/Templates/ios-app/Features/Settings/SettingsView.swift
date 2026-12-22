@@ -1,6 +1,6 @@
 import SwiftUI
 import StoreKit
-import EIOSUI
+import EIosKit
 import BizFoundation
 
 // MARK: - ② Features / Settings

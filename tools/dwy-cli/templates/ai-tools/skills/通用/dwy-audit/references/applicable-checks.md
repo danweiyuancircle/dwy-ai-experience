@@ -15,7 +15,7 @@
 按目标核对依赖声明、实际解析版本、导入、初始化和调用链。包含 workspace、本地和 editable 依赖。发现已接入的自有库，必须逐包读取并执行匹配的 Skill 和接入规范。仅在锁文件中间接出现不能证明业务已接入。缺少 Skill 时核对该版本的公开接口、源码和文档，列出无法验证的部分。
 
 - Vue 按 `dwy-vue-appkit` 检查。已接入 EUI 时，文字、按钮、输入、表单、表格、弹窗等已有组件必须直接使用，检查原生标签、自绘样式和项目封装。分别核对 EKit 工具与请求、EAdmin 后台和 EAuth 认证的接入与配置。
-- Apple 按 `dwy-apple-appkit` 检查。macOS 核对 EMacUI，iOS 核对 EIOSUI。追踪原生控件和自定义 View，检查已接入产品提供的权限、日志、缓存、同步、认证和购买能力。
+- Apple 按 `dwy-apple-appkit` 检查。macOS 核对 EMacKit，iOS 核对 EIosKit。追踪原生控件和自定义 View，检查已接入产品提供的权限、日志、缓存、同步、认证和购买能力。
 - Python 按 `dwy-python-appkit` 检查。按服务和任务进程的解释器、实际导入路径及版本，核对 `dwyeapi` 的响应、数据库和任务，以及独立认证、支付、通知、Webhook、设备指纹等包。检查路由、中间件、服务和后台任务是否绕过公开入口。
 - Go 按 `dwy-go-appkit` 检查。按项目 `go.mod` 与实际解析版本，核对 `foundations/backend-go`（`eapi/*`）配置、日志、错误、响应信封、分页、GORM 数据库、Redis 缓存、JWT/bcrypt 与 Gin 中间件装配，检查 Handler、中间件与服务是否绕过公开入口。
 - Flutter 按 `dwy-flutter-appkit` 检查 `dwy_design` 组件及已接入的图片、网络、日志、存储和数据库能力。

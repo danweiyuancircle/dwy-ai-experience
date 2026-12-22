@@ -1,6 +1,6 @@
 # macOS 共享页面组合
 
-页面使用 `EMacUI` 的通用 UI 入口。基础库内部可使用系统原生控件，系统版本适配、通用字号、间距、圆角与交互外观集中在基础库完成。
+页面使用 `EMacKit` 的通用 UI 入口。基础库内部可使用系统原生控件，系统版本适配、通用字号、间距、圆角与交互外观集中在基础库完成。
 
 在设置页用 `EBusinessSettingsGroup` 包住同组设置行，整组沿用系统 `GroupBox` 的圆角和背景。原生分组表单用 `EForm(style: .grouped)` 配合 `Section`。普通表单为系统焦点环保留滚动边距。macOS 将 `ETextField` 改名为 `EInputView`。原 `type: .search` 改用 `ESearchField`，导航搜索使用 `.searchable`，筛选逻辑由宿主管理。明文与密码有内容时显示清空按钮，传 `showsClearButton: false` 隐藏。
 
@@ -39,7 +39,7 @@
 
 ```swift
 import SwiftUI
-import EMacUI
+import EMacKit
 
 struct SharedSettingsExample: View {
     @State private var enabled = true
@@ -60,6 +60,6 @@ struct SharedSettingsExample: View {
 
 编辑弹层使用现有 `EForm` 的 content/actions 槽，不自行重复滚动与固定动作区。文案使用 `Text` 或 `LocalizedStringResource` 显式传入，基础库不引用应用本地化 key、资源、单例或业务模型。
 
-组件回归见 `foundations/apple/Tests/EMacUITests/MacRecoveredCompositionTests.swift`。本轮改动仍需随共享库版本发布后更新消费方锁文件；本地 workspace 联调不是远程发布证明。
+组件回归见 `foundations/apple/Tests/EMacKitTests/MacRecoveredCompositionTests.swift`。本轮改动仍需随共享库版本发布后更新消费方锁文件；本地 workspace 联调不是远程发布证明。
 
-可操作的组合示例为 `foundations/apple/Sources/macOS/emac-playground/ERecoveredCompositionsPreview.swift`，公开入口 `ERecoveredCompositionsPreview()`。演示支持中英文、局部表单状态及排序，不写业务偏好。根目录的 Playground catalog 统一负责展示入口。
+可操作的组合示例为 `foundations/apple/Sources/macOS/eplayground/ERecoveredCompositionsPreview.swift`，公开入口 `ERecoveredCompositionsPreview()`。演示支持中英文、局部表单状态及排序，不写业务偏好。根目录的 Playground catalog 统一负责展示入口。

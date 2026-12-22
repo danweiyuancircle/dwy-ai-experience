@@ -4,7 +4,7 @@ options:
     iOS: "26.0"
 packages:
   AppleAppKit:
-    path: ../../..
+    path: ../../../..
 targets:
   MotionGallery:
     type: application
@@ -13,7 +13,7 @@ targets:
       - path: MotionGalleryApp.swift
     dependencies:
       - package: AppleAppKit
-        product: EIOSUI
+        product: EIosKit
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.dwy.motion-gallery

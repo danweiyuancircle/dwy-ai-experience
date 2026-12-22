@@ -1,5 +1,5 @@
 import SwiftUI
-import EMacUI
+import EMacKit
 import StoreKit
 
 // MARK: - ① App 层 · 根路由
@@ -14,7 +14,7 @@ struct RootView: View {
     @State private var openPaywallAfterSettings = false
     @State private var shortcuts = Result {
         try EBusinessShortcutStore(actions: [
-            BusinessShortcutAction(id: "openSettings", title: loc("settings_title"))
+            EBusinessShortcutAction(id: "openSettings", title: loc("settings_title"))
         ], storageKey: "settings.shortcuts")
     }
 

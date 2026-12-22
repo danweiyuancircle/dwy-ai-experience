@@ -2,7 +2,7 @@
 import AppKit
 import SwiftUI
 import XCTest
-import EMacUI
+import EMacKit
 @testable import EMacPlayground
 
 final class ECapabilityPreviewTests: XCTestCase {

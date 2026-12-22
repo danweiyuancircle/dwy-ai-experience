@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 import EMacPlayground
-import EMacUI
+import EMacKit
 
 /// 主窗口与系统菜单栏共用偏好；设置始终附着在同一个目录窗口。
 @main
@@ -40,7 +40,7 @@ struct MacControlsGallery: App {
                     },
                     EBusinessSettingsSection(id: "about", title: Text("About", bundle: .module), systemImage: "info.circle") {
                         EBusinessSettingsGroup {
-                            ESettingsRow(Text("Component library", bundle: .module), value: Text(verbatim: "EMacUI"))
+                            ESettingsRow(Text("Component library", bundle: .module), value: Text(verbatim: "EMacKit"))
                         }
                     }
                 ], onClose: { showsSettings = false })
@@ -66,7 +66,7 @@ struct MacControlsGallery: App {
             EGalleryStatusMenu(preferences: preferences, openGallery: presentGallery)
                 .eBusinessPreferences(preferences)
         } label: {
-            Label("EMacUI Playground", systemImage: "square.grid.2x2")
+            Label("EMacKit Playground", systemImage: "square.grid.2x2")
         }
     }
 
@@ -89,7 +89,7 @@ private struct EGalleryStatusMenu: View {
             .settings(title: localized("Settings")) { openGallery(true) },
             .quit(title: localized("Quit Playground"))
         ]) {
-            Text(verbatim: "EMacUI Playground")
+            Text(verbatim: "EMacKit Playground")
                 .font(theme.typography.sectionTitle).padding(theme.spacing.group)
         } content: {
             VStack(spacing: theme.spacing.inline) {

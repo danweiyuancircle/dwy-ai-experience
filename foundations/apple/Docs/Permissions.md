@@ -4,30 +4,29 @@
 
 ## 选择产品
 
-- `ESharedCore`：PermissionState、EPermissionClient、ELocalNetworkAccess、EFileAccessScope、EPermissionAttributions。
-- `EIOSCore`：iOS 配置检查和应用设置跳转，不隐式链接所有权限框架。
+- `ESharedKit`：PermissionState、EPermissionClient、ELocalNetworkAccess、EFileAccessScope、EPermissionAttributions。
+- `EIosKit`：iOS 配置检查和应用设置跳转，不隐式链接所有权限框架。
 - 按需选择 `EIOSPermissionCamera`、`EIOSPermissionPhotoLibrary`、`EIOSPermissionMicrophone`、`EIOSPermissionContacts`、`EIOSPermissionSpeech`、`EIOSPermissionMotion`、`EIOSPermissionMediaLibrary`、`EIOSPermissionBluetooth`、`EIOSPermissionTracking`、`EIOSPermissionSiri`。
-- 通知权限内置于 `EIOSCore`（无需额外框架用途说明）。独立范围接口：`EIOSPermissionCalendar`、`EIOSPermissionReminders`、`EIOSPermissionLocation`、`EIOSPermissionHealth`、`EIOSPermissionFaceID`。
-- `EMacCore`：EMacPermissions 的状态、原生申请与 PermissionFlow 设置引导。
-- `EMacUI / EIOSUI`：EPermissionExplanation；复用两端 DesignKit，基础请求逻辑不依赖它。
+- 通知权限内置于 `EIosKit`（无需额外框架用途说明）。独立范围接口：`EIOSPermissionCalendar`、`EIOSPermissionReminders`、`EIOSPermissionLocation`、`EIOSPermissionHealth`、`EIOSPermissionFaceID`。
+- `EMacKit`：EPermissions 的状态、原生申请与 PermissionFlow 设置引导。
+- `EMacKit / EIosKit`：各自提供 EPermissionExplanation，基础请求逻辑不依赖界面。
 
-例如相机产品在 Xcode 中只选 EIOSPermissionCamera、EIOSCore、ESharedCore；应用使用的每个 SwiftPM product 都须在宿主 target 明确依赖。不要直接依赖第三方内部 target。
+例如相机产品在 Xcode 中只选 EIOSPermissionCamera 和 EIosKit；应用使用的每个 SwiftPM product 都须在宿主 target 明确依赖。不要直接依赖第三方内部 target。
 
 ## iOS 请求与恢复
 
 ```swift
-import ESharedCore
-import EIOSCore
+import EIosKit
 import EIOSPermissionCamera
 
 @MainActor
 func enableCamera() async throws -> PermissionState {
-    try await EIOSPermissions.camera.request()
+    try await EPermissions.camera.request()
 }
 
 @MainActor
 func openPermissionSettings() async -> Bool {
-    await EIOSPermissions.openSettings()
+    await EPermissions.openSettings()
 }
 ```
 
@@ -61,17 +60,16 @@ func openPermissionSettings() async -> Bool {
 ## macOS
 
 ```swift
-import ESharedCore
-import EMacCore
+import EMacKit
 
 @MainActor
 func enableMicrophone() async throws -> PermissionState {
-    let permissions = EMacPermissions()
+    let permissions = EPermissions()
     return try await permissions.request(.microphone)
 }
 ```
 
-EMacPermissions 由窗口或页面持有，打开引导用 openSettings(for:guidance:)，消失时调用 closeGuide()；localeIdentifier 随应用语言传入。
+EPermissions 由窗口或页面持有，打开引导用 openSettings(for:guidance:)，消失时调用 closeGuide()；localeIdentifier 随应用语言传入。
 
 - camera、microphone、calendars、reminders 使用原生申请并保留受限/只写状态；用途 key 与上表对应。
 - accessibility、inputMonitoring、screenRecording、bluetooth、mediaAppleMusic 使用系统或上游状态提供者；系统无法证明的状态保留 unknown。
@@ -83,7 +81,7 @@ EMacPermissions 由窗口或页面持有，打开引导用 openSettings(for:guid
 ## 本地网络
 
 ```swift
-import ESharedCore
+import ESharedKit
 
 func probeDevice(host: String, port: Int) async -> ELocalNetworkAccess.Result {
     await ELocalNetworkAccess.probe(host: host, port: port)
@@ -98,14 +96,14 @@ probe 返回 open、closed、localNetworkDenied，仅系统明确拒绝才进入
 
 ```swift
 import Foundation
-import ESharedCore
+import ESharedKit
 
 func readSelectedFile(_ url: URL) throws -> Data {
     try EFileAccessScope().withAccess(to: url) { try Data(contentsOf: $0) }
 }
 ```
 
-选择器仍用平台原生 fileImporter 或 EMacUI 的 EFileDialog。scope 在同步/异步操作返回或抛错时释放；startAccessing 返回 false 不自动认定拒绝，因为容器 URL 可能无需 scope。真实 I/O 错误必须向用户报告。当前不存 bookmark，跨启动复用由有真实需求的宿主另行处理。
+选择器仍用平台原生 fileImporter 或 EMacKit 的 EFileDialog。scope 在同步/异步操作返回或抛错时释放；startAccessing 返回 false 不自动认定拒绝，因为容器 URL 可能无需 scope。真实 I/O 错误必须向用户报告。当前不存 bookmark，跨启动复用由有真实需求的宿主另行处理。
 
 ## 说明 UI 与许可
 

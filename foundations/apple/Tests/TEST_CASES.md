@@ -2,19 +2,19 @@
 
 ## 权限模块
 
-`ESharedCoreTests` 的 10 项测试覆盖拒绝不再申请、跨实例同范围请求合并、重复完成回调、limited/restricted/provisional/ephemeral/unknown/unsupported 保真、失败后可重试、预先取消不触发请求、等待期间取消不能返回成功、只写范围显式升级、文件 scope 异常释放与容器 URL 不需 scope，以及随包 MIT 声明。
+`ESharedKitTests` 的 10 项测试覆盖拒绝不再申请、跨实例同范围请求合并、重复完成回调、limited/restricted/provisional/ephemeral/unknown/unsupported 保真、失败后可重试、预先取消不触发请求、等待期间取消不能返回成功、只写范围显式升级、文件 scope 异常释放与容器 URL 不需 scope，以及随包 MIT 声明。
 
 `LocalNetworkAccessTests` 覆盖系统明确拒绝、首次弹框保活、握手中不被短超时结束、宽限期后拒绝、普通网络错误不误判、waiting/failed 下端口明确拒绝允许恢复、未知网络失败不触发重试、取消与无效端口。
 
-`EMacCoreTests` 的 5 项测试覆盖 FDA/本地网络无法宣称全局已授权、原生受限和只写状态保留、仅引导项不伪造申请成功、同控制器切换权限关闭旧悬浮引导、设置跳转失败关闭引导并清空当前页。打开设置被注入函数替代，不操作真实系统设置。
+`EMacSystemTests` 的 5 项测试覆盖 FDA/本地网络无法宣称全局已授权、原生受限和只写状态保留、仅引导项不伪造申请成功、同控制器切换权限关闭旧悬浮引导、设置跳转失败关闭引导并清空当前页。打开设置被注入函数替代，不操作真实系统设置。
 
-`EIOSCoreTests` 的 5 项测试在 iOS Simulator 验证按需产品可导入、范围 id 不混用、缺失用途文案先报错、生物识别拒绝空白 reason、provisional 通知可显式升级，以及 whenInUse 到 always 升级在授权不变时不永久等待。定位 manager 与文案校验注入测试实现，不实际触发授权。
+`EIosPermissionTests` 的 5 项测试在 iOS Simulator 验证按需产品可导入、范围 id 不混用、缺失用途文案先报错、生物识别拒绝空白 reason、provisional 通知可显式升级，以及 whenInUse 到 always 升级在授权不变时不永久等待。定位 manager 与文案校验注入测试实现，不实际触发授权。
 
-根目录执行 `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer swift test --filter Permission`；iOS 需在包含权限测试的 Xcode scheme 中运行 `ESharedCoreTests` 与 `EIOSCoreTests`。macOS 条件编译通过不代表 iOS 测试已运行。本机验证覆盖 macOS 测试和 iOS 26 部署目标的模拟器及设备 SDK 编译；真实系统弹框、设置跳转、VoiceOver 和签名沙盒仍需宿主验收。
+根目录执行 `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer swift test --filter Permission`；iOS 需在包含权限测试的 Xcode scheme 中运行 `ESharedKitTests` 与 `EIosPermissionTests`。macOS 条件编译通过不代表 iOS 测试已运行。本机验证覆盖 macOS 测试和 iOS 26 部署目标的模拟器及设备 SDK 编译；真实系统弹框、设置跳转、VoiceOver 和签名沙盒仍需宿主验收。
 
 ## 四层模板与架构检查
 
-Mac 模板固定消费当前版本的 `EMacUI`。设置回归覆盖标准分类顺序与开发者分类的构建条件；快捷键回归覆盖原生录制的字符转换与冲突预检；购买回归覆盖月、年、买断商品的实时可购买状态和隐藏商品的恢复。
+Mac 模板固定消费当前版本的 `EMacKit`。设置回归覆盖标准分类顺序与开发者分类的构建条件；快捷键回归覆盖原生录制的字符转换与冲突预检；购买回归覆盖月、年、买断商品的实时可购买状态和隐藏商品的恢复。
 
 从统一仓库根执行 `APPLE_TEMPLATE_TOOL_TESTS=1 python3 -B -m unittest discover -s foundations/apple/Tests -p 'test_*.py'`，包含真实 XcodeGen 和生成物架构检查；不设该环境变量时只跳过该项工具集成测试。使用现有 Python 3、Swift 和 XcodeGen；原生 CLI 负责读取工程/清单，不解析远端依赖或执行真实购买。
 
@@ -38,7 +38,8 @@ Mac 模板固定消费当前版本的 `EMacUI`。设置回归覆盖标准分类�
 | `test_core_cannot_import_ui`、`test_core_manifest_cannot_depend_on_ui` | 共享业务核心的源码 import 与 manifest UI 依赖均拒绝。 |
 | `test_project_cannot_compile_other_platform_sources`、`test_project_cannot_compile_shared_package_sources` | App sources 不编译另一端或共享包源码。 |
 | `test_app_cannot_link_other_platform_ui_product`、`test_app_cannot_reference_other_platform_package` | 平台 UI 产品和本地平台包不能跨端链接。 |
-| `test_core_manifest_cannot_depend_on_platform_core`、`test_app_cannot_link_other_platform_core_product` | 共享业务核心不能依赖 `EMacCore` / `EIOSCore`；iOS 工程不能链接 `EMacCore`（0.19.0 起）。 |
+| `test_core_manifest_cannot_depend_on_mac_kit`、`test_mac_app_cannot_link_ios_kit` | 业务核心禁止平台依赖，macOS 不能链接 EIosKit。 |
+| `test_platform_imports`、`test_core_does_not_reference_upper_layers` | 共享逻辑不引入界面框架，平台之间不交叉导入，Core 不反向引用上层。 |
 | `test_business_ui_must_be_in_app_sources` | 有业务 UI 实现时必须进入本端 sources，不能只有目录。 |
 | `test_excluded_business_ui_is_not_counted_as_compiled` | 真实 XcodeGen 排除业务组件后，检查器必须报告该文件漏编译；excludes 按 source 目录相对路径处理。 |
 | `test_source_includes_do_not_hide_missing_business_ui` | XcodeGen 只包含指定文件时，未包含的业务组件不能被误判为已编译。 |
@@ -56,7 +57,7 @@ Mac 模板固定消费当前版本的 `EMacUI`。设置回归覆盖标准分类�
 
 ## 0.19.0 合包后的平台包用例
 
-动效位于内部 `EDesignCore`，由 `EMacUITests/MotionTests.swift` 覆盖：
+动效位于内部 `EIosKit`，由 `EMacKitTests/MotionTests.swift` 覆盖：
 
 | 用例 | 边界 |
 | --- | --- |
@@ -67,10 +68,10 @@ Mac 模板固定消费当前版本的 `EMacUI`。设置回归覆盖标准分类�
 
 | 用例 | 边界 |
 | --- | --- |
-| `EMacCoreTests.SystemMacTests.testFileDialogConfigurationPreservesDirectoryAndFileRestrictions` | `EFileDialog` 保留目录与文件类型限制（从 UI 包移入 EMacCore） |
-| `EMacCoreTests.SystemMacTests.testFileDialogMultipleSelectionKeepsFileRestrictionsAndCancelsWithNoURLs` | 多选仍只允许指定类型文件，取消返回空数组 |
-| `EMacCoreTests.SystemMacTests.testPasteboardCopyReplacesPreviousTypes` | `EPasteboard.copy` 替换剪贴板旧类型 |
-| `EIOSUITests.AuthStringsTests.testLocalizedComponentCopyIsAvailableInBothLanguages` | 登录组件中英文案（含新增 “通过 Google 继续”）均可取到 |
+| `EMacSystemTests.SystemMacTests.testFileDialogConfigurationPreservesDirectoryAndFileRestrictions` | `EFileDialog` 保留目录与文件类型限制（从 UI 包移入 EMacKit） |
+| `EMacSystemTests.SystemMacTests.testFileDialogMultipleSelectionKeepsFileRestrictionsAndCancelsWithNoURLs` | 多选仍只允许指定类型文件，取消返回空数组 |
+| `EMacSystemTests.SystemMacTests.testPasteboardCopyReplacesPreviousTypes` | `EPasteboard.copy` 替换剪贴板旧类型 |
+| `EIosKitTests.AuthStringsTests.testLocalizedComponentCopyIsAvailableInBothLanguages` | 登录组件中英文案（含新增 “通过 Google 继续”）均可取到 |
 | `ESocialSignInGoogleTests.testConfigurationRejectsMissingOrForeignIdentifiers` | Client ID 为空、过长、含空白或非 Google 后缀时拒绝；反向 URL scheme 正确 |
 | `ESocialSignInGoogleTests.testProviderRequiresPresentationAnchorAndIgnoresForeignCallbacks` | 没有展示锚点时抛 `invalidConfiguration`，不唤起系统界面；外部 URL 不被当作回调处理 |
 
@@ -104,7 +105,7 @@ iOS `IOSControlTests` 覆盖 Toast 紧凑尺寸、切换实色时尺寸保持、
 
 `EStatusMenuTests` 覆盖真实菜单行的单行/双行高度、注入字号与悬停切换。`SettingsRowsTests` 同时装配带图标及省略图标的标准设置行。独立宿主手动验收入口见 `foundations/apple/Examples/MacControls/README.md`。
 
-根 `swift test` 覆盖 `EMacUITests` 与 `DesignKitMacPlaygroundTests`。前者验证主题/布局、公开字段壳与便利字段等价、原生 Combo 字号、可选焦点绑定、候选/标记文本与提交边界、Toast 原文、本地化、四种状态、自定义图标、同文案替换和旧计时器隔离，以及短提示自然收窄、长文案在限定宽度换行增高；后者验证全部 22 个可视组件目录、双语资源、复制源码与 fixture 逐字一致、检索、两种宽度与状态宿主布局、公开独立和项目入口。
+根 `swift test` 覆盖 `EMacKitTests` 与 `EMacPlaygroundTests`。前者验证主题/布局、公开字段壳与便利字段等价、原生 Combo 字号、可选焦点绑定、候选/标记文本与提交边界、Toast 原文、本地化、四种状态、自定义图标、同文案替换和旧计时器隔离，以及短提示自然收窄、长文案在限定宽度换行增高；后者验证全部 22 个可视组件目录、双语资源、复制源码与 fixture 逐字一致、检索、两种宽度与状态宿主布局、公开独立和项目入口。
 
 `MacControlHostTests` 验证 Toast 随主题正文字号增高。窗口浮层测试在 AppKit 宿主截图中测量底部间距，并核对宿主仍保持原有尺寸。
 
@@ -118,7 +119,7 @@ macOS 统一目录测试覆盖工作区、指南、各能力入口解析，能�
 
 ## macOS 业务 UI
 
-`swift test --filter EMacUITests` 覆盖设置分类和 AppKit 宿主布局、字号持久化与主题覆盖、购买待批准和取消、恢复后单次回调、过期弹框结果隔离、帮助链接与分享文件边界、日志初始化与临时文件清理、快捷键冲突与注册失败保留原设置、评分冷却和同步状态。使用 `swift run MacBusinessGallery` 预览全部接入点。
+`swift test --filter EMacKitTests` 覆盖设置分类和 AppKit 宿主布局、字号持久化与主题覆盖、购买待批准和取消、恢复后单次回调、过期弹框结果隔离、帮助链接与分享文件边界、日志初始化与临时文件清理、快捷键冲突与注册失败保留原设置、评分冷却和同步状态。使用 `swift run MacBusinessGallery` 预览全部接入点。
 
 `SupportTests.testDiagnosticShareIncludesOnlyProjectLogsAndEnvironment` 解压 ZIP，验证当前日志、轮转日志及诊断字段，排除其他日志和符号链接，检查空日志报错、原目录隔离与临时文件清理。
 
@@ -130,7 +131,7 @@ macOS 诊断分享手动验收。启动 `MacBusinessGallery`，确认通用文�
 
 `StoreKitPurchaseEntitlementTests` 检查买断、续订到期、宽限期、撤销和升级的权益判断。真实商品和账号的端到端验证由消费 App 在沙盒及目标系统完成。
 
-修改示例后运行 `python3 foundations/apple/Sources/macOS/emac-playground/Scripts/sync-examples.py --check`。测试不连接设备、不写应用偏好；离屏宿主与回调测试不能替代真实 IME、VoiceOver、下拉鼠标和屏幕边缘验收。
+修改示例后运行 `python3 foundations/apple/Sources/macOS/eplayground/Scripts/sync-examples.py --check`。测试不连接设备、不写应用偏好；离屏宿主与回调测试不能替代真实 IME、VoiceOver、下拉鼠标和屏幕边缘验收。
 
 ## 双端意见反馈
 
@@ -142,7 +143,7 @@ macOS 诊断分享手动验收。启动 `MacBusinessGallery`，确认通用文�
 
 ## 邮箱密码组件
 
-`foundations/apple/Tests/ESharedCoreTests/TEST_CASES.md` 记录HTTP和会话回归，`foundations/apple/Tests/AuthUITests/TEST_CASES.md` 记录表单状态测试。示例工程的 `foundations/apple/Examples/EmailPasswordAuth/Tests/AuthFlowUITests.swift` 验证真实模拟器首次呈现、注册/重置导航、输入错误提示，不发送真实邮件。
+`foundations/apple/Tests/ESharedKitTests/TEST_CASES.md` 记录HTTP和会话回归，`foundations/apple/Tests/ESharedKitTests/AuthFlowModelTests.swift` 记录表单状态测试。示例工程的 `foundations/apple/Examples/EmailPasswordAuth/Tests/AuthFlowUITests.swift` 验证真实模拟器首次呈现、注册/重置导航、输入错误提示，不发送真实邮件。
 
 ## Mac 页面组合回收
 
@@ -156,7 +157,7 @@ Playground 目录新增 page-header、settings-page、item-row、sidebar-item、
 
 ## iOS 原生弹框
 
-公开修饰符为 `.eAlert`，源码 `foundations/apple/Sources/Shared/edesign-core/ESystemViews.swift`。独立宿主 `foundations/apple/Examples/IOSControls/IOSControlsApp.swift` 通过公开产品导入并挂载，`--dialogs-preview` 直接展示；用例位于 `foundations/apple/Examples/IOSControls/UITests/IOSControlsUITests.swift`。
+公开修饰符为 `.eAlert`，源码 `foundations/apple/Sources/iOS/ekit/Design/ESystemViews.swift`。独立宿主 `foundations/apple/Examples/IOSControls/IOSControlsApp.swift` 通过公开产品导入并挂载，`--dialogs-preview` 直接展示；用例位于 `foundations/apple/Examples/IOSControls/UITests/IOSControlsUITests.swift`。
 
 | 用例 | 实际边界 |
 |---|---|
@@ -176,7 +177,7 @@ Playground 目录新增 page-header、settings-page、item-row、sidebar-item、
 |---|---|
 | `testUnifiedPlaygroundSearchAndResources` | 中文组件与场景检索、离线指南及示例文件完整性 |
 | `testStableIdentitiesAreUniqueAndNamespaced` | 35 个组件 id 唯一且为 `designkit.ios.*` |
-| `testCatalogCoversEveryPublicIOSVisualComponent` | 扫描 `foundations/apple/Sources/iOS/eios-ui/Design` 公开 E* `View`/`ViewModifier`，每个都有目录项，目录也无多余符号 |
+| `testCatalogCoversEveryPublicIOSVisualComponent` | 扫描 `foundations/apple/Sources/iOS/ekit/UI/Design` 公开 E* `View`/`ViewModifier`，每个都有目录项，目录也无多余符号 |
 | `testEveryComponentBelongsToExactlyOneNonEmptyCategory` | 每个组件仅属一个分类，分类非空且标题中英文完整 |
 | `testDocumentationIsBilingualAndListsCapabilities` | 中英说明非空单行，至少 3 条能力、至少 1 条约束 |
 | `testTextResolvesChineseOnlyForChineseLocales` | `zh*` 走中文，其他走英文 |
@@ -186,14 +187,14 @@ Playground 目录新增 page-header、settings-page、item-row、sidebar-item、
 | `testScenariosAlwaysStartNormalAndMatchFixtureParameters` | 首个状态为 normal，按组件提供 disabled/busy/invalid/empty |
 | `testBundledExampleMatchesCompiledFixtureWithoutPlatformGuard` | 复制用示例资源与真实 fixture 逐字一致（去掉最外层 `#if os(iOS)`） |
 | `testGuardStrippingOnlyRemovesOutermostWrapper` | 只去最外层平台守卫 |
-| `testFixturesReferenceOnlyPublicDesignKitIOSSymbols` | fixture 只引用公开 EIOSUI 符号与自身组件 |
+| `testFixturesReferenceOnlyPublicEIosKitSymbols` | fixture 只引用公开 EIosKit 符号与自身组件 |
 | `testPreviewOptionsInheritByDefaultAndResetRestoresDefaults` | 预览选项默认继承宿主，重置恢复默认 |
 
 未自动覆盖：NavigationSplitView 在 iPhone/iPad 的折叠、预览渲染、`UIPasteboard` 复制、Dynamic Type、VoiceOver，需按 `foundations/apple/Examples/IOSControls/README.md` 运行 `IOSPlayground` 人工验收。
 
-## EMacUI / EIOSUI 动效
+## EMacKit / EIosKit 动效
 
-`foundations/apple/Tests/DesignCoreTests/TEST_CASES.md` 记录 4 项动效测试，执行 `swift test --filter MotionTests`。覆盖系统减少动态效果时禁用动画、语义预设复用既有节奏、位移转场降为淡入和公开修饰符/旧按压 API 编译兼容。双平台完整交互示例位于 `foundations/apple/Examples/Motion`；纯策略测试不代替系统设置、指针和触控验收。
+`foundations/apple/Tests/EMacKitTests/MotionTests.swift` 记录 4 项动效测试，执行 `swift test --filter MotionTests`。覆盖系统减少动态效果时禁用动画、语义预设复用既有节奏、位移转场降为淡入和公开修饰符/旧按压 API 编译兼容。双平台完整交互示例位于 `foundations/apple/Examples/Motion`；纯策略测试不代替系统设置、指针和触控验收。
 
 ## 0.20.0 按钮图标
 

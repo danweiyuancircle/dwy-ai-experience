@@ -68,7 +68,7 @@
 - 旧 UserDefaults 导入由各应用适配：先保留原始 Data，区分不存在与损坏，完整解码、校验后导入并记收据，不能长期双写。
 - Token 过期时已挂载账号库仍能编辑；显式退出后卸载账号库，展示独立游客空间。重新认证同账号后再挂载旧库。
 - deviceID 变化时普通同步暂停。调用 `recoverDeviceIdentity()` 先拉取，再隔离旧冻结操作为需要显式处理的恢复冲突；不使用新设备身份重放旧 operationID。调用前后宿主必须保证当前认证身份稳定。
-- SQLite 不保存 access/refresh token，也不实现端到端加密。认证密钥继续交给现有 Keychain/ESharedCore。宿主负责应用沙盒、Data Protection 与备份政策。
+- SQLite 不保存 access/refresh token，也不实现端到端加密。认证密钥继续交给现有 Keychain/ESharedKit。宿主负责应用沙盒、Data Protection 与备份政策。
 
 ## 范围与验收边界
 

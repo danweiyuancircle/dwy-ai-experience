@@ -10,10 +10,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 APPKIT = "https://github.com/danweiyuancircle/dwy-ai-experience"
-UI_MODULES = {"SwiftUI", "UIKit", "AppKit", "StoreKit", "EDesignCore"}
-# AppleAppKit 按平台拆分的模块；ESharedCore、ESync、ESocialSignIn* 两端共用，不在此列。
-MAC_MODULES = {"AppKit", "EMacCore", "EMacUI", "EMacPlayground", "MacUI"}
-IOS_MODULES = {"UIKit", "EIOSCore", "EIOSUI", "EIOSPlayground", "IOSUI"}
+UI_MODULES = {"SwiftUI", "UIKit", "AppKit", "StoreKit"}
+# AppleAppKit 按平台拆分的模块；ESharedKit、ESync、ESocialSignIn* 两端共用，不在此列。
+MAC_MODULES = {"AppKit", "EMacKit", "EMacPlayground", "MacUI"}
+IOS_MODULES = {"UIKit", "EIosKit", "EIOSPlayground", "IOSUI"}
 
 
 def mac_only(module):

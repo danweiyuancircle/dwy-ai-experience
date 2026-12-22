@@ -43,7 +43,7 @@ targets:
       - package: BizFoundation
         product: BizFoundation
       - package: AppleAppKit
-        product: EIOSUI
+        product: EIosKit
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: __BUNDLE_ID__

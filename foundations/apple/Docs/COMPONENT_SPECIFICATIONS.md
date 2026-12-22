@@ -170,7 +170,7 @@
 
 **剪贴板**：macOS 的 `EPasteboard.copy(_:to:)` 默认清空并写入系统剪贴板，返回写入是否成功。iOS 的 `EPasteboard.copy(_:)` 保留原签名。`ECopyButton` 成功后原位显示对勾并自动复位、向 VoiceOver 播报确认文案，iOS 还触发系统成功触感。macOS 可通过 `onFailure` 处理失败。需要页面级成功提示时用 `EPasteboard` 自行组合，不两处同时反馈。
 
-**分享**：macOS `EShareLink` 和 iOS `EShareButton` 直接使用系统 `ShareLink`，系统提供隔空投送、邮件、已安装的分享扩展和 iOS 的“存储到文件”。外观与同层级 `EButton` 一致。内容生成成本高时传 `ESharedFile`，只在用户选择目标后生成；生成失败由系统终止分享。Mac 需要“保存到…”单独入口时用 `EMacUI.EFileActions`。不写死第三方分享按钮，不接 SDK。
+**分享**：macOS `EShareLink` 和 iOS `EShareButton` 直接使用系统 `ShareLink`，系统提供隔空投送、邮件、已安装的分享扩展和 iOS 的“存储到文件”。外观与同层级 `EButton` 一致。内容生成成本高时传 `ESharedFile`，只在用户选择目标后生成；生成失败由系统终止分享。Mac 需要“保存到…”单独入口时用 `EMacKit.EFileActions`。不写死第三方分享按钮，不接 SDK。
 
 **验收**：复制后粘贴内容正确、确认态自动恢复、VoiceOver 播报；分享面板正常弹出、取消后可再次分享、延迟内容只在选目标后生成。
 

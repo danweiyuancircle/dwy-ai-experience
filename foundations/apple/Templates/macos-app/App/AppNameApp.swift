@@ -1,5 +1,5 @@
 import SwiftUI
-import EMacUI
+import EMacKit
 import BizFoundation
 
 // MARK: - ① App 层

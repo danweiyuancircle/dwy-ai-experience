@@ -1,10 +1,10 @@
 # macOS 可选 Google 账号
 
-宿主链接 `ESharedCore`、`ESocialSignInGoogle`，不在启动时调用交互式 `signIn()`。Google SDK 只提供 ID token，后端交换结果中的用户 UUID 才是应用账号身份。
+宿主链接 `ESharedKit`、`ESocialSignInGoogle`，不在启动时调用交互式 `signIn()`。Google SDK 只提供 ID token，后端交换结果中的用户 UUID 才是应用账号身份。
 
 ```swift
 import AppKit
-import ESharedCore
+import ESharedKit
 import ESocialSignInGoogle
 
 /// namespace 使用宿主应用独立标识；window 必须是用户发起登录的窗口。

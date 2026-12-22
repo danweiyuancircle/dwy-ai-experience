@@ -1,6 +1,6 @@
 import SwiftUI
 import StoreKit
-import EIOSUI
+import EIosKit
 
 // MARK: - ① App 层 · 根路由
 

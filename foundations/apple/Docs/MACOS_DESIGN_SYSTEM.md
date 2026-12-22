@@ -7,7 +7,7 @@
 ## 平台目标
 
 - macOS 26.0+、Apple Silicon；新组件直接使用 macOS 26 的原生 API，不添加 macOS 14/15 兼容分支。
-- 独立维护 `EMacUI` 的规范、公开接口、展示和测试，不导入 EIOSUI。
+- 独立维护 `EMacKit` 的规范、公开接口、展示和测试，不导入 EIosKit。
 - 以 ADBox 的桌面表单、工具栏、按钮和菜单为抽取依据；保留原生键鼠、快捷键、窗口与辅助功能语义。
 - 与 iOS 共用语义概念，不共用触点数值、布局、导航或弹层生命周期；详见 `foundations/apple/Docs/DESIGN_SYSTEMS.md`。
 
@@ -87,7 +87,7 @@ content.eWindowToolbarActions(compactBelow: 520, moreTitle: Text("更多"), prim
 
 ## 组件与实际来源
 
-以下 ADBox 路径相对 ADBox 仓库根；公共落点为基础库 `foundations/apple/Sources/macOS/emac-ui/Design/`。
+以下 ADBox 路径相对 ADBox 仓库根；公共落点为基础库 `foundations/apple/Sources/macOS/ekit/UI/Design/`。
 
 | 组件族 | ADBox 当前来源 | 目标边界 |
 |---|---|---|
@@ -106,14 +106,14 @@ content.eWindowToolbarActions(compactBelow: 520, moreTitle: Text("更多"), prim
 
 目前公共库已写入：
 
-- `foundations/apple/Sources/macOS/emac-ui/Design/EControlTheme.swift`：主题、场景、输入外壳。
-- `foundations/apple/Sources/macOS/emac-ui/Design/EButtons.swift`：EButton、EActionGroup。
-- `foundations/apple/Sources/macOS/emac-ui/Design/ESelectionControls.swift`：EMenu、EPicker、EToggle。
-- `foundations/apple/Sources/macOS/emac-ui/Design/EFields.swift`：EInputView、EField。
-- `foundations/apple/Sources/macOS/emac-ui/Design/ESearchField.swift`：内容区使用 NSSearchField。侧边栏与工具栏使用系统 searchable。输入候选列表用 EComboBox。
-- `foundations/apple/Sources/macOS/emac-ui/Design/EComboBox.swift`：建议下拉与输入法键盘守卫。
+- `foundations/apple/Sources/macOS/ekit/UI/Design/EControlTheme.swift`：主题、场景、输入外壳。
+- `foundations/apple/Sources/macOS/ekit/UI/Design/EButtons.swift`：EButton、EActionGroup。
+- `foundations/apple/Sources/macOS/ekit/UI/Design/ESelectionControls.swift`：EMenu、EPicker、EToggle。
+- `foundations/apple/Sources/macOS/ekit/UI/Design/EFields.swift`：EInputView、EField。
+- `foundations/apple/Sources/macOS/ekit/UI/Design/ESearchField.swift`：内容区使用 NSSearchField。侧边栏与工具栏使用系统 searchable。输入候选列表用 EComboBox。
+- `foundations/apple/Sources/macOS/ekit/UI/Design/EComboBox.swift`：建议下拉与输入法键盘守卫。
 
-业务示例用于说明来源；组件接口和实际行为以应用锁定的 EMacUI 版本为准。
+业务示例用于说明来源；组件接口和实际行为以应用锁定的 EMacKit 版本为准。
 
 跨应用验收覆盖以下场景：
 
@@ -136,8 +136,8 @@ content.eWindowToolbarActions(compactBelow: 520, moreTitle: Text("更多"), prim
 
 ## 验收与迁移
 
-1. 公开接口独立展示：`foundations/apple/Examples/MacControls/Sources/MacControlsGallery/MacControlsGallery.swift`，只 import EMacUI，不引用 ADBox。
-2. 组件测试：`foundations/apple/Tests/EMacUITests/`，覆盖下拉候选/导航/输入法、长文本布局、主题尺寸及原生选择/菜单组合。
+1. 公开接口独立展示：`foundations/apple/Examples/MacControls/Sources/MacControlsGallery/MacControlsGallery.swift`，只 import EMacKit，不引用 ADBox。
+2. 组件测试：`foundations/apple/Tests/EMacKitTests/`，覆盖下拉候选/导航/输入法、长文本布局、主题尺寸及原生选择/菜单组合。
 3. 真实窗口：明暗、活动/非活动、各种控件状态、窄窗、大字号、多窗口、键盘、VoiceOver 和辅助功能；动态布局保留中间帧证据。
 4. 基础库版本发布后，ADBox 的 Mac wrapper 接入已发布固定版本；保留锁标、快捷键作用域、数据备份与任务生命周期。Mac 不导出 iOS EThemeManager。
 5. 逐页替换分散实现，再删除被替代的自绘外观；必要业务组合继续留在 ADBox。完成后统计剩余手写外观及其保留理由，而不是追求把所有 Button 语句归零。

@@ -114,9 +114,9 @@ class TemplateSmokeTests(unittest.TestCase):
                 output = Path(folder) / "MigrationApp"
                 manifest = output / "packages/MigrationAppCore/Package.swift"
                 self.assertTrue(manifest.is_file())
-                manifest.write_text(manifest.read_text().replace(f'exact: "{TEMPLATE_VERSION}"', 'exact: "0.21.0"'))
+                manifest.write_text(manifest.read_text().replace(f'exact: "{TEMPLATE_VERSION}"', 'exact: "1.0.1"'))
                 project = output / first / "project.yml"
-                project.write_text(project.read_text().replace(f"exactVersion: {TEMPLATE_VERSION}", "exactVersion: 0.21.0"))
+                project.write_text(project.read_text().replace(f"exactVersion: {TEMPLATE_VERSION}", "exactVersion: 1.0.1"))
                 marker = output / first / "App/Keep.swift"
                 marker.write_text("// existing project work\n")
                 before = {p.relative_to(output): p.read_bytes() for p in output.rglob("*") if p.is_file()}
@@ -124,14 +124,12 @@ class TemplateSmokeTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 0, result.stderr)
                 for path, data in before.items():
                     self.assertEqual((output / path).read_bytes(), data, str(path))
-                self.assertIn("exactVersion: 0.21.0", (output / added / "project.yml").read_text())
+                self.assertIn("exactVersion: 1.0.1", (output / added / "project.yml").read_text())
                 settings = (output / added / "Features/Settings/SettingsView.swift").read_text()
                 if added == "macos":
-                    self.assertIn("BusinessStandardSettings(", settings)
-                    self.assertNotIn("EBusinessStandardSettings(", settings)
+                    self.assertIn("EBusinessStandardSettings(", settings)
                 else:
-                    self.assertIn("LanguagePickerView()", settings)
-                    self.assertNotIn("ELanguagePickerView()", settings)
+                    self.assertIn("ELanguagePickerView()", settings)
                 repeated = self.generate(folder, added, "--add-platform", bundle=f"com.example.migration.{added}")
                 self.assertNotEqual(repeated.returncode, 0)
 
@@ -163,6 +161,17 @@ class TemplateSmokeTests(unittest.TestCase):
             missing = subprocess.run(["bash", str(APPLE_ROOT / "scripts/new-app.sh"), "--name"], capture_output=True, text=True)
             self.assertNotEqual(missing.returncode, 0)
 
+    def test_add_platform_requires_kit_migration(self):
+        with tempfile.TemporaryDirectory(prefix="apple-add-upgrade-") as folder:
+            self.assertEqual(self.generate(folder, "ios").returncode, 0)
+            output = Path(folder) / "MigrationApp"
+            for path in (output / "ios/project.yml", output / "packages/MigrationAppCore/Package.swift"):
+                path.write_text(path.read_text().replace(TEMPLATE_VERSION, "0.45.0"))
+            result = self.generate(folder, "macos", "--add-platform", bundle="com.example.migration.macos")
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("upgrade AppleAppKit to 1.0.0", result.stderr)
+            self.assertFalse((output / "macos").exists())
+
     def test_add_platform_rejects_existing_version_disagreement(self):
         with tempfile.TemporaryDirectory(prefix="apple-add-conflict-") as folder:
             self.assertEqual(self.generate(folder, "ios").returncode, 0)
@@ -186,7 +195,7 @@ class TemplateSmokeTests(unittest.TestCase):
                 'BUSINESS_MATERIAL_SOURCES = ("BusinessUI/ConnectionIndicator.swift",)',
             ))
             self.assertEqual(self.run_boundary(root).returncode, 0)
-            business.write_text(business.read_text() + "import EMacUI\n")
+            business.write_text(business.read_text() + "import EMacKit\n")
             self.assertNotEqual(self.run_boundary(root).returncode, 0)
             business.write_text("import SwiftUI\n")
             source = root / "Features/Settings/SettingsView.swift"

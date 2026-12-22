@@ -5,7 +5,7 @@ options:
     macOS: '26.0'
 packages:
   AppleAppKit:
-    path: ../../..
+    path: ../../../..
 settings:
   base:
     SWIFT_VERSION: '6.0'
@@ -25,7 +25,7 @@ targets:
         TARGETED_DEVICE_FAMILY: '1,2'
     dependencies:
       - package: AppleAppKit
-        products: [EIOSUI, EIOSPermissionCamera]
+        products: [EIosKit, EIOSPermissionCamera]
   PermissionsMac:
     type: application
     platform: macOS
@@ -39,4 +39,4 @@ targets:
         ENABLE_RESOURCE_ACCESS_CAMERA: YES
     dependencies:
       - package: AppleAppKit
-        products: [EMacUI]
+        products: [EMacKit]

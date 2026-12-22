@@ -25,7 +25,7 @@ let package = Package(
         .target(
             name: "BizFoundation",
             dependencies: [
-                .product(name: "ESharedCore", package: "__PACKAGE_ID__"),
+                .product(name: "ESharedKit", package: "__PACKAGE_ID__"),
             ],
             path: "Sources/BizFoundation",
             exclude: ["README.md"]

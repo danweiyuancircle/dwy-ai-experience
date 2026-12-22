@@ -2,19 +2,41 @@
 
 AppleAppKit 已合入开发套件仓库 `dwy-shared`，统一 Git 来源为 `https://github.com/danweiyuancircle/dwy-ai-experience.git`。后续修改在本仓 `foundations/apple/` 内进行，不再维护独立 `ios-arc` 工作树。
 
+## 从 0.45.0 升级到 1.0.0
+
+macOS 的 EImage 和 EMenuBarExtra 使用平台组件。需要 SwiftUI 原生类型时直接使用 SwiftUI.Image 和 SwiftUI.MenuBarExtra。
+
+在 SwiftPM 清单、Xcode 目标和工程生成配置中同时替换产品，删除重复依赖，再调整 import 与模块限定名。一个平台应用只需导入本端 Kit。共享业务模块只导入所需逻辑，不导入平台 Kit。
+
+| 旧入口 | 1.0.0 |
+| --- | --- |
+| ESharedCore | ESharedKit |
+| EIOSCore、EIOSUI | EIosKit |
+| EMacCore、EMacUI | EMacKit |
+| EDesignCore | 移除导入，使用本端 Kit 的类型 |
+| EIOSPermissions、EMacPermissions | EPermissions，保留各端原有调用方式 |
+| IOSPermissionError、MacPermissionError | EPermissionError |
+| MacPermission、EMacGlobalHotkey | EPermission、EGlobalHotkey |
+| BusinessShortcut、BusinessShortcutAction、BusinessShortcutError | EBusinessShortcut、EBusinessShortcutAction、EBusinessShortcutError |
+| LocationPermissionSnapshot、LocationPermissionError | ELocationPermissionSnapshot、ELocationPermissionError |
+| CalendarPermissionAccess、HealthPermissionError | ECalendarPermissionAccess、EHealthPermissionError |
+
+不保留旧入口。同步、Google 登录和 iOS 隐私权限按需显式链接相应产品。更新版本锁后分别编译目标，核对权限说明、设置返回、主题及系统交互。不要因模块改名清空用户设置。
+
 ## 当前目录
 
-- `foundations/apple/Sources/Shared/`：跨平台基础能力与 ESharedCore。
-- `foundations/apple/Sources/iOS/`：iOS UI 基建与 ESocialSignInGoogle。
-- `foundations/apple/Sources/macOS/`：macOS UI 基建。
+- `foundations/apple/Sources/Shared/`：跨平台基础能力与 ESharedKit。
+- `foundations/apple/Sources/iOS/ekit/`：iOS 系统能力和界面。
+- `foundations/apple/Sources/macOS/ekit/`：macOS 系统能力和界面。
+- `foundations/apple/Sources/Integrations/esocial-signin-google/`：可选 Google 登录适配器。
 - `foundations/apple/Tests/`：框架、认证与模板生成测试。
 - `foundations/apple/Templates/`、`foundations/apple/scripts/`、`foundations/apple/Docs/`：模板、生成器和接入文档。
 
-仓库根 `Package.swift` 保留为远程 SwiftPM 入口，`Package.resolved` 记录开发依赖版本，所有 target 指向 `foundations/apple/`。原有 product 名和公开 API 保持不变；当前部署底线为 iOS 17 / macOS 15，历史版本支持 macOS 14；新增邮箱密码 UI 见 `foundations/apple/Docs/EMAIL_PASSWORD_AUTH.md`。
+仓库根 `Package.swift` 保留为远程 SwiftPM 入口，`Package.resolved` 记录开发依赖版本。部署底线为 iOS 26 和 macOS 26（Apple Silicon）。
 
 ## 历史版本
 
-`0.4.1` 标签与私有 Release 保持原内容；当前目录整理尚未发布新版本。业务应用继续使用原有固定版本，后续升级由各应用单独决定。
+历史标签保持原内容。业务应用继续使用原有固定版本，后续升级由各应用单独决定。
 
 来源清单和初次迁移哈希保存在 `docs/archive/migration-reports/apple-sources.json`，历史验证记录见 `docs/archive/migration-reports/apple.md`。其中 `foundations/apple/`、`modules/auth/foundations/apple/` 均为初次迁移的历史路径。
 
@@ -40,7 +62,7 @@ swift build --force-resolved-versions --triple arm64-apple-ios17.0-simulator --s
 | --- | --- |
 | 原统一仓库文件迁移 | 92 个文件均在新位置，未遗漏；另承接旧框架迁移说明。 |
 | SwiftPM 包清单 | 10 个 product、16 个 target，所有 target 路径均位于 `foundations/apple/`。 |
-| 完整 Swift 单测 | 43 项通过、0 失败，其中 ESharedCoreTests 18 项。 |
+| 完整 Swift 单测 | 43 项通过、0 失败，其中 ESharedKitTests 18 项。 |
 | 真实模板生成 | iOS、macOS、仓库根覆盖参数共 3 项通过。 |
 | iOS 全产品编译 | 使用真实 iPhoneSimulator SDK 与 `arm64-apple-ios17.0-simulator`，exit 0。 |
 | 依赖锁定 | `Package.resolved` 未改动；复验使用 `--force-resolved-versions`。 |

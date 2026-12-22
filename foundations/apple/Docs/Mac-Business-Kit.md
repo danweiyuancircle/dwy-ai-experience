@@ -1,6 +1,6 @@
-# EMacUI
+# EMacKit
 
-`EMacUI` 是 AppleAppKit 中可选的 macOS 业务 UI 产品。它把应用设置、购买、支持和账号页面组合进 `EMacUI` 的主题与控件。App 选择要使用的页面，并提供自己的内容、商品及服务。
+`EMacKit` 是 AppleAppKit 的 macOS 平台入口，提供系统工具、主题、控件以及设置、购买、支持和账号页面。App 选择要使用的页面，并提供自己的内容、商品及服务。
 
 在仓库根目录运行 `swift run MacBusinessGallery`，可预览共享界面和接入示例。示例账号和购买为本地模拟，文件保存、分享和偏好选择使用系统及基础库实现。示例源码位于 `foundations/apple/Examples/MacBusiness/Sources/MacBusinessGallery/`。
 
@@ -24,11 +24,11 @@ let developer = EBusinessDeveloperSettings(unlockAll: Bindable(purchases).debugU
 
 ## 接入顺序
 
-以下名称自 0.22.0 起适用，默认生成模板使用同版 API。0.21.0 及更早版本使用旧名称，升级时见 `foundations/apple/Docs/UI_FOUNDATION_IMPLEMENTATION.md` 的命名迁移说明。
+以下名称用于 1.0.0，旧版项目升级前先查 `foundations/apple/Docs/MIGRATION.md`。
 
 macOS 弹窗的显式关闭入口使用 `ESheetCloseButton`，与标题同行。宿主提供本地化名称和关闭回调。组件保留 Esc 和扩大的点击区域，关闭和相邻操作共用反馈。普通图标操作使用 `EButton` 并传 `iconOnly: true`。
 
-1. macOS target 链接 `EMacUI`，使用一个 `EBusinessPreferences` 实例。在主窗口、SwiftUI `Settings` 场景以及独立 AppKit 宿主根视图注入 `.eBusinessPreferences(preferences, theme:)`。已有自定义配色可以传入应用的 `EControlTheme`。
+1. macOS target 链接 `EMacKit`，使用一个 `EBusinessPreferences` 实例。在主窗口、SwiftUI `Settings` 场景以及独立 AppKit 宿主根视图注入 `.eBusinessPreferences(preferences, theme:)`。已有自定义配色可以传入应用的 `EControlTheme`。
 2. 使用 `.eBusinessSettingsSheet(isPresented:standard:)` 打开主窗口所属的原生弹框。普通项目给 `EBusinessStandardSettings` 传 preferences、shortcuts、解锁状态与操作、开发者选项、帮助反馈和关于配置。多分类使用玻璃侧栏，单分类直接展示正文。普通设置行可省略图标，控件读取当前环境主题。额外业务分类使用 `customSections`，已有特殊存储或反馈流程可使用内容构造入口。
 3. 购买入口通过 `.ePaywall(isPresented:configuration:store:onUnlocked:)` 挂到所属窗口。用 `EPaywallConfiguration` 配置标题、方案、权益和法律链接，从 StoreKit 商品取得实际价格。
 4. 各商品的 `EPaywallPlan.billing` 对应 `.monthly`、`.annual` 或 `.lifetime`，只传入实际经营的档位。每个商品的价格、可购买状态、恢复结果和有效权益由同一购买服务提供。新项目模板以一个实际配置的买断商品为例，三档示例见 MacBusinessGallery。宿主应在设置弹框关闭后再展示付费弹框。
@@ -59,9 +59,9 @@ macOS 弹窗的显式关闭入口使用 `ESheetCloseButton`，与标题同行。
 
 ## 应用自定义
 
-`EMacGlobalHotkey` 提供系统级热键注册。调用方传入 macOS 虚拟键码与 `NSEvent.ModifierFlags`，并在应用级状态持有返回的实例。注册失败会抛错，松键时在主线程调用动作。禁用或改绑前显式调用 `invalidate()`，确保旧组合立即释放。需要跟随连接、前后台或功能开关时，由宿主根据状态建立或释放注册。注册使用系统热键接口，无需监听所有按键或申请辅助功能权限。
+`EGlobalHotkey` 提供系统级热键注册。调用方传入 macOS 虚拟键码与 `NSEvent.ModifierFlags`，并在应用级状态持有返回的实例。注册失败会抛错，松键时在主线程调用动作。禁用或改绑前显式调用 `invalidate()`，确保旧组合立即释放。需要跟随连接、前后台或功能开关时，由宿主根据状态建立或释放注册。注册使用系统热键接口，无需监听所有按键或申请辅助功能权限。
 
-`EBusinessShortcutStore` 的全局设置仍通过 `applyGlobal` 接入。其设置按字符保存，`EMacGlobalHotkey` 接收物理键码，宿主应采用与其录入方式一致的转换。只需要固定组合时可直接使用 `EMacGlobalHotkey`。`MacBusinessGallery` 提供显式启停示例，并用热键调前主窗。
+`EBusinessShortcutStore` 的全局设置仍通过 `applyGlobal` 接入。其设置按字符保存，`EGlobalHotkey` 接收物理键码，宿主应采用与其录入方式一致的转换。只需要固定组合时可直接使用 `EGlobalHotkey`。`MacBusinessGallery` 提供显式启停示例，并用热键调前主窗。
 
 使用云端偏好的应用可以用 `EBusinessGeneralSettings(languages:language:appearance:textSize:)` 接回自己的写入流程，并把生效的字号和语言注入各自窗口。登录、注销、同步开始和停止沿用应用的生命周期管理。
 

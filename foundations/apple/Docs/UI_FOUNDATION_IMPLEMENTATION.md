@@ -21,8 +21,8 @@
 
 | 范围 | iOS 18+ | macOS 26+ Apple Silicon |
 |---|---|---|
-| 产品 | EIOSUI | EMacUI |
-| 源码 | `foundations/apple/Sources/iOS/eios-ui/Design/` | `foundations/apple/Sources/macOS/emac-ui/Design/` |
+| 产品 | EIosKit | EMacKit |
+| 源码 | `foundations/apple/Sources/iOS/ekit/UI/Design/` | `foundations/apple/Sources/macOS/ekit/UI/Design/` |
 | 主题 | EControlTheme、EAccentColors | EControlTheme、ESemanticColors、ETypography、ESpacing |
 | 操作 | EButton、EMenu、EMenuItem、EActionGroup、EToolbarIconItem | EButton、EMenu、EActionGroup |
 | 选择 | EPicker（menu/segmented）、EToggle | EPicker（menu/segmented）、EToggle（switch/checkbox） |
@@ -31,19 +31,19 @@
 | 反馈 | EToast、EToastCenter、ELoading、EProgressValue、EProgress、.eProgress | EToast、EToastCenter、EProgressValue、EProgressView、.eProgressView |
 | 独立示例 | `foundations/apple/Examples/IOSControls/` | `foundations/apple/Examples/MacControls/` |
 
-两端共享 EMacUI / EIOSUI 的组件语义，各自实现。外观偏好由 `EThemeManager` 管理，沿用已有持久化键。控件主题只承载值，业务服务和任务由宿主注入。
+两端共享 EMacKit / EIosKit 的组件语义，各自实现。外观偏好由 `EThemeManager` 管理，沿用已有持久化键。控件主题只承载值，业务服务和任务由宿主注入。
 
 ### E 前缀命名
 
-当前公开的 `EMacUI`、`EIOSUI` 类型统一使用大写 `E` 前缀，视图修饰器使用小写 `e` 前缀。业务设置、帮助反馈、关于、权限说明、登录页面和外观选择也遵循同一规则。命名调整沿用原组件实现和持久化键。
+当前公开的 `EMacKit`、`EIosKit` 类型统一使用大写 `E` 前缀，视图修饰器使用小写 `e` 前缀。业务设置、帮助反馈、关于、权限说明、登录页面和外观选择也遵循同一规则。命名调整沿用原组件实现和持久化键。
 
 已有调用方升级到包含本次更名的版本后，把旧组件和配置类型加 `E`，例如 `BusinessStandardSettings` 改为 `EBusinessStandardSettings`，`ThemeManager` 改为 `EThemeManager`。把 `businessSettingsSheet`、`businessPreferences`、`macPaywall` 分别改为 `eBusinessSettingsSheet`、`eBusinessPreferences`、`ePaywall`。原 `MacBusinessSheet` 直接使用 `ESheet`。
 
-新工程模板使用 0.22.0 的 API。已有项目增补平台时，生成器保留现有依赖版本，并为 0.22.0 之前的依赖使用旧 UI 名称。
+新工程模板使用 1.0.0 的 API，旧工程先完成迁移。
 
 以下记录对应首批控件的历史调整。
 
-首批未发布 API 统一使用 E 前缀，主题修饰器使用 `eControlTheme` / `eControlPlacement`。平台由所导入的模块区分：iOS 导入 EIOSUI，Mac 导入 EMacUI；同名 EButton 仍是两端各自实现，不表示已经共享了控件源码。跨平台应用按平台选择 import，需要同时导入时使用模块限定名，例如 `EMacUI.EButton`。
+首批未发布 API 统一使用 E 前缀，主题修饰器使用 `eControlTheme` / `eControlPlacement`。平台由所导入的模块区分：iOS 导入 EIosKit，Mac 导入 EMacKit；同名 EButton 仍是两端各自实现，不表示已经共享了控件源码。跨平台应用按平台选择 import，需要同时导入时使用模块限定名，例如 `EMacKit.EButton`。
 
 这次直接替换未发布的旧前缀，不保留旧名称别名。组件源文件、示例、测试及本文档同步采用新名称；产品名、target、平台目录和既有 ThemeManager 不改名。
 
@@ -75,7 +75,7 @@ iOS 完整入口见 `foundations/apple/Examples/IOSControls/IOSControlsApp.swift
 
 ```sh
 # 仓库根：Mac 定向与完整回归
-DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer swift test --filter EMacUITests
+DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer swift test --filter EMacKitTests
 DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer swift test
 DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer swift run MacControlsGallery
 python3 -m unittest discover -s foundations/apple/Tests -p 'test_*.py'
@@ -93,7 +93,7 @@ DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodegen generate
 |---|---|
 | 根 SwiftPM 完整测试 | 本机 macOS 27.2.1：216 项通过，其中 Mac 组件 14 项；iOS 条件测试在 Mac 不计入覆盖 |
 | Mac 组件定向测试 | 14 项通过：默认主题/四种外观对比、长文案/字号、进度边界、原生 Combo 配置与回调/候选/组合文本、提示生命周期与 locale/bundle |
-| iOS 独立工程 | Swift 6 包编译和签名测试构建通过，只链接 EIOSUI；未以独立 typecheck 替代工程构建 |
+| iOS 独立工程 | Swift 6 包编译和签名测试构建通过，只链接 EIosKit；未以独立 typecheck 替代工程构建 |
 | iOS 18.6 | 12 项单元测试、3 项 XCUITest 通过 |
 | iOS 26.5 | 同一组 12+3 项通过 |
 | iOS 27.0 | 同一组 12+3 项通过 |
@@ -133,7 +133,7 @@ DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodegen generate
 
 字段附件使用 EInputView 的 leading 和 trailing，EComboBox 支持可选双向焦点绑定与原生语义字号。
 
-可选产品 EMacPlayground 单向依赖 EMacUI。目录覆盖 Design 层的可视组件，业务设置可在 ESheet 示例中打开。每项含直接编译的 fixture、双语约束说明与可复制源码。脚本检查源码和复制资源逐字一致，目录使用稳定 ID 和辅助功能标识。统一预览设置位于窗口顶部，切换组件保留。预览通过独立 NSHostingView 局部覆盖环境，宿主偏好由 `EThemeManager` 管理。接入与维护见 `foundations/apple/Sources/macOS/emac-playground/README.md`。
+可选产品 EMacPlayground 单向依赖 EMacKit。目录覆盖 Design 层的可视组件，业务设置可在 ESheet 示例中打开。每项含直接编译的 fixture、双语约束说明与可复制源码。脚本检查源码和复制资源逐字一致，目录使用稳定 ID 和辅助功能标识。统一预览设置位于窗口顶部，切换组件保留。预览通过独立 NSHostingView 局部覆盖环境，宿主偏好由 `EThemeManager` 管理。接入与维护见 `foundations/apple/Sources/macOS/eplayground/README.md`。
 
 本机完整 SwiftPM 227 项通过；实际窗口验证了统一外观设置在切换组件后保留，深色只改变预览子树，具体操作与结果的辅助功能标识不再被祖先覆盖。基础库现场下拉验收仍有 CUA 超时边界，不宣称完整鼠标/IME/VoiceOver 矩阵通过。
 

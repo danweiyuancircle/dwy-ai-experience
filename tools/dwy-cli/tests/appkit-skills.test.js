@@ -20,7 +20,7 @@ test('项目审计与开发评审均按实际接入的基础库检查单处绕�
     assert.match(entry, /接入.*必须.*规范/)
     const checks = await fs.readFile(path.join(root, 'references', guide + '.md'), 'utf8')
     for (const name of ['dwy-vue-appkit', 'dwy-apple-appkit', 'dwy-python-appkit', 'dwy-go-appkit', 'dwy-flutter-appkit',
-      'EUI', 'EMacUI', 'EIOSUI', 'dwyeapi', 'foundations/backend-go', 'dwy_design']) {
+      'EUI', 'EMacKit', 'EIosKit', 'dwyeapi', 'foundations/backend-go', 'dwy_design']) {
       assert.ok(checks.includes(name), `${skill} 缺少 ${name}`)
     }
     assert.match(checks, /一处.*违规/)

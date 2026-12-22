@@ -1,10 +1,10 @@
 import SwiftUI
 import UniformTypeIdentifiers
 #if os(iOS)
-import EIOSUI
+import EIosKit
 import EIOSPermissionCamera
 #else
-import EMacUI
+import EMacKit
 #endif
 
 /// 仓库开发示例；所有请求只在按钮点击后开始，不修改或重置既有系统授权。
@@ -20,7 +20,7 @@ private struct PermissionsDemo: View {
     @State private var message = "尚未请求权限 / No request yet"
     @State private var pickingFile = false
     #if os(macOS)
-    @State private var permissions = EMacPermissions()
+    @State private var permissions = EPermissions()
     #endif
 
     var body: some View {
@@ -32,7 +32,7 @@ private struct PermissionsDemo: View {
                     Task {
                         do {
                             #if os(iOS)
-                            let state = try await EIOSPermissions.camera.request()
+                            let state = try await EPermissions.camera.request()
                             #else
                             let state = try await permissions.request(.camera)
                             #endif
@@ -47,14 +47,14 @@ private struct PermissionsDemo: View {
                     settingsTitle: "打开设置 / Open Settings", retryTitle: "重新检查 / Refresh",
                     openSettings: {
                         #if os(iOS)
-                        let opened = await EIOSPermissions.openSettings()
+                        let opened = await EPermissions.openSettings()
                         #else
                         let opened = permissions.openSettings(for: .camera)
                         #endif
                         if !opened { message = "无法打开设置 / Settings unavailable" }
                     }, retry: {
                         #if os(iOS)
-                        do { message = try await EIOSPermissions.camera.status().rawValue }
+                        do { message = try await EPermissions.camera.status().rawValue }
                         catch { message = error.localizedDescription }
                         #else
                         message = permissions.status(for: .camera).rawValue

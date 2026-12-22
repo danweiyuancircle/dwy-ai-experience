@@ -1,6 +1,5 @@
 import AppKit
-import ESharedCore
-import EMacUI
+import EMacKit
 import Carbon.HIToolbox
 import SwiftUI
 import ESync
@@ -12,7 +11,7 @@ struct MacBusinessGallery: App {
     @State private var preferences = EBusinessPreferences()
     @State private var shortcuts = Result { try makeGalleryShortcuts() }
     @State private var account = makeGalleryAccount()
-    @State private var globalHotkey: EMacGlobalHotkey?
+    @State private var globalHotkey: EGlobalHotkey?
 
     init() {
         let logs = FileManager.default.temporaryDirectory.appendingPathComponent("MacBusinessGallery-Logs", isDirectory: true)
@@ -78,7 +77,7 @@ private struct BusinessGalleryHome: View {
     let preferences: EBusinessPreferences
     let shortcuts: Result<EBusinessShortcutStore, any Error>
     let account: EAuthSessionStore
-    @Binding var globalHotkey: EMacGlobalHotkey?
+    @Binding var globalHotkey: EGlobalHotkey?
     let installOpenAction: (@escaping () -> Void) -> Void
     @State private var hotkeyError: Text?
     @State private var showSettings = false
@@ -207,7 +206,7 @@ private struct BusinessGalleryHome: View {
         let open = openWindow
         let main = MacBusinessGallery.mainWindow
         do {
-            globalHotkey = try EMacGlobalHotkey(keyCode: UInt16(kVK_ANSI_J), modifiers: [.control, .option, .shift, .command]) {
+            globalHotkey = try EGlobalHotkey(keyCode: UInt16(kVK_ANSI_J), modifiers: [.control, .option, .shift, .command]) {
                 main.show { open(id: main.identifier.rawValue) }
             }
         } catch {
@@ -247,9 +246,9 @@ private func gallerySettings(
 @MainActor
 private func makeGalleryShortcuts() throws -> EBusinessShortcutStore {
     try EBusinessShortcutStore(actions: [
-        BusinessShortcutAction(
+        EBusinessShortcutAction(
             id: "show-form", title: "Open Example Form",
-            defaultShortcut: BusinessShortcut(key: "k", modifiers: [.command, .shift])
+            defaultShortcut: EBusinessShortcut(key: "k", modifiers: [.command, .shift])
         ),
     ], storageKey: "demo.shortcuts")
 }

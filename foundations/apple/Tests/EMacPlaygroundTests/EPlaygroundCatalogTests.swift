@@ -2,7 +2,7 @@
 import XCTest
 import SwiftUI
 import AppKit
-import EMacUI
+import EMacKit
 @testable import EMacPlayground
 
 final class EPlaygroundCatalogTests: XCTestCase {
@@ -78,7 +78,7 @@ final class EPlaygroundCatalogTests: XCTestCase {
             let chinese = try EPlaygroundCatalog.documentation(for: component, locale: Locale(identifier: "zh-Hans"))
             XCTAssertEqual(english.swift, chinese.swift)
             XCTAssertTrue(english.swift.contains("struct \(component.fixtureName): View"))
-            XCTAssertTrue(english.swift.contains("import EMacUI"))
+            XCTAssertTrue(english.swift.contains("import EMacKit"))
             XCTAssertTrue(english.markdown.contains(component.exampleComponent.id))
             XCTAssertTrue(chinese.markdown.contains("## 用途"))
             XCTAssertTrue(english.markdown.contains("## Purpose"))
@@ -93,7 +93,7 @@ final class EPlaygroundCatalogTests: XCTestCase {
     func testCopiedCodeMatchesCompiledFixtureExactly() throws {
         let root = repositoryRoot
         for component in EPlaygroundComponent.allCases {
-            let source = root.appendingPathComponent("foundations/apple/Sources/macOS/emac-playground/Fixtures/\(component.fixtureName).swift")
+            let source = root.appendingPathComponent("foundations/apple/Sources/macOS/eplayground/Fixtures/\(component.fixtureName).swift")
             let actual = try String(contentsOf: source, encoding: .utf8)
             let document = try EPlaygroundCatalog.documentation(for: component, locale: Locale(identifier: "en"))
             XCTAssertEqual(document.swift, actual, component.id)
@@ -101,7 +101,7 @@ final class EPlaygroundCatalogTests: XCTestCase {
     }
 
     func testCatalogCoversEveryPublicMacVisualComponent() throws {
-        let directory = repositoryRoot.appendingPathComponent("foundations/apple/Sources/macOS/emac-ui/Design")
+        let directory = repositoryRoot.appendingPathComponent("foundations/apple/Sources/macOS/ekit/UI/Design")
         let regex = try NSRegularExpression(pattern: #"public struct (E\w+)(?:<[^\n]+>)?: View\b"#)
         // The list style has a visual fixture even though it is applied as a modifier.
         var symbols: Set<String> = ["EManagementListStyle"]

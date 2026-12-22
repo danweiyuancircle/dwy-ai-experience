@@ -6,8 +6,8 @@
 
 | 位置 | 产品 / 包 | 用途 |
 | --- | --- | --- |
-| `foundations/apple/Sources/Shared/eauth-core` | SwiftPM `ESharedCore` | 邮箱密码与 Google 用户会话、HTTP 协议、刷新凭据 Keychain 存储；iOS/macOS 共用 |
-| `foundations/apple/Sources/iOS/eauth-ui` | SwiftPM `EIOSUI` | 邮箱密码登录、验证码注册自动登录、密码重置；自带中英文 SwiftUI 页面 |
+| `foundations/apple/Sources/Shared/eauth-core` | SwiftPM `ESharedKit` | 邮箱密码与 Google 用户会话、HTTP 协议、刷新凭据 Keychain 存储；iOS/macOS 共用 |
+| `foundations/apple/Sources/iOS/eauth-ui` | SwiftPM `EIosKit` | 邮箱密码登录、验证码注册自动登录、密码重置；自带中英文 SwiftUI 页面 |
 | `foundations/apple/Sources/iOS/eauth-google-ios` | SwiftPM `ESocialSignInGoogle` | iOS Google SDK 呈现与 ID token 获取 |
 | `foundations/backend-py/packages/eauth` | Python `dwyeapi[auth]` / `dwyeapi.auth` | 基于 EAPI 的邮箱密码/Google 用户认证、可选滚动续期与独立管理员 Cookie 认证 |
 | `foundations/web/eui/src/auth` | npm `@dwydev/eui/auth` | 现有管理员登录组件、会话与同源 Cookie API |

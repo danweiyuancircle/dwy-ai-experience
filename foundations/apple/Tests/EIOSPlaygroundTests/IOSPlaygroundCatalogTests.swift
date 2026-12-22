@@ -24,7 +24,7 @@ final class IOSPlaygroundCatalogTests: XCTestCase {
         XCTAssertEqual(Set(components.map(\.symbol)).count, components.count)
         for component in components {
             XCTAssertTrue(component.id.hasPrefix("designkit.ios."), component.id)
-            XCTAssertEqual(component.module, "EIOSUI")
+            XCTAssertEqual(component.module, "EIosKit")
             XCTAssertEqual(component.minimumOS, "iOS 26.0")
             XCTAssertTrue(component.symbol.hasPrefix("E") || component.symbol == "eAlert")
             XCTAssertEqual(component.fixtureName, String(component.symbol.dropFirst()) + "Example")
@@ -126,7 +126,7 @@ final class IOSPlaygroundCatalogTests: XCTestCase {
             let example = try EIOSPlaygroundCatalog.exampleSource(for: component)
             XCTAssertEqual(example, EIOSPlaygroundCatalog.strippingPlatformGuard(fixture), component.id)
             XCTAssertTrue(example.contains("struct \(component.fixtureName): View"), component.id)
-            XCTAssertTrue(example.contains("import EIOSUI"), component.id)
+            XCTAssertTrue(example.contains("import EIosKit"), component.id)
             XCTAssertFalse(example.contains("#if os(iOS)"), component.id)
         }
     }
@@ -137,18 +137,18 @@ final class IOSPlaygroundCatalogTests: XCTestCase {
         XCTAssertEqual(EIOSPlaygroundCatalog.strippingPlatformGuard("let b = 2\n"), "let b = 2\n")
     }
 
-    /// 没有 iOS SDK 时不能编译 fixture；至少保证示例引用的 E* 符号都是 EIOSUI 真实公开的类型。
-    func testFixturesReferenceOnlyPublicEIOSUISymbols() throws {
+    /// 没有 iOS SDK 时不能编译 fixture；至少保证示例引用的 E* 符号都是 EIosKit 真实公开的类型。
+    func testFixturesReferenceOnlyPublicEIosKitSymbols() throws {
         let declaration = try NSRegularExpression(pattern: #"public (?:struct|enum|final class|class|typealias) (E\w+)"#)
         var publicSymbols: Set<String> = []
-        for source in try publicSources(includeSharedDesign: true) {
+        for source in try publicSources(includeDesign: true) {
             let text = source as NSString
             for match in declaration.matches(in: source, range: NSRange(location: 0, length: text.length)) {
                 publicSymbols.insert(text.substring(with: match.range(at: 1)))
             }
         }
         let usage = try NSRegularExpression(pattern: #"\bE[A-Z]\w*"#)
-        let allowedLocal: Set<String> = ["EIOSUI"] // `import EIOSUI` 本身匹配 E* 正则
+        let allowedLocal: Set<String> = ["EIosKit"] // `import EIosKit` 本身匹配 E* 正则
         for component in IOSPlaygroundComponent.allCases {
             let example = try EIOSPlaygroundCatalog.exampleSource(for: component)
             let text = example as NSString
@@ -188,13 +188,13 @@ final class IOSPlaygroundCatalogTests: XCTestCase {
     }
 
     private var playgroundDirectory: URL {
-        repositoryRoot.appendingPathComponent("foundations/apple/Sources/iOS/eios-playground")
+        repositoryRoot.appendingPathComponent("foundations/apple/Sources/iOS/eplayground")
     }
 
-    private func publicSources(includeSharedDesign: Bool = false) throws -> [String] {
-        // EIOSUI 再导出 ESharedCore，示例可直接使用其中的共享类型（如 ESharedFile）。
-        var directories = ["foundations/apple/Sources/iOS/eios-ui/Design", "foundations/apple/Sources/Shared/eshared-core/Share"]
-        if includeSharedDesign { directories.append("foundations/apple/Sources/Shared/edesign-core") }
+    private func publicSources(includeDesign: Bool = false) throws -> [String] {
+        // EIosKit 再导出 ESharedKit，示例可直接使用其中的共享类型（如 ESharedFile）。
+        var directories = ["foundations/apple/Sources/iOS/ekit/UI/Design", "foundations/apple/Sources/Shared/eshared-kit/Share"]
+        if includeDesign { directories.append("foundations/apple/Sources/iOS/ekit/Design") }
         return try directories.flatMap { path in
             try FileManager.default.contentsOfDirectory(at: repositoryRoot.appendingPathComponent(path), includingPropertiesForKeys: nil)
                 .filter { $0.pathExtension == "swift" }

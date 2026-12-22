@@ -1,5 +1,5 @@
 import SwiftUI
-import EIOSUI
+import EIosKit
 
 // MARK: - ② 买断墙
 // 标题 + 说明 + 价格。文案按产品改 xcstrings。Mac 上跑 iPhone App 须显式注入 ELifetimeStore。
