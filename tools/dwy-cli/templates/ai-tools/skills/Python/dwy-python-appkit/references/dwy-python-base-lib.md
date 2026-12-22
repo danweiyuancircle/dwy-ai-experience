@@ -33,11 +33,7 @@ paths:
 
 ### 查阅方式（关键）
 
-**在编写任何后端代码前，以及调用任何 dwyeapi 提供的 API 之前，必须先用 `Skill` 工具加载 `dwy-python-appkit`。** Skill 从基础包导航按需读取 EAPI 资料，先核对项目实际解释器、发行版本与导入源码，再核对需要的 Extras；资料不足时补查对应来源/提交。本文件**只规定约束与边界**，**不固化**模块路径、类名、函数签名。
-
-```
-Skill 工具调用：skill="dwy-python-appkit"
-```
+使用 dwyeapi 前，按[版本索引](version-resolution.md)核对解释器、发行版本、导入源码与 Extras，再从 [AppKit 入口](../SKILL.md) 查对应能力的公开接口。
 
 ---
 
@@ -58,7 +54,7 @@ Skill 工具调用：skill="dwy-python-appkit"
 
 ## 三、各能力域 dwyeapi 落点
 
-通用规范（路由 / Schema / ORM / 安全编码本身的要求）见 `dwy-python-backend` 对应章节；本节只说明这些规范在团队项目里**必须落到哪个 dwyeapi 模块**。
+路由、Schema、ORM 和安全编码通用规范见 `dwy-fastapi` 的后端接口与数据访问资料。本节列出采用 dwyeapi 后应复用的模块。
 
 | 能力 | 团队项目落点 | 对应通用规范 |
 |------|-------------|-------------|
@@ -79,7 +75,7 @@ Skill 工具调用：skill="dwy-python-appkit"
 
 ## 四、违规检测清单（dwyeapi 相关）
 
-通用后端违规清单见 `dwy-python-backend` 第十节；涉及 dwyeapi 必须额外检查：
+通用后端违规清单见 `dwy-fastapi` 的后端接口与数据访问资料。涉及 dwyeapi 时还须检查以下项目。
 
 | 检查项 | 违规模式 | 严重程度 |
 |--------|---------|---------|

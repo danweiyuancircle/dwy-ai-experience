@@ -17,6 +17,12 @@ go get github.com/danweiyuancircle/dwy-ai-experience/foundations/backend-go@<ver
 
 **项目接入自有基础库后，新增和修改的代码必须直接复用实际版本中满足需求的公开能力。** 配置、日志、错误码、响应信封、分页、GORM 数据库连接、Redis 缓存、JWT/ES256、Gin 服务、时间、脱敏、邮箱白名单、周期调度、设备指纹、数据库迁移、S3 存储、下载对账、异步任务、邮件验证码、运营通知/Webhook、API Key、公告、配置中心、应用认证、管理员认证与支付等已有能力，禁止手写、复制、另接入第三方等价实现或再套同功能包装。只有核实能力缺失或接口确实无法满足需求时，才补具体缺口，优先组合已有能力。开发和评审时检查本次涉及的模块。
 
+## Gin 接入与检查
+
+通过 `srv.Handle(...)` 注册业务 Handler，使用 `BindJSON[T]` / `BindQuery[T]` 绑定入参，`WriteOK` / `WriteCreated` / `WritePage` 输出成功响应，返回 `*errors.EError` 表达业务失败。
+
+检查 `eapi/security` 的 bcrypt 双端长度限制、`eapi/database` 的 SQLite 内存库单连接设置、`response.Page` 与 `server.WritePage` 的空数组归一化，以及 `eapi/server` 对空来源和携带凭据的通配来源的拒绝策略。
+
 ## 按需求读取资料
 
 | 需求 | 子包入口 | 接入资料 |

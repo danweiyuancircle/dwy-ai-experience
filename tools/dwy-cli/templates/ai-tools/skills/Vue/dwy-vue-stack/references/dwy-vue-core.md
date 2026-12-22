@@ -81,8 +81,8 @@ onMounted(() => { /* ... */ })
 
 | 类型 | 风格 | 示例 |
 |------|------|------|
-| 组件文件 | `PascalCase.vue`，接入 EUI 时必须加 E 前缀 | `EUserProfile.vue` |
-| 页面组件 | `PascalCase` + View 后缀，接入 EUI 时必须加 E 前缀 | `EDashboardView.vue` |
+| 组件文件 | `PascalCase.vue` | `UserProfile.vue` |
+| 页面组件 | `PascalCase` + View 后缀 | `DashboardView.vue` |
 | 组合式函数 | `use` + PascalCase | `useDictionary.ts` |
 | Store 文件 | `camelCase.ts` | `auth.ts`、`menu.ts` |
 | 类型文件 | `camelCase.ts` | `user.ts` |
@@ -160,7 +160,7 @@ const router = createRouter({
     {
       path: '/dashboard',
       name: 'Dashboard',
-      component: () => import('@/features/dashboard/views/EDashboardView.vue'),
+      component: () => import('@/features/dashboard/views/DashboardView.vue'),
       meta: { requiresAuth: true },
     },
   ],
@@ -245,7 +245,7 @@ export function createUser(data: UserCreate) {
 
 ## 七、模板规范
 
-以下原生标签示例仅用于未接入 EUI 的目标。接入 EUI 时按 `dwy-vue-appkit` 使用 E 组件，包含列表布局、文字和业务组件。
+以下原生标签示例适用于未采用组件库的项目。已采用 DWY 自有组件库时，按 `dwy-vue-appkit` 核对组件与命名约定。
 
 ```vue
 <!-- v-if / v-for 不在同元素，v-for 必须带 :key -->

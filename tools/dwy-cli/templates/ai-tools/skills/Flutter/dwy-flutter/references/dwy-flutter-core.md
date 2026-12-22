@@ -13,21 +13,9 @@
 
 ## 统一 UI 与适配
 
-- 已采用 `dwy_design` 时必须使用其已有组件，禁止在页面手写等价实现：
-
-| 禁止在业务页面直接写 | 改用 |
-| --- | --- |
-| 裸 `CupertinoButton`、自绘按钮、`GestureDetector` 包文字当按钮 | `EButton` |
-| 裸 `CupertinoTextField`、`CupertinoSearchTextField` | `ETextField`、`ESearchField` |
-| 手写设置分组与行 | `ESettingsGroup`、`ESettingsTile` |
-| 手写空态、加载、错误与重试 | `EStatusView` |
-| 直接 `showCupertinoDialog` / `showCupertinoModalPopup` 做确认或底部面板 | `EDialog.confirm`、`ESheet.show` |
-| 手写 `CupertinoPageScaffold` + 导航栏做玻璃页面 | `EScaffold` |
-| 页面里重复定义控件外观 | `ETheme` 与上游默认样式 |
-
-  以实际导出为准。分栏使用 `ETabScaffold`，日期使用 `EDatePicker`。缺少通用能力时在基础库封装，页面不直接调用上游。
+- 复用项目已有组件与主题。使用 DWY 自有包时，按 `dwy-flutter-appkit` 查实际可用的组件和接入要求。
 - 通用组件属于 Foundation，产品专属组合留在 Feature。
-- 浅深跟随系统，沿用上游主题。导航和弹层使用玻璃，长列表保持实色。
+- 明暗外观默认跟随系统，遵循项目主题。
 - 基础组件处理禁用、加载、错误、语义标签及足够的点击区域；禁用父组件时检查内部开关和按钮是否仍可触发。
 - 用约束和响应式布局处理手机/平板/桌面预览；测试窄屏、大字体、长文案、键盘及安全区域，不写死状态栏/手势区高度。
 - 保持双端约定视觉；系统返回、文本选择、键盘、安全区域及权限入口依平台验证。Flutter 风格组件不等于系统原生控件。

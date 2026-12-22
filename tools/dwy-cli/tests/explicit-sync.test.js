@@ -4,10 +4,28 @@ import fs from 'fs-extra'
 import os from 'node:os'
 import path from 'node:path'
 import { execFileSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import { syncAll, migrateSkills, refreshAll, buildPlatformDefaultsFromLocalState } from '../src/sync-all.js'
 import { refreshSharedSkills } from '../src/skill-store.js'
 import { buildSyncPlan, contentOptions, projectSkillChoices } from '../src/sync-plan.js'
 import { buildCodexHooksJson } from '../src/sync-codex.js'
+
+test('旧规则匹配任一历史模板才清理，保留手写修改', async t => {
+  const opts = await fixture(t)
+  const name = 'legacy.md'
+  const dest = path.join(opts.projectDir, '.claude/rules', name)
+  const previousDigests = ['第一版', '第二版'].map(text => createHash('sha256').update(text).digest('hex'))
+  for (const text of ['第一版', '第二版', '第二版加项目说明']) {
+    await fs.outputFile(dest, text)
+    const plan = await buildSyncPlan({
+      ...opts, scope: 'project', platforms: ['claude'], contentTypes: ['rules'],
+      selected: { skills: [], rules: [] }, scans: { skills: [], rules: [{ name }], hooks: [] },
+      projectState: { platforms: { claude: { rules: [name] } } }, globalState: { platforms: {} },
+      migratedRuleSources: { [name]: { reference: path.join(opts.sourceDir, name), previousDigests } },
+    })
+    assert.equal(plan.operations.some(op => op.kind === 'legacy-rule'), text !== '第二版加项目说明')
+  }
+})
 
 for (const scope of ['project', 'global']) {
   test(`${scope} 产品0到1 Skills 计划不包含外部安装，执行不调用 Git 或补装依赖`, async t => {

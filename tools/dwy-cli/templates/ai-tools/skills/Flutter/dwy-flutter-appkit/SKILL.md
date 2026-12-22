@@ -9,6 +9,8 @@ description: 使用或排查 DWY 自有 Flutter、Dart 基础包、设计组件�
 
 ## 先确认项目实际使用的代码
 
+首次封装团队基础包采用 Flutter 3.50.0 stable 和内置 Dart 3.14.0。新包声明 Dart 3.14 下限，依赖 Flutter 的包同时声明 Flutter 3.50 下限，纯 Dart 包不引入 Flutter。不保留更早版本的适配层。已有项目按实际锁定版本核对迁移范围。
+
 逐包核对声明范围、实际来源和源码，不把整套基础包当作同一版本。先读 [版本与源码定位](references/version-resolution.md)：覆盖 hosted、Git、path、workspace、依赖覆盖及解析产物不一致的情况。同名同版本也可能是不同代码；Skill 更新不代表项目依赖已经升级。
 
 本 Skill 与引用资料提供能力导航和接入检查点，不是任意旧版本的 API 保证。调用方式以项目实际解析源码中的 README、`lib/` 公开入口、pubspec、测试和示例为准；当前主干或在线最新示例不能替代实际依赖。缺少能力时先评估现有 API，确需升级再说明目标版本、差异及验证范围，未经任务授权不改依赖或 SDK。

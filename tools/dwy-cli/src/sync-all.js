@@ -282,7 +282,7 @@ const RULE_SKILL_MIGRATIONS = {
   'dwy-python-core.md': ['dwy-python'],
   'dwy-python-testing.md': ['dwy-python'],
   'dwy-python-pitfalls.md': ['dwy-python'],
-  'dwy-python-base-lib.md': ['dwy-python', 'dwy-python-appkit'],
+  'dwy-python-base-lib.md': ['dwy-python-appkit'],
   'dwy-python-backend.md': ['dwy-fastapi'],
   'dwy-python-layering.md': ['dwy-python-architecture'],
   'dwy-vue-core.md': ['dwy-vue-stack'],
@@ -322,12 +322,17 @@ const RULE_SKILL_MIGRATIONS = {
 
 // 已移除或改写的规则只按旧模板摘要清理，保留用户自定义内容。
 const LEGACY_RULE_DIGESTS = {
-  'dwy-prod-branch.md': '44f4a76fc638aae2f81dc4f15c8a602927560b4cc6360f0e3e45e741d81bd5f6',
-  'dwy-vue-core.md': 'a1d832786e2e9d847ec3fa384c6a0b81ea11a4c41ed5f94395e538cb97836f90',
-  'dwy-vue-base-lib.md': 'ab13033a9040c73c4326b367391a1ddab8a7232cf1fa59002631b94171bd91a1',
-  'dwy-vue-testing.md': '0d3b0b236f3e4e3f7b7c425073dc4f3fde572d23cd16aea166ce2fb908b3d64f',
-  'dwy-vue-pitfalls.md': '198be68199786ea26313f4f1b69d358cbbbe1764a30aa2fa01b2a4d0f2cdc269',
-  'dwy-vue-layering.md': '58af204eb72c22147e7519a73d44f9dce71a291950f1fcf8ebe71ed3e6e8bc32',
+  'dwy-prod-branch.md': ['44f4a76fc638aae2f81dc4f15c8a602927560b4cc6360f0e3e45e741d81bd5f6'],
+  'dwy-vue-core.md': ['a1d832786e2e9d847ec3fa384c6a0b81ea11a4c41ed5f94395e538cb97836f90', '5a9ee51dec4b195f11710d79a01c630fd51a4045ab6ab6a08323298bf4c4f11f'],
+  'dwy-vue-base-lib.md': ['ab13033a9040c73c4326b367391a1ddab8a7232cf1fa59002631b94171bd91a1'],
+  'dwy-vue-testing.md': ['0d3b0b236f3e4e3f7b7c425073dc4f3fde572d23cd16aea166ce2fb908b3d64f'],
+  'dwy-vue-pitfalls.md': ['198be68199786ea26313f4f1b69d358cbbbe1764a30aa2fa01b2a4d0f2cdc269'],
+  'dwy-vue-layering.md': ['58af204eb72c22147e7519a73d44f9dce71a291950f1fcf8ebe71ed3e6e8bc32'],
+  'dwy-flutter-core.md': ['ba30141f3f0bd22eedeae241ae3550970d0d1727a441c6af9000ad34aa1ed2ef'],
+  'dwy-python-base-lib.md': ['34f612d36e56d30400e2a1acb1122695ecfc3f14b07d02c8affa43c101177c14'],
+  'dwy-vue-pinia.md': ['7a3abb1b1751fab8a2b41b397fcc2745a25736ceabcbfdc76669ce013b83fa94'],
+  'dwy-postgres.md': ['502f17d3a7ba71758c1267a12b15a0e94d85fd275f153cee1fa3100581683aa5'],
+  'dwy-redis.md': ['8eb4106a0d11faafd6cba2ce747784a291b7e2097903f8dffc68799222acb381'],
 }
 
 function staleEntries(scans, state, existing, platforms) {
@@ -550,7 +555,7 @@ export async function syncAll({
       const skill = scans.skills.find(item => item.name === skills[0])
       return skill ? [[name, {
         reference: path.join(skill.sourcePath, 'references', name),
-        previousDigest: LEGACY_RULE_DIGESTS[name],
+        previousDigests: LEGACY_RULE_DIGESTS[name],
       }]] : []
     })),
     contentActions,

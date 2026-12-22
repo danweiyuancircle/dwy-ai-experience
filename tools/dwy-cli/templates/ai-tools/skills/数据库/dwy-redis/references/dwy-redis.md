@@ -1,5 +1,5 @@
 ---
-description: Redis 安全与使用规范（必须用 dwyeapi 客户端、密码、绑定、危险命令禁用、缓存 key TTL 与前缀、敏感数据禁存）。只在后端代码上注入。
+description: Redis 安全与使用规范（复用共享客户端、密码、绑定、危险命令禁用、缓存 key TTL 与前缀、敏感数据禁存）。只在后端代码上注入。
 paths:
   - "**/*.py"
   - "**/redis.conf"
@@ -13,7 +13,7 @@ paths:
 
 ## 一、客户端使用（强制）
 
-- **必须**通过 dwyeapi 缓存模块获取共享异步 Redis 客户端（具体 API 查 `dwy-python-appkit` skill）
+- **必须**复用项目的共享异步 Redis 客户端（自有基础库查 `dwy-python-appkit` 或 `dwy-go-appkit`）
 - **禁止**业务代码中 `aioredis.from_url(...)` 自建连接池
 - **禁止**直接使用同步 `redis-py`（除非脚本类一次性任务）
 
@@ -81,7 +81,7 @@ await redis.set("myapp:cache:user:uuid:f7e2", json_data, ex=300)
 ## 四、Pub/Sub 与 Stream 使用约束
 
 - 业务消息**禁止**用 Pub/Sub 当持久队列（Pub/Sub 无 ACK 与持久化）
-- 持久任务用 dwyeapi tasks 模块（基于 ARQ）或 Redis Stream
+- 持久任务用项目的持久化任务队列（如 ARQ）或 Redis Stream
 - Stream 必须设消费者组 ACK 与死信处理
 
 ---
@@ -95,7 +95,7 @@ await redis.set("myapp:cache:user:uuid:f7e2", json_data, ex=300)
 | 无密码 | 生产 Redis 未设 `requirepass` | **致命 → STOP** |
 | root 运行 | Redis 进程以 `root` 身份启动 | **致命 → STOP** |
 | 存敏感原文 | 密码 / 身份证 / token 明文存 Redis | **致命 → STOP** |
-| 自建连接池 | 业务代码 `aioredis.from_url(...)`，未走 dwyeapi 缓存模块 | 高 |
+| 自建连接池 | 业务代码 `aioredis.from_url(...)`，未复用共享客户端 | 高 |
 | 危险命令未禁 | `FLUSHALL` / `KEYS` / `CONFIG` 等可在生产执行 | 高 |
 | 未设 `maxmemory` | Redis 未设置缓存最大可用内存或未配置淘汰策略 | **致命 → STOP** |
 | Key 无 TTL | `redis.set()` 没有 `ex` 参数（业务上明确永久存储除外） | 中 |

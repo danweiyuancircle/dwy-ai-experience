@@ -294,13 +294,13 @@ export async function buildSyncPlan({
         if (!scans.rules.some(rule => rule.name === name) && !(projectState.platforms.claude?.rules || []).includes(name)) continue
         const dest = path.join(projectDir, '.claude', 'rules', name)
         if (migratedRuleSources[name] && await existsEntry(dest)) {
-          const { reference, previousDigest } = migratedRuleSources[name]
+          const { reference, previousDigests } = migratedRuleSources[name]
           if (!(await fs.lstat(dest)).isFile()) continue
           const hasReference = await fs.pathExists(reference)
-          if (!hasReference && !previousDigest) continue
+          if (!hasReference && !previousDigests) continue
           const content = await fs.readFile(dest, 'utf8')
           const matchesReference = hasReference && content === await fs.readFile(reference, 'utf8')
-          const matchesPrevious = previousDigest && createHash('sha256').update(content).digest('hex') === previousDigest
+          const matchesPrevious = previousDigests?.includes(createHash('sha256').update(content).digest('hex'))
           if (!matchesReference && !matchesPrevious) continue
         }
         if (safeName(name) && await existsEntry(dest)) add('legacy-rule', '清理旧项目规则入口', [dest], () => fs.remove(dest))

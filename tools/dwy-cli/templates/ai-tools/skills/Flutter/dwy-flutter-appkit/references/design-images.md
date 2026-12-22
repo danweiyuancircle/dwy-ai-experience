@@ -5,9 +5,23 @@
 ## dwy_design
 
 - 新项目查 `foundations/flutter/README.md`、`foundations/flutter/packages/edesign/lib/dwy_design.dart` 和 `foundations/flutter/examples/component_gallery/lib/starter.dart`。先确认实际解析路径与版本。
-- `main()` 中等待 `EApp.initialize()`，根节点使用 `EApp`。保留 `liquid_glass_widgets` 默认外观，明暗跟随系统，可由宿主指定。
-- 组合 `EScaffold`、`ETabScaffold`、`EButton`、`ETextField`、`ESettingsGroup`、`EStatusView` 和 `EPagedList`，确认用 `EDialog.confirm`，面板用 `ESheet.show`。
-- 业务控制器和路由目的地归应用。上游依赖留在共享库，业务无需自行安装玻璃库或主题桥。
+- `main()` 中等待 `EApp.initialize()`，根节点使用 `EApp`，指定支持的语言。保留 `liquid_glass_widgets` 默认外观，明暗跟随系统，可由宿主指定。导航和弹层使用玻璃，长列表保持实色。
+- Flutter 3.50 基线下检查新库和 Playground 的依赖树，不引入独立 `cupertino_ui`。升级时核实上游对已弃用 SDK Cupertino 入口的使用，复测主题、国际化和文本选择。
+- 列表分页使用 `EPagedList`。业务控制器和路由目的地归应用。上游依赖留在共享库，业务无需自行安装玻璃库或主题桥。
+
+按实际导出选择组件。已有能力满足需求时直接使用，禁止手写等价实现或再套同功能包装。
+
+| 禁止在业务页面直接写 | 改用 |
+| --- | --- |
+| 裸 `CupertinoButton`、自绘按钮、`GestureDetector` 包文字当按钮 | `EButton` |
+| 裸 `CupertinoTextField`、`CupertinoSearchTextField` | `ETextField`、`ESearchField` |
+| 手写设置分组与行 | `ESettingsGroup`、`ESettingsTile` |
+| 手写空态、加载、错误与重试 | `EStatusView` |
+| 直接 `showCupertinoDialog` / `showCupertinoModalPopup` 做确认或底部面板 | `EDialog.confirm`、`ESheet.show` |
+| 手写 `CupertinoPageScaffold` + 导航栏做玻璃页面 | `EScaffold` |
+| 页面里重复定义控件外观 | `ETheme` 与上游默认样式 |
+
+  以实际导出为准。分栏使用 `ETabScaffold`，日期使用 `EDatePicker`。缺少通用能力时在基础库封装，页面不直接调用上游。
 
 ## dwy_image
 

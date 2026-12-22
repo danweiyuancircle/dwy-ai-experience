@@ -6,7 +6,7 @@
 
 | 层 | 典型目录 | 判定标准 | 禁止 |
 | --- | --- | --- | --- |
-| **Foundation** | 外部引入 `foundations/backend-go/eapi/*` 或项目 `pkg/` | 换一个完全不同的业务产品仍可原样复用 | 出现本产品业务名词或表结构 |
+| **Foundation** | 外部引入的通用基础库或项目 `pkg/` | 换一个完全不同的业务产品仍可原样复用 | 出现本产品业务名词或表结构 |
 | **BizFoundation** | `internal/biz/` | 本产品特有，且已被 2 个及以上业务域共用 | 依赖具体 Feature 或装配入口 |
 | **Features** | `internal/features/<domain>/` | 按业务域高内聚，可整目录裁剪 | 直接 import 其他 Feature 包 |
 | **Assembly** | `cmd/<service>/`、`internal/app/` | 装配配置、资源生命周期、依赖注入与路由挂载 | 编写业务规则与数据计算 |
@@ -17,16 +17,16 @@
 ## 二、依赖方向（强制单向无环）
 
 ```
-cmd/* (Assembly) ──▶ internal/features/* ──▶ internal/biz ──▶ foundations/backend-go/eapi/*
+cmd/* (Assembly) ──▶ internal/features/* ──▶ internal/biz ──▶ Foundation
                             ✕ 禁止 Feature 互引
 ```
 
 | 层 | 允许依赖 | 禁止依赖 |
 | --- | --- | --- |
-| `cmd/` / `internal/app/` | `internal/features/*`、`internal/biz`、`eapi/*` | 业务计算 |
-| `internal/features/orders` | `internal/biz`、所需 `eapi/*` 基础包（如 `eapi/errors`、`eapi/response`） | `cmd/`、`internal/app/`、其他 `internal/features/*` |
-| `internal/biz` | `eapi/*` 与标准库/第三方库 | `cmd/`、任何 `internal/features/*` |
-| `foundations/backend-go/eapi/*` | 标准库与锁定基础依赖 | 任何业务代码 |
+| `cmd/` / `internal/app/` | `internal/features/*`、`internal/biz`、通用基础包 | 业务计算 |
+| `internal/features/orders` | `internal/biz`、所需基础包（如错误处理、响应） | `cmd/`、`internal/app/`、其他 `internal/features/*` |
+| `internal/biz` | 通用基础包与标准库/第三方库 | `cmd/`、任何 `internal/features/*` |
+| Foundation | 标准库与锁定基础依赖 | 任何业务代码 |
 
 ## 三、跨域协作方式
 

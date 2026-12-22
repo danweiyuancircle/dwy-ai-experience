@@ -7,7 +7,7 @@
 - 路由按业务域分组注册（如 `/api/v1/users`、`/api/v1/items`），禁止把全部业务路由堆在 `main.go` 中。
 - Handler 只做三件事：**参数解析与校验 → 调用 Service → 输出响应**，不把业务规则或复杂 SQL 写在 Handler 中。
 - URL 资源名使用复数 kebab-case（如 `/api/v1/upload-tasks`），查询参数使用 snake_case（如 `?page=1&page_size=20`）；非 CRUD 动作使用 `POST + 动词`（如 `POST /api/v1/orders/:id/cancel`）。
-- 已接入 `foundations/backend-go` 时，统一通过 `srv.Handle(...)` 注册业务 Handler，`BindJSON[T]` / `BindQuery[T]` 绑定入参，`WriteOK` / `WriteCreated` / `WritePage` 输出成功响应，返回 `*errors.EError` 表达业务失败。
+- 统一复用项目的路由注册、参数绑定、响应与错误处理机制。
 
 ## 二、请求校验与 DTO 命名
 

@@ -7,6 +7,8 @@ description: 使用或排查 DWY 自有 Python 基础包，包括 EAPI、认证�
 
 ## dwyeapi 0.16.0 起统一接入
 
+开发和评审时按[基础能力复用清单](references/dwy-python-base-lib.md)检查调用边界。
+
 Python 3.11 及以上只安装一个发行包 `dwyeapi`。核心和所有模块共享一个版本，按需选择 Extras。仅使用核心时直接安装 `dwyeapi`。例如认证和支付项目可执行 `uv add 'dwyeapi[auth,payment]'`，以项目约束和锁文件决定具体版本。不要默认安装 all 或 dev。
 
 先按[版本索引](references/version-resolution.md)确认解释器、锁文件和实际导入路径，匹配统一包版本后再查对应模块。下文通用约定与所选版本有差异时，以该版本指南和实际公开接口为准。Extra 只补依赖，启用路由、连接资源和启动任务由应用显式装配。未启用的模块不能在核心入口提前导入可选 SDK。

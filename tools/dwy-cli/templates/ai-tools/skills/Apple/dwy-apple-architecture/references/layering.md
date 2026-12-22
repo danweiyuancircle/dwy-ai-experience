@@ -9,7 +9,7 @@
 | ① App 装配层 | 入口、DI、路由、scene/window 生命周期 | `ios/App`、`macos/App` |
 | ② Features 功能层 | 页面、页面状态、业务 UI 与交互 | 本端 `Features/<Name>`、`BusinessUI`，按需产品 UI 包 |
 | ③ BizFoundation 业务基础层 | 本产品规则、模型、协议、业务服务和平台业务适配 | `packages/<Product>Core/Sources/BizFoundation`，按需本端 `Platform` |
-| ④ Foundation 通用基础层 | 跨产品能力、基础 UI 与通用系统适配 | AppleAppKit 实际 products |
+| ④ Foundation 通用基础层 | 跨产品能力、基础 UI 与通用系统适配 | 项目采用的基础模块 |
 
 BusinessUI 属于②，产品专属 Platform 属于③；单端、双端均不新增第五层。纯通用系统适配可归④，但不得含产品实体或壳状态。目录与 SPM target 是组织/编译单位，不要求一层恰好一个包。消费项目不建空 Foundation 层锚点，target 不得命名 Foundation，避免与系统框架冲突。
 
@@ -39,13 +39,13 @@ ProductCore 是产品包名，默认逻辑 target 为 BizFoundation。Feature �
 ## 依赖与生命周期
 
 ```text
-① App → 本端② Features / BusinessUI → ③ BizFoundation → ④ ESharedKit
+① App → 本端② Features / BusinessUI → ③ BizFoundation → ④ 无界面共享逻辑
 ① App → 本端③ Platform → ③业务协议
-①② → 本端④ EMacKit / EIosKit（再导出 ESharedKit）
+①② → 本端④ 平台组件与系统能力
 可选② ProductUI → ③业务值 / ④ 对应平台 UI
 ```
 
-- 共享 BizFoundation 不依赖 SwiftUI/UIKit/AppKit、EMacKit/EIosKit、StoreKit、App 或具体 Platform 实现；两端共享能力只用 `ESharedKit`，可选 `ESync`。
+- 共享 BizFoundation 不依赖 SwiftUI/UIKit/AppKit、平台 UI、StoreKit、App 或具体 Platform 实现。共享层只放无界面逻辑，平台交互分别实现。
 - App 创建平台实现并通过业务协议注入。平台业务适配可使用实际所需系统框架，不放 UI 页面或跨端共同规则；任务、会话、权限与资源释放保留明确 owner。MainActor 与并发契约按 API 决定，不凭目录推断线程安全。
 - Platform 不独立建 target 时加入本端 App sources；需要隔离时由本端 Package.swift 定义 target、相对依赖产品核心，通过 product 引入，不能漏编译或重复编译。
 - Feature 不引用其他 Feature 内部页面、ViewModel 或状态，跨域由 App 编排或③协议连接。共享规则有真实需求才上提，不把两端 Store、导航、窗口与连接状态塞入 AppShared。
@@ -62,5 +62,5 @@ ProductCore 是产品包名，默认逻辑 target 为 BizFoundation。Feature �
 - 产品内包用相对 path，跨仓库基础库用已发布精确版本，不引用本机绝对源码路径。
 - 依赖在真正直接消费者的 manifest / project.yml 声明。多处同一依赖约束必须一致，已有锁文件匹配所选版本；允许真实重复声明，不为“只写一处”增加转发 target 或控件包装。
 - 共用资源有唯一来源和明确 bundle 归属；系统平台产品按实际需要链接，不默认引入所有能力。
-- 创建入口 `foundations/apple/scripts/new-app.sh --platform ios|macos|apple`；追加另一端用 --add-platform，保留原端与核心包，不覆盖已有目录、不自动升级依赖。
+- 追加平台保留原端与核心包，不覆盖已有目录、不自动升级依赖。
 - 结构、import、sources、清单与版本可自动检查；同 target 的 Feature 互引、同功能包装和生命周期仍需语义审查。生成、编译、单测与实际交互分别报告，不把静态检查称为设备验收。

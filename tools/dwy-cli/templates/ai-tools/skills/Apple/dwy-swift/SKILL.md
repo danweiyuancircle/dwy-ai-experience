@@ -5,7 +5,7 @@ description: 开发、排查或评审 Swift、SwiftUI 和 Apple 平台共享代�
 
 # Swift 开发基线
 
-涉及内购或订阅，先提醒用户在 App Store Connect 创建对应商品并核对 ID。所有环境只用后台商品，缺失时报告缺项并停用对应购买，禁止模拟商品、写死价格或调试解锁。按 `dwy-apple-appkit` 的商品与权益指南验收。
+涉及内购或订阅，先提醒用户在 App Store Connect 创建对应商品并核对 ID。所有环境只用后台商品，缺失时报告缺项并停用对应购买，禁止模拟商品、写死价格或调试解锁。
 
 UI 尺寸统一使用 pt，包括布局、间距、圆角和自绘描边。禁止用 px 定义尺寸或按 `displayScale`、`backingScaleFactor` 反算线宽。自绘控件边框默认 1pt，复用主题。系统分隔线和焦点环由系统绘制。位图采样与导出分辨率不属于 UI 尺寸。
 
@@ -15,7 +15,7 @@ UI 尺寸统一使用 pt，包括布局、间距、圆角和自绘描边。禁�
 
 每项 Apple 开发开始前，必须核对匹配的官方 Skill、可用 MCP、CLI 和实际 SDK，按 [官方能力与工具链核对](references/official-tooling.md) 执行；不能只检查 Skill 就跳过工具和 SDK。SwiftUI、App Intents 等具体技术找到来源可核实、适用的 Apple 官方 Skill 后，缺失时从官方来源安装并验证，再实际读取并使用；没有适用项时记录查找范围并使用 Apple 官方文档，不把第三方 Skill 冒充官方。
 
-项目使用 AppleAppKit 时先查可用的 `dwy-apple-appkit`，必须直接复用锁定版本中满足需求的同步、基础工具、设计、认证和购买等公开能力。未安装该 Skill 时按项目实际依赖与源码执行同一规则。
+项目已接入或计划接入 AppleAppKit 时，按 `dwy-apple-appkit` 核对实际依赖、锁定版本和公开接口。未安装该 Skill 时以项目实际检出源码为准。
 
 涉及弹窗、popover 或其锚点时读取 [弹层与锚点](references/presentations.md)，落实模态输入隔离、焦点与关闭行为，再读取对应平台 Skill 中的差异。
 

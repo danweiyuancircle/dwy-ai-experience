@@ -5,6 +5,14 @@ description: 接入、开发、排查、升级或评审 AppleAppKit 时使用，
 
 # AppleAppKit 自有基础库
 
+## 先确定消费版本
+
+核对每个目标的实际依赖、`Package.resolved` 和 checkout revision。以锁定版本的清单、公开声明和示例为准。维护基础库时查工作区源码。应用升级须获授权，按已发布版本精确锁定，不把主干能力当作已安装能力。
+
+- **0.45.0** 的共享入口为 `ESharedCore`，iOS 使用 `EIOSUI` / `EIOSCore`，macOS 使用 `EMacUI` / `EMacCore`，设计模块为 `EDesignCore`。更早版本按对应标签核实，0.18.x 及更早的设计产品为 `DesignKitIOS`、`DesignKitMac`。
+- **1.0.0** 改用 `ESharedKit`、`EIosKit`、`EMacKit`。同步修改依赖、导入、权限类型与测试，不留旧入口。见 `foundations/apple/Docs/MIGRATION.md`。下文的 0.x 版本号标明能力引入或变化时间，不代表当时使用 1.0.0 模块名。
+- 团队模板见 `foundations/apple/scripts/new-app.sh --platform ios|macos|apple`。追加平台用 `--add-platform`，保留原端与核心包，不覆盖已有目录、不自动升级依赖。只有采用对应本地化能力的目标才用 `ELocalizationManager` 和 `AppLanguage`。
+
 涉及内购或订阅，先提醒用户在 App Store Connect 创建对应商品并核对 ID。所有环境只用后台商品，缺失时报告缺项并停用对应购买，禁止模拟商品、写死价格或调试解锁。详见 [商品与权益](references/ui.md)。
 
 UI 尺寸统一使用 pt，包括布局、间距、圆角和自绘描边。禁止用 px 定义尺寸或按 `displayScale`、`backingScaleFactor` 反算线宽。自绘控件边框默认 1pt，复用主题。系统分隔线和焦点环由系统绘制。位图采样与导出分辨率不属于 UI 尺寸。
@@ -25,9 +33,9 @@ AppleAppKit 0.28.0 将自有工具和界面统一为 E 前缀，例如 EAppLog�
 
 AppleAppKit 0.34.0 起，macOS 使用 `.eSheet` 呈现，`ESheet` 固定标题、可选工具栏和底部操作。表单用 `.scroll`、状态用 `.center`、预览用 `.fill`。宿主保持尺寸稳定，仅在正文切换加载与结果。见 `foundations/apple/Docs/Mac-Platform-Dialogs.md`。
 
-macOS 弹窗显式关闭入口使用 `EMacKit` 的 `ESheetCloseButton`（0.14.1 起）。与标题同行，保留 Esc、扩大的点击区域和本地化辅助功能名称。按锁定版本使用组件提供的外观，页面不补画圆盘或边线。普通图标操作使用 `EButton` 并传 `iconOnly: true`。
+macOS 弹窗显式关闭入口使用 `ESheetCloseButton`（0.14.1 起）。与标题同行，保留 Esc、扩大的点击区域和本地化辅助功能名称。按锁定版本使用组件提供的外观，页面不补画圆盘或边线。普通图标操作使用 `EButton` 并传 `iconOnly: true`。
 
-EMacKit 0.31.0 起，字段旁的简短说明使用 `EHelpButton(_:message:)`，在模态框内也锚定触发按钮。
+AppleAppKit 0.31.0 起，字段旁的简短说明使用 `EHelpButton(_:message:)`，在模态框内也锚定触发按钮。
 
 当前 macOS 源码菜单栏使用 `EMenuBarExtra`、`EStatusMenuLayout` 和 `EStatusMenuFooterItem`。普通多级命令嵌套 `EMenu`。复杂面板的子菜单入口用 `EStatusMenuRow`，同级行共用一个 `@State` 持有的 `EStatusMenuSubmenus`，通过 `.eStatusMenuSubmenu(_:in:content:)` 绑定。需要焦点的窗口操作交给环境中的 `eStatusMenuPresentation.perform`。业务侧提供内容、状态标识和动作，避免复制菜单宿主或自行计时。
 
@@ -48,7 +56,7 @@ macOS 和 iOS 同组同层级的按钮及菜单触发器共用主题、底色或
 
 支持三档字号的版本在各场景根使用 `.eControlTheme(.standard, textSize: .standard)`，当前源码的标准主题在普通浅色下使用冷白配色和蓝底白字，普通深色保留系统蓝。旧版本按对应标签核对。小、标准、大对应 `.small`、`.standard`、`.large`。iOS 相对系统动态字体调整并保留辅助字号，macOS 相对宿主正文调整。使用 Mac 业务偏好时由 `.eBusinessPreferences` 一次注入。旧版 Mac 的 `.extraLarge` 迁移到 `.large`，接入前核对锁定版本。按钮和输入框沿用系统样式，避免重复绘制常态底板。
 
-- 从 0.22.0 起，`EMacKit` 和 `EIosKit` 公开 UI 类型统一用大写 `E` 前缀，视图修饰器用小写 `e` 前缀。标准业务设置使用 `EBusinessStandardSettings` 和 `.eBusinessSettingsSheet`，外观管理使用 `EThemeManager`。已锁定 0.21.0 的项目继续按旧 tag 查证名称。
+- 从 0.22.0 起，双端公开 UI 类型统一用大写 `E` 前缀，视图修饰器用小写 `e` 前缀。标准业务设置使用 `EBusinessStandardSettings` 和 `.eBusinessSettingsSheet`，外观管理使用 `EThemeManager`。已锁定 0.21.0 的项目继续按旧 tag 查证名称。
 - 从 0.22.0 起，双端原生 Sheet 内容可使用 `ESheet`。macOS `.eSheet` 继承宿主语言和主题，由系统管理焦点与输入隔离；iOS 在原生 `.sheet` 内容闭包中使用本端 `ESheet`。标准业务设置继续用 `.eBusinessSettingsSheet`。
 - `EMacKit` 和 `EIosKit` 中用途相同的公开组件使用同一名称，例如 `EButton`、`EToggle`。新增组件前先查另一端已有入口，共同参数优先对齐名称与含义。平台独有的组件和参数按本端用途命名。
 - 样式、尺寸、材质、输入方式与可访问性由各自平台产品维护，并按 `dwy-macos`、`dwy-ios` 的设计规范验收。涉及单端特性的调整在对应模块完成。
@@ -61,7 +69,7 @@ macOS 和 iOS 同组同层级的按钮及菜单触发器共用主题、底色或
 
 ## 在应用项目中使用
 
-- macOS 标准设置使用 `EMacKit` 的 `EBusinessStandardSettings` 和 `.eBusinessSettingsSheet`。项目提供命令、权益、帮助与反馈数据；独有页和 Debug 扩展通过公开入口插入。付费弹框使用 `EPaywallConfiguration` 的真实商品和 `EPurchaseStore`（0.18.x 及更早为 `MacPaywallStore`）的实时快照。完整接入见 `foundations/apple/Docs/Mac-Business-Kit.md` 与 Mac 项目模板。
+- macOS 标准设置使用本端 UI 模块的 `EBusinessStandardSettings` 和 `.eBusinessSettingsSheet`。项目提供命令、权益、帮助与反馈数据；独有页和 Debug 扩展通过公开入口插入。付费弹框使用 `EPaywallConfiguration` 的真实商品和 `EPurchaseStore`（0.18.x 及更早为 `MacPaywallStore`）的实时快照。完整接入见 `foundations/apple/Docs/Mac-Business-Kit.md` 与 Mac 项目模板。
 
 当前 macOS 系统符号用 `EImage(systemName:)`，iOS 用 `EIcon(systemName:)`。双端可使用带 `systemImage` 的动作、图文按钮和图标菜单。在 scene 根注入 `EControlTheme`，控件外观及菜单反馈沿用系统。Mac 的内容区尺寸档使用 `actionControlSize`；iOS 展示产品为 `EIOSPlayground`（0.16.0–0.18.x 名为 `DesignKitIOSPlayground`）。
 
@@ -79,7 +87,7 @@ macOS 和 iOS 同组同层级的按钮及菜单触发器共用主题、底色或
 
 ### 页面 UI 的组件入口
 
-接入 EMacKit 或 EIosKit 的目标，自有页面、业务组件和基础组件统一使用 `E` + PascalCase。业务组件可组合现有 E 组件或实现产品特有交互。沿 View、内容闭包和修饰器核实真实调用，禁止仅靠类型别名或空壳隐藏原生 UI。系统协议要求的签名保持原名。
+已采用 E 系列 UI 的目标，自有页面、业务组件和基础组件统一使用 `E` + PascalCase。业务组件可组合现有 E 组件或实现产品特有交互。沿 View、内容闭包和修饰器核实真实调用，禁止仅靠类型别名或空壳隐藏原生 UI。系统协议要求的签名保持原名。
 
 从 0.25.0 起，SwiftUI 菜单继续使用 `EMenu` 或 `.eContextMenu`。AppKit 响应者必须返回原生菜单，或需要保留已有系统菜单项时，使用 `EAppKitMenu.make` 构造菜单。调用方负责已本地化标题、动作 target 和呈现位置，并持有 target 直到菜单关闭。
 
@@ -96,7 +104,7 @@ macOS 诊断分享（0.43.0 起）将 `EFileActions.logs(fileNamePrefix:)` 迁�
 
 macOS 0.45.0 起用 `EBusinessAboutSettings` 自动显示宿主图标、名称和版本。移除业务层重复的图标和名称，评分及链接照常注入。
 
-应用日志使用 `EAppLog`，底层导出使用 `ELogExport`。macOS 诊断分享直接接入上述 `EFileActions.logs(appName:)`。0.40.0 起，独立的原文日志使用 `ESharedKit` 的 `ERotatingTextFile`，调用方创建专用目录并串行访问同一文件，负责归档读取与清理。禁止混放用户文件，文件名加任意扩展名都会被当作归档轮转或删除。
+应用日志使用 `EAppLog`，底层导出使用 `ELogExport`。macOS 诊断分享直接接入上述 `EFileActions.logs(appName:)`。0.40.0 起，独立的原文日志使用共享逻辑模块的 `ERotatingTextFile`，调用方创建专用目录并串行访问同一文件，负责归档读取与清理。禁止混放用户文件，文件名加任意扩展名都会被当作归档轮转或删除。
 
 应用页面通过 `E` 组件和 `e` 修饰器构建 UI。要求覆盖文本、图片、布局容器、导航、列表、标签页、工具栏、菜单、弹窗、文件选择和进度指示等系统 UI，也覆盖按钮、输入、选择和反馈等交互控件。
 
@@ -134,13 +142,13 @@ macOS 0.45.0 起用 `EBusinessAboutSettings` 自动显示宿主图标、名称�
 
 AppleAppKit 0.39.0 中，SwiftUI 提示、确认和错误统一挂载 `.eAlert`。确认时固定操作目标，错误用 `error: Binding<String?>`，关闭时清空。锁定旧版本的项目先核对可用 API。
 
-团队新 iOS 项目通过 `EIosKit` 统一消费 UI 基础件；默认模板入口为 `foundations/apple/scripts/new-app.sh --platform ios`。控件主题在 App/独立 scene 根装配，系统版本和通用材质差异留组件内部。导航、菜单、工具栏、提示和认证品牌控件经对应组件入口接入，底层保留平台契约。具体边界见 `dwy-ios/references/design-system.md`，产品使用与示例查对应版本的 `foundations/apple/Docs/UI_FOUNDATION_IMPLEMENTATION.md`、`foundations/apple/Examples/IOSControls/`。
+团队新 iOS 项目通过 `EIosKit` 统一消费 UI 基础件；默认模板入口为 `foundations/apple/scripts/new-app.sh --platform ios`。控件主题在 App/独立 scene 根装配，系统版本和通用材质差异留组件内部。导航、菜单、工具栏、提示和认证品牌控件经对应组件入口接入，底层保留平台契约。具体边界见 [组件选型与迁移](references/ui.md)，产品使用与示例查对应版本的 `foundations/apple/Docs/UI_FOUNDATION_IMPLEMENTATION.md`、`foundations/apple/Examples/IOSControls/`。
 
 项目业务 UI 在 `BusinessUI/`（或既有同职责目录）按上述顺序组合或封装。`BizFoundation` 保持纯逻辑。业务服务和任务所有权通过值、Binding 与回调保持原有归属；自行封装的系统适配、交互和可访问性由项目负责验证。
 
 按目标平台查 Package.swift、对应公开声明和 foundations/apple/README.md，再核对初始化、生命周期、系统版本与错误处理。找不到确切版本时查对应语义化 Git tag；不可用时说明缺口，不以默认分支替代。使用新产品或新增依赖遵守项目选择和授权，不擅自安装。
 
-已采用 `EMacKit`（旧名 `DesignKitMac`）的项目，通用颜色、字号、间距和圆角读取共享主题。共享组件的系统版本适配留在基础组件内部；原生 `NSAlert`、文件选择器和工具窗口可作为组件内部实现，文件授权、危险操作、任务取消、权益和持久化仍属于业务。布局入口保留原生布局协商语义，产品导航和品牌几何继续由产品提供。
+已采用 `EMacKit` 的项目，通用颜色、字号、间距和圆角读取本端主题。共享组件的系统版本适配留在基础组件内部；原生 `NSAlert`、文件选择器和工具窗口可作为组件内部实现，文件授权、危险操作、任务取消、权益和持久化仍属于业务。布局入口保留原生布局协商语义，产品导航和品牌几何继续由产品提供。
 
 业务页面禁止出现以下写法，须改用对应共享入口（评审与自检按此清单逐项核对）：
 

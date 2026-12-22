@@ -145,7 +145,7 @@ test('Cursor 不支持 Skills，迁移时保留历史 Cursor 规则', async t =>
   assert.equal(await fs.readFile(rule, 'utf8'), '# 旧规则')
 })
 
-test('Vue 引用拆分后可迁移已同步的 Claude Rules，保留项目自定义内容', async t => {
+test('Vue 和 Python 引用拆分后可迁移已同步的 Claude Rules，保留项目自定义内容', async t => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'dwy-vue-rule-migration-'))
   t.after(() => fs.rm(root, { recursive: true, force: true }))
   const projectDir = path.join(root, 'project'), homeDir = path.join(root, 'home')
@@ -153,13 +153,14 @@ test('Vue 引用拆分后可迁移已同步的 Claude Rules，保留项目自定
   const stateDir = path.join(projectDir, '.dwy')
   await fs.mkdir(ruleDir, { recursive: true })
   await fs.mkdir(stateDir, { recursive: true })
-  const vueSkills = await scanSkills(source)
+  const skills = await scanSkills(source)
   const managed = [
+    ['dwy-python-appkit', 'dwy-python-base-lib.md'],
     ['dwy-vue-stack', 'dwy-vue-testing.md'],
     ['dwy-vue-appkit', 'dwy-vue-base-lib.md'],
   ]
   for (const [skillName, ruleName] of managed) {
-    const skill = vueSkills.find(item => item.name === skillName)
+    const skill = skills.find(item => item.name === skillName)
     assert.ok(skill, `缺少 ${skillName}`)
     await fs.copyFile(path.join(skill.sourcePath, 'references', ruleName), path.join(ruleDir, ruleName))
   }

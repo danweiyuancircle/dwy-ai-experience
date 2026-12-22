@@ -10,8 +10,5 @@ description: 开发、修改或排查 Python 应用、脚本或基础库时使�
 - [Python 规范](references/dwy-python-core.md)：语言、依赖与配置。
 - [测试](references/dwy-python-testing.md)：编写和运行测试。
 - [踩坑](references/dwy-python-pitfalls.md)：排查环境、异步与运行时问题。
-- [基础库](references/dwy-python-base-lib.md)：定位 dwyeapi 既有能力；以项目实际依赖与版本为准。
 
-自有库导航：基础设施查 `dwy-python-appkit`；认证查 `dwyeapi[auth]`；支付查 `dwyeapi[payment]`；通用通知查 `dwyeapi[notify]`；Webhook 按事件来源选用对应 Extra；Apple、邮件和微信支付来源分别查 `dwyeapi[apple]`、`dwyeapi[email-notify]`、`dwyeapi[wechatpay]`；设备信息查 `dwyeapi[device]`。对应 Skill 未安装时直接核实项目实际依赖和源码，不自动安装。
-
-项目已接入自有基础包时，必须按 `dwy-python-appkit` 核对实际版本并复用现有公开能力。参考资料中的强制选型适用于已采用该技术栈或用户明确选择的新项目；现有项目以其依赖、版本和用户要求为准。
+项目已接入自有基础包时，必须按 `dwy-python-appkit` 核对实际版本并复用现有公开能力。未安装该 Skill 时直接核实项目依赖和源码，不自动安装。参考资料中的强制选型适用于已采用该技术栈或用户明确选择的新项目；现有项目以其依赖、版本和用户要求为准。

@@ -119,7 +119,7 @@ Text(loc("home_title"))
 ## 国际化
 
 - 按发布目标核对语言要求。采用团队 Swift 基线的新项目默认支持中文和英文，已有项目按明确的语言要求和实际支持范围执行。单语言且无多语言要求时，不因普通开发或审查新增语言和依赖。
-- 已要求多语言但尚未接入时，记录缺口。沿用项目的本地化机制，只有已采用 AppleAppKit 对应能力的目标才使用 `ELocalizationManager` 和 `AppLanguage`。
+- 已要求多语言但尚未接入时，记录缺口。沿用项目的本地化机制。
 - 项目支持应用内切换语言时，持久化选择并刷新资源。使用 `loc()` 时从对应的 `localizationBundle` 取值，`system` 跟随系统首选。
 
 ## 资源与时序
@@ -133,4 +133,4 @@ Text(loc("home_title"))
 - marketing version `CFBundleShortVersionString`（如 `1.0`）按发布节奏手动改，不随每次打包变。
 - 用 XcodeGen 的工程，`xcodegen generate` 会按 `project.yml` 重写 `Info.plist` 把 build 号覆盖回默认值。顺序必须 **先 `xcodegen generate`、再 `PlistBuddy -c "Set CFBundleVersion <时间戳>"` 设号、最后 archive**，别反。
 - 归档产物放工程内固定目录（如 `build/`）并加 gitignore，不用 `$TMPDIR` 临时目录。
-- changelog 维护在 Apple 工作区目录下（如 `foundations/apple/CHANGELOG.md`），发版前按「新增 / 变更 / 修复」记本次相对上版的用户可感变化。
+- changelog 维护在 Apple 工作区目录下，发版前按「新增 / 变更 / 修复」记本次相对上版的用户可感变化。

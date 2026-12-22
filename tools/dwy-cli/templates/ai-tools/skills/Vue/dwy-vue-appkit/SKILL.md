@@ -7,6 +7,8 @@ description: 项目已接入或明确选用 DWY Vue 基础包时使用，覆盖 
 
 ## 先选版本，再按需接入
 
+先对照项目已安装版本和 Playground 示例，核对 peerDependencies、工作区 catalog 和锁文件。组件和页面用 E 前缀，如 `EUserProfile.vue`、`EDashboardView.vue`。Pinia 持久化复用 `storage` 或 `useStorage`，请求复用宿主通过 `createRequest` 创建的客户端。管理员登录只在同源 Cookie 契约匹配时复用 EAuth，由宿主决定权限和登录后导航。
+
 EUI 4.0.0 是统一发包的起点。先按[版本索引](references/version-resolution.md)匹配消费项目实际安装的版本，再读对应模块。下文通用约定与所选版本有差异时，以该版本指南和实际导出为准。
 
 - 4.x 项目沿用原入口和主题。4.2 已采用 Blue 的项目保留对应的 `/blue` 子入口，不套用 5.x 的导入方式。

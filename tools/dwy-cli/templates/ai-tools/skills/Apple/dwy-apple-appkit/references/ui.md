@@ -2,7 +2,7 @@
 
 涉及内购或订阅，先提醒用户在 App Store Connect 创建对应商品并核对 ID。所有环境只用后台商品，缺失时报告缺项并停用对应购买，禁止模拟商品、写死价格或调试解锁。
 
-先读消费项目的 `Package.resolved`，核对实际 checkout 的 revision。下表按 0.33.0 编写。维护基础库时使用当前源码，维护应用时使用锁定版本的示例和公开声明。发现版本不符时先说明差异，不擅自升级应用。
+先读消费项目的 `Package.resolved`，核对实际 checkout 的 revision。按主指南区分 0.45.0 和 1.0.0，以下能力以所选标签的公开声明为准。发现版本不符时先说明差异，不擅自升级应用。
 
 <a id="macos-progress"></a>
 ## macOS 等待与进度选型（当前源码）
@@ -52,8 +52,10 @@
 
 ## 从 Playground 查到真实调用
 
+macOS 在基础库根运行 `swift run MacControlsGallery --page toast`，可将页面名改为 `loading`。iOS 按 `foundations/apple/Examples/IOSControls/project.yml` 生成工程，选 `IOSPlayground` scheme 和目标模拟器，启动后按组件名搜索。区分组件预览与业务应用，不覆盖业务安装；单独报告构建、启动和实际交互结果。
+
 1. 在同版本 Playground 按组件名或用途搜索，查看状态、用法约束和 Swift 示例。跨组件组合看应用场景，涉及权限、登录、同步时再查集成指南和所需宿主配置。
-2. 没有运行界面时，直接查 `foundations/apple/Sources/iOS/eplayground/Fixtures/` 或 `foundations/apple/Sources/macOS/eplayground/Fixtures/`。搜索 EToast 示例查看自定义图标，macOS 搜索 EProgressView、iOS 搜索 ELoading 查看加载范围。再核对对应 UI 模块的公开声明。示例中的定时器、演示数据和预览选项不进入产品。
+2. 0.45.0 在 `foundations/apple/Sources/iOS/eios-playground/Fixtures/` 与 `foundations/apple/Sources/macOS/emac-playground/Fixtures/` 查找。1.0.0 起，直接查 `foundations/apple/Sources/iOS/eplayground/Fixtures/` 或 `foundations/apple/Sources/macOS/eplayground/Fixtures/`。搜索 EToast 示例查看自定义图标，macOS 搜索 EProgressView、iOS 搜索 ELoading 查看加载范围。再核对对应 UI 模块的公开声明。示例中的定时器、演示数据和预览选项不进入产品。
 3. 应用只引入对应平台 Kit，Playground 仅供开发。按 `foundations/apple/Docs/COMPONENT_SPECIFICATIONS.md` 和 `foundations/apple/Docs/DESIGN_TOKENS.md` 核对主题、字号、命中区域与交互状态。
 
 ## 先按任务选入口
@@ -98,3 +100,36 @@ node foundations/apple/Sources/macOS/eplayground/Scripts/sync-guides.mjs --check
 ```
 
 共享接口分别编译两端。目录测试只能证明资源和索引一致。涉及显示或交互时，从真实入口检查明暗主题、长文案、辅助字号、减少动态效果、降低透明度和取消后恢复。
+
+## 平台接入补充
+
+仅使用锁定版本已公开的入口。组件满足需求时直接使用，不在业务层重写；暂时无法封装时记录最小例外。自定义玻璃按同版本 `foundations/apple/Docs/COMPONENT_SPECIFICATIONS.md` 验收。
+
+单一专业版接入 AppleAppKit 0.37.0 及以上时，配置 `EPurchaseConfiguration`。应用根持有一个 `EStoreKitPurchaseStore`，设置与付费墙共用该实例。应用负责商品 ID、试用规则和功能门槛，基础库负责验签、购买、恢复和订阅更新。主应用与扩展用 `EPurchaseAccess` 计算权限，只共享真实购买记录和期限。
+Debug 设置侧栏独立展示开发者选项，右侧用 `EBusinessDeveloperSettings(unlockAll:)` 传入 `nil`，尾随闭包追加业务控件。用 `canManageSubscription` 判断是否展示正式订阅管理入口。
+
+### iOS
+
+- 0.32.0 起，单行 `EToast` 使用胶囊，换行时改为圆角矩形。降低透明度或不支持玻璃时用实色背景。动效优先复用 `.eMotion` 和 `.eTransition`，验证减少动态效果和辅助字号。
+- 当前 EIosKit 标准主题在普通浅色下使用浅冷灰分组底、白色卡片和蓝底白字，普通深色保留系统蓝。iOS 26 起显式主次按钮和短暂反馈自动使用玻璃，密集内容可显式选 `.content`，系统栏内选 `.navigation`。保持正文和内容卡清晰。
+- 0.32.0 起，行内使用 `ELoading()`，局部与整页使用 `.eLoading`，挂载范围决定哪些内容暂不可用。只需单个按钮等待时直接使用异步动作。
+- 通用组件的版本分支、原生玻璃、减少透明度和动态字体适配集中在 `EIosKit`；项目表达操作层级和 `eControlPlacement`，不在页面复制 `.glassEffect` / `.glass` 样式分支。内容卡不默认玻璃化，系统导航不重复叠材质。项目专属绘制确需新适配能力时先核对库接口，不用任意 View 包装器绕过边界。
+- 遥控器方向盘、镜像控制等业务专用图形可在业务基础组件内自行适配，须记录具体文件、基础库缺口与验证边界；自行实现部分的系统适配、交互和可访问性由项目负责。模板的直接材质 API 仅通过 `BUSINESS_MATERIAL_SOURCES` 登记 `BusinessUI/` 下具体文件放行，平台依赖仍检查，禁止宽泛目录豁免或借此复制通用实现。空业务模板没有此类例外，既有项目按授权范围收敛散落的业务 UI。
+- 展示、行为测试与最低/当前最新支持系统的实际交互分别验收；影响玻璃时覆盖 iOS 26 引入节点。模板的 `python3 -m unittest discover -s Tests -p 'test_*.py'` 检查版本、平台依赖、主题装配和通用材质边界，不能替代编译、语义审查和设备验收。候选或原型不标为稳定复用组件；应用获准升级后须更新锁定版本、重新构建并验证自己的入口。
+- `EThemeManager` 管理外观偏好，App、扩展及独立 scene 依实际依赖装配 `EControlTheme`。
+
+### macOS
+
+- 在提供 `EStatusTone.color(_:)` 的版本，状态文字和图标从当前主题取色。普通灰、成功绿、警告琥珀色、危险红共用全局定义。替换 SF Symbol 时仍需明确指定状态。设置行按组放入 `EBusinessSettingsGroup`，不逐行绘制圆角。
+- 标准设置从主窗口呈现附属模态框，沿用组件的系统材质侧栏。菜单栏、齿轮与 ⌘, 共用一个入口。字段简短说明使用锚定按钮的 `EHelpButton`。
+- 悬停与选中采用局部反馈，避免整行闪动和夸张回弹。优先复用 `.eMotion` 和 `.eTransition`，验证键盘焦点与减少动态效果。
+- 当前源码的设置组统一用 `ESettingsRow`，按 value、isOn、action 或 control 选择内容。无图标时省略 `systemImage`，不要用空图标占位。标准主题已使用标准密度，仅在确需调整布局时调用 `applyingDensity`，不把字号偏好映射成密度。
+- 菜单栏按 `EMenuBarExtra` 和 `EStatusMenuLayout` 组合。普通子菜单嵌套 `EMenu`，仅为包含滑块或自定义预览的面板使用 `EStatusMenuSubmenus`。后者默认移入立即打开、移出延迟 280 ms 关闭。验证从设备行移入子菜单、键盘操作、关闭菜单后激活窗口。业务状态可叠加在菜单行上，保留辅助功能说明。
+- 0.17.0 起，通用设置优先使用 `EBusinessStandardSettings` 与 `.eBusinessSettingsSheet`，购买使用 `.ePaywall` 或同一 `EPaywallView` 嵌入宿主。页面读取 `EControlTheme` 的语义色与字号。项目只装配业务数据和动作，使用自定义分类和开发者扩展入口加入产品专属设置。
+- 执行操作统一用 `EButton`，默认显示文字，传 `systemImage` 显示图文，再传 `iconOnly: true` 仅显示图标，弹出操作菜单用 `EMenu`。macOS 文字和图文按钮使用系统按钮背景。内容区和弹窗标题栏的普通纯图标按钮和纯图标菜单默认透明，悬停反馈交给系统。iOS 普通操作默认透明。macOS 的 `EMenu` 与 `EPicker` 保留系统指示器，只有长选中值需要限制宽度时才传 `selectedLabel`。iOS 文字菜单与下拉式 `EPicker` 使用单向下箭头。选项逐项设置与绑定类型一致的 `tag`。iOS 自定义复合标签自行布局指示器，纯图标菜单无需添加箭头。macOS 其余悬停、按下和焦点反馈由系统处理，iOS 触控区域至少 44 × 44 pt。持续选中使用 `.eActionSelected(_:)`，业务层无需指定位置、底色或按压样式。
+- 执行动作用按钮，列出命令用 `EMenu`，绑定选值用 `EPicker`，显示自定义内容用 `EPopover`。只有系统 `.toolbar` 使用 `EToolbarIconItem`。
+- 文本的主题语义使用 `EText` 或 `.eText(_:tone:)`；需要保留原生 Text 类型时使用锁定版本提供的 `ETextContent`。
+- 当前源码的 `EMacKit` 普通浅色默认使用白色主区、浅冷灰侧栏和蓝底白字，普通深色保留系统蓝和 AppKit 动态颜色，正文使用系统语义字体。支持 `applyingDensity` 的版本可选 `.compact`、`.standard`、`.comfortable`，密度与字号独立。应用有品牌或密度需求时，从标准主题改相应角色并在窗口或子树注入 `.eControlTheme(theme)`。组件读 `@Environment(\.eControlTheme)`，静态令牌仅反映标准主题。改强调色须同时验证 `onAccent` 在浅色、深色和增加对比度下的可读性。
+- AppleAppKit 0.13.0 起，共享业务页面可选用 Mac 业务组件（0.19.0 起并入 `EMacUI`，此前为 `BusinessKitMac`）的设置面板、购买、帮助反馈、文件保存分享、快捷键、评分、账号与同步入口。应用提供自定义页面、商品、偏好保存与权限策略。设置场景及其弹层使用所选版本提供的入口，接口查 `foundations/apple/Docs/Mac-Business-Kit.md`。
+- macOS 菜单式 `EPicker` 从 AppleAppKit 0.13.1 起支持 `selectedLabel`，用于按选中值布局收起按钮。长文案可设置 `maxLabelWidth`，菜单项保持完整文案与原生单选勾选。
+- SwiftUI 提示使用 `.eAlert`，AppKit 原生返回码使用 `EAlert`，文件选择使用 `EFileDialog`。

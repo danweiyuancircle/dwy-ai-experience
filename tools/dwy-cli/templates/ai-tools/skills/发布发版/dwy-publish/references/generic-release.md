@@ -1,6 +1,6 @@
 # 通用发布流程（兜底）
 
-适用：不属于前端 / 后端 / Android / iOS / 鸿蒙 五类的发布——CLI 二进制、Docker 镜像、纯 PyPI / npm 库、其他对外包或环境。dwy-shared 自身的 eui / ekit / eapi / cli 走这条。
+适用：不属于前端 / 后端 / Android / iOS / 鸿蒙 五类的发布——CLI 二进制、Docker 镜像、纯 PyPI / npm 库、其他对外包或环境。
 
 ## 版本（通用步，固化）
 
@@ -23,6 +23,6 @@
 ## changelog / tag / 安全检查 / 监控
 
 - changelog → `changelog.md`（使用该工程既有路径和格式）
-- tag → `git-tag.md`（每次 bump 必打；版本串与 changelog 标题一致；monorepo 例：`@dwydev/eui@2.2.3`、`create-dwy@0.16.1`）
+- tag → `git-tag.md`（每次 bump 必打；版本串与 changelog 标题一致；monorepo 示例 `@scope/package@1.2.3`）
 - 按项目要求检查发布产物和敏感信息。
 - 监控 + verify → `monitor-notify.md`（包仓库版本查询 / GitHub Release）

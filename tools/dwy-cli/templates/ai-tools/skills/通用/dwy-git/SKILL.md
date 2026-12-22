@@ -118,9 +118,9 @@ Scope 按变更模块和仓库现有习惯。单模块优先加 scope。跨模�
 
 示例：
 
-- `feat(eui): 添加 Image 组件懒加载支持`
+- `feat(ui): 添加图片懒加载支持`
 - `refactor(backend): 提取分页逻辑为共享工具`
-- `fix(eui)!: 重构 EDialog open 属性为 v-model:open`
+- `fix(ui)!: 将弹窗的 open 属性改为 v-model:open`
 
 ## 7. AI 署名
 
