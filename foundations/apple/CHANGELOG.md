@@ -25,6 +25,20 @@ Apple App Kit（统一公开仓库中的 Apple 产品）版本记录。
 
 ---
 
+## 0.45.0 - 2026-12-22
+
+- macOS 关于页自动展示应用图标、名称和版本。设置中的诊断日志可点击整行打开系统分享面板。
+
+### 兼容性
+
+- `EBusinessAboutSettings` 原调用可继续使用。升级后移除宿主自行绘制的应用图标和名称，避免重复。
+- `EFileActions.logs(appName:)` 默认保留分享按钮。设置页传入 `settingsTitle` 和可选的 `detail`，直接作为一行使用。打包、取消及错误处理沿用原流程。
+- iOS 和 iPadOS 无需修改。最低系统版本、权限、依赖、存储及日志轮换方式不变。
+- 需要新布局的应用升级至 0.45.0，示例见 `foundations/apple/Docs/Mac-Business-Kit.md`。其余应用可保留 0.44.0。
+
+Skill 同步检查：已更新 `tools/dwy-cli/templates/ai-tools/skills/Apple/dwy-apple-appkit/SKILL.md`，说明整行分享和关于页迁移。
+Skill 同步检查：dwy-macos 无需更新，平台接入流程与系统权限不变，组件用法由 dwy-apple-appkit 维护。
+
 ## 0.44.0 - 2026-12-22
 
 - EMacUI 新增窗口工具栏操作组和角标。常规宽度共用系统玻璃背景，窄窗口保留主操作并将辅助操作收入更多菜单。Mac 组件库提供独立预览窗口。

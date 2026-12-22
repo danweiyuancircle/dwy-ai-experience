@@ -22,7 +22,7 @@ let developer = EBusinessDeveloperSettings(unlockAll: Bindable(purchases).debugU
 <li>使用 <code>.eBusinessSettingsSheet(isPresented:standard:)</code> 打开主窗口所属的原生弹框。普通项目给 <code>EBusinessStandardSettings</code> 传 preferences、shortcuts、解锁状态与操作、开发者选项、帮助反馈和关于配置。多分类使用玻璃侧栏，单分类直接展示正文。普通设置行可省略图标，控件读取当前环境主题。额外业务分类使用 <code>customSections</code>，已有特殊存储或反馈流程可使用内容构造入口。</li>
 <li>购买入口通过 <code>.ePaywall(isPresented:configuration:store:onUnlocked:)</code> 挂到所属窗口。用 <code>EPaywallConfiguration</code> 配置标题、方案、权益和法律链接，从 StoreKit 商品取得实际价格。</li>
 <li>各商品的 <code>EPaywallPlan.billing</code> 对应 <code>.monthly</code>、<code>.annual</code> 或 <code>.lifetime</code>，只传入实际经营的档位。每个商品的价格、可购买状态、恢复结果和有效权益由同一购买服务提供。新项目模板以一个实际配置的买断商品为例，三档示例见 MacBusinessGallery。宿主应在设置弹框关闭后再展示付费弹框。</li>
-<li>Debug 构造 <code>EBusinessDeveloperSettings(unlockAll:)</code>，提供只影响本机调试的权益绑定，其他开发选项通过其内容闭包追加。Release 使用 <code>EBusinessDeveloperSettings()</code>。把隐私链接放进帮助与反馈页，关于页提供版本和评分。账号、同步和独有工具按业务需要作为扩展。</li>
+<li>Debug 构造 <code>EBusinessDeveloperSettings(unlockAll:)</code>，提供只影响本机调试的权益绑定，其他开发选项通过其内容闭包追加。Release 使用 <code>EBusinessDeveloperSettings()</code>。把隐私链接放进帮助与反馈页，关于页使用 <code>EBusinessAboutSettings</code> 自动展示应用图标、名称、版本和评分，不在外层重复添加品牌页头。账号、同步和独有工具按业务需要作为扩展。</li>
 </ol>
 <p>快捷键页支持两种接入。使用 <code>EBusinessShortcutStore</code> 时，宿主声明命令并在对应菜单、按钮或后台回调执行它。已有物理键码或账号范围存储的项目使用 <code>EBusinessShortcutsView</code> 的分组绑定入口，把改键和显式清除写回原存储；全局监听时机由宿主决定。两种方式共用原生录制器，无需新增系统监听权限。</p>
 <table>
@@ -57,7 +57,7 @@ let developer = EBusinessDeveloperSettings(unlockAll: Bindable(purchases).debugU
 <tr>
 <td>诊断分享</td>
 <td><code>EFileActions.logs(appName:)</code></td>
-<td>传入应用名称，只显示一个原生分享按钮。启动时用 <code>EAppLog.bootstrap(config:)</code> 配置应用独立日志目录</td>
+<td>独立使用显示分享按钮。设置页直接放入 <code>EFileActions.logs(appName: &quot;Example&quot;, settingsTitle: Text(&quot;Diagnostics&quot;))</code>，可用 <code>detail</code> 提供副标题。整行打开系统分享面板，无需再套按钮。启动时用 <code>EAppLog.bootstrap(config:)</code> 配置应用独立日志目录</td>
 </tr>
 <tr>
 <td>快捷键</td>

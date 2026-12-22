@@ -32,7 +32,7 @@ macOS 弹窗的显式关闭入口使用 `ESheetCloseButton`，与标题同行。
 2. 使用 `.eBusinessSettingsSheet(isPresented:standard:)` 打开主窗口所属的原生弹框。普通项目给 `EBusinessStandardSettings` 传 preferences、shortcuts、解锁状态与操作、开发者选项、帮助反馈和关于配置。多分类使用玻璃侧栏，单分类直接展示正文。普通设置行可省略图标，控件读取当前环境主题。额外业务分类使用 `customSections`，已有特殊存储或反馈流程可使用内容构造入口。
 3. 购买入口通过 `.ePaywall(isPresented:configuration:store:onUnlocked:)` 挂到所属窗口。用 `EPaywallConfiguration` 配置标题、方案、权益和法律链接，从 StoreKit 商品取得实际价格。
 4. 各商品的 `EPaywallPlan.billing` 对应 `.monthly`、`.annual` 或 `.lifetime`，只传入实际经营的档位。每个商品的价格、可购买状态、恢复结果和有效权益由同一购买服务提供。新项目模板以一个实际配置的买断商品为例，三档示例见 MacBusinessGallery。宿主应在设置弹框关闭后再展示付费弹框。
-5. Debug 构造 `EBusinessDeveloperSettings(unlockAll:)`，提供只影响本机调试的权益绑定，其他开发选项通过其内容闭包追加。Release 使用 `EBusinessDeveloperSettings()`。把隐私链接放进帮助与反馈页，关于页提供版本和评分。账号、同步和独有工具按业务需要作为扩展。
+5. Debug 构造 `EBusinessDeveloperSettings(unlockAll:)`，提供只影响本机调试的权益绑定，其他开发选项通过其内容闭包追加。Release 使用 `EBusinessDeveloperSettings()`。把隐私链接放进帮助与反馈页，关于页使用 `EBusinessAboutSettings` 自动展示应用图标、名称、版本和评分，不在外层重复添加品牌页头。账号、同步和独有工具按业务需要作为扩展。
 
 快捷键页支持两种接入。使用 `EBusinessShortcutStore` 时，宿主声明命令并在对应菜单、按钮或后台回调执行它。已有物理键码或账号范围存储的项目使用 `EBusinessShortcutsView` 的分组绑定入口，把改键和显式清除写回原存储；全局监听时机由宿主决定。两种方式共用原生录制器，无需新增系统监听权限。
 
@@ -42,7 +42,7 @@ macOS 弹窗的显式关闭入口使用 `ESheetCloseButton`，与标题同行。
 | 购买、恢复与解锁 | `EPurchaseStore` 配 `ELifetimeStore`、`EStoreKitPurchaseStore` 或自有服务 | 商品 ID、推荐方案、权益要求和解锁后的操作 |
 | 帮助与反馈 | `EHelpCenter` | 在应用内显示 FAQ，文档链接交给系统浏览器。传入 `contacts` 后通过 `EFeedbackCenter` 展示渠道。作为 sheet 展示时传入 `onClose` |
 | 文件分享与另存为 | `EFileActions(fileName:load:)` | 提供文件名和数据加载闭包。已有文件由应用持有访问权直到操作结束 |
-| 诊断分享 | `EFileActions.logs(appName:)` | 传入应用名称，只显示一个原生分享按钮。启动时用 `EAppLog.bootstrap(config:)` 配置应用独立日志目录 |
+| 诊断分享 | `EFileActions.logs(appName:)` | 独立使用显示分享按钮。设置页直接放入 `EFileActions.logs(appName: "Example", settingsTitle: Text("Diagnostics"))`，可用 `detail` 提供副标题。整行打开系统分享面板，无需再套按钮。启动时用 `EAppLog.bootstrap(config:)` 配置应用独立日志目录 |
 | 快捷键 | `EBusinessShortcutsView`、`EBusinessShortcutStore` | 动作与默认组合。全局热键交给 App 提供的注册器，应用内动作使用得到的 `KeyboardShortcut` |
 | 评分 | `EBusinessReviewRow`、`EBusinessReviewPrompter` | App Store 评分地址、触发事件、次数和冷却时间 |
 | 登录与同步状态 | `EBusinessAccountView`、`EBusinessSyncView` | `EAuthSessionStore`、登录入口以及 `ESyncCoordinator` 或既有状态快照 |

@@ -1,4 +1,5 @@
 #if os(macOS)
+import AppKit
 import ESharedCore
 import EDesignCore
 import SwiftUI
@@ -113,7 +114,7 @@ public struct EBusinessGeneralSettings<Language: Hashable & Identifiable>: View 
     }
 }
 
-/// 关于页面组合。版本信息来自宿主，产品链接由应用配置。
+/// 关于页统一展示宿主图标、应用名和版本。调用方只配置评分或产品链接。
 public struct EBusinessAboutSettings: View {
     private let bundle: Bundle
     private let privacyURL: URL?
@@ -140,6 +141,15 @@ public struct EBusinessAboutSettings: View {
     }
 
     public var body: some View {
+        VStack(spacing: 4) {
+            Image(nsImage: bundle == .main ? NSApp.applicationIconImage : NSWorkspace.shared.icon(forFile: bundle.bundlePath))
+                .resizable()
+                .scaledToFit()
+                .frame(width: 80, height: 80)
+                .accessibilityHidden(true)
+            Text(verbatim: appName).font(.title2.bold())
+        }
+        .frame(maxWidth: .infinity)
         EBusinessSettingsGroup {
             ESettingsRow(versionTitle, value: Text(verbatim: version))
             if let rating { rating.row("star.bubble.fill") }
@@ -154,6 +164,13 @@ public struct EBusinessAboutSettings: View {
                 }
             }
         }
+    }
+
+    private var appName: String {
+        for key in ["CFBundleDisplayName", "CFBundleName"] {
+            if let name = bundle.object(forInfoDictionaryKey: key) as? String, !name.isEmpty { return name }
+        }
+        return ProcessInfo.processInfo.processName
     }
 
     private var version: String {

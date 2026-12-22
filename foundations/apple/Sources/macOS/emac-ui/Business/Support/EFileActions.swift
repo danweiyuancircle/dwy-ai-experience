@@ -16,12 +16,17 @@ public struct EFileActions: View {
     @Environment(\.eControlTheme) private var theme
     @Environment(\.locale) private var locale
     @State private var presenter = MacFileActionPresenter()
-    private let allowsSave: Bool
+    private enum Layout {
+        case file
+        case share
+        case settings(Text, Text?)
+    }
+    private let layout: Layout
     private let prepare: @MainActor () async throws -> EPreparedExportFile
 
     /// 每次操作时才读取文件或生成数据。现有文件须保持可读，直到原生操作结束。
     public init(fileName: String, load: @escaping @MainActor () async throws -> EFileExportSource) {
-        allowsSave = true
+        layout = .file
         prepare = {
             let source = try await load()
             return try await Task.detached(priority: .userInitiated) {
@@ -30,8 +35,8 @@ public struct EFileActions: View {
         }
     }
 
-    private init(appName: String) {
-        allowsSave = false
+    private init(appName: String, layout: Layout) {
+        self.layout = layout
         prepare = {
             try await Task.detached(priority: .userInitiated) {
                 try EPreparedExportFile.exportLogs(appName: appName)
@@ -39,21 +44,27 @@ public struct EFileActions: View {
         }
     }
 
-    /// 显示一个分享按钮。启动时须初始化本应用的 EAppLog，点击后才采集版本、硬件和日志。
-    public static func logs(appName: String) -> Self {
-        Self(appName: appName)
+    /// 启动时须初始化应用的 EAppLog。传入 settingsTitle 后整行可点，detail 仅用于设置行。
+    /// 独立入口保留分享按钮。两种布局都在点击后才采集版本、硬件和日志。
+    public static func logs(appName: String, settingsTitle: Text? = nil, detail: Text? = nil) -> Self {
+        Self(appName: appName, layout: settingsTitle.map { .settings($0, detail) } ?? .share)
     }
 
     public var body: some View {
         @Bindable var presenter = presenter
         HStack(spacing: theme.spacing.controlGroup) {
-            EButton(action: { run(.share) }) {
-                Label { supportText("Share") } icon: { Image(systemName: "square.and.arrow.up") }
-            }
-            .background(EFileActionAnchor(presenter: presenter))
-            if allowsSave {
-                EButton(action: { run(.save) }) {
-                    Label { supportText("Save As") } icon: { Image(systemName: "arrow.down.document") }
+            if case .settings(let title, let detail) = layout {
+                ESettingsRow(title, systemImage: "doc.text.magnifyingglass", detail: detail, action: { run(.share) })
+                    .background(EFileActionAnchor(presenter: presenter))
+            } else {
+                EButton(action: { run(.share) }) {
+                    Label { supportText("Share") } icon: { Image(systemName: "square.and.arrow.up") }
+                }
+                .background(EFileActionAnchor(presenter: presenter))
+                if case .file = layout {
+                    EButton(action: { run(.save) }) {
+                        Label { supportText("Save As") } icon: { Image(systemName: "arrow.down.document") }
+                    }
                 }
             }
             if presenter.busy {

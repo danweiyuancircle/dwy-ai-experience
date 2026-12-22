@@ -114,9 +114,7 @@ private struct BusinessGalleryHome: View {
                     EFileActions(fileName: &quot;example.txt&quot;) { .data(Data(&quot;Example export\n&quot;.utf8)) }
                 }
                 Divider()
-                ESettingsRow(Text(&quot;Diagnostics&quot;)) {
-                    EFileActions.logs(appName: &quot;MacBusinessGallery&quot;)
-                }
+                EFileActions.logs(appName: &quot;MacBusinessGallery&quot;, settingsTitle: Text(&quot;Diagnostics&quot;))
                 Divider()
                 ESettingsRow(Text(&quot;Form Sheet and Shortcut&quot;)) {
                     EButton(&quot;Open Form&quot;) { showForm = true }

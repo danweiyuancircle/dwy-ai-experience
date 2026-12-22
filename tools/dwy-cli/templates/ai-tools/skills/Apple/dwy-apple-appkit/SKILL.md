@@ -88,11 +88,13 @@ macOS 和 iOS 同组同层级的按钮及菜单触发器共用主题、底色或
 优先用 `.email("help@example.com")`、`.discord(url)`、`.qqGroup("123456789")`、`.qq("123")`、`.wechat("AppSupport")`、`.telegram(url)`、`.github(url)`。邮件预填应用名和版本，不自动附日志。重复使用同一预设时用 `id:` 区分目标。自定义 `EFeedbackContact` 传唯一 ID，图标用 `image: EDesignCore.EImage(systemName: name)` 或应用资源 `EDesignCore.EImage("Asset")`。邮件用 `.email(address)`，固定链接用 `.open(url)`，复制用 `.copy(text)`，点击后异步解析链接用 `.openOnDemand`，返回 URL 或 nil，宿主不重复打开。
 自定义分享入口用 `EPreparedExportFile.prepare(_:fileName:)`，同名数据隔离存放。服务读取结束、失败或取消后调用 `cleanUp()`，借用文件由原持有方管理。标准分享与另存继续用 `EFileActions(fileName:load:)`。
 
-macOS 诊断分享（0.43.0 起）将 `EFileActions.logs(fileNamePrefix:)` 迁移为 `EFileActions.logs(appName:)`，传入实际应用名称。启动时用 `EAppLog.bootstrap(config:)` 配置应用独立日志目录。此入口仅显示一个原生分享按钮，ZIP 包含应用日志和 `diagnostics.json`，记录应用名称、版本、构建号、macOS 版本、硬件型号、芯片、总内存。接入已发布版本前先核对对应标签的接口。
+macOS 诊断分享（0.43.0 起）将 `EFileActions.logs(fileNamePrefix:)` 迁移为 `EFileActions.logs(appName:)`，传入实际应用名称。启动时用 `EAppLog.bootstrap(config:)` 配置应用独立日志目录。默认显示一个原生分享按钮。0.45.0 起，设置页 additionalRows 直接放入 `EFileActions.logs(appName: "Example", settingsTitle: Text("Diagnostics"))`，可传 `detail`。点击整行才生成归档并打开分享面板，无需在外层包按钮或设置行。ZIP 包含应用日志和 `diagnostics.json`，记录应用名称、版本、构建号、macOS 版本、硬件型号、芯片、总内存。接入已发布版本前先核对对应标签的接口。
 
 从 0.26.0 起，`EHelpCenter` 的 HTTP 和 HTTPS 文档链接通过系统浏览器打开，FAQ 正文继续在帮助页展开。
 
 0.40.0 起，双端 `ETabView` 内的系统标签项通过 `ETab` 声明。
+
+macOS 0.45.0 起用 `EBusinessAboutSettings` 自动显示宿主图标、名称和版本。移除业务层重复的图标和名称，评分及链接照常注入。
 
 应用日志使用 `EAppLog`，底层导出使用 `ELogExport`。macOS 诊断分享直接接入上述 `EFileActions.logs(appName:)`。0.40.0 起，独立的原文日志使用 `ESharedCore` 的 `ERotatingTextFile`，调用方创建专用目录并串行访问同一文件，负责归档读取与清理。禁止混放用户文件，文件名加任意扩展名都会被当作归档轮转或删除。
 
