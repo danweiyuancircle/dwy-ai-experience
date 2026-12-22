@@ -16,9 +16,8 @@
 | `foundations/backend-py/src/dwyeapi/device/` | `dwyeapi[device]`：设备指纹模块 |
 | `foundations/backend-py/src/dwyeapi/auth/` | `dwyeapi[auth]`：应用认证与独立管理员会话 |
 | `foundations/web/eui/` | `@dwydev/eui`：Vue 组件库 |
-| `foundations/web/eui-react/` | React 组件库 |
 | `foundations/web/playground/` | 文档与组件演示站 |
-| `foundations/web/playground-react/` | React 文档与组件演示站 |
+| `backups/eui-react/`、`backups/playground-react/` | React 组件库和演示站，已归档，暂停开发与发布 |
 | `foundations/flutter/` | Flutter 基础包、示例和 Playground 入口 |
 | `foundations/apple/` | AppleAppKit：iOS/macOS 框架、客户端认证、测试与模板 |
 | `ci/`、`scripts/`、`.github/` | 跨包验证与构建发布工具 |

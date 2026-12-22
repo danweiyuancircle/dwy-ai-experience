@@ -11,7 +11,6 @@ SKILLS = "tools/dwy-cli/templates/ai-tools/skills/"
 PACKAGES = {
     "": ("foundations/apple", "Apple/dwy-apple-appkit"),
     "@dwydev/eui@": ("foundations/web/eui", "Vue/dwy-vue-appkit"),
-    "@dwydev/eui-react@": ("foundations/web/eui-react", "React/dwy-react-appkit"),
     "dwyeapi@": ("foundations/backend-py", "Python/dwy-python-appkit"),
     "dwy-webhooks@": ("foundations/backend-py/packages/ewebhooks", "Python/dwy-python-appkit"),
     "foundations/backend-go/v": ("foundations/backend-go", "Go/dwy-go-appkit"),

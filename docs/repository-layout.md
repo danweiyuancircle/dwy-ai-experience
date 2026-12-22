@@ -7,7 +7,7 @@ dwy-shared/
 ├── foundations/
 │   ├── apple/              # iOS/macOS Swift 基础库、示例、模板和 Playground
 │   ├── flutter/            # Flutter 基础包、示例和 Playground
-│   ├── web/                # Vue/React 组件库和文档站
+│   ├── web/                # Vue 组件库和文档站
 │   └── backend/            # Python/FastAPI 基础库、扩展包和测试
 ├── tools/
 │   └── dwy-cli/            # CLI、项目脚手架和 AI 配置分发
@@ -41,9 +41,9 @@ dwy-shared/
 ### Web
 
 - `foundations/web/eui/`：Vue 组件库 `@dwydev/eui`
-- `foundations/web/eui-react/`：React 组件库
 - `foundations/web/playground/`：Vue 文档与演示站
-- `foundations/web/playground-react/`：React 文档与演示站
+
+React 组件库和演示站已归档至 `backups/eui-react/` 和 `backups/playground-react/`，不参与 pnpm 工作区。发布工作流保存在 `backups/publish-eui-react.yml`。恢复开发时需还原目录、发布检查映射和工作流，并更新锁文件。
 
 ### Backend
 

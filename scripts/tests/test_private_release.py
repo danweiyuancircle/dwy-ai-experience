@@ -54,13 +54,14 @@ class PrivateReleaseTests(unittest.TestCase):
 
     def test_library_release_checks_skills_before_build(self):
         """基础库发版必须先拉取完整历史并检查当前标签的 Skill 同步记录。"""
-        for package in ("eui", "eui-react", "eapi"):
+        self.assertFalse((ROOT / ".github/workflows/publish-eui-react.yml").exists())
+        for package, tag in (("eui", "RELEASE_TAG"), ("eapi", "GITHUB_REF_NAME")):
             with self.subTest(package=package):
                 workflow = (ROOT / f".github/workflows/publish-{package}.yml").read_text()
                 first_run = workflow.split("run:", 1)
                 self.assertIn("fetch-depth: 0", first_run[0])
                 self.assertEqual(first_run[1].splitlines()[0].strip(),
-                                 'python3 scripts/check_release_skills.py "$GITHUB_REF_NAME"')
+                                 f'python3 scripts/check_release_skills.py "${tag}"')
 
     def test_python_packages_allow_public_uploads(self):
         """在用 Python 分发包都允许上传公开 PyPI。"""

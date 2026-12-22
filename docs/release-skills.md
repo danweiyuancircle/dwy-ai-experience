@@ -8,7 +8,6 @@
 | --- | --- | --- |
 | AppleAppKit | 语义化标签和 foundations/apple/CHANGELOG.md | dwy-apple-appkit，macOS、iOS 源码和应用模板分别追加 dwy-macos、dwy-ios，共享源码、公共模板或 Package.swift 追加双端及 dwy-swift |
 | Vue 含 kit、管理后台等子入口 | @dwydev/eui@版本 | dwy-vue-appkit |
-| React | @dwydev/eui-react@版本 | dwy-react-appkit |
 | Python 含 extras | dwyeapi@版本 | dwy-python-appkit |
 | 独立 Webhooks | dwy-webhooks@版本 | dwy-python-appkit |
 | Go | foundations/backend-go/v版本 和 foundations/backend-go/CHANGELOG.md | dwy-go-appkit |

@@ -96,11 +96,11 @@ class ReleaseSkills(unittest.TestCase):
         self.check("--pre-push", True, f"HEAD {new} refs/heads/develop {head}\n")
 
     def test_workspace_move_with_same_version_is_not_a_release(self):
-        self.write("frontend/eui-react/package.json", '{"version":"1.0.0"}')
-        self.write("frontend/eui-react/CHANGELOG.md", "## 1.0.0\n")
+        self.write("frontend/eui/package.json", '{"version":"1.0.0"}')
+        self.write("frontend/eui/CHANGELOG.md", "## 1.0.0\n")
         old = self.commit()
         (self.root / "foundations/web").mkdir(parents=True)
-        self.git("mv", "frontend/eui-react", "foundations/web/eui-react")
+        self.git("mv", "frontend/eui", "foundations/web/eui")
         new = self.commit()
         self.check("--pre-push", True, f"HEAD {new} refs/heads/develop {old}\n")
 
@@ -113,18 +113,14 @@ class ReleaseSkills(unittest.TestCase):
         self.assertIn("dwy-ios", self.check("--pre-push", False,
                       f"refs/tags/1.1.0 {tag} refs/tags/1.1.0 {'0'*40}\n"))
 
-    def test_python_and_react(self):
-        for root, name, skill in (("foundations/backend-py", "dwyeapi", "python"),
-                                  ("foundations/backend-py/packages/ewebhooks", "dwy-webhooks", "python"),
-                                  ("foundations/web/eui-react", "@dwydev/eui-react", "react")):
+    def test_python_packages(self):
+        for root, name in (("foundations/backend-py", "dwyeapi"),
+                           ("foundations/backend-py/packages/ewebhooks", "dwy-webhooks")):
             with self.subTest(name=name):
-                if skill == "react":
-                    self.write(root + "/package.json", '{"version":"1.0.0"}')
-                else:
-                    self.write(root + "/pyproject.toml", '[project]\nversion = "1.0.0"')
+                self.write(root + "/pyproject.toml", '[project]\nversion = "1.0.0"')
                 self.write(root + "/CHANGELOG.md", "## 1.0.0\n")
                 self.commit()
-                self.assertIn(f"dwy-{skill}-appkit", self.check(name + "@1.0.0", False))
+                self.assertIn("dwy-python-appkit", self.check(name + "@1.0.0", False))
 
     def test_go_backend_release(self):
         log = "foundations/backend-go/CHANGELOG.md"
