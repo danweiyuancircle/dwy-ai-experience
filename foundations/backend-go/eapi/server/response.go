@@ -104,6 +104,11 @@ func BindQuery[T any](c *gin.Context) (T, error) {
 }
 
 func adaptBindError(err error, targetType reflect.Type, tagKey, defaultField string) error {
+	var maxBytesErr *http.MaxBytesError
+	if errors.As(err, &maxBytesErr) {
+		return eapierrors.New(http.StatusRequestEntityTooLarge, "REQUEST_TOO_LARGE", "请求体过大")
+	}
+
 	var valErrs validator.ValidationErrors
 	if errors.As(err, &valErrs) {
 		fields := make([]eapierrors.EFieldError, 0, len(valErrs))

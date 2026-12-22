@@ -1,8 +1,12 @@
 package security
 
 import (
+	"crypto/ecdsa"
+	"crypto/elliptic"
 	"crypto/rand"
 	"crypto/rsa"
+	"crypto/x509"
+	"encoding/pem"
 	"errors"
 	"strings"
 	"testing"
@@ -349,5 +353,248 @@ func TestJWTManager_Verify_SecurityAttacksAndInvalidTokens(t *testing.T) {
 				t.Fatalf("expected ErrInvalidToken for %s, got %v", tc.name, err)
 			}
 		})
+	}
+}
+
+func TestJWTManager_AudienceKeyIDAndRawClaims(t *testing.T) {
+	mgr, err := NewJWTManager(EJWTConfig{
+		Secret:   testJWTSecret,
+		Issuer:   "dwy-auth",
+		Audience: "adbox",
+		KeyID:    "hs-k1",
+	})
+	if err != nil {
+		t.Fatalf("NewJWTManager failed: %v", err)
+	}
+
+	tok, err := mgr.SignAccess("user-42", nil)
+	if err != nil {
+		t.Fatalf("SignAccess failed: %v", err)
+	}
+	parsed, _, err := jwt.NewParser().ParseUnverified(tok, &EClaims{})
+	if err != nil {
+		t.Fatalf("ParseUnverified failed: %v", err)
+	}
+	if parsed.Header["kid"] != "hs-k1" {
+		t.Fatalf("expected kid hs-k1, got %v", parsed.Header["kid"])
+	}
+
+	claims, err := mgr.Verify(tok, TokenTypeAccess)
+	if err != nil {
+		t.Fatalf("Verify failed: %v", err)
+	}
+	if len(claims.Audience) != 1 || claims.Audience[0] != "adbox" {
+		t.Fatalf("expected audience adbox, got %v", claims.Audience)
+	}
+
+	otherAudMgr, err := NewJWTManager(EJWTConfig{
+		Secret:   testJWTSecret,
+		Issuer:   "dwy-auth",
+		Audience: "rightflow",
+	})
+	if err != nil {
+		t.Fatalf("NewJWTManager otherAud failed: %v", err)
+	}
+	if _, err := otherAudMgr.Verify(tok, TokenTypeAccess); !errors.Is(err, ErrInvalidToken) {
+		t.Fatalf("expected ErrInvalidToken on audience mismatch, got %v", err)
+	}
+
+	rawToken, err := mgr.SignWithClaims(jwt.MapClaims{
+		"sub": "u-1",
+		"sid": "s-1",
+	}, 5*time.Minute)
+	if err != nil {
+		t.Fatalf("SignWithClaims failed: %v", err)
+	}
+	rawClaims, err := mgr.VerifyRaw(rawToken, "sub", "sid")
+	if err != nil {
+		t.Fatalf("VerifyRaw failed: %v", err)
+	}
+	if rawClaims["sid"] != "s-1" {
+		t.Fatalf("unexpected sid: %v", rawClaims["sid"])
+	}
+	if _, err := mgr.VerifyRaw(rawToken, "missing_claim"); !errors.Is(err, ErrInvalidToken) {
+		t.Fatalf("expected ErrInvalidToken for missing required claim, got %v", err)
+	}
+}
+
+func TestECJWTManager_SignVerifyAndKeyRotation(t *testing.T) {
+	priv1, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	if err != nil {
+		t.Fatalf("generate key1 failed: %v", err)
+	}
+	priv2, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	if err != nil {
+		t.Fatalf("generate key2 failed: %v", err)
+	}
+	p384Key, err := ecdsa.GenerateKey(elliptic.P384(), rand.Reader)
+	if err != nil {
+		t.Fatalf("generate p384 key failed: %v", err)
+	}
+
+	// 构造校验
+	if _, err := NewECJWTManager(EECJWTConfig{}); err == nil {
+		t.Fatal("expected error when neither PrivateKey nor VerifyKeys provided")
+	}
+	if _, err := NewECJWTManager(EECJWTConfig{PrivateKey: p384Key}); err == nil {
+		t.Fatal("expected error for non-P256 private key")
+	}
+	if _, err := NewECJWTManager(EECJWTConfig{VerifyKeys: map[string]*ecdsa.PublicKey{"k": &p384Key.PublicKey}}); err == nil {
+		t.Fatal("expected error for non-P256 verify key")
+	}
+
+	issuer1, err := NewECJWTManager(EECJWTConfig{
+		PrivateKey: priv1,
+		KeyID:      "k1",
+		Issuer:     "dwy-auth",
+		Audience:   "adbox",
+	})
+	if err != nil {
+		t.Fatalf("NewECJWTManager issuer1 failed: %v", err)
+	}
+	issuer2, err := NewECJWTManager(EECJWTConfig{
+		PrivateKey: priv2,
+		KeyID:      "k2",
+		Issuer:     "dwy-auth",
+		Audience:   "adbox",
+	})
+	if err != nil {
+		t.Fatalf("NewECJWTManager issuer2 failed: %v", err)
+	}
+
+	// 仅验签实例（多公钥按 kid 轮换）
+	verifierOnly, err := NewECJWTManager(EECJWTConfig{
+		VerifyKeys: map[string]*ecdsa.PublicKey{
+			"k1": &priv1.PublicKey,
+			"k2": &priv2.PublicKey,
+		},
+		Issuer:   "dwy-auth",
+		Audience: "adbox",
+	})
+	if err != nil {
+		t.Fatalf("NewECJWTManager verifierOnly failed: %v", err)
+	}
+	if _, err := verifierOnly.SignAccess("u-1", nil); err == nil {
+		t.Fatal("expected error when signing without private key")
+	}
+
+	tok1, err := issuer1.SignAccess("user-1", map[string]any{"role": "owner"})
+	if err != nil {
+		t.Fatalf("issuer1.SignAccess failed: %v", err)
+	}
+	tok2, err := issuer2.SignRefresh("user-2")
+	if err != nil {
+		t.Fatalf("issuer2.SignRefresh failed: %v", err)
+	}
+
+	c1, err := verifierOnly.Verify(tok1, TokenTypeAccess)
+	if err != nil || c1.Subject != "user-1" || c1.Extra["role"] != "owner" {
+		t.Fatalf("verify tok1 failed: claims=%+v err=%v", c1, err)
+	}
+	c2, err := verifierOnly.Verify(tok2, TokenTypeRefresh)
+	if err != nil || c2.Subject != "user-2" {
+		t.Fatalf("verify tok2 failed: claims=%+v err=%v", c2, err)
+	}
+	if _, err := verifierOnly.Verify(tok2, TokenTypeAccess); !errors.Is(err, ErrTokenTypeMismatch) {
+		t.Fatalf("expected ErrTokenTypeMismatch, got %v", err)
+	}
+
+	// 未知 kid 拒绝
+	unknownIssuer, err := NewECJWTManager(EECJWTConfig{
+		PrivateKey: priv1,
+		KeyID:      "unknown-kid",
+		Issuer:     "dwy-auth",
+		Audience:   "adbox",
+	})
+	if err != nil {
+		t.Fatalf("NewECJWTManager unknownIssuer failed: %v", err)
+	}
+	unknownTok, err := unknownIssuer.SignAccess("user-1", nil)
+	if err != nil {
+		t.Fatalf("unknownIssuer.SignAccess failed: %v", err)
+	}
+	if _, err := verifierOnly.Verify(unknownTok, TokenTypeAccess); !errors.Is(err, ErrInvalidToken) {
+		t.Fatalf("expected ErrInvalidToken for unknown kid, got %v", err)
+	}
+
+	// HS256 跨算法攻击必须被 ES256 验签器拒绝
+	hsMgr, err := NewJWTManager(EJWTConfig{Secret: testJWTSecret, Issuer: "dwy-auth", Audience: "adbox", KeyID: "k1"})
+	if err != nil {
+		t.Fatalf("NewJWTManager failed: %v", err)
+	}
+	hsTok, err := hsMgr.SignAccess("user-1", nil)
+	if err != nil {
+		t.Fatalf("hsMgr.SignAccess failed: %v", err)
+	}
+	if _, err := verifierOnly.Verify(hsTok, TokenTypeAccess); !errors.Is(err, ErrInvalidToken) {
+		t.Fatalf("expected ErrInvalidToken for HS256 token on ES256 verifier, got %v", err)
+	}
+
+	// SignWithClaims + VerifyRaw
+	rawTok, err := issuer1.SignWithClaims(jwt.MapClaims{"sub": "user-9", "did": "dev-1"}, 2*time.Minute)
+	if err != nil {
+		t.Fatalf("issuer1.SignWithClaims failed: %v", err)
+	}
+	rawClaims, err := verifierOnly.VerifyRaw(rawTok, "sub", "did")
+	if err != nil || rawClaims["did"] != "dev-1" {
+		t.Fatalf("VerifyRaw failed: claims=%+v err=%v", rawClaims, err)
+	}
+	if _, err := verifierOnly.VerifyRaw(rawTok, "absent"); !errors.Is(err, ErrInvalidToken) {
+		t.Fatalf("expected ErrInvalidToken for missing required claim, got %v", err)
+	}
+}
+
+func TestParseECKeyPEM(t *testing.T) {
+	priv, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	if err != nil {
+		t.Fatalf("generate P-256 key failed: %v", err)
+	}
+
+	pkcs8DER, err := x509.MarshalPKCS8PrivateKey(priv)
+	if err != nil {
+		t.Fatalf("marshal PKCS8 failed: %v", err)
+	}
+	pkcs8PEM := pem.EncodeToMemory(&pem.Block{Type: "PRIVATE KEY", Bytes: pkcs8DER})
+	parsedPKCS8, err := ParseECPrivateKeyPEM(pkcs8PEM)
+	if err != nil || !parsedPKCS8.Equal(priv) {
+		t.Fatalf("ParseECPrivateKeyPEM PKCS8 failed: %v", err)
+	}
+
+	sec1DER, err := x509.MarshalECPrivateKey(priv)
+	if err != nil {
+		t.Fatalf("marshal SEC1 failed: %v", err)
+	}
+	sec1PEM := pem.EncodeToMemory(&pem.Block{Type: "EC PRIVATE KEY", Bytes: sec1DER})
+	parsedSEC1, err := ParseECPrivateKeyPEM(sec1PEM)
+	if err != nil || !parsedSEC1.Equal(priv) {
+		t.Fatalf("ParseECPrivateKeyPEM SEC1 failed: %v", err)
+	}
+
+	pubDER, err := x509.MarshalPKIXPublicKey(&priv.PublicKey)
+	if err != nil {
+		t.Fatalf("marshal PKIX pub failed: %v", err)
+	}
+	pubPEM := pem.EncodeToMemory(&pem.Block{Type: "PUBLIC KEY", Bytes: pubDER})
+	parsedPub, err := ParseECPublicKeyPEM(pubPEM)
+	if err != nil || !parsedPub.Equal(&priv.PublicKey) {
+		t.Fatalf("ParseECPublicKeyPEM failed: %v", err)
+	}
+
+	// 非法 PEM 及非 P-256 拒绝
+	if _, err := ParseECPrivateKeyPEM([]byte("not pem")); err == nil {
+		t.Fatal("expected error for invalid private PEM")
+	}
+	if _, err := ParseECPublicKeyPEM([]byte("not pem")); err == nil {
+		t.Fatal("expected error for invalid public PEM")
+	}
+
+	p384, _ := ecdsa.GenerateKey(elliptic.P384(), rand.Reader)
+	p384PrivDER, _ := x509.MarshalPKCS8PrivateKey(p384)
+	if _, err := ParseECPrivateKeyPEM(pem.EncodeToMemory(&pem.Block{Type: "PRIVATE KEY", Bytes: p384PrivDER})); err == nil {
+		t.Fatal("expected error for P-384 private key")
+	}
+	p384PubDER, _ := x509.MarshalPKIXPublicKey(&p384.PublicKey)
+	if _, err := ParseECPublicKeyPEM(pem.EncodeToMemory(&pem.Block{Type: "PUBLIC KEY", Bytes: p384PubDER})); err == nil {
+		t.Fatal("expected error for P-384 public key")
 	}
 }

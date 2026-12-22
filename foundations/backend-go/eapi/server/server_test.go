@@ -727,6 +727,34 @@ func TestBindJSONAndBindQuery(t *testing.T) {
 		}
 	})
 
+	t.Run("BindJSON exceeding http.MaxBytesReader returns 413", func(t *testing.T) {
+		s4 := server.New(server.EServerOptions{Environment: "prod", Logger: log})
+		s4.Engine().POST("/limited", func(c *gin.Context) {
+			c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, 16)
+			c.Next()
+		}, s4.Handle(func(c *gin.Context) error {
+			req, err := server.BindJSON[createReq](c)
+			if err != nil {
+				return err
+			}
+			server.WriteOK(c, req)
+			return nil
+		}))
+
+		req := httptest.NewRequest(http.MethodPost, "/limited", strings.NewReader(`{"email":"very-long-address@example.com","age":25}`))
+		req.Header.Set("Content-Type", "application/json")
+		rec := httptest.NewRecorder()
+		s4.Engine().ServeHTTP(rec, req)
+
+		if rec.Code != http.StatusRequestEntityTooLarge {
+			t.Fatalf("status = %d, want 413 (body: %s)", rec.Code, rec.Body.String())
+		}
+		env := decodeEnvelope(t, rec.Body.Bytes())
+		if env.Code != "REQUEST_TOO_LARGE" {
+			t.Fatalf("code = %q, want REQUEST_TOO_LARGE", env.Code)
+		}
+	})
+
 	t.Run("BindQuery valid", func(t *testing.T) {
 		req := httptest.NewRequest(http.MethodGet, "/users?page=2&keyword=go&category=tech", nil)
 		rec := httptest.NewRecorder()

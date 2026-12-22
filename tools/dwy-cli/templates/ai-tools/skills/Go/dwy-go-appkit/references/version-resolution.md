@@ -4,7 +4,8 @@
 
 | 实际解析版本 | Git 标签 | 适用资料 |
 | --- | --- | --- |
-| `v0.1.x`（`v0.1.0` 起） | `foundations/backend-go/v0.1.x` | [Go EAPI 核心](eapi/guide.md)、[响应信封](eapi/shared/response-envelope.md)、[防腐层](eapi/shared/anticorruption.md) |
+| `v0.2.x`（`v0.2.0` 起） | `foundations/backend-go/v0.2.x` | [Go EAPI 核心与全部 26 子包](eapi/guide.md)、[响应信封（含 413）](eapi/shared/response-envelope.md)、[防腐层](eapi/shared/anticorruption.md) |
+| `v0.1.x`（`v0.1.0`） | `foundations/backend-go/v0.1.x` | 仅含 8 个核心基础子包（`config` / `logger` / `errors` / `response` / `database` / `cache` / `security` HS256 / `server`），不含 `v0.2.0` 新增的 18 个扩展子包、ES256 与 413 映射 |
 
 按项目 `go.mod` 实际解析到的 `github.com/danweiyuancircle/dwy-ai-experience/foundations/backend-go` 版本匹配。所有 `eapi/*` 子包共享同一版本号。后续 `v0.x` 次版本验证兼容后扩展范围，有破坏性变更则另列版本行与迁移说明。未匹配、伪版本（pseudo-version）或使用 `replace` 指向本地路径时，以实际源码为准，不套用文档假设。
 
