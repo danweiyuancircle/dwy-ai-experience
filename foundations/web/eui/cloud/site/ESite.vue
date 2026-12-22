@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { ArrowUpRight, ChartNoAxesCombined, CircleHelp, Download, Menu, X } from 'lucide-vue-next'
-import { EBadge, EButton, ECard, ECardContent } from '../../src/blue'
+import { EBadge, EButton, ECard, ECardContent } from '../../src/core'
 import EHome from './EHome.vue'
 import EAccount from './EAccount.vue'
 import { guides, nav, topics } from './pages'

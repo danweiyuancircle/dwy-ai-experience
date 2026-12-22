@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { EButton, ECard, ECardContent, ECardHeader, ECardTitle, ECardDescription, EInput, ELabel, ESeparator } from '../../src/blue'
+import { EButton, ECard, ECardContent, ECardHeader, ECardTitle, ECardDescription, EInput, ELabel, ESeparator } from '../../src/core'
 
 defineProps<{ path: string }>()
 const editing = ref('')

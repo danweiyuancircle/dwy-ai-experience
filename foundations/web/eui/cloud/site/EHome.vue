@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { CodeXml, Database } from 'lucide-vue-next'
-import { EButton, ECard, ECardHeader, ECardTitle, ECardDescription } from '../../src/blue'
+import { EButton, ECard, ECardHeader, ECardTitle, ECardDescription } from '../../src/core'
 
 const features = [
   { icon: Database, title: '因子查询', description: '预计算因子库，SDK 一行代码即可获取窄表 DataFrame，支持多因子、多股票、日期范围灵活组合。' },

@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { ArrowLeft, Plus } from 'lucide-vue-next'
-import { EBadge, EButton, EFormDialog, EInput, ELabel, EPageHeader, useMessageBox } from '../../src/blue'
-import { EListToolbar, EPageTable, ERecordActions, ERecordPreview, ESegmentedFilter, EStatusBadge } from '../../src/blue/admin'
+import { EBadge, EButton, EFormDialog, EInput, ELabel, EPageHeader, useMessageBox } from '../../src/core'
+import { EListToolbar, EPageTable, ERecordActions, ERecordPreview, ESegmentedFilter, EStatusBadge } from '../../src/admin/blocks'
 import { adminDetail, tables } from './menu'
 import EAdminDetail from './EAdminDetail.vue'
 import EOverview from './EOverview.vue'

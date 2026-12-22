@@ -4,7 +4,7 @@ import { formatDuration } from '../../src/admin/config/model/human'
 import {
   EAnnouncementManager, EConfigCenterPage, type AdminAnnouncement, type AnnouncementAdminApi,
   type ConfigCenterApi, type ConfigFieldRow, type ConfigGroupBrief,
-} from '../../src/blue/management'
+} from '../../src/management'
 
 /** Cloud 和 Playground 共用的运营示例，数据只保留到当前实例卸载。 */
 defineProps<{ section: 'announcements' | 'system-config' }>()

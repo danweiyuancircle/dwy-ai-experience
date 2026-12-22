@@ -1,7 +1,7 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import ECloud from '../cloud/ECloud.vue'
 import { expect, it, vi } from 'vitest'
-import * as blue from '../src/blue'
+import * as blue from '../src/core'
 import { shapes } from '../playground/preview/shapes'
 import { entries } from '../playground/preview/library'
 import ESample from '../playground/preview/ESample.vue'

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { EButton, ECard, ECardTitle, ECardHeader, ECardDescription, ECardContent, ELabel, EInput } from '../../src/blue'
+import { EButton, ECard, ECardTitle, ECardHeader, ECardDescription, ECardContent, ELabel, EInput } from '../../src/core'
 
 const props = defineProps<{ path: string }>()
 const login = computed(() => props.path === '/login')

@@ -6,7 +6,7 @@ import {
   EExpandableText, ECard, ECardHeader, ECardTitle, ECardDescription, ECardAction, ECardContent,
   ECardFooter, EPanel, EPageHeader, EConfigProvider, ESelect,
   EMenu, EToggle, EToggleGroup, EToggleGroupItem,
-} from '../../src/blue'
+} from '../../src/core'
 import EFormSample from './EFormSample.vue'
 import EFeedbackSample from './EFeedbackSample.vue'
 import { library } from './library'

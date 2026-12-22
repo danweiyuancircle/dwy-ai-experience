@@ -1,6 +1,6 @@
-/** @dwydev/eui 默认入口，直接提供 Blue 实现。 */
+/** @dwydev/eui 默认入口。 */
 
-export * from './blue'
+export * from './core'
 export { cn } from './utils/cn'
 export type * from './types'
 export {
@@ -14,16 +14,16 @@ export {
   DEFAULT_MOBILE_BREAKPOINT,
 } from './composables'
 
-// 这些通用基础组件仍由非 Blue 业务模块直接复用。
+// 这些通用基础组件仍由业务模块直接复用。
 export { EStatistic } from './components/statistic'
 export { EStepper } from './components/stepper'
 export { ETypography } from './components/typography'
 
 import type { App } from 'vue'
-import * as blue from './blue'
+import * as core from './core'
 
 const components = Object.fromEntries(
-  Object.entries(blue).filter(([name, value]) => name.startsWith('E') && value),
+  Object.entries(core).filter(([name, value]) => name.startsWith('E') && value),
 )
 
 export default {

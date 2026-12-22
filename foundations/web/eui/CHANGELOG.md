@@ -1,5 +1,11 @@
 # @dwydev/eui
 
+## 5.0.2 - 2026-12-22
+
+- 移除 `src/blue/` 历史目录层级，将默认主题归位至 `src/theme/{theme,defaults}.css`，并将基础与业务源码分别整理到 `src/{core,ui,forms,management,shell}` 及 `src/{admin/blocks,auth/account-ui,payment/ui}`；同步更新 `@dwydev/eui/theme` 导出目标与 `@source` 扫描路径。
+- 上游同步脚本 `scripts/sync-blue.mjs` 及测试更名为 `scripts/sync-ui.mjs`（命令 `pnpm sync:ui`）。
+- Skill 同步检查：dwy-vue-appkit 无需更新，本次仅整理包内源码与构建产物路径，所有公开导出入口、主题变量、组件接口及接入方式保持不变。
+
 ## 5.0.1 - 2026-12-21
 
 - 修复根入口 `@dwydev/eui` 误将 `useMessage` 与 `useMessageBox` 导出为旧版实现导致模态确认框样式和遮罩缺失的问题，统一由 Blue 实现（`vue-sonner` 与 Reka UI `AlertDialog`）导出。

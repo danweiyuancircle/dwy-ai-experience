@@ -1,10 +1,10 @@
 import { mount, flushPromises } from '@vue/test-utils'
 import { it, expect, vi } from 'vitest'
-import { EAuthCapabilities, EPasswordFields, EApiKeyPage, EAccountLogin, EAccountSettings } from '../src/blue/auth'
+import { EAuthCapabilities, EPasswordFields, EApiKeyPage, EAccountLogin, EAccountSettings } from '../src/auth/account-ui'
 import { defineComponent, markRaw } from 'vue'
 import { createMemoryHistory, createRouter } from 'vue-router'
-import { ERegisterPage, createPasswordRules } from '../src/blue/auth'
-import { EConfigProvider } from '../src/blue'
+import { ERegisterPage, createPasswordRules } from '../src/auth/account-ui'
+import { EConfigProvider } from '../src/core'
 
 it('密码字段跟随语言切换，保留自定义标签和已输入内容', async () => {
   const page = mount(defineComponent({

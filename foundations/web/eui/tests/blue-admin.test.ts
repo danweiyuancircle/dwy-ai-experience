@@ -1,9 +1,9 @@
 import { DOMWrapper, flushPromises, mount } from '@vue/test-utils'
 import { expect, it } from 'vitest'
 import { h } from 'vue'
-import { EConfigProvider } from '../src/blue'
-import { EPagination, ERequestFeedback } from '../src/blue/admin'
-import { EChartCard, EDataOverview, EPageTable, ERecordPreview, ERecordSearch, EStatusBadge, STATUS_TONE } from '../src/blue/admin'
+import { EConfigProvider } from '../src/core'
+import { EPagination, ERequestFeedback } from '../src/admin/blocks'
+import { EChartCard, EDataOverview, EPageTable, ERecordPreview, ERecordSearch, EStatusBadge, STATUS_TONE } from '../src/admin/blocks'
 
 it('切换语言时分页、搜索与重试跟随翻译，宿主内容保持不变', async () => {
   const w = mount(EConfigProvider, {

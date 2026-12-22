@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { Users, UserCheck } from 'lucide-vue-next'
-import { EButton, EPanel } from '../src/blue'
-import { EListToolbar, EMetricGrid, EPageTable, ERecordActions, ERecordCode, ERecordPreview, ERecordProfile, EStatCard, EStatusBadge } from '../src/blue/admin'
+import { EButton, EPanel } from '../src/core'
+import { EListToolbar, EMetricGrid, EPageTable, ERecordActions, ERecordCode, ERecordPreview, ERecordProfile, EStatCard, EStatusBadge } from '../src/admin/blocks'
 
 const rows = Array.from({ length: 24 }, (_, i) => ({
   id: i + 1, account: 'member' + (i + 1) + '@example.com', active: i % 3 !== 2,

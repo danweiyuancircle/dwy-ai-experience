@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { computed, defineComponent, h, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { EButton, EDialog, EForm, EPanel, ETabs, useMessage } from '../src/blue'
+import { EButton, EDialog, EForm, EPanel, ETabs, useMessage } from '../src/core'
 import {
   EAccountLogin, EAccountSettings, EAdminAiKeyCard, EApiKeyPage, EAuthCapabilities,
   EPasswordFields, EPasswordResetPage, ERegisterPage, createPasswordRules,
   type AdminKeyApi, type ApiKeyInfo, type KeyInfo, type SdkKeyApi, type SettingsApi,
-} from '../src/blue/auth'
+} from '../src/auth/account-ui'
 
 const message = useMessage()
 const form = reactive({ password: '', confirmPassword: '' })

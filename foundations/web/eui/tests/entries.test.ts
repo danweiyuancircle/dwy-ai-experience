@@ -2,7 +2,7 @@ import { nextTick } from 'vue'
 import { expect, it } from 'vitest'
 import metadata from '../package.json'
 import * as ui from '../src'
-import { useMessage as blueUseMessage, useMessageBox as blueUseMessageBox } from '../src/blue/feedback'
+import { useMessage as blueUseMessage, useMessageBox as blueUseMessageBox } from '../src/core/feedback'
 
 it('根入口使用 blue 实现，blue 不再作为别名入口', () => {
   for (const name of ['kit', 'admin', 'auth', 'payment']) {

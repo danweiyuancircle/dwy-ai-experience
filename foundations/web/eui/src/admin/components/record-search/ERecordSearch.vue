@@ -5,7 +5,7 @@
 <script setup lang="ts">
 import { EButton, EInput } from '../../../index'
 import { X } from 'lucide-vue-next'
-import { useBlueLocale } from '../../../blue/locale'
+import { useBlueLocale } from '../../../core/locale'
 import { ref, useId } from 'vue'
 
 defineOptions({ name: 'ERecordSearch' })

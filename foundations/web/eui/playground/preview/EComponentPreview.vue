@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue'
 import { Check, ChevronLeft, ChevronRight, Copy, Layers, Menu, RotateCcw, Grid2X2 } from 'lucide-vue-next'
-import { EBadge, EButton, EEmpty, EInput, ESelect, ESheet, ESwitch, useMessage } from '../../src/blue'
+import { EBadge, EButton, EEmpty, EInput, ESelect, ESheet, ESwitch, useMessage } from '../../src/core'
 import { entries, library } from './library'
 import ESample from './ESample.vue'
 import { shapes } from './shapes'

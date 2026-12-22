@@ -1,6 +1,6 @@
 {
   "name": "@dwydev/eui",
-  "version": "5.0.1",
+  "version": "5.0.2",
   "type": "module",
   "description": "Vue 3 UI, utilities, admin, authentication and payments",
   "license": "MIT",
@@ -25,7 +25,7 @@
       "types": "./dist/motion/index.d.ts",
       "import": "./dist/motion/index.js"
     },
-    "./theme": "./src/blue/theme.css",
+    "./theme": "./src/theme/theme.css",
     "./theme/tokens": "./src/theme/tokens.css",
     "./theme/dark": "./src/theme/dark.css",
     "./kit": {
@@ -85,8 +85,6 @@
     "dist",
     "!dist/**/*.map",
     "src/theme",
-    "src/blue/theme.css",
-    "src/blue/defaults.css",
     "SHADCN-LICENSE",
     "README.md"
   ],
@@ -175,7 +173,7 @@
     "dev:playground": "vite playground --config cloud/vite.config.ts",
     "build:playground": "vite build playground --config cloud/vite.config.ts",
     "build:cloud": "vite build cloud",
-    "sync:blue": "node scripts/sync-blue.mjs",
+    "sync:ui": "node scripts/sync-ui.mjs",
     "build": "vite build && node scripts/gen-manifest.mjs && node scripts/gen-kit-manifest.mjs",
     "dev": "vite build --watch",
     "test": "vitest run",

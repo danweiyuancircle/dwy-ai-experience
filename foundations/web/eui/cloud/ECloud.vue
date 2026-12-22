@@ -2,7 +2,7 @@
 import { computed, defineAsyncComponent, ref, watch } from 'vue'
 import { useDark, useEventListener } from '@vueuse/core'
 import { ChartNoAxesCombined, Moon, Sun, UserRound } from 'lucide-vue-next'
-import { EAdminLayout, EButton, type EAdminMenuItem } from '../src/blue'
+import { EAdminLayout, EButton, type EAdminMenuItem } from '../src/core'
 import { adminDetail, adminMenu } from './admin/menu'
 import { consoleMenu } from './console/menu'
 import { sitePaths } from './site/pages'

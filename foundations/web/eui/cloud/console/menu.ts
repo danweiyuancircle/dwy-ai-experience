@@ -1,5 +1,5 @@
 import { BarChart3, KeyRound, Layers, LayoutDashboard, ReceiptText, Settings } from 'lucide-vue-next'
-import type { EAdminMenuItem } from '../../src/blue'
+import type { EAdminMenuItem } from '../../src/core'
 
 /** 与用户控制台共享的一级入口及分组，业务路径不含 hash。 */
 export const consoleMenu: EAdminMenuItem[] = [

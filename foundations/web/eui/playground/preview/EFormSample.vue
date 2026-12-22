@@ -3,7 +3,7 @@ import { computed, onMounted, reactive, ref, useId } from 'vue'
 import {
   EAutocomplete, EButton, ECheckbox, EDatePicker, EForm, EFormDialog, EFormItem, EInput,
   ELabel, ENumberField, ESelect, ESwitch, ETextarea, ETimePicker, type EFormExpose,
-} from '../../src/blue'
+} from '../../src/core'
 
 /** 预览实例由组件名和形态共同标识，初值按 formShapes 中的形态设定。 */
 const props = defineProps<{ name: string; shape: string; disabled: boolean; size: 'sm' | 'default' | 'lg' }>()

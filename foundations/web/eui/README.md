@@ -12,7 +12,7 @@
 
 应用从 `@dwydev/eui` 按需导入组件，在全局 CSS 中导入 `@dwydev/eui/theme`。亮色默认蓝色，根节点可加 `dark` 或 `theme-green` 等预设，也可以在导入之后覆盖 CSS 变量。
 
-- `foundations/web/eui/src/blue/ui` 由 shadcn-vue 的 new-york-v4 注册表生成。同步时映射组件路径、cn、Lucide 依赖，对与文件同名的 Reka 导入使用别名以避免声明生成器误判递归。版权与许可见 `foundations/web/eui/SHADCN-LICENSE`。
+- `foundations/web/eui/src/ui` 由 shadcn-vue 的 new-york-v4 注册表生成。同步时映射组件路径、cn、Lucide 依赖，对与文件同名的 Reka 导入使用别名以避免声明生成器误判递归。版权与许可见 `foundations/web/eui/SHADCN-LICENSE`。
 - `foundations/web/eui/docs/upstream/sidebar-07` 保存官方区块原稿，仅用于对照。EAdminLayout、EAppSidebar 将官方示例数据换成业务菜单和插槽，子菜单通过 children 传入。路由应用可以在 navigate 事件里调用 preventDefault 交给路由器。默认链接保留新窗口打开行为。
 - EButton 增加加载禁用。EDataTable 提供本地搜索、分页和列插槽。真实后端分页继续用业务层已有的数据请求与分页逻辑。
 - 在 `foundations/web/eui` 运行 `pnpm dev:cloud` 查看本地示例，`pnpm build:cloud` 构建示例。示例数据、账号与订单不连接后端，示例源码不进入 npm 包。
@@ -56,9 +56,9 @@ EPageTable 默认在有高度限制的父容器内滚动表身，工具栏和页
 
 shadcn-vue 以源码分发。重装依赖不会拉取上游组件和主题。基础库维护者先比较已接入项的差异，审核后再写入；新组件需单独指定，检查导出和事件透传。更新 Reka UI 等运行时依赖要另查锁文件。验证安装包、浅深主题、浮层与消费页面后再发版。应用升级 EUI 并重新构建后获得兼容改动，新增参数、插槽和破坏性改动依据发版记录接入。
 
-在 `foundations/web/eui` 运行 `pnpm sync:blue --all` 对比已安装组件和主题，加 `--write` 才写入。只检查主题用 `pnpm sync:blue theme`。默认配色来自 [官方主题注册表](https://github.com/unovue/shadcn-vue/blob/dev/apps/v4/registry/themes.ts) 的 Neutral 与 Blue。应用业务状态色独立管理。升级后运行 `node --test tests/sync-blue.test.mjs`。
+在 `foundations/web/eui` 运行 `pnpm sync:ui --all` 对比已安装组件和主题，加 `--write` 才写入。只检查主题用 `pnpm sync:ui theme`。默认配色来自 [官方主题注册表](https://github.com/unovue/shadcn-vue/blob/dev/apps/v4/registry/themes.ts) 的 Neutral 与 Blue。应用业务状态色独立管理。升级后运行 `node --test tests/sync-ui.test.mjs`。
 
-在 `foundations/web/eui` 运行 `pnpm sync:blue button` 预查变化。确认后运行 `pnpm sync:blue button --write`，检查 Git 差异并回归。可指定多个组件，已有共享依赖须显式指定才更新。生成器拒绝覆盖未提交的目标改动，不自动删除文件或安装依赖。更新 `sidebar-07` 只替换原稿，需单独核对业务布局。主题变量与依赖升级单独审查。
+在 `foundations/web/eui` 运行 `pnpm sync:ui button` 预查变化。确认后运行 `pnpm sync:ui button --write`，检查 Git 差异并回归。可指定多个组件，已有共享依赖须显式指定才更新。生成器拒绝覆盖未提交的目标改动，不自动删除文件或安装依赖。更新 `sidebar-07` 只替换原稿，需单独核对业务布局。主题变量与依赖升级单独审查。
 
 检查明暗预设、移动端、焦点、插槽和原消费代码。运行 `pnpm test`、`node --test cloud/*/*.test.mjs`、`pnpm build` 和 `node scripts/smoke-admin.mjs`。通过后随 EUI 一起发布。
 

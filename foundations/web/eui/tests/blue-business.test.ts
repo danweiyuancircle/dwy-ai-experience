@@ -1,8 +1,8 @@
 import { it, expect } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
 import { nextTick } from 'vue'
-import { useMessageBox } from '../src/blue'
-import { ERecordActions } from '../src/blue/admin'
+import { useMessageBox } from '../src/core'
+import { ERecordActions } from '../src/admin/blocks'
 
 it('无操作不渲染，仅有常用操作时不生成菜单', () => {
   expect(mount(ERecordActions, { props: { items: [] } }).element.nodeType).toBe(Node.COMMENT_NODE)

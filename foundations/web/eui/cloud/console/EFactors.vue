@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { EButton, ECard, ECardContent, ECardHeader, ECardTitle, ECardDescription, EInput, EDataTable, EBadge } from '../../src/blue'
+import { EButton, ECard, ECardContent, ECardHeader, ECardTitle, ECardDescription, EInput, EDataTable, EBadge } from '../../src/core'
 
 defineProps<{ path: string }>()
 const groups = [

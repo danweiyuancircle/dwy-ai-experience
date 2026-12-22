@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { ArrowUpRight, BookOpen, Boxes, ChartLine, Database, KeyRound, Package, ShoppingCart } from 'lucide-vue-next'
-import { EButton, ECard, ECardContent, ECardHeader, ECardTitle, ECardDescription, EPageHeader, EDataTable, EBadge } from '../../src/blue'
+import { EButton, ECard, ECardContent, ECardHeader, ECardTitle, ECardDescription, EPageHeader, EDataTable, EBadge } from '../../src/core'
 import EFactors from './EFactors.vue'
 import EAccount from './EAccount.vue'
 

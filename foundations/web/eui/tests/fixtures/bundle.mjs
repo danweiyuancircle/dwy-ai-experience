@@ -7,7 +7,7 @@ import { build } from 'vite'
 
 writeFileSync('theme.css', '@import "tailwindcss" source(none);\n@import "@dwydev/eui/theme";')
 for (const [name, code, excluded] of [
-  ['button', "import './theme.css'; import { EButton } from '@dwydev/eui'; console.log(EButton)", /\/(components|blue\/ui\/sidebar|kit|admin|auth|payment|charts|motion|qrcode\.vue|axios|dayjs)\//],
+  ['button', "import './theme.css'; import { EButton } from '@dwydev/eui'; console.log(EButton)", /\/(components|ui\/sidebar|kit|admin|auth|payment|charts|motion|qrcode\.vue|axios|dayjs)\//],
   ['kit', "import { formatDateTime } from '@dwydev/eui/kit'; console.log(formatDateTime)", /\/(components|admin|auth|payment|reka-ui|lucide-vue-next|axios)\//],
   ['payment', "import { EPaymentDialog } from '@dwydev/eui/payment'; console.log(EPaymentDialog)", /\/(admin|auth)\//],
 ]) {

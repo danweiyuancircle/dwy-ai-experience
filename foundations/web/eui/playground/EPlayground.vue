@@ -2,8 +2,8 @@
 import { computed, defineAsyncComponent, ref, watch, watchEffect } from 'vue'
 import { useDark, useEventListener, useStorage } from '@vueuse/core'
 import { ArrowLeft, ArrowUpRight, ChevronRight, Grid2X2, Layers, Moon, Sun } from 'lucide-vue-next'
-import { EAdminLayout, EButton, EConfigProvider, EEmpty, EInput, EPageHeader, EPanel, ESelect } from '../src/blue'
-import defaults from '../src/blue/defaults.css?raw'
+import { EAdminLayout, EButton, EConfigProvider, EEmpty, EInput, EPageHeader, EPanel, ESelect } from '../src/core'
+import defaults from '../src/theme/defaults.css?raw'
 import { groups, searchGroups } from './catalog'
 
 const EComponentPreview = defineAsyncComponent(() => import('./preview/EComponentPreview.vue'))

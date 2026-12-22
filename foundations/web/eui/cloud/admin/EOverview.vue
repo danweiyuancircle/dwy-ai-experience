@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { Activity, ArrowDownLeft, ArrowUpRight, CalendarDays, CalendarRange, CircleX, Database, HardDrive, Hash, UserPlus, Users, UserX, Wallet } from 'lucide-vue-next'
-import { EButton, ECard, ECardContent, ECardHeader, ECardTitle, ECardDescription, EDataTable } from '../../src/blue'
+import { EButton, ECard, ECardContent, ECardHeader, ECardTitle, ECardDescription, EDataTable } from '../../src/core'
 import { dailyActivity } from './menu'
 
 const days = ref(7)

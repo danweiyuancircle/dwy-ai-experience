@@ -7,7 +7,7 @@ import {
   EInput, ENumberField, EPagination, EPanel, EPopover, EProgress, ESelect, ESeparator,
   ESheet, ESkeleton, ESpinner, ESwitch, ETable, ETabs, ETextarea, ETimePicker, ETooltip,
   useMessage, useMessageBox, type EFormExpose,
-} from '../src/blue'
+} from '../src/core'
 
 /** 由 Playground 导航指定当前展示的技术组件组。 */
 defineProps<{ section: 'basic' | 'forms' | 'feedback' | 'data' }>()

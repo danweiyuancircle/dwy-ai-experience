@@ -1,2 +1,2 @@
-@import "../src/blue/theme.css";
+@import "../src/theme/theme.css";
 @source "./**/*.{vue,ts}";

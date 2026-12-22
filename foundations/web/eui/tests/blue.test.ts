@@ -1,7 +1,7 @@
 import { mount } from '@vue/test-utils'
 import { createApp, h, nextTick } from 'vue'
 import { expect, it, vi } from 'vitest'
-import { ESheet, EDialog, EConfigProvider, EDatePicker, EAdminLayout, EButton, EDataTable } from '../src/blue'
+import { ESheet, EDialog, EConfigProvider, EDatePicker, EAdminLayout, EButton, EDataTable } from '../src/core'
 import { renderToString } from 'vue/server-renderer'
 
 it('详情页直接进入时展开并标记当前子菜单', async () => {

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { EPanel } from '../src/blue'
+import { EPanel } from '../src/core'
 import EManagement from '../cloud/admin/EManagement.vue'
 </script>
 

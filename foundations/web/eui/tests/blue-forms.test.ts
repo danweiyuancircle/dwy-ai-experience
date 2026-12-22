@@ -1,7 +1,7 @@
 import { createApp, h, reactive, ref } from 'vue'
 import { expect, it, vi } from 'vitest'
 import { z } from 'zod'
-import { EAutocomplete, EDatePicker, EForm, EFormItem, ETextarea, ESwitch, ENumberField, ESelect, type EFormExpose } from '../src/blue/forms'
+import { EAutocomplete, EDatePicker, EForm, EFormItem, ETextarea, ESwitch, ENumberField, ESelect, type EFormExpose } from '../src/forms'
 
 it('异步建议只接受当前输入的结果', async () => {
   // jsdom 没有布局，Reka 选中首条后仍会请求滚动。

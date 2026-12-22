@@ -1,8 +1,8 @@
 import { mount, flushPromises } from '@vue/test-utils'
 import { it, expect, vi } from 'vitest'
 import { h } from 'vue'
-import { EConfigProvider } from '../src/blue'
-import { EPaymentCashier, EPaymentDialog, paymentChannelLabel, paymentStatusLabel } from '../src/blue/payment'
+import { EConfigProvider } from '../src/core'
+import { EPaymentCashier, EPaymentDialog, paymentChannelLabel, paymentStatusLabel } from '../src/payment/ui'
 
 it('静态支付标签默认中文，显式语言支持英文且保留自定义渠道', () => {
   expect(paymentStatusLabel('pending')).toBe('待支付')

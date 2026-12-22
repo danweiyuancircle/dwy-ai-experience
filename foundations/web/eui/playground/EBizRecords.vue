@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { CircleCheck, CircleAlert, ListChecks } from 'lucide-vue-next'
-import { EButton, EProgress, ETable } from '../src/blue'
+import { EButton, EProgress, ETable } from '../src/core'
 import {
   EAdminPageHeader, EChartCard, EDataOverview, EListToolbar, ERecordBoard, ERecordCode,
   ERecordEllipsis, ERecordMetric, ERecordPeriod, ERecordProfile, ERequestFeedback, EStatusBadge,
-} from '../src/blue/admin'
+} from '../src/admin/blocks'
 
 const records = [
   { id: 'JOB-104', name: '同步团队成员', date: '2026-12-07', count: 120, failed: 0 },

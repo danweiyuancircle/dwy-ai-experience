@@ -4,8 +4,8 @@ import { Plus } from 'lucide-vue-next'
 import {
   EBadge, EButton, ECheckbox, EDatePicker, EForm, EFormDialog, EFormItem, EInput, ENumberField,
   ESelect, ESwitch, useMessage, useMessageBox, type DropdownMenuItem,
-} from '../../src/blue'
-import { EListToolbar, EPageTable, ERecordActions, ERecordPreview, EStatusBadge } from '../../src/blue/admin'
+} from '../../src/core'
+import { EListToolbar, EPageTable, ERecordActions, ERecordPreview, EStatusBadge } from '../../src/admin/blocks'
 import { initialPacks, matchingPacks, saleFen, savePack, type PackPromotion, type TrafficPack } from './traffic-packs'
 
 const packs = ref(initialPacks())

@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { useBlueLocale } from '../src/blue/locale'
+import { useBlueLocale } from '../src/core/locale'
 import { computed, ref } from 'vue'
-import { EButton, EPanel, useMessageBox } from '../src/blue'
-import { ESegmentedFilter } from '../src/blue/admin'
-import { EPaymentCashier, EPaymentDialog, useOrderCancellation, paymentStatusLabel, type PaymentOrderView } from '../src/blue/payment'
+import { EButton, EPanel, useMessageBox } from '../src/core'
+import { ESegmentedFilter } from '../src/admin/blocks'
+import { EPaymentCashier, EPaymentDialog, useOrderCancellation, paymentStatusLabel, type PaymentOrderView } from '../src/payment/ui'
 
 const open = ref(false)
 const status = ref('pending')

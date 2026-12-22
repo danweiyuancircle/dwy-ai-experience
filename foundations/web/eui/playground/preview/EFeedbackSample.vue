@@ -4,7 +4,7 @@ import { ChevronDown, FileSpreadsheet, FileText, Trash2 } from 'lucide-vue-next'
 import {
   EAlert, EButton, EConfirmDialog, EDialog, EDropdown, EEmpty, EPopover, EProgress,
   ESheet, ESkeleton, ESpinner, ETooltip, useMessage, useMessageBox, type DropdownMenuItem,
-} from '../../src/blue'
+} from '../../src/core'
 
 /** 按公开组件名展示一个反馈示例，尺寸和禁用状态应用于可用的触发按钮。 */
 const props = defineProps<{ name: string; shape: string; disabled: boolean; size: 'sm' | 'default' | 'lg' }>()

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { EBadge, EButton, ECard, ECardContent, ECardHeader, ECardTitle, EDataTable } from '../../src/blue'
+import { EBadge, EButton, ECard, ECardContent, ECardHeader, ECardTitle, EDataTable } from '../../src/core'
 import { tables } from './menu'
 
 /** 详情由父级按路由重建，分组选择仅在当前预览中有效。 */

@@ -1,8 +1,8 @@
 import { mount, flushPromises } from '@vue/test-utils'
 import { h } from 'vue'
 import { expect, it, vi } from 'vitest'
-import { EConfigProvider } from '../src/blue'
-import { EAnnouncementManager, EConfigCenterPage, EConfigFieldControl } from '../src/blue/management'
+import { EConfigProvider } from '../src/core'
+import { EAnnouncementManager, EConfigCenterPage, EConfigFieldControl } from '../src/management'
 
 it('同一管理视图随语言切换，保留宿主内容与时长单位值，不重新请求', async () => {
   const fetchAnnouncements = vi.fn().mockResolvedValue({ data: {

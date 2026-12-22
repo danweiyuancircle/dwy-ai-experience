@@ -21,7 +21,7 @@
 - `foundations/web/eui/tests/blue.test.ts` 同时覆盖按钮加载禁用与事件、链接禁用和表格搜索翻页。
 - `foundations/web/eui/tests/fixtures/bundle.mjs` 用安装后的 Blue 按钮入口检查按需加载、侧栏样式和预设，防止混入原布局。
 - `foundations/web/eui/cloud` 的五个 Node 用例覆盖公开路由、控制台菜单、后台列表、详情入口和日活日期。
-- `foundations/web/eui/tests/sync-blue.test.mjs` 检查独立主题使用官方变量，并拒绝执行远程表达式。
+- `foundations/web/eui/tests/sync-ui.test.mjs` 检查独立主题使用官方变量，并拒绝执行远程表达式。
 
 `foundations/web/eui/tests/components/expandable-text.test.ts` 覆盖两行刚好放下、行尾操作留位、展开与收起、替换原文、单行和组合字符截断。
 
