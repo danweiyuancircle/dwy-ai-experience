@@ -2,10 +2,26 @@
 import XCTest
 import SwiftUI
 import AppKit
-import EMacKit
+@testable import EMacKit
 @testable import EMacPlayground
 
 final class EPlaygroundCatalogTests: XCTestCase {
+    @MainActor
+    func testStandardSettingsPreview() {
+        for query in ["日志", "反馈", "logs", "feedback"] {
+            XCTAssertTrue(EPlaygroundComponent.settingsPanel.matches(query), query)
+        }
+        var expected = ["general", "hotkeys", "unlock"]
+        #if DEBUG
+        let developer = EBusinessDeveloperSettings(unlockAll: .constant(false))
+        expected.append("developer")
+        #else
+        let developer = EBusinessDeveloperSettings()
+        #endif
+        expected += ["helpFeedback", "about"]
+        XCTAssertEqual(BusinessSettingsPanelExample().standardSettings(developer: developer).sections.map(\.id), expected)
+    }
+
     func testMenusSeparateReusableControlsFromWorkflows() {
         XCTAssertEqual(EPlaygroundComponent.catalogComponents.filter {
             EPlaygroundSelection.component($0).menu == .business

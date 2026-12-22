@@ -52,7 +52,7 @@ struct ECapabilityPreview: View {
             EHelpCenter(title: capText("Frequently asked questions"), topics: [
                 EHelpTopic(id: "settings", title: capText("How do I open settings?"),
                               summary: capText("Use the toolbar gear or press Command–Comma."))
-            ], contacts: SheetExample.exampleContacts)
+            ], contacts: BusinessSettingsPanelExample.exampleContacts)
         case .review: EReviewCapability()
         case .sync:
             EBusinessSyncView(state: SyncState(phase: .localOnly, pendingCount: 0, conflictCount: 0,
@@ -122,7 +122,7 @@ private struct EReviewCapability: View {
     }
 }
 
-private struct EShortcutCapability: View {
+struct EShortcutCapability: View {
     @State private var store: EBusinessShortcutStore?
     @State private var count = 0
     @State private var failure: String?

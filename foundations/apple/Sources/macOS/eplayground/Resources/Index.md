@@ -229,26 +229,12 @@ Playground Package: 0.11.0
 import SwiftUI
 import EMacKit
 
-/// 关闭和提交由宿主控制。反馈示例可打开外部应用或复制内容，接入时替换示例渠道。
 struct SheetExample: View {
-    static var exampleContacts: [EFeedbackContact] {
-        [
-            .email("help@example.com"), .discord(URL(string: "https://discord.com")!),
-            .qqGroup("123456789"), .wechat("AppSupport")
-        ]
-    }
-
     @Environment(\.eControlTheme) private var theme
     private let bundle: Bundle
     @State private var draft: NameDraft?
     @State private var showsSettings = false
     @State private var name = ""
-    @State private var showDetails = true
-    @State private var lastSettingsAction: (section: EBusinessSettingsCategory, title: Text)?
-    #if DEBUG
-    @State private var unlocksForPreview = false
-    #endif
-
     init(bundle: Bundle = .main) {
         self.bundle = bundle
     }
@@ -261,7 +247,6 @@ struct SheetExample: View {
                 }
                 .accessibilityIdentifier("playground.designkit.mac.sheet.show-form")
                 EButton(resource("Show business settings")) {
-                    lastSettingsAction = nil
                     showsSettings = true
                 }
                     .accessibilityIdentifier("playground.designkit.mac.sheet.show-settings")
@@ -292,57 +277,8 @@ struct SheetExample: View {
             }
             .frame(width: 400, height: 240)
         }
-        .eBusinessSettingsSheet(isPresented: $showsSettings, standard: standardSettings)
-    }
-
-    private var standardSettings: EBusinessStandardSettings {
-        #if DEBUG
-        let developer = EBusinessDeveloperSettings(unlockAll: $unlocksForPreview)
-        #else
-        let developer = EBusinessDeveloperSettings()
-        #endif
-        return EBusinessStandardSettings(
-            general: {
-                EBusinessSettingsGroup {
-                    ESettingsRow(Text("Show details", bundle: bundle), systemImage: "list.bullet",
-                                      isOn: $showDetails)
-                }
-            },
-            shortcuts: {
-                EBusinessSettingsGroup {
-                    ESettingsRow(Text("Example shortcut", bundle: bundle), systemImage: "command",
-                                    value: Text(verbatim: "⇧⌘K"))
-                }
-            },
-            unlock: {
-                EBusinessUnlockSettings(status: Text("Preview only", bundle: bundle), openUpgrade: nil,
-                                       restore: previewAction("Restore Purchases", in: .unlock))
-                actionResult(in: .unlock)
-            },
-            developer: developer,
-            help: {
-                EBusinessHelpSettings(
-                    help: previewAction("Help", in: .helpFeedback),
-                    contacts: Self.exampleContacts,
-                    privacy: previewAction("Privacy Policy", in: .helpFeedback)
-                )
-                actionResult(in: .helpFeedback)
-            },
-            about: {
-                EBusinessAboutSettings(rating: previewAction("Rate this app", in: .about))
-                actionResult(in: .about)
-            }
-        )
-    }
-
-    private func previewAction(_ title: String.LocalizationValue, in section: EBusinessSettingsCategory) -> EBusinessSettingsAction {
-        let label = Text(resource(title))
-        return EBusinessSettingsAction(label) { lastSettingsAction = (section, label) }
-    }
-
-    @ViewBuilder private func actionResult(in section: EBusinessSettingsCategory) -> some View {
-        if let lastSettingsAction, lastSettingsAction.section == section {
-            ELabelValue(lastSettingsAction.title, value: Text("Preview only", bundle: bundle))
+        .eBusinessSettingsSheet(isPresented: $showsSettings) {
+            BusinessSettingsPanelExample { showsSettings = false }
         }
     }
 
@@ -2510,11 +2446,12 @@ Show the standard settings window: a left sidebar and one scrolling page.
 
 ## Capabilities
 - Sidebar — system sidebar list, one section visible at a time.
-- Pages — general settings and about use the same panel.
+- Pages — General, Shortcuts, Unlock, Help and Feedback, and About. Debug builds also include Developer Options.
+- Help and Feedback — share the current app’s logs and system information or use sample contacts to draft an email, open a link or copy contact details.
 - Close — a sheet supplies one close action for the button and Escape.
 
 ## Parameters, state and constraints
-The preview keeps language, appearance and text size in memory. It does not write the user defaults or change the Mac appearance. Account, sync and purchase pages are separate components.
+The preview keeps language, appearance and text size in memory. The main window saves app preferences. Shortcuts share storage with the shortcut demo. Restore, help, privacy and rating actions only show a preview.
 
 # EBusinessSettingsPanel
 
@@ -2528,42 +2465,113 @@ Package: 0.11.0
 
 ## 能力
 - 侧栏 — 系统侧栏列表，一次只显示一个分类。
-- 页面 — 通用设置和关于放在同一个面板里。
+- 页面 — 通用、快捷键、解锁、帮助与反馈、关于。Debug 版还显示开发者选项。
+- 帮助与反馈 — 分享当前应用的日志和系统信息，通过示例渠道打开邮件草稿、跳转链接或复制联系方式。
 - 关闭 — sheet 里的关闭按钮和 Esc 共用一个动作。
 
 ## 参数、状态与约束
-预览里的语言、外观和字号只留在内存。不写用户偏好，也不改本机外观。账号、同步和购买是另外的组件。
+预览里的语言、外观和字号只留在内存。主窗口设置会保存应用偏好。快捷键与快捷键示例共用存储。恢复购买、帮助、隐私和评分只演示点击结果。
 
 ```swift
 #if os(macOS)
 import SwiftUI
 import EMacKit
 
-/// 设置侧栏用本地状态演示。不写用户偏好，也不改本机外观。
-struct BusinessSettingsPanelExample: View {
+/// 目录预览只修改本地显示状态。主窗口传入应用偏好，关闭由弹窗宿主负责。
+package struct BusinessSettingsPanelExample: View {
+    private let preferences: EBusinessPreferences?
+    private let onClose: (() -> Void)?
+    private let bundle = Bundle.module
+    static var exampleContacts: [EFeedbackContact] {
+        [
+            .email("help@example.com"), .discord(URL(string: "https://discord.com")!),
+            .qqGroup("123456789"), .wechat("AppSupport")
+        ]
+    }
+
     @State private var language = AppLanguage.system
     @State private var appearance = ThemeMode.system
     @State private var textSize = EBusinessTextSize.standard
 
-    var body: some View {
-        EBusinessSettingsPanel(
-            title: Text("Settings", bundle: .module),
-            sections: [
-                EBusinessSettingsSection(id: "general", title: Text("General", bundle: .module), systemImage: "gearshape") {
+    @State private var lastSettingsAction: (section: EBusinessSettingsCategory, title: Text)?
+    #if DEBUG
+    @State private var unlocksForPreview = false
+    #endif
+
+    package init(preferences: EBusinessPreferences? = nil, onClose: (() -> Void)? = nil) {
+        self.preferences = preferences
+        self.onClose = onClose
+    }
+
+    package var body: some View {
+        #if DEBUG
+        let developer = EBusinessDeveloperSettings(unlockAll: $unlocksForPreview)
+        #else
+        let developer = EBusinessDeveloperSettings()
+        #endif
+        EBusinessSettingsPanel(standard: standardSettings(developer: developer), onClose: onClose)
+    }
+
+    func standardSettings(developer: EBusinessDeveloperSettings) -> EBusinessStandardSettings {
+        EBusinessStandardSettings(
+            general: {
+                if let preferences {
+                    EBusinessGeneralSettings(preferences: preferences)
+                } else {
                     EBusinessGeneralSettings(
                         languages: Array(AppLanguage.allCases),
                         language: $language,
                         appearance: $appearance,
                         textSize: $textSize
                     )
-                },
-                EBusinessSettingsSection(id: "about", title: Text("About", bundle: .module), systemImage: "info.circle") {
-                    EBusinessAboutSettings(bundle: .module)
                 }
-            ]
+            },
+            shortcuts: { EShortcutCapability() },
+            unlock: {
+                EBusinessUnlockSettings(status: Text("Preview only", bundle: bundle), openUpgrade: nil,
+                                       restore: previewAction("Restore Purchases", in: .unlock))
+                actionResult(in: .unlock)
+            },
+            developer: developer,
+            help: {
+                EBusinessHelpSettings(
+                    help: previewAction("Help", in: .helpFeedback),
+                    contacts: Self.exampleContacts,
+                    privacy: previewAction("Privacy Policy", in: .helpFeedback)
+                ) {
+                    if EAppLog.currentConfig != nil {
+                        ESettingsRow(Text("Logs", bundle: bundle), systemImage: "square.and.arrow.up") {
+                            EFileActions.logs(appName: ProcessInfo.processInfo.processName)
+                        }
+                    } else {
+                        capText("Initialize the app logger at startup to enable diagnostic logs.")
+                    }
+                }
+                actionResult(in: .helpFeedback)
+            },
+            about: {
+                EBusinessAboutSettings(rating: previewAction("Rate this app", in: .about))
+                actionResult(in: .about)
+            }
         )
     }
+
+    private func previewAction(_ title: String.LocalizationValue, in section: EBusinessSettingsCategory) -> EBusinessSettingsAction {
+        let label = Text(resource(title))
+        return EBusinessSettingsAction(label) { lastSettingsAction = (section, label) }
+    }
+
+    @ViewBuilder private func actionResult(in section: EBusinessSettingsCategory) -> some View {
+        if let lastSettingsAction, lastSettingsAction.section == section {
+            ELabelValue(lastSettingsAction.title, value: Text("Preview only", bundle: bundle))
+        }
+    }
+
+    private func resource(_ value: String.LocalizationValue) -> LocalizedStringResource {
+        LocalizedStringResource(value, bundle: .atURL(bundle.bundleURL))
+    }
 }
+
 #endif
 ```
 

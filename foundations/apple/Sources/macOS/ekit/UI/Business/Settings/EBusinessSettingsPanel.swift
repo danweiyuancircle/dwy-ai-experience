@@ -49,7 +49,7 @@ public struct EBusinessSettingsPanel: View {
     }
 
     /// 标准设置共用分类顺序和原生 sheet 布局，宿主负责打开和关闭。
-    public init(standard: EBusinessStandardSettings, title: Text? = nil, onClose: @escaping () -> Void) {
+    public init(standard: EBusinessStandardSettings, title: Text? = nil, onClose: (() -> Void)? = nil) {
         self.init(title: title, sections: standard.sections, onClose: onClose)
     }
 

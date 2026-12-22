@@ -12,6 +12,7 @@ struct MacControlsGallery: App {
 
     init() {
         _ = EAppLog.bootstrap()
+        EAppLog.info(&quot;MacControlsGallery started&quot;)
     }
 
     var body: some Scene {
@@ -29,21 +30,7 @@ struct MacControlsGallery: App {
                 }
             }
             .eBusinessSettingsSheet(isPresented: $showsSettings) {
-                EBusinessSettingsPanel(sections: [
-                    EBusinessSettingsSection(id: &quot;general&quot;, title: Text(&quot;General&quot;, bundle: .module), systemImage: &quot;gearshape&quot;) {
-                        EBusinessGeneralSettings(preferences: preferences)
-                    },
-                    EBusinessSettingsSection(id: &quot;shortcuts&quot;, title: Text(&quot;Shortcuts&quot;, bundle: .module), systemImage: &quot;keyboard&quot;) {
-                        EBusinessSettingsGroup {
-                            ESettingsRow(Text(&quot;Settings&quot;, bundle: .module), value: Text(verbatim: &quot;⌘,&quot;))
-                        }
-                    },
-                    EBusinessSettingsSection(id: &quot;about&quot;, title: Text(&quot;About&quot;, bundle: .module), systemImage: &quot;info.circle&quot;) {
-                        EBusinessSettingsGroup {
-                            ESettingsRow(Text(&quot;Component library&quot;, bundle: .module), value: Text(verbatim: &quot;EMacKit&quot;))
-                        }
-                    }
-                ], onClose: { showsSettings = false })
+                BusinessSettingsPanelExample(preferences: preferences) { showsSettings = false }
             }
             .eBusinessPreferences(preferences)
             .onAppear {

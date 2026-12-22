@@ -155,7 +155,7 @@ public struct EPlayground<ProjectContent: View>: View {
                     EPlaygroundDetail(component: component, options: previewOptions).id(component)
                 case .foundation(.workspace):
                     EWorkspacePreview {
-                        if let openSettings { openSettings() } else { showPreviewSettings = true }
+                        if let openSettings { openSettings() } else { selection = .component(.settingsPanel) }
                     }
                     .eControlTheme(previewOptions.theme(theme))
                     .environment(\.locale, previewOptions.locale ?? locale)

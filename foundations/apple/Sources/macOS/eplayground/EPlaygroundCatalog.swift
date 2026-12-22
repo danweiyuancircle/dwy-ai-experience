@@ -141,6 +141,7 @@ public enum EPlaygroundComponent: String, CaseIterable, Identifiable, Sendable {
     }
 
     func matches(_ query: String) -> Bool {
+        if self == .settingsPanel, "EBusinessStandardSettings logs feedback 日志 反馈 帮助与反馈".localizedStandardContains(query) { return true }
         if self == .image, "icon symbol 图标 图片 符号".localizedStandardContains(query) { return true }
         if self == .shareLink, "分享".localizedStandardContains(query) { return true }
         if self == .searchField, "搜索 筛选 查找".localizedStandardContains(query) { return true }
