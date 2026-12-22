@@ -2,9 +2,29 @@
 import AppKit
 import SwiftUI
 import XCTest
+import EMacUI
 @testable import EMacPlayground
 
 final class ECapabilityPreviewTests: XCTestCase {
+    @MainActor
+    func testToolbarPreviewCollapsesAndRestoresActions() throws {
+        _ = NSApplication.shared
+        let window = EToolWindow(title: "Preview", size: NSSize(width: 680, height: 240))
+        defer { window.close() }
+        window.setContent { EToolbarPreview() }
+        var widths: [CGFloat] = []
+        for width: CGFloat in [680, 420, 680] {
+            window.setContentSize(NSSize(width: width, height: 240))
+            window.contentView?.layoutSubtreeIfNeeded()
+            RunLoop.main.run(until: Date().addingTimeInterval(0.12))
+            let items = window.toolbar?.items ?? []
+            XCTAssertEqual(items.count, 1)
+            widths.append(try XCTUnwrap(items.first?.view).frame.width)
+        }
+        XCTAssertLessThan(widths[1], widths[0])
+        XCTAssertEqual(widths[2], widths[0], accuracy: 1)
+    }
+
     @MainActor
     func testEveryCapabilityHasAValidSidebarSymbolAndRendersWithoutAppConfiguration() {
         _ = NSApplication.shared

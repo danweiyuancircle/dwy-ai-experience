@@ -5,7 +5,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const moduleRoot = fileURLToPath(new URL('..', import.meta.url))
-const root = path.resolve(moduleRoot, '../../../..')
+const root = path.resolve(moduleRoot, '../../../../..')
 const ios = process.argv.includes('--ios')
 const output = path.join(ios ? path.join(root, 'foundations/apple/Sources/iOS/eios-playground') : moduleRoot, 'Resources/Guides')
 const require = createRequire(path.join(root, 'foundations/web/playground/package.json'))
@@ -20,7 +20,8 @@ function add(group, source, title) {
   const content = readFileSync(path.join(root, source), 'utf8')
   const name = title ?? content.match(/^#\s+(.+)$/m)?.[1]
   if (!name) throw Error(`Missing title in ${source}`)
-  const file = source.replaceAll('/', '_') + '.html'
+  // 仓库分层后保留既有离线文件名和页内跳转目标。
+  const file = source.replace(/^(?:foundations|tools)\//, '').replaceAll('/', '_') + '.html'
   guides.push({ source, title: name, group, file, content })
 }
 

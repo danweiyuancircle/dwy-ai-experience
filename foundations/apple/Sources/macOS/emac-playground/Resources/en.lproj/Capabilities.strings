@@ -57,3 +57,13 @@
 "Bytes" = "Bytes";
 "Seconds" = "Seconds";
 "Enter a nonnegative whole number." = "Enter a nonnegative whole number.";
+"Toolbar" = "Toolbar";
+"Preview window toolbar" = "Preview window toolbar";
+"Narrow this window to move Reset and Add into More. Inbox stays visible." = "Narrow this window to move Reset and Add into More. Inbox stays visible.";
+"Show Reset" = "Show Reset";
+"Unread" = "Unread";
+"More" = "More";
+"Inbox" = "Inbox";
+"Mark all as read" = "Mark all as read";
+"Reset" = "Reset";
+"Add" = "Add";

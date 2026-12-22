@@ -25,6 +25,23 @@ Apple App Kit（统一公开仓库中的 Apple 产品）版本记录。
 
 ---
 
+## 0.44.0 - 2026-12-22
+
+- EMacUI 新增窗口工具栏操作组和角标。常规宽度共用系统玻璃背景，窄窗口保留主操作并将辅助操作收入更多菜单。Mac 组件库提供独立预览窗口。
+- Apple 源码迁至 `foundations/apple/`，修复模板、验证脚本与离线指南的目录定位。保留 Apple 登录挑战接口原路径。
+
+### 兼容性
+
+- macOS 新增 `eWindowToolbarActions` 与 `eToolbarBadge`，原调用仍可用。迁移时移除操作组内的独立背景和手绘角标。
+- iOS 和 iPadOS 无需调整业务调用，SwiftPM 仍从仓库根加载。
+- 最低 macOS 26.0（Apple Silicon）、iOS 和 iPadOS 26.0，依赖、权限及存储格式不变。
+- 使用新工具栏的应用升级至 0.44.0，参见 `foundations/apple/Docs/MACOS_DESIGN_SYSTEM.md`。其余应用可保留 0.43.0。
+
+Skill 同步检查：已更新 `tools/dwy-cli/templates/ai-tools/skills/Apple/dwy-apple-appkit/SKILL.md` 及其 `references/ui.md`，补充窗口操作组、角标与窄窗口示例。
+Skill 同步检查：已更新 `tools/dwy-cli/templates/ai-tools/skills/Apple/dwy-macos/SKILL.md` 的原生工具栏接入规则。
+Skill 同步检查：dwy-ios 无需更新，窗口操作组仅提供给 macOS。
+Skill 同步检查：dwy-swift 无需更新，根目录包入口、工具链和并发要求未变。
+
 ## 0.43.0 - 2026-12-19
 
 - EMacUI 和 EIOSUI 统一使用 `EFeedbackCenter(contacts:)`。应用按顺序注入渠道，组件负责写邮件、打开链接、复制和操作反馈。空数组隐藏入口，邮件不自动附带日志。

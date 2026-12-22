@@ -37,6 +37,29 @@
 
 内容区、浮动操作、系统工具栏是材质使用场景，不是业务路由。基础组件不能修改 NSWindow 的全局 toolbar 策略或应用快捷键登记。
 
+### 窗口工具栏的自适应操作组
+
+单个图标操作沿用 `EToolbarIconItem`。若一组文字和图标操作需要共享一层系统玻璃，将 `eWindowToolbarActions` 放在撑满窗口的内容根视图上。每个窗口独立测量可用宽度，宿主无需监听窗口缩放、复制菜单动作或绘制胶囊。系统负责激活状态、明暗和透明度。不要给子按钮再套玻璃或强制修改标题栏高度。
+
+```swift
+content.eWindowToolbarActions(compactBelow: 520, moreTitle: Text("更多"), primary: {
+    Button { showInbox = true } label: {
+        Label("收件箱", systemImage: "tray").eToolbarBadge(unread)
+    }
+    .help("收件箱")
+    .popover(isPresented: $showInbox) { inbox }
+}, leading: {
+    if canReset { Button("重置", action: reset) }
+}, trailing: {
+    Button("添加", systemImage: "plus", action: add).help("添加")
+})
+```
+
+- 宽窗从前到后显示 leading、primary、trailing。宽度低于 compactBelow 时保留 primary 和它的弹层锚点，其他可见动作按原顺序进入更多菜单。两侧都为空时隐藏菜单。520 pt 是示例，项目应按导航区、窗口最小宽度和最长本地化标题确定阈值。
+- 两侧传原生 Button，菜单沿用标题、禁用状态和操作。始终需要弹层锚点的按钮放在 primary。独立的操作类别继续用原生 ToolbarSpacer 分开。页内操作行独立布局。
+- 在主按钮的 Label 上用 `eToolbarBadge`。角标占用布局空间，零或负数隐藏，超过 99 显示 99+，辅助功能读实际计数。独立工具栏项可直接用系统 badge，整组上的系统角标会落到最末一个操作上。
+- 在 macOS Playground 的「窗口与对话框」打开「预览窗口工具栏」，缩放独立窗口，切换重置按钮，验证角标、更多菜单和收件箱弹层。对照 [Apple 的工具栏指南](https://developer.apple.com/design/human-interface-guidelines/toolbars) 和 [AppKit 系统分组说明](https://developer.apple.com/videos/play/wwdc2025/310/)。
+
 ## 跨应用内容与状态
 
 | 阅读或操作任务 | 默认承载 |
@@ -53,7 +76,7 @@
 
 - 指向入口的 popover / confirmationDialog 关联实际触发按钮或行；列表、toolbar 和自定义坐标须保留来源对象及所属窗口。普通居中 alert 不按箭头锚点处理。
 - Mac 不套用 iPhone 的紧凑尺寸 sheet 适配。允许系统选方向时用不指定边的原生重载；指定边时验证窗口移动、缩放和屏幕边缘约束。
-- 模态弹框使用系统 sheet / alert，不在页面内叠加模拟模态，不自绘蒙层。呈现方式和验收按 [macOS 弹窗差异](../../tools/dwy-cli/templates/ai-tools/skills/Apple/dwy-macos/references/presentations.md) 执行。
+- 模态弹框使用系统 sheet / alert，不在页面内叠加模拟模态，不自绘蒙层。呈现方式和验收按 [macOS 弹窗差异](../../../tools/dwy-cli/templates/ai-tools/skills/Apple/dwy-macos/references/presentations.md) 执行。
 - 取消、外部点击是否关闭、Enter/Esc、焦点返回及非激活窗首次点击属于明确契约；通用组件不查找应用首个窗口代替真实来源，也不擅自注册全局快捷键。
 
 ## 产物级基线与架构验真

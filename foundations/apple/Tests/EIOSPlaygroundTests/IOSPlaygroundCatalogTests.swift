@@ -203,7 +203,6 @@ final class IOSPlaygroundCatalogTests: XCTestCase {
     }
 
     private var repositoryRoot: URL {
-        URL(fileURLWithPath: #filePath).deletingLastPathComponent()
-            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        URL(fileURLWithPath: "../../../../", relativeTo: URL(fileURLWithPath: #filePath)).standardizedFileURL
     }
 }

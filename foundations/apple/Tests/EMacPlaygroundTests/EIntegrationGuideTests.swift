@@ -5,8 +5,7 @@ import XCTest
 final class EIntegrationGuideTests: XCTestCase {
     func testBundledGuidesAndRunnableExamplesMatchTheirSource() throws {
         let guides = try EIntegrationGuide.catalog.get()
-        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
-            .deletingLastPathComponent().deletingLastPathComponent()
+        let root = URL(fileURLWithPath: "../../../../", relativeTo: URL(fileURLWithPath: #filePath)).standardizedFileURL
         XCTAssertEqual(Set(guides.map(\.source)).count, guides.count)
         XCTAssertEqual(Set(guides.map(\.file)).count, guides.count)
         for guide in guides {

@@ -29,7 +29,7 @@ enum ECapabilityItem: String, CaseIterable, Identifiable {
     }
 }
 
-private func capText(_ key: LocalizedStringKey) -> Text {
+func capText(_ key: LocalizedStringKey) -> Text {
     Text(key, tableName: "Capabilities", bundle: .module)
 }
 

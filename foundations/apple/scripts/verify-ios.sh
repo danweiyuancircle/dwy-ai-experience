@@ -1,7 +1,7 @@
 #!/bin/bash
 # 在本机按 SwiftPM 清单编译 iOS 公开库，排除仅供 Mac 使用的产品和展示程序。
 set -euo pipefail
-cd "$(dirname "$0")/../.."
+cd "$(dirname "$0")/../../.."
 export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
 xcodebuild -version
 targets="$(xcrun swift package dump-package | python3 -c '

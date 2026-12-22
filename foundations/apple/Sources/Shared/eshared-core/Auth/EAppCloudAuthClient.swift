@@ -38,7 +38,7 @@ public final class EAppCloudAuthClient: EmailPasswordAuthBackend, AppleAuthBacke
 
     /// 挑战属于 baseURL 对应应用；nonce 只用于本次系统授权。
     public func createAppleChallenge() async throws -> AppleSignInChallenge {
-        let data = try await request(path: "foundations/apple/challenges", body: nil, accessToken: nil)
+        let data = try await request(path: "apple/challenges", body: nil, accessToken: nil)
         return try decodeAppleChallenge(data)
     }
 
@@ -46,7 +46,7 @@ public final class EAppCloudAuthClient: EmailPasswordAuthBackend, AppleAuthBacke
     public func createAppleChallenge(purpose: AppleReauthenticationPurpose, accessToken: String) async throws -> AppleSignInChallenge {
         try validateAccessToken(accessToken)
         let body = try JSONEncoder().encode(["purpose": purpose.rawValue])
-        let data = try await request(path: "foundations/apple/challenges", body: body, accessToken: accessToken)
+        let data = try await request(path: "apple/challenges", body: body, accessToken: accessToken)
         return try decodeAppleChallenge(data)
     }
 

@@ -21,6 +21,10 @@
 
 迁移时将 ELoading、EProgress 合并到 EProgressView，将 .eLoading、.eProgress 合并到 .eProgressView，ELoading.Scope 改为 EProgressScope。EIcon、EShareButton、EStatusMenu 分别改为 EImage、EShareLink、EMenuBarExtra。iOS 沿用原接口。
 
+## macOS 窗口工具栏（当前源码）
+
+先核对消费项目锁定版本是否包含 `eWindowToolbarActions`。单图标用 `EToolbarIconItem`。文字和图标需要共享系统玻璃时，在撑满窗口的根视图用 `eWindowToolbarActions(compactBelow:moreTitle:primary:leading:trailing:)`。主操作与弹层锚点放 primary，前后放带标题的原生 Button，窄窗自动收进更多。阈值按宿主布局和本地化确定。主操作的 Label 用 `eToolbarBadge(_:)`，不要给组内按钮叠加玻璃、负偏移角标或重复绘制外框。示例见 `foundations/apple/Sources/macOS/emac-playground/EPlatformHostPreview.swift`。验证宽窄往返、隐藏操作、零和多位数角标及菜单动作。
+
 ## macOS 环境主题（当前源码）
 
 - 在 App 创建一份基础主题，给主窗口、菜单栏和独立窗口复用。启用用户偏好时使用 `.eBusinessPreferences(preferences, theme: baseTheme)`，否则使用 `.eControlTheme(baseTheme)`。各组件读取环境主题，避免在子页面重新注入标准值。

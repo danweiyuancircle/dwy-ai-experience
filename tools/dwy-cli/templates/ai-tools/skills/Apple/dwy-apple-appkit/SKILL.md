@@ -11,6 +11,8 @@ UI 尺寸统一使用 pt，包括布局、间距、圆角和自绘描边。禁�
 
 涉及 UI 选型、Playground 或升级时先读[组件选型与迁移](references/ui.md)。先确认应用锁定的版本，再查该版本的示例、公开声明和接入约束。
 
+AppleAppKit 0.44.0 起，在窗口全宽根视图用 `eWindowToolbarActions` 组合右侧操作。主操作常驻，窄窗口将辅助按钮收进更多菜单。角标用 `eToolbarBadge` 修饰按钮标签，组内不叠加玻璃背景。导航标签独立放在导航位。
+
 macOS 主窗口标记、恢复与 Dock 重开共用一个 `EMainWindow` 的 `marker`、`show(in:open:)` 和 `handleDockReopen(in:hasVisibleWindows:open:)`。新窗口挂载后才能执行的业务动作留在宿主。
 
 macOS 0.40.0 起，`EPasteboard.copy(_:to:)` 返回系统写入结果，只有成功才能提示已复制。原位反馈用 `ECopyButton`，失败提示通过 `onFailure` 提供。iOS 和旧版 macOS 的复制接口无返回值。

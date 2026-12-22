@@ -1,7 +1,7 @@
 #!/bin/bash
 # 在 Apple Silicon 本机验证发布源码，复用仓库根 SwiftPM 构建目录。
 set -euo pipefail
-cd "$(dirname "$0")/../.."
+cd "$(dirname "$0")/../../.."
 if [[ "$(uname -s)" != Darwin || "$(uname -m)" != arm64 ]]; then
     echo "需要原生 Apple Silicon macOS 环境。" >&2
     exit 1

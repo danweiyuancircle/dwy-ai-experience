@@ -88,7 +88,7 @@ def main():
     parser.add_argument("--bundle-id", required=True, help="单端为完整 ID；apple 模式追加 .ios/.macos")
     parser.add_argument("--output", type=Path, required=True, help="父目录；新布局为 <output>/<name>/ios 或 macos")
     parser.add_argument("--team-id", default="", help="10 位 DEVELOPMENT_TEAM，可稍后配置")
-    parser.add_argument("--skeleton", type=Path, default=Path(__file__).resolve().parents[2], help="统一仓库根目录")
+    parser.add_argument("--skeleton", type=Path, default=Path(__file__).resolve().parents[3], help="统一仓库根目录")
     parser.add_argument("--add-platform", action="store_true", help="只追加尚不存在的 ios 或 macos，不覆盖原工程")
     args = parser.parse_args()
     if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", args.name):

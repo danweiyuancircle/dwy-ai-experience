@@ -105,7 +105,7 @@ class TemplateSmokeTests(unittest.TestCase):
         self.check_platform("apple")
 
     def test_repository_root_override_locates_templates(self):
-        self.check_platform("ios", "--skeleton", str(APPLE_ROOT.parent))
+        self.check_platform("ios", "--skeleton", str(APPLE_ROOT.parents[1]))
 
     def test_add_platform_preserves_existing_sources_and_version(self):
         for first, added in (("ios", "macos"), ("macos", "ios")):

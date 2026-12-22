@@ -57,3 +57,13 @@
 "Bytes" = "字节数";
 "Seconds" = "秒数";
 "Enter a nonnegative whole number." = "请输入非负整数。";
+"Toolbar" = "工具栏";
+"Preview window toolbar" = "预览窗口工具栏";
+"Narrow this window to move Reset and Add into More. Inbox stays visible." = "缩窄窗口后，「重置」和「添加」收进「更多」，收件箱始终可见。";
+"Show Reset" = "显示重置按钮";
+"Unread" = "未读数";
+"More" = "更多";
+"Inbox" = "收件箱";
+"Mark all as read" = "全部标为已读";
+"Reset" = "重置";
+"Add" = "添加";
