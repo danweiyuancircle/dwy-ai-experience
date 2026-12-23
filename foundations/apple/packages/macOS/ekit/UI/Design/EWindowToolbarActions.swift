@@ -41,7 +41,7 @@ private struct EToolbarCount: View {
             .font(.system(size: 10, weight: .semibold).monospacedDigit())
             .foregroundStyle(theme.colors.onAccent)
             .padding(.horizontal, 3)
-            .frame(minWidth: 15, minHeight: 15)
+            .frame(minWidth: 16, minHeight: 16)
             .background(theme.colors.accent, in: Capsule())
             .accessibilityHidden(true)
     }

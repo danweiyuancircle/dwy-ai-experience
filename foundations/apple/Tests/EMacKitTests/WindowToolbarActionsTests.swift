@@ -66,6 +66,7 @@ final class WindowToolbarActionsTests: XCTestCase {
             NSHostingView(rootView: Image(systemName: "tray").eToolbarBadge(count).fixedSize()).fittingSize
         }
         XCTAssertEqual(size(0), size(-1))
+        XCTAssertEqual(size(1).width - size(0).width, 17, accuracy: 0.5, "16 pt 角标和 1 pt 间距")
         XCTAssertGreaterThan(size(1).width, size(0).width)
         XCTAssertGreaterThan(size(12).width, size(1).width)
         XCTAssertEqual(size(100), size(123456))

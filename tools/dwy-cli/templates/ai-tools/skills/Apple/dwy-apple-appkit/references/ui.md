@@ -2,7 +2,7 @@
 
 涉及内购或订阅，先提醒用户在 App Store Connect 创建对应商品并核对 ID。所有环境只用后台商品，缺失时报告缺项并停用对应购买，禁止模拟商品、写死价格或调试解锁。
 
-先读消费项目的 `Package.resolved`，核对实际 checkout 的 revision。按主指南区分 0.45.0 和 1.0.0，以下能力以所选标签的公开声明为准。发现版本不符时先说明差异，不擅自升级应用。
+先读消费项目的 `Package.resolved`，核对实际 checkout 的 revision。按主指南区分 0.45.0、1.0.0 和 2.0.0，以下能力以所选标签的公开声明为准。发现版本不符时先说明差异，不擅自升级应用。
 
 <a id="macos-progress"></a>
 ## macOS 等待与进度选型（当前源码）
@@ -21,7 +21,9 @@
 
 迁移时将 ELoading、EProgress 合并到 EProgressView，将 .eLoading、.eProgress 合并到 .eProgressView，ELoading.Scope 改为 EProgressScope。EIcon、EShareButton、EStatusMenu 分别改为 EImage、EShareLink、EMenuBarExtra。iOS 沿用原接口。
 
-## macOS 窗口工具栏（当前源码）
+## macOS 窗口工具栏
+
+2.0.0 起，`eToolbarBadge(_:)` 最小宽高为 16 pt，多位数按内容扩宽。按钮尺寸和系统工具栏高度沿用原有规则，宿主无需添加尺寸覆盖。
 
 先核对消费项目锁定版本是否包含 `eWindowToolbarActions`。单图标用 `EToolbarIconItem`。文字和图标需要共享系统玻璃时，在撑满窗口的根视图用 `eWindowToolbarActions(compactBelow:moreTitle:primary:leading:trailing:)`。主操作与弹层锚点放 primary，前后放带标题的原生 Button，窄窗自动收进更多。阈值按宿主布局和本地化确定。主操作的 Label 用 `eToolbarBadge(_:)`，不要给组内按钮叠加玻璃、负偏移角标或重复绘制外框。示例见 `foundations/apple/packages/macOS/eplayground/EPlatformHostPreview.swift`。验证宽窄往返、隐藏操作、零和多位数角标及菜单动作。
 
@@ -55,7 +57,7 @@
 macOS 在基础库根运行 `swift run MacControlsGallery --page toast`，可将页面名改为 `loading`。iOS 按 `foundations/apple/packages/iOS/eplayground/Hosts/IOSControls/project.yml` 生成工程，选 `IOSPlayground` scheme 和目标模拟器，启动后按组件名搜索。区分组件预览与业务应用，不覆盖业务安装；单独报告构建、启动和实际交互结果。
 
 1. 在同版本 Playground 按组件名或用途搜索，查看状态、用法约束和 Swift 示例。跨组件组合看应用场景，涉及权限、登录、同步时再查集成指南和所需宿主配置。
-2. 0.45.0 在 `foundations/apple/packages/iOS/eios-playground/Fixtures/` 与 `foundations/apple/packages/macOS/emac-playground/Fixtures/` 查找。1.0.0 起，直接查 `foundations/apple/packages/iOS/eplayground/Fixtures/` 或 `foundations/apple/packages/macOS/eplayground/Fixtures/`。搜索 EToast 示例查看自定义图标，macOS 搜索 EProgressView、iOS 搜索 ELoading 查看加载范围。再核对对应 UI 模块的公开声明。示例中的定时器、演示数据和预览选项不进入产品。
+2. 0.45.0 查 `foundations/apple/Sources/iOS/eios-playground/Fixtures/` 与 `foundations/apple/Sources/macOS/emac-playground/Fixtures/`。1.0.0 查 `foundations/apple/Sources/iOS/eplayground/Fixtures/` 与 `foundations/apple/Sources/macOS/eplayground/Fixtures/`。2.0.0 查 `foundations/apple/packages/iOS/eplayground/Fixtures/` 与 `foundations/apple/packages/macOS/eplayground/Fixtures/`。搜索 EToast 示例查看自定义图标，macOS 搜索 EProgressView、iOS 搜索 ELoading 查看加载范围。再核对对应 UI 模块的公开声明。示例中的定时器、演示数据和预览选项不进入产品。
 3. 应用只引入对应平台 Kit，Playground 仅供开发。按 `foundations/apple/Docs/COMPONENT_SPECIFICATIONS.md` 和 `foundations/apple/Docs/DESIGN_TOKENS.md` 核对主题、字号、命中区域与交互状态。
 
 ## 先按任务选入口
@@ -76,7 +78,7 @@ macOS 在基础库根运行 `swift run MacControlsGallery --page toast`，可将
 | 可错过的短反馈 | 根视图持有 `@State private var toast = EToastCenter()` 并挂载一次 `.eToast(toast)`。子视图复用所属宿主的实例，独立窗口各自持有。 |
 | 需要持续阅读、撤销或重试 | 页面持有状态，使用已有字段、内容状态和操作控件。不能把必须处理的错误放进自动消失的提示。 |
 | 必须确认或关闭 | SwiftUI 用 `.eAlert`，错误传 error 绑定。仅 AppKit 模态返回码用 `EAlert`。 |
-| macOS 设置、帮助、菜单栏 | `EBusinessStandardSettings` 配合 `.eBusinessSettingsSheet`，简短说明用 `EHelpButton`。菜单栏用 `EMenuBarExtra` 和 `EStatusMenuLayout`，操作和状态由应用提供。 |
+| macOS 设置、帮助、菜单栏 | `EBusinessStandardSettings` 配合 `.eBusinessSettingsSheet`。2.0.0 起，独立设置窗口用 `EBusinessSettingsPanel(standard:)` 并省略 `onClose`，沿用系统关闭按钮。简短说明用 `EHelpButton`。菜单栏用 `EMenuBarExtra` 和 `EStatusMenuLayout`，操作和状态由应用提供。 |
 
 短反馈示例：`toast.show("已保存", tone: .success)`、`toast.show("已删除", systemImage: "trash")`。已解析原文用 `toast.show(verbatim: text)`。默认 `.neutral`，另有 `.success`、`.warning`、`.error`。自定义 SF Symbol 仅替换图标。新消息替换上一条并重新计时两秒，VoiceOver 下保留，macOS 悬停和聚焦也暂停。页面不再另设计时器。
 

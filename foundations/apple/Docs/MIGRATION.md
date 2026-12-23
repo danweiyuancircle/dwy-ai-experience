@@ -1,10 +1,20 @@
 # iOS/macOS 框架维护入口
 
-## 当前源码的破坏性变更
+## 从 1.0.0 升级到 2.0.0
+
+在 SwiftPM、Xcode 和工程生成配置中将 AppleAppKit 精确版本更新到 `2.0.0`。从 0.45.0 直接升级时，同时应用下方 1.0.0 的模块与类型映射。最低系统仍为 iOS 26、macOS 26（Apple Silicon）。
+
+### 必须迁移的入口
 
 - iOS 删除 15 个单项权限产品。移除对应依赖和 import，统一链接并导入 `EIOSPermission`。通知、设置跳转也从 `EIosKit` 移入该模块。继续用 `EPermissions.camera.request()` 等入口。
-- 将 `ELocationPermission()` 替换为 `EPermissions.location`，通过 `snapshot` 读取范围和精度。离开页面取消等待，返回设置后重新查询。核对归档中的用途声明和能力配置。
-- 项目生成脚本已移除。按 `dwy-apple-architecture`、平台 Skill 和 `dwy-apple-appkit` 接入。示例入口见 [Playground](../README.md#playground)。
+- 将 `ELocationPermission()` 替换为共享的 `EPermissions.location`，通过 `snapshot` 读取范围和精度。离开页面取消等待，从设置返回后重新查询。合并权限产品后，按[权限指南](Permissions.md)核对归档中的敏感 API、用途声明和能力配置。
+- Google 登录移除 `ESocialSignInGoogle` 产品依赖及导入，改用 `EIosKit` 或 `EMacKit`。`EGooglePresentationAnchor` 改用 `UIViewController` 或 `NSWindow`。`EGoogleSignInProvider(configuration:presentationAnchor:)` 调用不变。`ESharedKit` 现会引入 GoogleSignIn SDK，宿主保留原有 URL scheme 和回调转交。
+- 依赖源码路径的脚本将 `foundations/apple/Sources/` 改为 `foundations/apple/packages/`。原示例移入各平台和共享目录下的 `eplayground/Hosts/`，见 [Playground](../README.md#playground)。项目生成脚本已移除，按 `dwy-apple-architecture`、平台 Skill 和 `dwy-apple-appkit` 接入。
+
+### macOS 可选调整
+
+- 原生设置窗口可省略 `EBusinessSettingsPanel(standard:title:onClose:)` 的 `onClose`，使用系统关闭按钮。现有 sheet 仍可传入关闭动作。
+- `eToolbarBadge(_:)` 的最小宽高由 15 pt 调整为 16 pt。调用方式、工具栏和按钮尺寸约束不变。
 
 AppleAppKit 已合入开发套件仓库 `dwy-shared`，统一 Git 来源为 `https://github.com/danweiyuancircle/dwy-ai-experience.git`。后续修改在本仓 `foundations/apple/` 内进行，不再维护独立 `ios-arc` 工作树。
 
@@ -34,7 +44,6 @@ macOS 的 EImage 和 EMenuBarExtra 使用平台组件。需要 SwiftUI 原生类
 - `foundations/apple/packages/Shared/`：跨平台基础能力与 ESharedKit。
 - `foundations/apple/packages/iOS/ekit/`：iOS 系统能力和界面。
 - `foundations/apple/packages/macOS/ekit/`：macOS 系统能力和界面。
-- Google 登录（破坏性变更）：删除 `ESocialSignInGoogle` 产品依赖及导入，改用 `EIosKit` 或 `EMacKit`。`EGooglePresentationAnchor` 改用 `UIViewController` 或 `NSWindow`。`EGoogleSignInProvider(configuration:presentationAnchor:)` 调用不变。`ESharedKit` 现会引入 GoogleSignIn SDK。
 - `foundations/apple/Tests/`：框架、认证与架构测试。
 - `foundations/apple/scripts/` 和 `foundations/apple/Docs/` 提供验证脚本与接入文档。
 

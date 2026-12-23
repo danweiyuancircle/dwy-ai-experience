@@ -1,5 +1,9 @@
 # Apple 回归用例
 
+## macOS 窗口工具栏
+
+`WindowToolbarActionsTests` 验证单组原生工具栏在窄窗口折叠、隐藏操作不占位，以及正数角标最小 16 pt、间距 1 pt、零和负数不占位、超过 99 显示 99+。
+
 ## 权限模块
 
 `ESharedKitTests` 的 10 项测试覆盖拒绝不再申请、跨实例同范围请求合并、重复完成回调、limited/restricted/provisional/ephemeral/unknown/unsupported 保真、失败后可重试、预先取消不触发请求、等待期间取消不能返回成功、只写范围显式升级、文件 scope 异常释放与容器 URL 不需 scope，以及随包 MIT 声明。

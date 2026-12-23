@@ -27,6 +27,22 @@ Apple App Kit（统一公开仓库中的 Apple 产品）版本记录。
 
 ---
 
+## 2.0.0 - 2026-12-23
+
+iOS 统一权限入口，Google 登录并入平台 Kit。macOS 窗口工具栏的数字角标最小尺寸由 15 × 15 pt 调整为 16 × 16 pt，按钮、图标、间距与窗口工具栏样式不变。原生设置窗口可以省略 `onClose`，由系统关闭。
+
+### 兼容性
+
+- 破坏性变更。iOS 将 15 个单项权限产品、通知和设置跳转统一到 `EIOSPermission`。`ELocationPermission()` 改用 `EPermissions.location`。升级时核对应用实际链接的权限、用途说明和能力配置。
+- 移除 `ESocialSignInGoogle`，从 `EIosKit` 或 `EMacKit` 初始化登录提供者，使用原生控制器或窗口。`ESharedKit` 现在依赖 GoogleSignIn，既有回调配置仍由宿主维护。
+- 源码迁至 `foundations/apple/packages/`，示例迁至各自的 `eplayground/Hosts/`，移除旧工程生成模板。脚本及接入方式见 `foundations/apple/Docs/MIGRATION.md`。
+- 最低系统仍为 iOS 26 和 macOS 26（Apple Silicon）。尚未迁移的应用可继续锁定原版本，升级时同步修改产品、导入和锁文件。
+
+Skill 同步检查：已更新 `tools/dwy-cli/templates/ai-tools/skills/Apple/dwy-apple-appkit/SKILL.md`、`tools/dwy-cli/templates/ai-tools/skills/Apple/dwy-apple-appkit/references/ui.md`，说明权限、登录和设置入口变化。
+Skill 同步检查：已更新 `tools/dwy-cli/templates/ai-tools/skills/Apple/dwy-ios/SKILL.md`、`tools/dwy-cli/templates/ai-tools/skills/Apple/dwy-macos/SKILL.md`，同步两端模块和项目接入约束。
+Skill 同步检查：已更新 `tools/dwy-cli/templates/ai-tools/skills/Apple/dwy-apple-architecture/SKILL.md`、`tools/dwy-cli/templates/ai-tools/skills/Apple/dwy-apple-architecture/references/layering.md` 和 `tools/dwy-cli/templates/ai-tools/skills/Apple/dwy-apple-architecture/scripts/check-architecture.py`，同步工程目录和分层检查。
+Skill 同步检查：已更新 `tools/dwy-cli/templates/ai-tools/skills/Apple/dwy-swift/SKILL.md` 和 `tools/dwy-cli/templates/ai-tools/skills/Apple/dwy-swift/references/conventions.md`，接入时按实际锁定版本核对接口，语言和工具链要求未变。
+
 ## 1.0.0 - 2026-12-22
 
 平台工具和 UI 合并为单一平台入口。两端各自维护设计、交互、动效和无障碍，ESharedKit 只提供逻辑。迁移清单见 `foundations/apple/Docs/MIGRATION.md`。

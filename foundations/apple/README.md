@@ -80,24 +80,24 @@ macOS 26 控件位于 `EMacKit`，包括按钮、菜单、选择、输入与表�
 
 原生 Apple 登录在 `ESharedKit`，两端共用。Google 登录的配置和令牌处理在 `ESharedKit`，呈现入口在 `EIosKit` 和 `EMacKit` 的 Core。官方按钮、宿主窗口与会话取消说明见 `foundations/apple/Docs/APPLE_AUTH.md`。
 
-## 产品（1.0.0 起）
+## 产品（2.0.0）
 
 | 产品 | 内容 | 谁链接 |
 | --- | --- | --- |
-| `ESharedKit` | 基础类型、日志、本地化、缓存、购买、认证核心与 Apple 登录、权限状态、`ESharedFile`、`EActionTask` | 两端共享的纯逻辑包 |
+| `ESharedKit` | 基础类型、日志、本地化、缓存、购买、认证核心、Apple 登录、Google 登录共享逻辑（依赖 GoogleSignIn SDK）、权限状态、`ESharedFile`、`EActionTask` | 两端共享的纯逻辑包 |
 | `EMacKit` / `EIosKit` | 系统能力、权限说明、本端基础与业务组件，再导出 `ESharedKit` | App 与 Features，一行 import |
 | `ESync` | GRDB 离线同步 | 可选 |
-| `EIOSPermission` | iOS 权限统一入口 `EPermissions` | 按需链接，核对用途声明与授权能力 |
+| `EIOSPermission` | iOS 权限统一入口 `EPermissions`，含通知和设置跳转 | 使用权限时链接，核对归档中的用途声明与授权能力 |
 | `EMacPlayground` / `EIOSPlayground` | 组件展示 | 开发工具 |
 
-升级步骤见 [1.0.0 迁移指南](Docs/MIGRATION.md)。
+升级步骤见 [2.0.0 迁移指南](Docs/MIGRATION.md)。
 
 远程：https://github.com/danweiyuancircle/dwy-ai-experience.git
 
 业务 App 对**跨仓库基础库只用已发布精确版本**，禁止引用本机源码路径；本产品内部包使用相对 path：
 
 ```swift
-.package(url: "https://github.com/danweiyuancircle/dwy-ai-experience.git", exact: "1.0.0")
+.package(url: "https://github.com/danweiyuancircle/dwy-ai-experience.git", exact: "2.0.0")
 // product 的 package 名是仓库名 dwy-ai-experience
 ```
 
