@@ -30,7 +30,9 @@ while [[ $# -gt 0 ]]; do
 done
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-TMP_DIR=$(mktemp -d -t dwy-audit-XXXXXX)
+umask 077
+mkdir -p .dwy/deploy-audit || exit 1
+TMP_DIR=$(mktemp -d .dwy/deploy-audit/parts.XXXXXX) || exit 1
 trap 'rm -rf "$TMP_DIR"' EXIT
 
 # 检查项: <section_name>:<script_name>

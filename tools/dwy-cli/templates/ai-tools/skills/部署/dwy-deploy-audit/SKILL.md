@@ -156,7 +156,7 @@ ssh ${TARGET} "
 
 ## Step 5: 分类检查（并行执行）
 
-**主 Claude 直接用 Bash 调用 `run_all.sh`,12 路并行跑完全部检查类目**,把原始输出落到 `/tmp/dwy_audit_<host>.txt`,再由主 Claude `Read` 文件后做分析。
+在项目根目录运行，确认 `.dwy/deploy-audit/` 已被 Git 忽略。主 Claude 将原始输出写入本次巡检的 `$output`，记录实际路径，后续分析读取同一文件。
 
 ### 为什么不用 subagent 派遣
 
@@ -171,16 +171,21 @@ ssh ${TARGET} "
 **主流程：一键并行 + 落盘**
 
 ```bash
+umask 077
+mkdir -p .dwy/deploy-audit || exit 1
+output=$(mktemp ".dwy/deploy-audit/<tag>-$(date +%Y%m%d-%H%M%S).XXXXXX") || exit 1
+
+# 以下两种调用任选一种
 # 用户提供了 ssh alias(推荐,SSH config 已配好)
-bash {scripts}/run_all.sh <ssh_alias>           > /tmp/dwy_audit_<tag>.txt 2>&1
+bash {scripts}/run_all.sh <ssh_alias>           > "$output" 2>&1
 
 # 用户提供显式参数
-bash {scripts}/run_all.sh <user>@<host> -p <port> -i <key>  > /tmp/dwy_audit_<tag>.txt 2>&1
+bash {scripts}/run_all.sh <user>@<host> -p <port> -i <key>  > "$output" 2>&1
 ```
 
 `run_all.sh` 内部已实现 12 路并行（每个 section 独立后台进程，约 15–30s 完成全部 12 类）。完成后所有 section 按固定顺序串接到 stdout。主 Claude 用 `Read` 工具读取该 txt 后做分析。
 
-**输出文件命名规则**：`/tmp/dwy_audit_<host_or_alias>.txt`，便于用户回看 + 多次审计互不覆盖。
+`<tag>` 使用不含路径分隔符的主机标签。每次巡检创建独立文件，分项缓存由脚本退出时清理。
 
 ### 脚本调用约定（理解原理用）
 
@@ -209,7 +214,7 @@ bash {scripts}/check_ssh.sh root@host -p 22 -i ~/.ssh/key
 目标服务器 `sshd MaxStartups` 限制并发，或网络抖动导致并发失败：
 
 ```bash
-bash {scripts}/run_all.sh <target> [ssh_opts...] --serial > /tmp/dwy_audit_<tag>.txt 2>&1
+bash {scripts}/run_all.sh <target> [ssh_opts...] --serial > "$output" 2>&1
 ```
 
 ### 单类目重跑
@@ -306,7 +311,7 @@ bash {scripts}/check_db.sh <target> [ssh_opts...]
 ### 主 Claude 生成报告的强制流程
 
 1. **拿"清单基准"**:`references/checks-network.md` / `references/checks-data.md` / `references/checks-runtime.md` 各小节里的"**检查项**"列即为完整清单基准(共 ~120 项)
-2. **拿"实际数据"**:用 Read 工具读 `/tmp/dwy_audit_<host>.txt`(run_all.sh 输出)
+2. **拿"实际数据"**:用 Read 工具读 本次巡检的 `$output`(run_all.sh 输出)
 3. **逐项配对**:对清单每一项,在 audit 输出里 grep 对应关键词,按图标规则归类
 4. **不可省略**:即使某项是 ✅,**也要列出来**;不能只列失败
 5. **未覆盖项必须显式列出**:暴露脚本侧的盲区,作为后续补强依据

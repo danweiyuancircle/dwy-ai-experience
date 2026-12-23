@@ -8,6 +8,19 @@ import { interactiveSelect, scanRules, scanSkills } from '../src/sync.js'
 import { syncAll } from '../src/sync-all.js'
 
 const source = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../templates/ai-tools')
+test('审计结果与分项缓存留在项目 .dwy 下', async () => {
+  const read = file => fs.readFile(path.join(source, 'skills', file), 'utf8')
+  const pentest = await read('安全/dwy-pentest/SKILL.md')
+  const config = await read('安全/dwy-pentest/scripts/lib/config.py')
+  assert.ok(pentest.includes('{项目根目录}/.dwy/pentest-results/'))
+  assert.ok(config.includes('DEFAULT_OUTPUT_DIR = Path(".dwy/pentest-results")'))
+  const audit = await read('部署/dwy-deploy-audit/SKILL.md')
+  const script = await read('部署/dwy-deploy-audit/scripts/run_all.sh')
+  assert.ok(audit.includes('.dwy/deploy-audit/'))
+  assert.ok(script.includes('.dwy/deploy-audit/'))
+  assert.doesNotMatch(audit, /\/tmp\/dwy_audit_/)
+})
+
 const expected = ['dwy-python', 'dwy-python-architecture', 'dwy-fastapi', 'dwy-python-appkit', 'dwy-vue', 'dwy-vue-architecture', 'dwy-vue-stack', 'dwy-vue-appkit', 'dwy-apple-appkit', 'dwy-android', 'dwy-android-architecture', 'dwy-flutter', 'dwy-harmony', 'dwy-harmony-architecture', 'dwy-postgres', 'dwy-redis', 'dwy-alembic']
 
 test('语言与基础库技能可发现，引用资料存在，Python 和 Vue 规则已迁移', async () => {
