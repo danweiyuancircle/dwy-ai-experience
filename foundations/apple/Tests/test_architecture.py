@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 
 
-CHECKER = Path(__file__).resolve().parents[1] / "Templates/common/scripts/check-architecture.py"
+CHECKER = Path(__file__).resolve().parents[3] / "tools/dwy-cli/templates/ai-tools/skills/Apple/dwy-apple-architecture/scripts/check-architecture.py"
 URL = "https://github.com/danweiyuancircle/dwy-ai-experience.git"
 
 

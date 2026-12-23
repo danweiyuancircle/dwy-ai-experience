@@ -2,7 +2,7 @@
 
 `EMacKit` 是 AppleAppKit 的 macOS 平台入口，提供系统工具、主题、控件以及设置、购买、支持和账号页面。App 选择要使用的页面，并提供自己的内容、商品及服务。
 
-在仓库根目录运行 `swift run MacBusinessGallery`，可预览共享界面和接入示例。示例账号和购买为本地模拟，文件保存、分享和偏好选择使用系统及基础库实现。示例源码位于 `foundations/apple/Examples/MacBusiness/Sources/MacBusinessGallery/`。
+在仓库根目录运行 `swift run MacBusinessGallery`，可预览共享界面和接入示例。示例账号和购买为本地模拟，文件保存、分享和偏好选择使用系统及基础库实现。示例源码位于 `foundations/apple/packages/macOS/eplayground/Hosts/MacBusiness/Sources/MacBusinessGallery/`。
 
 ## 买断与订阅（0.37.0）
 
@@ -31,7 +31,7 @@ macOS 弹窗的显式关闭入口使用 `ESheetCloseButton`，与标题同行。
 1. macOS target 链接 `EMacKit`，使用一个 `EBusinessPreferences` 实例。在主窗口、SwiftUI `Settings` 场景以及独立 AppKit 宿主根视图注入 `.eBusinessPreferences(preferences, theme:)`。已有自定义配色可以传入应用的 `EControlTheme`。
 2. 使用 `.eBusinessSettingsSheet(isPresented:standard:)` 打开主窗口所属的原生弹框。普通项目给 `EBusinessStandardSettings` 传 preferences、shortcuts、解锁状态与操作、开发者选项、帮助反馈和关于配置。多分类使用玻璃侧栏，单分类直接展示正文。普通设置行可省略图标，控件读取当前环境主题。额外业务分类使用 `customSections`，已有特殊存储或反馈流程可使用内容构造入口。
 3. 购买入口通过 `.ePaywall(isPresented:configuration:store:onUnlocked:)` 挂到所属窗口。用 `EPaywallConfiguration` 配置标题、方案、权益和法律链接，从 StoreKit 商品取得实际价格。
-4. 各商品的 `EPaywallPlan.billing` 对应 `.monthly`、`.annual` 或 `.lifetime`，只传入实际经营的档位。每个商品的价格、可购买状态、恢复结果和有效权益由同一购买服务提供。新项目模板以一个实际配置的买断商品为例，三档示例见 MacBusinessGallery。宿主应在设置弹框关闭后再展示付费弹框。
+4. 各商品的 `EPaywallPlan.billing` 对应 `.monthly`、`.annual` 或 `.lifetime`，只传入实际经营的档位。每个商品的价格、可购买状态、恢复结果和有效权益由同一购买服务提供。三档示例见 MacBusinessGallery。宿主应在设置弹框关闭后再展示付费弹框。
 5. Debug 构造 `EBusinessDeveloperSettings(unlockAll:)`，提供只影响本机调试的权益绑定，其他开发选项通过其内容闭包追加。Release 使用 `EBusinessDeveloperSettings()`。把隐私链接放进帮助与反馈页，关于页使用 `EBusinessAboutSettings` 自动展示应用图标、名称、版本和评分，不在外层重复添加品牌页头。账号、同步和独有工具按业务需要作为扩展。
 
 快捷键页支持两种接入。使用 `EBusinessShortcutStore` 时，宿主声明命令并在对应菜单、按钮或后台回调执行它。已有物理键码或账号范围存储的项目使用 `EBusinessShortcutsView` 的分组绑定入口，把改键和显式清除写回原存储；全局监听时机由宿主决定。两种方式共用原生录制器，无需新增系统监听权限。

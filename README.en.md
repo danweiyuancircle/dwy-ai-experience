@@ -16,10 +16,10 @@ A public source monorepo for shared libraries and development tools, with public
 | `foundations/backend-py/src/dwyeapi/auth/` | `dwyeapi[auth]`: application authentication and separate admin sessions |
 | `foundations/web/eui/` | `@dwydev/eui`: Vue components |
 | `foundations/web/playground/` | Documentation and component demos |
-| `foundations/apple/` | AppleAppKit: iOS/macOS frameworks, authentication, tests, and templates |
+| `foundations/apple/` | AppleAppKit: iOS/macOS frameworks, authentication, tests, and Playgrounds |
 | `ci/`, `scripts/`, `.github/` | Shared validation and build/release tooling |
 
-Apple and Flutter use `foundations/apple/playground/` and `foundations/flutter/playground/` as their Playground documentation entry points. Runnable examples remain under `foundations/apple/Examples/` and `foundations/flutter/examples/`.
+See [Apple Playground](foundations/apple/README.md#playground) and [Flutter Playground](foundations/flutter/playground/README.md).
 
 The root `Package.swift` provides the remote SwiftPM entry point; implementation and tests live under `foundations/apple/`. The root `package.json`, `pnpm-workspace.yaml`, and `pnpm-lock.yaml` manage the CLI and frontend packages. Python packages use uv separately.
 

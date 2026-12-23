@@ -1,5 +1,11 @@
 # iOS/macOS 框架维护入口
 
+## 当前源码的破坏性变更
+
+- iOS 删除 15 个单项权限产品。移除对应依赖和 import，统一链接并导入 `EIOSPermission`。通知、设置跳转也从 `EIosKit` 移入该模块。继续用 `EPermissions.camera.request()` 等入口。
+- 将 `ELocationPermission()` 替换为 `EPermissions.location`，通过 `snapshot` 读取范围和精度。离开页面取消等待，返回设置后重新查询。核对归档中的用途声明和能力配置。
+- 项目生成脚本已移除。按 `dwy-apple-architecture`、平台 Skill 和 `dwy-apple-appkit` 接入。示例入口见 [Playground](../README.md#playground)。
+
 AppleAppKit 已合入开发套件仓库 `dwy-shared`，统一 Git 来源为 `https://github.com/danweiyuancircle/dwy-ai-experience.git`。后续修改在本仓 `foundations/apple/` 内进行，不再维护独立 `ios-arc` 工作树。
 
 ## 从 0.45.0 升级到 1.0.0
@@ -21,16 +27,16 @@ macOS 的 EImage 和 EMenuBarExtra 使用平台组件。需要 SwiftUI 原生类
 | LocationPermissionSnapshot、LocationPermissionError | ELocationPermissionSnapshot、ELocationPermissionError |
 | CalendarPermissionAccess、HealthPermissionError | ECalendarPermissionAccess、EHealthPermissionError |
 
-不保留旧入口。同步、Google 登录和 iOS 隐私权限按需显式链接相应产品。更新版本锁后分别编译目标，核对权限说明、设置返回、主题及系统交互。不要因模块改名清空用户设置。
+不保留旧入口。同步和 iOS 隐私权限按需显式链接相应产品。更新版本锁后分别编译目标，核对权限说明、设置返回、主题及系统交互。不要因模块改名清空用户设置。
 
 ## 当前目录
 
-- `foundations/apple/Sources/Shared/`：跨平台基础能力与 ESharedKit。
-- `foundations/apple/Sources/iOS/ekit/`：iOS 系统能力和界面。
-- `foundations/apple/Sources/macOS/ekit/`：macOS 系统能力和界面。
-- `foundations/apple/Sources/Integrations/esocial-signin-google/`：可选 Google 登录适配器。
-- `foundations/apple/Tests/`：框架、认证与模板生成测试。
-- `foundations/apple/Templates/`、`foundations/apple/scripts/`、`foundations/apple/Docs/`：模板、生成器和接入文档。
+- `foundations/apple/packages/Shared/`：跨平台基础能力与 ESharedKit。
+- `foundations/apple/packages/iOS/ekit/`：iOS 系统能力和界面。
+- `foundations/apple/packages/macOS/ekit/`：macOS 系统能力和界面。
+- Google 登录（破坏性变更）：删除 `ESocialSignInGoogle` 产品依赖及导入，改用 `EIosKit` 或 `EMacKit`。`EGooglePresentationAnchor` 改用 `UIViewController` 或 `NSWindow`。`EGoogleSignInProvider(configuration:presentationAnchor:)` 调用不变。`ESharedKit` 现会引入 GoogleSignIn SDK。
+- `foundations/apple/Tests/`：框架、认证与架构测试。
+- `foundations/apple/scripts/` 和 `foundations/apple/Docs/` 提供验证脚本与接入文档。
 
 仓库根 `Package.swift` 保留为远程 SwiftPM 入口，`Package.resolved` 记录开发依赖版本。部署底线为 iOS 26 和 macOS 26（Apple Silicon）。
 

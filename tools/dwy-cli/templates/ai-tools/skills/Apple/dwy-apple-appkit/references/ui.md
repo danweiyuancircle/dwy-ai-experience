@@ -17,13 +17,13 @@
 | 当前卡片暂时不可编辑 | 在卡片上挂 `.eProgressView(running, title: Text("正在同步"))` |
 | 整个窗口必须等待 | 在所属窗口根视图挂 `.eProgressView(running, title: Text("正在导出"), scope: .window, progress: ratio, onCancel: cancel)`。已有 sheet 时优先在里面展示行内进度 |
 
-未知比例省略 progress，已知比例传有限的 0...1。局部遮罩显示百分比，行内和窗口显示进度条。onCancel 只请求取消，清理中传 phase: .cancelling，宿主确认结束后才关闭。示例见 `foundations/apple/Sources/macOS/eplayground/Fixtures/ProgressViewExample.swift`。
+未知比例省略 progress，已知比例传有限的 0...1。局部遮罩显示百分比，行内和窗口显示进度条。onCancel 只请求取消，清理中传 phase: .cancelling，宿主确认结束后才关闭。示例见 `foundations/apple/packages/macOS/eplayground/Fixtures/ProgressViewExample.swift`。
 
 迁移时将 ELoading、EProgress 合并到 EProgressView，将 .eLoading、.eProgress 合并到 .eProgressView，ELoading.Scope 改为 EProgressScope。EIcon、EShareButton、EStatusMenu 分别改为 EImage、EShareLink、EMenuBarExtra。iOS 沿用原接口。
 
 ## macOS 窗口工具栏（当前源码）
 
-先核对消费项目锁定版本是否包含 `eWindowToolbarActions`。单图标用 `EToolbarIconItem`。文字和图标需要共享系统玻璃时，在撑满窗口的根视图用 `eWindowToolbarActions(compactBelow:moreTitle:primary:leading:trailing:)`。主操作与弹层锚点放 primary，前后放带标题的原生 Button，窄窗自动收进更多。阈值按宿主布局和本地化确定。主操作的 Label 用 `eToolbarBadge(_:)`，不要给组内按钮叠加玻璃、负偏移角标或重复绘制外框。示例见 `foundations/apple/Sources/macOS/eplayground/EPlatformHostPreview.swift`。验证宽窄往返、隐藏操作、零和多位数角标及菜单动作。
+先核对消费项目锁定版本是否包含 `eWindowToolbarActions`。单图标用 `EToolbarIconItem`。文字和图标需要共享系统玻璃时，在撑满窗口的根视图用 `eWindowToolbarActions(compactBelow:moreTitle:primary:leading:trailing:)`。主操作与弹层锚点放 primary，前后放带标题的原生 Button，窄窗自动收进更多。阈值按宿主布局和本地化确定。主操作的 Label 用 `eToolbarBadge(_:)`，不要给组内按钮叠加玻璃、负偏移角标或重复绘制外框。示例见 `foundations/apple/packages/macOS/eplayground/EPlatformHostPreview.swift`。验证宽窄往返、隐藏操作、零和多位数角标及菜单动作。
 
 ## macOS 环境主题（当前源码）
 
@@ -52,10 +52,10 @@
 
 ## 从 Playground 查到真实调用
 
-macOS 在基础库根运行 `swift run MacControlsGallery --page toast`，可将页面名改为 `loading`。iOS 按 `foundations/apple/Examples/IOSControls/project.yml` 生成工程，选 `IOSPlayground` scheme 和目标模拟器，启动后按组件名搜索。区分组件预览与业务应用，不覆盖业务安装；单独报告构建、启动和实际交互结果。
+macOS 在基础库根运行 `swift run MacControlsGallery --page toast`，可将页面名改为 `loading`。iOS 按 `foundations/apple/packages/iOS/eplayground/Hosts/IOSControls/project.yml` 生成工程，选 `IOSPlayground` scheme 和目标模拟器，启动后按组件名搜索。区分组件预览与业务应用，不覆盖业务安装；单独报告构建、启动和实际交互结果。
 
 1. 在同版本 Playground 按组件名或用途搜索，查看状态、用法约束和 Swift 示例。跨组件组合看应用场景，涉及权限、登录、同步时再查集成指南和所需宿主配置。
-2. 0.45.0 在 `foundations/apple/Sources/iOS/eios-playground/Fixtures/` 与 `foundations/apple/Sources/macOS/emac-playground/Fixtures/` 查找。1.0.0 起，直接查 `foundations/apple/Sources/iOS/eplayground/Fixtures/` 或 `foundations/apple/Sources/macOS/eplayground/Fixtures/`。搜索 EToast 示例查看自定义图标，macOS 搜索 EProgressView、iOS 搜索 ELoading 查看加载范围。再核对对应 UI 模块的公开声明。示例中的定时器、演示数据和预览选项不进入产品。
+2. 0.45.0 在 `foundations/apple/packages/iOS/eios-playground/Fixtures/` 与 `foundations/apple/packages/macOS/emac-playground/Fixtures/` 查找。1.0.0 起，直接查 `foundations/apple/packages/iOS/eplayground/Fixtures/` 或 `foundations/apple/packages/macOS/eplayground/Fixtures/`。搜索 EToast 示例查看自定义图标，macOS 搜索 EProgressView、iOS 搜索 ELoading 查看加载范围。再核对对应 UI 模块的公开声明。示例中的定时器、演示数据和预览选项不进入产品。
 3. 应用只引入对应平台 Kit，Playground 仅供开发。按 `foundations/apple/Docs/COMPONENT_SPECIFICATIONS.md` 和 `foundations/apple/Docs/DESIGN_TOKENS.md` 核对主题、字号、命中区域与交互状态。
 
 ## 先按任务选入口
@@ -93,10 +93,10 @@ macOS 在基础库根运行 `swift run MacControlsGallery --page toast`，可将
 同步更新公开声明、库内调用、测试、示例和双语说明。从仓库根运行对应平台的示例和离线指南同步脚本，修改源文件后先生成，再用下列命令校验。不要直接改生成副本。
 
 ```sh
-python3 -I foundations/apple/Sources/iOS/eplayground/Scripts/sync-examples.py --check
-python3 -I foundations/apple/Sources/macOS/eplayground/Scripts/sync-examples.py --check
-node foundations/apple/Sources/macOS/eplayground/Scripts/sync-guides.mjs --ios --check
-node foundations/apple/Sources/macOS/eplayground/Scripts/sync-guides.mjs --check
+python3 -I foundations/apple/packages/iOS/eplayground/Scripts/sync-examples.py --check
+python3 -I foundations/apple/packages/macOS/eplayground/Scripts/sync-examples.py --check
+node foundations/apple/packages/macOS/eplayground/Scripts/sync-guides.mjs --ios --check
+node foundations/apple/packages/macOS/eplayground/Scripts/sync-guides.mjs --check
 ```
 
 共享接口分别编译两端。目录测试只能证明资源和索引一致。涉及显示或交互时，从真实入口检查明暗主题、长文案、辅助字号、减少动态效果、降低透明度和取消后恢复。
@@ -114,8 +114,8 @@ Debug 设置侧栏独立展示开发者选项，右侧用 `EBusinessDeveloperSet
 - 当前 EIosKit 标准主题在普通浅色下使用浅冷灰分组底、白色卡片和蓝底白字，普通深色保留系统蓝。iOS 26 起显式主次按钮和短暂反馈自动使用玻璃，密集内容可显式选 `.content`，系统栏内选 `.navigation`。保持正文和内容卡清晰。
 - 0.32.0 起，行内使用 `ELoading()`，局部与整页使用 `.eLoading`，挂载范围决定哪些内容暂不可用。只需单个按钮等待时直接使用异步动作。
 - 通用组件的版本分支、原生玻璃、减少透明度和动态字体适配集中在 `EIosKit`；项目表达操作层级和 `eControlPlacement`，不在页面复制 `.glassEffect` / `.glass` 样式分支。内容卡不默认玻璃化，系统导航不重复叠材质。项目专属绘制确需新适配能力时先核对库接口，不用任意 View 包装器绕过边界。
-- 遥控器方向盘、镜像控制等业务专用图形可在业务基础组件内自行适配，须记录具体文件、基础库缺口与验证边界；自行实现部分的系统适配、交互和可访问性由项目负责。模板的直接材质 API 仅通过 `BUSINESS_MATERIAL_SOURCES` 登记 `BusinessUI/` 下具体文件放行，平台依赖仍检查，禁止宽泛目录豁免或借此复制通用实现。空业务模板没有此类例外，既有项目按授权范围收敛散落的业务 UI。
-- 展示、行为测试与最低/当前最新支持系统的实际交互分别验收；影响玻璃时覆盖 iOS 26 引入节点。模板的 `python3 -m unittest discover -s Tests -p 'test_*.py'` 检查版本、平台依赖、主题装配和通用材质边界，不能替代编译、语义审查和设备验收。候选或原型不标为稳定复用组件；应用获准升级后须更新锁定版本、重新构建并验证自己的入口。
+- 遥控器方向盘、镜像控制等业务专用图形可在业务基础组件内自行适配，须记录具体文件、基础库缺口与验证边界；自行实现部分的系统适配、交互和可访问性由项目负责。既有项目按授权范围收敛散落的业务 UI。
+- 展示、行为测试与最低/当前最新支持系统的实际交互分别验收；影响玻璃时覆盖 iOS 26 引入节点。按实际目标检查版本、平台依赖、主题装配和通用材质边界。候选或原型不标为稳定复用组件；应用获准升级后须更新锁定版本、重新构建并验证自己的入口。
 - `EThemeManager` 管理外观偏好，App、扩展及独立 scene 依实际依赖装配 `EControlTheme`。
 
 ### macOS

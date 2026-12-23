@@ -91,12 +91,10 @@ BusinessUI 属于②，不是第五层；产品专属的 IOSPlatform、MacFounda
 - 依赖在真正直接消费者的 manifest / project.yml 声明。同一外部依赖多处出现时约束必须一致，已有锁文件匹配所选版本；允许真实重复声明，不为“只写一处”增加转发 target 或控件包装。
 - App sources 收录本端 App、Features、BusinessUI 和资源。Platform 未建包时显式加入本端 sources；建为包时只通过 product 引用，禁止漏编译或重复编译。
 - 包资源使用所属 target bundle；共用资源明确唯一来源与各端收录方式，不维护人工同步副本。
-- 四层规范由模板、架构 Skill、生成物检查和审查共同执行；静态检查不能代替 Swift 语义分析、实际编译与目标系统交互。
+- 四层规范由架构 Skill、项目检查和审查共同执行；静态检查不能代替 Swift 语义分析、实际编译与目标系统交互。
 
 ## 6. 创建、扩展与既有项目
 
-入口为 `foundations/apple/scripts/new-app.sh --platform ios|macos|apple`。apple 一次创建双端，传入的 bundle-id 为前缀，分别追加 .ios、.macos；单端保留传入 ID。
-
-追加平台使用同一入口的 `--add-platform`，同时指定 `--platform ios|macos`、原产品 `--name`、新端独立 `--bundle-id` 和原输出父目录 `--output`。保留业务核心、依赖版本与原平台文件；已有目标目录时拒绝覆盖。旧结构先核对实际清单与迁移范围，不能直接假定符合新模板。
+新项目使用 `dwy-apple-architecture`、`dwy-apple-appkit` 与平台 Skill 创建所需目标。追加平台时使用独立 Bundle ID，保留已有平台和共享核心的配置及版本。
 
 ADBox 等既有项目保留有效包名、目录与对外符号，按职责映射四层；不为规范化改变存储路径、偏好 key、同步语义、账号或用户数据。不自动全仓搬迁、发布或更新全局已安装 Skills。

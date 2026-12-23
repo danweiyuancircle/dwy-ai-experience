@@ -3,10 +3,15 @@ import re
 import unittest
 from pathlib import Path
 
-SOURCES = Path(__file__).resolve().parents[1] / "Sources"
+SOURCES = Path(__file__).resolve().parents[1] / "packages"
 
 
 class KitBoundaries(unittest.TestCase):
+    def test_google_sign_in_uses_platform_core(self):
+        self.assertFalse((SOURCES / "Integrations").exists())
+        for platform in ("iOS", "macOS"):
+            self.assertTrue((SOURCES / platform / "ekit/Core/EGoogleSignInProvider.swift").is_file(), platform)
+
     def test_platform_imports(self):
         for folder, forbidden in (
             ("Shared", "SwiftUI|UIKit|AppKit|EIosKit|EMacKit"),
@@ -16,6 +21,8 @@ class KitBoundaries(unittest.TestCase):
             files = list((SOURCES / folder).rglob("*.swift"))
             self.assertTrue(files, folder)
             for file in files:
+                if file.is_relative_to(SOURCES / "Shared/eplayground/Hosts"):
+                    continue  # 双端示例是独立 App，按平台导入 UI。
                 self.assertNotRegex(file.read_text(), rf"\bimport\s+({forbidden})\b", str(file))
 
     def test_core_does_not_reference_upper_layers(self):

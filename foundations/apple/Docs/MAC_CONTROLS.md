@@ -18,11 +18,11 @@
 
 EMenu 继续接受原生 Button / Toggle / Section / Menu：选项用 Text 表示纯文字，用 Label 表示图文。组件在原生 Menu 上设置 titleAndIcon 默认策略，兼容 macOS 27 的菜单图标默认隐藏行为；不为纯文字补默认图标。触发器的 Label / Text 由调用方独立提供，纯图标触发器直接使用 `EMenu(_:systemImage:content:)`。
 
-EPicker 默认使用系统 Picker 的 menu 样式，长语言名称可显式使用 selectedLabel 限宽，原生 tag、选中勾号、禁用与 Binding 保留；带图标选项的闭合选中值也遵循原生展示。segmented 分支不变。实际示例位于 `foundations/apple/Sources/macOS/eplayground/Fixtures/MenuExample.swift` 与 `foundations/apple/Sources/macOS/eplayground/Fixtures/PickerExample.swift`。
+EPicker 默认使用系统 Picker 的 menu 样式，长语言名称可显式使用 selectedLabel 限宽，原生 tag、选中勾号、禁用与 Binding 保留；带图标选项的闭合选中值也遵循原生展示。segmented 分支不变。实际示例位于 `foundations/apple/packages/macOS/eplayground/Fixtures/MenuExample.swift` 与 `foundations/apple/packages/macOS/eplayground/Fixtures/PickerExample.swift`。
 
 最低支持及各版本的编译、运行与未验范围统一记录在 `foundations/apple/Docs/PLATFORM_COMPATIBILITY.md`。锁定 0.8.0-beta.4 的消费项目须显式升级至 0.8.0-beta.5 才获得此改动。
 
-以下代码可放在已链接当前源码 EMacKit 的 Mac target 中；部署最低 macOS 26。独立完整应用位于 `foundations/apple/Examples/MacControls/Sources/MacControlsGallery/MacControlsGallery.swift`。
+以下代码可放在已链接当前源码 EMacKit 的 Mac target 中；部署最低 macOS 26。独立完整应用位于 `foundations/apple/packages/macOS/eplayground/Hosts/MacControls/Sources/MacControlsGallery/MacControlsGallery.swift`。
 
 ```swift
 import SwiftUI
@@ -62,7 +62,7 @@ struct ControlsExample: View {
 ```sh
 DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcrun swift test --filter EMacKitTests
 DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcrun swift run MacControlsGallery
-python3 -m unittest foundations/apple/Tests/test_templates.py
+python3 -B -m unittest foundations/apple/Tests/test_kit_boundaries.py
 ```
 
 ## 接入边界

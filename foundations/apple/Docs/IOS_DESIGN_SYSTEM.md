@@ -46,23 +46,23 @@
 
 | 组件族 | ADBox 当前来源 | 提取与改造边界 |
 |---|---|---|
-| 操作/图标按钮 | `foundations/apple/Sources/Foundation/DesignKit/ButtonStyles.swift`；各页 Button label | 封装原生 Button 的层级、Label、busy、disabled、role；现有 PressStyle 是样式，不是完整按钮 |
+| 操作/图标按钮 | `foundations/apple/packages/Foundation/DesignKit/ButtonStyles.swift`；各页 Button label | 封装原生 Button 的层级、Label、busy、disabled、role；现有 PressStyle 是样式，不是完整按钮 |
 | 动作菜单/单选 | `ios/TVRemote/Features/Global/Settings/SettingsView.swift`、`ios/TVRemote/Features/RemoteControl/Apps/AppsView.swift`、`ios/TVRemote/Features/DeviceConnection/ADBGuide/ADBGuideView.swift` | Menu 与 Picker 分开；保留 Binding、tag、禁用项与系统菜单语义，不把动作菜单当选值器 |
 | 输入/密码/搜索 | `ios/TVRemote/Features/DeviceConnection/Discover/DeviceEditSheet.swift`、`ios/TVRemote/Features/RemoteControl/Shortcuts/ShortcutsView.swift` 等 | 通用外壳不负责 IP、端口、命令或账号校验；不截断正在组合的中文，不自动改写值 |
 | 表单行/设置行 | `ios/TVRemote/Features/Global/Settings/SettingsView.swift` 与编辑表单 | 接收标签、说明、错误与内容槽；保持移动端排版，长文案/错误可换行 |
-| 页头/弹层头 | `foundations/apple/Sources/Foundation/DesignKit/PageHeaderBar.swift` | 分开返回与关闭 API；补可访问名称、触点和长标题评估，不机械复制当前 30×34 的返回按钮框 |
-| 非模态提示 | `foundations/apple/Sources/Foundation/DesignKit/ToastView.swift`、`foundations/apple/Sources/Foundation/DesignKit/NoticeAlert.swift` | 展示内容与宿主状态分开；覆盖初始消息、替换、取消、销毁和计时；重要失败不靠短暂 toast 承载 |
-| 输入弹窗 | `foundations/apple/Sources/Foundation/DesignKit/InputDialog.swift` | 只抽可复用呈现和动作；字数上限由业务策略决定，取消标题由应用本地化提供，不依赖应用 loc 单例 |
-| 进度遮罩 | `foundations/apple/Sources/Foundation/DesignKit/BlockingProgressOverlay.swift` | 显示进度和可选取消动作，不启动任务、不自行设置超时、不把取消显示成成功 |
-| 分享/收键盘/触觉 | `foundations/apple/Sources/Foundation/DesignKit/ShareSheet.swift`、`foundations/apple/Sources/Foundation/DesignKit/KeyboardDismiss.swift`、`foundations/apple/Sources/Foundation/DesignKit/Haptics.swift` | UIKit 适配留本端；分享锚点、多 scene、滚动不被手势拦截、偏好注入须验证 |
+| 页头/弹层头 | `foundations/apple/packages/Foundation/DesignKit/PageHeaderBar.swift` | 分开返回与关闭 API；补可访问名称、触点和长标题评估，不机械复制当前 30×34 的返回按钮框 |
+| 非模态提示 | `foundations/apple/packages/Foundation/DesignKit/ToastView.swift`、`foundations/apple/packages/Foundation/DesignKit/NoticeAlert.swift` | 展示内容与宿主状态分开；覆盖初始消息、替换、取消、销毁和计时；重要失败不靠短暂 toast 承载 |
+| 输入弹窗 | `foundations/apple/packages/Foundation/DesignKit/InputDialog.swift` | 只抽可复用呈现和动作；字数上限由业务策略决定，取消标题由应用本地化提供，不依赖应用 loc 单例 |
+| 进度遮罩 | `foundations/apple/packages/Foundation/DesignKit/BlockingProgressOverlay.swift` | 显示进度和可选取消动作，不启动任务、不自行设置超时、不把取消显示成成功 |
+| 分享/收键盘/触觉 | `foundations/apple/packages/Foundation/DesignKit/ShareSheet.swift`、`foundations/apple/packages/Foundation/DesignKit/KeyboardDismiss.swift`、`foundations/apple/packages/Foundation/DesignKit/Haptics.swift` | UIKit 适配留本端；分享锚点、多 scene、滚动不被手势拦截、偏好注入须验证 |
 
-通用组件落在 `foundations/apple/Sources/iOS/ekit/UI/Design/`。建议按 Controls、Feedback、Presentation 分组，随着实际抽取创建，不预先铺空目录。
+通用组件落在 `foundations/apple/packages/iOS/ekit/UI/Design/`。建议按 Controls、Feedback、Presentation 分组，随着实际抽取创建，不预先铺空目录。
 
 ## 不直接复制的内容
 
 - `ios/TVRemote/Features/RemoteControl/Remote/RemoteControls.swift` 的 DPad 依赖 `RemoteKey`，属于 ADBox 遥控业务；可复用的图标按键视觉可用基础按钮表达，方向盘整体不进入通用库。
-- `foundations/apple/Sources/Foundation/DesignKit/Palette.swift` 的 gold 实际是 ADBox 蓝强调色；保留业务别名兼容，公共主题使用 accent 等语义。
-- `foundations/apple/Sources/Foundation/DesignKit/ControlTokens.swift` 中已有桌面规格，不能整体作为 iOS 规范搬入库。
+- `foundations/apple/packages/Foundation/DesignKit/Palette.swift` 的 gold 实际是 ADBox 蓝强调色；保留业务别名兼容，公共主题使用 accent 等语义。
+- `foundations/apple/packages/Foundation/DesignKit/ControlTokens.swift` 中已有桌面规格，不能整体作为 iOS 规范搬入库。
 - 完整连接页、付费墙、设备信息、文件管理、录屏抓包生命周期及账号状态留业务；认证品牌按钮复用既有认证 UI 产品。
 
 ## 接口约束

@@ -5,7 +5,7 @@
 ```text
 dwy-shared/
 ├── foundations/
-│   ├── apple/              # iOS/macOS Swift 基础库、示例、模板和 Playground
+│   ├── apple/              # iOS/macOS Swift 基础库、测试和 Playground
 │   ├── flutter/            # Flutter 基础包、示例和 Playground
 │   ├── web/                # Vue 组件库和文档站
 │   └── backend/            # Python/FastAPI 基础库、扩展包和测试
@@ -23,11 +23,10 @@ dwy-shared/
 
 根目录 `Package.swift` 是 SwiftPM 远程入口。源码和测试位于 `foundations/apple/`。
 
-- `foundations/apple/Sources/Shared/`：iOS 与 macOS 共用实现
-- `foundations/apple/Sources/iOS/`：iOS 实现与 `EIOSPlayground`
-- `foundations/apple/Sources/macOS/`：macOS 实现与 `EMacPlayground`
-- `foundations/apple/playground/`：Playground 统一说明入口
-- `foundations/apple/Examples/`：可运行示例工程
+- `foundations/apple/packages/Shared/`：iOS 与 macOS 共用实现
+- `foundations/apple/packages/iOS/`：iOS 实现与 `EIOSPlayground`
+- `foundations/apple/packages/macOS/`：macOS 实现与 `EMacPlayground`
+- `foundations/apple/README.md` 汇总各平台 `eplayground/Hosts` 下的示例工程。
 
 ### Flutter
 

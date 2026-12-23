@@ -11,7 +11,7 @@ description: 接入、开发、排查、升级或评审 AppleAppKit 时使用，
 
 - **0.45.0** 的共享入口为 `ESharedCore`，iOS 使用 `EIOSUI` / `EIOSCore`，macOS 使用 `EMacUI` / `EMacCore`，设计模块为 `EDesignCore`。更早版本按对应标签核实，0.18.x 及更早的设计产品为 `DesignKitIOS`、`DesignKitMac`。
 - **1.0.0** 改用 `ESharedKit`、`EIosKit`、`EMacKit`。同步修改依赖、导入、权限类型与测试，不留旧入口。见 `foundations/apple/Docs/MIGRATION.md`。下文的 0.x 版本号标明能力引入或变化时间，不代表当时使用 1.0.0 模块名。
-- 团队模板见 `foundations/apple/scripts/new-app.sh --platform ios|macos|apple`。追加平台用 `--add-platform`，保留原端与核心包，不覆盖已有目录、不自动升级依赖。只有采用对应本地化能力的目标才用 `ELocalizationManager` 和 `AppLanguage`。
+- 新项目按 `dwy-apple-architecture` 建立共享业务核心和所需平台目标，按 `dwy-ios`、`dwy-macos` 完成平台装配。追加平台时使用独立 Bundle ID，保留原端与核心包，不覆盖已有目录、不自动升级依赖。只有采用对应本地化能力的目标才用 `ELocalizationManager` 和 `AppLanguage`。
 
 涉及内购或订阅，先提醒用户在 App Store Connect 创建对应商品并核对 ID。所有环境只用后台商品，缺失时报告缺项并停用对应购买，禁止模拟商品、写死价格或调试解锁。详见 [商品与权益](references/ui.md)。
 
@@ -69,13 +69,13 @@ macOS 和 iOS 同组同层级的按钮及菜单触发器共用主题、底色或
 
 ## 在应用项目中使用
 
-- macOS 标准设置使用本端 UI 模块的 `EBusinessStandardSettings` 和 `.eBusinessSettingsSheet`。项目提供命令、权益、帮助与反馈数据；独有页和 Debug 扩展通过公开入口插入。付费弹框使用 `EPaywallConfiguration` 的真实商品和 `EPurchaseStore`（0.18.x 及更早为 `MacPaywallStore`）的实时快照。完整接入见 `foundations/apple/Docs/Mac-Business-Kit.md` 与 Mac 项目模板。
+- macOS 标准设置使用本端 UI 模块的 `EBusinessStandardSettings` 和 `.eBusinessSettingsSheet`。项目提供命令、权益、帮助与反馈数据；独有页和 Debug 扩展通过公开入口插入。付费弹框使用 `EPaywallConfiguration` 的真实商品和 `EPurchaseStore`（0.18.x 及更早为 `MacPaywallStore`）的实时快照。完整接入见 `foundations/apple/Docs/Mac-Business-Kit.md` 与 `foundations/apple/packages/macOS/eplayground/Hosts/MacBusiness/`。
 
 当前 macOS 系统符号用 `EImage(systemName:)`，iOS 用 `EIcon(systemName:)`。双端可使用带 `systemImage` 的动作、图文按钮和图标菜单。在 scene 根注入 `EControlTheme`，控件外观及菜单反馈沿用系统。Mac 的内容区尺寸档使用 `actionControlSize`；iOS 展示产品为 `EIOSPlayground`（0.16.0–0.18.x 名为 `DesignKitIOSPlayground`）。
 
 项目内部仍为 App①、Features②、BizFoundation③、Foundation④四层，产品 BusinessUI 属于②，平台业务适配属于③；AppleAppKit 的通用产品对应④。单端、双端的统一目录与生成入口见 `dwy-apple-architecture`，不因增加包而增加层级，也不在消费项目建立空 Foundation 层锚点。
 
-1.0.0 起 `ESharedKit` 提供权限状态，平台 Kit 提供 `EPermissions`、设置引导和说明 UI。按需链接 `EIOSPermission*`，再查该 tag 的 `foundations/apple/Docs/Permissions.md`。普通互联网、本地网络、所选文件和完整磁盘访问的机制不同，不套用统一授权 Bool；limited、restricted、provisional 和 unknown 必须保留。用途声明、entitlements、签名和业务恢复归宿主；设置跳转成功不代表授权成功。iOS 隐私权限按项链接 `EIOSPermission*`，不把全部权限框架默认引入应用。
+`ESharedKit` 提供权限状态。当前源码 iOS 链接并导入 `EIOSPermission`，macOS 使用 `EMacKit`。通过 `EPermissions` 请求权限，iOS 定位用 `EPermissions.location`，通知和设置跳转也需引入权限产品。接入已发布版本时先查该 tag 的 `foundations/apple/Docs/Permissions.md`。普通互联网、本地网络、所选文件和完整磁盘访问的机制不同，不套用统一授权 Bool；limited、restricted、provisional 和 unknown 必须保留。用途声明、entitlements、签名和业务恢复归宿主；设置跳转成功不代表授权成功。iOS 隐私权限按项链接 `EIOSPermission*`，不把全部权限框架默认引入应用。
 
 先查项目 Package.resolved、实际 checkout 和已使用的产品；版本范围不是锁定版本。源码及示例只在与项目锁定版本一致时作为依据。
 
@@ -117,20 +117,19 @@ macOS 0.45.0 起用 `EBusinessAboutSettings` 自动显示宿主图标、名称�
 
 ### 产品结构（1.0.0 起）
 
-应用只链接 `EIosKit` 或 `EMacKit`，平台 Kit 再导出 `ESharedKit`。权限扩展、同步和 Google 登录按需链接。
+应用只链接 `EIosKit` 或 `EMacKit`，平台 Kit 再导出 `ESharedKit`。权限扩展和同步按需链接。
 
 只把无界面的逻辑下沉到 `ESharedKit`，禁止引入 SwiftUI、UIKit 或 AppKit。两端分别维护 Design、UI、布局、动效、交互与无障碍。同用途组件尽量对齐名称和通用参数，禁止跨平台依赖。Core 是底层，其他层可访问，Core 不反向依赖 UI 或业务。
 
 | 产品 | 内容 | 谁链接 |
 | --- | --- | --- |
 | `ESharedKit` | 基础类型、日志、本地化、缓存、购买（`EPurchaseStore`）、认证核心与 Apple 登录、权限状态、`ESharedFile`、`EActionTask`、`SyncState` | 两端共享的纯逻辑包（如 BizFoundation） |
-| `EMacKit` / `EIosKit` | 系统能力、权限申请、本端基础组件与业务组件（Mac 设置/购买/同步展示，iOS 登录流程/主题/语言选择）、权限说明 UI | App 与 Features |
+| `EMacKit` / `EIosKit` | 系统能力、权限说明、本端基础组件与业务组件（Mac 设置/购买/同步展示，iOS 登录流程/主题/语言选择）、权限说明 UI | App 与 Features |
 | `ESync` | GRDB 离线同步（可选） | 需要同步的应用 |
-| `ESocialSignInGoogle` | Google 登录，两端共用同一个 `EGoogleSignInProvider`（可选）。后续第三方登录按 `ESocialSignIn<Provider>` 单独成包 | 需要 Google 登录的应用；提供第三方登录时必须同时提供 Apple 登录（App Store 审核 4.8） |
-| `EIOSPermission<Name>` | iOS 单项隐私权限（Camera、PhotoLibrary、Location 等 15 项） | 只链接用到的项；链接后 Info.plist 必须有对应用途说明，否则审核拒绝 |
+| `EIOSPermission` | iOS 权限门面 `EPermissions` | 取消按场景链接，核对归档的用途说明与能力配置 |
 | `EMacPlayground` / `EIOSPlayground` | 组件展示 | 开发工具 |
 
-两端交互不同的能力按平台拆成两份，不在同一接口内部用 `#if` 切换。只有系统类型不同时才共用，例如 Google 登录的 `EGooglePresentationAnchor`（iOS 是 `UIViewController`，macOS 是 `NSWindow`）。
+第三方 SDK 按能力归入平台 Kit 的 Core，共用逻辑放在 `ESharedKit` 对应功能目录。Google 登录由 `ESharedKit` 处理配置、令牌和回调，两端 Core 为 `EGoogleSignInProvider` 提供初始化入口，iOS 传 `UIViewController`，macOS 传 `NSWindow`。
 
 升级时按 `foundations/apple/Docs/MIGRATION.md` 一次替换产品、导入和类型名，不保留旧入口。
 
@@ -142,7 +141,7 @@ macOS 0.45.0 起用 `EBusinessAboutSettings` 自动显示宿主图标、名称�
 
 AppleAppKit 0.39.0 中，SwiftUI 提示、确认和错误统一挂载 `.eAlert`。确认时固定操作目标，错误用 `error: Binding<String?>`，关闭时清空。锁定旧版本的项目先核对可用 API。
 
-团队新 iOS 项目通过 `EIosKit` 统一消费 UI 基础件；默认模板入口为 `foundations/apple/scripts/new-app.sh --platform ios`。控件主题在 App/独立 scene 根装配，系统版本和通用材质差异留组件内部。导航、菜单、工具栏、提示和认证品牌控件经对应组件入口接入，底层保留平台契约。具体边界见 [组件选型与迁移](references/ui.md)，产品使用与示例查对应版本的 `foundations/apple/Docs/UI_FOUNDATION_IMPLEMENTATION.md`、`foundations/apple/Examples/IOSControls/`。
+团队新 iOS 项目通过 `EIosKit` 统一消费 UI 基础件，按 `dwy-ios` 装配应用。控件主题在 App/独立 scene 根装配，系统版本和通用材质差异留组件内部。导航、菜单、工具栏、提示和认证品牌控件经对应组件入口接入，底层保留平台契约。具体边界见 [组件选型与迁移](references/ui.md)，产品使用与示例查对应版本的 `foundations/apple/Docs/UI_FOUNDATION_IMPLEMENTATION.md`、`foundations/apple/packages/iOS/eplayground/Hosts/IOSControls/`。
 
 项目业务 UI 在 `BusinessUI/`（或既有同职责目录）按上述顺序组合或封装。`BizFoundation` 保持纯逻辑。业务服务和任务所有权通过值、Binding 与回调保持原有归属；自行封装的系统适配、交互和可访问性由项目负责验证。
 
@@ -165,7 +164,7 @@ AppleAppKit 0.39.0 中，SwiftUI 提示、确认和错误统一挂载 `.eAlert`�
 
 不支持的 AppKit 宿主能力（如特定 `NSToolbar`、`NSTableView` 或 `NSPanel` 配置）按页面 UI 的缺口规则封装。相关组件以所选版本的 `foundations/apple/Docs/Mac-Shared-Compositions.md` 与 `foundations/apple/Docs/Mac-Platform-Dialogs.md` 为准。
 
-查到对应版本源码后：同步（`ESync`）查 `foundations/apple/Docs/SYNC_CORE.md` 与 `foundations/apple/Examples/OfflineSync/`；Apple 登录、Google 登录和邮箱密码分别查 `foundations/apple/Docs/APPLE_AUTH.md`、`foundations/apple/Docs/GOOGLE_AUTH.md`、`foundations/apple/Docs/EMAIL_PASSWORD_AUTH.md` 与相应示例。具体文件是否存在以所选 tag 为准。
+查到对应版本源码后：同步（`ESync`）查 `foundations/apple/Docs/SYNC_CORE.md` 与 `foundations/apple/packages/Shared/eplayground/Hosts/OfflineSync/`；Apple 登录、Google 登录和邮箱密码分别查 `foundations/apple/Docs/APPLE_AUTH.md`、`foundations/apple/Docs/GOOGLE_AUTH.md`、`foundations/apple/Docs/EMAIL_PASSWORD_AUTH.md` 与相应示例。具体文件是否存在以所选 tag 为准。
 
 ### 反馈组件选型
 

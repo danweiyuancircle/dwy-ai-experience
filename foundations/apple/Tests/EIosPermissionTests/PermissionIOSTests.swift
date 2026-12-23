@@ -1,23 +1,8 @@
 #if os(iOS)
 import XCTest
 import ESharedKit
-import EIOSPermissionCamera
-import EIOSPermissionPhotoLibrary
-import EIOSPermissionMicrophone
-import EIOSPermissionContacts
-import EIOSPermissionSpeech
-import EIOSPermissionMotion
-import EIOSPermissionMediaLibrary
-import EIOSPermissionBluetooth
-import EIOSPermissionTracking
-import EIOSPermissionSiri
-import EIOSPermissionCalendar
-import EIOSPermissionReminders
-@testable import EIosKit
-@testable import EIOSPermissionLocation
+@testable import EIOSPermission
 import CoreLocation
-import EIOSPermissionHealth
-import EIOSPermissionFaceID
 
 @MainActor
 final class PermissionIOSTests: XCTestCase {
@@ -28,7 +13,7 @@ final class PermissionIOSTests: XCTestCase {
 
     func testAlwaysUpgradeDoesNotWaitForUnchangedAuthorization() async throws {
         let manager = UnchangedLocationManager()
-        let permission = ELocationPermission(manager: manager, validateUsageDescriptions: { _ in })
+        let permission = EPermissions.Location(manager: manager, validateUsageDescriptions: { _ in })
         let task = Task { try await permission.request(always: true) }
         await Task.yield()
         task.cancel()
@@ -37,6 +22,12 @@ final class PermissionIOSTests: XCTestCase {
         XCTAssertEqual(manager.upgrades, 1)
     }
     func testPermissionFactoriesDoNotRequestAuthorization() {
+        XCTAssertTrue(EPermissions.location === EPermissions.location)
+        XCTAssertEqual([EPermissions.microphone, EPermissions.contacts, EPermissions.speech,
+                        EPermissions.motion, EPermissions.mediaLibrary, EPermissions.bluetooth,
+                        EPermissions.tracking, EPermissions.siri, EPermissions.reminders].map(\.id),
+                       ["ios.microphone", "ios.contacts", "ios.speech", "ios.motion", "ios.mediaLibrary",
+                        "ios.bluetooth", "ios.tracking", "ios.siri", "ios.reminders"])
         XCTAssertEqual(EPermissions.camera.id, "ios.camera")
         XCTAssertEqual(EPermissions.photoLibrary.id, "ios.photoLibrary")
         XCTAssertEqual(EPermissions.calendar(access: .full).id, "ios.calendar.full")
@@ -56,7 +47,6 @@ final class PermissionIOSTests: XCTestCase {
     }
 }
 
-@MainActor
 private final class UnchangedLocationManager: CLLocationManager {
     var upgrades = 0
     override var authorizationStatus: CLAuthorizationStatus { .authorizedWhenInUse }

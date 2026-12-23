@@ -10,7 +10,7 @@ RightFlow 的侧栏品牌单独处理：只保留真实应用 Logo，48 pt，水
 
 ## 已有能力
 
-- `foundations/apple/Sources/{iOS,macOS}/ekit/Design/EMotionTimings.swift` 已导出 `EMotionTimings.spring`、`press`、`snappy`、`soft`、`page`、`overlay`，以及 `EScalePressButtonStyle` 和 `.scalePress()`。
+- `foundations/apple/packages/{iOS,macOS}/ekit/Design/EMotionTimings.swift` 已导出 `EMotionTimings.spring`、`press`、`snappy`、`soft`、`page`、`overlay`，以及 `EScalePressButtonStyle` 和 `.scalePress()`。
 - 按压样式已读取系统的减少动态效果设置，开启时保留透明度反馈、取消缩放。
 - `EIosKit` 和 `EMacKit` 已依赖 `EMacKit / EIosKit`。共享层不含 UIKit、AppKit；具体平台组件分别维护。
 - RightFlow 已通过 AppleAppKit 版本依赖使用 EMacKit / EIosKit，但当前菜单配置与预览主要直接更新状态，尚未使用统一的显式动效入口。
@@ -45,9 +45,9 @@ SF Symbols 的一次性状态反馈优先直接使用原生 symbolEffect；有�
 
 ## 文件与验证范围
 
-- 扩展 `foundations/apple/Sources/{iOS,macOS}/ekit/Design/EMotionTimings.swift`，按职责需要将 ViewModifier 拆到同目录，保持公开入口少而明确。
+- 扩展 `foundations/apple/packages/{iOS,macOS}/ekit/Design/EMotionTimings.swift`，按职责需要将 ViewModifier 拆到同目录，保持公开入口少而明确。
 - 分别在两个平台 Kit 的测试中验证预设映射、减少动态效果策略以及原 API 兼容性，同步测试用例索引。
-- 在 `foundations/apple/Examples/Motion` 提供同源双平台示例，覆盖悬停、列表重排和反馈转场；显示真实系统减少动态效果设置，不覆盖只读环境值。
+- 在 `foundations/apple/packages/Shared/eplayground/Hosts/Motion` 提供同源双平台示例，覆盖悬停、列表重排和反馈转场；显示真实系统减少动态效果设置，不覆盖只读环境值。
 - 补充 iOS 示例与模拟器验收；分别检查触控、macOS 指针/键盘、减少动态效果、快速重复切换和页面销毁后的取消。
 - 文档落在 `foundations/apple/Docs`，记录 iOS/macOS 的调用方式、适用场景和系统控件无需重复添加的情况。
 

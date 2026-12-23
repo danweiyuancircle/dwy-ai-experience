@@ -76,4 +76,4 @@
 
 服务端墓碑和回执当前长期保留并受配额限制。客户端不能自行清理服务器历史；未来回收需同时设计同步 epoch、离线窗口和全量重建。
 
-示例见 `foundations/apple/Examples/OfflineSync/README.md`。自动化测试覆盖本地存储、HTTP 合同与可控多端交错；真实 OAuth、生产 PostgreSQL、ADBox 数据迁移与真机双端验收属于后续应用接入阶段。
+示例见 `foundations/apple/packages/Shared/eplayground/Hosts/OfflineSync/README.md`。自动化测试覆盖本地存储、HTTP 合同与可控多端交错；真实 OAuth、生产 PostgreSQL、ADBox 数据迁移与真机双端验收属于后续应用接入阶段。

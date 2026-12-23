@@ -59,7 +59,7 @@ swift build \
 
 iOS 实际模块：`.build-ios/out/Products/Debug-iphonesimulator/AuthGoogleIOS.swiftmodule/arm64-apple-ios-simulator.swiftmodule`；实际 provider object 为 `.build-ios/out/Intermediates.noindex/AppleAppKit.build/Debug-iphonesimulator/AuthGoogleIOS-t.build/Objects-normal/arm64/GoogleSignInProvider.o`。
 
-机器可读结果为 `apple/validation/results.json`。原始红绿、模板工程、最终 Swift test、iOS build 日志均保留于本地 `apple/validation`，由 `apple/validation/.gitignore` 排除；提交内容仅保留紧凑 `apple/validation/results.json` 与路径说明 `apple/validation/README.md`。
+初次迁移的[验证记录](apple-validation/README.md)和[机器可读结果](apple-validation/results.json)已归档，内部路径保留当时快照。
 
 ## 环境问题与验收边界
 

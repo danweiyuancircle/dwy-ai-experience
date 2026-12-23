@@ -50,7 +50,7 @@ class ReleaseSkills(unittest.TestCase):
         return output
 
     def test_tag_checks_committed_content_and_platform(self):
-        self.write("foundations/apple/Sources/macOS/Export.swift", "public struct EExport {}")
+        self.write("foundations/apple/packages/macOS/Export.swift", "public struct EExport {}")
         self.write(LOG, f"## 1.1.0\nSkill 同步检查：已更新 {KIT}\n")
         bad = self.commit()
         self.write(KIT, "EExport")
@@ -65,7 +65,7 @@ class ReleaseSkills(unittest.TestCase):
                       f"HEAD {bad} refs/tags/1.1.0 {'0'*40}\n"))
 
     def test_shared_requires_both_platforms_and_swift(self):
-        self.write("foundations/apple/Sources/Shared/Core.swift", "internal struct Core {}")
+        self.write("foundations/apple/packages/Shared/Core.swift", "internal struct Core {}")
         self.write(LOG, "## 1.1.0\nSkill 同步检查：dwy-apple-appkit 无需更新，仅调整私有实现\n")
         head = self.commit()
         output = self.check("--pre-push", False, f"HEAD {head} refs/heads/develop {self.base}\n")
@@ -104,9 +104,9 @@ class ReleaseSkills(unittest.TestCase):
         new = self.commit()
         self.check("--pre-push", True, f"HEAD {new} refs/heads/develop {old}\n")
 
-    def test_ios_template_and_annotated_tag(self):
-        self.write("foundations/apple/Templates/ios-app/Main.swift", "public struct EMain {}")
-        self.write(LOG, "## 1.1.0\nSkill 同步检查：dwy-apple-appkit 无需更新，仅调整模板入口\n")
+    def test_ios_source_and_annotated_tag(self):
+        self.write("foundations/apple/packages/iOS/ekit/Main.swift", "public struct EMain {}")
+        self.write(LOG, "## 1.1.0\nSkill 同步检查：dwy-apple-appkit 无需更新，仅调整 iOS 内部实现\n")
         self.commit()
         self.git("tag", "-a", "1.1.0", "-m", "release")
         tag = self.git("rev-parse", "1.1.0")

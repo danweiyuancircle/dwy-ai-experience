@@ -109,7 +109,7 @@ final class EPlaygroundCatalogTests: XCTestCase {
     func testCopiedCodeMatchesCompiledFixtureExactly() throws {
         let root = repositoryRoot
         for component in EPlaygroundComponent.allCases {
-            let source = root.appendingPathComponent("foundations/apple/Sources/macOS/eplayground/Fixtures/\(component.fixtureName).swift")
+            let source = root.appendingPathComponent("foundations/apple/packages/macOS/eplayground/Fixtures/\(component.fixtureName).swift")
             let actual = try String(contentsOf: source, encoding: .utf8)
             let document = try EPlaygroundCatalog.documentation(for: component, locale: Locale(identifier: "en"))
             XCTAssertEqual(document.swift, actual, component.id)
@@ -117,7 +117,7 @@ final class EPlaygroundCatalogTests: XCTestCase {
     }
 
     func testCatalogCoversEveryPublicMacVisualComponent() throws {
-        let directory = repositoryRoot.appendingPathComponent("foundations/apple/Sources/macOS/ekit/UI/Design")
+        let directory = repositoryRoot.appendingPathComponent("foundations/apple/packages/macOS/ekit/UI/Design")
         let regex = try NSRegularExpression(pattern: #"public struct (E\w+)(?:<[^\n]+>)?: View\b"#)
         // The list style has a visual fixture even though it is applied as a modifier.
         var symbols: Set<String> = ["EManagementListStyle"]

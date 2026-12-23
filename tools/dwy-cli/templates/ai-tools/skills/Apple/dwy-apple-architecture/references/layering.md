@@ -1,6 +1,6 @@
 # Apple 四层架构与依赖
 
-先核对实际目录、清单、调用与目标平台。新项目用团队模板，既有项目按授权对齐，不因启用 Skill 重建工程、升级系统下限或重命名公开模块。系统版本与架构见 dwy-ios、dwy-macos。
+先核对实际目录、清单、调用与目标平台。新项目按下方目录创建所需目标，既有项目按授权对齐，不因启用 Skill 重建工程、升级系统下限或重命名公开模块。系统版本与架构见 dwy-ios、dwy-macos。
 
 ## 四层，不以包数量定义层数
 
@@ -31,7 +31,7 @@ packages/
     Tests/BizFoundationTests/
   <Product>UI/                # 按需：真实双端共用业务 UI
 docs/ARCHITECTURE.md
-scripts/check-architecture.py
+scripts/check-architecture.py    # 按需从 dwy-apple-architecture 的 scripts 复制到项目后运行
 ```
 
 ProductCore 是产品包名，默认逻辑 target 为 BizFoundation。Feature 按完整业务域聚合，不按全局 Views/ViewModels 横切，默认不逐个拆包。已有项目保留稳定模块名和目录，以职责映射，不为改名破坏调用方。

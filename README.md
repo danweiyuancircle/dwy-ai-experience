@@ -19,10 +19,10 @@
 | `foundations/web/playground/` | 文档与组件演示站 |
 | `backups/eui-react/`、`backups/playground-react/` | React 组件库和演示站，已归档，暂停开发与发布 |
 | `foundations/flutter/` | Flutter 基础包、示例和 Playground 入口 |
-| `foundations/apple/` | AppleAppKit：iOS/macOS 框架、客户端认证、测试与模板 |
+| `foundations/apple/` | AppleAppKit：iOS/macOS 框架、客户端认证、测试与 Playground |
 | `ci/`、`scripts/`、`.github/` | 跨包验证与构建发布工具 |
 
-Apple 和 Flutter 的 Playground 统一说明入口分别位于 `foundations/apple/playground/` 和 `foundations/flutter/playground/`。可运行示例仍保留在各自的 `Examples` 或 `examples` 目录中。
+演示入口见 [Apple Playground](foundations/apple/README.md#playground) 和 [Flutter Playground](foundations/flutter/playground/README.md)。
 
 根 `Package.swift` 是远程 SwiftPM 入口，源码和测试位于 `foundations/apple/`。根 `package.json`、`pnpm-workspace.yaml`、`pnpm-lock.yaml` 统一管理 CLI 与前端；Python 使用 uv 独立管理。
 

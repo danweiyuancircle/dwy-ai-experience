@@ -12,7 +12,7 @@
 | [CloudStorage](https://github.com/nonstrict-hq/CloudStorage/tree/0.7.0) | `0.7.0` · `d94cb14e563c1a20edeba8a861395c60c2b9d064` | 优先评估 `CloudStorageSync` 的 KVS 读写和外部变更通知。由团队模块决定何时应用整套配置，以及何时让用户选择。 |
 | [Apple CKSyncEngine 示例](https://github.com/apple/sample-cloudkit-sync-engine/tree/63d9d16d75429a94d06d77f6dac13cb9a777b09f) | `63d9d16d75429a94d06d77f6dac13cb9a777b09f` | 保留为后续应用数据同步的参考。 |
 
-实际纳管时按 `foundations/apple/ThirdParty` 现有方式记录上游 URL、tag、完整 commit、许可证与团队补丁。只选当前用到的一套 iCloud 读写实现，配置类型、生命周期和冲突行为使用团队接口。升级时先拉取独立上游，评审差异后重放团队补丁，再由消费 App 验证。
+实际纳管时按 `foundations/apple/Docs/Permissions-Upstream-Audit.md` 的格式记录上游 URL、tag、完整 commit、许可证与团队补丁。只选当前用到的一套 iCloud 读写实现，配置类型、生命周期和冲突行为使用团队接口。升级时先拉取独立上游，评审差异后重放团队补丁，再由消费 App 验证。
 
 ## RightFlow 首个接入
 

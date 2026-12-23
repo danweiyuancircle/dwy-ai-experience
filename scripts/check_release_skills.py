@@ -43,9 +43,9 @@ def packages(ref):
     ios = SKILLS + "Apple/dwy-ios"
     mac = SKILLS + "Apple/dwy-macos"
     specs[""]["platforms"] = {
-        ("foundations/apple/Sources/iOS/", "foundations/apple/Templates/ios-app/"): [ios],
-        ("foundations/apple/Sources/macOS/", "foundations/apple/Templates/macos-app/"): [mac],
-        ("Package.swift", "foundations/apple/Sources/Shared/", "foundations/apple/Templates/common/"): [ios, mac, SKILLS + "Apple/dwy-swift"],
+        ("foundations/apple/packages/iOS/",): [ios],
+        ("foundations/apple/packages/macOS/",): [mac],
+        ("Package.swift", "foundations/apple/packages/Shared/"): [ios, mac, SKILLS + "Apple/dwy-swift"],
     }
     return "develop", specs
 

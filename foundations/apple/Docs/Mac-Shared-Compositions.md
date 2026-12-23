@@ -62,4 +62,4 @@ struct SharedSettingsExample: View {
 
 组件回归见 `foundations/apple/Tests/EMacKitTests/MacRecoveredCompositionTests.swift`。本轮改动仍需随共享库版本发布后更新消费方锁文件；本地 workspace 联调不是远程发布证明。
 
-可操作的组合示例为 `foundations/apple/Sources/macOS/eplayground/ERecoveredCompositionsPreview.swift`，公开入口 `ERecoveredCompositionsPreview()`。演示支持中英文、局部表单状态及排序，不写业务偏好。根目录的 Playground catalog 统一负责展示入口。
+可操作的组合示例为 `foundations/apple/packages/macOS/eplayground/ERecoveredCompositionsPreview.swift`，公开入口 `ERecoveredCompositionsPreview()`。演示支持中英文、局部表单状态及排序，不写业务偏好。根目录的 Playground catalog 统一负责展示入口。

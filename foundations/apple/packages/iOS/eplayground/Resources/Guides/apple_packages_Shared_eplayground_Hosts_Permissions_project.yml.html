@@ -1,0 +1,61 @@
+<!doctype html><html lang="zh-Hans"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'"><link rel="stylesheet" href="reader.css"><title>权限示例 · XcodeGen 与 SwiftPM 配置</title><main><h1>权限示例 · XcodeGen 与 SwiftPM 配置</h1><pre><code>name: PermissionsDemo
+options:
+  deploymentTarget:
+    iOS: '26.0'
+    macOS: '26.0'
+packages:
+  AppleAppKit:
+    path: ../../../../../../..
+settings:
+  base:
+    SWIFT_VERSION: '6.0'
+    CODE_SIGN_STYLE: Automatic
+    GENERATE_INFOPLIST_FILE: YES
+    INFOPLIST_KEY_NSCameraUsageDescription: 用于用户主动测试相机授权流程。
+targets:
+  PermissionsIOS:
+    type: application
+    platform: iOS
+    sources: [PermissionsApp.swift]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.dwy.examples.permissions-ios
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        TARGETED_DEVICE_FAMILY: '1,2'
+    dependencies:
+      - package: AppleAppKit
+        products: [EIosKit, EIOSPermission]
+  PermissionsMac:
+    type: application
+    platform: macOS
+    sources: [PermissionsApp.swift]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.dwy.examples.permissions-mac
+        ARCHS: arm64
+        ENABLE_APP_SANDBOX: YES
+        ENABLE_USER_SELECTED_FILES: readwrite
+        ENABLE_RESOURCE_ACCESS_CAMERA: YES
+    dependencies:
+      - package: AppleAppKit
+        products: [EMacKit]
+  EIosPermissionTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [../../../../../Tests/EIosPermissionTests]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.dwy.examples.permissions-ios.tests
+    dependencies:
+      - target: PermissionsIOS
+      - package: AppleAppKit
+        products: [ESharedKit, EIOSPermission]
+schemes:
+  PermissionsIOS:
+    build:
+      targets:
+        PermissionsIOS: all
+    test:
+      targets: [EIosPermissionTests]
+</code></pre></main></html>

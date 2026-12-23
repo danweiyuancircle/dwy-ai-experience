@@ -12,6 +12,6 @@ xcodebuild -version
 xcodegen --version
 xcrun swift --version
 xcrun swift package dump-package >/dev/null
-APPLE_TEMPLATE_TOOL_TESTS=1 python3 -B -m unittest discover -s foundations/apple/Tests -p 'test_*.py'
+python3 -B -m unittest discover -s foundations/apple/Tests -p 'test_*.py'
 xcrun swift test --disable-automatic-resolution
 xcrun swift build --disable-automatic-resolution --triple arm64-apple-macosx26.0

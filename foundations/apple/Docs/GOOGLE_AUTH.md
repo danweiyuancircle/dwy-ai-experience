@@ -4,27 +4,26 @@
 
 ## 模块与信任边界
 
-- `ESharedKit`：后端 HTTP、可信用户、内存 access token、Keychain refresh token、设备 UUID、会话状态机。支持 iOS 17 / macOS 15 及以上，不依赖 UIKit 或 Google SDK。
-- `ESocialSignInGoogle`：官方 GoogleSignIn-iOS 9.1.0 的 iOS 呈现与 URL 回调适配。macOS 不提供此适配类型。
-- 宿主 App：AppConfig、登录按钮与页面、当前 scene 的 presenting UIViewController、Info.plist URL scheme、账户路由、错误提示与本地化。
+- `ESharedKit`：后端 HTTP、可信用户、内存 access token、Keychain refresh token、设备 UUID、会话状态机。共用 GoogleSignIn 9.1.0 的配置、令牌处理、退出与 URL 回调。
+- `EIosKit` / `EMacKit`：由两端 Core 分别使用 `UIViewController` 和 `NSWindow` 呈现登录。macOS 示例见 `foundations/apple/packages/macOS/eplayground/Hosts/MacGoogleAuth/README.md`。
+- 宿主 App：AppConfig、登录按钮与页面、当前控制器或窗口、Info.plist URL scheme、账户路由、错误提示与本地化。
 - 后端：验证 Google ID token 的签名、issuer、audience、有效期，建立应用账户，签发并撤销 opaque 应用令牌。客户端不从 SDK profile 判断授权或用户身份。
 
 ## 公开配置与初始化
 
 Google Cloud 中为每个 iOS bundle ID 建立 iOS OAuth client；另建 web OAuth client，ID 与后端配置一致。两者的 client ID 都是公开标识。客户端禁止放 client secret、服务账户 JSON、后端管理员密钥。
 
-宿主的 AppConfig 保存本应用 backendURL（结尾 `/adbox` 或 `/rightflow`）、iOS client ID、server/web client ID。注册 `GoogleSignInConfiguration.reversedURLScheme` 为 `CFBundleURLTypes` 中的 `CFBundleURLSchemes`。每个进程只组合一个 Google provider；官方 SDK 的 sharedInstance 是进程级状态。
+宿主的 AppConfig 保存本应用 backendURL（结尾 `/adbox` 或 `/rightflow`）、iOS client ID、server/web client ID。注册 `EGoogleSignInConfiguration.reversedURLScheme` 为 `CFBundleURLTypes` 中的 `CFBundleURLSchemes`。每个进程只组合一个 Google provider；官方 SDK 的 sharedInstance 是进程级状态。
 
 ```swift
-import ESharedKit
-import ESocialSignInGoogle
+import EIosKit
 
 // 本段位于宿主 @MainActor 组合根；所有值来自宿主 AppConfig。
-let googleConfiguration = try GoogleSignInConfiguration(
-    iOSClientID: AppConfig.googleIOSClientID,
+let googleConfiguration = try EGoogleSignInConfiguration(
+    clientID: AppConfig.googleIOSClientID,
     serverClientID: AppConfig.googleServerClientID
 )
-let provider = GoogleSignInProvider(configuration: googleConfiguration) {
+let provider = EGoogleSignInProvider(configuration: googleConfiguration) {
     // 宿主保存当前 scene 的可呈现控制器；不从全局窗口猜测。
     AppPresentation.currentViewController
 }
@@ -43,7 +42,7 @@ let auth = EAuthSessionStore(
 
 根视图持有并注入 `EAuthSessionStore`。启动时 `try await auth.restore()`；用户点击登录时 `try await auth.signIn()`。根视图 `.onOpenURL { provider.handleURL($0) }` 转交回调。读取 `auth.session?.user` 与 `accessToken`；业务请求发现 access token 临近过期或被拒绝时显式 `try await auth.refresh()`，然后重试业务请求一次。库不设置后台定时器，不承诺系统挂起期间自动刷新。
 
-`GoogleSignInProvider` 原样抛出 SDK 取消/失败错误，宿主可将 Google 的用户取消视为正常退出。`AuthError.errorDescription` 使用宿主 xcstrings 的以下 key：
+`EGoogleSignInProvider` 原样抛出 SDK 取消/失败错误，宿主可将 Google 的用户取消视为正常退出。`AuthError.errorDescription` 使用宿主 xcstrings 的以下 key：
 
 | key | 中文 | English |
 | --- | --- | --- |
@@ -119,13 +118,13 @@ generation 防止迟到登录/刷新重新写入；在途请求不主动取消�
 
 测试命令：`swift test --filter ESharedKitTests`。用例清单位于 `foundations/apple/Tests/ESharedKitTests/TEST_CASES.md`。
 
-2026-10-21 迁移目标验证：统一仓库根目录完整 `swift test` **43 项通过、0 失败**，包含 `ESharedKitTests` **18 项**；使用真实 Xcode iPhoneSimulator SDK、`arm64-apple-ios17.0-simulator` 在独立 `.build-ios` 目录编译 `ESocialSignInGoogle`（包含官方 SDK 与传递依赖）通过。迁移证据见 `docs/archive/migration-reports/apple.md`。复现目标编译：
+在仓库根目录编译 iOS 平台 Kit（含 Google 登录）：
 
 ```bash
 swift build \
-  --target ESocialSignInGoogle \
+  --target EIosKit \
   --scratch-path .build-ios \
-  --triple arm64-apple-ios17.0-simulator \
+  --triple arm64-apple-ios26.0-simulator \
   --sdk "$IOS_SIMULATOR_SDK"
 ```
 

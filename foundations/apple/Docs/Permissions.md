@@ -1,23 +1,20 @@
 # 权限模块接入
 
-适用基线：iOS 26+、macOS 26+ Apple Silicon。源码已纳管；消费方仍使用仓库根 SwiftPM 入口和包含本功能的已发布语义化 tag。权限产品从 0.9.0 起提供，0.8.2 及更早 tag 不包含这些产品。
+适用基线：iOS 26+、macOS 26+ Apple Silicon。源码已纳管；消费方仍使用仓库根 SwiftPM 入口和包含本功能的已发布语义化 tag。使用统一入口前核对所选版本的产品清单。
 
 ## 选择产品
 
 - `ESharedKit`：PermissionState、EPermissionClient、ELocalNetworkAccess、EFileAccessScope、EPermissionAttributions。
-- `EIosKit`：iOS 配置检查和应用设置跳转，不隐式链接所有权限框架。
-- 按需选择 `EIOSPermissionCamera`、`EIOSPermissionPhotoLibrary`、`EIOSPermissionMicrophone`、`EIOSPermissionContacts`、`EIOSPermissionSpeech`、`EIOSPermissionMotion`、`EIOSPermissionMediaLibrary`、`EIOSPermissionBluetooth`、`EIOSPermissionTracking`、`EIOSPermissionSiri`。
-- 通知权限内置于 `EIosKit`（无需额外框架用途说明）。独立范围接口：`EIOSPermissionCalendar`、`EIOSPermissionReminders`、`EIOSPermissionLocation`、`EIOSPermissionHealth`、`EIOSPermissionFaceID`。
+- `EIOSPermission` 提供 `EPermissions`，覆盖通知、设置跳转、定位及其他 iOS 权限。仅需 UI 时链接 `EIosKit` 即可。
 - `EMacKit`：EPermissions 的状态、原生申请与 PermissionFlow 设置引导。
 - `EMacKit / EIosKit`：各自提供 EPermissionExplanation，基础请求逻辑不依赖界面。
 
-例如相机产品在 Xcode 中只选 EIOSPermissionCamera 和 EIosKit；应用使用的每个 SwiftPM product 都须在宿主 target 明确依赖。不要直接依赖第三方内部 target。
+在宿主 target 添加 `EIOSPermission`，无需直接链接第三方模块。合并后不再按场景隔离链接，发布前核对归档中的敏感 API、用途声明和 entitlements。
 
 ## iOS 请求与恢复
 
 ```swift
-import EIosKit
-import EIOSPermissionCamera
+import EIOSPermission
 
 @MainActor
 func enableCamera() async throws -> PermissionState {
@@ -49,13 +46,13 @@ func openPermissionSettings() async -> Bool {
 | notifications(options:) | 使用 UserNotifications 原生 options；provisional/ephemeral 不压成普通允许 |
 | calendar(access:) | .full 对应 NSCalendarsFullAccessUsageDescription；.writeOnly 对应 NSCalendarsWriteOnlyAccessUsageDescription；完整请求可从只写授权升级 |
 | reminders | NSRemindersFullAccessUsageDescription |
-| ELocationPermission | 请求时使用 NSLocationWhenInUseUsageDescription；always 同时需要 NSLocationAlwaysAndWhenInUseUsageDescription；snapshot 分别返回范围与 isPrecise |
+| EPermissions.location | 请求时使用 NSLocationWhenInUseUsageDescription；always 同时需要 NSLocationAlwaysAndWhenInUseUsageDescription；snapshot 分别返回范围与 isPrecise |
 | requestHealth(read:write:) | 设备支持和 HealthKit capability；按实际类型提供 NSHealthShareUsageDescription、NSHealthUpdateUsageDescription；完成不代表获准读取，healthWriteStatus 只能查询写入 |
 | authenticateWithBiometrics(reason:) | 非空用途；Face ID 需 NSFaceIDUsageDescription；返回一次认证结果，不伪造长期权限状态 |
 
 库在申请前检查必需用途文案，缺失时抛出配置错误。entitlements、签名和系统策略仍由宿主负责；有用途文案不等于 capability 配置完整。
 
-定位对象在主线程创建并由页面持有；同一对象不允许重叠的首次请求。always 升级由用户明确触发，系统保持 whenInUse 时不保证回调，因此升级只发起申请并立即返回当前状态；宿主在适当时机重新读取 snapshot，不等待虚构的完成事件、不循环请求。不同页面应复用同一个定位对象，避免各自触发申请。
+`EPermissions.location` 在主线程按需创建，所有页面共享同一个实例。首次请求未结束时再次申请会抛出 `ELocationPermissionError.requestInProgress`。always 升级由用户明确触发，系统保持 whenInUse 时不保证回调，因此升级只发起申请并立即返回当前状态；宿主在适当时机重新读取 snapshot，不等待虚构的完成事件、不循环请求。离开页面时取消等待任务。
 
 ## macOS
 

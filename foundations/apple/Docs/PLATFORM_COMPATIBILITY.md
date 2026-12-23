@@ -18,7 +18,7 @@
 
 ## 统一版本与最低支持
 
-远程 SwiftPM 入口是仓库根 `Package.swift`，产品源码统一位于 `foundations/apple/Sources/`。共享基础模块、EIosKit、EMacKit、认证、购买、同步和可选 Playground 使用同一仓库 tag/revision，不分别发布或混用两个版本。同一消费工程的 SwiftPM 与 Xcode 依赖声明及锁文件须一致；运行时支持还取决于实际选择的产品及其系统能力。
+远程 SwiftPM 入口是仓库根 `Package.swift`，产品源码统一位于 `foundations/apple/packages/`。共享基础模块、EIosKit、EMacKit、认证、购买、同步和可选 Playground 使用同一仓库 tag/revision，不分别发布或混用两个版本。同一消费工程的 SwiftPM 与 Xcode 依赖声明及锁文件须一致；运行时支持还取决于实际选择的产品及其系统能力。
 
 | 平台 | 当前源码最低支持 | 边界 |
 |---|---|---|
@@ -54,7 +54,7 @@
 
 ### iOS 组件工程历史模拟器记录
 
-以下只针对 `foundations/apple/Examples/IOSControls/` 及相关 EIosKit 测试，不覆盖认证、购买、同步或消费 App 的完整业务。来源：`foundations/apple/Docs/UI_FOUNDATION_IMPLEMENTATION.md`。
+以下只针对 `foundations/apple/packages/iOS/eplayground/Hosts/IOSControls/` 及相关 EIosKit 测试，不覆盖认证、购买、同步或消费 App 的完整业务。来源：`foundations/apple/Docs/UI_FOUNDATION_IMPLEMENTATION.md`。
 
 | 实际模拟器 runtime | 记录与所属阶段 | 限制 |
 |---|---|---|

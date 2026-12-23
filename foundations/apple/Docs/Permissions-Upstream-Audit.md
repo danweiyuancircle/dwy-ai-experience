@@ -1,6 +1,18 @@
 # 权限源码纳管审查
 
-日期：2026-11-17。范围：PermissionsKit 12.0.0、PermissionFlow v2.11.4 的源码、请求/状态接口、资源、许可证及本次团队适配。完整 SHA 与修改文件记录在 foundations/apple/ThirdParty 下各库的 DWY-UPSTREAM.md。两个版本均为发布满七天的 MIT 正式版本，已通过 GitHub release 元数据核对。
+日期：2026-11-17。范围：PermissionsKit 12.0.0、PermissionFlow v2.11.4 的源码、请求/状态接口、资源、许可证及本次团队适配。两个版本均为发布满七天的 MIT 正式版本，已通过 GitHub release 元数据核对。
+
+## 引入来源
+
+2026-11-17 从以下 MIT 版本导入。根 `Package.swift` 直接编译所需源码和资源，保留各库 LICENSE 与随包分发的第三方声明。升级时按提交号对照上游，重放下列补丁并验证双端。
+
+| 平台与上游 | 版本与发布日期 | 原始提交 | 本地目录 |
+|---|---|---|---|
+| iOS [PermissionsKit](https://github.com/sparrowcode/PermissionsKit) | 12.0.0（2026-09-12） | `1ccec73d2417b9c46aade552d6b2752e40e15a93` | `foundations/apple/packages/iOS/PermissionsKit` |
+| macOS [PermissionFlow](https://github.com/jaywcjlove/PermissionFlow) | v2.11.4（2026-10-23） | `65434c9ae04dba97cf52c1dffbe3e4e62b547c82` | `foundations/apple/packages/macOS/PermissionFlow` |
+
+- iOS 在 `Permission.swift` 增加 restricted、limited、unknown，同步修正相机、照片、联系人、蓝牙、跟踪、媒体库、Siri、语音与运动的状态映射。
+- macOS 在 `FullDiskAccessPermissionStatusProvider.swift` 停止扫描用户目录，返回 unsupported 和 unknown。`PermissionFlowController.swift` 支持注入设置跳转操作，返回系统是否接受跳转，失败或切换时关闭旧引导。
 
 ## 结论
 
@@ -21,7 +33,7 @@
 
 ## 采用范围与维护
 
-PermissionsKit 的相机、照片、麦克风、联系人、语音、运动、媒体库、蓝牙、跟踪、Siri 作为按需内部 target；团队对应适配在 foundations/apple/Sources/iOS 下。其余六类由团队原生接口承接，上游完整源码仍保留以供对照。联系人请求改用原生 async throws 以保留上游丢弃的 Error，状态仍由修正后的上游实现读取。
+PermissionsKit 的相机、照片、麦克风、联系人、语音、运动、媒体库、蓝牙、跟踪、Siri 作为统一权限产品的内部 target；团队对应适配在 foundations/apple/packages/iOS 下。其余六类由团队原生接口承接，完整源码按上表提交号回查。联系人请求改用原生 async throws 以保留上游丢弃的 Error，状态仍由修正后的上游实现读取。
 
 PermissionFlow 的设置导航、引导控制器和扩展状态模块纳入编译；Mac 原生申请状态使用自有精确映射，避免受限/未知被压缩。上游遗留弃用警告不视为验收通过的功能证明；后续升级按最小补丁维护，不扩展成系统权限管理器。
 

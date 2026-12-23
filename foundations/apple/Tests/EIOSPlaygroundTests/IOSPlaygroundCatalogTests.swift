@@ -188,13 +188,13 @@ final class IOSPlaygroundCatalogTests: XCTestCase {
     }
 
     private var playgroundDirectory: URL {
-        repositoryRoot.appendingPathComponent("foundations/apple/Sources/iOS/eplayground")
+        repositoryRoot.appendingPathComponent("foundations/apple/packages/iOS/eplayground")
     }
 
     private func publicSources(includeDesign: Bool = false) throws -> [String] {
         // EIosKit 再导出 ESharedKit，示例可直接使用其中的共享类型（如 ESharedFile）。
-        var directories = ["foundations/apple/Sources/iOS/ekit/UI/Design", "foundations/apple/Sources/Shared/eshared-kit/Share"]
-        if includeDesign { directories.append("foundations/apple/Sources/iOS/ekit/Design") }
+        var directories = ["foundations/apple/packages/iOS/ekit/UI/Design", "foundations/apple/packages/Shared/eshared-kit/Share"]
+        if includeDesign { directories.append("foundations/apple/packages/iOS/ekit/Design") }
         return try directories.flatMap { path in
             try FileManager.default.contentsOfDirectory(at: repositoryRoot.appendingPathComponent(path), includingPropertiesForKeys: nil)
                 .filter { $0.pathExtension == "swift" }

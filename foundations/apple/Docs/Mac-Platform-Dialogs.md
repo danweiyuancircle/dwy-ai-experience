@@ -1,6 +1,6 @@
 # macOS 平台对话框与窗口
 
-`EMacKit` 提供 `ESheet`、`EAlert`、`EFileDialog`、`EToolWindow` 和 `ESettingsWindowChrome`。系统适配在 `foundations/apple/Sources/macOS/ekit/UI/Design/` 集中维护。
+`EMacKit` 提供 `ESheet`、`EAlert`、`EFileDialog`、`EToolWindow` 和 `ESettingsWindowChrome`。系统适配在 `foundations/apple/packages/macOS/ekit/UI/Design/` 集中维护。
 
 ## 对话框
 

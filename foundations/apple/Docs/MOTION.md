@@ -40,7 +40,7 @@ struct FeedbackExample: View {
 
 macOS 组件 Playground 在「基础 → 交互动效」直接展示各预设。使用 `swift run MacControlsGallery --page motion` 可直达这一页。
 
-完整双平台示例位于 `foundations/apple/Examples/Motion`。根目录执行 `swift run MotionGallery` 可运行 Mac 示例；iOS 示例生成方式见该目录 README。测试执行 `swift test --filter MotionTests`，覆盖预设、减少动态效果策略及原有按压 API 兼容。
+完整双平台示例位于 `foundations/apple/packages/Shared/eplayground/Hosts/Motion`。根目录执行 `swift run MotionGallery` 可运行 Mac 示例；iOS 示例生成方式见该目录 README。测试执行 `swift test --filter MotionTests`，覆盖预设、减少动态效果策略及原有按压 API 兼容。
 
 ADBox 首批接入 Mac 设备卡悬停、Mac 提示条和 iOS 发现结果角标。RightFlow 的共享 macOS UI 接入独立使用 `EMacKit`，不需要将业务菜单实现移到基础库。
 
