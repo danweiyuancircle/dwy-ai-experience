@@ -15,7 +15,7 @@ from pydantic import BaseModel, Field, ValidationError
 from ..appearance import app_appearance
 from ..config import AppStoreConnectWebhookConfig
 from . import accept_event, read_payload
-from .asc_appearance import BUILD_APPEARANCE, DEFAULT_APPEARANCE
+from .asc_appearance import BUILD_APPEARANCE, DEFAULT_APPEARANCE, REVIEW_APPEARANCES
 
 if TYPE_CHECKING:
     from .asc_versions import AppStoreVersionMetadata, EAppStoreVersionClient
@@ -140,12 +140,15 @@ def create_asc_router(config: AppStoreConnectWebhookConfig, sink: EventSink, *,
                     f"后台：https://appstoreconnect.apple.com/apps/{app_id}/distribution",
                 ])
                 data = {"app_id": app_id}
+                appearance = DEFAULT_APPEARANCE
             elif event_type in EVENTS:
                 event = StatusEvent.model_validate(json.loads(raw)["data"])
                 state = (event.attributes.newValue if event_type == "appStoreVersionAppVersionStateUpdated"
                          else event.attributes.newState)
                 if state is None or event.relationships.instance.data.type != EVENTS[event_type][1]:
                     raise ValueError("invalid status event")
+                appearance = (BUILD_APPEARANCE if event_type == "buildUploadStateUpdated"
+                              else REVIEW_APPEARANCES.get(state, DEFAULT_APPEARANCE))
                 metadata = None
                 if event_type == "appStoreVersionAppVersionStateUpdated" and version_client is not None:
                     metadata = await version_client.lookup(app_id, event.relationships.instance.data.id)
@@ -161,7 +164,6 @@ def create_asc_router(config: AppStoreConnectWebhookConfig, sink: EventSink, *,
             raise HTTPException(502, "Unable to read App Store version") from None
         except (ValidationError, ValueError, UnicodeError):
             raise HTTPException(400, "Invalid webhook event") from None
-        appearance = BUILD_APPEARANCE if event_type == "buildUploadStateUpdated" else DEFAULT_APPEARANCE
         prepared = WebhookEvent(
             source="app_store_connect", scope=app_id, event_id=event_id, event_type=event_type,
             content=content, data=data,

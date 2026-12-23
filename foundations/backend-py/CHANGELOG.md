@@ -1,5 +1,10 @@
 # dwyeapi
 
+## 0.19.4 - 2026-12-23
+
+- Apple 生产通知区分申请退款、退款成功、拒绝退款和撤销退款。App Store Connect 区分待审核、审核通过、审核被拒和元数据被拒。沙盒内购、构建上传与自定义头像优先级保持不变。
+- Skill 同步检查：dwy-python-appkit 无需更新，仅调整默认通知展示，公开接口、配置和接入步骤不变。
+
 ## 0.19.3 - 2026-12-21
 
 - 更新 SQLAlchemy、pydantic-settings、bcrypt、asyncpg、pytest 和 Ruff 到已验证的稳定版本。运行时 API、配置和数据库协议保持不变。

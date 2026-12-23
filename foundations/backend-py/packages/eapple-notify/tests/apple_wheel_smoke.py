@@ -145,7 +145,10 @@ async def main(expected_version: str):
                 ("DID_RENEW", None, "Auto-Renewable Subscription", "订阅续订", "renewal"),
                 ("DID_RENEW", "BILLING_RECOVERY", "Auto-Renewable Subscription", "订阅续订", "renewal"),
                 ("ONE_TIME_CHARGE", None, "Non-Consumable", "买断购买", "purchase"),
+                ("CONSUMPTION_REQUEST", None, "Non-Consumable", "退款申请", "refund-request"),
                 ("REFUND", None, "Non-Consumable", "退款通知", "refund"),
+                ("REFUND_DECLINED", None, "Non-Consumable", "退款被拒", "refund-declined"),
+                ("REFUND_REVERSED", None, "Non-Consumable", "退款撤销", "refund-reversed"),
                 ("DID_CHANGE_RENEWAL_STATUS", "AUTO_RENEW_DISABLED",
                  "Auto-Renewable Subscription", "内购动态", "general"),
             )):
@@ -166,7 +169,7 @@ async def main(expected_version: str):
                 assert messages[-1]["username"] == f"Other Project {username}"
                 assert messages[-1]["avatar_url"].endswith(f"/{icon}.png")
     assert callable(apple_notification_content)
-    print("Apple wheel: independent project, five appearances, assets and actual Discord JSON passed.")
+    print("Apple wheel: independent project, event appearances, assets and actual Discord JSON passed.")
 
 
 if __name__ == "__main__":

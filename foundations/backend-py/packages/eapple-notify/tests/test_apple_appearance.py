@@ -37,9 +37,9 @@ def notice(event="SUBSCRIBED", subtype="INITIAL_BUY", *, environment="Production
     ("DID_CHANGE_RENEWAL_STATUS", "AUTO_RENEW_DISABLED", "Auto-Renewable Subscription",
      "内购动态", "general.png"),
     ("DID_CHANGE_RENEWAL_PREF", "DOWNGRADE", "Auto-Renewable Subscription", "内购动态", "general.png"),
-    ("CONSUMPTION_REQUEST", None, "Non-Consumable", "内购动态", "general.png"),
-    ("REFUND_DECLINED", None, "Non-Consumable", "内购动态", "general.png"),
-    ("REFUND_REVERSED", None, "Non-Consumable", "内购动态", "general.png"),
+    ("CONSUMPTION_REQUEST", None, "Non-Consumable", "退款申请", "refund-request.png"),
+    ("REFUND_DECLINED", None, "Non-Consumable", "退款被拒", "refund-declined.png"),
+    ("REFUND_REVERSED", None, "Non-Consumable", "退款撤销", "refund-reversed.png"),
     ("REVOKE", None, "Non-Consumable", "内购动态", "general.png"),
     ("EXPIRED", None, "Auto-Renewable Subscription", "内购动态", "general.png"),
     ("OFFER_REDEEMED", None, "Auto-Renewable Subscription", "内购动态", "general.png"),
@@ -72,7 +72,9 @@ def test_shared_free_missing_or_revoked_facts_are_not_payment(changes, event, su
     assert apple_notification_appearance(notice(event, subtype, **changes)).username == "内购动态"
 
 
-@pytest.mark.parametrize("event", ["SUBSCRIBED", "DID_RENEW", "REFUND", "TEST"])
+@pytest.mark.parametrize("event", [
+    "SUBSCRIBED", "DID_RENEW", "CONSUMPTION_REQUEST", "REFUND", "REFUND_DECLINED", "REFUND_REVERSED", "TEST",
+])
 def test_sandbox_never_uses_payment_or_refund_appearance(event):
     from dwyeapi.notify.apple.apple import apple_notification_appearance
 

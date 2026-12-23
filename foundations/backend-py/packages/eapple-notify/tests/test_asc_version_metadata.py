@@ -74,6 +74,20 @@ async def post_event(lookup=None, *, api=None, raw=None, headers=None):
     return response, events
 
 
+@pytest.mark.parametrize("state,icon", [
+    ("WAITING_FOR_REVIEW", "review-pending"), ("IN_REVIEW", "review-pending"),
+    ("PENDING_DEVELOPER_RELEASE", "review-approved"), ("PENDING_APPLE_RELEASE", "review-approved"),
+    ("READY_FOR_DISTRIBUTION", "review-approved"), ("READY_FOR_SALE", "review-approved"),
+    ("REJECTED", "review-rejected"), ("METADATA_REJECTED", "review-metadata-rejected"),
+    ("DEVELOPER_REJECTED", "review"), ("FUTURE_STATE", "review"),
+])
+async def test_review_icon_follows_version_state(state, icon):
+    raw, headers = signed_event(state=state)
+    response, events = await post_event(raw=raw, headers=headers)
+    assert response.status_code == 200
+    assert events[0].appearance.avatar_url.endswith(f"/{icon}.png")
+
+
 @pytest.mark.parametrize("platform,label", [("MAC_OS", "macOS"), ("IOS", "iOS"), ("VISION_OS", "visionOS")])
 async def test_review_notice_uses_exact_version_metadata_and_original_state(api_config, platform, label):
     from dwyeapi.notify.apple.providers.asc_versions import EAppStoreVersionClient

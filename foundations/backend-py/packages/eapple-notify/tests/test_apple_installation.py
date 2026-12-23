@@ -77,7 +77,7 @@ def test_installed_asc_uses_module_preset_or_explicit_application_override(custo
         assert calls[0]["username"] == "团队审核" and "avatar_url" not in calls[0]
     else:
         assert calls[0]["username"] == "Other Project 应用审核"
-        assert calls[0]["avatar_url"].endswith("/review.png")
+        assert calls[0]["avatar_url"].endswith("/review-pending.png")
     assert order == ["start", "stop"] and runtime.closed
 
 
@@ -103,7 +103,8 @@ def test_installed_asc_separates_review_and_build_names(capture_notification_htt
             assert response.status_code == 200
     assert [call["username"] for call in calls] == ["示例应用 应用审核", "示例应用 构建状态"]
     assert all("Other Project" in call["content"] for call in calls)
-    assert all(call["avatar_url"].endswith("/review.png") for call in calls)
+    assert calls[0]["avatar_url"].endswith("/review-pending.png")
+    assert calls[1]["avatar_url"].endswith("/review.png")
 
 
 @pytest.fixture

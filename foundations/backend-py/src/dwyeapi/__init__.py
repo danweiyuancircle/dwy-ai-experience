@@ -34,4 +34,4 @@ __all__ = [
     "is_prod",
     "logger",
 ]
-__version__ = "0.19.3"
+__version__ = "0.19.4"

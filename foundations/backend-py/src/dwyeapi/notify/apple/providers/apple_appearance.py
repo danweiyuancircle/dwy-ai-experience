@@ -2,7 +2,7 @@
 
 from dwyeapi.notify import NotificationAppearance
 
-from .._assets import ASSET_BASE_URL
+from .._assets import ASSET_BASE_URL, STATUS_ASSET_BASE_URL
 from ..appearance import app_appearance
 from .apple_models import VerifiedAppleNotification
 
@@ -22,6 +22,18 @@ BUYOUT_APPEARANCE = NotificationAppearance(username="买断购买", avatar_url=f
 REFUND_APPEARANCE = NotificationAppearance(
     username="退款通知", avatar_url=f"{ASSET_BASE_URL}/refund.png",
 )
+_REFUNDS = {
+    "REFUND": REFUND_APPEARANCE,
+    "CONSUMPTION_REQUEST": NotificationAppearance(
+        username="退款申请", avatar_url=f"{STATUS_ASSET_BASE_URL}/refund-request.png",
+    ),
+    "REFUND_DECLINED": NotificationAppearance(
+        username="退款被拒", avatar_url=f"{STATUS_ASSET_BASE_URL}/refund-declined.png",
+    ),
+    "REFUND_REVERSED": NotificationAppearance(
+        username="退款撤销", avatar_url=f"{STATUS_ASSET_BASE_URL}/refund-reversed.png",
+    ),
+}
 ACTIVITY_APPEARANCE = NotificationAppearance(username="内购动态", avatar_url=f"{ASSET_BASE_URL}/general.png")
 
 
@@ -36,8 +48,8 @@ def apple_notification_appearance(
 def _event_appearance(notice: VerifiedAppleNotification) -> NotificationAppearance:
     if notice.environment != "Production":
         return ACTIVITY_APPEARANCE
-    if notice.notification_type == "REFUND":
-        return REFUND_APPEARANCE
+    if notice.notification_type in _REFUNDS:
+        return _REFUNDS[notice.notification_type]
     tx = notice.transaction_details
     if (tx is None or tx.ownership_type != "PURCHASED" or tx.price_milliunits is None
             or tx.price_milliunits == 0 or tx.currency is None or tx.transaction_id is None
