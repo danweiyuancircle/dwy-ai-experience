@@ -8,8 +8,15 @@
 | subscription | repeat-2 | 首次订阅、重新订阅、立即升级 | `#0f766e` | ![订阅](subscription.png) |
 | renewal | refresh-cw | 自动续订成功、扣款恢复后续订成功 | `#0f766e` | ![续订](renewal.png) |
 | refund | undo-2 | 已确认退款 | `#b91c1c` | ![退款](refund.png) |
+| refund-request | clock-3 | 用户申请退款 | `#b45309` | ![用户申请退款](refund-request.png) |
+| refund-declined | shield-check | Apple 拒绝退款 | `#15803d` | ![Apple 拒绝退款](refund-declined.png) |
+| refund-reversed | redo-2 | Apple 撤销退款 | `#0e7490` | ![Apple 撤销退款](refund-reversed.png) |
 | alert | triangle-alert | 监控告警、退款待人工核对 | `#b45309` | ![告警](alert.png) |
 | review | clipboard-check | 应用审核、版本状态 | `#2563eb` | ![审核](review.png) |
+| review-pending | clipboard-list | 应用审核中 | `#2563eb` | ![应用审核中](review-pending.png) |
+| review-approved | clipboard-check | 应用审核通过 | `#15803d` | ![应用审核通过](review-approved.png) |
+| review-rejected | clipboard-x | 应用审核被拒 | `#b91c1c` | ![应用审核被拒](review-rejected.png) |
+| review-metadata-rejected | file-warning | 应用元数据被拒 | `#b45309` | ![应用元数据被拒](review-metadata-rejected.png) |
 | report | 柱状图 | 通用报表、评分日报 | `#7c3aed` | ![报表](report.png) |
 | report-daily | calendar-1 | Apple 经营日报 | `#0369a1` | ![经营日报](report-daily.png) |
 | report-weekly | calendar-range | Apple 经营周报 | `#0f766e` | ![经营周报](report-weekly.png) |
