@@ -1,5 +1,11 @@
 # @dwydev/eui
 
+## 5.1.0 - 2026-12-23
+
+- 新增独立入口 `@dwydev/eui/ai`，覆盖 shadcn-vue AI Elements 的 21 种组合及附件、纯文本代码块，复用现有主题。Playground 新增 23 个独立示例与综合对话，并补齐开发环境的源码别名。
+- Playground 统一主题样式、基础组件、AI 组件与业务基础组件导航，提供主题预览和业务概览。系统演示在新标签页打开。
+- Skill 同步检查：已更新 `tools/dwy-cli/templates/ai-tools/skills/Vue/dwy-vue-appkit/references/eui/v5.md`，补充 AI 子入口、版本要求、主题和宿主职责，同步版本索引与 Skill 入口。
+
 ## 5.0.2 - 2026-12-22
 
 - 移除 `src/blue/` 历史目录层级，将默认主题归位至 `src/theme/{theme,defaults}.css`，并将基础与业务源码分别整理到 `src/{core,ui,forms,management,shell}` 及 `src/{admin/blocks,auth/account-ui,payment/ui}`；同步更新 `@dwydev/eui/theme` 导出目标与 `@source` 扫描路径。

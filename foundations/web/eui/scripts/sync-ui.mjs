@@ -84,12 +84,19 @@ async function collect(name) {
   for (const file of item.files) {
     const path = file.path.slice(prefix.length)
     if (!file.path.startsWith(prefix) || !/^(components\/)?[\w-]+\.(vue|ts)$/.test(path)) throw Error(file.path)
+    // 只同步官方纯文本展示能力，启用语法高亮时再引入 Shiki 和对应导出。
+    if (name === 'code-block' && ['CodeBlockToken.vue', 'highlighter.ts', 'useHighlightedCode.ts'].includes(path)) continue
     files.add(path)
     const target = resolve(dir, path)
     let source = block ? file.content : file.content
       .replaceAll('@/registry/new-york-v4/ui/', '../')
       .replaceAll('"cn"', '"../../utils/cn"')
       .replaceAll('"@lucide/vue"', '"lucide-vue-next"')
+    // 当前 Vue 声明要求向默认插槽显式传入作用域。
+    if (name === 'code-block') source = source.replaceAll('slots.default?.()', 'slots.default?.({})')
+    if (name === 'code-block' && path === 'index.ts') {
+      source = source.replace(/^export .* from "\.\/(?:CodeBlockToken\.vue|highlighter|useHighlightedCode)"\n/gm, '')
+    }
     // Vue 声明生成器会把与文件同名的 Reka 组件识别为递归组件。
     const symbol = path.replace(/\.vue$/, '')
     if (!block && ['AccordionItem', 'DropdownMenuSub', 'ToggleGroupItem', 'Toggle'].includes(symbol)) {

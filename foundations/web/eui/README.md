@@ -6,9 +6,38 @@
 
 根入口导出和组件用法有破坏性变化。ECard 的标题改用 ECardHeader 和 ECardTitle 插槽组合。ECodeBlock、ETrace、EAttachment、EQuestionnaire、EFileTree、ETransition 等不再从根入口导出，依赖这些组件的项目请先完成替换再升级。
 
+## AI 组件
+
+从 `@dwydev/eui/ai` 按需导入，应用继续加载 `@dwydev/eui/theme`。按 [shadcn-vue AI Elements](https://www.shadcn-vue.com/docs/ai-elements) 的 21 种模式组合官方基础组件，另提供附件与代码块。模型请求、取消、授权、文件操作和持久化由宿主负责。传给组件的工具数据和日志须先脱敏。
+
+Playground 目录为 `#/play/ai/catalog`，单项使用 `#/play/ai/组件名`，如 `#/play/ai/EAIPlan`。独立示例见 `foundations/web/eui/playground/ai/`。综合对话保留在 `#/play/ai`，见 `foundations/web/eui/playground/EBizAI.vue`。
+
+| 组件 | 调用约定 |
+| --- | --- |
+| EAIConversation | 设置容器高度，默认插槽放消息。默认自动跟随，传入 `:auto-scroll="false"` 可关闭。 |
+| EAIMessage | `role` 取 `user` 或 `assistant`，默认插槽放正文，`actions` 放操作。也可独立使用。 |
+| EAIPromptInput | 使用字符串 `v-model`。Enter 或发送按钮触发 `submit(text)`，保留原文，忽略纯空白。Shift+Enter 换行。宿主负责清空草稿、请求和取消。传入 `streaming` 时按钮触发 `stop`，`disabled` 禁用输入和主按钮。通过 `attachments` 和 `tools` 插槽放置附件和工具。 |
+| EAIAttachment | 传入 `name`，可传 `state` 和 `media` 插槽。监听 `remove` 时显示移除按钮，文件操作由宿主处理。 |
+| EAICodeBlock | 传入纯文本 `code`，可选 `title`、`wrap`、`lineNumbers`，复制原文。未引入 Shiki 高亮。 |
+| EAIModelSelector | `models` 和可选的 `efforts` 为 label/value 列表。用 `v-model` 和 `v-model:effort` 绑定选择。 |
+| EAISuggestion | 传入 `prompt`，点击触发 `select(prompt)`。 |
+| EAISources、EAIInlineCitation | 分别接收 `sources` 列表或单个 `source`，包含 title、url 和可选 description。只链接 HTTP(S) 地址。 |
+| EAIContext | 传入已用和上限 token 数 `used`、`limit`。 |
+| EAIConfirmation | 用 `title` 和插槽描述操作，`decide(boolean)` 仅表示用户选择。 |
+| EAIReasoning | 默认插槽放公开摘要，`streaming` 控制生成状态，`v-model:open` 控制展开。 |
+| EAIChainOfThought、EAIPlan、EAIQueue | `steps` 为 EAIProgressStep 数组，含 title、status 和可选 detail。除队列外均需 title。 |
+| EAITask、EAISubagent | 传入 `title`、`steps` 和整体 `status`。步骤与整体状态取 pending、running、done 或 error。 |
+| EAITool | 传入 `name`、`input`、可选 `output` 和 `status`（running、done、error 或 denied）。 |
+| EAICheckpoint | `label` 标记位置，监听 `restore` 决定后续操作。 |
+| EAIFileTree | `nodes` 为 EAIFileNode 数组，路径唯一。传入 `selected`，监听 `select(path)`。 |
+| EAITerminal | `command` 和 `output` 仅供展示，运行结束后提供 `exitCode`。 |
+| EAIStackTrace、EAITestResults | 前者传 `error` 和 `frames` 字符串数组，后者传 `suites`（EAITestSuite 数组）。 |
+
+维护时在 `foundations/web/eui` 运行 `pnpm sync:ui message-scroller bubble input-group attachment trace marker hover-card item code-block` 对比上游，审核后加 `--write` 同步。同步脚本仅提取代码块的纯文本展示部分。更新后运行 `pnpm exec vitest run tests/ai*.test.ts` 和 `node --test playground/catalog.test.mjs`，并检查示例，公开接口变化需记录迁移方式。
+
 ## Blue 独立预览入口
 
-第二版 Playground 位于 `foundations/web/eui/playground`，与第一版 `foundations/web/playground` 分开。在 `foundations/web/eui` 运行 `pnpm dev:playground`，使用 `pnpm build:playground` 生成独立站点。目录支持中文和组件名搜索，技术组件、业务组件和 Cloud 系统示例共用 Blue 主题。系统示例可通过顶部返回目录。业务组件仅演示本地数据，认证示例不连接服务，勿输入真实凭据。
+第二版 Playground 位于 `foundations/web/eui/playground`，与第一版 `foundations/web/playground` 分开。在 `foundations/web/eui` 运行 `pnpm dev:playground`，使用 `pnpm build:playground` 生成独立站点。目录按主题样式设计、基础组件、AI 组件、业务基础组件分组，支持中文和组件名搜索。打开 `#/play/theme` 查看配色，`#/play/typography` 查看排版，`#/play/spacing` 查看间距与圆角。组合示例归入基础组件。通过顶部「系统演示」或搜索结果在新标签页打开管理后台、用户控制台和产品官网。业务组件概览 `#/play/business/catalog` 提供用途说明、分项示例和「打开管理后台」入口。业务组件仅演示本地数据，认证示例不连接服务，勿输入真实凭据。
 
 应用从 `@dwydev/eui` 按需导入组件，在全局 CSS 中导入 `@dwydev/eui/theme`。亮色默认蓝色，根节点可加 `dark` 或 `theme-green` 等预设，也可以在导入之后覆盖 CSS 变量。
 

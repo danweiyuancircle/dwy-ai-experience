@@ -1,0 +1,6 @@
+export { default as EAIModelSelector } from './EAIModelSelector.vue'
+export { default as EAISources } from './EAISources.vue'
+export { default as EAIInlineCitation } from './EAIInlineCitation.vue'
+export { default as EAIContext } from './EAIContext.vue'
+export { default as EAIConfirmation } from './EAIConfirmation.vue'
+export { default as EAISuggestion } from './EAISuggestion.vue'

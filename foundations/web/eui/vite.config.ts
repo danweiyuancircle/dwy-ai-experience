@@ -20,6 +20,7 @@ export default defineConfig({
   build: {
     lib: {
       entry: {
+        'ai/index': resolve(__dirname, 'src/ai/index.ts'),
         'kit/index': resolve(__dirname, 'src/kit/index.ts'),
         'admin/index': resolve(__dirname, 'src/admin/index.ts'),
         'admin/config/index': resolve(__dirname, 'src/admin/config/index.ts'),

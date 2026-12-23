@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs'
 import { createSSRApp, effectScope, h } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 import { EConfigProvider, EButton, EToggle } from '@dwydev/eui'
+import * as ai from '@dwydev/eui/ai'
 import { EConfigCenterPage } from '@dwydev/eui/management'
 import { EAdminPageHeader } from '@dwydev/eui/shell'
 import { EAccountLogin } from '@dwydev/eui/auth/account'
@@ -45,4 +46,6 @@ assert.ok(html.includes('Consumer row'))
 assert.ok(html.includes('artifact-record'))
 assert.ok(html.includes('&lt;artifact&gt;'))
 assert.ok(html.includes('已选择 1 项'))
+assert.equal(Object.keys(ai).length, 23)
+assert.match(await renderToString(h(ai.EAIMessage, { role: 'assistant' }, () => 'AI 回复')), /AI 回复/)
 console.log('fresh EUI tgz: root/subpaths + lifecycle + real EUI SSR passed')

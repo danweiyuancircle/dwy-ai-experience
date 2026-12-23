@@ -2,8 +2,8 @@
 @import "tw-animate-css";
 @import "vue-sonner/style.css";
 @import "./defaults.css";
-@source "../../dist/{core,ui,forms,management,shell,admin/blocks,auth,payment/ui}/**/*.js";
-@source "../{core,ui,forms,management,shell,admin/blocks,auth,payment/ui}/**/*.{vue,ts}";
+@source "../../dist/{core,ui,ai,forms,management,shell,admin/blocks,auth,payment/ui}/**/*.js";
+@source "../{core,ui,ai,forms,management,shell,admin/blocks,auth,payment/ui}/**/*.{vue,ts}";
 
 @custom-variant dark (&:is(.dark *));
 

@@ -23,6 +23,8 @@ EUI 4.0.0 是统一发包的起点。先按[版本索引](references/version-res
 
 ## EUI 5.x Blue 后台页面
 
+AI 对话、引用、工具调用和任务进度在 5.1.0 起从 `@dwydev/eui/ai` 按需导入，见 [AI 组件接入](references/eui/v5.md#ai-组件)。5.0.x 尚无该子入口。
+
 按 [Blue 后台交互规范](references/eui/eui-blue-admin.md) 选择查询、增删改查、速览、指标卡和图表组合。优先复用 ERecordActions 的常用操作插槽与次要菜单；新增和编辑共用 EFormDialog 与 EForm，危险动作使用 confirmThen。不要在每个列表重复编写菜单和确认流程。
 
 先检查实际安装包的公开导出，再查看 `foundations/web/eui/playground` 对应场景。5.x 使用默认根入口和主题，按需加载业务模块。不要通过重装运行时依赖更新 shadcn-vue 源码。由基础库同步上游并验证发布，应用升级 EUI 后重新构建。配色与暗色类放在文档根节点，覆盖传送到 body 的浮层。
