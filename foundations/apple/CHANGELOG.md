@@ -27,13 +27,13 @@ Apple App Kit（统一公开仓库中的 Apple 产品）版本记录。
 
 ---
 
-## 3.0.0 - 2026-12-23
+## 2.0.1 - 2026-12-23
 
 macOS 页内操作栏可使用原生无边框次要按钮。普通内容按钮圆角跟随主题，Playground 新增操作栏场景和图文操作示例。同步双端工程分层文档和检查。
 
 ### 兼容性
 
-- 源码破坏性变更。macOS 的 `EControlPlacement` 新增 `.contentToolbar`，穷举该枚举的 switch 必须补齐此分支。
+- 本次按维护者指定的补丁版本发布。macOS 的 `EControlPlacement` 新增 `.contentToolbar`，穷举该枚举的 switch 必须补齐此分支，否则无法编译。
 - 在页内常驻操作组设置 `.eControlPlacement(.contentToolbar)`，窗口工具栏保留 `.toolbar`，浮动操作保留 `.floating`。
 - 常规内容按钮使用主题 fieldRadius，后台业务状态仍由宿主提供。主操作跟随 accent，危险操作沿用 danger。
 - iOS 接口、公开产品、初始化、权限、配置、最低系统和工具链均不变。没有页内操作栏需求的应用可继续使用 2.0.0。

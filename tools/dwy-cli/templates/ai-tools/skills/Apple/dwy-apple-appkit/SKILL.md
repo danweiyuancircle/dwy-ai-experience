@@ -12,7 +12,7 @@ description: 接入、开发、排查、升级或评审 AppleAppKit 时使用，
 - **0.45.0** 的共享入口为 `ESharedCore`，iOS 使用 `EIOSUI` / `EIOSCore`，macOS 使用 `EMacUI` / `EMacCore`，设计模块为 `EDesignCore`。更早版本按对应标签核实，0.18.x 及更早的设计产品为 `DesignKitIOS`、`DesignKitMac`。
 - **1.0.0** 改用 `ESharedKit`、`EIosKit`、`EMacKit`。同步修改依赖、导入、权限类型与测试，不留旧入口。见 `foundations/apple/Docs/MIGRATION.md`。下文的 0.x 版本号标明能力引入或变化时间，不代表当时使用 1.0.0 模块名。
 - **2.0.0** 将 iOS 单项权限产品合并为 `EIOSPermission`，定位改用 `EPermissions.location`。删除 `ESocialSignInGoogle` 依赖与导入，改用本端 Kit 的 Google 登录入口。`ESharedKit` 会引入 GoogleSignIn SDK。源码根目录改为 `foundations/apple/packages/`。从 0.45.0 直升时也要应用 1.0.0 的映射。
-- **3.0.0** macOS 的 `EControlPlacement` 新增 `.contentToolbar`。穷举场景的 switch 需补齐此分支。页内常驻操作组使用新场景，窗口工具栏保留 `.toolbar`。
+- **2.0.1** macOS 的 `EControlPlacement` 新增 `.contentToolbar`。穷举场景的 switch 需补齐此分支。页内常驻操作组使用新场景，窗口工具栏保留 `.toolbar`。
 - 新项目按 `dwy-apple-architecture` 建立共享业务核心和所需平台目标，按 `dwy-ios`、`dwy-macos` 完成平台装配。追加平台时使用独立 Bundle ID，保留原端与核心包，不覆盖已有目录、不自动升级依赖。只有采用对应本地化能力的目标才用 `ELocalizationManager` 和 `AppLanguage`。
 
 涉及内购或订阅，先提醒用户在 App Store Connect 创建对应商品并核对 ID。所有环境只用后台商品，缺失时报告缺项并停用对应购买，禁止模拟商品、写死价格或调试解锁。详见 [商品与权益](references/ui.md)。
@@ -117,7 +117,7 @@ macOS 0.45.0 起用 `EBusinessAboutSettings` 自动显示宿主图标、名称�
 
 锁定版本已提供系统入口时，文案和图片用 `ETextContent`、`EImage`，布局、导航、列表和标签页使用对应 `E` 容器，工具栏和原生 sheet 的承载可通过 `.eToolbar`、`.eSheet` 接入；需要统一 sheet 内容时用 `ESheet`。macOS 有语义样式的文本继续使用 `EText`。
 
-### 产品结构（3.0.0）
+### 产品结构（2.0.1）
 
 应用链接 `EIosKit` 或 `EMacKit`，平台 Kit 再导出 `ESharedKit`。iOS 权限与同步按需另行链接。
 

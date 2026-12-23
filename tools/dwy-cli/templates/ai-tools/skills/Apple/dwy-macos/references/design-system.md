@@ -1,6 +1,6 @@
 # Mac 设计规范与组件复用
 
-- AppleAppKit 3.0.0 起，页内常驻操作组使用 `.eControlPlacement(.contentToolbar)`，次要按钮无边框，沿用主题正文色。窗口工具栏仍用 `.toolbar`。穷举 `EControlPlacement` 的代码补齐新分支。
+- AppleAppKit 2.0.1 起，页内常驻操作组使用 `.eControlPlacement(.contentToolbar)`，次要按钮无边框，沿用主题正文色。窗口工具栏仍用 `.toolbar`。穷举 `EControlPlacement` 的代码补齐新分支。
 
 - 状态文字与图标从主题取色，普通、成功、警告、危险状态使用统一语义。设置行按组呈现，无图标时不占位。字号和密度独立。
 
