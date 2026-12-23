@@ -149,8 +149,16 @@ public struct EButton<Label: View>: View {
             .help(title)
         } else {
             Button(role: role) { action.perform(with: task) } label: {
-                buttonLabel(busy: busy).font(theme.typography.body)
+                if placement == .contentToolbar && emphasis == .secondary {
+                    buttonLabel(busy: busy)
+                        .padding(.horizontal, theme.spacing.controlGroup)
+                        .frame(minHeight: theme.fieldHeight)
+                        .contentShape(Rectangle())
+                } else {
+                    buttonLabel(busy: busy)
+                }
             }
+            .font(theme.typography.body)
             .modifier(EButtonChrome(emphasis: emphasis))
         }
     }
@@ -180,6 +188,7 @@ public struct EButton<Label: View>: View {
 
     private var tint: Color? {
         if role == .destructive { return theme.colors.danger }
+        if placement == .contentToolbar && emphasis == .secondary { return theme.colors.text }
         // 只有主操作染品牌色。普通按钮保持系统灰，浮动次要玻璃也不染色。
         return emphasis == .primary && placement != .floating ? theme.accent : nil
     }
@@ -234,6 +243,7 @@ public struct ESheetCloseButton: View {
 }
 
 struct EButtonChrome: ViewModifier {
+    @Environment(\.controlSize) private var controlSize
     @Environment(\.eControlPlacement) private var placement
     @Environment(\.eControlTheme) private var theme
     let emphasis: EButtonEmphasis
@@ -241,8 +251,10 @@ struct EButtonChrome: ViewModifier {
 
     @ViewBuilder
     func body(content: Content) -> some View {
-        if placement == .content, let size = theme.actionControlSize {
-            styled(content).controlSize(size)
+        if placement == .content {
+            styled(content)
+                .buttonBorderShape(.roundedRectangle(radius: theme.fieldRadius))
+                .controlSize(theme.actionControlSize ?? controlSize)
         } else {
             styled(content)
         }
@@ -250,6 +262,7 @@ struct EButtonChrome: ViewModifier {
 
     @ViewBuilder private func styled(_ content: Content) -> some View {
         switch (placement, emphasis) {
+        case (.contentToolbar, .secondary): content.buttonStyle(.borderless)
         case (_, .secondary) where iconOnly && placement != .floating:
             content.buttonStyle(.plain)
         case (.floating, .primary): content.buttonStyle(.glassProminent)

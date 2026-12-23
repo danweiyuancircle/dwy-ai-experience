@@ -258,8 +258,12 @@ public struct EControlTheme: Sendable {
     }
 }
 
-/// 只有浮动操作使用玻璃。工具栏与内容区沿用系统默认外观，不额外画底。
-public enum EControlPlacement: Sendable { case content, floating, toolbar }
+/// 操作所在的区域。只有悬浮在内容上的操作使用玻璃。
+public enum EControlPlacement: Sendable {
+    case content, floating, toolbar
+    /// 页内常驻操作栏，次要按钮无边框。窗口工具栏仍使用 toolbar。
+    case contentToolbar
+}
 
 extension EnvironmentValues {
     @Entry public var eControlTheme = EControlTheme.standard

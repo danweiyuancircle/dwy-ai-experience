@@ -27,6 +27,21 @@ Apple App Kit（统一公开仓库中的 Apple 产品）版本记录。
 
 ---
 
+## 3.0.0 - 2026-12-23
+
+macOS 页内操作栏可使用原生无边框次要按钮。普通内容按钮圆角跟随主题，Playground 新增操作栏场景和图文操作示例。同步双端工程分层文档和检查。
+
+### 兼容性
+
+- 源码破坏性变更。macOS 的 `EControlPlacement` 新增 `.contentToolbar`，穷举该枚举的 switch 必须补齐此分支。
+- 在页内常驻操作组设置 `.eControlPlacement(.contentToolbar)`，窗口工具栏保留 `.toolbar`，浮动操作保留 `.floating`。
+- 常规内容按钮使用主题 fieldRadius，后台业务状态仍由宿主提供。主操作跟随 accent，危险操作沿用 danger。
+- iOS 接口、公开产品、初始化、权限、配置、最低系统和工具链均不变。没有页内操作栏需求的应用可继续使用 2.0.0。
+
+Skill 同步检查：已更新 `tools/dwy-cli/templates/ai-tools/skills/Apple/dwy-apple-appkit/SKILL.md`、`tools/dwy-cli/templates/ai-tools/skills/Apple/dwy-apple-appkit/references/ui.md` 和 `tools/dwy-cli/templates/ai-tools/skills/Apple/dwy-macos/references/design-system.md`，说明场景选择与迁移。
+Skill 同步检查：已更新 `tools/dwy-cli/templates/ai-tools/skills/Apple/dwy-apple-architecture/SKILL.md`、`tools/dwy-cli/templates/ai-tools/skills/Apple/dwy-ios/SKILL.md` 和 `tools/dwy-cli/templates/ai-tools/skills/Apple/dwy-macos/SKILL.md`，同步平台分层约定。
+Skill 同步检查：dwy-swift 无需更新，Swift 语言、工具链和通用调用约定不变，枚举迁移由 macOS 接入指南覆盖。
+
 ## 2.0.0 - 2026-12-23
 
 iOS 统一权限入口，Google 登录并入平台 Kit。macOS 窗口工具栏的数字角标最小尺寸由 15 × 15 pt 调整为 16 × 16 pt，按钮、图标、间距与窗口工具栏样式不变。原生设置窗口可以省略 `onClose`，由系统关闭。

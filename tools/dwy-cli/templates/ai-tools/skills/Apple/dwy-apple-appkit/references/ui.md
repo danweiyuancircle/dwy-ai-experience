@@ -23,6 +23,8 @@
 
 ## macOS 窗口工具栏
 
+页内常驻操作栏先检查锁定版本的 `EControlPlacement` 是否包含 `.contentToolbar`。支持时在 `EActionGroup` 设置 `.eControlPlacement(.contentToolbar)`，次要按钮使用系统无边框样式，主按钮继承主题强调色，危险操作传 `role: .destructive`。升级时为穷举该枚举的代码补齐新分支。窗口工具栏保留 `.toolbar`。
+
 2.0.0 起，`eToolbarBadge(_:)` 最小宽高为 16 pt，多位数按内容扩宽。按钮尺寸和系统工具栏高度沿用原有规则，宿主无需添加尺寸覆盖。
 
 先核对消费项目锁定版本是否包含 `eWindowToolbarActions`。单图标用 `EToolbarIconItem`。文字和图标需要共享系统玻璃时，在撑满窗口的根视图用 `eWindowToolbarActions(compactBelow:moreTitle:primary:leading:trailing:)`。主操作与弹层锚点放 primary，前后放带标题的原生 Button，窄窗自动收进更多。阈值按宿主布局和本地化确定。主操作的 Label 用 `eToolbarBadge(_:)`，不要给组内按钮叠加玻璃、负偏移角标或重复绘制外框。示例见 `foundations/apple/packages/macOS/eplayground/EPlatformHostPreview.swift`。验证宽窄往返、隐藏操作、零和多位数角标及菜单动作。

@@ -19,6 +19,7 @@ Package: 0.11.0
 Trigger an explicit action with native primary, secondary, plain, destructive, busy and disabled semantics.
 
 ## Capabilities
+- Content toolbar — apply `.eControlPlacement(.contentToolbar)` to an inline action group for borderless secondary buttons. Try adding, refreshing and toggling the star. Change the preview accent to compare primary and destructive actions.
 - Label — pass a title for text, add systemImage for an icon and text, or set iconOnly to true to show only the icon. The title remains the accessibility name and tooltip.
 - Emphasis — text and labeled buttons default to secondary and follow the system style. Use primary for the main action. Standard icon-only buttons in content and sheet headers use the system plain style for hover feedback. The star is an independent native Toggle.
 - Role — ButtonRole.destructive switches the tint to the danger color.
@@ -45,6 +46,7 @@ Package: 0.11.0
 触发明确操作，保留原生主次、危险、忙碌和禁用语义。
 
 ## 能力
+- 内容操作栏 — 给页内操作组设置 `.eControlPlacement(.contentToolbar)`，次要按钮无边框。试用添加、刷新和收藏，观察计数、忙碌和开关状态。切换预览强调色可对照主操作与危险操作。
 - 标签 — 只传标题显示文字，传 systemImage 显示图文，增加 iconOnly: true 仅显示图标。标题保留为辅助功能名称和悬停提示。
 - 强调度 — 文字和图文按钮默认使用 secondary，跟随系统样式。主操作用 primary。内容区和弹窗标题栏的普通纯图标按钮默认透明，悬停反馈交给系统。星标使用独立的原生 Toggle。
 - 角色 — ButtonRole.destructive 将着色切换为危险色。
@@ -80,10 +82,10 @@ struct ButtonExample: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            EButton(resource("Primary action"), emphasis: .primary, isBusy: isBusy) { count += 1 }
+            EButton(resource("Primary action"), systemImage: "checkmark", emphasis: .primary, isBusy: isBusy) { count += 1 }
                 .accessibilityIdentifier("playground.designkit.mac.button.primary")
-            EButton(resource("Secondary action"), emphasis: .secondary) { count += 1 }
-            EButton(resource("Destructive action"), role: .destructive) { count += 1 }
+            EButton(resource("Secondary action"), systemImage: "folder") { count += 1 }
+            EButton(resource("Destructive action"), systemImage: "trash", role: .destructive) { count += 1 }
             EButton(resource("Disabled action"), action: {}).disabled(true)
             EActionGroup {
                 EButton(resource("Add item"), systemImage: "plus", iconOnly: true, isBusy: isBusy) { count += 1 }
@@ -93,19 +95,25 @@ struct ButtonExample: View {
                 }
                 EButton(resource("Add item"), systemImage: "plus") { count += 1 }
             }
-            Toggle(isOn: $isFavorite) {
-                Label { Text(resource("Favorite")) } icon: { Image(systemName: "star") }
+            Text(resource("Content toolbar")).font(.headline)
+            EActionGroup {
+                EButton(resource("Add item"), systemImage: "plus", isBusy: isBusy) { count += 1 }
+                    .accessibilityIdentifier("playground.designkit.mac.button.toolbar.add")
+                // 异步动作：按钮自己转圈、忽略连点，结束后恢复。把自己的刷新方法放在闭包里。
+                EButton(resource("Refresh"), systemImage: "arrow.clockwise", isBusy: isBusy) {
+                    try? await Task.sleep(for: .seconds(1))
+                    refreshes += 1
+                }
+                .accessibilityIdentifier("playground.designkit.mac.button.refresh")
+                Toggle(isOn: $isFavorite) {
+                    Label { Text(resource("Favorite")) } icon: { Image(systemName: "star") }
+                }
+                .toggleStyle(.button)
+                .labelStyle(.iconOnly)
+                .help(Text(resource("Favorite")))
+                .accessibilityIdentifier("playground.designkit.mac.button.favorite")
             }
-            .toggleStyle(.button)
-            .labelStyle(.iconOnly)
-            .help(Text(resource("Favorite")))
-            .accessibilityIdentifier("playground.designkit.mac.button.favorite")
-            // 异步动作：按钮自己转圈、忽略连点，结束后恢复。把自己的刷新方法放在闭包里。
-            EButton(resource("Refresh"), systemImage: "arrow.clockwise", isBusy: isBusy) {
-                try? await Task.sleep(for: .seconds(1))
-                refreshes += 1
-            }
-            .accessibilityIdentifier("playground.designkit.mac.button.refresh")
+            .eControlPlacement(.contentToolbar)
             Text("Refresh count: \(refreshes)", bundle: bundle)
                 .accessibilityIdentifier("playground.designkit.mac.button.refreshResult")
             Text("Action count: \(count)", bundle: bundle).accessibilityIdentifier("playground.designkit.mac.button.result")

@@ -20,6 +20,7 @@ struct EPreviewOptions: Equatable {
         case 1: .content
         case 2: .toolbar
         case 3: .floating
+        case 4: .contentToolbar
         default: nil
         }
     }
@@ -68,6 +69,7 @@ struct EPreviewControls: View {
                 Text("Inherit", bundle: .module).tag(0)
                 Text("Content", bundle: .module).tag(1)
                 Text("Toolbar", bundle: .module).tag(2)
+                Text("Content toolbar", bundle: .module).tag(4)
                 Text("Floating", bundle: .module).tag(3)
             }.accessibilityIdentifier("playground.preview.placement")
             EButton(resource("Use host settings")) { options = EPreviewOptions() }

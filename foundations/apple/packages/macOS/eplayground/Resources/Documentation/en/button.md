@@ -9,6 +9,7 @@ Package: 0.11.0
 Trigger an explicit action with native primary, secondary, plain, destructive, busy and disabled semantics.
 
 ## Capabilities
+- Content toolbar — apply `.eControlPlacement(.contentToolbar)` to an inline action group for borderless secondary buttons. Try adding, refreshing and toggling the star. Change the preview accent to compare primary and destructive actions.
 - Label — pass a title for text, add systemImage for an icon and text, or set iconOnly to true to show only the icon. The title remains the accessibility name and tooltip.
 - Emphasis — text and labeled buttons default to secondary and follow the system style. Use primary for the main action. Standard icon-only buttons in content and sheet headers use the system plain style for hover feedback. The star is an independent native Toggle.
 - Role — ButtonRole.destructive switches the tint to the danger color.

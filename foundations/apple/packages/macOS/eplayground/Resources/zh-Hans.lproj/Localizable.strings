@@ -31,6 +31,7 @@
 "Content" = "内容";
 "Content card" = "内容卡片";
 "Content state" = "内容状态";
+"Content toolbar" = "内容操作栏";
 "Copied" = "已复制";
 "Copy Markdown" = "复制使用说明 Markdown";
 "Copy Swift example" = "复制 Swift 示例";

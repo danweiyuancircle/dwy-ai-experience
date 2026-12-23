@@ -147,6 +147,20 @@ final class MacControlHostTests: XCTestCase {
                              standardSurfaces[2].minX - standardSurfaces[1].maxX)
     }
 
+    func testContentToolbarPreservesLabelSizeAcrossStates() {
+        let theme = EControlTheme.standard
+        let button = EButton("Screenshot", systemImage: "camera") {}
+            .eControlPlacement(.contentToolbar)
+        let idle = measure(button, width: nil)
+        XCTAssertGreaterThanOrEqual(idle.height, theme.fieldHeight)
+        XCTAssertGreaterThan(idle.width, measure(Text("Screenshot").font(theme.typography.body), width: nil).width)
+        XCTAssertEqual(idle, measure(button.eActionSelected(true), width: nil))
+        XCTAssertEqual(idle, measure(button.disabled(true), width: nil))
+        var tall = theme
+        tall.fieldHeight = 44
+        XCTAssertGreaterThanOrEqual(measure(button.eControlTheme(tall), width: nil).height, tall.fieldHeight)
+    }
+
     func testDefaultTextButtonMatchesNativeButtonSize() {
         let title = LocalizedStringResource("Refresh")
         let native = Button {} label: { Text(title).font(EControlTheme.standard.typography.body) }

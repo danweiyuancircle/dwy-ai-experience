@@ -106,6 +106,12 @@ final class EPlaygroundCatalogTests: XCTestCase {
         }
     }
 
+    func testButtonSampleIncludesContentToolbarAndPersistentToggle() throws {
+        let example = try EPlaygroundCatalog.documentation(for: .button, locale: Locale(identifier: "en"))
+        XCTAssertTrue(example.swift.contains(".eControlPlacement(.contentToolbar)"))
+        XCTAssertTrue(example.swift.contains(".toggleStyle(.button)"))
+    }
+
     func testCopiedCodeMatchesCompiledFixtureExactly() throws {
         let root = repositoryRoot
         for component in EPlaygroundComponent.allCases {
@@ -242,6 +248,8 @@ final class EPlaygroundCatalogTests: XCTestCase {
         XCTAssertTrue(options.scheme == .dark)
         XCTAssertEqual(options.locale?.identifier, "zh-Hans")
         XCTAssertTrue(options.controlPlacement == .floating)
+        options.placement = 4
+        XCTAssertEqual(options.controlPlacement, .contentToolbar)
         options = EPreviewOptions()
         XCTAssertEqual(options.theme(host).accent, .purple)
         XCTAssertNil(options.scheme)

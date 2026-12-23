@@ -35,7 +35,7 @@
 | 键鼠 | hover、press、focus、Tab、Enter/Esc、help、右键、键盘操作菜单；不能用单纯手势代替原生 Button |
 | 窗口 | 可缩放、明暗/活动状态、全屏；独立窗首次点击/焦点/环境注入单独处理 |
 
-内容区、浮动操作、系统工具栏是材质使用场景，不是业务路由。基础组件不能修改 NSWindow 的全局 toolbar 策略或应用快捷键登记。
+内容区、页内操作栏、浮动操作和系统工具栏分别声明材质使用场景。基础组件不能修改 NSWindow 的全局 toolbar 策略或应用快捷键登记。
 
 ### 窗口工具栏的自适应操作组
 
@@ -161,6 +161,7 @@ content.eWindowToolbarActions(compactBelow: 520, moreTitle: Text("更多"), prim
 |---|---|
 | 系统工具栏、导航栏 | 系统负责整组材质。设置等纯图标操作直接用 `EToolbarIconItem(Text("设置"), systemImage: "gearshape") { … }`，传入本地化名称即可。 |
 | 覆盖在内容上的独立操作区 | 在 EActionGroup 上设置 .eControlPlacement(.floating)。子按钮继承场景，主要操作使用品牌强调色，次要操作使用中性玻璃。 |
+| 页内常驻操作栏 | 在 `EActionGroup` 上设置 `.eControlPlacement(.contentToolbar)`。次要按钮使用系统无边框样式，主要操作保留强调色。 |
 | 列表、表单、设备卡片 | 沿用默认 content 场景，使用内容表面和常规控件。 |
 
 每个独立场景在根视图注入一次 eControlTheme。品牌色从主题传给标准控件，危险操作仍使用语义色。系统工具栏内无需自绘圆底、模糊或描边。检查浅色、深色、提高对比度和减少透明度下的图标可读性。

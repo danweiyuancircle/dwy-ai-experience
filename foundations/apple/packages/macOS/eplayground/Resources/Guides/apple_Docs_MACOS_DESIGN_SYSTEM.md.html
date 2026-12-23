@@ -62,7 +62,7 @@
 </tr>
 </tbody>
 </table>
-<p>内容区、浮动操作、系统工具栏是材质使用场景，不是业务路由。基础组件不能修改 NSWindow 的全局 toolbar 策略或应用快捷键登记。</p>
+<p>内容区、页内操作栏、浮动操作和系统工具栏分别声明材质使用场景。基础组件不能修改 NSWindow 的全局 toolbar 策略或应用快捷键登记。</p>
 <h3 id="窗口工具栏的自适应操作组">窗口工具栏的自适应操作组</h3>
 <p>单个图标操作沿用 <code>EToolbarIconItem</code>。若一组文字和图标操作需要共享一层系统玻璃，将 <code>eWindowToolbarActions</code> 放在撑满窗口的内容根视图上。每个窗口独立测量可用宽度，宿主无需监听窗口缩放、复制菜单动作或绘制胶囊。系统负责激活状态、明暗和透明度。不要给子按钮再套玻璃或强制修改标题栏高度。</p>
 <pre><code class="language-swift">content.eWindowToolbarActions(compactBelow: 520, moreTitle: Text(&quot;更多&quot;), primary: {
@@ -239,6 +239,10 @@
 <tr>
 <td>覆盖在内容上的独立操作区</td>
 <td>在 EActionGroup 上设置 .eControlPlacement(.floating)。子按钮继承场景，主要操作使用品牌强调色，次要操作使用中性玻璃。</td>
+</tr>
+<tr>
+<td>页内常驻操作栏</td>
+<td>在 <code>EActionGroup</code> 上设置 <code>.eControlPlacement(.contentToolbar)</code>。次要按钮使用系统无边框样式，主要操作保留强调色。</td>
 </tr>
 <tr>
 <td>列表、表单、设备卡片</td>

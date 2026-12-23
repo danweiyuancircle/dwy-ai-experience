@@ -4,6 +4,10 @@
 
 ## 按钮着色
 
+普通文字和图文按钮沿用系统底色和尺寸，圆角取自主题的 `fieldRadius`。主操作取 `accent`，危险操作取 `colors.danger`。切换强调色不会重定义系统灰或危险色。
+
+页内常驻操作栏在 `EActionGroup` 上设置 `.eControlPlacement(.contentToolbar)`。次要按钮使用系统无边框样式，图文标签的留白也可点击。持续状态由调用方绑定 `Toggle` 或设置 `.eActionSelected(_:)`。窗口工具栏继续使用 `.toolbar`。升级时，穷举 `EControlPlacement` 的代码需补上 `.contentToolbar` 分支。
+
 悬浮在内容上方的一组操作才使用 floating。组内显式 secondary 的 EButton 使用原生中性玻璃，普通操作继续透明，主要操作可用 glassProminent，危险角色保留 danger 语义色。实际主题与材质下须核对图标对比度。适用范围见 [共享组件规格](./COMPONENT_SPECIFICATIONS.md#liquid-glass-的适用范围)。
 
 带取消和确认按钮的对话框，打开上下文帮助文档时优先采用系统帮助按钮，放在底部与操作按钮相对的一侧。需要独立关闭入口时，采用与宿主相称的标准控件，保留可访问名称和 Esc 语义。紧凑布局应分别核对可见外形与点击范围。[Apple HIG · Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons#Help-buttons)
