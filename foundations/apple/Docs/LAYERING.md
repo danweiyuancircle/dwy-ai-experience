@@ -6,8 +6,8 @@
 | --- | --- | --- |
 | ① App 装配层 | 入口、DI、路由、scene/window 生命周期 | `ios/App`、`macos/App` |
 | ② Features 功能层 | 页面、页面状态、业务定制 UI | 本端 `Features`、`BusinessUI`；按需产品共享 UI 包 |
-| ③ BizFoundation 业务基础层 | 共享业务规则与协议、本端业务适配 | `packages/<Product>Core`；按需本端 `Platform` |
-| ④ Foundation 通用基础层 | 跨产品基础能力、通用 UI 与系统适配 | 实际 AppleAppKit products，不建空层锚点 |
+| ③ ProdBiz 业务基础层 | 共享业务规则与协议、本端业务适配 | `packages/<Product>Core`；按需本端 `Platform` |
+| ④ SharedKit 通用基础层 | 跨产品基础能力、通用 UI 与系统适配 | 实际 AppleAppKit products，不建空层锚点 |
 
 ```text
 ① → ② → ③ → ④

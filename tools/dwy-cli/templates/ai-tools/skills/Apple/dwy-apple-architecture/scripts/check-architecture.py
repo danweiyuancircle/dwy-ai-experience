@@ -203,7 +203,7 @@ def check(root):
             for module in dependencies:
                 owner = target_modules.get(module)
                 if is_core and (forbidden(module) or owner in ("ios", "macos")):
-                    report(path, f"{name}（③ BizFoundation）禁止依赖 {module}")
+                    report(path, f"{name}（③ ProdBiz）禁止依赖 {module}")
                 if platform in ("ios", "macos") and owner in ("ios", "macos") and owner != platform:
                     report(path, f"{name} 禁止依赖另一平台 {module}")
             for file, owners in compiled_by_package.items():
@@ -212,7 +212,7 @@ def check(root):
                 for module in imports(file):
                     owner = target_modules.get(module)
                     if is_core and (forbidden(module) or owner in ("ios", "macos")):
-                        report(file, f"{name}（③ BizFoundation）禁止 import {module}")
+                        report(file, f"{name}（③ ProdBiz）禁止 import {module}")
                     if platform == "ios" and (mac_only(module) or owner == "macos"):
                         report(file, f"iOS 禁止 import {module}")
                     if platform == "macos" and (ios_only(module) or owner == "ios"):

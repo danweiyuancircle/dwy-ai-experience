@@ -1,5 +1,5 @@
 ---
-description: Vue 四层分包与依赖方向（App / Features / BizFoundation / Foundation）；pnpm catalog 根锁定第三方版本
+description: Vue 四层分包与依赖方向（App / Features / ProdBiz / SharedKit）；pnpm catalog 根锁定第三方版本
 paths:
   - "**/*.vue"
   - "**/*.ts"
@@ -11,17 +11,17 @@ paths:
 
 适用于采用团队四层架构的 Vue 3 pnpm workspace。通用组件与路由开发见 `dwy-vue`，采用团队技术栈时再查 `dwy-vue-stack`。
 
-单壳项目**不建** PlatformFoundation。
+单壳项目不额外拆平台层。
 
 ---
 
 ## 一、层名（冻结）
 
-层名与允许的依赖见[统一四层规范](architecture-layers.md)。目录 / 包可以叫 `apps/web`、`packages/biz-foundation`，文档可写「本仓包名 X = Foundation」。**禁止**把 `Domain` / `infra` / `core` 当层名。
+层名与允许的依赖见[统一四层规范](architecture-layers.md)。目录 / 包可以叫 `apps/web`、`packages/prod-biz`，文档可写「本仓包名 X = SharedKit」。**禁止**把 `Domain` / `infra` / `core` 当层名。
 
 业务内聚：一个业务域 = `packages/features/` 下的一个包。域内 `api.ts` / `store.ts` / `types.ts` / `route.ts` / `views/` 聚在一起。禁止全局 `views/` `stores/` `api/`。
 
-项目专用、绝不跨项目的页面可放 `apps/web/src/features/`，**依赖边与 `packages/features/*` 相同**：禁止互引，可直接使用 Foundation 的通用组件。
+项目专用、绝不跨项目的页面可放 `apps/web/src/features/`，**依赖边与 `packages/features/*` 相同**：禁止互引，可直接使用 SharedKit 的通用组件。
 
 ---
 
@@ -29,12 +29,12 @@ paths:
 
 | 谁 | 允许依赖 | 禁止 |
 |---|---|---|
-| `apps/web` | `features/*`、`biz-foundation`、`foundation` | 业务计算写在壳里 |
-| `@acme/orders` | `@acme/biz-foundation`、`@acme/foundation`、catalog 第三方 | `@acme/inventory`、`@/` 宿主路径 |
-| `@acme/biz-foundation` | 仅 `@acme/foundation` | `apps/web`、任何 Feature |
-| `@acme/foundation` | catalog 第三方 | 任何业务包、Vue Router 业务路由 |
+| `apps/web` | `features/*`、`prod-biz`、`shared-kit` | 业务计算写在壳里 |
+| `@acme/orders` | `@acme/prod-biz`、`@acme/shared-kit`、catalog 第三方 | `@acme/inventory`、`@/` 宿主路径 |
+| `@acme/prod-biz` | 仅 `@acme/shared-kit` | `apps/web`、任何 Feature |
+| `@acme/shared-kit` | catalog 第三方 | 任何业务包、Vue Router 业务路由 |
 
-**Feature 互引为零。** 跨域只许三种：升到 `biz-foundation`；Feature 导出工厂 / Options，由 `apps/web` 注入回调；壳编排两个页面。
+**Feature 互引为零。** 跨域只许三种：升到 `prod-biz`；Feature 导出工厂 / Options，由 `apps/web` 注入回调；壳编排两个页面。
 
 可复用 Feature **禁止** `import { useXxxStore } from '@/stores/...'`。宿主 store 由 `apps/web` 经 Options 传入。
 
@@ -76,11 +76,11 @@ packages/
         route.ts
         views/
     inventory/
-  biz-foundation/                 # BizFoundation
+  prod-biz/                    # ProdBiz
     src/
       auth/                       # 内容：跨 Feature 鉴权，不是一层
       protocols.ts
-  foundation/                     # Foundation
+  shared-kit/                  # SharedKit
     src/
       http.ts
       format.ts
@@ -95,8 +95,8 @@ pnpm-lock.yaml
 packages:
   - apps/*
   - packages/features/*
-  - packages/biz-foundation
-  - packages/foundation
+  - packages/prod-biz
+  - packages/shared-kit
 ```
 
 ---
@@ -117,8 +117,8 @@ catalog:
   "name": "@acme/orders",
   "dependencies": {
     "vue": "catalog:",
-    "@acme/biz-foundation": "workspace:*",
-    "@acme/foundation": "workspace:*"
+    "@acme/prod-biz": "workspace:*",
+    "@acme/shared-kit": "workspace:*"
   }
 }
 ```

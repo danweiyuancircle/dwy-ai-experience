@@ -16,7 +16,7 @@
 - 工作区开发工具链固定 Flutter 3.50.0 stable / 内置 Dart 3.14.0，具体来源、UI 包与验证范围见 `foundations/flutter/docs/development-baseline.md`。首次封装的全部包从此基线开始：Dart 下限统一为 3.14，依赖 Flutter 的包下限统一为 3.50；不保留旧版兼容入口、适配层或旧下限。不自动升级到下一补丁或浮动 latest/stable。
 - UI 使用 `dwy_design`，由基础库内部封装 `liquid_glass_widgets`。根节点使用 `EApp`，布局使用 Flutter 核心 Widget。
 - 统一移动端基线：iOS 18+，Android 10+（minSdk 29）。targetSdk/compileSdk 分别核实；插件升级不得静默提高最低支持版本。
-- 四层：Assembly、Features、BizFoundation、Foundation；业务包不得依赖 Widget、设计主题和应用路由；Feature 互不引用。
+- 四层：App、Features、ProdBiz、SharedKit；业务包不得依赖 Widget、设计主题和应用路由；Feature 互不引用。
 - iOS 和 Android 共用 E 组件。上游演示仅从 `package:dwy_design/playground.dart` 导入，不由正式入口导出。
 - 沿用上游主题，浅深跟随系统。导航与浮层使用玻璃，长列表使用实色。新组件补充 Playground、测试和用例表。
 - 网络 Dio、日志 logger、偏好 shared_preferences、安全存储 flutter_secure_storage、数据库 Drift/SQLite、相册 photo_manager/image_picker、图片 `dwy_image` 与 `flutter_cache_manager` 是当前用户选定底座；精确版本、传递依赖和原生约束仍须核实。

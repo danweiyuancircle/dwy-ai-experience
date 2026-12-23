@@ -74,7 +74,7 @@ macOS 和 iOS 同组同层级的按钮及菜单触发器共用主题、底色或
 
 当前 macOS 系统符号用 `EImage(systemName:)`，iOS 用 `EIcon(systemName:)`。双端可使用带 `systemImage` 的动作、图文按钮和图标菜单。在 scene 根注入 `EControlTheme`，控件外观及菜单反馈沿用系统。Mac 的内容区尺寸档使用 `actionControlSize`；iOS 展示产品为 `EIOSPlayground`（0.16.0–0.18.x 名为 `DesignKitIOSPlayground`）。
 
-项目内部仍为 App①、Features②、BizFoundation③、Foundation④四层，产品 BusinessUI 属于②，平台业务适配属于③；AppleAppKit 的通用产品对应④。单端、双端的统一目录与生成入口见 `dwy-apple-architecture`，不因增加包而增加层级，也不在消费项目建立空 Foundation 层锚点。
+项目内部仍为 App①、Features②、ProdBiz③、SharedKit④四层，产品 BusinessUI 属于②，平台业务适配属于③；AppleAppKit 的通用产品对应④。单端、双端的统一目录与生成入口见 `dwy-apple-architecture`，不因增加包而增加层级，也不在消费项目建立空 SharedKit 层锚点。
 
 `ESharedKit` 提供权限状态。当前源码 iOS 链接并导入 `EIOSPermission`，macOS 使用 `EMacKit`。通过 `EPermissions` 请求权限，iOS 定位用 `EPermissions.location`，通知和设置跳转也需引入权限产品。接入已发布版本时先查该 tag 的 `foundations/apple/Docs/Permissions.md`。普通互联网、本地网络、所选文件和完整磁盘访问的机制不同，不套用统一授权 Bool；limited、restricted、provisional 和 unknown 必须保留。用途声明、entitlements、签名和业务恢复归宿主；设置跳转成功不代表授权成功。iOS 隐私权限按项链接 `EIOSPermission*`，不把全部权限框架默认引入应用。
 
@@ -124,7 +124,7 @@ macOS 0.45.0 起用 `EBusinessAboutSettings` 自动显示宿主图标、名称�
 
 | 产品 | 内容 | 谁链接 |
 | --- | --- | --- |
-| `ESharedKit` | 基础类型、日志、本地化、缓存、购买（`EPurchaseStore`）、认证核心与 Apple 登录、权限状态、`ESharedFile`、`EActionTask`、`SyncState` | 两端共享的纯逻辑包（如 BizFoundation） |
+| `ESharedKit` | 基础类型、日志、本地化、缓存、购买（`EPurchaseStore`）、认证核心与 Apple 登录、权限状态、`ESharedFile`、`EActionTask`、`SyncState` | 两端共享的纯逻辑包（如 ProdBiz） |
 | `EMacKit` / `EIosKit` | 系统能力、权限说明、本端基础组件与业务组件（Mac 设置/购买/同步展示，iOS 登录流程/主题/语言选择）、权限说明 UI | App 与 Features |
 | `ESync` | GRDB 离线同步（可选） | 需要同步的应用 |
 | `EIOSPermission` | iOS 权限门面 `EPermissions` | 取消按场景链接，核对归档的用途说明与能力配置 |
@@ -144,7 +144,7 @@ AppleAppKit 0.39.0 中，SwiftUI 提示、确认和错误统一挂载 `.eAlert`�
 
 团队新 iOS 项目通过 `EIosKit` 统一消费 UI 基础件，按 `dwy-ios` 装配应用。控件主题在 App/独立 scene 根装配，系统版本和通用材质差异留组件内部。导航、菜单、工具栏、提示和认证品牌控件经对应组件入口接入，底层保留平台契约。具体边界见 [组件选型与迁移](references/ui.md)，产品使用与示例查对应版本的 `foundations/apple/Docs/UI_FOUNDATION_IMPLEMENTATION.md`、`foundations/apple/packages/iOS/eplayground/Hosts/IOSControls/`。
 
-项目业务 UI 在 `BusinessUI/`（或既有同职责目录）按上述顺序组合或封装。`BizFoundation` 保持纯逻辑。业务服务和任务所有权通过值、Binding 与回调保持原有归属；自行封装的系统适配、交互和可访问性由项目负责验证。
+项目业务 UI 在 `BusinessUI/`（或既有同职责目录）按上述顺序组合或封装。`ProdBiz` 保持纯逻辑。业务服务和任务所有权通过值、Binding 与回调保持原有归属；自行封装的系统适配、交互和可访问性由项目负责验证。
 
 按目标平台查 Package.swift、对应公开声明和 foundations/apple/README.md，再核对初始化、生命周期、系统版本与错误处理。找不到确切版本时查对应语义化 Git tag；不可用时说明缺口，不以默认分支替代。使用新产品或新增依赖遵守项目选择和授权，不擅自安装。
 

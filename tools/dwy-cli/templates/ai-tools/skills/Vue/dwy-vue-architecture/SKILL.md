@@ -5,7 +5,7 @@ description: 设计、开发或评审 Vue 项目的模块边界、依赖方向�
 
 # Vue 架构
 
-应用项目必须先读[统一四层规范](references/architecture-layers.md)，按 App → Features → BizFoundation → Foundation 判断职责和依赖。
+应用项目必须先读[统一四层规范](references/architecture-layers.md)，按 App → Features → ProdBiz → SharedKit 判断职责和依赖。
 
 设计公共模块前先检查同用途入口。采用 DWY 自有基础库时查 `dwy-vue-appkit`。宿主负责登录后的导航、路由授权、接口契约、产品字段与业务动作。迁移所有调用后移除只做转发的本地包装。
 

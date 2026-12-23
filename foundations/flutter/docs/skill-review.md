@@ -8,7 +8,7 @@
 
 | 原有要求 | 更新后的边界 |
 | --- | --- |
-| core/shared + data/domain/presentation 作为默认结构 | 四层归属 Foundation/BizFoundation/Features/Assembly；对象职责与官方架构映射 |
+| core/shared + data/domain/presentation 作为默认结构 | 四层归属 SharedKit/ProdBiz/Features/App；对象职责与官方架构映射 |
 | 必须 Riverpod 生成式 Provider，禁止 ChangeNotifier | 尊重项目方案；官方架构 Skill 实际包含 ChangeNotifier/Listenable，不误报为 Flutter 废弃 |
 | 必须 Freezed/json_serializable，禁止手写 JSON | 依据模型复杂度、已有工具和用户选型；简单模型允许安全的手写转换 |
 | 全部导航强制 GoRouter | SDK 路由与已选声明式方案按需求使用，深链等外部参数必须验证 |
@@ -39,7 +39,7 @@
 
 - Skill Creator `quick_validate.py`：通过。
 - CLI `node --test tests/stack-skills.test.js`：通过；覆盖模板扫描、Skill 及其直接引用资料发现与既有同步行为。
-- 本地相对引用：全部有效；根入口 Flutter/项目经验标题各保留一处；跟踪文件空白检查通过。独立场景复核另记录于 `.dwy/tasks/flutter-foundation/skill-review.md`。
+- 本地相对引用：全部有效；根入口 Flutter/项目经验标题各保留一处；跟踪文件空白检查通过。独立场景复核另记录于 `.dwy/tasks/flutter-shared_kit/skill-review.md`。
 - 本轮仅改变开发规范与入口，未安装 Flutter/Dart SDK、官方插件或 MCP，未执行 Flutter 分析、组件测试、宿主构建或 Playground 运行。
 
 独立场景复核发现官方集成测试 Skill 中 Driver 启用步骤需要隔离生产入口；已在测试规范明确限定为独立测试入口/构建，并要求按当前 SDK 的 integration_test 文档核对，不机械把自动化扩展加入生产 main。

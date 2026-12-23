@@ -16,10 +16,10 @@ iOS、macOS 与双平台应用遵循同一套四层架构。**层是职责和依
 | --- | --- | --- | --- |
 | ① App 装配层 | `ios/App`、`macos/App` | 入口、DI、路由、scene/window 生命周期、签名与打包装配 | 不堆积业务算法或基础控件实现 |
 | ② Features 功能层 | 本端 `Features/<Name>`、`BusinessUI`，按需产品共享 UI 包 | 页面、页面状态、业务展示和定制交互 | 不引用另一 Feature 内部页面或另一平台壳 |
-| ③ BizFoundation 业务基础层 | `packages/<Product>Core/Sources/BizFoundation`、按需本端 `Platform` | 本产品模型、规则、协议、业务服务和平台业务适配 | 共享核心不依赖 UI、App 或具体平台实现 |
-| ④ Foundation 通用基础层 | AppleAppKit 实际 package products | 跨产品通用能力、基础 UI、通用系统适配 | 不依赖产品实体、业务单例或产品路由 |
+| ③ ProdBiz 业务基础层 | `packages/<Product>Core/Sources/ProdBiz`、按需本端 `Platform` | 本产品模型、规则、协议、业务服务和平台业务适配 | 共享核心不依赖 UI、App 或具体平台实现 |
+| ④ SharedKit 通用基础层 | AppleAppKit 实际 package products | 跨产品通用能力、基础 UI、通用系统适配 | 不依赖产品实体、业务单例或产品路由 |
 
-BusinessUI 属于②，不是第五层；产品专属的 IOSPlatform、MacFoundation 等属于③的平台实现，也不是第五层。与产品无关的系统适配可归④，由通用基础库承载。SPM target 禁止命名为 Foundation，避免与系统框架冲突；消费项目无需建立无实现的 Foundation 层锚点目录。
+BusinessUI 属于②，不是第五层；产品专属的 IOSPlatform、MacPlatform 等属于③的平台实现，也不是第五层。与产品无关的系统适配可归④，由通用基础库承载。SPM target 禁止命名为 Foundation，避免与系统框架冲突；消费项目无需建立无实现的 SharedKit 层锚点目录。
 
 ## 2. 新项目目录
 
@@ -49,9 +49,9 @@ BusinessUI 属于②，不是第五层；产品专属的 IOSPlatform、MacFounda
     project.yml
   packages/
     <Product>Core/
-      Package.swift             # 产品包名；默认 target 为 BizFoundation
-      Sources/BizFoundation/
-      Tests/BizFoundationTests/
+      Package.swift             # 产品包名；默认 target 为 ProdBiz
+      Sources/ProdBiz/
+      Tests/ProdBizTests/
     <Product>UI/                # 按需：真实双端共用业务 UI / 品牌契约
   resources/                    # 按需：明确唯一来源的共用资源
   docs/ARCHITECTURE.md
@@ -63,14 +63,14 @@ BusinessUI 属于②，不是第五层；产品专属的 IOSPlatform、MacFounda
 ## 3. 依赖方向
 
 ```text
-① App → 本端② Features / BusinessUI → ③ BizFoundation → ④ 非 UI 基础产品
-① App → 本端③ Platform → ③ BizFoundation 协议
+① App → 本端② Features / BusinessUI → ③ ProdBiz → ④ 非 UI 基础产品
+① App → 本端③ Platform → ③ ProdBiz 协议
 ① App / ② Features / BusinessUI → ④ EIosKit 或 EMacKit
 按需② ProductUI → ③业务值 / ④ EMacKit / EIosKit 与对应平台 UI
 ```
 
 - App 创建并注入平台实现；业务核心只定义所需协议，不引用具体 Platform target。应用会话、Store、导航与窗口状态由本端持有，不建立 AppShared 把两端壳状态混入业务核心。
-- 共享 BizFoundation 禁止依赖 SwiftUI、UIKit、AppKit、StoreKit、EMacKit / EIosKit、DesignKit、App 或本端 Platform；认证/同步等 UI 无关业务服务可使用实际需要的非 UI 产品。
+- 共享 ProdBiz 禁止依赖 SwiftUI、UIKit、AppKit、StoreKit、EMacKit / EIosKit、DesignKit、App 或本端 Platform；认证/同步等 UI 无关业务服务可使用实际需要的非 UI 产品。
 - 本端 Platform 可为真实系统能力使用相应系统框架，但不承载页面布局或跨端共同规则；MainActor、权限、任务取消、资源释放与窗口归属按实际 API 契约处理。
 - Feature 不直接访问另一 Feature 的内部页面、ViewModel 或状态；跨域由 App 编排，真实共享规则再进入③。同 target 的源码边界仍需语义审查，不将文件夹当作编译隔离。
 - 不编译另一端壳源码，不将同一公共 Swift 实现手工挂到两端 sources；公共实现通过 package product 引用。

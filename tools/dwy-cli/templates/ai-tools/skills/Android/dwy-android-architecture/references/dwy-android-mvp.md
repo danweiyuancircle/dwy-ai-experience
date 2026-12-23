@@ -37,7 +37,7 @@ paths:
 1. **View 管 UI，Presenter（或本仓对等角色）管业务与请求，数据层管读写。** 有业务的页：请求、校验、状态编排不进 Activity。
 2. **Presenter 不碰控件。** 不 `findViewById`，不把 Activity / 控件当字段；需要 Context 走 View 回调。页面销毁后不再调 View。怎么 detach 跟项目。
 3. **简单静态页、确认框、单按钮提示：允许不写 Presenter。** 不造空文件。复杂 Dialog 仍走本仓 MVP。
-4. **业务 Base 给业务扩展。** `BaseActivity` / `BaseFragment` / `BaseDialog` 属于 Features 的公共 UI，存量项目沿用已有 base 包，不因启用规范搬迁。Feature 有 Base 之后禁止直接继承框架页。Foundation 不放本产品页面基类。Base 禁止上帝类。
+4. **业务 Base 给业务扩展。** `BaseActivity` / `BaseFragment` / `BaseDialog` 属于 Features 的公共 UI，存量项目沿用已有 base 包，不因启用规范搬迁。Feature 有 Base 之后禁止直接继承框架页。SharedKit 不放本产品页面基类。Base 禁止上帝类。
 
 ---
 
@@ -51,5 +51,5 @@ paths:
 | Presenter（或对等角色）持有控件 / Activity，销毁后仍回调 View | 高 |
 | 已有业务 Base，新页仍直接继承框架页 | 高 |
 | 业务 Base 里出现某 Feature 方法（上帝类） | 高 |
-| 新增产品页面基类放入 Foundation 或 BizFoundation | 高 |
+| 新增产品页面基类放入 SharedKit 或 ProdBiz | 高 |
 | 静态页 / 确认框硬造空 Presenter | 中 |

@@ -12,8 +12,8 @@ MyApp/
   macos/            # 与 ios 同职责；不编译另一端源码
   packages/MyAppCore/
     Package.swift
-    Sources/BizFoundation/  # ③ UI 无关业务核心
-    Tests/BizFoundationTests/
+    Sources/ProdBiz/  # ③ UI 无关业务核心
+    Tests/ProdBizTests/
   docs/ARCHITECTURE.md
   scripts/check-architecture.py
 ```
@@ -22,10 +22,10 @@ MyApp/
 
 | 层 | 目录 | 职责 |
 |----|------|------|
-| ① | 本端 `App/` | 入口、DI、路由、scene/window 生命周期 |
-| ② | 本端 `Features/`、`BusinessUI/`，按需产品 UI 包 | 页面、页面状态、业务定制 UI |
-| ③ | 产品核心包、按需本端 `Platform/` | 业务模型、规则、协议、服务与平台业务适配 |
-| ④ | AppleAppKit 实际 products | 通用基础能力、基础 UI 与系统适配，不建空层锚点 |
+| ① App | 本端 `App/` | 入口、DI、路由、scene/window 生命周期 |
+| ② Features | 本端 `Features/`、`BusinessUI/`，按需产品 UI 包 | 页面、页面状态、业务定制 UI |
+| ③ ProdBiz | 产品核心包、按需本端 `Platform/` | 业务模型、规则、协议、服务与平台业务适配 |
+| ④ SharedKit | AppleAppKit 实际 products | 通用基础能力、基础 UI 与系统适配，不建空层锚点 |
 
 规约：[Docs/ARCHITECTURE.md](Docs/ARCHITECTURE.md)
 

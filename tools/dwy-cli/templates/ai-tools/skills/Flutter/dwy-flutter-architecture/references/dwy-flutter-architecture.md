@@ -6,16 +6,16 @@
 | --- | --- | --- |
 | App | `lib/app/` | 入口、配置、路由挂载、DI、生命周期 |
 | Features | `lib/features/<feature>/` | 可独立裁剪的业务功能、页面和状态持有者 |
-| BizFoundation | `lib/biz_foundation/` | 当前产品跨 Feature 的业务模型、Repository 和服务 |
-| Foundation | 共享包；仅在有通用适配时创建 `lib/foundation/` | 换一个产品仍可复用的能力 |
+| ProdBiz | `lib/prod_biz/` | 当前产品跨 Feature 的业务模型、Repository 和服务 |
+| SharedKit | 共享包；仅在有通用适配时创建 `lib/shared_kit/` | 换一个产品仍可复用的能力 |
 
-依赖：App → Features / BizFoundation / Foundation；Features → BizFoundation / Foundation；BizFoundation → 非 UI Foundation。Foundation 不反向依赖产品。Feature 互引为零，跨域由协议或 App 协调。
+依赖：App → Features / ProdBiz / SharedKit；Features → ProdBiz / SharedKit；ProdBiz → 非 UI SharedKit。SharedKit 不反向依赖产品。Feature 互引为零，跨域由协议或 App 协调。
 
 ## 与官方架构的关系
 
 官方的 View/ViewModel、Repository/Service 描述对象职责；DWY 四层描述代码归属，两者不是竞争的目录模板。参考 [Flutter 官方架构指南](https://docs.flutter.dev/app-architecture/guide)。
 
-- 页面及其状态归 Feature；被多 Feature 使用的产品 Repository 归 BizFoundation。
+- 页面及其状态归 Feature；被多 Feature 使用的产品 Repository 归 ProdBiz。
 - 业务依赖接口/基础能力，不依赖 BuildContext、Widget、主题和应用路由。
 - Flutter 插件包可能无自定义 UI，但仍需要 Flutter 引擎和平台配置；不能把“无 UI”写成“纯 Dart”。
 - 不建万能 `core/shared/AppShared` 收纳业务会话、路由、页面和工具；不为套四层给组件 Gallery 创建空业务包。

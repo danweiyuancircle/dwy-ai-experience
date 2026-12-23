@@ -6,12 +6,12 @@
 
 | 层 | 模块 | 职责 |
 | --- | --- | --- |
-| ① Assembly 装配层 | `app/entry`，主入口 HAP | 应用入口、窗口、导航栈管理、服务注入和跨 Feature 编排 |
+| ① App 装配层 | `app/entry`，主入口 HAP | 应用入口、窗口、导航栈管理、服务注入和跨 Feature 编排 |
 | ② Features 功能层 | `features/<业务域>`，每个业务域一个 HAR | 页面、页面状态、该域独有的模型、接口与业务流程 |
-| ③ BizFoundation 业务基础层 | `biz_foundation/`，一个 HAR | 同一产品的多个 Feature 共用的业务模型、协议、规则和服务 |
-| ④ Foundation 通用基础层 | `foundation/`，一个 HAR | 跨产品复用的日志、网络、缓存、权限、网页容器和通用钩子 |
+| ③ ProdBiz 业务基础层 | `prod_biz/`，一个 HAR | 同一产品的多个 Feature 共用的业务模型、协议、规则和服务 |
+| ④ SharedKit 通用基础层 | `shared_kit/`，一个 HAR | 跨产品复用的日志、网络、缓存、权限、网页容器和通用钩子 |
 
-`biz_foundation/` 和 `foundation/` 直接作为模块根目录。内部用 `src/main/ets/` 下的目录区分能力，各模块从自己的 `Index.ets` 导出公共接口。新增日志、权限或会话等能力时，在所属模块内部组织源码。
+`prod_biz/` 和 `shared_kit/` 直接作为模块根目录。内部用 `src/main/ets/` 下的目录区分能力，各模块从自己的 `Index.ets` 导出公共接口。新增日志、权限或会话等能力时，在所属模块内部组织源码。
 
 `features/` 下直接使用小写业务域名，例如 `features/store` 对应模块 `store`。模块目录末级名、根 `build-profile.json5` 的 `modules[].name`、`module.json5` 的 `module.name` 和 `oh-package.json5` 的 `name` 保持一致。`modules[].srcPath` 填写相对工程根目录的模块路径。
 
@@ -19,18 +19,18 @@
 
 | 调用方 | 直接依赖 |
 | --- | --- |
-| `entry` | 它装配的 Feature、`biz_foundation`、`foundation` |
-| 任一 Feature | `biz_foundation`、`foundation` |
-| `biz_foundation` | `foundation` 的非 UI 能力 |
-| `foundation` | 系统 SDK 和所需通用依赖 |
+| `entry` | 它装配的 Feature、`prod_biz`、`shared_kit` |
+| 任一 Feature | `prod_biz`、`shared_kit` |
+| `prod_biz` | `shared_kit` 的非 UI 能力 |
+| `shared_kit` | 系统 SDK 和所需通用依赖 |
 
-- 同级 Feature 之间禁止声明依赖或导入对方的页面、状态、模型和实现。跨 Feature 导航由 `entry` 编排；跨域协作通过 `biz_foundation` 的共享协议，由装配层注入实现。
-- `biz_foundation` 不引用页面、导航和 UIAbility。`foundation` 不引用任何产品模块、业务模型或产品路由。
+- 同级 Feature 之间禁止声明依赖或导入对方的页面、状态、模型和实现。跨 Feature 导航由 `entry` 编排；跨域协作通过 `prod_biz` 的共享协议，由装配层注入实现。
+- `prod_biz` 不引用页面、导航和 UIAbility。`shared_kit` 不引用任何产品模块、业务模型或产品路由。
 - 谁使用就由谁在 `oh-package.json5` 声明直接依赖。跨仓依赖使用锁定版本，工程内的本地依赖使用相对路径。
 
 ## UIAbility 与 Navigation 装配
 
-页面采用 Stage 模型的 UIAbility 与 ArkUI Navigation。UIAbility 负责系统入口和对应窗口的生命周期，加载宿主 `@Entry`。宿主持有 `Navigation` 的 `NavPathStack`，装配 Feature 提供的 `NavDestination`。页面状态留在所属 Feature，通用窗口装载基类和目的页的显示、隐藏、返回钩子归 `foundation`。
+页面采用 Stage 模型的 UIAbility 与 ArkUI Navigation。UIAbility 负责系统入口和对应窗口的生命周期，加载宿主 `@Entry`。宿主持有 `Navigation` 的 `NavPathStack`，装配 Feature 提供的 `NavDestination`。页面状态留在所属 Feature，通用窗口装载基类和目的页的显示、隐藏、返回钩子归 `shared_kit`。
 
 单 HAP、单 UIAbility、单根 Navigation 是普通单窗口业务的推荐结构。实际数量由业务场景决定。根据窗口、系统入口和任务生命周期划分 UIAbility 与导航宿主，根据独立安装和分发需求选择 HAP 结构。 [华为模块化设计](https://developer.huawei.com/consumer/cn/doc/best-practices/bpta-modular-design/)
 
@@ -38,8 +38,8 @@
 
 ## 复用归属
 
-- 先核对真实调用方。同一个业务域的多个页面共用的模型、请求、组件和流程留在该 Feature。已有多个 Feature 使用的产品业务落到 `biz_foundation`。
-- 通用 ArkWeb 容器在 `foundation/src/main/ets/web` 内实现，复用模块内的日志和错误处理。多个 Feature 共用的网页业务规则，如产品会话或链接解析，放在 `biz_foundation`。业务专属的网页入口、跳转和交互留在相应 Feature。
+- 先核对真实调用方。同一个业务域的多个页面共用的模型、请求、组件和流程留在该 Feature。已有多个 Feature 使用的产品业务落到 `prod_biz`。
+- 通用 ArkWeb 容器在 `shared_kit/src/main/ets/web` 内实现，复用模块内的日志和错误处理。多个 Feature 共用的网页业务规则，如产品会话或链接解析，放在 `prod_biz`。业务专属的网页入口、跳转和交互留在相应 Feature。
 - 提取后让实际调用方接入同一实现，检查边界、失败路径和原入口行为。
 
 ## 鸿蒙包类型

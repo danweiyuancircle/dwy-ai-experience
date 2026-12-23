@@ -11,7 +11,7 @@ description: 开发、排查或评审 HarmonyOS 6.0 的 ArkTS 与 ArkUI 时使�
 
 用 Stage 模型的 UIAbility 承接系统入口与窗口，用 ArkUI Navigation 管理页面和返回。UIAbility 加载宿主 `@Entry`，由宿主持有 `NavPathStack`，功能页用 `NavDestination` 接入。普通单窗口应用推荐单 HAP、单 UIAbility、单根 Navigation，实际结构按业务场景选定。使用系统路由表时由目的页所在模块登记，装配层按名入栈。已有自定义路由的工程沿用项目路由。
 
-写页面、服务或组件前，按 `dwy-harmony-architecture` 确认归属和依赖。新建或获准重整分包时，一个业务域集中在 `features/<业务域>`，同级 Feature 之间不互引。产品共用能力统一进入 `biz_foundation`，跨产品通用能力统一进入 `foundation`。两者各自只有一个 HAR，内部按职责建源码目录。
+写页面、服务或组件前，按 `dwy-harmony-architecture` 确认归属和依赖。新建或获准重整分包时，一个业务域集中在 `features/<业务域>`，同级 Feature 之间不互引。产品共用能力统一进入 `prod_biz`，跨产品通用能力统一进入 `shared_kit`。两者各自只有一个 HAR，内部按职责建源码目录。
 
 涉及页面职责、状态或 MVVM 时按需查找与当前 ArkUI 状态管理版本匹配的架构指导。状态管理跟随项目现版本。复用组件或服务前，核对它的真实调用方及现有扩展点。
 

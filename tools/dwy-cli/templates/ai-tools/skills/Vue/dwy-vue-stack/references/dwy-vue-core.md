@@ -135,7 +135,7 @@ const list = ref([])           // 类型推为 Ref<never[]>
 
 ### 类型组织
 
-- 跨业务的产品类型归 BizFoundation，已有 `shared/types/` 按职责映射
+- 跨业务的产品类型归 ProdBiz，已有 `shared/types/` 按职责映射
 - 业务内部类型放该业务的 `types.ts`
 - 组件内部一次性类型直接在 `<script setup>` 中声明
 
@@ -215,7 +215,7 @@ export function useList<T>(fetchFn: () => Promise<T[]>) {
 
 ### 强制规则
 
-- App 装配统一 HTTP 客户端，业务代码复用 BizFoundation 的请求入口，**禁止**每个模块各自创建客户端
+- App 装配统一 HTTP 客户端，业务代码复用 ProdBiz 的请求入口，**禁止**每个模块各自创建客户端
 - 每个业务模块的 API 函数集中在该业务目录的 `api.ts`，按业务域隔离
 - 每个 API 函数**独立导出**，**禁止** `default export`
 - 请求参数 / 响应**必须**类型标注
@@ -224,7 +224,7 @@ export function useList<T>(fetchFn: () => Promise<T[]>) {
 
 ```typescript
 // features/users/api.ts —— 该业务的 API
-import { request } from '@acme/biz-foundation'
+import { request } from '@acme/prod-biz'
 import type { UserInfo, UserCreate } from './types'
 
 export function getUsers(params: { page: number; page_size: number }) {

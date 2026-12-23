@@ -1,5 +1,5 @@
 ---
-description: Python 后端四层分包与依赖方向（App / Features / BizFoundation / Foundation）；uv workspace 根锁定第三方版本
+description: Python 后端四层分包与依赖方向（App / Features / ProdBiz / SharedKit）；uv workspace 根锁定第三方版本
 paths:
   - "**/*.py"
   - "**/pyproject.toml"
@@ -9,13 +9,13 @@ paths:
 
 适用于 uv workspace 的 Python 后端。路由 / Schema / ORM / 安全编码见 `dwy-python-backend`。本文件只管**层、引用边、版本写在哪**。
 
-单壳项目**不建** PlatformFoundation。
+单壳项目不额外拆平台层。
 
 ---
 
 ## 一、层名（冻结）
 
-层名与允许的依赖见[统一四层规范](architecture-layers.md)。目录 / 包可以叫 `app`、`biz_foundation`，文档可写「本仓包名 X = Foundation」。**禁止**把 `Domain` / `infra` / `core` 当层名。
+层名与允许的依赖见[统一四层规范](architecture-layers.md)。目录 / 包可以叫 `app`、`prod_biz`，文档可写「本仓包名 X = SharedKit」。**禁止**把 `Domain` / `infra` / `core` 当层名。
 
 业务内聚：一个业务域 = `features/` 下的一个包。域内 `router.py` / `service.py` / `schemas.py` / `models.py` 聚在一起。禁止全局 `routers/` `services/` `models/`。
 
@@ -25,18 +25,18 @@ paths:
 
 | 谁 | 允许依赖 | 禁止 |
 |---|---|---|
-| `app/` | `features/*`、`biz_foundation`、`foundation` | 业务计算 |
-| `features/orders` | `biz_foundation`、`foundation` | `app`、`features/inventory` |
-| `biz_foundation` | 仅 `foundation` | `app`、任何 Feature |
-| `foundation` | 第三方库 | 任何本仓业务包 |
+| `app/` | `features/*`、`prod_biz`、`shared_kit` | 业务计算 |
+| `features/orders` | `prod_biz`、`shared_kit` | `app`、`features/inventory` |
+| `prod_biz` | 仅 `shared_kit` | `app`、任何 Feature |
+| `shared_kit` | 第三方库 | 任何本仓业务包 |
 
-**Feature 互引为零。** 跨域只许三种：升到 `biz_foundation`；Feature 只依赖 Protocol，由 `app/factories.py` / `app/hooks.py` 注入实现；`app` 编排两次调用。
+**Feature 互引为零。** 跨域只许三种：升到 `prod_biz`；Feature 只依赖 Protocol，由 `app/factories.py` / `app/hooks.py` 注入实现；`app` 编排两次调用。
 
 产品数据访问由 App 注入具体实现，Feature 依赖 Protocol。日志、时间等通用工具可直接导入。
 
 声明与源码两道都查：
 
-- `features/orders/pyproject.toml` 的 `dependencies` 可按需声明 `biz_foundation`、`foundation` 与无版本第三方名
+- `features/orders/pyproject.toml` 的 `dependencies` 可按需声明 `prod_biz`、`shared_kit` 与无版本第三方名
 - 源码禁止 `from app.`、`from features.inventory`
 
 ```python
@@ -90,14 +90,14 @@ foundations/backend/
         service.py
         schemas.py
         models.py
-  biz_foundation/                 # BizFoundation
+  prod_biz/                    # ProdBiz
     pyproject.toml
-    src/biz_foundation/
+    src/prod_biz/
       auth/                       # 内容：跨 Feature 鉴权，不是一层
       protocols.py
-  foundation/                     # Foundation
+  shared_kit/                  # SharedKit
     pyproject.toml
-    src/foundation/
+    src/shared_kit/
       db.py
       redis.py
       signing.py
@@ -108,10 +108,10 @@ foundations/backend/
 ```toml
 # 根 pyproject.toml
 [tool.uv.workspace]
-members = ["features/*", "biz_foundation", "foundation"]
+members = ["features/*", "prod_biz", "shared_kit"]
 ```
 
-`app/` 是根应用，不是 workspace member。测试镜像层：`tests/features/orders/`、`tests/biz_foundation/`。
+`app/` 是根应用，不是 workspace member。测试镜像层：`tests/features/orders/`、`tests/prod_biz/`。
 
 ---
 
@@ -122,8 +122,8 @@ members = ["features/*", "biz_foundation", "foundation"]
 ```toml
 # 根 pyproject.toml
 [tool.uv.sources]
-biz_foundation = { workspace = true }
-foundation = { workspace = true }
+prod_biz = { workspace = true }
+shared_kit = { workspace = true }
 
 [tool.uv]
 constraint-dependencies = [
@@ -137,8 +137,8 @@ constraint-dependencies = [
 [project]
 dependencies = [
   "fastapi",           # 无版本
-  "biz_foundation",
-  "foundation",
+  "prod_biz",
+  "shared_kit",
 ]
 ```
 

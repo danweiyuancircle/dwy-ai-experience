@@ -28,20 +28,20 @@
 <td>不引用另一 Feature 内部页面或另一平台壳</td>
 </tr>
 <tr>
-<td>③ BizFoundation 业务基础层</td>
-<td><code>packages/&lt;Product&gt;Core/Sources/BizFoundation</code>、按需本端 <code>Platform</code></td>
+<td>③ ProdBiz 业务基础层</td>
+<td><code>packages/&lt;Product&gt;Core/Sources/ProdBiz</code>、按需本端 <code>Platform</code></td>
 <td>本产品模型、规则、协议、业务服务和平台业务适配</td>
 <td>共享核心不依赖 UI、App 或具体平台实现</td>
 </tr>
 <tr>
-<td>④ Foundation 通用基础层</td>
+<td>④ SharedKit 通用基础层</td>
 <td>AppleAppKit 实际 package products</td>
 <td>跨产品通用能力、基础 UI、通用系统适配</td>
 <td>不依赖产品实体、业务单例或产品路由</td>
 </tr>
 </tbody>
 </table>
-<p>BusinessUI 属于②，不是第五层；产品专属的 IOSPlatform、MacFoundation 等属于③的平台实现，也不是第五层。与产品无关的系统适配可归④，由通用基础库承载。SPM target 禁止命名为 Foundation，避免与系统框架冲突；消费项目无需建立无实现的 Foundation 层锚点目录。</p>
+<p>BusinessUI 属于②，不是第五层；产品专属的 IOSPlatform、MacPlatform 等属于③的平台实现，也不是第五层。与产品无关的系统适配可归④，由通用基础库承载。SPM target 禁止命名为 Foundation，避免与系统框架冲突；消费项目无需建立无实现的 SharedKit 层锚点目录。</p>
 <h2 id="2-新项目目录">2. 新项目目录</h2>
 <pre><code class="language-text">&lt;Product&gt;/
   AGENTS.md
@@ -68,9 +68,9 @@
     project.yml
   packages/
     &lt;Product&gt;Core/
-      Package.swift             # 产品包名；默认 target 为 BizFoundation
-      Sources/BizFoundation/
-      Tests/BizFoundationTests/
+      Package.swift             # 产品包名；默认 target 为 ProdBiz
+      Sources/ProdBiz/
+      Tests/ProdBizTests/
     &lt;Product&gt;UI/                # 按需：真实双端共用业务 UI / 品牌契约
   resources/                    # 按需：明确唯一来源的共用资源
   docs/ARCHITECTURE.md
@@ -78,14 +78,14 @@
 </code></pre>
 <p>单平台只生成 ios 或 macos，业务核心仍独立成包，后续增加另一端不搬动已有壳。Feature 按业务域分目录，不按全局 Views/ViewModels 横切，不要求每个 Feature 都成为 SPM 包。按需目录没有实际实现时不创建空 target。</p>
 <h2 id="3-依赖方向">3. 依赖方向</h2>
-<pre><code class="language-text">① App → 本端② Features / BusinessUI → ③ BizFoundation → ④ 非 UI 基础产品
-① App → 本端③ Platform → ③ BizFoundation 协议
+<pre><code class="language-text">① App → 本端② Features / BusinessUI → ③ ProdBiz → ④ 非 UI 基础产品
+① App → 本端③ Platform → ③ ProdBiz 协议
 ① App / ② Features / BusinessUI → ④ EIosKit 或 EMacKit
 按需② ProductUI → ③业务值 / ④ EMacKit / EIosKit 与对应平台 UI
 </code></pre>
 <ul>
 <li>App 创建并注入平台实现；业务核心只定义所需协议，不引用具体 Platform target。应用会话、Store、导航与窗口状态由本端持有，不建立 AppShared 把两端壳状态混入业务核心。</li>
-<li>共享 BizFoundation 禁止依赖 SwiftUI、UIKit、AppKit、StoreKit、EMacKit / EIosKit、DesignKit、App 或本端 Platform；认证/同步等 UI 无关业务服务可使用实际需要的非 UI 产品。</li>
+<li>共享 ProdBiz 禁止依赖 SwiftUI、UIKit、AppKit、StoreKit、EMacKit / EIosKit、DesignKit、App 或本端 Platform；认证/同步等 UI 无关业务服务可使用实际需要的非 UI 产品。</li>
 <li>本端 Platform 可为真实系统能力使用相应系统框架，但不承载页面布局或跨端共同规则；MainActor、权限、任务取消、资源释放与窗口归属按实际 API 契约处理。</li>
 <li>Feature 不直接访问另一 Feature 的内部页面、ViewModel 或状态；跨域由 App 编排，真实共享规则再进入③。同 target 的源码边界仍需语义审查，不将文件夹当作编译隔离。</li>
 <li>不编译另一端壳源码，不将同一公共 Swift 实现手工挂到两端 sources；公共实现通过 package product 引用。</li>

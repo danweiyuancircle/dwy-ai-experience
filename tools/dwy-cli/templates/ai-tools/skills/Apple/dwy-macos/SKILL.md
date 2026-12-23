@@ -46,6 +46,6 @@ UI 尺寸统一使用 pt，包括布局、间距、圆角和自绘描边。禁�
 
 涉及 UI、主题或组件抽取时，先读项目规范与[设计规范与组件复用](references/design-system.md)。优先复用满足需求的组件，产品特有组合放在业务 UI 层，不把个别产品的品牌或几何规格推广到其他项目。
 
-macOS 单端与双端项目内部均按 App①、Features②、BizFoundation③、Foundation④四层；BusinessUI 属于②，产品平台业务适配属于③，不增加第五层。新项目按 `dwy-apple-architecture` 的目录与依赖规则执行；只生成所选平台，追加另一端不搬已有壳或升级依赖。
+macOS 单端与双端项目内部均按 App①、Features②、ProdBiz③、SharedKit④四层；BusinessUI 属于②，产品平台业务适配属于③，不增加第五层。新项目按 `dwy-apple-architecture` 的目录与依赖规则执行；只生成所选平台，追加另一端不搬已有壳或升级依赖。
 
 发现可复用新坑先查重：只在 macOS 证实的放本 Skill；双端均有证据时将共通部分放 Swift Skill，保留平台差异。记录现象、范围、根因及证据、处理方法、验证状态和未验证项；未确认标记待验证，项目专属问题留项目内。修改共享 Skill 必须已有来源仓库授权。

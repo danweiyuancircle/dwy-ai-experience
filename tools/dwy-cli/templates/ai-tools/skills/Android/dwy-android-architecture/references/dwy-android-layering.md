@@ -1,5 +1,5 @@
 ---
-description: Android 四层模块与依赖方向（app / features / biz-foundation / foundation）；Gradle Version Catalog 根锁定第三方版本
+description: Android 四层模块与依赖方向（app / features / prod-biz / shared-kit）；Gradle Version Catalog 根锁定第三方版本
 paths:
   - "**/*.kt"
   - "**/*.java"
@@ -15,13 +15,13 @@ paths:
 
 新项目按职责分层，按需拆模块。未拆模块的存量**不回溯拆包**；新增模块必须按本文件落层。
 
-单壳项目**不建** PlatformFoundation。
+单壳项目不额外拆平台层。
 
 ---
 
 ## 一、层名（冻结）
 
-层名与允许的依赖见[统一四层规范](architecture-layers.md)。模块可以叫 `:app`、`:biz-foundation`，文档可写「本仓 `:layer-infra` = Foundation」。**禁止**把 `Domain` / `infra` / `core` 当层名。
+层名与允许的依赖见[统一四层规范](architecture-layers.md)。模块可以叫 `:app`、`:prod-biz`，文档可写「本仓 `:layer-infra` = SharedKit」。**禁止**把 `Domain` / `infra` / `core` 当层名。
 
 业务内聚：一个业务域 = `:features:<name>`。域内 Activity / Presenter（或本仓对等角色）/ Repository 聚在该模块。禁止全局 `activities/` / `presenters/` 模块（本仓已经那样切的，跟本仓）。
 
@@ -33,20 +33,20 @@ paths:
 
 | 谁 | 允许 project 依赖 | 禁止 |
 |---|---|---|
-| `:app` | `:features:*`、`:biz-foundation`、`:foundation` | 在 Application 中编写业务规则 |
-| `:features:orders` | `:biz-foundation`、`:foundation`、公共 UI | 其他业务域、`:app` |
-| `:biz-foundation` | `:foundation` | Feature / app |
-| `:foundation` | 无 project 下层 | 业务模型、Feature |
+| `:app` | `:features:*`、`:prod-biz`、`:shared-kit` | 在 Application 中编写业务规则 |
+| `:features:orders` | `:prod-biz`、`:shared-kit`、公共 UI | 其他业务域、`:app` |
+| `:prod-biz` | `:shared-kit` | Feature / app |
+| `:shared-kit` | 无 project 下层 | 业务模型、Feature |
 
-**Feature 互引为零。** 跨域跳转只走 `:app`。跨域只许：升到 `:biz-foundation`；Feature 依赖 `biz-foundation` 里的接口，由 app 注入；壳编排。
+**Feature 互引为零。** 跨域跳转只走 `:app`。跨域只许：升到 `:prod-biz`；Feature 依赖 `prod-biz` 里的接口，由 app 注入；壳编排。
 
 直接使用通用工具的模块自行声明 `implementation`，无需通过业务模块转发。
 
 ```gradle
 // features/orders/build.gradle
 dependencies {
-    implementation project(':biz-foundation')
-    implementation project(':foundation')
+    implementation project(':prod-biz')
+    implementation project(':shared-kit')
     implementation libs.okhttp
 }
 ```
@@ -67,8 +67,8 @@ implementation project(':app')
 :app                              # App
 :features:orders                  # Features
 :features:inventory
-:biz-foundation                   # BizFoundation（鉴权、跨域协议放这个模块里面）
-:foundation                       # Foundation（Http / Log / 进程工具）
+:prod-biz                         # ProdBiz（鉴权、跨域协议放这个模块里面）
+:shared-kit                       # SharedKit（Http / Log / 进程工具）
 ```
 
 ```
@@ -76,15 +76,15 @@ app/
 features/
   orders/
   inventory/
-biz-foundation/
-  src/main/java/.../bizfoundation/auth/
-foundation/
-  src/main/java/.../foundation/http/
+prod-biz/
+  src/main/java/.../prodbiz/auth/
+shared-kit/
+  src/main/java/.../sharedkit/http/
 gradle/libs.versions.toml
 settings.gradle
 ```
 
-`settings.gradle` include 上述模块。鉴权不是独立层，是 `:biz-foundation` 内的包。
+`settings.gradle` include 上述模块。鉴权不是独立层，是 `:prod-biz` 内的包。
 
 ---
 
@@ -106,8 +106,8 @@ okhttp = { module = "com.squareup.okhttp3:okhttp", version.ref = "okhttp" }
 ```gradle
 // features/orders/build.gradle
 dependencies {
-    implementation project(':biz-foundation')
-    implementation project(':foundation')
+    implementation project(':prod-biz')
+    implementation project(':shared-kit')
     implementation libs.okhttp
 }
 ```
@@ -124,6 +124,6 @@ dependencies {
 | Feature `implementation` 另一业务域或 `:app` | 高 |
 | Feature 绕过已有产品鉴权或业务客户端 | 高 |
 | 开机链 / 业务编排写在 `:app` 的 Presenter | 高 |
-| 产品页面基类放在 `:foundation` 或 `:biz-foundation` | 高 |
+| 产品页面基类放在 `:shared-kit` 或 `:prod-biz` | 高 |
 | 子模块写死第三方坐标版本 | 高 |
 | `Domain` / `infra` / `core` 当层名 | 中 |

@@ -12,7 +12,7 @@ paths:
 
 ## 一、项目结构与业务聚合（强制）
 
-**仓库四层（`app` / `features` / `biz_foundation` / `foundation`）、Feature 互不依赖、uv 根锁定版本 → 见 `dwy-python-layering`。** 本节只约定 Feature **域内**文件名。
+**仓库四层（`app` / `features` / `prod_biz` / `shared_kit`）、Feature 互不依赖、uv 根锁定版本 → 见 `dwy-python-layering`。** 本节只约定 Feature **域内**文件名。
 
 - 一个功能目录内文件名固定：`router.py` / `schemas.py` / `service.py` / `models.py`（单数，不带功能前缀）
 - 单文件超过约 400 行时再考虑拆分（如 `service.py` → `services/create.py` + `services/query.py`），**禁止**未到规模就预拆分
@@ -426,7 +426,7 @@ AI 编写或审查后端代码时，**必须**检查以下违规模式，按严�
 |--------|---------|---------|
 | 重复造轮子 | 自造异常基类 / 自封装统一响应 / 散落手写 bcrypt 或 JWT 调用 / 自建 Redis 连接池 等本应走项目级统一模块的能力 | 高 |
 | 技术层散落 | 顶级出现 `routers/` / `services/` / `models/` / `schemas/` 等技术层目录把不同功能文件混放，未按功能聚合 | 高 |
-| 分层依赖 | Feature `from app.` / import 另一 Feature / 源码 `from foundation.`；成员包写死第三方版本。细则见 `dwy-python-layering` | 高 |
+| 分层依赖 | Feature `from app.` / import 另一 Feature / 通过 SharedKit 绕过产品鉴权；成员包写死第三方版本。细则见 `dwy-python-layering` | 高 |
 | 测试与源码混放 | 测试文件放在源码目录中（如 `app/users/test_router.py`），未独立到测试目录 | 高 |
 | 密码明文 | `password` 字段出现在 Response Schema | **致命 → STOP** |
 | 密码弱存储 | 使用 MD5 / SHA 而非 bcrypt | **致命 → STOP** |

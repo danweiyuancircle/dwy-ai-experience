@@ -996,7 +996,7 @@ class User(val id: Long, val name: String)
 
 ### 包组织(按功能聚合)
 
-**Gradle 模块四层（`:app` / `:features:*` / `:biz-foundation` / `:foundation`）与依赖边 → 见 `dwy-android-architecture`。** 本节只约束**模块内部** Java/Kotlin 包。
+**Gradle 模块四层（`:app` / `:features:*` / `:prod-biz` / `:shared-kit`）与依赖边 → 见 `dwy-android-architecture`。** 本节只约束**模块内部** Java/Kotlin 包。
 
 **按功能聚合(package-by-feature),不按技术分层(package-by-layer)。**
 

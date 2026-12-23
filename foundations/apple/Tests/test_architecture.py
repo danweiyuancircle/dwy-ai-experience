@@ -24,12 +24,12 @@ class ArchitectureTests(unittest.TestCase):
         self.core = self.root / "packages/DemoCore"
         self.manifest = '''// swift-tools-version: 6.0
 import PackageDescription
-let package = Package(name: "DemoCore", products: [.library(name: "BizFoundation", targets: ["BizFoundation"])], dependencies: [
+let package = Package(name: "DemoCore", products: [.library(name: "ProdBiz", targets: ["ProdBiz"])], dependencies: [
     .package(url: "URL", exact: "0.8.0")
-], targets: [.target(name: "BizFoundation", dependencies: [.product(name: "ESharedKit", package: "dwy-ai-experience")])])
+], targets: [.target(name: "ProdBiz", dependencies: [.product(name: "ESharedKit", package: "dwy-ai-experience")])])
 '''.replace("URL", URL)
         self.write("packages/DemoCore/Package.swift", self.manifest)
-        self.write("packages/DemoCore/Sources/BizFoundation/Rule.swift", "import Foundation\n")
+        self.write("packages/DemoCore/Sources/ProdBiz/Rule.swift", "import Foundation\n")
         self.platform("ios")
 
     def write(self, path, text):
@@ -60,7 +60,7 @@ targets:
       - path: BusinessUI
     dependencies:
       - package: DemoCore
-        product: BizFoundation
+        product: ProdBiz
 ''')
 
     def run_check(self):
@@ -84,8 +84,8 @@ targets:
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_core_cannot_import_ui(self):
-        self.write("packages/DemoCore/Sources/BizFoundation/Rule.swift", "import SwiftUI\nstruct BusinessRule {}\n")
-        self.assert_rejected("BizFoundation")
+        self.write("packages/DemoCore/Sources/ProdBiz/Rule.swift", "import SwiftUI\nstruct BusinessRule {}\n")
+        self.assert_rejected("ProdBiz")
 
     def test_core_manifest_cannot_depend_on_ui(self):
         (self.core / "Package.swift").write_text(self.manifest.replace('name: "ESharedKit"', 'name: "EIosKit"'))
@@ -258,11 +258,11 @@ let package = Package(name: "DemoIOS", products: [.library(name: "IOSPlatform", 
         self.assert_rejected("锁文件")
 
     def test_foundation_target_name_is_rejected(self):
-        (self.core / "Package.swift").write_text(self.manifest.replace('"BizFoundation"', '"Foundation"'))
+        (self.core / "Package.swift").write_text(self.manifest.replace('"ProdBiz"', '"Foundation"'))
         self.assert_rejected("Foundation")
 
     def test_comments_do_not_create_fake_ui_imports(self):
-        self.write("packages/DemoCore/Sources/BizFoundation/Rule.swift", "// import SwiftUI\n/* import AppKit */\nimport Foundation\n")
+        self.write("packages/DemoCore/Sources/ProdBiz/Rule.swift", "// import SwiftUI\n/* import AppKit */\nimport Foundation\n")
         result = self.run_check()
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 

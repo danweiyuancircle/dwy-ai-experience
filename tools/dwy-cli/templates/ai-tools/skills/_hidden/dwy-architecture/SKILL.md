@@ -48,7 +48,7 @@ description: "【dwy·技术架构】产品 0 到 1 设计与架构阶段。触�
 - Android → `dwy-android-architecture`
 - iOS / macOS → `dwy-apple-architecture`
 
-上述应用统一按 App → Features → BizFoundation → Foundation 划分，标明实际模块和允许的跨层依赖；既有项目先核实当前依赖边和模块组织，避免擅自重构。
+上述应用统一按 App → Features → ProdBiz → SharedKit 划分，标明实际模块和允许的跨层依赖；既有项目先核实当前依赖边和模块组织，避免擅自重构。
 
 ## 实现
 [自写型]

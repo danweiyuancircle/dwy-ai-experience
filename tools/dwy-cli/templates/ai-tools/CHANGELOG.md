@@ -1,5 +1,11 @@
 # ai-tools 内部版本
 
+## 0.48.0 - 2026-12-23
+
+### Changed
+
+- 应用四层统一为 App → Features → ProdBiz → SharedKit，HarmonyOS 接入统一规范。原 BizFoundation 对应 ProdBiz，原 Foundation 层对应 SharedKit。产品共享规则留在 ProdBiz，跨产品通用封装归 SharedKit。存量项目按职责映射，仅在获准迁移时同步调整目录、模块、导入和测试，保留系统框架名。
+
 ## 0.47.3 - 2026-12-18
 
 ### Changed

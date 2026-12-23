@@ -5,7 +5,7 @@ description: 设计、开发或评审 Python 项目的模块边界、依赖方�
 
 # Python 架构
 
-应用项目必须先读[统一四层规范](references/architecture-layers.md)，按 App → Features → BizFoundation → Foundation 判断职责和依赖。
+应用项目必须先读[统一四层规范](references/architecture-layers.md)，按 App → Features → ProdBiz → SharedKit 判断职责和依赖。
 
 先检查项目实际结构与调用链；旧项目不因启用 Skill 重建。分层时读取 [分层与依赖](references/dwy-python-layering.md)，按实际项目规模和需求决定；业务代码和公共能力的依赖方向必须清晰。
 

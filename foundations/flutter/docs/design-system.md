@@ -4,12 +4,12 @@
 
 ~~~mermaid
 flowchart TD
-  A[Assembly · 启动与依赖注入] --> F[Features · 页面与交互]
-  A --> B[BizFoundation · 产品共享业务]
+  A[App · 启动与依赖注入] --> F[Features · 页面与交互]
+  A --> B[ProdBiz · 产品共享业务]
   F --> B
   F --> D[dwy_design · E 组件]
   F --> I[dwy_image · 图片]
-  B --> S[Foundation · 按需选择网络与存储]
+  B --> S[SharedKit · 按需选择网络与存储]
   D --> G[liquid_glass_widgets 1.31.0]
   I --> G
   I --> C[flutter_cache_manager]
