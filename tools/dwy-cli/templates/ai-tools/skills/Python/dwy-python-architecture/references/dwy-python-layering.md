@@ -1,5 +1,5 @@
 ---
-description: Python 后端四层分包与依赖方向（Assembly / Features / BizFoundation / Foundation）；uv workspace 根锁定第三方版本
+description: Python 后端四层分包与依赖方向（App / Features / BizFoundation / Foundation）；uv workspace 根锁定第三方版本
 paths:
   - "**/*.py"
   - "**/pyproject.toml"
@@ -15,16 +15,7 @@ paths:
 
 ## 一、层名（冻结）
 
-正式层名只有下表四个。目录 / 包可以叫 `app`、`biz_foundation`，文档可写「本仓包名 X = Foundation」。**禁止**把 `Domain` / `infra` / `core` 当层名。
-
-| 层 | 判定（只用这一条） | 禁止 |
-|---|---|---|
-| **Foundation** | 换一个完全不同的产品仍原样拿走 | 出现本业务名词 |
-| **BizFoundation** | 本产品才有，但跨多个 Feature 都要用 | 页面、导航、某一端壳状态 |
-| **Features** | 可整包删/裁剪的业务域 | 被其他 Feature 直接引用 |
-| **Assembly** | 生命周期、DI、路由挂载、把实现插进 Protocol | 业务规则、业务计算 |
-
-升层：第二个 Feature 或第二个产品**真在用**，才升到 BizFoundation / Foundation。禁止「可能复用」提前抽。
+层名与允许的依赖见[统一四层规范](architecture-layers.md)。目录 / 包可以叫 `app`、`biz_foundation`，文档可写「本仓包名 X = Foundation」。**禁止**把 `Domain` / `infra` / `core` 当层名。
 
 业务内聚：一个业务域 = `features/` 下的一个包。域内 `router.py` / `service.py` / `schemas.py` / `models.py` 聚在一起。禁止全局 `routers/` `services/` `models/`。
 
@@ -32,29 +23,27 @@ paths:
 
 ## 二、依赖边（强制）
 
-```
-app → features/* → biz_foundation → foundation
-         ✕ 互引
-```
-
 | 谁 | 允许依赖 | 禁止 |
 |---|---|---|
-| `app/` | `features/*`、`biz_foundation`、`foundation`（仅 factories） | 业务计算 |
-| `features/orders` | 仅 `biz_foundation` | `app`、`features/inventory`、`foundation` |
+| `app/` | `features/*`、`biz_foundation`、`foundation` | 业务计算 |
+| `features/orders` | `biz_foundation`、`foundation` | `app`、`features/inventory` |
 | `biz_foundation` | 仅 `foundation` | `app`、任何 Feature |
 | `foundation` | 第三方库 | 任何本仓业务包 |
 
 **Feature 互引为零。** 跨域只许三种：升到 `biz_foundation`；Feature 只依赖 Protocol，由 `app/factories.py` / `app/hooks.py` 注入实现；`app` 编排两次调用。
 
-依赖倒置原则：Feature 依赖 Protocol，不依赖 Doris/Http 具体类。具体实现只出现在 `app/`。
+产品数据访问由 App 注入具体实现，Feature 依赖 Protocol。日志、时间等通用工具可直接导入。
 
 声明与源码两道都查：
 
-- `features/orders/pyproject.toml` 的 `dependencies` 只许出现 `biz_foundation` 与无版本第三方名
-- 源码禁止 `from app.`、`from features.inventory`、`from foundation.`
+- `features/orders/pyproject.toml` 的 `dependencies` 可按需声明 `biz_foundation`、`foundation` 与无版本第三方名
+- 源码禁止 `from app.`、`from features.inventory`
 
 ```python
-# 合法：只认抽象，实现由装配层注入
+# 合法：库存实现由 App 注入
+from typing import Protocol
+
+
 class StockPort(Protocol):
     """扣库存端口。orders 不 import inventory 包。"""
 
@@ -70,20 +59,19 @@ class OrderService:
 
 ```python
 # 禁止
-from app.main import settings                    # Feature → Assembly
+from app.main import settings                    # Feature → App
 from features.inventory.service import deduct    # Feature → Feature
-from foundation.db import get_session            # Feature 越层
 ```
 
 ---
 
 ## 三、分包树
 
-打开 `foundations/backend/` 必须能数出四层。业务词只出现在 `features/` 下。
+以下示例按实际需要建包，已由外部库提供的能力无需创建本地模块。
 
 ```
 foundations/backend/
-  app/                            # Assembly
+  app/                            # App
     main.py                       # 注册 router、lifespan
     factories.py                  # 唯一实例化具体实现的地方
     hooks.py                      # 跨 Feature 桥
@@ -150,6 +138,7 @@ constraint-dependencies = [
 dependencies = [
   "fastapi",           # 无版本
   "biz_foundation",
+  "foundation",
 ]
 ```
 
@@ -161,9 +150,9 @@ dependencies = [
 
 | 检查项 | 严重 |
 |---|---|
-| 顶层不是 `app` / `features` / `biz_foundation` / `foundation` 四层 | 高 |
+| 新增代码职责不清或依赖方向违反四层规范 | 高 |
 | Feature `from app.` 或 pyproject 依赖 `app` | 高 |
 | Feature import 另一 Feature | 高 |
-| Feature 源码 `from foundation.` | 高 |
+| Feature 绕过已有产品鉴权或业务客户端 | 高 |
 | 成员包写死第三方版本 | 高 |
 | `Domain` / `infra` / `core` 当层名 | 中 |

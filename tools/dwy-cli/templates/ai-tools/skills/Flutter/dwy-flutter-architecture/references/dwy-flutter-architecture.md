@@ -4,12 +4,12 @@
 
 | 层 | 产品中的位置 | 责任 |
 | --- | --- | --- |
-| Assembly | `lib/app/` | 入口、配置、路由挂载、DI、生命周期 |
+| App | `lib/app/` | 入口、配置、路由挂载、DI、生命周期 |
 | Features | `lib/features/<feature>/` | 可独立裁剪的业务功能、页面和状态持有者 |
 | BizFoundation | `lib/biz_foundation/` | 当前产品跨 Feature 的业务模型、Repository 和服务 |
-| Foundation | 共享包；产品 `lib/foundation/` 记录接入/必要适配 | 换一个产品仍可复用的能力 |
+| Foundation | 共享包；仅在有通用适配时创建 `lib/foundation/` | 换一个产品仍可复用的能力 |
 
-依赖：Assembly → Features / BizFoundation / Foundation；Features → BizFoundation / Foundation；BizFoundation → 非 UI Foundation。Foundation 不反向依赖产品。Feature 互引为零，跨域由协议或 Assembly 协调。
+依赖：App → Features / BizFoundation / Foundation；Features → BizFoundation / Foundation；BizFoundation → 非 UI Foundation。Foundation 不反向依赖产品。Feature 互引为零，跨域由协议或 App 协调。
 
 ## 与官方架构的关系
 

@@ -8,6 +8,23 @@ import { interactiveSelect, scanRules, scanSkills } from '../src/sync.js'
 import { syncAll } from '../src/sync-all.js'
 
 const source = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../templates/ai-tools')
+test('七个平台的架构 Skill 可独立读取同一份四层规范', async () => {
+  const standard = await fs.readFile(path.resolve(source, '../../../../docs/architecture-layers.md'), 'utf8')
+  for (const platform of ['Android', 'Apple', 'Flutter', 'Go', 'Python', 'Vue']) {
+    const dir = path.join(source, 'skills', platform, `dwy-${platform.toLowerCase()}-architecture`)
+    const entry = await fs.readFile(path.join(dir, 'SKILL.md'), 'utf8')
+    assert.ok(entry.includes('(references/architecture-layers.md)'), platform)
+    assert.equal(await fs.readFile(path.join(dir, 'references/architecture-layers.md'), 'utf8'), standard, platform)
+    assert.doesNotMatch(entry, /\bAssembly\b/, platform)
+    const references = path.join(dir, 'references')
+    for (const file of await fs.readdir(references)) {
+      if (file.endsWith('.md')) {
+        assert.doesNotMatch(await fs.readFile(path.join(references, file), 'utf8'), /\bAssembly\b/, file)
+      }
+    }
+  }
+})
+
 test('审计结果与分项缓存留在项目 .dwy 下', async () => {
   const read = file => fs.readFile(path.join(source, 'skills', file), 'utf8')
   const pentest = await read('安全/dwy-pentest/SKILL.md')

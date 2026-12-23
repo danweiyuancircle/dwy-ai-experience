@@ -13,7 +13,7 @@ paths:
 
 适用于多模块 Android 应用。注释 / 命名 / AppCompat 见 `dwy-android-core`。页面 MVP 与业务 Base 见 `dwy-android-mvp`。本文件只管**Gradle 模块层、引用边、版本写在哪**。模块**内部** Java 包仍按功能聚合（见 `dwy-android-core`「包组织」）。
 
-新项目强制本结构。未拆模块的存量**不回溯拆包**；新增模块必须按本文件落层。
+新项目按职责分层，按需拆模块。未拆模块的存量**不回溯拆包**；新增模块必须按本文件落层。
 
 单壳项目**不建** PlatformFoundation。
 
@@ -21,45 +21,32 @@ paths:
 
 ## 一、层名（冻结）
 
-正式层名只有下表四个。模块可以叫 `:app`、`:biz-foundation`，文档可写「本仓 `:layer-infra` = Foundation」。**禁止**把 `Domain` / `infra` / `core` 当层名。
-
-| 层 | 判定（只用这一条） | 禁止 |
-|---|---|---|
-| **Foundation** | 换一个完全不同的产品仍原样拿走 | 出现本业务名词 |
-| **BizFoundation** | 本产品才有，但跨多个 Feature 都要用 | 页面、导航、某一端壳状态 |
-| **Features** | 可整包删/裁剪的业务域 | 被其他 Feature 直接引用 |
-| **Assembly** | 生命周期、DI、路由挂载、把实现插进 Protocol | 业务规则、业务计算 |
-
-升层：第二个 Feature 或第二个产品**真在用**，才升到 BizFoundation / Foundation。禁止「可能复用」提前抽。
+层名与允许的依赖见[统一四层规范](architecture-layers.md)。模块可以叫 `:app`、`:biz-foundation`，文档可写「本仓 `:layer-infra` = Foundation」。**禁止**把 `Domain` / `infra` / `core` 当层名。
 
 业务内聚：一个业务域 = `:features:<name>`。域内 Activity / Presenter（或本仓对等角色）/ Repository 聚在该模块。禁止全局 `activities/` / `presenters/` 模块（本仓已经那样切的，跟本仓）。
 
-`BaseActivity` / `BaseFragment` / `BaseDialog` 落在 `:biz-foundation`（本产品壳）。Foundation 不放页面基类。细则见 `dwy-android-mvp`。
+产品共享的 `BaseActivity` / `BaseFragment` / `BaseDialog` 属于 Features 的公共 UI，可放在 `:features:business-ui`。业务域可使用公共 UI，公共 UI 不依赖具体业务域。详见 [MVP](dwy-android-mvp.md)。
 
 ---
 
 ## 二、依赖边（强制）
 
-```
-:app → :features:* → :biz-foundation → :foundation
-            ✕ 互引
-```
-
 | 谁 | 允许 project 依赖 | 禁止 |
 |---|---|---|
-| `:app` | `:features:*`、`:biz-foundation` | 业务规则写在 Application / HomePresenter |
-| `:features:orders` | **仅** `implementation project(':biz-foundation')` | 其它 Feature、`:foundation`、`:app` |
-| `:biz-foundation` | `:foundation`（可用 `api` 给编译用，见下） | Feature / app |
+| `:app` | `:features:*`、`:biz-foundation`、`:foundation` | 在 Application 中编写业务规则 |
+| `:features:orders` | `:biz-foundation`、`:foundation`、公共 UI | 其他业务域、`:app` |
+| `:biz-foundation` | `:foundation` | Feature / app |
 | `:foundation` | 无 project 下层 | 业务模型、Feature |
 
-**Feature 互引为零。** 跳转只走 `:app`。跨域只许：升到 `:biz-foundation`；Feature 依赖 `biz-foundation` 里的接口，由 app 注入；壳编排。
+**Feature 互引为零。** 跨域跳转只走 `:app`。跨域只许：升到 `:biz-foundation`；Feature 依赖 `biz-foundation` 里的接口，由 app 注入；壳编排。
 
-**透传不等于可直连。** `:biz-foundation` 即使 `api project(':foundation')`，Feature **源码仍禁止** `import` foundation 包名。要用 Http/Log，走 biz-foundation 门面。
+直接使用通用工具的模块自行声明 `implementation`，无需通过业务模块转发。
 
 ```gradle
 // features/orders/build.gradle
 dependencies {
     implementation project(':biz-foundation')
+    implementation project(':foundation')
     implementation libs.okhttp
 }
 ```
@@ -67,7 +54,6 @@ dependencies {
 ```gradle
 // 禁止
 implementation project(':features:inventory')
-implementation project(':foundation')
 implementation project(':app')
 ```
 
@@ -75,10 +61,10 @@ implementation project(':app')
 
 ## 三、分包树
 
-打开工程必须能数出四层。业务词只出现在 `features/` 下。
+以下示例按实际需要建包，已由外部库提供的能力无需创建本地模块。
 
 ```
-:app                              # Assembly
+:app                              # App
 :features:orders                  # Features
 :features:inventory
 :biz-foundation                   # BizFoundation（鉴权、跨域协议放这个模块里面）
@@ -121,6 +107,7 @@ okhttp = { module = "com.squareup.okhttp3:okhttp", version.ref = "okhttp" }
 // features/orders/build.gradle
 dependencies {
     implementation project(':biz-foundation')
+    implementation project(':foundation')
     implementation libs.okhttp
 }
 ```
@@ -133,10 +120,10 @@ dependencies {
 
 | 检查项 | 严重 |
 |---|---|
-| 无 `:features` / `:biz-foundation` / `:foundation` 三层模块（新项目） | 高 |
-| Feature `implementation` 另一 Feature 或 `:foundation` 或 `:app` | 高 |
-| Feature 源码 `import` foundation 包名（即使经 `api` 透传） | 高 |
+| 新增代码职责不清或依赖方向违反四层规范 | 高 |
+| Feature `implementation` 另一业务域或 `:app` | 高 |
+| Feature 绕过已有产品鉴权或业务客户端 | 高 |
 | 开机链 / 业务编排写在 `:app` 的 Presenter | 高 |
-| 业务 BaseActivity 放在 `:foundation` 或 Feature 里 | 高 |
+| 产品页面基类放在 `:foundation` 或 `:biz-foundation` | 高 |
 | 子模块写死第三方坐标版本 | 高 |
 | `Domain` / `infra` / `core` 当层名 | 中 |

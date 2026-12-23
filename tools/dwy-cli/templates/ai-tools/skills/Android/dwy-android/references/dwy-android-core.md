@@ -13,7 +13,7 @@ paths:
 
 适用于 **Android 原生项目**(Java + Kotlin 混编,XML 布局,Gradle 构建脚本)。本规范**重点是代码注释**,兼带最小必要的命名 / 简约 / 反模式约束。
 
-不限制构建工具、UI 框架、SDK 版本、依赖库选型 —— 与老项目兼容。页面架构走 `dwy-android-mvp`（实际 MVP 读当前项目上下文；本文件只定行为）；模块四层走 `dwy-android-layering`。
+不限制构建工具、UI 框架、SDK 版本、依赖库选型 —— 与老项目兼容。页面架构走 `dwy-android-architecture` 的 MVP 指南（实际 MVP 读当前项目上下文；本文件只定行为）；模块四层走 `dwy-android-architecture`。
 
 ## 全面屏 / 刘海屏适配
 
@@ -996,11 +996,11 @@ class User(val id: Long, val name: String)
 
 ### 包组织(按功能聚合)
 
-**Gradle 模块四层（`:app` / `:features:*` / `:biz-foundation` / `:foundation`）与依赖边 → 见 `dwy-android-layering`。** 本节只约束**模块内部** Java/Kotlin 包。
+**Gradle 模块四层（`:app` / `:features:*` / `:biz-foundation` / `:foundation`）与依赖边 → 见 `dwy-android-architecture`。** 本节只约束**模块内部** Java/Kotlin 包。
 
 **按功能聚合(package-by-feature),不按技术分层(package-by-layer)。**
 
-同一个功能/页面相关的所有类 —— 页面(Activity / Fragment)、其数据实体、业务逻辑(Presenter 或本仓对等角色)、数据访问(Repository)、列表 Adapter、UI 状态等 —— 放在**同一个功能包**下聚合,而不是按类型横切成 `activities/`、`models/`、`adapters/`、`presenters/` 这种分层包。页面架构见 `dwy-android-mvp`（切法跟当前项目）。
+同一个功能/页面相关的所有类 —— 页面(Activity / Fragment)、其数据实体、业务逻辑(Presenter 或本仓对等角色)、数据访问(Repository)、列表 Adapter、UI 状态等 —— 放在**同一个功能包**下聚合,而不是按类型横切成 `activities/`、`models/`、`adapters/`、`presenters/` 这种分层包。页面架构见 `dwy-android-architecture` 的 MVP 指南（切法跟当前项目）。
 
 **理由**:改一个功能时,相关文件都在一个包内,无需在多个分层目录间跳转;包之间按业务边界解耦,删除/迁移一个功能只动一个包;高内聚低耦合,符合就近维护。
 
@@ -1019,7 +1019,7 @@ com.example.app/
     OrderRepository.kt
     OrderAdapter.kt
     Order.kt
-  common/                     <!-- 未拆四层时:本产品 Base / 工具。有 :biz-foundation 则 Base 放那个模块 -->
+  common/                     <!-- 产品页面 Base 属于 Features 公共 UI，存量按职责映射 -->
     base/  network/  util/  model/
 
 // ❌ 按技术分层横切 —— 改一个功能要在多个目录间反复跳
