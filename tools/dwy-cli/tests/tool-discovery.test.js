@@ -38,12 +38,29 @@ test('设计模式随通用技能分发，开发、独立审查与项目审计�
   }
 })
 
-test('工具发现和设计模式 Skill 可通过已有同步流程完整安装到各 CLI', async t => {
+test('通用架构 Skill 在开发前设计契约，开发后核对实现', async () => {
+  const skills = await scanSkills(path.resolve('templates/ai-tools'))
+  const architecture = skills.find(item => item.name === 'dwy-architecture')
+  assert.equal(architecture?.category, '通用')
+  const guide = await fs.readFile(path.join(architecture.sourcePath, 'SKILL.md'), 'utf8')
+  assert.match(guide, /^name: dwy-architecture$/m)
+  assert.match(guide, /契约不变的.*不触发/)
+  assert.match(guide, /外部依赖/)
+  assert.match(guide, /契约验收/)
+  const workflow = await fs.readFile(path.join(architecture.sourcePath, '../dwy-dev/SKILL.md'), 'utf8')
+  const [before, during, after] = workflow.split(/^## \d+\./m).slice(1)
+  assert.match(before, /dwy-architecture/)
+  assert.match(during, /契约.*确认/)
+  assert.match(after, /契约验收/)
+})
+
+test('工具发现、架构和设计模式 Skill 可通过已有同步流程完整安装到各 CLI', async t => {
   const sourceDir = path.resolve('templates/ai-tools')
   const skills = await scanSkills(sourceDir)
   assert.ok(!skills.some(item => item.name === 'dwy-open-source-selection'))
   const skill = skills.find(item => item.name === 'dwy-tech')
   const patterns = skills.find(item => item.name === 'dwy-design-patterns')
+  const architecture = skills.find(item => item.name === 'dwy-architecture')
   assert.ok(skill, '新增 Skill 必须能被 CLI 发现')
   assert.equal(skill.category, '通用')
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'dwy-tech-'))
@@ -52,7 +69,7 @@ test('工具发现和设计模式 Skill 可通过已有同步流程完整安装�
   const codexHome = path.join(homeDir, '.codex')
   await fs.ensureDir(projectDir)
   await syncAll({ sourceDir, projectDir, homeDir, codexHome,
-    selectedPlatforms: ['claude', 'codex', 'opencode'], selected: { skills: [skill, patterns] }, contentTypes: ['skills'] })
+    selectedPlatforms: ['claude', 'codex', 'opencode'], selected: { skills: [skill, patterns, architecture] }, contentTypes: ['skills'] })
   const original = await fs.readFile(path.join(skill.sourcePath, 'SKILL.md'), 'utf8')
   assert.match(original, /references\/open-source-selection\.md/)
   for (const dir of ['.claude/skills', '.agents/skills', '.opencode/skills']) {
@@ -61,6 +78,8 @@ test('工具发现和设计模式 Skill 可通过已有同步流程完整安装�
         await fs.readFile(path.join(patterns.sourcePath, file), 'utf8'))
     }
     assert.equal(await fs.readFile(path.join(projectDir, dir, skill.name, 'SKILL.md'), 'utf8'), original)
+    assert.equal(await fs.readFile(path.join(projectDir, dir, architecture.name, 'SKILL.md'), 'utf8'),
+      await fs.readFile(path.join(architecture.sourcePath, 'SKILL.md'), 'utf8'))
     const selection = await fs.readFile(path.join(projectDir, dir, skill.name, 'references/open-source-selection.md'), 'utf8')
     assert.match(selection, /3–5 个/)
     assert.match(selection, /7 天/)
