@@ -3,7 +3,7 @@
 ID: designkit.mac.card
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 3.0.2
+Package: 3.1.0
 
 ## 用途
 在语义实色背景上组织内容。

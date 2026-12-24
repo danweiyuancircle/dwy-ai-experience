@@ -3,7 +3,7 @@
 ID: designkit.mac.input-view
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 3.0.2
+Package: 3.1.0
 
 ## 用途
 输入明文或密码。清空时保留焦点，不触发提交。

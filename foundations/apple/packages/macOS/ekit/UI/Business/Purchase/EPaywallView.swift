@@ -113,7 +113,7 @@ private struct EPaywallContent<Summary: View, Details: View>: View {
             }
             if scrollsContent {
                 ScrollView { purchaseContent(plan: plan, snapshot: snapshot) }
-                Divider()
+                Divider().overlay(theme.colors.separator)
             } else {
                 purchaseContent(plan: plan, snapshot: snapshot)
             }
@@ -228,7 +228,7 @@ private struct EPaywallContent<Summary: View, Details: View>: View {
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .frame(minHeight: theme.fieldHeight + theme.spacing.group)
+                .frame(minHeight: theme.actionHeight + theme.spacing.group)
                 .contentShape(Rectangle())
             }
             .eControlTheme(cardTheme(selected: selected))
@@ -316,7 +316,7 @@ private struct EPaywallContent<Summary: View, Details: View>: View {
                 .padding(.bottom, theme.spacing.controlGroup)
             }
             ForEach(Array(configuration.features.enumerated()), id: \.offset) { index, feature in
-                if index > 0 { Divider() }
+                if index > 0 { Divider().overlay(theme.colors.separator) }
                 HStack(spacing: 0) {
                     Text(verbatim: feature.title).frame(maxWidth: .infinity, alignment: .leading)
                     if showColumns {

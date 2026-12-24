@@ -145,7 +145,7 @@ public struct EStatusMenuLayout<Header: View, Content: View>: View {
             header
             content
             if !footer.isEmpty {
-                Divider()
+                Divider().overlay(theme.colors.separator)
                 VStack(spacing: theme.spacing.inline / 2) {
                     ForEach(footer) { item in
                         EStatusMenuFooterButton(item: item, presentation: presentation)

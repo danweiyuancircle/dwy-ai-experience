@@ -43,15 +43,18 @@ public struct ETextField<Leading: View, Trailing: View>: View {
         HStack(spacing: theme.spacing.fieldLabel) {
             leading
             if type == .search {
-                Image(lucide: "search").foregroundStyle(.secondary).accessibilityHidden(true)
+                Image(lucide: "search").foregroundStyle(theme.colors.secondary).accessibilityHidden(true)
             }
-            if type == .password {
-                SecureField(text: $text, prompt: prompt) { title }
-            } else if type == .text && axis == .vertical {
-                TextField(text: $text, prompt: prompt, axis: .vertical) { title }
-            } else {
-                TextField(text: $text, prompt: prompt) { title }
+            Group {
+                if type == .password {
+                    SecureField(text: $text, prompt: prompt) { title }
+                } else if type == .text && axis == .vertical {
+                    TextField(text: $text, prompt: prompt, axis: .vertical) { title }
+                } else {
+                    TextField(text: $text, prompt: prompt) { title }
+                }
             }
+            .foregroundStyle(theme.colors.primary)
             if type == .search && !text.isEmpty {
                 EButton(clearTitle ?? Text("clear", bundle: .module), iconOnly: true, action: { text = "" }) {
                     EIcon(systemName: "circle-x")
@@ -105,7 +108,7 @@ public struct EField<Label: View, Content: View>: View {
 
     public var body: some View {
         VStack(alignment: .leading, spacing: theme.spacing.fieldLabel) {
-            label.font(theme.typography.sectionTitle)
+            label.font(theme.typography.sectionTitle).foregroundStyle(theme.colors.primary)
             content
             if let error {
                 SwiftUI.Label { error } icon: { Image(lucide: "circle-alert") }
@@ -184,7 +187,7 @@ public struct EForm<Content: View, Actions: View>: View {
                 .background(theme.colors.background)
             }
             if Actions.self != EmptyView.self {
-                Divider()
+                Divider().overlay(theme.colors.separator)
                 HStack { Spacer(minLength: 0); actions }
             }
         }

@@ -3,14 +3,13 @@ import SwiftUI
 
 /// 两端共用操作与错误状态，弹出方式、剪贴板和主题由平台入口提供。
 package struct EFeedbackPanel: View {
+    @Environment(\.eControlTheme) private var theme
     @Environment(\.openURL) private var openURL
     @Environment(\.dismiss) private var dismiss
     @Environment(\.locale) private var locale
     @State private var pending: EFeedbackContact?
     @State private var failure: Failure?
     private let contacts: [EFeedbackContact]
-    private let accent: Color
-    private let secondary: Color
     private let copy: (String) -> Bool
 
     private struct Failure {
@@ -19,20 +18,18 @@ package struct EFeedbackPanel: View {
         let manual: Bool
     }
 
-    package init(contacts: [EFeedbackContact], accent: Color, secondary: Color, copy: @escaping (String) -> Bool) {
+    package init(contacts: [EFeedbackContact], copy: @escaping (String) -> Bool) {
         self.contacts = contacts
-        self.accent = accent
-        self.secondary = secondary
         self.copy = copy
     }
 
     package var body: some View {
         VStack(spacing: 8) {
             HStack {
-                feedbackText("Contact us").font(.headline).accessibilityAddTraits(.isHeader)
+                feedbackText("Contact us").font(.headline).foregroundStyle(theme.colors.text).accessibilityAddTraits(.isHeader)
                 Spacer()
                 Button { pending = nil; dismiss() } label: {
-                    Image(lucide: "circle-x").font(.title2).foregroundStyle(.secondary)
+                    Image(lucide: "circle-x").font(.title2).foregroundStyle(theme.colors.secondaryText)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(feedbackText("Close"))
@@ -42,7 +39,7 @@ package struct EFeedbackPanel: View {
                 ScrollView {
                     VStack(spacing: 0) {
                         ForEach(contacts) { contact in
-                            if contact.id != contacts.first?.id { Divider().padding(.leading, 54) }
+                            if contact.id != contacts.first?.id { Divider().overlay(theme.colors.separator).padding(.leading, 54) }
                             row(contact)
                             if let failure, failure.id == contact.id {
                                 recovery(failure).id("feedback.recovery")
@@ -70,6 +67,7 @@ package struct EFeedbackPanel: View {
     }
 
     private func row(_ contact: EFeedbackContact) -> some View {
+        let icon = contact.iconColors(theme.colors)
         let isCopy = if case .copy = contact.action { true } else { false }
         let action: LocalizedStringKey = switch contact.action {
         case .email: "Write email"
@@ -85,13 +83,13 @@ package struct EFeedbackPanel: View {
             HStack(spacing: 10) {
                 (contact.image ?? Image(lucide: "message-circle"))
                     .resizable().scaledToFit().frame(width: 20, height: 20)
-                    .foregroundStyle(.white)
+                    .foregroundStyle(icon.foreground)
                     .frame(width: 34, height: 34)
-                    .background(contact.color, in: RoundedRectangle(cornerRadius: 10))
+                    .background(icon.background, in: RoundedRectangle(cornerRadius: theme.badgeRadius))
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 3) {
-                    contact.title.font(.body.weight(.medium))
-                    contact.detail?.font(.subheadline).foregroundStyle(secondary)
+                    contact.title.font(.body.weight(.medium)).foregroundStyle(theme.colors.text)
+                    contact.detail?.font(.subheadline).foregroundStyle(theme.colors.secondaryText)
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -102,7 +100,7 @@ package struct EFeedbackPanel: View {
                         feedbackText(action)
                         Image(lucide: isCopy ? "copy" : "arrow-up-right").accessibilityHidden(true)
                     }
-                    .font(.callout.weight(.medium)).foregroundStyle(accent)
+                    .font(.callout.weight(.medium)).foregroundStyle(theme.accent)
                     .layoutPriority(1)
                 }
             }
@@ -133,6 +131,7 @@ package struct EFeedbackPanel: View {
             }
         }
         .font(.callout)
+        .foregroundStyle(theme.colors.danger)
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(8)
         .accessibilityAddTraits(.updatesFrequently)

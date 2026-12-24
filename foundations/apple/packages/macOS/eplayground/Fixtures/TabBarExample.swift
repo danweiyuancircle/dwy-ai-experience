@@ -3,6 +3,7 @@ import SwiftUI
 import EMacKit
 
 struct TabBarExample: View {
+    @Environment(\.eControlTheme) private var theme
     private struct Page: Identifiable {
         let id: Int
         let title: String
@@ -22,7 +23,7 @@ struct TabBarExample: View {
                 if page.id == 0 {
                     Image(lucide: "house")
                 } else {
-                    Circle().fill(page.id == 2 ? Color.secondary : .green)
+                    Circle().fill(page.id == 2 ? theme.colors.secondaryText : theme.colors.success)
                         .frame(width: 7, height: 7)
                 }
             }

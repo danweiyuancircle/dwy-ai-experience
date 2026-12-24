@@ -21,7 +21,13 @@ public struct EFeedbackContact: Identifiable {
     public var image: Image?
     public var accessibilityLabel: Text?
     public var accessibilityHint: Text?
-    var color: Color = .accentColor
+    private var brandColor: Color?
+
+    // 仅保留第三方渠道识别色。通用渠道在显示时解析主题，以响应外观切换。
+    func iconColors(using pair: (accent: Color, foreground: Color)) -> (background: Color, foreground: Color) {
+        if let brandColor { return (brandColor, .white) }
+        return (pair.accent, pair.foreground)
+    }
 
     /// 自定义渠道。由调用方本地化标题与说明，原始账号请使用 Text(verbatim:)。
     public init(id: String, title: Text, detail: Text? = nil, action: Action, image: Image? = nil,
@@ -38,7 +44,7 @@ public struct EFeedbackContact: Identifiable {
     /// 仅打开含应用名称及版本的邮件草稿，不发送邮件或附带日志。
     public static func email(_ address: String, id: String = "feedback.email") -> Self {
         Self(id: id, title: feedbackText("Email"), detail: Text(verbatim: address), action: .email(address),
-             image: Image(lucide: "mail")).tinted(.blue)
+             image: Image(lucide: "mail"))
     }
 
     /// 打开 Discord 邀请链接。
@@ -78,7 +84,7 @@ public struct EFeedbackContact: Identifiable {
 
     private func tinted(_ color: Color) -> Self {
         var value = self
-        value.color = color
+        value.brandColor = color
         return value
     }
 

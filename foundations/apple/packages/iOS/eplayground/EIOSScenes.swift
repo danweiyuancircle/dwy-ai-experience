@@ -4,6 +4,7 @@ import EIOSPermission
 import SwiftUI
 
 struct EIOSScenes: View {
+    @Environment(\.eControlTheme) private var theme
     let page: EIOSDestination
     let material: IOSPreviewOptions.Material
     private var actionPlacement: EControlPlacement { material == .content ? .content : .floating }
@@ -58,7 +59,7 @@ struct EIOSScenes: View {
                     HStack {
                         Label(names[i], lucide: ["book", "pencil", "lightbulb"][i])
                         Spacer()
-                        if pinned.contains(i) { Image(lucide: "bookmark-check").foregroundStyle(.secondary) }
+                        if pinned.contains(i) { Image(lucide: "bookmark-check").foregroundStyle(theme.colors.secondary) }
                         if selected == i { Image(lucide: "check").foregroundStyle(.tint).transition(.opacity) }
                     }.frame(minHeight: 44).contentShape(Rectangle())
                 }
@@ -68,7 +69,7 @@ struct EIOSScenes: View {
             Divider()
             Text(names[selected]).font(.title2.bold()).contentTransition(.opacity)
             Text([t("Continue the last chapter", "继续阅读上一章"), t("Edit a draft", "编辑草稿"), t("Capture a thought", "记录新想法")][selected])
-                .foregroundStyle(.secondary).id(selected).transition(.opacity)
+                .foregroundStyle(theme.colors.secondary).id(selected).transition(.opacity)
                 .animation(EMotionPreset.page.animation(reduceMotion: reduceMotion), value: selected)
             EButton(emphasis: .primary) {
                 withAnimation(EMotionPreset.feedback.animation(reduceMotion: reduceMotion)) {
@@ -119,9 +120,9 @@ struct EIOSScenes: View {
                 Text(EEmailPasswordRules.isValidEmail(email) ? t("Valid format", "格式正确") : t("Check your email format", "请检查邮箱格式"))
             }
             Text(t("Local format check only. No account is created.", "仅在本地检查格式，不创建账户。"))
-                .font(.footnote).foregroundStyle(.secondary)
+                .font(.footnote).foregroundStyle(theme.colors.secondary)
         }
-        .padding().background(Color(uiColor: .systemBackground), in: RoundedRectangle(cornerRadius: 16))
+        .padding().background(theme.colors.surface, in: RoundedRectangle(cornerRadius: theme.radius.card))
         .environment(\.colorScheme, mode.colorScheme ?? scheme)
     }
 
@@ -142,7 +143,7 @@ struct EIOSScenes: View {
                 } label: { Text(notification == .notDetermined ? t("Request access", "申请通知权限") : t("Refresh", "刷新状态")) }
                     .eControlPlacement(actionPlacement)
             }
-            if let failure { Text(failure).foregroundStyle(.secondary) }
+            if let failure { Text(failure).foregroundStyle(theme.colors.danger) }
         }.task(id: phase) { if phase == .active { await refresh() } }
     }
 
@@ -158,6 +159,7 @@ struct EIOSScenes: View {
 }
 
 private struct EIOSCacheExample: View {
+    @Environment(\.eControlTheme) private var theme
     @Environment(\.locale) private var locale
     @State private var value = "EIosKit"
     @State private var message = ""
@@ -189,7 +191,7 @@ private struct EIOSCacheExample: View {
                     } catch { message = error.localizedDescription }
                 } label: { Text(t("Clear sample cache", "清除示例缓存")) }
             }
-            Text(message).foregroundStyle(.secondary)
+            Text(message).foregroundStyle(theme.colors.secondary)
         }
     }
 }

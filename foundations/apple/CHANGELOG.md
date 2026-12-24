@@ -27,6 +27,23 @@ Apple App Kit（统一公开仓库中的 Apple 产品）版本记录。
 
 ---
 
+## 3.1.0 - 2026-12-24
+
+两端通过 `EControlTheme.size.action` 统一内容区控件高度。自绘文字、图标、分隔线、反馈层和 Playground 使用主题配色。新增常见硬编码颜色检查。
+
+### 兼容性
+
+- macOS 普通输入框默认从 30 pt 调整到 36 pt。需要旧尺寸时设 `fieldHeight = 30`。工具按钮、设置行和菜单式选择器跟随操作高度。
+- macOS 初始化器的 fieldHeight 和 searchHeight 参数改为可选，省略时继承主题。直接传数值仍可用，引用初始化器函数类型的项目需检查签名。
+- iOS 保留 44 pt 下限，单独指定过的输入和搜索高度继续生效。分组圆角默认跟随卡片。升级后复核自定义主题和紧凑布局。
+- 不改变最低系统、依赖、权限、持久化和业务流程。系统材质、焦点反馈及第三方品牌色维持原生或品牌样式。
+
+Skill 同步检查：已更新 `tools/dwy-cli/templates/ai-tools/skills/Apple/dwy-apple-appkit/SKILL.md`。
+Skill 同步检查：已更新 `tools/dwy-cli/templates/ai-tools/skills/Apple/dwy-apple-appkit/references/ui.md`。
+Skill 同步检查：已更新 `tools/dwy-cli/templates/ai-tools/skills/Apple/dwy-ios/SKILL.md`。
+Skill 同步检查：已更新 `tools/dwy-cli/templates/ai-tools/skills/Apple/dwy-macos/SKILL.md`。
+Skill 同步检查：dwy-swift 无需更新，Swift 语言版本、并发规则及包依赖方式均未变化。
+
 ## 3.0.2 - 2026-12-24
 
 修复 macOS 内容区文字和图文 EMenu 的触发器比同排 EButton 矮的问题。

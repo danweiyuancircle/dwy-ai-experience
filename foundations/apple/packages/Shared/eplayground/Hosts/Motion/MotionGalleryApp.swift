@@ -10,12 +10,21 @@ import EMacKit
 struct MotionGalleryApp: App {
     var body: some Scene {
         WindowGroup("EMotion") {
-            MotionExample().frame(minWidth: 320, minHeight: 420)
+            MotionExample().eControlTheme(.standard).frame(minWidth: 320, minHeight: 420)
         }
     }
 }
 
 private struct MotionExample: View {
+    @Environment(\.eControlTheme) private var theme
+    private var secondary: Color {
+        #if os(iOS)
+        theme.colors.secondary
+        #else
+        theme.colors.secondaryText
+        #endif
+    }
+
     @State private var items = ["Files", "Images", "Tools"]
     @State private var showMessage = false
     @State private var hovered = false
@@ -26,9 +35,9 @@ private struct MotionExample: View {
             VStack(alignment: .leading, spacing: 20) {
                 Text("Native motion").font(.title.bold())
                 Text("Reduce Motion: \(reduceMotion ? "On" : "Off")")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(.caption).foregroundStyle(secondary)
                 Text("Change Reduce Motion in system Accessibility settings to compare the same interactions.")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(.caption).foregroundStyle(secondary)
                 Button {
                     items.reverse()
                 } label: {
@@ -37,7 +46,7 @@ private struct MotionExample: View {
                 VStack(spacing: 8) {
                     ForEach(items, id: \.self) { item in
                         Text(item).frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(12).background(.quaternary, in: RoundedRectangle(cornerRadius: 8))
+                            .padding(12).background(theme.colors.surface, in: RoundedRectangle(cornerRadius: 8))
                             .eTransition(.softMove)
                     }
                 }
@@ -48,7 +57,7 @@ private struct MotionExample: View {
                 VStack(alignment: .leading) {
                     if showMessage {
                         Label("Example completed", lucide: "circle-check")
-                            .padding(12).background(.quaternary, in: RoundedRectangle(cornerRadius: 8))
+                            .padding(12).background(theme.colors.surface, in: RoundedRectangle(cornerRadius: 8))
                             .eTransition(.softMove)
                     }
                 }
@@ -56,7 +65,7 @@ private struct MotionExample: View {
                 .eMotion(.feedback, value: showMessage)
                 Text("Hover with a pointer")
                     .padding(12).frame(maxWidth: .infinity)
-                    .background(hovered ? Color.accentColor.opacity(0.12) : Color.clear,
+                    .background(hovered ? theme.colors.selection.opacity(0.3) : Color.clear,
                                 in: RoundedRectangle(cornerRadius: 8))
                     .onHover { hovered = $0 }
                     .eMotion(.hover, value: hovered)

@@ -36,7 +36,7 @@ public struct EReorderableList<Item: Identifiable, Row: View>: View {
                 HStack(spacing: theme.spacing.group) {
                     Image(lucide: "menu")
                         .foregroundStyle(theme.colors.tertiaryText)
-                        .frame(width: theme.toolbarGlyph).frame(minHeight: theme.fieldHeight)
+                        .frame(width: theme.toolbarGlyph).frame(minHeight: theme.actionHeight)
                         .accessibilityLabel(reorderLabel).help(reorderLabel)
                     row(item)
                 }

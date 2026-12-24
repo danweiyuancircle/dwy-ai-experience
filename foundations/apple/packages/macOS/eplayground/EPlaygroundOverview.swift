@@ -4,6 +4,7 @@ import EMacKit
 
 /// 直接复用目录示例，新增基础控件时自动收录。独立业务面板留在业务目录。
 struct EPlaygroundOverview: View {
+    @Environment(\.eControlTheme) private var theme
     let options: EPreviewOptions
     let open: (EPlaygroundComponent) -> Void
     @State private var columns = 1
@@ -18,7 +19,7 @@ struct EPlaygroundOverview: View {
                 HStack {
                     Text("Component overview", bundle: .module).font(.title2.bold())
                     Spacer()
-                    Text("Preview only · No device changes", bundle: .module).foregroundStyle(.secondary)
+                    Text("Preview only · No device changes", bundle: .module).foregroundStyle(theme.colors.secondaryText)
                 }
                 EPreviewArea(options: options) {
                     VStack(alignment: .leading, spacing: 14) {
@@ -96,7 +97,7 @@ private struct DeviceSettingsSample: View {
                     Image(lucide: "monitor").font(.title2).foregroundStyle(theme.accent)
                     VStack(alignment: .leading, spacing: 3) {
                         Text(verbatim: "MagicBox_M22").font(.headline)
-                        Text(verbatim: "Android 9").font(.caption).foregroundStyle(.secondary)
+                        Text(verbatim: "Android 9").font(.caption).foregroundStyle(theme.colors.secondaryText)
                     }
                     Spacer()
                     Circle().fill(theme.colors.success).frame(width: 7, height: 7)
@@ -115,7 +116,7 @@ private struct DeviceSettingsSample: View {
             }
             if let lastAction {
                 Label { Text(lastAction, bundle: .module) } icon: { Image(lucide: "circle-check") }
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(.caption).foregroundStyle(theme.colors.secondaryText)
             }
         }
     }

@@ -58,7 +58,7 @@ public struct EBusinessSettingsPanel: View {
         HStack(spacing: 0) {
             if sections.count > 1 {
                 sidebar(selected: section?.id)
-                Divider()
+                Divider().overlay(theme.colors.separator)
             }
             VStack(spacing: 0) {
                 if let onClose {

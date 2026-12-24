@@ -3,6 +3,7 @@ import EIosKit
 
 /// 展示浏览和编辑两种原生 Sheet。取消或下拉后保留上次已保存的值。
 struct SheetExample: View {
+    @Environment(\.eControlTheme) private var theme
     private enum Sample: String, Identifiable {
         case browse, edit
         var id: Self { self }
@@ -16,7 +17,7 @@ struct SheetExample: View {
             EButton("Browse devices") { presented = .browse }
             EButton("Edit device name") { presented = .edit }
             Text(verbatim: name)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(theme.colors.secondary)
         }
         .eSheet(item: $presented) { sample in
             switch sample {

@@ -109,7 +109,7 @@ public struct ESettingsRow<Label: View, Control: View>: View {
                     heading.frame(maxWidth: .infinity, alignment: .leading)
                     accessory.fixedSize()
                 }
-                .frame(minHeight: theme.fieldHeight)
+                .frame(minHeight: rowHeight)
                 .padding(.vertical, rowInset)
                 .contentShape(Rectangle())
             }
@@ -122,6 +122,10 @@ public struct ESettingsRow<Label: View, Control: View>: View {
         }
     }
 
+    private var rowHeight: CGFloat {
+        theme.actionHeight + (detail == nil ? 0 : theme.spacing.inline)
+    }
+
     private var row: some View {
         ViewThatFits(in: .horizontal) {
             HStack(spacing: theme.spacing.group) {
@@ -131,7 +135,7 @@ public struct ESettingsRow<Label: View, Control: View>: View {
             }
             VStack(alignment: .leading, spacing: theme.spacing.formRow) { heading; accessory }
         }
-        .frame(minHeight: theme.fieldHeight)
+        .frame(minHeight: rowHeight)
     }
 
     @ViewBuilder private var accessory: some View {
@@ -156,7 +160,7 @@ public struct ESettingsRow<Label: View, Control: View>: View {
                     .foregroundStyle(theme.colors.secondaryText).accessibilityHidden(true)
             }
             VStack(alignment: .leading, spacing: theme.spacing.inline) {
-                label.font(theme.typography.body)
+                label.font(theme.typography.body).foregroundStyle(theme.colors.text)
                 detail?.font(theme.typography.secondary).foregroundStyle(theme.colors.secondaryText)
                     .fixedSize(horizontal: false, vertical: true)
             }

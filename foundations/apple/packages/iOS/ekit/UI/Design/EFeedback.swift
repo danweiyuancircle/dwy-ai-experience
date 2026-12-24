@@ -89,12 +89,11 @@ private struct ELoadingOverlay: View {
     let title: Text?
     let onCancel: (() -> Void)?
 
-    @Environment(\.colorScheme) private var scheme
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         ZStack {
-            Color.black.opacity(scheme == .dark ? 0.22 : 0.08).ignoresSafeArea(.container)
+            theme.colors.scrim.ignoresSafeArea(.container)
             ViewThatFits(in: .vertical) {
                 if title != nil {
                     panel.padding(.vertical, theme.spacing.section)
@@ -111,13 +110,14 @@ private struct ELoadingOverlay: View {
             VStack(spacing: theme.spacing.formRow) {
                 ProgressView().controlSize(.large).accessibilityHidden(true)
                 title?.font(theme.typography.secondary.weight(.medium))
+                    .foregroundStyle(theme.colors.primary)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .padding(.vertical, theme.spacing.section)
             .padding(.horizontal, theme.spacing.group)
             if let onCancel {
-                Divider()
+                Divider().overlay(theme.colors.separator)
                 Button(role: .cancel, action: { cancellation.request(onCancel) }) {
                     Text("cancel", bundle: .module)
                         .font(theme.typography.secondary.weight(.medium))
@@ -129,7 +129,7 @@ private struct ELoadingOverlay: View {
             }
         }
         .frame(maxWidth: typeSize.isAccessibilitySize ? .infinity : 168)
-        .modifier(EFeedbackSurface(shape: RoundedRectangle(cornerRadius: theme.spacing.section, style: .continuous)))
+        .modifier(EFeedbackSurface(shape: RoundedRectangle(cornerRadius: theme.radius.overlay, style: .continuous)))
     }
 
     private var compact: some View {
@@ -139,7 +139,7 @@ private struct ELoadingOverlay: View {
                 Button(role: .cancel, action: { cancellation.request(onCancel) }) {
                     Image(lucide: "circle-x")
                         .font(.title2)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(theme.colors.secondary)
                         .frame(minWidth: theme.size.iconHit, minHeight: theme.size.iconHit)
                         .contentShape(Circle())
                 }
@@ -151,7 +151,7 @@ private struct ELoadingOverlay: View {
         .padding(.leading, theme.spacing.group)
         .padding(.trailing, onCancel == nil ? theme.spacing.group : theme.spacing.inline)
         .padding(.vertical, onCancel == nil ? theme.spacing.group : theme.spacing.inline)
-        .modifier(EFeedbackSurface(shape: RoundedRectangle(cornerRadius: 28, style: .continuous)))
+        .modifier(EFeedbackSurface(shape: RoundedRectangle(cornerRadius: theme.radius.compactOverlay, style: .continuous)))
     }
 }
 
@@ -202,10 +202,10 @@ public struct EProgress<Actions: View>: View {
     public var body: some View {
         VStack(alignment: .leading, spacing: theme.spacing.controlGroup) {
             if !phase.isActive {
-                title
+                title.foregroundStyle(theme.colors.primary)
             } else if let progress {
                 HStack {
-                    title
+                    title.foregroundStyle(theme.colors.primary)
                     Spacer(minLength: theme.spacing.controlGroup)
                     Text(progress.fraction, format: .percent.precision(.fractionLength(0)).rounded(rule: .down))
                         .monospacedDigit().foregroundStyle(theme.colors.secondary).fixedSize()

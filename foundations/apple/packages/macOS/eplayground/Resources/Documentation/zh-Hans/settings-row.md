@@ -3,7 +3,7 @@
 ID: designkit.mac.settings-row
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 3.0.2
+Package: 3.1.0
 
 ## 用途
 把标签、说明和原生设置控件放在同一行。

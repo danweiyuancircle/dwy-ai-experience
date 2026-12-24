@@ -3,7 +3,7 @@
 ID: designkit.mac.popover
 Module: EMacKit
 Platform: macOS 26.0+
-Playground Package: 3.0.2
+Playground Package: 3.1.0
 
 ## 用途
 在触发控件旁显示原生浮层，用于简短选择或与当前操作相关的内容。

@@ -183,6 +183,44 @@ final class IOSControlTests: XCTestCase {
         }
     }
 
+    func testSettingsTitleAndIconIndependentlyFollowThemeColors() throws {
+        func pixels(_ theme: EControlTheme) throws -> Data {
+            let row = ESettingsRow(Text("Name"), systemImage: "search") { EmptyView() }
+                .frame(width: 220).eControlTheme(theme)
+            return try XCTUnwrap(ImageRenderer(content: row).uiImage?.pngData())
+        }
+
+        var theme = EControlTheme.standard
+        let standard = try pixels(theme)
+        theme.colors.primary = .red
+        let recoloredTitle = try pixels(theme)
+        XCTAssertNotEqual(standard, recoloredTitle)
+        theme.colors.secondary = .green
+        XCTAssertNotEqual(recoloredTitle, try pixels(theme))
+    }
+
+    func testFeedbackChannelColorsFollowContrastAndRetainBrand() {
+        let theme = EControlTheme(accent: EAccentColors(
+            light: .purple, onLight: .white, dark: .cyan, onDark: .black,
+            highContrastLight: .black, onHighContrastLight: .white,
+            highContrastDark: .white, onHighContrastDark: .black
+        ))
+        let custom = EFeedbackContact(id: "demo", title: Text("Support"), action: .copy("support"))
+        for scheme in [ColorScheme.light, .dark] {
+            for contrast in [ColorSchemeContrast.standard, .increased] {
+                let pair = theme.accentPair(scheme: scheme, contrast: contrast)
+                for contact in [custom, .email("support@example.com")] {
+                    let icon = contact.iconColors(using: pair)
+                    XCTAssertEqual(icon.background, pair.accent)
+                    XCTAssertEqual(icon.foreground, pair.foreground)
+                }
+                let brand = EFeedbackContact.qq("123").iconColors(using: pair)
+                XCTAssertEqual(brand.background, .black)
+                XCTAssertEqual(brand.foreground, .white)
+            }
+        }
+    }
+
     func testAutomaticGlassAndAdaptiveAccent() {
         let theme = EControlTheme.standard
         let light = theme.accentPair(scheme: .light, contrast: .standard)
@@ -292,7 +330,10 @@ final class IOSControlTests: XCTestCase {
             [
                 measure(EButton("Add", systemImage: "plus", iconOnly: true) {}, theme: theme),
                 measure(EMenu("Options", systemImage: "ellipsis") { Button("Reset") {} }, theme: theme),
-                measure(EButton("Save", systemImage: "check") {}, theme: theme)
+                measure(EButton("Save", systemImage: "check") {}, theme: theme),
+                measure(EMenu("Options") { Button("Reset") {} }, theme: theme),
+                measure(ETextField("Name", text: .constant("")), theme: theme),
+                measure(ETextField("Find", text: .constant(""), type: .search), theme: theme)
             ]
         }
         let standard = sizes(.standard)
@@ -309,6 +350,31 @@ final class IOSControlTests: XCTestCase {
             XCTAssertGreaterThanOrEqual(size.height, 44)
             XCTAssertGreaterThanOrEqual(size.width, 44)
         }
+    }
+
+    func testFieldOverridesStayIndependentWhenActionHeightChanges() {
+        var theme = EControlTheme.standard
+        theme.size.field = 48
+        theme.size.action = 60
+        XCTAssertEqual(theme.size.field, 48)
+        XCTAssertEqual(theme.size.search, 60)
+        theme.size.search = 50
+        theme.size.action = 64
+        XCTAssertEqual(theme.size.search, 50)
+        XCTAssertEqual(EControlTheme.standard.size.search, 44)
+    }
+
+    func testFeedbackRadiiFollowControlAndCardRadii() {
+        var theme = EControlTheme.standard
+        XCTAssertEqual(theme.radius.badge, 10)
+        XCTAssertEqual(theme.radius.overlay, 24)
+        XCTAssertEqual(theme.radius.compactOverlay, 28)
+        theme.radius.field = 0
+        theme.radius.card = 0
+        XCTAssertEqual(theme.radius.badge, 0)
+        XCTAssertEqual(theme.radius.overlay, 0)
+        XCTAssertEqual(theme.radius.compactOverlay, 0)
+        XCTAssertEqual(theme.radius.group, 0)
     }
 
     func testMenuPickerUsesTextMenuTriggerWithOptionalSelection() {

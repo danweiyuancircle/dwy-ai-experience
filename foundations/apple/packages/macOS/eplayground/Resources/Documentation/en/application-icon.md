@@ -3,7 +3,7 @@
 ID: designkit.mac.application-icon
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 3.0.2
+Package: 3.1.0
 
 ## Purpose
 

@@ -109,7 +109,7 @@ private struct EWindowToolbarLabel: View {
             .padding(.horizontal, 6)
             .frame(minWidth: 30, minHeight: 24)
             .contentShape(Rectangle())
-            .background(configuration.isPressed ? Color.primary.opacity(0.12)
+            .background(configuration.isPressed ? theme.colors.text.opacity(0.12)
                         : hovering && enabled ? theme.colors.hover : .clear, in: Capsule())
             .onHover { hovering = $0 }
             .opacity(enabled ? 1 : 0.5)

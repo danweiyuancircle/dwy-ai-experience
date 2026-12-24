@@ -296,7 +296,7 @@ private struct EPlaygroundDetail: View {
         VStack(alignment: .leading, spacing: 4) {
             Text(verbatim: component.symbol).font(.title2).accessibilityAddTraits(.isHeader)
             Text(verbatim: "\(component.id) · \(component.module) · \(component.minimumOS)")
-                .font(.caption).foregroundStyle(.secondary).textSelection(.enabled)
+                .font(.caption).foregroundStyle(theme.colors.secondaryText).textSelection(.enabled)
         }
     }
 
@@ -321,7 +321,7 @@ private struct EPlaygroundDetail: View {
         case .success(let document):
             VStack(alignment: .leading, spacing: 12) {
                 Text(verbatim: document.summary).textSelection(.enabled)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(theme.colors.secondaryText)
                 EActionGroup {
                     EButton(resource("Copy Swift example")) { copy(document.swift) }
                         .accessibilityIdentifier("playground.\(component.id).copy-swift")
@@ -381,6 +381,7 @@ private struct EPlaygroundDetail: View {
 }
 
 private struct EPlaygroundProjectDetail<Content: View>: View {
+    @Environment(\.eControlTheme) private var theme
     let title: Text?
     let content: Content
     let options: EPreviewOptions
@@ -393,7 +394,7 @@ private struct EPlaygroundProjectDetail<Content: View>: View {
                     VStack(alignment: .leading, spacing: 4) {
                         if let title { title.font(.title2).accessibilityAddTraits(.isHeader) }
                         Text("Project examples are supplied and documented by the host", bundle: .module)
-                            .font(.caption).foregroundStyle(.secondary)
+                            .font(.caption).foregroundStyle(theme.colors.secondaryText)
                     }
                     Spacer()
                     EButton(LocalizedStringResource("Reset example", bundle: .atURL(Bundle.module.bundleURL))) { resetID += 1 }

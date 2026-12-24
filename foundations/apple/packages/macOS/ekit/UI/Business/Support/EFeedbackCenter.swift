@@ -25,8 +25,7 @@ public struct EFeedbackCenter<Label: View>: View {
         if !contacts.isEmpty {
             Button { presented = true } label: { label }
                 .eSystemPopover(isPresented: $presented) {
-                    EFeedbackPanel(contacts: contacts, accent: theme.accent,
-                                   secondary: theme.colors.secondaryText) { value in
+                    EFeedbackPanel(contacts: contacts) { value in
                         guard EPasteboard.copy(value) else { return false }
                         toast.show(EFeedbackContact.copiedTitle, tone: .success)
                         return true

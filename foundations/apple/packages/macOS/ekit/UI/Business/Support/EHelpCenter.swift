@@ -42,7 +42,7 @@ public struct EHelpCenter: View {
         VStack(spacing: 0) {
             if let onClose {
                 EBusinessSheetHeader(title: title, onClose: onClose)
-                Divider()
+                Divider().overlay(theme.colors.separator)
             }
             content
         }

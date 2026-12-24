@@ -112,7 +112,7 @@ final class BusinessSettingsRowsTests: XCTestCase {
             return color.blueComponent - color.redComponent > 0.08
         }
         let theme = EControlTheme.standard
-        XCTAssertEqual(CGFloat(highlighted.count) / scale, theme.fieldHeight + 2 * theme.spacing.formRow, accuracy: 1)
+        XCTAssertEqual(CGFloat(highlighted.count) / scale, theme.actionHeight + 2 * theme.spacing.formRow, accuracy: 1)
     }
 
     private func fittingSize<V: View>(_ view: V, width: CGFloat = 480) -> CGSize {

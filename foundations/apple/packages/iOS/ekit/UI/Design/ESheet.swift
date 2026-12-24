@@ -76,7 +76,7 @@ public struct ESheet<Content: View, Actions: View>: View {
             } else {
                 VStack(spacing: theme.spacing.group) {
                     ELoading().accessibilityHidden(true)
-                    title
+                    title.foregroundStyle(theme.colors.primary)
                     if let cancel {
                         EButton(emphasis: .secondary, role: .cancel, action: cancel) {
                             Text("cancel", bundle: .module)
@@ -86,7 +86,7 @@ public struct ESheet<Content: View, Actions: View>: View {
             }
         case let .failed(title, detail, close, retry):
             VStack(spacing: theme.spacing.group) {
-                title.font(.headline)
+                title.font(.headline).foregroundStyle(theme.colors.primary)
                 detail?.foregroundStyle(theme.colors.secondary)
                 HStack {
                     EButton(emphasis: .secondary, role: .cancel, action: close.action) { close.title }

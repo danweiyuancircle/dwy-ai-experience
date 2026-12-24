@@ -1,6 +1,6 @@
 # AppleAppKit 平台支持与适配记录
 
-更新日期 2026-12-24。本次版本为 `3.0.2`，发布状态与提交以对应 Git tag 和 GitHub Release 为准。本页记录 AppleAppKit 共享版本的平台边界，以及各产品和场景的验证范围。
+更新日期 2026-12-24。本次版本为 `3.1.0`，发布状态与提交以对应 Git tag 和 GitHub Release 为准。本页记录 AppleAppKit 共享版本的平台边界，以及各产品和场景的验证范围。
 
 3.0.1 维持 iOS 26、macOS 26 最低版本。自有功能图标改用内置 Lucide SVG，升级前须迁移静态与动态名称。详见 [设计配置](DESIGN_CONFIGURATION.md)。
 

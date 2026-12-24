@@ -6,6 +6,39 @@ import XCTest
 
 @MainActor
 final class MacFoundationComponentsTests: XCTestCase {
+    func testSettingsRowUsesThemeWithoutOverridingExplicitForeground() throws {
+        var theme = EControlTheme.standard
+        theme.colors.text = Color(.sRGB, red: 1, green: 0, blue: 0)
+        for scheme in [ColorScheme.light, .dark] {
+            let sample = ESettingsRow {
+                HStack(spacing: 0) {
+                    Rectangle()
+                    Rectangle().foregroundStyle(Color(.sRGB, red: 0, green: 0, blue: 1))
+                }.frame(width: 40, height: 36)
+            } control: { EmptyView() }
+            .frame(width: 100)
+            .eControlTheme(theme)
+            .environment(\.colorScheme, scheme)
+            let bitmap = NSBitmapImageRep(cgImage: try XCTUnwrap(ImageRenderer(content: sample).cgImage))
+            let inherited = try XCTUnwrap(bitmap.colorAt(x: 10, y: 10)?.usingColorSpace(.sRGB))
+            let explicit = try XCTUnwrap(bitmap.colorAt(x: 30, y: 10)?.usingColorSpace(.sRGB))
+            XCTAssertGreaterThan(inherited.redComponent - inherited.greenComponent, 0.7)
+            XCTAssertGreaterThan(explicit.blueComponent - explicit.redComponent, 0.7)
+        }
+    }
+
+    func testFeedbackIconResolvesBrandAndThemeAtDisplayTime() {
+        var colors = ESemanticColors()
+        let email = EFeedbackContact.email("help@example.org")
+        colors.accent = .purple
+        colors.onAccent = .yellow
+        XCTAssertEqual(email.iconColors(colors).background, .purple)
+        XCTAssertEqual(email.iconColors(colors).foreground, .yellow)
+        colors.accent = .orange
+        XCTAssertEqual(email.iconColors(colors).background, .orange)
+        XCTAssertEqual(EFeedbackContact.wechat("example").iconColors(colors).background, .green)
+    }
+
     func testCardBorderOccupiesOnePointAtEveryScale() throws {
         var theme = EControlTheme.standard
         XCTAssertEqual(theme.borderWidth, 1)
@@ -189,12 +222,29 @@ final class MacFoundationComponentsTests: XCTestCase {
         XCTAssertEqual(EProgressValue(0.4)?.fraction, 0.4)
     }
 
+    func testGlobalControlSizeKeepsOverridesAcrossDensityChanges() {
+        var theme = EControlTheme.standard.applyingDensity(.compact)
+        theme.size.action = 44
+        XCTAssertEqual(theme.actionHeight, 40)
+        XCTAssertEqual(theme.fieldHeight, 40)
+        XCTAssertEqual(theme.searchHeight, 40)
+        XCTAssertEqual(theme.tabHeight, 36)
+        theme.fieldHeight = 35
+        theme.size.action = 48
+        let standard = theme.applyingDensity(.standard)
+        XCTAssertEqual(standard.fieldHeight, 39)
+        XCTAssertEqual(standard.searchHeight, 48)
+        XCTAssertEqual(standard.applyingDensity(.compact).fieldHeight, 35)
+        theme.fieldRadius = 0
+        XCTAssertEqual(theme.badgeRadius, 0)
+    }
+
     func testDensityPreservesBrandAndType() {
         let base = EControlTheme(accent: .purple)
         let compact = base.applyingDensity(.compact)
         let comfortable = base.applyingDensity(.comfortable)
-        XCTAssertEqual(compact.fieldHeight, 26)
-        XCTAssertEqual(comfortable.fieldHeight, 34)
+        XCTAssertEqual(compact.fieldHeight, 32)
+        XCTAssertEqual(comfortable.fieldHeight, 40)
         XCTAssertEqual(compact.applyingDensity(.standard).spacing.group, base.spacing.group)
         XCTAssertLessThan(compact.spacing.section, comfortable.spacing.section)
         XCTAssertEqual(compact.accent, .purple)
@@ -217,7 +267,7 @@ final class MacFoundationComponentsTests: XCTestCase {
         XCTAssertEqual(theme.iconSide, 28)
         XCTAssertEqual(theme.chromeIconSide, 26)
         XCTAssertEqual(theme.toolbarGlyph, 13)
-        XCTAssertEqual(theme.fieldHeight, 30)
+        XCTAssertEqual(theme.fieldHeight, 36)
         XCTAssertEqual(theme.searchHeight, 36)
         XCTAssertEqual(theme.fieldRadius, 9)
         XCTAssertEqual(theme.cardRadius, 12)

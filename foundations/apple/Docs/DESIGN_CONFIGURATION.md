@@ -68,7 +68,7 @@ macOS 与 iOS 统一使用 ELucide 收录的 Lucide SVG。E 组件保留 `system
 
 独立图标在 macOS 使用 `EImage(systemName:)`，在 iOS 使用 `EIcon(systemName:)`。动作使用 `EButton`，图标菜单使用 `EMenu`。两者都接受本地化标题和 `systemImage`。图标菜单的标题也是它的辅助功能名称。
 
-执行操作统一用 `EButton`，默认显示文字，传 `systemImage` 显示图文，再传 `iconOnly: true` 仅显示图标，弹出操作菜单用 `EMenu`。macOS 内容区文字和图文按钮使用主题背景。内容区和弹窗标题栏的普通纯图标按钮和纯图标菜单默认透明，悬停反馈交给系统。iOS 普通操作默认透明。3.0.2 起，macOS 内容区文字和图文动作菜单与 EButton 共用 actionHeight 和 fieldRadius，默认最小高度 36 pt。工具栏、纯图标菜单、拆分菜单与选值控件保留原有尺寸。只有长选中值需要限制宽度时才传 `selectedLabel`。iOS 文字菜单与下拉式 `EPicker` 使用单向下箭头。选项逐项设置与绑定类型一致的 `tag`。iOS 自定义复合标签自行布局指示器，纯图标菜单无需添加箭头。macOS 其余悬停、按下和焦点反馈由系统处理，iOS 触控区域至少 44 × 44 pt。持续选中使用 `.eActionSelected(_:)`，业务层无需指定位置、底色或按压样式。
+执行操作统一用 `EButton`，默认显示文字，传 `systemImage` 显示图文，再传 `iconOnly: true` 仅显示图标，弹出操作菜单用 `EMenu`。macOS 内容区文字和图文按钮使用主题背景。内容区和弹窗标题栏的普通纯图标按钮和纯图标菜单默认透明，悬停反馈交给系统。iOS 普通操作默认透明。3.1.0 起，macOS 内容区图文菜单、按钮、输入框和搜索框默认共用 `theme.size.action`（36 pt），菜单式选择器同步最小布局高度。工具栏、纯图标菜单和拆分菜单保留原生尺寸。只有长选中值需要限制宽度时才传 `selectedLabel`。iOS 文字菜单与下拉式 `EPicker` 使用单向下箭头。选项逐项设置与绑定类型一致的 `tag`。iOS 自定义复合标签自行布局指示器，纯图标菜单无需添加箭头。macOS 其余悬停、按下和焦点反馈由系统处理，iOS 触控区域至少 44 × 44 pt。持续选中使用 `.eActionSelected(_:)`，业务层无需指定位置、底色或按压样式。
 
 同组、同层级的操作可以直接放在一个 `HStack` 中。业务传入菜单选项、状态及回调。基础组件组合系统 Button、Menu、Label 和共享 Lucide SVG，通过平台主题选择系统支持的样式和尺寸。普通操作的视觉反馈由基础库统一提供，系统工具栏、拆分菜单和菜单项保持原生行为。独立图标需要朗读时，由页面提供有意义的辅助功能名称。
 

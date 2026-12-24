@@ -63,7 +63,7 @@ public struct EItemRow<Content: View>: View {
         HStack(spacing: theme.spacing.group) { content }
             .padding(.horizontal, theme.spacing.group)
             .padding(.vertical, theme.spacing.inline)
-            .frame(maxWidth: .infinity, minHeight: theme.fieldHeight)
+            .frame(maxWidth: .infinity, minHeight: theme.actionHeight)
             .background(isSelected ? theme.colors.selection.opacity(0.20) : (hovered ? theme.colors.hover : .clear),
                         in: RoundedRectangle(cornerRadius: theme.fieldRadius))
             .contentShape(Rectangle())
@@ -82,7 +82,7 @@ public struct ESidebarItem<Content: View>: View {
 
     public var body: some View {
         content.font(theme.typography.body)
-            .frame(maxWidth: .infinity, minHeight: theme.fieldHeight, alignment: .leading)
+            .frame(maxWidth: .infinity, minHeight: theme.actionHeight, alignment: .leading)
             .padding(.vertical, theme.spacing.inline)
     }
 }

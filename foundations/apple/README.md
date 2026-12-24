@@ -54,6 +54,40 @@ MyApp/
 
 使用 `dwy-apple-architecture` 确定平台和业务核心边界，按 `dwy-ios` 或 `dwy-macos` 建立目标，再用 `dwy-apple-appkit` 接入已发布的 SwiftPM 版本。共享业务核心依赖 `ESharedKit`，各端应用链接本端 Kit。追加平台时保留已有业务核心和依赖锁。
 
+## 全局控件主题（当前源码）
+
+在每个独立窗口或场景的根视图注入一次 `.eControlTheme(theme)`。使用 macOS `.eBusinessPreferences` 时将同一份基准主题传入其 `theme:` 参数，让用户的字号和密度偏好继续生效。
+
+```swift
+var theme = EControlTheme.standard
+theme.size.action = 48
+theme.spacing.controlGroup = 10
+```
+
+| 配置 | macOS | iOS |
+| --- | --- | --- |
+| 内容区标准高度 | `size.action` 默认 36 pt，紧凑和宽松档分别减、加 4 pt | `size.action` 默认 44 pt，触点至少 44 pt |
+| 输入、搜索单独覆盖 | `fieldHeight`、`searchHeight` | `size.field`、`size.search` |
+| 控件、卡片圆角 | `fieldRadius`、`cardRadius` | `radius.field`、`radius.card` |
+
+按钮、图文菜单、普通输入框和搜索框默认继承标准高度。Mac 普通输入框默认从 30 pt 升至 36 pt，需保留原尺寸时设置 `theme.fieldHeight = 30`。单独指定后，该类控件不再跟随标准高度。Mac 之前借用输入框高度的页内工具按钮、设置行、侧栏项和购买卡片现改为跟随操作高度。Mac 的 `actionHeight` 为当前密度下的实际值，设置时会反算基准高度。
+
+内容区菜单式选择器遵守最小布局高度。原生底板、工具栏和弹出菜单项仍由系统绘制。Mac Tab 比标准操作低 4 pt。新增控件优先复用对应的主题值，在默认与自定义主题下验证尺寸联动。
+
+### 颜色继承
+
+主题通过 SwiftUI 环境传递。内容标题、说明、图标、背景、分隔线和状态提示读取对应的语义色。在根视图设置主题即可，避免用根级 `.foregroundStyle` 覆盖原生按钮、链接和选中项。
+
+| 用途 | macOS | iOS |
+| --- | --- | --- |
+| 强调色与前景 | `accent`、`colors.onAccent` | `accent` 的四组 `EAccentColors`，按外观和对比度解析 |
+| 正文和说明 | `colors.text`、`colors.secondaryText` | `colors.primary`、`colors.secondary` |
+| 内容背景、卡片、分隔线 | `colors.background`、`colors.surface`、`colors.separator` | 同 macOS |
+| 成功、警告、危险 | `colors.success`、`colors.warning`、`colors.danger` | 同 macOS |
+| 浮层效果 | `colors.shadow` 控制自绘阴影 | `colors.scrim` 控制任务遮罩 |
+
+普通反馈渠道使用强调色与对应的前景色。第三方渠道标识、Apple 登录、系统焦点反馈和原生材质保留自己的配色。新增自绘颜色时先复用主题中的语义色，新增颜色需同步 Playground 色板及明暗、高对比度测试。
+
 ## 骨架仓（④ 实现）
 
 ```

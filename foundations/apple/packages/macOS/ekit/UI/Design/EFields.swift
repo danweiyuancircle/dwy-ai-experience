@@ -80,6 +80,7 @@ public struct EInputView<Leading: View, Trailing: View>: View {
             trailing
         }
         .padding(.horizontal, theme.spacing.controlGroup)
+        .padding(.vertical, theme.spacing.inline)
         .frame(minHeight: theme.fieldHeight)
         .accessibilityElement(children: .contain)
         .background(theme.colors.surface, in: RoundedRectangle(cornerRadius: theme.fieldRadius))
@@ -157,7 +158,7 @@ public struct EForm<Content: View, Actions: View>: View {
                 .contentMargins(.all, theme.spacing.fieldLabel, for: .scrollContent)
             }
             if Actions.self != EmptyView.self {
-                Divider()
+                Divider().overlay(theme.colors.separator)
                 HStack { Spacer(minLength: 0); actions }
             }
         }

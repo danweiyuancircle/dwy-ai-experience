@@ -9,12 +9,21 @@ final class MacControlHostTests: XCTestCase {
     func testContentMenuMatchesActionHeight() {
         for height: CGFloat in [36, 44] {
             var theme = EControlTheme.standard
-            theme.actionHeight = height
+            theme.size.action = height
             let button = EButton("Connect", systemImage: "plus", emphasis: .primary) {}
             let menu = EMenu { Button("Share") {} } label: { Label("Tools", lucide: "wrench") }
             let text = EMenu("Tools") { Button("Share") {} }
             let expected = measure(button.eControlTheme(theme), width: nil).height
+            let input = EInputView("Address", text: .constant(""))
+            let search = ESearchField("Search", text: .constant(""))
+            let picker = EPicker("Mode", selection: .constant(0)) { Text("Auto").tag(0) }
+            for control in [AnyView(input), AnyView(search), AnyView(picker)] {
+                XCTAssertEqual(measure(control.eControlTheme(theme), width: 240).height, expected, accuracy: 1)
+            }
             XCTAssertEqual(expected, height, accuracy: 1)
+            theme.fieldHeight = 30
+            XCTAssertEqual(measure(input.eControlTheme(theme), width: 240).height, 30, accuracy: 1)
+            XCTAssertEqual(measure(picker.eControlTheme(theme), width: 240).height, expected, accuracy: 1)
             XCTAssertEqual(measure(menu.eControlTheme(theme), width: nil).height, expected, accuracy: 1)
             XCTAssertEqual(measure(text.eControlTheme(theme), width: nil).height, expected, accuracy: 1)
         }
@@ -166,13 +175,13 @@ final class MacControlHostTests: XCTestCase {
         let button = EButton("Screenshot", systemImage: "camera") {}
             .eControlPlacement(.contentToolbar)
         let idle = measure(button, width: nil)
-        XCTAssertGreaterThanOrEqual(idle.height, theme.fieldHeight)
+        XCTAssertGreaterThanOrEqual(idle.height, theme.actionHeight)
         XCTAssertGreaterThan(idle.width, measure(Text("Screenshot").font(theme.typography.body), width: nil).width)
         XCTAssertEqual(idle, measure(button.eActionSelected(true), width: nil))
         XCTAssertEqual(idle, measure(button.disabled(true), width: nil))
         var tall = theme
-        tall.fieldHeight = 44
-        XCTAssertGreaterThanOrEqual(measure(button.eControlTheme(tall), width: nil).height, tall.fieldHeight)
+        tall.actionHeight = 44
+        XCTAssertGreaterThanOrEqual(measure(button.eControlTheme(tall), width: nil).height, tall.actionHeight)
     }
 
     func testContentButtonsShareHeightAndKeepToolbarNative() {

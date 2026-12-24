@@ -22,7 +22,7 @@ public struct EBusinessSettingsGroup<Content: View>: View {
                 Group(subviews: content) { subviews in
                     ForEach(subviews.indices, id: \.self) { index in
                         if index > 0 {
-                            Divider().padding(.horizontal, theme.spacing.group)
+                            Divider().overlay(theme.colors.separator).padding(.horizontal, theme.spacing.group)
                         }
                         subviews[index]
                             .padding(.horizontal, theme.spacing.group)

@@ -5,8 +5,6 @@ import SwiftUI
 public struct EFeedbackCenter<Label: View>: View {
     @Environment(\.eControlTheme) private var theme
     @Environment(\.locale) private var locale
-    @Environment(\.colorScheme) private var scheme
-    @Environment(\.colorSchemeContrast) private var contrast
     @State private var presented = false
     @State private var toast = EToastCenter()
     private let contacts: [EFeedbackContact]
@@ -27,8 +25,7 @@ public struct EFeedbackCenter<Label: View>: View {
         if !contacts.isEmpty {
             Button { presented = true } label: { label }
                 .eSystemPopover(isPresented: $presented) {
-                    EFeedbackPanel(contacts: contacts, accent: theme.accentPair(scheme: scheme, contrast: contrast).accent,
-                                   secondary: theme.colors.secondary) { value in
+                    EFeedbackPanel(contacts: contacts) { value in
                         EPasteboard.copy(value)
                         toast.show(EFeedbackContact.copiedTitle, tone: .success)
                         return true

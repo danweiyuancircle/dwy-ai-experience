@@ -327,7 +327,7 @@ public struct EMenu<Label: View, Content: View>: View {
                 Group {
                     // 自定义布局（包括透明点击层）自行决定指示器的位置。
                     if Label.self == Text.self {
-                        menuValueLabel(label)
+                        menuValueLabel(label, spacing: theme.spacing.fieldLabel)
                     } else {
                         label
                     }
@@ -340,8 +340,8 @@ public struct EMenu<Label: View, Content: View>: View {
     }
 }
 
-private func menuValueLabel(_ value: some View) -> some View {
-    HStack(spacing: 6) {
+private func menuValueLabel(_ value: some View, spacing: CGFloat) -> some View {
+    HStack(spacing: spacing) {
         value
         Image(lucide: "chevron-down").imageScale(.small).accessibilityHidden(true)
     }
@@ -397,17 +397,17 @@ public struct EPicker<Selection: Hashable, Label: View, Content: View>: View {
                         EMenu {
                             picker.pickerStyle(.inline).labelsHidden()
                         } label: {
-                            menuValueLabel(options.first { $0.containerValues.hasTag(selection) })
+                            menuValueLabel(options.first { $0.containerValues.hasTag(selection) }, spacing: theme.spacing.fieldLabel)
                         }
                     }
-                } label: { label }
+                } label: { label.foregroundStyle(theme.colors.primary) }
             case .segmented: picker.pickerStyle(.segmented)
             }
         }
         .frame(minHeight: theme.size.action)
     }
 
-    private var picker: some View { Picker(selection: $selection) { content } label: { label } }
+    private var picker: some View { Picker(selection: $selection) { content } label: { label.foregroundStyle(theme.colors.primary) } }
 }
 
 /// 布尔选择使用原生 Toggle，绑定只负责传递状态，提交由宿主管理。
@@ -435,7 +435,7 @@ public struct EToggle<Label: View>: View {
     }
 
     public var body: some View {
-        Toggle(isOn: $isOn) { label }
+        Toggle(isOn: $isOn) { label.foregroundStyle(theme.colors.primary) }
             .toggleStyle(.switch)
             .tint(theme.accentPair(scheme: scheme, contrast: contrast).accent)
             .frame(minHeight: theme.size.row)

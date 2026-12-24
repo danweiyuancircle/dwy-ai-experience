@@ -3,7 +3,7 @@
 ID: designkit.mac.state-view
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 3.0.2
+Package: 3.1.0
 
 ## 用途
 展示明确的空闲、加载、空内容、失败或成功结果。

@@ -176,7 +176,9 @@ final class EPlaygroundCatalogTests: XCTestCase {
         XCTAssertEqual(EPlaygroundTokens.controlSizes(theme).first { $0.name == "fieldHeight" }?.value, 32)
         theme.colors.border = .purple
         let colors = EPlaygroundTokens.colors(theme.colors)
-        XCTAssertEqual(colors.count, 17)
+        XCTAssertEqual(colors.count, 19)
+        XCTAssertEqual(colors.first { $0.name == "actionSurface" }?.color, theme.colors.actionSurface)
+        XCTAssertEqual(colors.first { $0.name == "shadow" }?.color, theme.colors.shadow)
         XCTAssertEqual(colors.first { $0.name == "border" }?.color, .purple)
         XCTAssertEqual(ETextRole.allCases.count, 7)
     }

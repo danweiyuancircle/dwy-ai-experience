@@ -139,7 +139,7 @@ public struct ESettingsRow<Label: View, Control: View>: View {
         switch trailing {
         case .navigation:
             Image(lucide: "chevron-right").flipsForRightToLeftLayoutDirection(true).font(theme.typography.secondary)
-                .foregroundStyle(.secondary).accessibilityHidden(true)
+                .foregroundStyle(theme.colors.secondary).accessibilityHidden(true)
         case .value(let value):
             value.foregroundStyle(theme.colors.secondary).textSelection(.enabled)
         case .toggle(let title, let isOn):
@@ -152,10 +152,10 @@ public struct ESettingsRow<Label: View, Control: View>: View {
     private var heading: some View {
         HStack(spacing: theme.spacing.group) {
             if let systemImage {
-                Image(lucide: systemImage).foregroundStyle(.secondary).accessibilityHidden(true)
+                Image(lucide: systemImage).foregroundStyle(theme.colors.secondary).accessibilityHidden(true)
             }
             VStack(alignment: .leading, spacing: theme.spacing.inline) {
-                label.font(theme.typography.body)
+                label.font(theme.typography.body).foregroundStyle(theme.colors.primary)
                 detail?.font(theme.typography.secondary).foregroundStyle(theme.colors.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -185,7 +185,7 @@ public struct ELabelValue<Label: View, Value: View>: View {
         case .standard:
             VStack(alignment: .leading, spacing: theme.spacing.fieldLabel) {
                 label.font(theme.typography.caption).foregroundStyle(theme.colors.secondary)
-                value.font(theme.typography.body).textSelection(.enabled)
+                value.font(theme.typography.body).foregroundStyle(theme.colors.primary).textSelection(.enabled)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         case .formRow:
@@ -268,7 +268,7 @@ public struct EStateView<Actions: View>: View {
             if phase == .loading {
                 ProgressView().accessibilityHidden(true)
             } else {
-                Image(lucide: systemImage ?? phase.symbol).font(.title).foregroundStyle(.secondary).accessibilityHidden(true)
+                Image(lucide: systemImage ?? phase.symbol).font(.title).foregroundStyle(theme.colors.secondary).accessibilityHidden(true)
             }
             title.font(theme.typography.sectionTitle).foregroundStyle(theme.colors.primary)
             if let detail { detail.font(theme.typography.secondary).foregroundStyle(theme.colors.secondary) }

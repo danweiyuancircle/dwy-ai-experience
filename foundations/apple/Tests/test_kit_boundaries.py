@@ -47,3 +47,33 @@ class KitBoundaries(unittest.TestCase):
                 forbidden = upper if layer == "Core" else views
                 code = re.sub(r"//.*", "", text)
                 self.assertFalse(forbidden.intersection(re.findall(r"\bE\w+", code)), str(file))
+
+    def test_apple_views_use_theme_colors(self):
+        """检查直接指定的 SwiftUI 颜色。动态解析和原生材质另由渲染测试覆盖。"""
+        names = (r"primary|secondary|tertiary|quaternary|accentColor|black|white|gray|red|orange|"
+                 r"yellow|green|mint|teal|cyan|blue|indigo|purple|pink|brown")
+        direct = re.compile(
+            rf"\bColor(?:\(|\.(?:{names})\b)|"
+            rf"\.(?:foregroundStyle|foregroundColor|background|tint|fill|stroke|strokeBorder|shadow)"
+            rf"\(\s*(?:color:\s*)?\.(?:{names})\b"
+        )
+        # 系统焦点、渠道标识、预览选色与设备插画有独立的色彩来源。
+        exceptions = {
+            "EFields.swift": ("Color(nsColor: .keyboardFocusIndicatorColor)",),
+            "EFeedbackContact.swift": ('Image("FeedbackDiscord"',),
+            "EPreviewArea.swift": ("theme.accent = Color(nsColor:",),
+            "EWorkspacePreview.swift": ("Circle().fill(.white", "Circle().fill(.black", "bezel.strokeBorder(.black"),
+        }
+        violations = []
+        for platform in ("macOS", "iOS"):
+            for module in ("ekit", "eplayground"):
+                for file in (SOURCES / platform / module).rglob("*.swift"):
+                    if file.name == "EControlTheme.swift":
+                        continue
+                    for number, line in enumerate(file.read_text().splitlines(), 1):
+                        if line.lstrip().startswith("//") or not direct.search(line):
+                            continue
+                        if any(marker in line for marker in exceptions.get(file.name, ())):
+                            continue
+                        violations.append(f"{file.relative_to(SOURCES)}:{number} {line.strip()}")
+        self.assertEqual(violations, [], "\n".join(violations))

@@ -3,6 +3,7 @@ import SwiftUI
 
 /// 拒绝后的说明组合；文案、设置跳转和业务恢复均由宿主提供，不自动索取权限。
 public struct EPermissionExplanation: View {
+    @Environment(\.eControlTheme) private var theme
     private let title: String
     private let message: String
     private let settingsTitle: String
@@ -26,8 +27,8 @@ public struct EPermissionExplanation: View {
 
     public var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(verbatim: title).font(.headline).accessibilityAddTraits(.isHeader)
-            Text(verbatim: message).fixedSize(horizontal: false, vertical: true)
+            Text(verbatim: title).font(.headline).foregroundStyle(theme.colors.primary).accessibilityAddTraits(.isHeader)
+            Text(verbatim: message).foregroundStyle(theme.colors.secondary).fixedSize(horizontal: false, vertical: true)
             EButton {
                 action = .settings
             } label: { Text(verbatim: settingsTitle) }

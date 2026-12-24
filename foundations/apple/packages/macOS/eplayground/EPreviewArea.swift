@@ -27,6 +27,7 @@ struct EPreviewOptions: Equatable {
 }
 
 struct EPreviewControls: View {
+    @Environment(\.eControlTheme) private var theme
     @Binding var options: EPreviewOptions
     @State private var showSystemInformation = false
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
@@ -89,7 +90,7 @@ struct EPreviewControls: View {
                     status("Increased contrast", enabled: contrast == .increased)
                     Text("Accessibility values are the actual system settings; change them in System Settings to verify behavior", bundle: .module)
                 }
-                .font(.caption).foregroundStyle(.secondary).padding(.top, 8)
+                .font(.caption).foregroundStyle(theme.colors.secondaryText).padding(.top, 8)
             } label: { Text("System and accessibility", bundle: .module) }
         }
     }

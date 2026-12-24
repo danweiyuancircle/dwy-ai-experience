@@ -16,6 +16,8 @@ public struct ESemanticColors: Sendable {
     public var sidebarSurface: Color
     /// 未选中内容的指针反馈；宿主可独立覆盖，不随品牌色变化。
     public var hover = Color.primary.opacity(0.07)
+    /// 自绘浮层阴影，原生窗口阴影由系统管理。
+    public var shadow = Color.black.opacity(0.07)
     public var separator: Color
     /// 自绘控件描边色，独立于普通分隔线。
     public var border: Color
@@ -211,9 +213,6 @@ public struct EControlTheme: Sendable {
         case .comfortable: 4
         }
         let delta = result.densityOffset - densityOffset
-        result.fieldHeight += delta
-        result.actionHeight += delta
-        result.searchHeight += delta
         result.iconSide += delta
         result.menuRowHeight += delta
         result.menuDetailRowHeight += delta
@@ -232,8 +231,30 @@ public struct EControlTheme: Sendable {
         get { colors.accent }
         set { colors.accent = newValue }
     }
-    public var fieldHeight: CGFloat
-    public var searchHeight: CGFloat
+    /// 标准密度下的尺寸。调整 action 可统一改变内容区控件的最小高度。
+    public struct Size: Sendable {
+        /// 内容区按钮、菜单和未单独覆盖的输入控件共用的最小高度。
+        public var action: CGFloat = 36
+    }
+    public var size = Size()
+    // 只保存显式覆盖的基准值，切换密度不会把继承值写成覆盖。
+    private var fieldOverride: CGFloat?
+    private var searchOverride: CGFloat?
+
+    /// 未单独设置时跟随标准操作高度。写入的是当前密度下的实际高度。
+    public var fieldHeight: CGFloat {
+        get { (fieldOverride ?? size.action) + densityOffset }
+        set { fieldOverride = newValue - densityOffset }
+    }
+    /// 搜索框独立覆盖，不影响普通输入框。
+    public var searchHeight: CGFloat {
+        get { (searchOverride ?? size.action) + densityOffset }
+        set { searchOverride = newValue - densityOffset }
+    }
+    /// 紧凑标签比同密度的标准操作低 4 pt。
+    public var tabHeight: CGFloat { max(0, actionHeight - 4) }
+    /// 标签和反馈图标沿用标准 9 pt 控件对应的 10 pt 圆角。
+    public var badgeRadius: CGFloat { fieldRadius * 10 / 9 }
     /// 内容图标操作的最小布局空间；系统按钮底板由原生尺寸档决定。
     public var iconSide: CGFloat
     public var chromeIconSide: CGFloat
@@ -249,7 +270,10 @@ public struct EControlTheme: Sendable {
     /// 内容区操作使用原生尺寸档。默认继承系统或宿主指定的 controlSize。
     public var actionControlSize: ControlSize?
     /// 内容按钮的最小高度，字体放大时允许随标签增高。
-    public var actionHeight: CGFloat = 36
+    public var actionHeight: CGFloat {
+        get { size.action + densityOffset }
+        set { size.action = newValue - densityOffset }
+    }
     public var toolbarGlyph: CGFloat = 13
 
     func symbolFont(for placement: EControlPlacement) -> Font {
@@ -257,12 +281,12 @@ public struct EControlTheme: Sendable {
     }
 
     /// 默认使用系统蓝。自定义强调色会推导黑白前景，仍需验证明暗与高对比组合。
-    public init(accent: Color = ESemanticColors().accent, fieldHeight: CGFloat = 30,
-                searchHeight: CGFloat = 36, iconSide: CGFloat = 28,
+    public init(accent: Color = ESemanticColors().accent, fieldHeight: CGFloat? = nil,
+                searchHeight: CGFloat? = nil, iconSide: CGFloat = 28,
                 chromeIconSide: CGFloat = 26, fieldRadius: CGFloat = 9) {
         self.colors.accent = accent
-        self.fieldHeight = fieldHeight
-        self.searchHeight = searchHeight
+        self.fieldOverride = fieldHeight
+        self.searchOverride = searchHeight
         self.iconSide = iconSide
         self.chromeIconSide = chromeIconSide
         self.fieldRadius = fieldRadius

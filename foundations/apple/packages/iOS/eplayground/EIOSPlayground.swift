@@ -50,7 +50,7 @@ public struct EIOSPlayground: View {
                                     Text(verbatim: component.symbol)
                                     if locale.language.languageCode?.identifier == "zh" {
                                         Spacer()
-                                        Text(component.chineseName).font(.subheadline).foregroundStyle(.secondary)
+                                        Text(component.chineseName).font(.subheadline).foregroundStyle(theme.colors.secondary)
                                     }
                                 }
                             }
@@ -128,6 +128,7 @@ public struct EIOSPlayground: View {
 }
 
 private struct EIOSPlaygroundDetail: View {
+    @Environment(\.eControlTheme) private var theme
     @Environment(\.locale) private var locale
     let component: IOSPlaygroundComponent
     let options: IOSPreviewOptions
@@ -143,7 +144,7 @@ private struct EIOSPlaygroundDetail: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 Text(verbatim: "\(component.id) \u{00B7} \(component.module) \u{00B7} \(component.minimumOS)")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(.caption).foregroundStyle(theme.colors.secondary)
                 EIOSPreviewArea(options: options) {
                     EIOSPlaygroundFixture(component: component, scenario: scenario)
                         .id(resetID)
@@ -151,7 +152,7 @@ private struct EIOSPlaygroundDetail: View {
                 }
                 .accessibilityIdentifier("playground.\(component.id).preview")
                 stateRow(text)
-                Text(verbatim: doc.summary.resolve(locale)).foregroundStyle(.secondary)
+                Text(verbatim: doc.summary.resolve(locale)).foregroundStyle(theme.colors.secondary)
                 DisclosureGroup(text("Capabilities and usage", "支持的能力与使用约束")) {
                     bulletSection(text("Supported capabilities", "支持的能力"), items: doc.capabilities,
                                   identifier: "playground.\(component.id).capabilities")
@@ -195,7 +196,7 @@ private struct EIOSPlaygroundDetail: View {
                 Label {
                     Text(verbatim: item.resolve(locale))
                 } icon: {
-                    Image(lucide: "circle-check").foregroundStyle(.secondary).accessibilityHidden(true)
+                    Image(lucide: "circle-check").foregroundStyle(theme.colors.secondary).accessibilityHidden(true)
                 }
                 .labelStyle(.titleAndIcon)
             }
@@ -227,7 +228,7 @@ private struct EIOSPlaygroundDetail: View {
             } icon: {
                 Image(lucide: "triangle-alert")
             }
-            .foregroundStyle(.red)
+            .foregroundStyle(theme.colors.danger)
         case nil:
             ProgressView().accessibilityHidden(true)
         }
@@ -250,7 +251,7 @@ private struct EIOSPlaygroundTokens: View {
                     .accessibilityAddTraits(.isHeader)
                 Text(verbatim: text("Values come from EControlTheme and follow the preview settings.",
                                     "数值直接来自 EControlTheme，并跟随预览设置。"))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(theme.colors.secondary)
                 EIOSPreviewArea(options: options) {
                     VStack(alignment: .leading, spacing: 20) {
                         ECard {
@@ -299,16 +300,22 @@ private struct EIOSPlaygroundTokens: View {
         let entries: [(String, Color)] = [
             ("background", theme.colors.background), ("surface", theme.colors.surface),
             ("elevatedSurface", theme.colors.elevatedSurface), ("separator", theme.colors.separator),
-            ("border", theme.colors.border),
+            ("primary", theme.colors.primary), ("secondary", theme.colors.secondary),
+            ("border", theme.colors.border), ("scrim", theme.colors.scrim),
             ("success", theme.colors.success), ("warning", theme.colors.warning), ("danger", theme.colors.danger),
             ("selection", theme.colors.selection),
-            ("accent", theme.accent.light), ("accent (dark)", theme.accent.dark),
+            ("accent", theme.accent.light), ("onAccent", theme.accent.onLight),
+            ("accent (dark)", theme.accent.dark), ("onAccent (dark)", theme.accent.onDark),
+            ("accent (high contrast)", theme.accent.highContrastLight),
+            ("onAccent (high contrast)", theme.accent.onHighContrastLight),
+            ("accent (dark, high contrast)", theme.accent.highContrastDark),
+            ("onAccent (dark, high contrast)", theme.accent.onHighContrastDark),
         ]
         return VStack(alignment: .leading, spacing: 8) {
             ForEach(entries, id: \.0) { name, color in
                 HStack(spacing: 12) {
                     RoundedRectangle(cornerRadius: 6).fill(color).frame(width: 44, height: 28)
-                        .overlay { RoundedRectangle(cornerRadius: 6).strokeBorder(Color.primary.opacity(0.2)) }
+                        .overlay { RoundedRectangle(cornerRadius: 6).strokeBorder(theme.colors.border) }
                         .accessibilityHidden(true)
                     Text(verbatim: name).font(.callout.monospaced())
                 }

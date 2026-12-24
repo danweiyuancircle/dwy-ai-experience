@@ -152,7 +152,7 @@ public struct EButton<Label: View>: View {
                 if placement == .contentToolbar && emphasis == .secondary {
                     buttonLabel(busy: busy)
                         .padding(.horizontal, theme.spacing.controlGroup)
-                        .frame(minHeight: theme.fieldHeight)
+                        .frame(minHeight: theme.actionHeight)
                         .contentShape(Rectangle())
                 } else {
                     buttonLabel(busy: busy)

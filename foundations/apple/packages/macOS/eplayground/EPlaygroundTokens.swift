@@ -23,6 +23,8 @@ enum EPlaygroundTokens {
             ColorToken(name: "background", color: colors.background),
             ColorToken(name: "surface", color: colors.surface),
             ColorToken(name: "elevatedSurface", color: colors.elevatedSurface),
+            ColorToken(name: "actionSurface", color: colors.actionSurface),
+            ColorToken(name: "shadow", color: colors.shadow),
             ColorToken(name: "canvas", color: colors.canvas),
             ColorToken(name: "sidebarSurface", color: colors.sidebarSurface),
             ColorToken(name: "text", color: colors.text),
@@ -60,6 +62,8 @@ enum EPlaygroundTokens {
 
     static func controlSizes(_ theme: EControlTheme) -> [Metric] {
         [
+            Metric(name: "actionHeight", value: theme.actionHeight),
+            Metric(name: "tabHeight", value: theme.tabHeight),
             Metric(name: "fieldHeight", value: theme.fieldHeight),
             Metric(name: "searchHeight", value: theme.searchHeight),
             Metric(name: "menuRowHeight", value: theme.menuRowHeight),
@@ -120,15 +124,16 @@ struct EPlaygroundLaunch {
 }
 
 struct EPlaygroundTokensDetail: View {
+    @Environment(\.eControlTheme) private var theme
     let options: EPreviewOptions
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 Text("Theme and tokens", bundle: .module).font(.title2).accessibilityAddTraits(.isHeader)
-                Text(verbatim: "EControlTheme · EMacKit · macOS 26.0").font(.caption).foregroundStyle(.secondary)
+                Text(verbatim: "EControlTheme · EMacKit · macOS 26.0").font(.caption).foregroundStyle(theme.colors.secondaryText)
                 Text("Values are read from the injected EControlTheme; light and dark follow the preview appearance setting", bundle: .module)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(theme.colors.secondaryText)
                 EPreviewArea(options: options) { EApplicationScenesPreview() }
                 EPreviewArea(options: options) { ETokenSheet() }
             }

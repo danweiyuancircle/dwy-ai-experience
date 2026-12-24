@@ -92,6 +92,10 @@ public struct EControlTheme: Sendable {
         public var background = adaptive(0xF5F5F7, dark: 0x1E1E20, system: .systemGroupedBackground)
         public var surface = adaptive(0xFFFFFF, dark: 0x2C2C2E, system: .secondarySystemGroupedBackground)
         public var elevatedSurface = Color(uiColor: .tertiarySystemGroupedBackground)
+        /// 任务阻断遮罩。由当前外观决定透明度，不改变浮层本身的材质。
+        public var scrim = Color(uiColor: UIColor { traits in
+            UIColor.black.withAlphaComponent(traits.userInterfaceStyle == .dark ? 0.22 : 0.08)
+        })
         public var primary = adaptive(0x20262C, system: .label)
         public var secondary = adaptive(0x64707B, system: .secondaryLabel)
         public var separator = adaptive(0xE8EBEF, system: .separator)
@@ -139,9 +143,20 @@ public struct EControlTheme: Sendable {
     public struct Size: Sendable {
         public var iconGlyph: CGFloat = 20
         public var iconHit: CGFloat = 44
+        /// 标准操作高度。按钮、菜单和未单独设置的输入框、搜索框共享此值。
         public var action: CGFloat = 44
-        public var field: CGFloat = 44
-        public var search: CGFloat = 44
+        private var fieldOverride: CGFloat?
+        private var searchOverride: CGFloat?
+        /// 默认跟随按钮的实际触控下限。显式赋值只影响普通输入框。
+        public var field: CGFloat {
+            get { fieldOverride ?? actionHeight }
+            set { fieldOverride = max(44, newValue) }
+        }
+        /// 搜索框可单独设置，不改变普通输入框高度。
+        public var search: CGFloat {
+            get { searchOverride ?? actionHeight }
+            set { searchOverride = max(44, newValue) }
+        }
         public var row: CGFloat = 44
         public var toolbarAction: CGFloat = 44
 
@@ -151,18 +166,26 @@ public struct EControlTheme: Sendable {
         fileprivate mutating func enforceTouchMinimum() {
             iconHit = max(44, iconHit)
             action = max(44, action)
-            field = max(44, field)
-            search = max(44, search)
             row = max(44, row)
             toolbarAction = max(44, toolbarAction)
         }
     }
 
-    /// 仅用于自绘字段与内容卡；原生按钮与呈现圆角不覆盖。
+    /// 仅用于自绘内容。原生按钮和系统呈现保留平台圆角。
     public struct Radius: Sendable {
         public var field: CGFloat = 12
         public var card: CGFloat = 16
-        public var group: CGFloat = 16
+        private var groupOverride: CGFloat?
+        /// 分组默认沿用内容卡的圆角，允许单独设置。
+        public var group: CGFloat {
+            get { groupOverride ?? card }
+            set { groupOverride = newValue }
+        }
+
+        // 保持标准主题下的图标与浮层比例，圆角归零时所有自绘表面同步变直。
+        var badge: CGFloat { field * 5 / 6 }
+        var overlay: CGFloat { card * 1.5 }
+        var compactOverlay: CGFloat { card * 1.75 }
     }
 }
 

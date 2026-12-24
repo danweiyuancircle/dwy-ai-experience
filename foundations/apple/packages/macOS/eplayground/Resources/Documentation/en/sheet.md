@@ -3,7 +3,7 @@
 ID: designkit.mac.sheet
 Module: EMacKit
 Platform: macOS 26.0+
-Playground Package: 3.0.2
+Playground Package: 3.1.0
 
 ## Purpose
 Present a short task or custom settings in the current window’s native sheet.

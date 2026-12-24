@@ -124,6 +124,8 @@ public enum EPickerPresentation: Sendable {
 public struct EPicker<Selection: Hashable, Content: View>: View {
     private let title: Text
     @Binding private var selection: Selection
+    @Environment(\.eControlTheme) private var theme
+    @Environment(\.eControlPlacement) private var placement
     private let presentation: EPickerPresentation
     private let selectedLabel: ((Selection) -> Text)?
     private let maxLabelWidth: CGFloat?
@@ -163,10 +165,11 @@ public struct EPicker<Selection: Hashable, Content: View>: View {
     }
 
     public var body: some View {
-        let picker = Picker(selection: $selection) { content } label: { title }
+        // 只统一内容区菜单的布局占位，原生底板及分段、单选样式交给系统。
+        let menuHeight = placement == .content ? theme.actionHeight : nil
+        let picker = Picker(selection: $selection) { content } label: { title.foregroundStyle(theme.colors.text) }
         if let selectedLabel {
             let value = selectedLabel(selection)
-            // 选值控件保留系统尺寸，不继承内容区动作按钮的最小高度。
             Menu {
                 picker.pickerStyle(.inline).labelsHidden()
             } label: {
@@ -177,9 +180,10 @@ public struct EPicker<Selection: Hashable, Content: View>: View {
             .fixedSize(horizontal: true, vertical: false)
             .accessibilityLabel(title)
             .accessibilityValue(value)
+            .frame(minHeight: menuHeight)
         } else {
             switch presentation {
-            case .menu: picker.pickerStyle(.menu).labelStyle(.titleAndIcon)
+            case .menu: picker.pickerStyle(.menu).labelStyle(.titleAndIcon).frame(minHeight: menuHeight)
             case .segmented: picker.pickerStyle(.segmented)
             case .inline: picker.pickerStyle(.inline)
             case .radioGroup: picker.pickerStyle(.radioGroup)
@@ -190,6 +194,7 @@ public struct EPicker<Selection: Hashable, Content: View>: View {
 
 /// 布尔选择使用原生 Toggle，绑定只负责传递状态，提交由宿主管理。
 public struct EToggle<Label: View>: View {
+    @Environment(\.eControlTheme) private var theme
     @Binding private var isOn: Bool
     private let label: Label
     /// 默认开关。桌面勾选项显式选择 checkbox。
@@ -214,7 +219,7 @@ public struct EToggle<Label: View>: View {
     }
 
     public var body: some View {
-        let toggle = Toggle(isOn: $isOn) { label }
+        let toggle = Toggle(isOn: $isOn) { label.foregroundStyle(theme.colors.text) }
         switch style {
         case .switch: toggle.toggleStyle(.switch)
         case .checkbox: toggle.toggleStyle(.checkbox)

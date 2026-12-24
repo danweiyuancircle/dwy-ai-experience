@@ -30,6 +30,7 @@ public struct EAuthFlowView: View {
     private let googleSignIn: (@MainActor () async throws -> AuthUser)?
     private let appleSignIn: (@MainActor () async throws -> AuthUser)?
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.colorSchemeContrast) private var contrast
 
     private enum Field: Hashable { case email, password, code }
 
@@ -84,6 +85,7 @@ public struct EAuthFlowView: View {
     @ViewBuilder
     private var form: some View {
         @Bindable var model = model
+        let pair = theme.accentPair(scheme: colorScheme, contrast: contrast)
             Form {
                 Section {
                     Text(copy(subtitleKey))
@@ -92,6 +94,7 @@ public struct EAuthFlowView: View {
                 }
                 Section {
                     TextField(copy("email"), text: $model.email)
+                        .foregroundStyle(theme.colors.primary)
                         .keyboardType(.emailAddress)
                         .textInputAutocapitalization(.never)
                         .textContentType(.username)
@@ -106,6 +109,7 @@ public struct EAuthFlowView: View {
                     passwordField
                     if model.mode != .login {
                         TextField(copy("code"), text: $model.code)
+                            .foregroundStyle(theme.colors.primary)
                             .keyboardType(.numberPad)
                             .textContentType(.oneTimeCode)
                             .focused($focusedField, equals: .code)
@@ -125,13 +129,13 @@ public struct EAuthFlowView: View {
                         }
                     }
                 } footer: {
-                    if model.mode != .login { Text(copy("passwordHint")) }
+                    if model.mode != .login { Text(copy("passwordHint")).foregroundStyle(theme.colors.secondary) }
                 }
                 .disabled(model.isBusy)
                 if let message = model.message {
                     Section {
                         Text(copy(message.rawValue))
-                            .foregroundStyle(model.isNotice ? Color.secondary : Color.red)
+                            .foregroundStyle(model.isNotice ? theme.colors.secondary : theme.colors.danger)
                             .accessibilityIdentifier("auth.message")
                     }
                 }
@@ -149,6 +153,8 @@ public struct EAuthFlowView: View {
                         .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.borderedProminent)
+                    .tint(pair.accent)
+                    .foregroundStyle(pair.foreground)
                     .controlSize(.large)
                     .disabled(model.isBusy)
                     .accessibilityIdentifier("auth.submit")
@@ -211,6 +217,7 @@ public struct EAuthFlowView: View {
                 if showsPassword { TextField(copy(model.mode == .resetPassword ? "newPassword" : "password"), text: $model.password) }
                 else { SecureField(copy(model.mode == .resetPassword ? "newPassword" : "password"), text: $model.password) }
             }
+            .foregroundStyle(theme.colors.primary)
             .textContentType(model.mode == .login ? .password : .newPassword)
             .textInputAutocapitalization(.never)
             .autocorrectionDisabled()

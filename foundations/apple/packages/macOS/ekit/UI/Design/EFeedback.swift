@@ -75,11 +75,11 @@ private struct EProgressViewModifier: ViewModifier {
     private var indicator: some View {
         HStack(spacing: theme.spacing.controlGroup) {
             if !phase.isActive {
-                title
+                title.foregroundStyle(theme.colors.text)
             } else if let fraction = progress.flatMap(EProgressValue.init) {
-                if let title { title.font(theme.typography.body).lineLimit(1).truncationMode(.middle) }
+                if let title { title.font(theme.typography.body).foregroundStyle(theme.colors.text).lineLimit(1).truncationMode(.middle) }
                 Text(fraction.fraction, format: .percent.precision(.fractionLength(0)).rounded(rule: .down))
-                    .monospacedDigit().fixedSize()
+                    .monospacedDigit().foregroundStyle(theme.colors.secondaryText).fixedSize()
             } else {
                 EInlineProgress(title).lineLimit(1).truncationMode(.middle)
             }
@@ -137,10 +137,10 @@ public struct EProgressView<Actions: View>: View {
     public var body: some View {
         VStack(alignment: .leading, spacing: theme.spacing.controlGroup) {
             if !phase.isActive {
-                title
+                title.foregroundStyle(theme.colors.text)
             } else if let progress {
                 HStack {
-                    title
+                    title.foregroundStyle(theme.colors.text)
                     Spacer(minLength: theme.spacing.controlGroup)
                     Text(progress.fraction, format: .percent.precision(.fractionLength(0)).rounded(rule: .down))
                         .monospacedDigit().foregroundStyle(theme.colors.secondaryText).fixedSize()
@@ -194,7 +194,7 @@ public struct EToast: View {
                 .padding(.vertical, theme.spacing.controlGroup)
                 .background {
                     shape.fill(theme.colors.elevatedSurface)
-                        .shadow(color: .black.opacity(0.07), radius: 4, y: 1)
+                        .shadow(color: theme.colors.shadow, radius: 4, y: 1)
                 }
                 .overlay { shape.strokeBorder(theme.colors.border, lineWidth: theme.borderWidth) }
                 .modifier(EToastPresentation(center, message: message))

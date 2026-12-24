@@ -81,7 +81,7 @@ public struct ESheet<Content: View, Toolbar: View, Footer: View>: View {
             } else {
                 VStack(spacing: theme.spacing.group) {
                     EProgressView().accessibilityHidden(true)
-                    title
+                    title.foregroundStyle(theme.colors.text)
                     if let cancel {
                         EButton(emphasis: .secondary, role: .cancel, action: cancel) {
                             Text("common.cancel", tableName: "Workflow", bundle: .module)
@@ -92,7 +92,7 @@ public struct ESheet<Content: View, Toolbar: View, Footer: View>: View {
             }
         case let .failed(title, detail, close, retry):
             VStack(spacing: theme.spacing.group) {
-                title.font(theme.typography.sectionTitle)
+                title.font(theme.typography.sectionTitle).foregroundStyle(theme.colors.text)
                 detail?.foregroundStyle(theme.colors.secondaryText)
                 HStack {
                     EButton(emphasis: .secondary, role: .cancel, action: close.action) { close.title }

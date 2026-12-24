@@ -70,7 +70,7 @@ public struct ETabBar<Item: Identifiable, Icon: View>: View {
             }
             if onAdd != nil {
                 Button(action: add) {
-                    Image(lucide: "plus").frame(width: 30, height: 32).contentShape(Rectangle())
+                    Image(lucide: "plus").frame(width: 30, height: theme.tabHeight).contentShape(Rectangle())
                 }
                 .accessibilityLabel(Text("tabs.add", tableName: "Tabs", bundle: .module))
                 .help(Text("tabs.add", tableName: "Tabs", bundle: .module))
@@ -85,7 +85,7 @@ public struct ETabBar<Item: Identifiable, Icon: View>: View {
                         }
                     }
                 } label: {
-                    Image(lucide: "chevron-down").frame(width: 26, height: 32)
+                    Image(lucide: "chevron-down").frame(width: 26, height: theme.tabHeight)
                 }
                 .menuStyle(.borderlessButton)
                 .menuIndicator(.hidden)
@@ -102,7 +102,7 @@ public struct ETabBar<Item: Identifiable, Icon: View>: View {
     private func chip(_ item: Item) -> some View {
         let selected = selection == item.id
         let closable = canClose(item)
-        let shape = RoundedRectangle(cornerRadius: 10, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: theme.badgeRadius, style: .continuous)
         return HStack(spacing: 0) {
             Button { selection = item.id } label: {
                 HStack(spacing: theme.spacing.fieldLabel) {
@@ -112,7 +112,7 @@ public struct ETabBar<Item: Identifiable, Icon: View>: View {
                 }
                 .padding(.leading, theme.spacing.group)
                 .padding(.trailing, closable ? theme.spacing.inline : theme.spacing.group)
-                .frame(height: 32)
+                .frame(height: theme.tabHeight)
                 .contentShape(Rectangle())
             }
             .focused($focused, equals: item.id)
@@ -134,7 +134,7 @@ public struct ETabBar<Item: Identifiable, Icon: View>: View {
             if closable {
                 Button { close(item.id) } label: {
                     Image(lucide: "x").font(.caption.weight(.medium))
-                        .frame(width: 26, height: 32).contentShape(Rectangle())
+                        .frame(width: 26, height: theme.tabHeight).contentShape(Rectangle())
                 }
                 .accessibilityLabel(Text("tabs.close \(title(item))", tableName: "Tabs", bundle: .module))
                 .help(Text("tabs.close \(title(item))", tableName: "Tabs", bundle: .module))
