@@ -47,7 +47,7 @@
 
 ## 2. 操作按钮与图标按钮
 
-执行操作统一用 `EButton`，默认显示文字，传 `systemImage` 显示图文，再传 `iconOnly: true` 仅显示图标，弹出操作菜单用 `EMenu`。macOS 文字和图文按钮使用系统按钮背景。内容区和弹窗标题栏的普通纯图标按钮和纯图标菜单默认透明，悬停反馈交给系统。iOS 普通操作默认透明。macOS 的 `EMenu` 与 `EPicker` 保留系统指示器，只有长选中值需要限制宽度时才传 `selectedLabel`。iOS 文字菜单与下拉式 `EPicker` 使用单向下箭头。选项逐项设置与绑定类型一致的 `tag`。iOS 自定义复合标签自行布局指示器，纯图标菜单无需添加箭头。macOS 其余悬停、按下和焦点反馈由系统处理，iOS 触控区域至少 44 × 44 pt。持续选中使用 `.eActionSelected(_:)`，业务层无需指定位置、底色或按压样式。
+执行操作统一用 `EButton`，默认显示文字，传 `systemImage` 显示图文，再传 `iconOnly: true` 仅显示图标，弹出操作菜单用 `EMenu`。macOS 内容区文字和图文按钮使用主题背景。内容区和弹窗标题栏的普通纯图标按钮和纯图标菜单默认透明，悬停反馈交给系统。iOS 普通操作默认透明。3.0.2 起，macOS 内容区文字和图文动作菜单与 EButton 共用 actionHeight 和 fieldRadius，默认最小高度 36 pt。工具栏、纯图标菜单、拆分菜单与选值控件保留原有尺寸。只有长选中值需要限制宽度时才传 `selectedLabel`。iOS 文字菜单与下拉式 `EPicker` 使用单向下箭头。选项逐项设置与绑定类型一致的 `tag`。iOS 自定义复合标签自行布局指示器，纯图标菜单无需添加箭头。macOS 其余悬停、按下和焦点反馈由系统处理，iOS 触控区域至少 44 × 44 pt。持续选中使用 `.eActionSelected(_:)`，业务层无需指定位置、底色或按压样式。
 
 **结构**：可本地化 Label（文字、Lucide SVG 或品牌图片）、可选进度展示、原生 Button。Pro 锁标和购买判断仍由产品组合。
 
@@ -72,7 +72,7 @@
 
 **结构**：明确触发 Label + 原生 Menu 内容 builder。菜单内使用原生 Button、Section、Divider、Toggle/子菜单，保留原生角色和当前值语义。
 
-**默认**：macOS 文字菜单使用系统菜单样式，iOS 普通菜单使用 plain。纯图标菜单传入本地化标题和 systemImage。macOS 同时提供 primaryAction 时保留系统拆分区域和箭头。
+**默认**：macOS 内容区文字菜单沿用次要按钮高度与底色，iOS 普通菜单使用 plain。纯图标菜单传入本地化标题和 systemImage。macOS 同时提供 primaryAction 时保留系统拆分区域和箭头。
 
 **事件**：打开菜单不执行选项动作，只有有效选择才调用对应动作；取消不调用动作。菜单项禁用继续保留禁用语义。菜单不持有应用路由或设备会话。
 

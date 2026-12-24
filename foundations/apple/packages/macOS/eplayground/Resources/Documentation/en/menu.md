@@ -3,10 +3,12 @@
 ID: designkit.mac.menu
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 3.0.1
+Package: 3.0.2
 
 ## Purpose
 Present actions, grouped items and native toggle semantics.
+
+Content menus with text use the same minimum height and corner radius as content buttons.
 
 ## Capabilities
 - Nested commands — Open Mixed menu, More actions, then Appearance. The system opens and closes submenus.

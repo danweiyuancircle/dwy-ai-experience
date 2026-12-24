@@ -3,7 +3,7 @@
 ID: designkit.mac.status-badge
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 3.0.1
+Package: 3.0.2
 
 ## Purpose
 Present neutral, success, warning and failure with text plus an icon.

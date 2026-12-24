@@ -221,7 +221,7 @@
 <li><a href="https://developer.apple.com/documentation/swiftui/controls-and-indicators">Native controls</a></li>
 </ul>
 <h2 id="纯图标按钮尺寸">纯图标按钮尺寸</h2>
-<p>执行操作统一用 <code>EButton</code>，默认显示文字，传 <code>systemImage</code> 显示图文，再传 <code>iconOnly: true</code> 仅显示图标，弹出操作菜单用 <code>EMenu</code>。macOS 文字和图文按钮使用系统按钮背景。内容区和弹窗标题栏的普通纯图标按钮和纯图标菜单默认透明，悬停反馈交给系统。iOS 普通操作默认透明。macOS 的 <code>EMenu</code> 与 <code>EPicker</code> 保留系统指示器，只有长选中值需要限制宽度时才传 <code>selectedLabel</code>。iOS 文字菜单与下拉式 <code>EPicker</code> 使用单向下箭头。选项逐项设置与绑定类型一致的 <code>tag</code>。iOS 自定义复合标签自行布局指示器，纯图标菜单无需添加箭头。macOS 其余悬停、按下和焦点反馈由系统处理，iOS 触控区域至少 44 × 44 pt。持续选中使用 <code>.eActionSelected(_:)</code>，业务层无需指定位置、底色或按压样式。</p>
+<p>执行操作统一用 <code>EButton</code>，默认显示文字，传 <code>systemImage</code> 显示图文，再传 <code>iconOnly: true</code> 仅显示图标，弹出操作菜单用 <code>EMenu</code>。macOS 内容区文字和图文按钮使用主题背景。内容区和弹窗标题栏的普通纯图标按钮和纯图标菜单默认透明，悬停反馈交给系统。iOS 普通操作默认透明。3.0.2 起，macOS 内容区文字和图文动作菜单与 EButton 共用 actionHeight 和 fieldRadius，默认最小高度 36 pt。工具栏、纯图标菜单、拆分菜单与选值控件保留原有尺寸。只有长选中值需要限制宽度时才传 <code>selectedLabel</code>。iOS 文字菜单与下拉式 <code>EPicker</code> 使用单向下箭头。选项逐项设置与绑定类型一致的 <code>tag</code>。iOS 自定义复合标签自行布局指示器，纯图标菜单无需添加箭头。macOS 其余悬停、按下和焦点反馈由系统处理，iOS 触控区域至少 44 × 44 pt。持续选中使用 <code>.eActionSelected(_:)</code>，业务层无需指定位置、底色或按压样式。</p>
 <p>纯图标菜单与按钮共用主题边长和符号槽。标题栏整组继承同一尺寸，关闭用 <code>ESheetCloseButton</code>，帮助用 <code>EHelpButton</code>，无需逐个指定样式。</p>
 <h2 id="liquid-glass-的使用位置">Liquid Glass 的使用位置</h2>
 <table>

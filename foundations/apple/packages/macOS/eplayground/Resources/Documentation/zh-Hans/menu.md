@@ -3,10 +3,10 @@
 ID: designkit.mac.menu
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 3.0.1
+Package: 3.0.2
 
 ## 用途
-展示动作、分组条目和原生菜单勾选。
+展示动作、分组条目和原生菜单勾选。3.0.2 起，macOS 内容区文字和图文动作菜单与 EButton 共用 actionHeight 和 fieldRadius，默认最小高度 36 pt。工具栏、纯图标菜单、拆分菜单与选值控件保留原有尺寸。
 
 ## 能力
 - 多级命令 — 依次打开混合菜单、更多操作、外观。子菜单展开和关闭由系统处理。

@@ -3,7 +3,7 @@
 ID: designkit.mac.settings-panel
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 3.0.1
+Package: 3.0.2
 
 ## Purpose
 Show the standard settings window: a left sidebar and one scrolling page.

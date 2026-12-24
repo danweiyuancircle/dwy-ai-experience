@@ -3,7 +3,7 @@
 ID: designkit.mac.status-menu-layout
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 3.0.1
+Package: 3.0.2
 
 ## Purpose
 Lay out a menu bar menu with a header, body and footer.

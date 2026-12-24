@@ -3,7 +3,7 @@
 ID: designkit.mac.picker
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 3.0.1
+Package: 3.0.2
 
 ## Purpose
 Choose a strongly typed or Optional value through a native menu or segments.

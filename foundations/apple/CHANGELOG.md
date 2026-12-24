@@ -27,6 +27,20 @@ Apple App Kit（统一公开仓库中的 Apple 产品）版本记录。
 
 ---
 
+## 3.0.2 - 2026-12-24
+
+修复 macOS 内容区文字和图文 EMenu 的触发器比同排 EButton 矮的问题。
+
+### 兼容性
+
+- 内容区菜单和次要按钮共用主题高度、圆角、背景和按下反馈，默认最小高度为 36 pt。
+- 展开仍使用系统 Menu。纯图标、工具栏、拆分菜单和 EPicker 保留原有行为。
+- 移除业务侧为补偿高度差设置的固定圆角或高度，复核紧凑布局。
+- iOS 只更新 Playground 版本。公开签名、依赖、权限和最低系统版本不变。
+
+Skill 同步检查：已更新 `tools/dwy-cli/templates/ai-tools/skills/Apple/dwy-apple-appkit/SKILL.md` 和 `tools/dwy-cli/templates/ai-tools/skills/Apple/dwy-macos/SKILL.md`。
+Skill 同步检查：dwy-ios 无需更新，仅调整 Playground 展示版本，iOS 接入行为不变。
+
 ## 3.0.1 - 2026-12-24
 
 为曾缓存旧 3.0.0 标签（837fd08c）的客户端提供新版本号，统一 Playground 版本和接入指南。此次 3.0.0 的远端目标为 5c9f5d6a。

@@ -66,8 +66,19 @@ public struct EMenu<Label: View, Content: View>: View {
                 .menuIndicator(.hidden)
                 .modifier(EButtonChrome(emphasis: .secondary, iconOnly: true))
                 .frame(width: side, height: side)
+        } else if placement == .content, case let .custom(label) = trigger {
+            // 自定义按钮样式不会绘制系统箭头。把提示和标题放进同一个原生菜单命中区。
+            Menu { content } label: {
+                HStack(spacing: theme.spacing.controlGroup) {
+                    label
+                    EImage(systemName: "chevron-down").accessibilityHidden(true)
+                }
+            }
+            .labelStyle(.titleAndIcon)
+            .menuStyle(.button)
+            .menuIndicator(.hidden)
+            .modifier(EButtonChrome(emphasis: .secondary))
         } else {
-            // 自定义按钮样式会吞掉原生菜单指示器，文字触发器保留系统外观。
             menu.menuIndicator(.visible)
         }
     }
@@ -155,11 +166,13 @@ public struct EPicker<Selection: Hashable, Content: View>: View {
         let picker = Picker(selection: $selection) { content } label: { title }
         if let selectedLabel {
             let value = selectedLabel(selection)
-            EMenu {
+            // 选值控件保留系统尺寸，不继承内容区动作按钮的最小高度。
+            Menu {
                 picker.pickerStyle(.inline).labelsHidden()
             } label: {
                 value.lineLimit(1).frame(maxWidth: maxLabelWidth)
             }
+            .menuIndicator(.visible)
             .labelStyle(.titleAndIcon)
             .fixedSize(horizontal: true, vertical: false)
             .accessibilityLabel(title)

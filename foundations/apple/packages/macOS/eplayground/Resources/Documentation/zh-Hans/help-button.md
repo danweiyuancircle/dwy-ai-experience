@@ -3,7 +3,7 @@
 ID: designkit.mac.help-button
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 3.0.1
+Package: 3.0.2
 
 ## 用途
 在设置项或操作旁放置问号按钮，就近解释它的作用。

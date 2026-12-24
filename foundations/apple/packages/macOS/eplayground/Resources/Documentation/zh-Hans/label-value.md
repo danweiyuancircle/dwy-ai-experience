@@ -3,7 +3,7 @@
 ID: designkit.mac.label-value
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 3.0.1
+Package: 3.0.2
 
 ## 用途
 展示可读可选择的标签值。

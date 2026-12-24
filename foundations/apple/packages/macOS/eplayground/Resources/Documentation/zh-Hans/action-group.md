@@ -3,7 +3,7 @@
 ID: designkit.mac.action-group
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 3.0.1
+Package: 3.0.2
 
 ## 用途
 组合内容区、工具栏或浮动区域中的相关操作。

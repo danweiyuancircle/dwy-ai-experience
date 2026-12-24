@@ -3,7 +3,7 @@
 ID: designkit.mac.toast
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 3.0.1
+Package: 3.0.2
 
 ## 用途
 展示一条无按钮、不阻塞操作的短提示。

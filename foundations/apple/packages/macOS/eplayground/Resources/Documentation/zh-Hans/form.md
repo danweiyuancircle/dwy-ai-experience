@@ -3,7 +3,7 @@
 ID: designkit.mac.form
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 3.0.1
+Package: 3.0.2
 
 ## 用途
 表单正文可滚动，动作区始终可达。

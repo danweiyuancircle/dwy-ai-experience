@@ -6,6 +6,20 @@ import XCTest
 
 @MainActor
 final class MacControlHostTests: XCTestCase {
+    func testContentMenuMatchesActionHeight() {
+        for height: CGFloat in [36, 44] {
+            var theme = EControlTheme.standard
+            theme.actionHeight = height
+            let button = EButton("Connect", systemImage: "plus", emphasis: .primary) {}
+            let menu = EMenu { Button("Share") {} } label: { Label("Tools", lucide: "wrench") }
+            let text = EMenu("Tools") { Button("Share") {} }
+            let expected = measure(button.eControlTheme(theme), width: nil).height
+            XCTAssertEqual(expected, height, accuracy: 1)
+            XCTAssertEqual(measure(menu.eControlTheme(theme), width: nil).height, expected, accuracy: 1)
+            XCTAssertEqual(measure(text.eControlTheme(theme), width: nil).height, expected, accuracy: 1)
+        }
+    }
+
     func testIconOnlyHidesTheTitleAndPreservesTheSquareHitTarget() {
         func size<V: View>(_ view: V) -> CGSize {
             NSHostingView(rootView: view.fixedSize()).fittingSize
