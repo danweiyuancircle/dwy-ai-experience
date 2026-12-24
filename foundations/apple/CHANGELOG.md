@@ -39,7 +39,7 @@ Apple App Kit（统一公开仓库中的 Apple 产品）版本记录。
 - iOS 只更新 Playground 版本。公开签名、依赖、权限和最低系统版本不变。
 
 Skill 同步检查：已更新 `tools/dwy-cli/templates/ai-tools/skills/Apple/dwy-apple-appkit/SKILL.md` 和 `tools/dwy-cli/templates/ai-tools/skills/Apple/dwy-macos/SKILL.md`。
-Skill 同步检查：dwy-ios 无需更新，仅调整 Playground 展示版本，iOS 接入行为不变。
+Skill 同步检查：dwy-ios 无需更新，仅调整组件目录的展示版本和内置指南，iOS 接入行为不变。
 
 ## 3.0.1 - 2026-12-24
 
