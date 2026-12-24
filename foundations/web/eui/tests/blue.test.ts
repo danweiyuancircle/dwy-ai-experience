@@ -4,6 +4,15 @@ import { expect, it, vi } from 'vitest'
 import { ESheet, EDialog, EConfigProvider, EDatePicker, EAdminLayout, EButton, EDataTable } from '../src/core'
 import { renderToString } from 'vue/server-renderer'
 
+it('后台页头独立于正文滚动区，首行控件保留焦点环空间', async () => {
+  const html = await renderToString(h(EAdminLayout, {
+    title: 'EUI', home: '/', menu: [], active: '/', page: '组件目录',
+  }, () => h('input', { type: 'search' })))
+  expect(html).toContain('h-dvh')
+  expect(html).toMatch(/<\/header>\s*<div data-slot="admin-layout-content" class="[^"]*overflow-y-auto/)
+  expect(html).toMatch(/<div class="[^"]*pt-2[^"]*">(?:<!--.*?-->)*<input type="search"/)
+})
+
 it('详情页直接进入时展开并标记当前子菜单', async () => {
   const html = await renderToString(h(EAdminLayout, {
     title: 'Cloud', home: '/', active: '/orders', page: '订单',
@@ -97,7 +106,7 @@ it('Blue 默认中文，切换英文及恢复中文不改业务提供的文案',
     await nextTick()
     expect(host.textContent).toContain('No data')
     expect(host.textContent).toContain('姓名')
-    expect(host.querySelector('input[type=date]')?.getAttribute('lang')).toBe('en-US')
+    expect(host.querySelector('input[aria-label="Choose date"]')?.getAttribute('lang')).toBe('en-US')
     vm.locale = 'zh-CN'
     await nextTick()
     expect(host.querySelector('input[type=search]')?.getAttribute('placeholder')).toBe('搜索…')
@@ -123,4 +132,24 @@ it('局部语言示例继承外层语言且只保留一个消息出口', async (
   expect(w.get('input').attributes('lang')).toBe('en-US')
   expect(w.findAllComponents({ name: 'Toaster' })).toHaveLength(1)
   w.unmount()
+})
+
+it('手动展开其他组后，同组路由切换仍展开当前项并重置正文滚动', async () => {
+  const layout = mount(EAdminLayout, { props: {
+    title: 'Console', home: '/', active: '/a', page: '列表',
+    menu: [
+      { title: '运营', url: 'ops', children: [{ title: '教程', url: '/a' }, { title: '用户', url: '/b' }] },
+      { title: '交易', url: 'trade', children: [{ title: '订单', url: '/orders' }] },
+    ],
+  } })
+  const body = layout.get('[data-slot="admin-layout-content"]').element
+  body.scrollTop = 200
+  const [ops, trade] = layout.findAll('[data-slot="collapsible"] button[aria-expanded]')
+  await trade.trigger('click')
+  expect(ops.attributes('aria-expanded')).toBe('false')
+  await layout.setProps({ active: '/b' })
+  expect(ops.attributes('aria-expanded')).toBe('true')
+  expect(trade.attributes('aria-expanded')).toBe('false')
+  expect(body.scrollTop).toBe(0)
+  layout.unmount()
 })

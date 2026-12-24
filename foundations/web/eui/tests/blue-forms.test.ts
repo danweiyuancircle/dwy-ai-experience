@@ -40,7 +40,7 @@ it('试用截止日按日历日显示，清空传回 undefined', () => {
   }))
   app.mount(el)
   expect(el.querySelector('input')?.value).toBe('2026-12-18')
-  el.querySelector('button')!.click()
+  el.querySelector<HTMLButtonElement>('button[aria-label="清空日期"]')!.click()
   expect(update).toHaveBeenCalledWith(undefined)
   app.unmount()
 })

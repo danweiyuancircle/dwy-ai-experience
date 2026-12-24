@@ -69,6 +69,8 @@ it('公告页加载列表且不自动执行写操作', async () => {
   const wrapper = mount(EAnnouncementManager, { props: { api, initialWindow: () => ({ published_at: '2026-01-01', expired_at: '2026-01-02' }) } })
   await flushPromises()
   expect(wrapper.text()).toContain('维护公告')
+  expect(wrapper.get('tbody [aria-label="编辑公告：维护公告"]').text()).toBe('编辑')
+  expect(wrapper.get('tbody [aria-label="更多操作：维护公告"]').text()).toBe('更多')
   expect(wrapper.text()).toContain('新建公告')
   expect(api.createAnnouncement).not.toHaveBeenCalled()
   await wrapper.findAll('button').find(button => button.text() === '新建公告')!.trigger('click')
@@ -90,17 +92,31 @@ it('公告页加载列表且不自动执行写操作', async () => {
   wrapper.unmount()
 })
 
-it('配置中心只在点击卡片后加载详情', async () => {
+it('配置表一行一组，展开高级配置不预取详情，编辑仅加载所选组', async () => {
   const group = { group_key: 'example', group_title: 'SDK 设置', item_count: 1 }
   const api = {
-    fetchConfigGroups: vi.fn().mockResolvedValue({ data: { items: [group] } }),
+    fetchConfigGroups: vi.fn().mockResolvedValue({ data: { items: [
+      group,
+      { ...group, group_key: 'access', group_title: '访问设置', highlights: [{ label: '允许访问', text: 'Off' }] },
+      { ...group, group_key: 'cache', group_title: '缓存', group_advanced: true },
+    ] } }),
     fetchConfigGroup: vi.fn().mockResolvedValue({ data: { ...group, items: [] } }),
     updateConfigGroup: vi.fn(),
   }
   const wrapper = mount(EConfigCenterPage, { props: { api } })
   await flushPromises()
   expect(api.fetchConfigGroup).not.toHaveBeenCalled()
-  await wrapper.get('[data-testid="config-group-card"]').trigger('click')
+  expect(wrapper.findAll('tbody tr')).toHaveLength(2)
+  const access = wrapper.findAll('tbody tr').find(row => row.text().includes('访问设置'))!
+  expect(access.text()).toContain('允许访问')
+  expect(access.text()).toContain('Off')
+  expect(wrapper.find('[aria-label="编辑缓存"]').exists()).toBe(false)
+  await wrapper.get('[data-testid="config-advanced"]').trigger('click')
+  expect(wrapper.findAll('tbody tr')).toHaveLength(3)
+  expect(wrapper.get('[aria-label="编辑缓存"]').text()).toBe('编辑')
+  expect(api.fetchConfigGroup).not.toHaveBeenCalled()
+  expect(wrapper.get('[aria-label="编辑SDK 设置"]').text()).toBe('编辑')
+  await wrapper.get('[aria-label="编辑SDK 设置"]').trigger('click')
   expect(api.fetchConfigGroup).toHaveBeenCalledWith('example')
   await flushPromises()
   wrapper.unmount()

@@ -3,13 +3,13 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { createSSRApp, effectScope, h } from 'vue'
 import { renderToString } from 'vue/server-renderer'
-import { EConfigProvider, EButton, EToggle } from '@dwydev/eui'
+import { EAccountMenu, EAdminLayout, EConfigProvider, EButton, EToggle } from '@dwydev/eui'
 import * as ai from '@dwydev/eui/ai'
 import { EConfigCenterPage } from '@dwydev/eui/management'
 import { EAdminPageHeader } from '@dwydev/eui/shell'
 import { EAccountLogin } from '@dwydev/eui/auth/account'
 import { EAdminShell, createAdminShell } from '@dwydev/eui/admin'
-import { EPageTable, ERequestFeedback, ERecordCode, EAdvancedFilter, EBatchActionBar, EColumnSettings, EActivityLog, EWorkspaceSwitcher, EImportWizard } from '@dwydev/eui/admin/components'
+import { EDataOverview, EPageTable, ERequestFeedback, ERecordActions, ERecordCode, EAdvancedFilter, EBatchActionBar, EColumnSettings, EActivityLog, EWorkspaceSwitcher, EImportWizard } from '@dwydev/eui/admin/components'
 import { usePagedList } from '@dwydev/eui/admin/composables'
 import { STATUS_TONE } from '@dwydev/eui/admin/status/tone'
 
@@ -39,13 +39,30 @@ const html = await renderToString(createSSRApp({
     h(EPageTable, { columns: [{ key: 'name', title: 'Name' }], data: [{ name: 'Consumer row' }], rowKey: 'name' }),
     h(ERequestFeedback, { error: 'unavailable' }),
     h(ERecordCode, { text: 'artifact-record' }),
+    h(ERecordActions, null, ({ button }) => h(EButton, button, () => 'artifact-action')),
     h(EBatchActionBar, { modelValue: ['user'] }, () => h(EButton, () => '<artifact>')),
   ]),
 }))
 assert.ok(html.includes('Consumer row'))
 assert.ok(html.includes('artifact-record'))
+assert.ok(html.includes('artifact-action'))
 assert.ok(html.includes('&lt;artifact&gt;'))
 assert.ok(html.includes('已选择 1 项'))
 assert.equal(Object.keys(ai).length, 23)
+const overview = await renderToString(h(EDataOverview, {
+  metrics: [{ title: 'Usage', value: '128 MB', progress: 12.5, details: [{ title: 'Remaining', value: '896 MB' }] }],
+  links: [{ title: 'Keys', description: 'Manage keys', to: '#/keys' }],
+}))
+assert.match(overview, /896 MB/)
+assert.match(overview, /aria-valuenow="12.5"/)
+assert.match(overview, /href="#\/keys"/)
+const layout = await renderToString(h(EAdminLayout, {
+  title: 'Demo', home: '/', active: '/', page: 'Home', menu: [],
+}, { footer: () => h(EAccountMenu, {
+  name: 'Demo User', currentRole: 'user', roles: [{ value: 'user', label: 'Member' }],
+}) }))
+assert.match(layout, /Demo User/)
+assert.match(layout, /Member/)
+
 assert.match(await renderToString(h(ai.EAIMessage, { role: 'assistant' }, () => 'AI 回复')), /AI 回复/)
 console.log('fresh EUI tgz: root/subpaths + lifecycle + real EUI SSR passed')

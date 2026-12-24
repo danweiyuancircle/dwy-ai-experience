@@ -4,6 +4,12 @@
  */
 import type { Component } from 'vue'
 
+/** 主值旁的对照项或分隔线下的明细，由宿主格式化。 */
+interface MetricValue {
+  title: string
+  value: string | number
+}
+
 /** 一张指标。 */
 export interface OverviewMetric {
   /** 指标名。示例：``'今日注册'``。 */
@@ -12,7 +18,17 @@ export interface OverviewMetric {
   value: string | number
   /** 点击跳转。不传则不可点。示例：``'/admin/users'``。 */
   to?: string
-  /** 右上角图标。不传则不显示图标井。 */
+  /** 主值说明。省略时仅显示标题和主值。 */
+  label?: string
+  /** 主值后的单位或总量，如 / 1 GB。 */
+  suffix?: string
+  /** 右侧对照项。 */
+  comparison?: MetricValue
+  /** 辅助指标按行排列，每行两项。 */
+  details?: readonly MetricValue[]
+  /** 已用百分比，范围 0 到 100。 */
+  progress?: number
+  /** 标题左侧图标。 */
   icon?: Component
 }
 
@@ -22,9 +38,9 @@ export interface OverviewSection {
   title: string
   /**
    * 这一组在宽屏上的列数。
-   * 枚举 ``{2, 3, 5}``，默认 ``3``。
+   * 枚举 ``{2, 3, 4, 5}``，默认 ``3``。
    */
-  columns?: 2 | 3 | 5
+  columns?: 2 | 3 | 4 | 5
   /** 组内指标，按数组顺序从左到右。 */
   metrics: OverviewMetric[]
 }

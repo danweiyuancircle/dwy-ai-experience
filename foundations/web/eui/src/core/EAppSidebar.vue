@@ -12,9 +12,17 @@ const emit = defineEmits<{ navigate: [url: string, event: MouseEvent] }>()
 const { setOpenMobile, isMobile, open, setOpen } = useSidebar()
 // 选中与悬停共用 shadcn 侧栏强调色，以字重区分当前页。
 const currentLink = 'data-[active=true]:font-semibold'
+const content = ref<InstanceType<typeof SidebarContent>>()
+// 仅定位本侧栏中的当前链接，移动端抽屉挂载后也需要定位。
+watch([content, () => props.active, open], ([sidebar]) => {
+  // 分组切换后，等待折叠区卸载旧菜单再测量位置。
+  if (sidebar) requestAnimationFrame(() => {
+    content.value?.$el.querySelector('[aria-current="page"]')?.scrollIntoView?.({ block: 'nearest' })
+  })
+}, { flush: 'post' })
 const expanded = ref<string>()
-watch(() => props.menu.find(item => item.children?.some(child => child.url === props.active))?.url,
-  url => { expanded.value = url }, { immediate: true })
+watch([() => props.active, () => props.menu.find(item => item.children?.some(child => child.url === props.active))?.url],
+  ([, group]) => { expanded.value = group }, { immediate: true })
 
 function toggle(url: string, show: boolean) {
   if (!isMobile.value && !open.value) {
@@ -42,7 +50,7 @@ function follow(url: string, event: MouseEvent) {
         </SidebarMenuButton>
       </SidebarMenuItem></SidebarMenu>
     </SidebarHeader>
-    <SidebarContent>
+    <SidebarContent ref="content">
       <SidebarGroup>
         <SidebarMenu>
           <template v-for="item in menu" :key="item.url">

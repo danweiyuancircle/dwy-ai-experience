@@ -2,11 +2,12 @@
 import { defineAsyncComponent } from 'vue'
 
 /** 跟随 Playground 导航按需挂载，离开示例时释放本地数据。 */
-defineProps<{ section: 'auth' | 'management' | 'payment' | 'admin' | 'records' | 'ai' }>()
+defineProps<{ section: 'auth' | 'management' | 'announcements' | 'payment' | 'admin' | 'records' | 'ai' }>()
 const examples = {
   ai: defineAsyncComponent(() => import('./EBizAI.vue')),
   auth: defineAsyncComponent(() => import('./EBizAuth.vue')),
   management: defineAsyncComponent(() => import('./EBizManagement.vue')),
+  announcements: defineAsyncComponent(() => import('./EBizAnnouncements.vue')),
   payment: defineAsyncComponent(() => import('./EBizPayment.vue')),
   admin: defineAsyncComponent(() => import('./EBizAdmin.vue')),
   records: defineAsyncComponent(() => import('./EBizRecords.vue')),

@@ -4,7 +4,6 @@ import { cn } from "../../utils/cn"
 
 const props = defineProps<{
   class?: HTMLAttributes["class"]
-  title?: string
 }>()
 </script>
 
@@ -18,10 +17,6 @@ const props = defineProps<{
       )
     "
   >
-    <div v-if="props.title || $slots.action" class="flex items-center justify-between px-6">
-      <h3 v-if="props.title" data-slot="card-title" class="font-semibold">{{ props.title }}</h3>
-      <slot name="action" />
-    </div>
     <slot />
   </div>
 </template>

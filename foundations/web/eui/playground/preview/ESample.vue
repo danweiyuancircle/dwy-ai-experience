@@ -5,7 +5,7 @@ import {
   EButton, EBadge, EAvatar, ESeparator, ETable, EDataTable, EPagination, EAccordion, ETabs,
   EExpandableText, ECard, ECardHeader, ECardTitle, ECardDescription, ECardAction, ECardContent,
   ECardFooter, EPanel, EPageHeader, EConfigProvider, ESelect,
-  EMenu, EToggle, EToggleGroup, EToggleGroupItem,
+  EAccountMenu, EMenu, EToggle, EToggleGroup, EToggleGroupItem,
 } from '../../src/core'
 import EFormSample from './EFormSample.vue'
 import EFeedbackSample from './EFeedbackSample.vue'
@@ -22,6 +22,9 @@ const props = defineProps<{
 const page = ref(1)
 const tab = ref('day')
 const menu = ref('members')
+const roles = [{ value: 'user', label: '普通用户' }, { value: 'admin', label: '管理员' }]
+const role = ref('user')
+const accountAction = ref('')
 const menuItems = [{ key: 'members', label: '成员' }, { key: 'roles', label: '角色' }]
 const count = ref(0)
 const locale = ref(props.shape === 'English' ? 'en-US' : 'zh-CN')
@@ -47,6 +50,15 @@ const selected = ref<number[]>([])
   <div class="flex w-full min-w-0 flex-wrap items-center justify-center gap-4" :data-sample="name">
     <EFormSample v-if="name in library.表单 || name === 'EInput' || name === 'ELabel'" :name :shape :disabled :size />
     <EFeedbackSample v-else-if="name in library.反馈与浮层 || name in library.消息函数 || name === 'EEmpty'" :name :shape :disabled :size />
+    <div v-else-if="name === 'EAccountMenu'" class="w-full max-w-64">
+      <div class="rounded-lg border bg-sidebar p-2 text-sidebar-foreground">
+        <EAccountMenu name="Cloud Demo" email="demo@example.invalid" :current-role="role"
+          :roles="shape === '单身份' ? roles.slice(0, 1) : roles"
+          @switch-role="role = $event; accountAction = ''"
+          @settings="accountAction = '已触发个人设置'" @logout="accountAction = '已触发退出登录，仅预览'" />
+      </div>
+      <p role="status" class="mt-2 text-sm text-muted-foreground">{{ accountAction }}</p>
+    </div>
     <EMenu v-else-if="name === 'EMenu'" v-model="menu"
       :items="shape === '分组' ? [{ key: 'team', label: '团队', children: menuItems }] : menuItems" />
     <EToggle v-else-if="name === 'EToggle'" :variant="shape === '描边' ? 'outline' : 'default'">置顶</EToggle>

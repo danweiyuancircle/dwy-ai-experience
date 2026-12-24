@@ -120,7 +120,5 @@ const announcements: AnnouncementAdminApi = {
 
 <template>
   <EConfigCenterPage v-if="section === 'system-config'" :api="config" />
-  <div v-else class="min-w-0 [&_table]:min-w-[836px]">
-    <EAnnouncementManager :api="announcements" :initial-window="initialWindow" />
-  </div>
+  <EAnnouncementManager v-else :api="announcements" :initial-window="initialWindow" />
 </template>

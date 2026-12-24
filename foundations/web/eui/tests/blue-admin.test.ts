@@ -3,7 +3,7 @@ import { expect, it } from 'vitest'
 import { h } from 'vue'
 import { EConfigProvider } from '../src/core'
 import { EPagination, ERequestFeedback } from '../src/admin/blocks'
-import { EChartCard, EDataOverview, EPageTable, ERecordPreview, ERecordSearch, EStatusBadge, STATUS_TONE } from '../src/admin/blocks'
+import { EChartCard, EDataOverview, EListToolbar, EPageTable, ERecordPreview, ERecordSearch, EStatusBadge, STATUS_TONE } from '../src/admin/blocks'
 
 it('切换语言时分页、搜索与重试跟随翻译，宿主内容保持不变', async () => {
   const w = mount(EConfigProvider, {
@@ -118,4 +118,17 @@ it('长文本可省略并保留完整值，分页独立于可滚动表身', asyn
   await w.setProps({ page: 2 })
   expect(viewport.scrollTop).toBe(0)
   w.unmount()
+})
+
+it('内置和扩展筛选都在关键词与查询按钮之前', async () => {
+  const view = mount(EListToolbar, {
+    props: { modelValue: '', maxlength: 64, placeholder: '搜索账号', options: [{ label: '正常', value: 1 }] },
+    slots: { filters: () => h('button', '更多筛选') },
+  })
+  const controls = view.findAll('[role="combobox"], input[type="search"], button:not([role])')
+  expect(controls.map(c => c.attributes('aria-label') || c.text())).toEqual(['筛选条件', '更多筛选', '搜索账号', '查询'])
+  await controls[2].trigger('keydown', { key: 'Enter' })
+  await controls[3].trigger('click')
+  expect(view.emitted('search')).toHaveLength(2)
+  view.unmount()
 })

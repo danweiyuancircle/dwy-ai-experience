@@ -4,7 +4,7 @@
 -->
 <script setup lang="ts">
 import { EButton, EInput } from '../../../index'
-import { X } from 'lucide-vue-next'
+import { Search, X } from 'lucide-vue-next'
 import { useBlueLocale } from '../../../core/locale'
 import { ref, useId } from 'vue'
 
@@ -27,7 +27,7 @@ const props = withDefaults(
     /** 输入框宽度类。默认 ``w-64``。示例：``'w-80'``。 */
     inputClass?: string
   }>(),
-  { buttonText: '查询', loading: false, inputClass: 'w-64' },
+  { loading: false, inputClass: 'w-64' },
 )
 
 const emit = defineEmits<{
@@ -58,7 +58,7 @@ function onInput(value: string | number) {
 }
 
 function onEnter(event: KeyboardEvent) {
-  if (composing.value || event.isComposing || event.keyCode === 229) return
+  if (props.loading || composing.value || event.isComposing || event.keyCode === 229) return
   emit('search')
 }
 </script>
@@ -68,6 +68,7 @@ function onEnter(event: KeyboardEvent) {
   <div :class="['relative', inputClass]">
     <EInput
       :id="inputId"
+      :aria-label="label || placeholder"
       type="search"
       autocomplete="off"
       enterkeyhint="search"
@@ -86,6 +87,6 @@ function onEnter(event: KeyboardEvent) {
     </EButton>
   </div>
   <EButton type="button" :loading="loading" @click="emit('search')">
-    {{ buttonText }}
+    <Search v-if="!loading" aria-hidden="true" />{{ buttonText ?? t('查询', 'Search') }}
   </EButton>
 </template>

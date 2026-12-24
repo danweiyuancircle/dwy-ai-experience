@@ -22,7 +22,7 @@ export const adminMenu = [
   ] },
 ]
 
-function table(labels: Record<string, string>, rows: Record<string, string>[]) {
+function table<T extends Record<string, string | number>>(labels: Record<string, string>, rows: T[]) {
   return { columns: Object.entries(labels).map(([key, label]) => ({ key, label })), rows }
 }
 
@@ -44,14 +44,14 @@ export const dailyActivity = table(
   { date: '日期', active: '活跃', joined: '其中当日注册', requests: '请求', failed: '失败', usage: '实扣' },
   Array.from({ length: 90 }, (_, i) => ({
     date: new Date(Date.UTC(2026, 11, 19 - i)).toISOString().slice(0, 10),
-    active: String(328 - i * 37 % 83), joined: String(18 - i * 7 % 15),
-    requests: (36528 - i * 817 % 9000).toLocaleString('en-US'), failed: String(12 - i % 9),
-    usage: (48.6 - i * 5 % 21).toFixed(1) + ' GB',
+    active: 328 - i * 37 % 83, joined: 18 - i * 7 % 15,
+    requests: 36528 - i * 817 % 9000, failed: 12 - i % 9,
+    usage: (486 - i * 50 % 210) / 10,
   })),
 )
 
 /** 各管理视图的本地展示数据，不含真实用户或订单。 */
-export const tables: Record<string, ReturnType<typeof table>> = {
+export const tables: Record<string, ReturnType<typeof table<Record<string, string>>>> = {
   '/admin/invoices': table({ created: '申请时间', order: '订单号', name: '抬头', amount: '金额', email: '接收邮箱', status: '状态' },
     users.slice(0, 2).map(({ created, email }, i) => ({
       created, order: 'AQ' + created.replaceAll('-', '') + '0132', name: i ? '个人' : '示例科技有限公司',

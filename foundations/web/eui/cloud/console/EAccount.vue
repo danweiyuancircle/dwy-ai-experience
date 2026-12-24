@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import { demoUser as user } from './account'
+import EAccountSettingsPanel from '../../src/auth/account-ui/EAccountSettingsPanel.vue'
 import { EButton, ECard, ECardContent, ECardHeader, ECardTitle, ECardDescription, EInput, ELabel, ESeparator } from '../../src/core'
 
-defineProps<{ path: string }>()
+defineProps<{ path: string; title: string }>()
 const editing = ref('')
-const username = ref('Cloud Demo')
 const draft = ref('')
 </script>
 
@@ -36,32 +37,17 @@ const draft = ref('')
       <ECardContent class="text-sm text-muted-foreground">密钥仅供 SDK 调用。请勿将其提交到代码仓库或发送给他人。</ECardContent>
     </ECard>
   </template>
-  <template v-else>
-    <div class="flex items-center gap-4">
-      <span class="grid size-14 shrink-0 place-content-center rounded-full bg-primary/10 text-xl font-semibold text-primary">{{ username.slice(0, 1) }}</span>
-      <div class="min-w-0"><strong class="break-all">{{ username }}</strong><p class="text-sm text-muted-foreground">注册于 2026-10-24</p></div>
-    </div>
-    <ECard v-for="section in [
-      { title: '账号信息', fields: [{ name: '用户 ID', value: 'demo-10001' }, { name: '用户名', value: username }, { name: '邮箱', value: 'demo@example.invalid' }] },
-      { title: '安全', fields: [{ name: '密码', value: '已设置' }] },
-    ]" :key="section.title">
-      <ECardHeader><ECardTitle>{{ section.title }}</ECardTitle></ECardHeader>
-      <ECardContent class="divide-y text-sm">
-        <div v-for="field in section.fields" :key="field.name" class="space-y-3 py-4 first:pt-0 last:pb-0">
-          <div class="flex items-center justify-between gap-3">
-            <div class="min-w-0">{{ field.name }}<p class="mt-1 break-all text-muted-foreground">{{ field.value }}</p></div>
-            <EButton v-if="field.name !== '用户 ID'" variant="outline" size="sm" :aria-label="'修改' + field.name"
-              @click="editing = editing === field.name ? '' : field.name; draft = username">{{ editing === field.name ? '取消' : '修改' }}</EButton>
-          </div>
-          <template v-if="editing === field.name">
-            <form v-if="field.name === '用户名'" class="flex gap-2" @submit.prevent="username = draft.trim(); editing = ''">
-              <EInput v-model="draft" aria-label="新用户名" maxlength="32" required />
-              <EButton type="submit" :disabled="!draft.trim()">预览</EButton>
-            </form>
-            <p v-else role="status" class="text-muted-foreground">预览环境未接入身份验证，无法修改{{ field.name }}。</p>
-          </template>
-        </div>
-      </ECardContent>
-    </ECard>
-  </template>
+  <EAccountSettingsPanel v-else :title="title" :user="user" :email="user.email"
+    @edit="editing = editing === $event ? '' : $event; draft = user.username">
+    <template #username>
+      <form v-if="editing === 'username'" class="flex gap-2" @submit.prevent="user.username = draft.trim(); editing = ''">
+        <EInput v-model="draft" aria-label="新用户名" maxlength="32" required />
+        <EButton type="submit" :disabled="!draft.trim()">预览</EButton>
+        <EButton type="button" variant="outline" @click="editing = ''">取消</EButton>
+      </form>
+    </template>
+    <template v-for="key in ['email', 'password']" :key="key" #[key]>
+      <p v-if="editing === key" role="status" class="text-muted-foreground">预览环境未接入身份验证，无法修改{{ key === 'email' ? '邮箱' : '密码' }}。</p>
+    </template>
+  </EAccountSettingsPanel>
 </template>

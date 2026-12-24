@@ -50,12 +50,10 @@ watchEffect(onCleanup => {
   onCleanup(() => document.documentElement.classList.remove(name))
 })
 watch(hash, () => {
-  window.scrollTo(0, 0)
   if (portal.value) document.title = pageTitle.value + ' · EUI Playground'
   nextTick(() => {
     if (hash.value === home.url && focusSearch) document.getElementById('catalog-search')?.focus()
     focusSearch = false
-    document.querySelector('[data-sidebar="menu-sub-button"][aria-current="page"]')?.scrollIntoView({ block: 'nearest' })
   })
 }, { immediate: true })
 </script>
@@ -63,8 +61,7 @@ watch(hash, () => {
 <template>
   <EConfigProvider>
     <ECloud v-if="!portal" />
-    <EAdminLayout v-else title="EUI" :home="home.url" :menu="groups" :active="hash" :page="pageTitle"
-      class="[&>main>header]:sticky [&>main>header]:top-0 [&>main>header]:z-20 [&>main>header]:bg-background">
+    <EAdminLayout v-else title="EUI" :home="home.url" :menu="groups" :active="hash" :page="pageTitle">
       <template #logo>
         <span class="grid size-8 place-items-center rounded-lg bg-primary text-primary-foreground"><Layers class="size-5" /></span>
       </template>
@@ -133,7 +130,7 @@ watch(hash, () => {
           </div>
         </EPanel>
         <ETechnical v-if="section === 'basic' || section === 'forms' || section === 'data' || section === 'feedback'" :key="section" :section="section" />
-        <EBusiness v-else-if="section === 'admin' || section === 'records' || section === 'auth' || section === 'management' || section === 'payment' || section === 'ai'" :key="section" :section="section" />
+        <EBusiness v-else-if="section === 'admin' || section === 'records' || section === 'auth' || section === 'management' || section === 'announcements' || section === 'payment' || section === 'ai'" :key="section" :section="section" />
       </template>
       <EEmpty v-else title="未找到示例"><EButton as-child><a :href="home.url">返回目录</a></EButton></EEmpty>
     </EAdminLayout>

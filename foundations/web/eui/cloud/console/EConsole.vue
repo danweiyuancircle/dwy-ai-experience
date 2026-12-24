@@ -1,26 +1,29 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { ArrowUpRight, BookOpen, Boxes, ChartLine, Database, KeyRound, Package, ShoppingCart } from 'lucide-vue-next'
+import { BookOpen, Boxes, ChartLine, Database, KeyRound, Package, ShoppingCart } from 'lucide-vue-next'
 import { EButton, ECard, ECardContent, ECardHeader, ECardTitle, ECardDescription, EPageHeader, EDataTable, EBadge } from '../../src/core'
+import { EDataOverview } from '../../src/admin/blocks'
 import EFactors from './EFactors.vue'
 import EAccount from './EAccount.vue'
 
 const props = defineProps<{ path: string; title: string }>()
+const usedMB = 128
+const quotaMB = 1024
 const dashboard = [
   { title: '股票总数', value: '5,438', icon: ChartLine },
-  { title: '因子总数', value: '1,268', icon: Boxes, url: '/factors/all' },
-  { title: '今日已用 / 总配额', value: '128 MB / 1 GB', icon: Database, url: '/quota' },
+  { title: '因子总数', value: '1,268', icon: Boxes, to: '#/factors/all' },
+  { title: '今日已用 / 总配额', value: usedMB + ' MB', suffix: '/ 1 GB', progress: usedMB / quotaMB * 100, icon: Database, to: '#/quota' },
 ]
 const quota = [
   { title: '每日配额', value: '1 GB' },
-  { title: '今日已用', value: '128 MB' },
-  { title: '可用额度', value: '896 MB' },
+  { title: '今日已用', value: usedMB + ' MB' },
+  { title: '可用额度', value: (quotaMB - usedMB) + ' MB' },
 ]
 const links = [
-  { title: 'API Key', description: '创建或管理你的 API Key', url: '/keys', icon: KeyRound },
-  { title: 'SDK 接入文档', description: 'Python SDK 安装、接口手册、AI 友好可下载', url: '/docs', icon: BookOpen },
-  { title: '购买流量包', description: '查看并购买流量包', url: '/pricing', icon: ShoppingCart },
-  { title: '因子产品包订阅', description: '查看报价并订阅因子产品包', url: '/factors', icon: Package },
+  { title: 'API Key', description: '创建或管理你的 API Key', to: '#/keys', icon: KeyRound },
+  { title: 'SDK 接入文档', description: 'Python SDK 安装、接口手册、AI 友好可下载', to: '#/docs', icon: BookOpen },
+  { title: '购买流量包', description: '查看并购买流量包', to: '#/pricing', icon: ShoppingCart },
+  { title: '因子产品包订阅', description: '查看报价并订阅因子产品包', to: '#/factors', icon: Package },
 ]
 const orders = [
   { id: 'DEMO-12002', title: '量价因子 · 月度订阅', amount: '¥ 99.00', date: '2026-12-01 12:32', status: '已支付' },
@@ -43,8 +46,7 @@ const usage = computed(() => [
   { title: '当前扩容包余额', value: '0 MB' },
   { title: '失败留痕', value: 0 },
 ])
-const metrics = computed<{ title: string; value: string | number; url?: string; icon?: typeof ChartLine }[]>(() => {
-  if (props.path === '/dashboard') return dashboard
+const metrics = computed(() => {
   if (props.path === '/quota') return quota
   if (props.path === '/usage') return usage.value
   return []
@@ -52,8 +54,8 @@ const metrics = computed<{ title: string; value: string | number; url?: string; 
 </script>
 
 <template>
-  <div class="min-w-0 space-y-5" :class="{ 'mx-auto max-w-3xl': path === '/settings' }">
-    <EPageHeader :title="title">
+  <div class="min-w-0 space-y-5">
+    <EPageHeader v-if="path !== '/settings'" :title="title">
       <EButton v-if="path === '/quota'" variant="outline" as-child><a href="#/usage">查看用量明细</a></EButton>
     </EPageHeader>
     <template v-if="path === '/usage'">
@@ -68,30 +70,8 @@ const metrics = computed<{ title: string; value: string | number; url?: string; 
         <EButton v-for="item in ['全部', 'SDK', '网页']" :key="item" size="sm" :variant="channel === item ? 'default' : 'outline'" @click="channel = item">{{ item }}</EButton>
       </div>
     </template>
-    <div v-if="metrics.length" class="grid gap-4" :class="path === '/usage' ? 'sm:grid-cols-2 xl:grid-cols-4' : 'md:grid-cols-3'">
-      <ECard v-for="metric in metrics" :key="metric.title" class="relative gap-2">
-        <ECardHeader class="flex items-center justify-between text-sm text-muted-foreground">
-          <a v-if="metric.url" :href="'#' + metric.url" class="after:absolute after:inset-0 hover:text-primary">{{ metric.title }}</a>
-          <span v-else>{{ metric.title }}</span>
-          <component :is="metric.icon" v-if="metric.icon" class="size-4" />
-        </ECardHeader>
-        <ECardContent class="text-2xl font-semibold tabular-nums">{{ metric.value }}</ECardContent>
-      </ECard>
-    </div>
-    <div v-if="path === '/dashboard'" class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-      <a v-for="item in links" :key="item.url" :href="'#' + item.url">
-        <ECard class="h-full transition-colors hover:border-primary">
-          <ECardHeader class="flex items-start gap-3">
-            <component :is="item.icon" class="size-9 shrink-0 rounded-lg bg-primary/10 p-2 text-primary" />
-            <div class="space-y-2">
-              <ECardTitle>{{ item.title }}</ECardTitle>
-              <ECardDescription>{{ item.description }}</ECardDescription>
-            </div>
-            <ArrowUpRight class="ms-auto size-4 shrink-0 text-muted-foreground" />
-          </ECardHeader>
-        </ECard>
-      </a>
-    </div>
+    <EDataOverview v-if="metrics.length" :metrics="metrics" :metric-columns="path === '/usage' ? 4 : 3" />
+    <EDataOverview v-if="path === '/dashboard'" :metrics="dashboard" :links="links" links-title="常用操作" />
     <template v-else-if="path === '/quota' || path === '/factor-subscriptions'">
       <ECard>
         <ECardHeader>
@@ -120,6 +100,6 @@ const metrics = computed<{ title: string; value: string | number; url?: string; 
       <template #bytes="{ value }">{{ value }} MB</template>
     </EDataTable>
     <EFactors v-else-if="path.startsWith('/factor')" :key="path" :path="path" />
-    <EAccount v-else :key="path" :path="path" />
+    <EAccount v-else :key="path" :path="path" :title="title" />
   </div>
 </template>

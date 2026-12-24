@@ -1,4 +1,3 @@
-import { useBlueLocale } from '../core/locale'
 import { computed, defineComponent, h, useId, type Component, type PropType } from 'vue'
 import { useFormField } from '../composables/useFormField'
 import { Checkbox } from '../ui/checkbox'
@@ -6,8 +5,6 @@ import { Input } from '../ui/input'
 import { Label } from '../ui/label'
 import { Switch } from '../ui/switch'
 import { Textarea } from '../ui/textarea'
-import { X } from 'lucide-vue-next'
-import { Button } from '../ui/button'
 
 /** 表单内将标签、校验消息与实际输入控件关联。 */
 export function useFieldAttrs() {
@@ -78,36 +75,3 @@ export const ENumberField = defineComponent({
       min: props.min, max: props.max, step: props.step, onInput: input })
   },
 })
-
-function temporal(type: 'date' | 'time') {
-  return defineComponent({
-    name: type === 'date' ? 'EDatePicker' : 'ETimePicker', inheritAttrs: false,
-    props: { modelValue: String, clearable: Boolean, disabled: Boolean },
-    emits: ['update:modelValue'],
-    setup(props, { attrs, emit }) {
-      const field = useFieldAttrs()
-      const { locale, t } = useBlueLocale()
-      return () => {
-        const input = h(Input, {
-          lang: locale.value, 'aria-label': type === 'date' ? t('请选择日期', 'Choose date') : t('请选择时间', 'Choose time'),
-          ...field.value, ...attrs, type, disabled: props.disabled,
-          modelValue: type === 'date' ? props.modelValue?.slice(0, 10) : props.modelValue,
-          'onUpdate:modelValue': (value: string | number) => emit('update:modelValue', props.clearable && !value ? undefined : value),
-        })
-        const valueText = type === 'date' ? props.modelValue?.slice(0, 10) : props.modelValue
-        if (!props.clearable || !props.modelValue) {
-          return h('div', { class: 'contents' }, [input, valueText ? h('span', { class: 'sr-only' }, valueText) : null])
-        }
-        return h('div', { class: 'flex items-center gap-1' }, [input, h('span', { class: 'sr-only' }, valueText), h(Button, {
-          type: 'button', variant: 'ghost', size: 'icon', disabled: props.disabled,
-          'aria-label': type === 'date' ? t('清空日期', 'Clear date') : t('清空时间', 'Clear time'), onClick: () => emit('update:modelValue', undefined),
-        }, () => h(X))])
-      }
-    },
-  })
-}
-
-/** 原生日期选择器，按本地日历日读写 YYYY-MM-DD。 */
-export const EDatePicker = temporal('date')
-/** 原生时间选择器，默认分钟精度。 */
-export const ETimePicker = temporal('time')

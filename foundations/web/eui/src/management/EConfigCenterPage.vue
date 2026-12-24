@@ -1,5 +1,5 @@
 <!--
-  配置中心：一组一张卡片，点击弹出该组全部字段进行编辑。
+  配置中心每行对应一个可独立保存的配置组，编辑时加载详情。
   控件只看行上的 value_type。谁能进这个页由宿主路由决定。
 -->
 <script setup lang="ts">
@@ -7,7 +7,8 @@ import { computed, onMounted, ref, useId } from 'vue'
 import {
   EButton,
   EDialog,
-  EBadge, ECard, ECardHeader, ECardTitle, ECardContent, ECardDescription,
+  EBadge,
+  ETable,
   EForm,
   EFormDialog,
   EFormItem,
@@ -18,8 +19,8 @@ import {
 import EConfigFieldControl from './EConfigFieldControl.vue'
 import type { ConfigFieldSpec } from '../admin/components/config-field/types'
 import { formatBy } from '../kit'
-import { CircleHelp } from 'lucide-vue-next'
-import type { FormRule } from '../types'
+import ERecordActions from '../admin/blocks/ERecordActions.vue'
+import type { FormRule, TableColumn } from '../types'
 import type { ConfigCenterApi } from '../admin/config'
 import {
   BYTE_UNIT_OPTIONS,
@@ -51,7 +52,7 @@ const isLoading = ref(false)
 const isHelpOpen = ref(false)
 const helpGroup = ref<ConfigGroupBrief | null>(null)
 const isDialogOpen = ref(false)
-/** 当前编辑的场景。详情接口不含作用/场景，卡片列表里已有。 */
+/** 详情接口不含作用和场景，编辑时保留列表里的说明。 */
 const activeGroup = ref<ConfigGroupBrief | null>(null)
 const isDetailLoading = ref(false)
 const isSaving = ref(false)
@@ -62,7 +63,7 @@ const formId = useId()
 /** 体积字段当前编辑单位，key = field_key */
 const byteUnits = ref<Record<string, ByteUnit>>({})
 
-/** 按级别分节，节内再按种类排卡片。高级组不进这里。 */
+/** 按级别分节，节内按种类排序。高级组单独折叠。 */
 const sections = computed(() => {
   const levelMap = new Map<string, { level: string; level_sort: number; groups: ConfigGroupBrief[] }>()
   for (const group of groups.value) {
@@ -279,48 +280,59 @@ async function saveValidatedConfig() {
 }
 
 onMounted(loadGroups)
-const visibleSections = computed(() => advancedOpen.value
-  ? [...sections.value, { level: t('高级设置', 'Advanced settings'), groups: advancedGroups.value }] : sections.value)
+const visibleGroups = computed(() => {
+  const rows = sections.value.flatMap(section => section.groups)
+  return advancedOpen.value ? rows.concat(advancedGroups.value) : rows
+})
+const columns = computed<TableColumn[]>(() => [
+  { key: 'group_title', title: t('配置名称', 'Setting') },
+  { key: 'group_level', title: t('分类', 'Category') },
+  { key: 'highlights', title: t('当前值', 'Current values') },
+  ...(visibleGroups.value.some(group => group.updated_at)
+    ? [{ key: 'updated_at', title: t('更新时间', 'Updated') }] : []),
+  { key: 'actions', title: t('操作', 'Actions'), width: 120 },
+])
 </script>
 
-
 <template>
-  <div class="space-y-6">
-    <p class="text-sm text-muted-foreground">{{ t('改完立即生效。价格、登录和版本在上面，查询内部参数在高级设置里。', 'Changes take effect immediately. Pricing, sign-in and version settings appear first. Query parameters are in advanced settings.') }}</p>
-    <ESpinner v-if="isLoading" />
-    <p v-else-if="!groups.length" role="status">{{ t('还没有可改的配置', 'No settings available') }}</p>
-    <section v-for="section in visibleSections" :key="section.level" class="space-y-3">
-      <h2 class="font-semibold">{{ section.level }}</h2>
-      <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-        <ECard v-for="group in section.groups" :key="group.group_key" class="relative gap-4 hover:border-primary">
-          <ECardHeader>
-            <ECardTitle class="flex items-center gap-2">
-              <EButton data-testid="config-group-card" variant="ghost" class="h-auto p-0 text-base font-semibold after:absolute after:inset-0"
-                :aria-label="t('编辑', 'Edit ') + group.group_title" @click="openGroup(group)">{{ group.group_title }}</EButton>
-              <EBadge v-if="group.group_kind" variant="secondary">{{ group.group_kind }}</EBadge>
-              <EButton variant="ghost" size="icon-sm" class="relative ml-auto" data-testid="config-group-help"
-                :aria-label="group.group_title + t('说明', ' details')" @click="openHelp(group)"><CircleHelp /></EButton>
-            </ECardTitle>
-            <ECardDescription>{{ group.group_description }}</ECardDescription>
-          </ECardHeader>
-          <ECardContent class="space-y-2 text-sm">
-            <div v-for="row in group.highlights" :key="row.label" class="flex justify-between gap-3">
-              <span class="text-muted-foreground">{{ row.label }}</span><span class="truncate">{{ row.text }}</span>
-            </div>
-            <div class="flex justify-between border-t pt-3 text-xs text-muted-foreground">
-              {{ group.item_count.toLocaleString(locale) }} {{ t('项', group.item_count === 1 ? 'item' : 'items') }}
-              <span v-if="group.updated_at">{{ t('更新', 'Updated') }} {{ formatBy(group.updated_at, t('YYYY-MM-DD HH:mm:ss', 'MM/DD/YYYY HH:mm:ss')) }}</span>
-            </div>
-          </ECardContent>
-        </ECard>
-      </div>
-    </section>
+  <div class="min-w-0 space-y-3">
+    <ETable class="overflow-hidden rounded-lg border" mobile-layout="stack" row-key="group_key"
+      :columns="columns" :data="visibleGroups" :loading="isLoading"
+      :empty-text="t('还没有可改的配置', 'No settings available')">
+      <template #cell-group_level="{ row }">
+        {{ row.group_advanced ? t('高级设置', 'Advanced settings') : row.group_level || t('其他', 'Other') }}
+      </template>
+      <template #cell-highlights="{ row }">
+        <div v-if="row.highlights?.length" class="flex min-w-0 flex-wrap gap-x-4 gap-y-1 whitespace-normal [overflow-wrap:anywhere]">
+          <span v-for="item in row.highlights" :key="item.label">
+            <span class="mr-1 text-muted-foreground">{{ item.label }}</span>{{ item.text }}
+          </span>
+        </div>
+        <span v-else>{{ row.item_count.toLocaleString(locale) }} {{ t('项', row.item_count === 1 ? 'item' : 'items') }}</span>
+      </template>
+      <template #cell-updated_at="{ row }">
+        {{ row.updated_at ? formatBy(row.updated_at, t('YYYY-MM-DD HH:mm:ss', 'MM/DD/YYYY HH:mm:ss')) : '—' }}
+      </template>
+      <template #cell-actions="{ row }">
+        <ERecordActions v-slot="{ button }">
+          <EButton v-bind="button" :aria-label="t('编辑', 'Edit ') + row.group_title"
+            @click="openGroup(row)">{{ t('编辑', 'Edit') }}</EButton>
+          <EButton v-bind="button" data-testid="config-group-help"
+            :aria-label="row.group_title + t('说明', ' details')" @click="openHelp(row)">{{ t('说明', 'Details') }}</EButton>
+        </ERecordActions>
+      </template>
+    </ETable>
     <EButton v-if="advancedGroups.length" data-testid="config-advanced" variant="outline"
       :aria-expanded="advancedOpen" @click="advancedOpen = !advancedOpen">
       {{ advancedOpen ? t('收起高级设置', 'Hide advanced settings') : t(`高级设置（${advancedGroups.length}）`, `Advanced settings (${advancedGroups.length})`) }}
     </EButton>
     <EDialog v-model:open="isHelpOpen" :title="helpGroup?.group_title">
       <div v-if="helpGroup" class="space-y-3 text-sm">
+        <p v-if="helpGroup.group_description">{{ helpGroup.group_description }}</p>
+        <div class="flex items-center gap-2 text-muted-foreground">
+          <EBadge v-if="helpGroup.group_kind" variant="secondary">{{ helpGroup.group_kind }}</EBadge>
+          {{ helpGroup.item_count.toLocaleString(locale) }} {{ t('项', helpGroup.item_count === 1 ? 'item' : 'items') }}
+        </div>
         <p>{{ t('作用', 'Purpose') }} {{ helpGroup.group_purpose }}</p>
         <p>{{ t('场景', 'Usage') }} {{ helpGroup.group_scene }}</p>
         <p v-if="helpGroup.group_impact">{{ t('影响', 'Impact') }} {{ helpGroup.group_impact }}</p>

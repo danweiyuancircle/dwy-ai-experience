@@ -11,6 +11,8 @@ export interface DropdownMenuItem {
   key: string
   /** 显示文本 */
   label: string
+  /** EUI 业务下拉菜单的导航地址。禁用时不生成可跳转链接。 */
+  href?: string
   /** 前置图标组件 */
   // 图标组件无统一类型约束
   icon?: any

@@ -1,10 +1,18 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import ECloud from '../cloud/ECloud.vue'
+import EAdmin from '../cloud/admin/EAdmin.vue'
 import { expect, it, vi } from 'vitest'
 import * as blue from '../src/core'
 import { shapes } from '../playground/preview/shapes'
 import { entries } from '../playground/preview/library'
 import ESample from '../playground/preview/ESample.vue'
+import { searchGroups } from '../playground/catalog'
+
+it('配置中心和公告管理分别定位到独立业务场景', () => {
+  const matches = (name: string) => searchGroups(name).flatMap(group => group.children.map(item => item.url))
+  expect(matches('EAnnouncementManager')).toEqual(['#/play/announcements'])
+  expect(matches('EConfigCenterPage')).toEqual(['#/play/management'])
+})
 
 it('菜单和切换控件的每个预览形态均渲染对应组件', () => {
   for (const name of ['EMenu', 'EToggle', 'EToggleGroup', 'EToggleGroupItem'] as const) {
@@ -48,4 +56,19 @@ it('Cloud 深链接按父菜单展开，详情面包屑保留可返回的列表�
     document.title = title
     scroll.mockRestore()
   }
+})
+
+it('全站流量只显示一个口径下拉，切换口径保留关键词并更新数据列', async () => {
+  const view = mount(EAdmin, { props: { path: '/admin/traffic', title: '全站流量' } })
+  try {
+    const picker = view.get('[role="combobox"][aria-label="统计口径"]')
+    expect(picker.text()).toContain('出站流量')
+    expect(view.find('[role="group"][aria-label="统计口径"]').exists()).toBe(false)
+    await view.get('input[type="search"]').setValue('lin')
+    view.findAllComponents(blue.ESelect).find(select => select.props('modelValue') === 'out')!.vm.$emit('update:modelValue', 'quota')
+    await flushPromises()
+    expect(picker.text()).toContain('配额用量')
+    expect(view.get('thead').text()).toContain('实扣')
+    expect(view.get<HTMLInputElement>('input[type="search"]').element.value).toBe('lin')
+  } finally { view.unmount() }
 })

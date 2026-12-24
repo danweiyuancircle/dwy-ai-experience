@@ -29,5 +29,6 @@ export const shapes: Record<string, string[]> = {
   EPanel: ['设置面板', '带操作', '仅内容'],
   EPageHeader: ['标题与说明', '仅标题', '带操作'],
   EAdminLayout: ['管理后台', '用户控制台'],
+  EAccountMenu: ['多身份', '单身份'],
   EConfigProvider: ['简体中文', 'English'],
 }

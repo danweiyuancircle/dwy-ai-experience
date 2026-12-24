@@ -1,6 +1,6 @@
 /**
  * EStatCard：有路径整卡可点并带箭头，没有则只展示。
- * 外壳与入口卡相同：图标井在右侧。
+ * 外壳与入口卡相同：图标在标题左侧。
  */
 import { defineComponent, h } from 'vue'
 import { mount } from '@vue/test-utils'
@@ -10,7 +10,7 @@ import { EStatCard } from '../../../../src/admin/components'
 
 const Icon = defineComponent({ setup: () => () => h('svg', { class: 'demo-icon' }) })
 
-/** 右侧图标井。可点卡的箭头必须排在井的左边，井的右缘才对齐。 */
+/** 左侧图标与右侧跳转箭头分开排列。 */
 function iconWell(wrapper: ReturnType<typeof mount>) {
   return wrapper.get('.demo-icon').element.parentElement
 }
@@ -34,7 +34,7 @@ describe('EStatCard', () => {
     expect(plain.element.tagName).toBe('DIV')
     expect(plain.find('.lucide-arrow-up-right').exists()).toBe(false)
     expect(plain.get('[data-slot="card"]').classes().join(' ')).not.toContain('group-hover:')
-    expect(iconWell(plain)?.className).toContain('size-10')
+    expect(iconWell(plain)?.className).toContain('size-8')
     expect(iconWell(plain)?.className).toContain('rounded-lg')
     expect(iconWell(plain)?.className).toContain('bg-primary/10')
 
@@ -43,7 +43,7 @@ describe('EStatCard', () => {
     expect(linked.get('[data-slot="card"]').classes()).toContain('group-hover:border-primary/40')
     const arrow = linked.get('.lucide-arrow-up-right').element
     const icon = linked.get('.demo-icon').element
-    expect(arrow.compareDocumentPosition(icon) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(arrow.compareDocumentPosition(icon) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy()
     expect(iconWell(linked)?.className).toBe(iconWell(plain)?.className)
   })
 })

@@ -63,9 +63,10 @@ export const groups = [
   { title: '业务基础组件', icon: Blocks, url: 'business', children: [
     { title: '业务组件概览', url: '#/play/business/catalog', description: '了解各类业务组件的用途，体验完整管理后台', names: '业务概览' },
     { title: '账户与认证', url: '#/play/auth', description: '登录、注册、密码与密钥', names: 'EAuthCapabilities EPasswordFields EAccountLogin ERegisterPage EPasswordResetPage EAccountSettings EApiKeyPage EAdminAiKeyCard' },
-    { title: '后台列表', url: '#/play/admin', description: '统计卡、查询、分页与侧边速览', names: 'EPageTable ERecordPreview ERecordActions ERecordProfile EListToolbar EStatCard EMetricGrid EStatusBadge ERecordCode' },
+    { title: '后台列表', url: '#/play/admin', description: '统计卡、查询、分页、行操作与侧边速览', names: 'EPageTable ERecordPreview ERecordActions ERecordProfile EListToolbar EStatCard EMetricGrid EStatusBadge ERecordCode 动态补位' },
     { title: '记录与详情', url: '#/play/records', description: '日期筛选、指标看板、详情与重试', names: 'EAdminPageHeader ERecordBoard ERecordPeriod EListToolbar ERecordSearch ERecordMetric ERecordProfile ERecordCode ERecordEllipsis ERequestFeedback EStatusBadge EDataOverview EMetricGrid EChartCard' },
-    { title: '配置与公告', url: '#/play/management', description: '配置中心、字段编辑与公告管理', names: 'EConfigCenterPage EConfigFieldControl EAnnouncementManager ERecordActions 新增 编辑 删除 增删改查 CRUD' },
+    { title: '配置中心', url: '#/play/management', description: '按分组查看和编辑系统配置', names: 'EConfigCenterPage EConfigFieldControl 字段编辑' },
+    { title: '公告管理', url: '#/play/announcements', description: '新建、编辑和下架公告', names: 'EAnnouncementManager ERecordActions 新增 删除 增删改查 CRUD' },
     { title: '支付与订单', url: '#/play/payment', description: '收银台、支付状态与取消订单', names: 'EPaymentCashier EPaymentDialog ESegmentedFilter' },
   ] },
 ]

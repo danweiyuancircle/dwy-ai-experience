@@ -18,13 +18,15 @@ withDefaults(
     metrics?: OverviewMetric[]
     /**
      * 无标题指标行的列数。
-     * 枚举 ``{2, 3, 5}``，默认 ``3``。
+     * 枚举 ``{2, 3, 4, 5}``，默认 ``3``。
      */
-    metricColumns?: 2 | 3 | 5
+    metricColumns?: 2 | 3 | 4 | 5
     /** 带标题的分组。管理概览用。默认空。 */
     sections?: OverviewSection[]
     /** 快捷入口，排在分组下面。默认空。 */
     links?: OverviewLink[]
+    /** 快捷入口区标题，未提供时不占位。 */
+    linksTitle?: string
     /** 页底口径说明。空字符串不渲染。 */
     note?: string
   }>(),
@@ -41,48 +43,31 @@ withDefaults(
 <template>
   <div class="flex flex-col gap-6">
     <EMetricGrid v-if="metrics.length > 0" :columns="metricColumns">
-      <EStatCard
-        v-for="metric in metrics"
-        :key="metric.title"
-        :title="metric.title"
-        :value="metric.value"
-        :to="metric.to"
-      >
-        <template v-if="metric.icon" #icon>
-          <component :is="metric.icon" class="size-5" />
-        </template>
-      </EStatCard>
+      <EStatCard v-for="metric in metrics" :key="metric.title" v-bind="metric" />
     </EMetricGrid>
 
     <EMetricSection v-for="section in sections" :key="section.title" :title="section.title">
       <EMetricGrid :columns="section.columns ?? 3">
-        <EStatCard
-          v-for="metric in section.metrics"
-          :key="metric.title"
-          :title="metric.title"
-          :value="metric.value"
-          :to="metric.to"
-        >
-          <template v-if="metric.icon" #icon>
-            <component :is="metric.icon" class="size-5" />
-          </template>
-        </EStatCard>
+        <EStatCard v-for="metric in section.metrics" :key="metric.title" v-bind="metric" />
       </EMetricGrid>
     </EMetricSection>
 
-    <EMetricGrid v-if="links.length > 0" :columns="3">
-      <EActionLinkCard
-        v-for="link in links"
-        :key="link.title"
-        :title="link.title"
-        :description="link.description"
-        :to="link.to"
-      >
-        <template v-if="link.icon" #icon>
-          <component :is="link.icon" class="size-5" />
-        </template>
-      </EActionLinkCard>
-    </EMetricGrid>
+    <section v-if="links.length" class="space-y-4">
+      <h2 v-if="linksTitle" class="font-semibold">{{ linksTitle }}</h2>
+      <EMetricGrid :columns="2">
+        <EActionLinkCard
+          v-for="link in links"
+          :key="link.title"
+          :title="link.title"
+          :description="link.description"
+          :to="link.to"
+        >
+          <template v-if="link.icon" #icon>
+            <component :is="link.icon" class="size-5" />
+          </template>
+        </EActionLinkCard>
+      </EMetricGrid>
+    </section>
 
     <slot />
 

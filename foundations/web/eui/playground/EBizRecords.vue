@@ -4,7 +4,7 @@ import { CircleCheck, CircleAlert, ListChecks } from 'lucide-vue-next'
 import { EButton, EProgress, ETable } from '../src/core'
 import {
   EAdminPageHeader, EChartCard, EDataOverview, EListToolbar, ERecordBoard, ERecordCode,
-  ERecordEllipsis, ERecordMetric, ERecordPeriod, ERecordProfile, ERequestFeedback, EStatusBadge,
+  ERecordActions, ERecordEllipsis, ERecordMetric, ERecordPeriod, ERecordProfile, ERequestFeedback, EStatusBadge,
 } from '../src/admin/blocks'
 
 const records = [
@@ -57,12 +57,9 @@ const failures = computed(() => rows.value.filter(row => row.failed > 0).length)
     </template>
     <template #filters>
       <ERecordPeriod label="执行时间" :preset="preset" :presets="presets" :range="range"
-        @update:preset="preset = $event; range = null" @update:range="range = $event; preset = ''" />
-      <EListToolbar v-model="keyword" placeholder="搜索任务编号或名称" :maxlength="60" @search="query = keyword.trim().toLowerCase()">
-        <template #filters>
-          <EButton variant="outline" :disabled="error" @click="error = true">模拟加载失败</EButton>
-        </template>
-      </EListToolbar>
+        @update:preset="preset = $event; range = null" @update:range="range = $event; preset = $event ? '' : 'all'" />
+      <EListToolbar v-model="keyword" placeholder="搜索任务编号或名称" :maxlength="60" @search="query = keyword.trim().toLowerCase()" />
+      <EButton variant="outline" :disabled="error" @click="error = true">模拟加载失败</EButton>
     </template>
     <template v-if="!error" #summary>
       <ERecordMetric label="任务总数" :value="rows.length" />
@@ -77,7 +74,9 @@ const failures = computed(() => rows.value.filter(row => row.failed > 0).length)
         <EStatusBadge :tone="row.failed ? 'stopped' : 'active'" :label="row.failed ? '部分失败' : '全部成功'" />
       </template>
       <template #cell-action="{ row }">
-        <EButton size="sm" variant="link" :aria-label="'查看 ' + row.id + ' 详情'" @click="selected = row">详情</EButton>
+        <ERecordActions v-slot="{ button }">
+          <EButton v-bind="button" :aria-label="'查看 ' + row.id + ' 详情'" @click="selected = row">详情</EButton>
+        </ERecordActions>
       </template>
     </ETable>
   </ERecordBoard>

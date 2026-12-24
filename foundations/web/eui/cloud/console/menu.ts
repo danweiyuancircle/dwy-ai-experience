@@ -1,4 +1,4 @@
-import { BarChart3, KeyRound, Layers, LayoutDashboard, ReceiptText, Settings } from 'lucide-vue-next'
+import { BarChart3, KeyRound, Layers, LayoutDashboard, ReceiptText } from 'lucide-vue-next'
 import type { EAdminMenuItem } from '../../src/core'
 
 /** 与用户控制台共享的一级入口及分组，业务路径不含 hash。 */
@@ -16,5 +16,4 @@ export const consoleMenu: EAdminMenuItem[] = [
     { title: '流量使用明细', url: '/usage' },
   ] },
   { title: 'API Key', url: '/keys', icon: KeyRound },
-  { title: '个人设置', url: '/settings', icon: Settings },
 ]

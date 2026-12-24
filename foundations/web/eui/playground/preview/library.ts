@@ -24,7 +24,7 @@ export const library = {
   },
   '布局与配置': {
     EMenu: '导航菜单',
-    EPanel: '面板', EPageHeader: '页头', EAdminLayout: '后台布局', EConfigProvider: '全局配置',
+    EPanel: '面板', EPageHeader: '页头', EAdminLayout: '后台布局', EAccountMenu: '账户菜单', EConfigProvider: '全局配置',
   },
   '消息函数': { useMessage: '消息提示', useMessageBox: '消息确认' },
 }

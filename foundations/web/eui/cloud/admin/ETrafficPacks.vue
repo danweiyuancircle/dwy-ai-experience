@@ -129,8 +129,8 @@ function savePromo() {
     <template #cell-discount="{ row }">{{ discount(row) }}</template>
     <template #cell-active="{ value }"><EStatusBadge :tone="value ? 'active' : 'neutral'" :label="value ? '已上架' : '已下架'" /></template>
     <template #cell-actions="{ row }">
-      <ERecordActions :items="actions(row)" :aria-label="'操作 ' + row.name" @select="select(row, $event)">
-        <EButton size="sm" variant="outline" @click="view(row)">查看</EButton>
+      <ERecordActions v-slot="{ button }" :items="actions(row)" :aria-label="'更多操作 ' + row.name" @select="select(row, $event)">
+        <EButton v-bind="button" @click="view(row)">查看</EButton>
       </ERecordActions>
     </template>
   </EPageTable>

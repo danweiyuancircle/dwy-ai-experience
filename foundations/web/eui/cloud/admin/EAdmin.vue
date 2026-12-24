@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { ArrowLeft, Plus } from 'lucide-vue-next'
-import { EBadge, EButton, EFormDialog, EInput, ELabel, EPageHeader, useMessageBox } from '../../src/core'
-import { EListToolbar, EPageTable, ERecordActions, ERecordPreview, ESegmentedFilter, EStatusBadge } from '../../src/admin/blocks'
+import { EBadge, EButton, EFormDialog, EInput, ELabel, EPageHeader, useMessageBox, type DropdownMenuItem } from '../../src/core'
+import { EListToolbar, EPageTable, ERecordActions, ERecordPreview, EStatusBadge } from '../../src/admin/blocks'
 import { adminDetail, tables } from './menu'
 import EAdminDetail from './EAdminDetail.vue'
 import EOverview from './EOverview.vue'
@@ -32,11 +32,20 @@ const editor = computed(() => editors[path.value])
 const search = ref('')
 const status = ref('')
 const metric = ref('out')
+const traffic = computed(() => path.value === '/admin/traffic')
+const filter = computed({
+  get: () => traffic.value ? metric.value : status.value,
+  set(value: string) {
+    if (traffic.value) metric.value = value
+    else status.value = value
+  },
+})
 const page = ref(1)
 const size = ref(10)
 const sort = ref<{ key: string; order: 'asc' | 'desc' | null }>({ key: '', order: null })
-const table = computed(() => data.value[path.value === '/admin/traffic' && metric.value === 'quota' ? '/admin/active-users' : path.value])
+const table = computed(() => data.value[traffic.value && metric.value === 'quota' ? '/admin/active-users' : path.value])
 const filters = computed(() => {
+  if (traffic.value) return [{ label: '出站流量', value: 'out' }, { label: '配额用量', value: 'quota' }]
   const values = [...new Set(table.value.rows.map(row => row.status).filter(Boolean))]
   if (values.length) return [{ value: '', label: '全部状态' }, ...values.map(value => ({ value, label: value }))]
 })
@@ -50,7 +59,7 @@ const rows = computed(() => {
 })
 const columns = computed(() => [
   ...table.value.columns.map(({ key, label }) => ({ key, title: label, sortable: ['name', 'created', 'requests', 'failed', 'date', 'count', 'subscribers', 'trials'].includes(key) })),
-  { key: 'actions', title: '操作' },
+  { key: 'actions', title: '操作', width: path.value === '/admin/factor-groups' ? 180 : 112 },
 ])
 const fields = computed(() => {
   const row = selected.value
@@ -92,6 +101,32 @@ function save() {
   search.value = status.value = ''
   firstPage()
 }
+function moreActions(row: Row): DropdownMenuItem[] {
+  if (path.value === '/admin/users') {
+    const url = '#/admin/users/' + row.id
+    const toggle = row.status === '正常' ? '禁用' : '启用'
+    return [
+      { key: 'profile', label: '售后明细', href: url },
+      { key: 'usage', label: '流量明细', href: url + '/usage' },
+      { key: toggle, label: toggle, divided: true, variant: toggle === '禁用' ? 'destructive' : 'default' },
+    ]
+  }
+  if (path.value === '/admin/tutorials') {
+    const publish = row.status === '已发布' ? '撤回' : '发布'
+    return [
+      { key: 'edit', label: '编辑' },
+      { key: publish, label: publish },
+      { key: '删除', label: '删除', divided: true, variant: 'destructive' },
+    ]
+  }
+  return []
+}
+
+function selectAction(row: Row, key: string) {
+  if (key === 'edit') return edit(row)
+  if (key !== 'profile' && key !== 'usage') void change(row, key)
+}
+
 async function change(row: Row, action: string) {
   const source = table.value
   if (await box.confirm('仅更改当前预览中的「' + row.name + '」。', action + '确认', {
@@ -134,12 +169,8 @@ const description = computed(() => {
         :fill="false" :columns :total="rows.length" :data="rows.slice((page-1)*size, page*size)" mobile-layout="stack"
         :sort-state="sort" @sort="(key, order) => sort = { key, order }" @row-click="row => selected = row">
         <template #toolbar>
-          <EListToolbar v-model="search" v-model:filter="status" :options="filters" :maxlength="100"
-            :placeholder="'搜索' + title" filter-label="状态" @search="firstPage">
-            <template v-if="path === '/admin/traffic'" #filters>
-              <ESegmentedFilter v-model="metric" label="统计口径" :options="[{ label: '出站流量', value: 'out' }, { label: '配额用量', value: 'quota' }]" />
-            </template>
-          </EListToolbar>
+          <EListToolbar v-model="search" v-model:filter="filter" :options="filters" :maxlength="100"
+            :placeholder="traffic ? '搜索用户名或邮箱' : '搜索' + title" :filter-label="traffic ? '统计口径' : '状态'" @search="firstPage" />
         </template>
         <template v-if="editor" #actions>
           <EButton @click="edit()"><Plus />新建{{ editor.label }}</EButton>
@@ -148,18 +179,14 @@ const description = computed(() => {
           <EStatusBadge :tone="['已支付','正常','已发布','已开票'].includes(value) ? 'active' : 'neutral'" :label="value" />
         </template>
         <template #cell-actions="{ row }">
-          <ERecordActions class="flex-wrap justify-end" :items="path === '/admin/tutorials' ? [{ key: '删除', label: '删除', variant: 'destructive' }] : []"
-            @select="action => change(row, action)">
-            <EButton variant="link" size="sm" class="px-0" @click="selected = row">查看</EButton>
-            <template v-if="path === '/admin/users'">
-              <EButton as-child variant="link" size="sm" class="px-0"><a :href="'#/admin/users/' + row.id">售后明细</a></EButton>
-              <EButton as-child variant="link" size="sm" class="px-0"><a :href="'#/admin/users/' + row.id + '/usage'">流量明细</a></EButton>
-              <EButton size="sm" variant="outline" @click="change(row, row.status === '正常' ? '禁用' : '启用')">{{ row.status === '正常' ? '禁用' : '启用' }}</EButton>
+          <ERecordActions v-slot="{ button }" :items="moreActions(row)" :aria-label="'更多操作 ' + row.name"
+            @select="selectAction(row, $event)">
+            <EButton v-bind="button" @click="selected = row">查看</EButton>
+            <template v-if="path === '/admin/factor-groups'">
+              <EButton v-bind="button" @click="edit(row)">编辑</EButton>
+              <EButton v-bind="button" as-child><a :href="'#/admin/factor-groups/' + row.id">分配因子</a></EButton>
             </template>
-            <EButton v-if="editor" variant="link" size="sm" class="px-0" @click="edit(row)">编辑</EButton>
-            <EButton v-if="path === '/admin/tutorials'" size="sm" variant="outline" @click="change(row, row.status === '已发布' ? '撤回' : '发布')">{{ row.status === '已发布' ? '撤回' : '发布' }}</EButton>
-            <EButton v-if="path === '/admin/factor-groups'" as-child variant="link" size="sm" class="px-0"><a :href="'#/admin/factor-groups/' + row.id">分配因子</a></EButton>
-            <EButton v-if="path === '/admin/caches'" variant="outline" size="sm" :disabled="row.count === '0'" @click="change(row, '清理')">清理</EButton>
+            <EButton v-if="path === '/admin/caches' && row.count !== '0'" v-bind="button" @click="change(row, '清理')">清理</EButton>
           </ERecordActions>
         </template>
       </EPageTable>

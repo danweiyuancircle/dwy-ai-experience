@@ -1,17 +1,18 @@
 <script setup lang="ts">
 import { useBlueLocale } from '../../core/locale'
 import { computed, reactive, ref, useId, watch, type Component } from 'vue'
-import { ECard, ECardHeader, ECardContent, ECardTitle, ECardDescription, EButton, EInput, EForm, EFormItem, EFormDialog, useMessage } from '../../core/index'
+import { EInput, EForm, EFormItem, EFormDialog, useMessage } from '../../core/index'
 import type { SettingsApi, SettingsUser } from '../account/model/types'
 import type { PasswordPolicy } from '../account/password'
 import { EMAIL_PATTERN } from '../account/model/constants'
 import { createPasswordRules } from '../account/components/rules'
-import { formatDate, isApiBusinessError, useCountdown } from '../../kit'
+import { isApiBusinessError, useCountdown } from '../../kit'
+import EAccountSettingsPanel from './EAccountSettingsPanel.vue'
 import EPasswordFields from './EPasswordFields.vue'
 import EEmailCode from './EEmailCode.vue'
 import ESecretInput from './ESecretInput.vue'
 
-const { t, locale } = useBlueLocale()
+const { t } = useBlueLocale()
 
 /** 仅展示当前用户的完整邮箱，切换身份时清空上一个账号的编辑状态。 */
 const props = defineProps<{
@@ -29,7 +30,6 @@ const open = ref(false)
 const busy = ref(false)
 const formId = useId()
 const email = ref<string | null>()
-const emailText = computed(() => email.value === null ? t('未绑定', 'Not linked') : email.value)
 const failed = ref(false)
 const reload = ref(0)
 const message = useMessage()
@@ -97,36 +97,8 @@ async function save() {
 }
 </script>
 <template>
-  <div class="mx-auto grid max-w-3xl gap-5">
-    <ECard>
-      <ECardHeader>
-        <ECardTitle class="text-xl">{{ user?.username || t('个人设置', 'Personal settings') }}</ECardTitle>
-        <ECardDescription v-if="emailText" class="break-all">{{ emailText }}</ECardDescription>
-        <ECardDescription v-if="user?.created_at">{{ t('注册于 ' + formatDate(user.created_at), 'Registered on ' + new Date(user.created_at).toLocaleDateString(locale)) }}</ECardDescription>
-      </ECardHeader>
-    </ECard>
-    <ECard>
-      <ECardHeader><ECardTitle>{{ t('账号信息', 'Account information') }}</ECardTitle></ECardHeader>
-      <ECardContent class="divide-y">
-        <div class="pb-4 text-sm">{{ t('用户 ID', 'User ID') }}<p class="mt-1 break-all text-muted-foreground">{{ user?.uuid }}</p></div>
-        <div class="flex items-center justify-between gap-3 py-4 text-sm">
-          <div>{{ t('用户名', 'Username') }}<p class="mt-1 text-muted-foreground">{{ user?.username || t('未设置', 'Not set') }}</p></div>
-          <EButton variant="outline" size="sm" :aria-label="t('修改用户名', 'Change username')" @click="edit('username')">{{ t('修改', 'Edit') }}</EButton>
-        </div>
-        <div class="flex flex-wrap items-center gap-3 pt-4 text-sm">
-          <div class="mr-auto">{{ t('邮箱', 'Email') }}<p class="mt-1 break-all text-muted-foreground">{{ failed ? t('邮箱加载失败', 'Could not load email') : emailText ?? t('正在加载邮箱…', 'Loading email…') }}</p></div>
-          <EButton v-if="failed" variant="ghost" size="sm" @click="reload++">{{ t('重试', 'Retry') }}</EButton>
-          <EButton variant="outline" size="sm" :aria-label="labels.email" @click="edit('email')">{{ user?.email ? t('修改', 'Edit') : t('绑定', 'Link') }}</EButton>
-        </div>
-      </ECardContent>
-    </ECard>
-    <ECard>
-      <ECardHeader><ECardTitle>{{ t('安全', 'Security') }}</ECardTitle></ECardHeader>
-      <ECardContent class="flex items-center justify-between text-sm">
-        <div>{{ t('密码', 'Password') }}<p class="mt-1 text-muted-foreground">{{ passwordSet ? t('已设置', 'Set') : t('未设置', 'Not set') }}</p></div>
-        <EButton variant="outline" size="sm" :aria-label="labels.password" @click="edit('password')">{{ passwordSet ? t('修改', 'Edit') : t('设置', 'Set') }}</EButton>
-      </ECardContent>
-    </ECard>
+  <div>
+    <EAccountSettingsPanel :user="user" :email="email" :failed="failed" @edit="edit" @retry="reload++" />
     <EFormDialog v-model:open="open" :title="labels[field]" size="420px" :form="formId" :loading="busy">
       <EForm v-if="open" :id="formId" :model="form" :rules="rules" :disabled="busy" novalidate @submit="save">
         <EFormItem v-if="field === 'username'" :label="t('新用户名', 'New username')" prop="username" required>

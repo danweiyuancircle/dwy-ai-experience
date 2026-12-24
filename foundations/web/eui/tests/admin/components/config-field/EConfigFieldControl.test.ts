@@ -53,7 +53,7 @@ describe('EConfigFieldControl', () => {
       props: { modelValue: '', spec: { kind: 'date', required: false } },
     })
 
-    const date = () => wrapper.get<HTMLInputElement>('input[type="date"]')
+    const date = () => wrapper.get<HTMLInputElement>('input[aria-label="请选择日期"]')
     expect(date().attributes('aria-label')).toBe('请选择日期')
     expect(date().element.value).toBe('')
 

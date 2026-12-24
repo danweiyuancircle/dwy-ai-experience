@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, ref, watch } from 'vue'
 import { useDark, useEventListener } from '@vueuse/core'
-import { ChartNoAxesCombined, Moon, Sun, UserRound } from 'lucide-vue-next'
-import { EAdminLayout, EButton, type EAdminMenuItem } from '../src/core'
+import { ChartNoAxesCombined, Moon, Sun } from 'lucide-vue-next'
+import { demoRoles, demoUser, resetDemoUser } from './console/account'
+import { EAccountMenu, EAdminLayout, EButton, type EAdminMenuItem } from '../src/core'
 import { adminDetail, adminMenu } from './admin/menu'
 import { consoleMenu } from './console/menu'
 import { sitePaths } from './site/pages'
@@ -24,6 +25,16 @@ const admin = computed(() => path.value.startsWith('/admin'))
 // 管理员也能浏览自己的控制台；只有显式切换身份才隐藏管理入口。
 const administrator = ref(false)
 watch(admin, value => { if (value) administrator.value = true }, { immediate: true })
+function switchRole(role: string) {
+  administrator.value = role === 'admin'
+  location.hash = administrator.value ? '/admin' : '/dashboard'
+}
+function openSettings() { location.hash = '/settings' }
+function logout() {
+  administrator.value = false
+  resetDemoUser()
+  location.hash = '/login'
+}
 const link = <T extends { title: string; url: string }>(item: T) => ({ ...item, url: '#' + item.url })
 const menu = computed<EAdminMenuItem[]>(() => (administrator.value || admin.value ? [...consoleMenu, ...adminMenu] : consoleMenu)
   .map(item => item.children ? { ...item, children: item.children.map(link) } : link(item)))
@@ -34,6 +45,7 @@ const active = computed(() => {
   return '#' + path.value
 })
 const page = computed(() => {
+  if (path.value === '/settings') return '个人设置'
   const leaf = menu.value.flatMap(item => item.children ?? [item]).find(item => item.url === active.value)
   if (!leaf) return
   if (path.value.startsWith('/admin/active-users')) return '日活用户'
@@ -42,7 +54,7 @@ const page = computed(() => {
 })
 watch([path, page], () => {
   document.title = [page.value, 'QuantZone Cloud'].filter(Boolean).join(' · ')
-  window.scrollTo(0, 0)
+  if (!page.value) window.scrollTo(0, 0)
 }, { immediate: true })
 </script>
 
@@ -58,16 +70,11 @@ watch([path, page], () => {
     <template #header>
       <slot name="portal" />
       <EButton variant="ghost" size="icon-sm" aria-label="切换明暗主题" @click="dark = !dark"><Sun v-if="dark" /><Moon v-else /></EButton>
-      <EButton as-child variant="outline" size="sm">
-        <a v-if="administrator" href="#/dashboard" @click.left.exact="administrator = false">用户控制台</a>
-        <a v-else href="#/admin">管理后台</a>
-      </EButton>
     </template>
     <template #footer>
-      <a href="#/settings" class="flex items-center gap-2 rounded-md p-1 hover:bg-sidebar-accent" aria-label="个人设置">
-        <span class="grid size-7 shrink-0 place-items-center rounded-lg bg-muted"><UserRound class="size-4" /></span>
-        <span class="text-sm group-data-[collapsible=icon]:hidden">{{ administrator ? '管理员' : '个人设置' }}</span>
-      </a>
+      <EAccountMenu :name="demoUser.username" :email="demoUser.email" :roles="demoRoles"
+        :current-role="administrator ? 'admin' : 'user'" @switch-role="switchRole"
+        @settings="openSettings" @logout="logout" />
     </template>
     <EAdmin v-if="admin" :path="path" :title="page" />
     <EConsole v-else :key="hash" :path="path" :title="page" />

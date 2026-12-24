@@ -35,11 +35,11 @@ export interface ConfigGroupBrief {
   confirm_on_save?: boolean
   /** 组内最近一次修改 */
   updated_at?: string
-  /** 卡片上的当前值，最多 3 条 */
+  /** 列表中的当前值，最多 3 条 */
   highlights?: ConfigHighlight[]
 }
 
-/** 卡片上的一条当前值 */
+/** 列表中的一条当前值 */
 export interface ConfigHighlight {
   /** 字段中文名 */
   label: string

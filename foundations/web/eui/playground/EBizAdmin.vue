@@ -1,8 +1,16 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { Users, UserCheck } from 'lucide-vue-next'
-import { EButton, EPanel } from '../src/core'
+import { EButton, EPanel, ETable, useMessage } from '../src/core'
 import { EListToolbar, EMetricGrid, EPageTable, ERecordActions, ERecordCode, ERecordPreview, ERecordProfile, EStatCard, EStatusBadge } from '../src/admin/blocks'
+
+const message = useMessage()
+const products = [
+  { id: 1, name: '量价动量', trial: true, free: true },
+  { id: 2, name: '基本面精选', trial: false, free: true },
+  { id: 3, name: '行业轮动', trial: true, free: false },
+  { id: 4, name: '趋势跟踪', trial: false, free: false },
+]
 
 const rows = Array.from({ length: 24 }, (_, i) => ({
   id: i + 1, account: 'member' + (i + 1) + '@example.com', active: i % 3 !== 2,
@@ -50,9 +58,21 @@ watch([filter, query], () => { selected.value = [] })
       <template #cell-id="{ value }"><ERecordCode :text="value" /></template>
       <template #cell-active="{ value }"><EStatusBadge :tone="value ? 'active' : 'neutral'" :label="value ? '正常' : '停用'" /></template>
       <template #cell-actions="{ row }">
-        <ERecordActions><EButton variant="link" @click="preview(row)">速览</EButton></ERecordActions>
+        <ERecordActions v-slot="{ button }"><EButton v-bind="button" @click="preview(row)">速览</EButton></ERecordActions>
       </template>
     </EPageTable>
+  </EPanel>
+  <EPanel title="行操作" description="ERecordActions · 仅展示可用操作，按原顺序向左补位">
+    <ETable class="overflow-hidden rounded-lg border" :data="products"
+      :columns="[{ key: 'name', title: '产品名称' }, { key: 'actions', title: '操作', width: 164 }]">
+      <template #cell-actions="{ row }">
+        <ERecordActions v-slot="{ button }">
+          <EButton v-bind="button" @click="message.info('查看 · ' + row.name)">查看</EButton>
+          <EButton v-if="row.trial" v-bind="button" @click="message.info('试用 · ' + row.name)">试用</EButton>
+          <EButton v-if="row.free" v-bind="button" @click="message.info('免费 · ' + row.name)">免费</EButton>
+        </ERecordActions>
+      </template>
+    </ETable>
   </EPanel>
   <ERecordPreview v-if="current" v-model:open="open" title="成员速览" :fields="[
     { label: '账号', value: current.account }, { label: '编号', value: current.id },

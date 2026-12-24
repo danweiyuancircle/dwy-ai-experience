@@ -106,6 +106,9 @@ it('改邮箱验证后关闭再打开保持冷却时间，不重复发送', asyn
     }})),
   },global:{stubs:{EDialog:{template:'<div><slot /><slot name="footer" /></div>'}}}})
   await flushPromises()
+  expect(page.text()).toContain('abc@example.org')
+  expect(page.text()).not.toContain('a***@example.org')
+  expect(page.get('.max-w-3xl').classes()).toContain('w-full')
   await page.get('[aria-label="修改邮箱"]').trigger('click')
   await page.get('input[type=email]').setValue('new@example.org')
   await page.getComponent({name:'EEmailCode'}).get('button').trigger('click')

@@ -10,7 +10,8 @@ const emit = defineEmits<{ select: [key: string] }>()
     <DropdownMenuContent :side="side" :align="align" :side-offset="sideOffset">
       <template v-for="item in items" :key="item.key">
         <DropdownMenuSeparator v-if="item.divided" />
-        <DropdownMenuItem :disabled="item.disabled" :variant="item.variant" @select="emit('select', item.key)">
+        <DropdownMenuItem :as="item.href ? 'a' : 'div'" :href="item.disabled ? undefined : item.href"
+          :disabled="item.disabled" :variant="item.variant" @select="emit('select', item.key)">
           <component v-if="item.icon" :is="item.icon" />{{ item.label }}
         </DropdownMenuItem>
       </template>

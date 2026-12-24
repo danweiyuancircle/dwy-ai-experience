@@ -61,7 +61,7 @@ describe('EDataOverview', () => {
     const grids = wrapper.findAll('[data-card-grid]')
     expect(grids).toHaveLength(3)
     expect(grids[1].classes()).toContain('@min-[72rem]:grid-cols-5')
-    expect(grids[0].classes()).toEqual(grids[2].classes())
+    expect(grids[2].classes()).not.toContain('@min-[56rem]:grid-cols-3')
     expect(text.indexOf('股票总数')).toBeLessThan(text.indexOf('用户'))
     expect(text.indexOf('用户')).toBeLessThan(text.indexOf('API Key'))
     expect(text.indexOf('API Key')).toBeLessThan(text.indexOf('日活'))
@@ -72,6 +72,23 @@ describe('EDataOverview', () => {
     expect(cardOf('股票总数')?.find('.lucide-arrow-up-right').exists()).toBe(false)
     expect(cardOf('正常用户')?.find('.lucide-arrow-up-right').exists()).toBe(true)
     expect(cardOf('API Key')?.find('.lucide-arrow-up-right').exists()).toBe(true)
+  })
+
+  it('分组卡片保留零值、进度、辅助数据和原生哈希跳转', () => {
+    const wrapper = mount(EDataOverview, { props: {
+      metrics: [
+        { title: '资金', label: '今日净收入', value: '¥ 0', to: '#/payments',
+          comparison: { title: '近 30 日净收入', value: '¥ 168' }, details: [{ title: '退款', value: 0 }] },
+        { title: '用量', value: '0 MB', suffix: '/ 1 GB', progress: 0 },
+      ],
+      links: [{ title: '文档', description: '接入指引', to: '#/docs' }],
+    } })
+    const funds = wrapper.get('a[href="#/payments"]')
+    expect(funds.text()).toContain('近 30 日净收入')
+    expect(funds.get('dd').text()).toBe('0')
+    expect(wrapper.get('[role=progressbar]').attributes('aria-valuenow')).toBe('0')
+    expect(wrapper.text()).toContain('/ 1 GB')
+    expect(wrapper.get('a[href="#/docs"]').text()).toContain('文档')
   })
 
   it('空的指标和入口不留空栅格', () => {

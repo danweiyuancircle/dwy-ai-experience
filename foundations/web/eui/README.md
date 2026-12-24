@@ -4,7 +4,7 @@
 
 5.0 将 Blue 设为默认实现。4.x 项目可继续锁定原版本。升级时将 `@dwydev/eui/blue` 和 `@dwydev/eui/blue/theme` 分别改为 `@dwydev/eui` 和 `@dwydev/eui/theme`，账号组件从 `@dwydev/eui/auth/account` 导入。
 
-根入口导出和组件用法有破坏性变化。ECard 的标题改用 ECardHeader 和 ECardTitle 插槽组合。ECodeBlock、ETrace、EAttachment、EQuestionnaire、EFileTree、ETransition 等不再从根入口导出，依赖这些组件的项目请先完成替换再升级。
+根入口导出和组件用法有破坏性变化。ECard 支持 `title` 属性和 `action` 插槽。自行组合 ECardHeader、ECardTitle、ECardAction 时省略这两项。ECodeBlock、ETrace、EAttachment、EQuestionnaire、EFileTree、ETransition 等不再从根入口导出，依赖这些组件的项目请先完成替换再升级。
 
 ## AI 组件
 
@@ -35,6 +35,61 @@ Playground 目录为 `#/play/ai/catalog`，单项使用 `#/play/ai/组件名`，
 
 维护时在 `foundations/web/eui` 运行 `pnpm sync:ui message-scroller bubble input-group attachment trace marker hover-card item code-block` 对比上游，审核后加 `--write` 同步。同步脚本仅提取代码块的纯文本展示部分。更新后运行 `pnpm exec vitest run tests/ai*.test.ts` 和 `node --test playground/catalog.test.mjs`，并检查示例，公开接口变化需记录迁移方式。
 
+## 表格行操作（未发布）
+
+从 `@dwydev/eui/admin/components` 导入 `ERecordActions`，从 `@dwydev/eui` 导入 `EButton`。
+
+操作列表头与首项左对齐。`ERecordActions` 使用 `v-slot="{ button }"`，每个行内 `EButton` 使用 `v-bind="button"` 统一为 32px 高的文字按钮。操作间距 16px，不换行。按业务条件使用 `v-if` 移除不适用的操作，后续按钮按原顺序左移。提交期间仍可用 `loading` 防止重复操作。
+
+每行最多直接展示三个短操作。操作更多时，将首要操作放在插槽中，其余通过 `items` 传入「更多」菜单。跳转项使用 `href`，危险操作保留二次确认。示例见 `#/play/admin` 的「行操作」。
+
+## 配置中心（未发布）
+
+从 `@dwydev/eui/management` 引入 `EConfigCenterPage`，传入 `api` 即可展示配置表。每行对应一个独立保存的配置组，`highlights` 使用 `{ label, text }` 展示当前值。点击「编辑」加载详情，点击「说明」查看用途和项数。示例见 `#/play/management`。公告管理独立展示在 `#/play/announcements`，行内编辑，上下架与删除在更多菜单中。
+
+## 分组指标与快捷入口（未发布）
+
+从 `@dwydev/eui/admin/components` 引入 `EDataOverview`。应用提供格式化后的展示值和跳转目标。常规路径使用 Vue Router，`#` 开头的地址使用原生链接。只展示数据时省略 `to`。
+
+```vue
+<script setup lang="ts">
+import { EDataOverview, type OverviewMetric } from '@dwydev/eui/admin/components'
+
+const metrics: OverviewMetric[] = [
+  { title: '用户', label: '正常用户', value: '2,458', to: '/users',
+    details: [{ title: '今日注册', value: 18 }, { title: '已禁用', value: 12 }] },
+  { title: '流量', value: '128 MB', suffix: '/ 1 GB', progress: 12.5 },
+  { title: '资金', label: '今日净收入', value: '¥ 2,581',
+    comparison: { title: '近 30 日净收入', value: '¥ 85,040' } },
+]
+</script>
+
+<template>
+  <EDataOverview :metrics="metrics" links-title="常用操作"
+    :links="[{ title: 'API Key', description: '管理凭证', to: '/keys' }]" />
+</template>
+```
+
+`progress` 使用 0 到 100 的百分比。需要自定义趋势时，使用 `EMetricGrid` 和 `EStatCard` 的 `#trend` 插槽，右侧有 `comparison` 时优先显示对照值。折线图单独从 `@dwydev/eui/charts` 引入。
+
+## 侧栏账户菜单（未发布）
+
+从 `@dwydev/eui` 引入 `EAccountMenu`，放到 `EAdminLayout` 的 `#footer` 中。菜单使用布局提供的侧栏上下文，自动适配折叠和移动抽屉。
+
+```vue
+<template #footer>
+  <EAccountMenu
+    :name="user.username" :email="user.email" :avatar="user.avatar"
+    :roles="roles" :current-role="currentRole"
+    @switch-role="switchRole" @settings="openSettings" @logout="logout"
+  />
+</template>
+```
+
+`roles` 只传当前用户获准使用的身份，每项包含唯一字符串 `value` 和显示名 `label`。单身份隐藏切换区。`currentRole` 对应当前身份的 `value`。用户选中其他身份时触发 `switch-role(value)`，宿主在切换成功后更新当前身份、导航和数据。邮箱和头像可省略。
+
+`settings` 和 `logout` 由宿主处理。真实应用需注销会话并清理用户状态。控制台示例仅重置本地数据并跳转到 `#/login`。
+
 ## Blue 独立预览入口
 
 第二版 Playground 位于 `foundations/web/eui/playground`，与第一版 `foundations/web/playground` 分开。在 `foundations/web/eui` 运行 `pnpm dev:playground`，使用 `pnpm build:playground` 生成独立站点。目录按主题样式设计、基础组件、AI 组件、业务基础组件分组，支持中文和组件名搜索。打开 `#/play/theme` 查看配色，`#/play/typography` 查看排版，`#/play/spacing` 查看间距与圆角。组合示例归入基础组件。通过顶部「系统演示」或搜索结果在新标签页打开管理后台、用户控制台和产品官网。业务组件概览 `#/play/business/catalog` 提供用途说明、分项示例和「打开管理后台」入口。业务组件仅演示本地数据，认证示例不连接服务，勿输入真实凭据。
@@ -42,7 +97,7 @@ Playground 目录为 `#/play/ai/catalog`，单项使用 `#/play/ai/组件名`，
 应用从 `@dwydev/eui` 按需导入组件，在全局 CSS 中导入 `@dwydev/eui/theme`。亮色默认蓝色，根节点可加 `dark` 或 `theme-green` 等预设，也可以在导入之后覆盖 CSS 变量。
 
 - `foundations/web/eui/src/ui` 由 shadcn-vue 的 new-york-v4 注册表生成。同步时映射组件路径、cn、Lucide 依赖，对与文件同名的 Reka 导入使用别名以避免声明生成器误判递归。版权与许可见 `foundations/web/eui/SHADCN-LICENSE`。
-- `foundations/web/eui/docs/upstream/sidebar-07` 保存官方区块原稿，仅用于对照。EAdminLayout、EAppSidebar 将官方示例数据换成业务菜单和插槽，子菜单通过 children 传入。路由应用可以在 navigate 事件里调用 preventDefault 交给路由器。默认链接保留新窗口打开行为。
+- `foundations/web/eui/docs/upstream/sidebar-07` 保存官方区块原稿，仅用于对照。EAdminLayout、EAppSidebar 将官方示例数据换成业务菜单和插槽，子菜单通过 children 传入。路由应用可以在 navigate 事件里调用 preventDefault 交给路由器。默认链接保留新窗口打开行为。EAdminLayout 默认占满视口，页头固定，侧栏菜单与正文分别滚动。`active` 或 `page` 变化时正文回到顶部，业务页无需自行吸顶。
 - EButton 增加加载禁用。EDataTable 提供本地搜索、分页和列插槽。真实后端分页继续用业务层已有的数据请求与分页逻辑。
 - 在 `foundations/web/eui` 运行 `pnpm dev:cloud` 查看本地示例，`pnpm build:cloud` 构建示例。示例数据、账号与订单不连接后端，示例源码不进入 npm 包。
 
@@ -54,7 +109,7 @@ Playground 目录为 `#/play/ai/catalog`，单项使用 `#/play/ai/组件名`，
 
 在 Playground 打开 `#/play/components` 查看全部形态，`#/play/components/EButton` 进入属性调试。新增公开组件时同步更新 `foundations/web/eui/playground/preview/library.ts`、形态清单及交互示例。
 
-根节点 `<EConfigProvider>` 默认使用中文。需要英文时使用 `<EConfigProvider locale="en-US">`，运行时切换绑定 `:locale="locale"`。嵌套配置只影响子树。EUI 内置文案支持中文和英文，应用负责翻译菜单、列名、规则消息、插槽及服务端返回内容。原生日期与时间控件的最终显示由浏览器和操作系统决定。静态支付标签函数可显式传入第二个语言参数。组件外直接使用 useMessageBox 默认为中文，需要继承配置时在 setup 中获取实例。
+根节点 `<EConfigProvider>` 默认使用中文。需要英文时使用 `<EConfigProvider locale="en-US">`，运行时切换绑定 `:locale="locale"`。嵌套配置只影响子树。EUI 内置文案支持中文和英文，应用负责翻译菜单、列名、规则消息、插槽及服务端返回内容。静态支付标签函数可显式传入第二个语言参数。组件外直接使用 useMessageBox 默认为中文，需要继承配置时在 setup 中获取实例。
 
 数值输入 ENumberField 的 step 支持数字和原生 `any`。单位换算后的下限无法对齐步长时可用 `any`，min、max 与输出精度独立生效。
 
@@ -75,7 +130,7 @@ EPageTable 默认在有高度限制的父容器内滚动表身，工具栏和页
 | `@dwydev/eui/shell` | 菜单、路由、面包屑与分页状态 |
 | `@dwydev/eui/admin` | EPageTable 服务端分页、工具栏与统计卡 |
 | `@dwydev/eui/auth/account` | 登录注册、密码策略、设置和密钥 |
-| `@dwydev/eui/management` | 配置字段、配置中心与公告管理 |
+| `@dwydev/eui/management` | 配置中心与字段编辑（`#/play/management`）、公告管理（`#/play/announcements`） |
 | `@dwydev/eui/payment` | 收银台、订单状态和取消流程 |
 | `@dwydev/eui/kit` | 沿用请求、日期、存储等非 UI 能力 |
 
@@ -123,7 +178,13 @@ ETable 开启 `selectable` 后默认显示 48px 居中复选框，表头只切�
 
 图表沿用 EUI 的图表色板与浅色、深色主题，可展开数据明细。更复杂的图种、手势和动画编排可在业务页直接导入 Unovis 或 Motion for Vue。完整示例见 `docs/eui-integration-guide.md`。
 
-## 日期选择器国际化
+## 5.x 日期与时间（未发布）
+
+根入口的 `EDatePicker` 使用 Calendar 和 Popover，按本地日期读写 `YYYY-MM-DD`。`ETimePicker` 使用 Popover 和 ToggleGroup，读写 `HH:mm`，秒级步长使用 `HH:mm:ss`。日期的 `step` 按天计算，起点为 `min` 或 1970-01-01。时间的 `step` 使用正整数秒，默认 60，不支持小数秒。
+
+两者支持手输、点击图标或 Alt + ↓ 打开面板。输入不完整、越界或不可选时不更新模型。开启 `clearable` 后清空返回 `undefined`。输入框已改为文本类型，自动化测试请按标签定位。记录筛选 `ERecordPeriod` 清空任一端时会发出 `update:range`，值为 `null`。
+
+## 日期选择器国际化（旧版）
 
 `EDatePicker` 默认占位为「请选择日期」，区间为「开始日期 至 结束日期」。在 `EConfigProvider.locale` 中局部覆盖 `datePickerPlaceholder`、`datePickerStartPlaceholder`、`datePickerEndPlaceholder`、`datePickerRangeSeparator` 即可统一文案，运行期切换立即生效。单日、月、年模式共用 `datePickerPlaceholder`。
 

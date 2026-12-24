@@ -14,6 +14,7 @@ describe('后台组合布局', () => {
       slots: { filters: () => h('span', '更多条件') },
     })
     const input = wrapper.get('input')
+    expect(wrapper.get('[role=combobox]').element.compareDocumentPosition(input.element) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     await input.setValue('林晨')
     expect(wrapper.emitted('update:modelValue')).toEqual([['林晨']])
     expect(wrapper.emitted('search')).toBeUndefined()

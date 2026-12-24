@@ -95,7 +95,7 @@ const columns = computed<TableColumn[]>(() => [
   { key: 'published_at', title: t('生效', 'Starts'), width: 176 },
   { key: 'expired_at', title: t('过期', 'Expires'), width: 176 },
   { key: 'is_active', title: t('状态', 'Status'), width: 88 },
-  { key: 'actions', title: t('操作', 'Actions'), width: 88 },
+  { key: 'actions', title: t('操作', 'Actions'), width: 144 },
 ])
 
 /**
@@ -104,7 +104,6 @@ const columns = computed<TableColumn[]>(() => [
  */
 function actionItems(row: AdminAnnouncement): DropdownMenuItem[] {
   return [
-    { key: 'edit', label: t('编辑', 'Edit') },
     row.is_active
       ? { key: 'deactivate', label: t('下架', 'Unpublish') }
       : { key: 'activate', label: t('上架', 'Publish') },
@@ -113,13 +112,12 @@ function actionItems(row: AdminAnnouncement): DropdownMenuItem[] {
 }
 
 /**
- * 菜单选中后打开编辑，或走上下架、删除。
+ * 上下架、删除保留在菜单中。
  * @param row 当前公告行
- * @param key 菜单项 key。枚举 ``{"edit", "activate", "deactivate", "delete"}``。示例：``"delete"``。
+ * @param key 菜单项 key。
  */
 function handleAction(row: AdminAnnouncement, key: string) {
-  if (key === 'edit') openEdit(row)
-  else if (key === 'activate') void handleActivate(row)
+  if (key === 'activate') void handleActivate(row)
   else if (key === 'deactivate') void handleDeactivate(row)
   else if (key === 'delete') void handleDelete(row)
 }
@@ -263,7 +261,7 @@ onMounted(() => load(1))
 
 
 <template>
-  <EPageTable :columns="columns" :data="tableRows" row-key="uuid" :loading="loading"
+  <EPageTable :columns="columns" :data="tableRows" row-key="uuid" mobile-layout="stack" :loading="loading"
     :total="total" :page="page" :page-size="pageSize" :show-total="false"
     @update:page="load" @update:page-size="changePageSize">
     <template #toolbar>
@@ -282,8 +280,12 @@ onMounted(() => load(1))
       <EBadge variant="outline" :class="presenceClass(Boolean(value))">{{ value ? t('上架', 'Published') : t('已下架', 'Unpublished') }}</EBadge>
     </template>
     <template #cell-actions="{ row }">
-      <ERecordActions :items="actionItems(row as AdminAnnouncement)" :disabled="saving || loading"
-        :aria-label="t('操作公告：', 'Actions for ') + (row as AdminAnnouncement).title" @select="handleAction(row as AdminAnnouncement, $event)" />
+      <ERecordActions v-slot="{ button }" :items="actionItems(row as AdminAnnouncement)" :disabled="saving || loading"
+        :aria-label="t('更多操作：', 'More actions for ') + (row as AdminAnnouncement).title" @select="handleAction(row as AdminAnnouncement, $event)">
+        <EButton v-bind="button" :disabled="saving || loading"
+          :aria-label="t('编辑公告：', 'Edit announcement: ') + (row as AdminAnnouncement).title"
+          @click="openEdit(row as AdminAnnouncement)">{{ t('编辑', 'Edit') }}</EButton>
+      </ERecordActions>
     </template>
   </EPageTable>
   <EFormDialog v-model:open="formOpen" :title="editing ? t('编辑公告', 'Edit announcement') : t('新建公告', 'New announcement')" :form="formId" :loading="saving" :confirm-text="t('保存', 'Save')">

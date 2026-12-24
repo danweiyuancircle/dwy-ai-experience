@@ -1,5 +1,5 @@
 /**
- * EActionLinkCard：整卡跳转。外壳与指标卡相同，箭头在图标井左侧。
+ * EActionLinkCard：整卡跳转。外壳与指标卡相同，箭头在标题右侧。
  */
 import { defineComponent, h } from 'vue'
 import { mount } from '@vue/test-utils'
@@ -32,6 +32,6 @@ describe('EActionLinkCard', () => {
     expect(well?.className).toContain('rounded-lg')
     expect(well?.className).toContain('bg-primary/10')
     const arrow = wrapper.get('.lucide-arrow-up-right').element
-    expect(arrow.compareDocumentPosition(wrapper.get('.demo-icon').element) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(arrow.compareDocumentPosition(wrapper.get('.demo-icon').element) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy()
   })
 })
