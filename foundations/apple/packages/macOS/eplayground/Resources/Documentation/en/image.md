@@ -3,7 +3,7 @@
 ID: designkit.mac.image
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 3.0.0
+Package: 3.0.1
 
 ## Purpose
 Display a system symbol or an image asset.

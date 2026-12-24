@@ -27,6 +27,25 @@ Apple App Kit（统一公开仓库中的 Apple 产品）版本记录。
 
 ---
 
+## 3.0.1 - 2026-12-24
+
+为曾缓存旧 3.0.0 标签（837fd08c）的客户端提供新版本号，统一 Playground 版本和接入指南。此次 3.0.0 的远端目标为 5c9f5d6a。
+
+### 兼容性
+
+- 从 2.0.1 或旧操作栏版本升级，先按下节迁移 Lucide 图标和主题。
+- 从 5c9f5d6a 升级，组件代码和公开 API 不变。
+- SwiftPM 精确锁定 3.0.1，核对 Package.resolved 及 checkout 的提交与远端标签一致。
+- 最低系统、依赖、权限和持久化配置保持不变。
+
+Skill 同步检查：已更新 `tools/dwy-cli/templates/ai-tools/skills/Apple/dwy-apple-appkit/SKILL.md`。
+
+Skill 同步检查：已更新 `tools/dwy-cli/templates/ai-tools/skills/Apple/dwy-macos/SKILL.md`。
+
+Skill 同步检查：已更新 `tools/dwy-cli/templates/ai-tools/skills/Apple/dwy-ios/SKILL.md`。
+
+Skill 同步检查：已更新 `tools/dwy-cli/templates/ai-tools/skills/Apple/dwy-swift/SKILL.md`。
+
 ## 3.0.0 - 2026-12-24
 
 双端使用内置 Lucide SVG 和新版明暗配色，macOS 提供 ETabBar 与组件概览，iOS 主题页新增交互示例。

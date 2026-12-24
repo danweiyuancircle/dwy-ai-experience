@@ -3,7 +3,7 @@
 ID: designkit.mac.menu
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 3.0.0
+Package: 3.0.1
 
 ## 用途
 展示动作、分组条目和原生菜单勾选。

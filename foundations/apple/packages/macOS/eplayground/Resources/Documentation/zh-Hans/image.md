@@ -3,7 +3,7 @@
 ID: designkit.mac.image
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 3.0.0
+Package: 3.0.1
 
 ## 用途
 展示Lucide SVG或资源图片。

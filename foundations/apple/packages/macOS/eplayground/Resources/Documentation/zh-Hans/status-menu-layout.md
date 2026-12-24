@@ -3,7 +3,7 @@
 ID: designkit.mac.status-menu-layout
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 3.0.0
+Package: 3.0.1
 
 ## 用途
 排列菜单栏菜单的标题、正文和底部操作。

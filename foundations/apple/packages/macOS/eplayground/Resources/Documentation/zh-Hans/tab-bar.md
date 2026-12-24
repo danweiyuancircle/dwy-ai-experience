@@ -3,7 +3,7 @@
 ID: designkit.mac.tab-bar
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 3.0.0
+Package: 3.0.1
 
 ## 用途
 在同一窗口中添加、切换和关闭工作页。

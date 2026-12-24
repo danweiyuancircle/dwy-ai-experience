@@ -3,7 +3,7 @@
 ID: designkit.mac.share-link
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 3.0.0
+Package: 3.0.1
 API 起始版本：AppleAppKit 0.18.0
 
 ## 用途

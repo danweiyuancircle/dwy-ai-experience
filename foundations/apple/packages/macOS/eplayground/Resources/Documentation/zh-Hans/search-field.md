@@ -3,7 +3,7 @@
 ID: designkit.mac.search-field
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 3.0.0
+Package: 3.0.1
 
 ## 用途
 在内容区按关键词筛选设备或文件。试试输入 Mac，再点右侧清空按钮。

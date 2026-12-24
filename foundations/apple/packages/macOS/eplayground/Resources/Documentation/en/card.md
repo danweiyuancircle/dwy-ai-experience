@@ -3,7 +3,7 @@
 ID: designkit.mac.card
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 3.0.0
+Package: 3.0.1
 
 ## Purpose
 Group content on a semantic opaque surface.

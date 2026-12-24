@@ -3,7 +3,7 @@
 ID: designkit.mac.popover
 Module: EMacKit
 Platform: macOS 26.0+
-Playground Package: 3.0.0
+Playground Package: 3.0.1
 
 ## Purpose
 Show a short selection or contextual content in a native popover anchored to its trigger.
