@@ -13,7 +13,7 @@ struct FeedbackExample: View {
         VStack {
             Button("切换反馈") { completed.toggle() }
             if completed {
-                Label("已完成", systemImage: "checkmark.circle")
+                Label("已完成", lucide: "circle-check")
                     .eTransition(.softMove)
             }
         }

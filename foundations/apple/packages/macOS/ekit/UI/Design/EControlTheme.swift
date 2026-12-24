@@ -7,6 +7,8 @@ public struct ESemanticColors: Sendable {
     public var background: Color
     public var surface: Color
     public var elevatedSurface: Color
+    /// 内容区次要操作的底色，独立于卡片与系统工具栏。
+    public var actionSurface: Color
     public var text: Color
     public var secondaryText: Color
     public var tertiaryText: Color
@@ -86,7 +88,7 @@ public struct ESemanticColors: Sendable {
             return Color(nsColor: NSColor(name: nil) { color($0.name) })
         }
 
-        func system(_ color: NSColor, light: UInt32? = nil, alpha: CGFloat? = nil, increased: CGFloat? = nil) -> Color {
+        func system(_ color: NSColor, light: UInt32? = nil, dark: UInt32? = nil, alpha: CGFloat? = nil, increased: CGFloat? = nil) -> Color {
             // 先在目标外观中解析，再设置透明度，避免初始化时锁定另一套外观的文字色。
             @Sendable func resolve(_ traits: NSAppearance) -> NSColor {
                 var resolved = color
@@ -96,6 +98,11 @@ public struct ESemanticColors: Sendable {
                     case .aqua, .vibrantLight:
                         if let light {
                             resolved = rgb(light)
+                            return
+                        }
+                    case .darkAqua, .vibrantDark:
+                        if let dark {
+                            resolved = rgb(dark)
                             return
                         }
                     case .accessibilityHighContrastAqua, .accessibilityHighContrastDarkAqua,
@@ -112,12 +119,13 @@ public struct ESemanticColors: Sendable {
                 return resolved
             }
             if let appearance, let traits = NSAppearance(named: appearance) { return Color(nsColor: resolve(traits)) }
-            guard light != nil || increased != nil else { return Color(nsColor: color) }
+            guard light != nil || dark != nil || increased != nil else { return Color(nsColor: color) }
             return Color(nsColor: NSColor(name: nil, dynamicProvider: resolve))
         }
 
-        background = system(.windowBackgroundColor, light: 0xFFFFFF)
-        surface = system(.textBackgroundColor, light: 0xFFFFFF)
+        background = system(.windowBackgroundColor, light: 0xF5F5F7, dark: 0x1E1E20)
+        surface = system(.textBackgroundColor, light: 0xFFFFFF, dark: 0x2C2C2E)
+        actionSurface = system(.controlColor, light: 0xE6E7EB, dark: 0x39393C)
         elevatedSurface = system(.controlBackgroundColor, light: 0xFFFFFF)
         sidebarSurface = system(.labelColor, light: 0xF0F4F8, alpha: 0.025)
         selection = system(.selectedContentBackgroundColor, light: 0x3282E6)
@@ -132,7 +140,7 @@ public struct ESemanticColors: Sendable {
         onAccent = adaptive(light: 0xFFFFFF, dark: 0x0A1A33, systemAccentForeground: true)
         success = adaptive(light: 0x047857, dark: 0x4ADE80, highLight: 0x064E3B, highDark: 0x86EFAC)
         warning = adaptive(light: 0x946000, dark: 0xFBBF24, highLight: 0x654000, highDark: 0xFFE082)
-        danger = adaptive(light: 0xB91C1C, dark: 0xFB7185, highLight: 0x991B1B, highDark: 0xFDA4AF)
+        danger = adaptive(light: 0xC3313E, dark: 0xFF6C78, highLight: 0x991B1B, highDark: 0xFDA4AF)
     }
 }
 
@@ -180,7 +188,7 @@ public struct ESpacing: Sendable {
     public var group: CGFloat = 12
     public var section: CGFloat = 20
     public var pageInset: CGFloat = 20
-    public var cardInset: CGFloat = 12
+    public var cardInset: CGFloat = 14
     public init() {}
 }
 
@@ -204,6 +212,7 @@ public struct EControlTheme: Sendable {
         }
         let delta = result.densityOffset - densityOffset
         result.fieldHeight += delta
+        result.actionHeight += delta
         result.searchHeight += delta
         result.iconSide += delta
         result.menuRowHeight += delta
@@ -232,13 +241,15 @@ public struct EControlTheme: Sendable {
     public var menuRowHeight: CGFloat = 24
     public var menuDetailRowHeight: CGFloat = 42
     public var fieldRadius: CGFloat
-    public var cardRadius: CGFloat = 8
+    public var cardRadius: CGFloat = 12
     /// 自绘控件边框宽度，单位为 pt，与屏幕倍率无关。
     public var borderWidth: CGFloat = 1
-    public var iconGlyph: CGFloat = 13
+    public var iconGlyph: CGFloat = 16
     public var iconWeight: Font.Weight = .semibold
     /// 内容区操作使用原生尺寸档。默认继承系统或宿主指定的 controlSize。
     public var actionControlSize: ControlSize?
+    /// 内容按钮的最小高度，字体放大时允许随标签增高。
+    public var actionHeight: CGFloat = 36
     public var toolbarGlyph: CGFloat = 13
 
     func symbolFont(for placement: EControlPlacement) -> Font {
@@ -246,9 +257,9 @@ public struct EControlTheme: Sendable {
     }
 
     /// 默认使用系统蓝。自定义强调色会推导黑白前景，仍需验证明暗与高对比组合。
-    public init(accent: Color = ESemanticColors().accent, fieldHeight: CGFloat = 28,
+    public init(accent: Color = ESemanticColors().accent, fieldHeight: CGFloat = 30,
                 searchHeight: CGFloat = 36, iconSide: CGFloat = 28,
-                chromeIconSide: CGFloat = 26, fieldRadius: CGFloat = 8) {
+                chromeIconSide: CGFloat = 26, fieldRadius: CGFloat = 9) {
         self.colors.accent = accent
         self.fieldHeight = fieldHeight
         self.searchHeight = searchHeight

@@ -223,7 +223,7 @@ private func gallerySettings(
     onClose: (() -&gt; Void)? = nil
 ) -&gt; some View {
     EBusinessSettingsPanel(sections: [
-        EBusinessSettingsSection(id: &quot;general&quot;, title: Text(&quot;General&quot;), systemImage: &quot;slider.horizontal.3&quot;) {
+        EBusinessSettingsSection(id: &quot;general&quot;, title: Text(&quot;General&quot;), systemImage: &quot;sliders-horizontal&quot;) {
             EBusinessGeneralSettings(preferences: preferences)
         },
         EBusinessSettingsSection(id: &quot;shortcuts&quot;, title: Text(&quot;Shortcuts&quot;), systemImage: &quot;command&quot;) {
@@ -232,12 +232,12 @@ private func gallerySettings(
             case .failure: EStateView(.failure, title: Text(&quot;Shortcuts could not be initialized&quot;))
             }
         },
-        EBusinessSettingsSection(id: &quot;account&quot;, title: Text(&quot;Account and Sync&quot;), systemImage: &quot;person.crop.circle&quot;) {
+        EBusinessSettingsSection(id: &quot;account&quot;, title: Text(&quot;Account and Sync&quot;), systemImage: &quot;circle-user&quot;) {
             EBusinessAccountView(session: account, signIn: { try await account.signIn() })
             EBusinessSyncView(state: SyncState(phase: .localOnly, pendingCount: 0, conflictCount: 0,
                                               lastSuccessfulSync: nil, errorCode: nil))
         },
-        EBusinessSettingsSection(id: &quot;about&quot;, title: Text(&quot;About&quot;), systemImage: &quot;info.circle&quot;) {
+        EBusinessSettingsSection(id: &quot;about&quot;, title: Text(&quot;About&quot;), systemImage: &quot;info&quot;) {
             EBusinessAboutSettings()
         },
     ], onClose: onClose)

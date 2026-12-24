@@ -46,7 +46,7 @@ struct EIntegrationGuides: View {
                 VStack(alignment: .leading, spacing: 0) {
                     HStack {
                         Button { history.removeLast() } label: {
-                            Label { Text("Back", bundle: .module) } icon: { Image(systemName: "chevron.backward") }
+                            Label { Text("Back", bundle: .module) } icon: { Image(lucide: "chevron-left") }
                         }
                         if history.count > 1 {
                             Button { history.removeAll() } label: { Text("Integration guides", bundle: .module) }

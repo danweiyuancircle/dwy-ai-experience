@@ -3,7 +3,7 @@
 ID: designkit.mac.menu
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 0.11.0
+Package: 3.0.0
 
 ## 用途
 展示动作、分组条目和原生菜单勾选。
@@ -18,7 +18,7 @@ Package: 0.11.0
 ## 参数、状态与约束
 打开或取消菜单不执行动作。触发标签内不嵌套 Button，不把动作菜单替代 Picker。
 
-图标由调用方按需提供：带图标的原生 Button 使用 Label 与 SF Symbol，纯文字项使用 Text。EMenu 在原生 Menu 上应用 titleAndIcon 作为默认标签策略，使 macOS 27 中调用方提供的 Label 图标（含分组和子菜单条目）保持显示；不会给 Text 凭空补图标。触发器按调用方的 Label 或 Text 展示，也可用更局部的 labelStyle（如 iconOnly）覆盖。触发器和条目标签互相独立：纯文字触发器可以打开图文条目，图文触发器也可以打开纯文字条目。系统勾选、Toggle 状态、子菜单箭头、禁用与危险角色均保留原生行为。
+图标由调用方按需提供：带图标的原生 Button 使用 Label 与 Lucide SVG，纯文字项使用 Text。EMenu 在原生 Menu 上应用 titleAndIcon 作为默认标签策略，使 macOS 27 中调用方提供的 Label 图标（含分组和子菜单条目）保持显示；不会给 Text 凭空补图标。触发器按调用方的 Label 或 Text 展示，也可用更局部的 labelStyle（如 iconOnly）覆盖。触发器和条目标签互相独立：纯文字触发器可以打开图文条目，图文触发器也可以打开纯文字条目。系统勾选、Toggle 状态、子菜单箭头、禁用与危险角色均保留原生行为。
 
 在内容区，使用 systemImage 初始化的普通图标菜单与分段图标菜单共用中性原生外观，同一尺寸档下的触发器等宽。示例并排展示两种触发器，其余菜单展示纯文字触发器、带图标选项、分组、Toggle、子菜单、禁用和危险操作。动作更新可见的本地计数或布尔绑定。
 

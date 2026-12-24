@@ -53,16 +53,16 @@ public struct EFileActions: View {
         @Bindable var presenter = presenter
         HStack(spacing: theme.spacing.controlGroup) {
             if case .settings(let title, let detail) = layout {
-                ESettingsRow(title, systemImage: "doc.text.magnifyingglass", detail: detail, action: { run(.share) })
+                ESettingsRow(title, systemImage: "file-search", detail: detail, action: { run(.share) })
                     .background(EFileActionAnchor(presenter: presenter))
             } else {
                 EButton(action: { run(.share) }) {
-                    Label { supportText("Share") } icon: { Image(systemName: "square.and.arrow.up") }
+                    Label { supportText("Share") } icon: { Image(lucide: "share") }
                 }
                 .background(EFileActionAnchor(presenter: presenter))
                 if case .file = layout {
                     EButton(action: { run(.save) }) {
-                        Label { supportText("Save As") } icon: { Image(systemName: "arrow.down.document") }
+                        Label { supportText("Save As") } icon: { Image(lucide: "file-down") }
                     }
                 }
             }

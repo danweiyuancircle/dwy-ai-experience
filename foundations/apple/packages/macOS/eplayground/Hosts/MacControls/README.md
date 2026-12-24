@@ -16,7 +16,7 @@
 
 建议输入采用 `NSComboBox`，显式 `completes=false`，弹出窗口/滚动/屏幕定位/辅助功能由 AppKit 管理；输入只更新绑定，失焦回调与显式提交分开。候选变动不写业务历史。上下键循环、中文输入法候选优先、Esc保留原文、鼠标选择仅提交一次，以及窗口上下边缘/ScrollView内弹出仍需前台交互验收；离屏单元测试不证明这些行为。
 
-每个页面或窗口用 `@State private var toast = EToastCenter()` 持有状态，在根视图挂载一次 `.eToast(toast)`。调用 `toast.show("已复制")` 或 `toast.show("已删除", systemImage: "trash")`，动态原文用 `toast.show(verbatim: text)`。支持 `.neutral`（默认）、`.success`、`.warning`、`.error`。图标可替换为 SF Symbol，颜色跟随状态。新消息替换旧消息，重新计时两秒。VoiceOver 下保留提示。持续信息和操作由页面提供。
+每个页面或窗口用 `@State private var toast = EToastCenter()` 持有状态，在根视图挂载一次 `.eToast(toast)`。调用 `toast.show("已复制")` 或 `toast.show("已删除", systemImage: "trash")`，动态原文用 `toast.show(verbatim: text)`。支持 `.neutral`（默认）、`.success`、`.warning`、`.error`。图标可替换为 Lucide SVG，颜色跟随状态。新消息替换旧消息，重新计时两秒。VoiceOver 下保留提示。持续信息和操作由页面提供。
 
 任务进度必须先通过 `EProgressValue` 校验，非法外部值由业务转成错误，不显示伪造百分比。
 

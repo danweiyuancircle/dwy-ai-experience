@@ -1,6 +1,8 @@
 # iOS 设计规范与组件复用
 
-- App 和独立 scene 在各自根注入主题，沿用语义字号、动态字体与触控区域。独立图标按钮使用正方形命中框，符号等比居中。
+- App 和独立 scene 在各自根注入主题，沿用语义字号、动态字体与触控区域。独立图标按钮使用正方形命中框，图标等比居中。
+
+- AppleAppKit 3.0.0 起，`EIcon(systemName:)` 和 `EButton` 等组件接收 Lucide 名称。旧系统符号名称按语义迁移。用 iOS Playground 的「主题与设计令牌」检查浅色、深色与增强对比度，保留系统导航、菜单和浮动操作的原生交互。
 
 - 评审自定义 `.glass` 或 `.glassEffect` 时，先确认它悬浮在哪块可见内容上，并检查父容器是否把样式传给无关子控件。系统导航、工具栏和 sheet 采用平台外观；表单、列表和弹窗内部操作使用标准控件。分别验证可见外形与命中范围。[Apple HIG · Materials](https://developer.apple.com/design/human-interface-guidelines/materials)
 

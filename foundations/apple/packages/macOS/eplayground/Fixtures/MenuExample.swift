@@ -17,7 +17,7 @@ struct MenuExample: View {
     var body: some View {
         VStack(alignment: .leading, spacing: theme.spacing.group) {
             EActionGroup {
-                EMenu(resource("Actions"), systemImage: "slider.horizontal.3") {
+                EMenu(resource("Actions"), systemImage: "sliders-horizontal") {
                     Button(resource("Run action")) { count += 1 }
                 }.accessibilityIdentifier("playground.designkit.mac.menu.icon-trigger")
                 EMenu(resource("Run action"), systemImage: "camera", primaryAction: { count += 1 }) {
@@ -31,42 +31,42 @@ struct MenuExample: View {
             }.accessibilityIdentifier("playground.designkit.mac.menu.text-only")
             EMenu(resource("Icon menu")) {
                 Button { count += 1 } label: {
-                    Label { Text("Run action", bundle: bundle) } icon: { Image(systemName: "play.fill") }
+                    Label { Text("Run action", bundle: bundle) } icon: { Image(lucide: "play") }
                 }
                 Button {} label: {
-                    Label { Text("Disabled action", bundle: bundle) } icon: { Image(systemName: "eye.slash") }
+                    Label { Text("Disabled action", bundle: bundle) } icon: { Image(lucide: "eye-off") }
                 }.disabled(true)
                 Button(role: .destructive) { count += 1 } label: {
-                    Label { Text("Destructive action", bundle: bundle) } icon: { Image(systemName: "trash") }
+                    Label { Text("Destructive action", bundle: bundle) } icon: { Image(lucide: "trash") }
                 }
             }.accessibilityIdentifier("playground.designkit.mac.menu.with-icons")
             EMenu {
                 Section {
                     Button { count += 1 } label: { Text("Run action", bundle: bundle) }
                     Button { count += 1 } label: {
-                        Label { Text("Save", bundle: bundle) } icon: { Image(systemName: "square.and.arrow.down") }
+                        Label { Text("Save", bundle: bundle) } icon: { Image(lucide: "download") }
                     }
                     Button {} label: { Text("Disabled action", bundle: bundle) }.disabled(true)
                 } header: { Text("Actions", bundle: bundle) }
                 Toggle(isOn: $enabled) {
-                    Label { Text("Enabled", bundle: bundle) } icon: { Image(systemName: "bell") }
+                    Label { Text("Enabled", bundle: bundle) } icon: { Image(lucide: "bell") }
                 }
                 EMenu {
                     Button { count += 1 } label: {
-                        Label { Text("Retry", bundle: bundle) } icon: { Image(systemName: "arrow.clockwise") }
+                        Label { Text("Retry", bundle: bundle) } icon: { Image(lucide: "refresh-cw") }
                     }
                     EMenu(resource("Appearance")) {
                         Toggle(isOn: $dark) {
-                            Label { Text("Dark", bundle: bundle) } icon: { Image(systemName: "moon") }
+                            Label { Text("Dark", bundle: bundle) } icon: { Image(lucide: "moon") }
                         }
                     }
                 } label: {
-                    Label { Text("More actions", bundle: bundle) } icon: { Image(systemName: "folder") }
+                    Label { Text("More actions", bundle: bundle) } icon: { Image(lucide: "folder") }
                 }
                 Divider()
                 Button(role: .destructive) { count += 1 } label: { Text("Destructive action", bundle: bundle) }
             } label: {
-                Label { Text("Mixed menu", bundle: bundle) } icon: { Image(systemName: "ellipsis.circle") }
+                Label { Text("Mixed menu", bundle: bundle) } icon: { Image(lucide: "circle-ellipsis") }
             }.accessibilityIdentifier("playground.designkit.mac.menu.trigger")
             Text("Action count: \(count)", bundle: bundle).accessibilityIdentifier("playground.designkit.mac.menu.result")
             Text(dark ? LocalizedStringKey("Dark") : LocalizedStringKey("Light"), bundle: bundle)

@@ -1,5 +1,9 @@
 # iOS/macOS 框架维护入口
 
+## 当前源码的功能图标迁移（尚未发布）
+
+这是一次破坏性变更。升级到包含 Lucide 的版本时，`systemImage`、`systemName` 等字符串参数仍可编译，但只接受共享目录里的 Lucide 名称。逐项检查按钮、菜单、设置、提示、标签页、枚举与远端配置。原有 SF 名称例如 `arrow.clockwise` 改为 `refresh-cw`，`gearshape` 改为 `settings`。原生功能图标改用 `Image(lucide:)` 或 `Label(_:lucide:)`。详见[图标使用与补充方式](DESIGN_CONFIGURATION.md#内容区的图标与操作)。
+
 ## 从 1.0.0 升级到 2.0.0
 
 在 SwiftPM、Xcode 和工程生成配置中将 AppleAppKit 精确版本更新到 `2.0.0`。从 0.45.0 直接升级时，同时应用下方 1.0.0 的模块与类型映射。最低系统仍为 iOS 26、macOS 26（Apple Silicon）。

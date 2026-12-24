@@ -3,7 +3,7 @@
 ID: designkit.mac.status-menu-row
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 0.11.0
+Package: 3.0.0
 
 ## Purpose
 Provide a compact action or submenu entry in a status menu.

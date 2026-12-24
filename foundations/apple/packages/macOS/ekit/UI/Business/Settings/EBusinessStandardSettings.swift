@@ -11,12 +11,12 @@ public enum EBusinessSettingsCategory: String, CaseIterable {
 
     var label: (LocalizedStringKey, String) {
         switch self {
-        case .general: ("General", "slider.horizontal.3")
+        case .general: ("General", "sliders-horizontal")
         case .hotkeys: ("Shortcuts", "command")
-        case .unlock: ("Unlock", "star.fill")
-        case .developer: ("Developer Options", "hammer.fill")
-        case .helpFeedback: ("Help and Feedback", "questionmark.bubble")
-        case .about: ("About", "info.circle.fill")
+        case .unlock: ("Unlock", "star")
+        case .developer: ("Developer Options", "hammer")
+        case .helpFeedback: ("Help and Feedback", "message-circle-question-mark")
+        case .about: ("About", "info")
         }
     }
 }
@@ -88,7 +88,7 @@ public struct EBusinessDeveloperSettings: View {
         VStack(alignment: .leading, spacing: theme.spacing.section) {
             if let unlockAll {
                 EBusinessSettingsGroup {
-                    ESettingsRow(title, systemImage: "lock.open.fill", detail: detail, isOn: unlockAll)
+                    ESettingsRow(title, systemImage: "lock-open", detail: detail, isOn: unlockAll)
                 }
             }
             extra()
@@ -140,13 +140,13 @@ public struct EBusinessUnlockSettings: View {
     public var body: some View {
         EBusinessSettingsGroup {
             if let openUpgrade {
-                ESettingsRow(title, systemImage: "star.fill", detail: status, action: openUpgrade)
+                ESettingsRow(title, systemImage: "star", detail: status, action: openUpgrade)
             } else {
-                ESettingsRow(title, systemImage: "star.fill", value: status)
+                ESettingsRow(title, systemImage: "star", value: status)
             }
             if let manageSubscription { manageSubscription.row("calendar") }
-            if let lifetimeUpgrade { lifetimeUpgrade.row("star.circle") }
-            restore.row("arrow.clockwise")
+            if let lifetimeUpgrade { lifetimeUpgrade.row("star") }
+            restore.row("refresh-cw")
         }
     }
 }
@@ -170,12 +170,12 @@ public struct EBusinessHelpSettings<Extra: View>: View {
 
     public var body: some View {
         EBusinessSettingsGroup {
-            if let help { help.row("questionmark.circle").accessibilityIdentifier("help.open") }
+            if let help { help.row("circle-question-mark").accessibilityIdentifier("help.open") }
             extra
             if contacts.contains(where: \.isConfigured) {
                 EFeedbackCenter(contacts: contacts) {
-                    ESettingsRow(feedbackText("Contact us"), systemImage: "ellipsis.message.fill") {
-                        Image(systemName: "chevron.forward").font(theme.typography.secondary)
+                    ESettingsRow(feedbackText("Contact us"), systemImage: "message-circle-more") {
+                        Image(lucide: "chevron-right").font(theme.typography.secondary)
                             .foregroundStyle(theme.colors.secondaryText).accessibilityHidden(true)
                     }
                     .contentShape(Rectangle())
@@ -183,7 +183,7 @@ public struct EBusinessHelpSettings<Extra: View>: View {
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("feedback.open")
             }
-            privacy.row("hand.raised.fill")
+            privacy.row("hand")
         }
     }
 }

@@ -7,6 +7,16 @@ import AppKit
 
 final class EPlaygroundCatalogTests: XCTestCase {
     @MainActor
+    func testOverviewCoversBasicCatalog() {
+        let catalog = EPlaygroundComponent.catalogComponents.filter { EPlaygroundSelection.component($0).menu == .basic }
+        for count in 1...3 {
+            let shown = (0..<count).flatMap { EPlaygroundOverview.column($0, count: count) } + [.tabBar]
+            XCTAssertEqual(shown.count, catalog.count)
+            XCTAssertEqual(Set(shown), Set(catalog))
+        }
+    }
+
+    @MainActor
     func testStandardSettingsPreview() {
         for query in ["日志", "反馈", "logs", "feedback"] {
             XCTAssertTrue(EPlaygroundComponent.settingsPanel.matches(query), query)
@@ -174,9 +184,8 @@ final class EPlaygroundCatalogTests: XCTestCase {
     @MainActor
     func testTokenColorsResolveForTheRequestedScheme() {
         let background = EControlTheme.standard.colors.background
-        let system = Color(nsColor: .windowBackgroundColor)
-        XCTAssertEqual(EPlaygroundTokens.hex(background, scheme: .light), "#FFFFFF")
-        XCTAssertEqual(EPlaygroundTokens.hex(background, scheme: .dark), EPlaygroundTokens.hex(system, scheme: .dark))
+        XCTAssertEqual(EPlaygroundTokens.hex(background, scheme: .light), "#F5F5F7")
+        XCTAssertEqual(EPlaygroundTokens.hex(background, scheme: .dark), "#1E1E20")
         let probe = Color(nsColor: NSColor(name: nil) { $0.name == .darkAqua ? .black : .white })
         XCTAssertEqual(EPlaygroundTokens.hex(probe, scheme: .light), "#FFFFFF")
         XCTAssertEqual(EPlaygroundTokens.hex(probe, scheme: .dark), "#000000")
@@ -191,6 +200,7 @@ final class EPlaygroundCatalogTests: XCTestCase {
         XCTAssertEqual(launch.options.language, 2)
         XCTAssertEqual(launch.scenario, .busy)
         XCTAssertEqual(EPlaygroundLaunch(arguments: ["--page", "tokens"]).foundation, .tokens)
+        XCTAssertEqual(EPlaygroundLaunch(arguments: ["--page", "overview"]).foundation, .overview)
         XCTAssertEqual(EPlaygroundLaunch(arguments: ["--page", "motion"]).foundation, .motion)
         let unknown = EPlaygroundLaunch(arguments: ["--page", "nope", "--appearance", "sepia"])
         XCTAssertNil(unknown.component)

@@ -9,11 +9,11 @@ struct CardExample: View {
         VStack(spacing: 16) {
             ECard { Text("Content card") }
             ECard(action: { selected.toggle() }) {
-                Label("Select card", systemImage: selected ? "checkmark.circle.fill" : "circle")
+                Label("Select card", lucide: selected ? "circle-check" : "circle")
             }
             .eActionSelected(selected)
             ECard(action: { selected.toggle() }) {
-                Label("Floating action", systemImage: selected ? "checkmark.circle.fill" : "circle")
+                Label("Floating action", lucide: selected ? "circle-check" : "circle")
             }
             .eActionSelected(selected)
             .eControlPlacement(.floating)

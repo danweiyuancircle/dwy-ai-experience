@@ -21,7 +21,7 @@ public struct ELanguagePickerView: View {
             .pickerStyle(.menu)
             .accessibilityLabel(loc("settings_language"))
         } label: {
-            Label(loc("settings_language"), systemImage: "globe")
+            Label(loc("settings_language"), lucide: "globe")
         }
     }
 }

@@ -32,7 +32,7 @@ package struct EFeedbackPanel: View {
                 feedbackText("Contact us").font(.headline).accessibilityAddTraits(.isHeader)
                 Spacer()
                 Button { pending = nil; dismiss() } label: {
-                    Image(systemName: "xmark.circle.fill").font(.title2).foregroundStyle(.secondary)
+                    Image(lucide: "circle-x").font(.title2).foregroundStyle(.secondary)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(feedbackText("Close"))
@@ -83,7 +83,7 @@ package struct EFeedbackPanel: View {
             pending = contact
         } label: {
             HStack(spacing: 10) {
-                (contact.image ?? Image(systemName: "message"))
+                (contact.image ?? Image(lucide: "message-circle"))
                     .resizable().scaledToFit().frame(width: 20, height: 20)
                     .foregroundStyle(.white)
                     .frame(width: 34, height: 34)
@@ -100,7 +100,7 @@ package struct EFeedbackPanel: View {
                 } else {
                     HStack(spacing: 4) {
                         feedbackText(action)
-                        Image(systemName: isCopy ? "doc.on.doc" : "arrow.up.right").accessibilityHidden(true)
+                        Image(lucide: isCopy ? "copy" : "arrow-up-right").accessibilityHidden(true)
                     }
                     .font(.callout.weight(.medium)).foregroundStyle(accent)
                     .layoutPriority(1)
@@ -126,7 +126,7 @@ package struct EFeedbackPanel: View {
             } else if let value = error.value {
                 feedbackText("Unable to open. Try again or copy the contact.")
                 Button { copyValue(value, id: error.id) } label: {
-                    Label { feedbackText("Copy") } icon: { Image(systemName: "doc.on.doc") }
+                    Label { feedbackText("Copy") } icon: { Image(lucide: "copy") }
                 }
             } else {
                 feedbackText("Unable to open. Try again.")

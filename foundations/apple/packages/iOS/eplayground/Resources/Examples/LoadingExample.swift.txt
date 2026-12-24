@@ -29,9 +29,9 @@ struct LoadingExample: View {
         .fullScreenCover(isPresented: $fullScreen) {
             NavigationStack {
                 List {
-                    Label("Travel notes", systemImage: "map")
-                    Label("Design references", systemImage: "swatchpalette")
-                    Label("Reading list", systemImage: "books.vertical")
+                    Label("Travel notes", lucide: "map")
+                    Label("Design references", lucide: "swatch-book")
+                    Label("Reading list", lucide: "library")
                 }
                 .navigationTitle("Library")
             }

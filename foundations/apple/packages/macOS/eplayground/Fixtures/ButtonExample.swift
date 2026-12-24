@@ -17,7 +17,7 @@ struct ButtonExample: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            EButton(resource("Primary action"), systemImage: "checkmark", emphasis: .primary, isBusy: isBusy) { count += 1 }
+            EButton(resource("Primary action"), systemImage: "check", emphasis: .primary, isBusy: isBusy) { count += 1 }
                 .accessibilityIdentifier("playground.designkit.mac.button.primary")
             EButton(resource("Secondary action"), systemImage: "folder") { count += 1 }
             EButton(resource("Destructive action"), systemImage: "trash", role: .destructive) { count += 1 }
@@ -35,13 +35,13 @@ struct ButtonExample: View {
                 EButton(resource("Add item"), systemImage: "plus", isBusy: isBusy) { count += 1 }
                     .accessibilityIdentifier("playground.designkit.mac.button.toolbar.add")
                 // 异步动作：按钮自己转圈、忽略连点，结束后恢复。把自己的刷新方法放在闭包里。
-                EButton(resource("Refresh"), systemImage: "arrow.clockwise", isBusy: isBusy) {
+                EButton(resource("Refresh"), systemImage: "refresh-cw", isBusy: isBusy) {
                     try? await Task.sleep(for: .seconds(1))
                     refreshes += 1
                 }
                 .accessibilityIdentifier("playground.designkit.mac.button.refresh")
                 Toggle(isOn: $isFavorite) {
-                    Label { Text(resource("Favorite")) } icon: { Image(systemName: "star") }
+                    Label { Text(resource("Favorite")) } icon: { Image(lucide: "star") }
                 }
                 .toggleStyle(.button)
                 .labelStyle(.iconOnly)

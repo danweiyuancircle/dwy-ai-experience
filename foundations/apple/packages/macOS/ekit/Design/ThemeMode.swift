@@ -20,12 +20,12 @@ public enum ThemeMode: String, CaseIterable, Identifiable, Sendable {
         }
     }
 
-    /// 设置页 SF Symbol。
+    /// 设置页 Lucide SVG。
     public var symbolName: String {
         switch self {
-        case .system: "circle.lefthalf.filled"
-        case .light: "sun.max.fill"
-        case .dark: "moon.fill"
+        case .system: "contrast"
+        case .light: "sun"
+        case .dark: "moon"
         }
     }
 

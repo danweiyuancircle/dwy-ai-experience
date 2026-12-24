@@ -74,7 +74,7 @@ public struct EBusinessGeneralSettings<Language: Hashable & Identifiable>: View 
 
     public var body: some View {
         EBusinessSettingsGroup {
-            ESettingsRow(appearanceTitle, systemImage: "circle.lefthalf.filled") {
+            ESettingsRow(appearanceTitle, systemImage: "contrast") {
                 EPicker(appearanceTitle, selection: $appearance) {
                     ForEach(ThemeMode.allCases) { mode in
                         appearanceName(mode).tag(mode)
@@ -88,7 +88,7 @@ public struct EBusinessGeneralSettings<Language: Hashable & Identifiable>: View 
                     }
                 }
             }
-            ESettingsRow(sizeTitle, systemImage: "textformat.size") {
+            ESettingsRow(sizeTitle, systemImage: "type") {
                 EPicker(sizeTitle, selection: $textSize) {
                     ForEach(EBusinessTextSize.allCases) { size in
                         sizeName(size).tag(size)
@@ -151,7 +151,7 @@ public struct EBusinessAboutSettings: View {
         .frame(maxWidth: .infinity)
         EBusinessSettingsGroup {
             ESettingsRow(versionTitle, value: Text(verbatim: version))
-            if let rating { rating.row("star.bubble.fill") }
+            if let rating { rating.row("star") }
             if let privacyURL {
                 Link(destination: privacyURL) {
                     Text("Privacy Policy", tableName: "Settings", bundle: .module)

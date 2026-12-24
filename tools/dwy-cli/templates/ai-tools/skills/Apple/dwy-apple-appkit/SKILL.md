@@ -13,6 +13,7 @@ description: 接入、开发、排查、升级或评审 AppleAppKit 时使用，
 - **1.0.0** 改用 `ESharedKit`、`EIosKit`、`EMacKit`。同步修改依赖、导入、权限类型与测试，不留旧入口。见 `foundations/apple/Docs/MIGRATION.md`。下文的 0.x 版本号标明能力引入或变化时间，不代表当时使用 1.0.0 模块名。
 - **2.0.0** 将 iOS 单项权限产品合并为 `EIOSPermission`，定位改用 `EPermissions.location`。删除 `ESocialSignInGoogle` 依赖与导入，改用本端 Kit 的 Google 登录入口。`ESharedKit` 会引入 GoogleSignIn SDK。源码根目录改为 `foundations/apple/packages/`。从 0.45.0 直升时也要应用 1.0.0 的映射。
 - **2.0.1** macOS 的 `EControlPlacement` 新增 `.contentToolbar`。穷举场景的 switch 需补齐此分支。页内常驻操作组使用新场景，窗口工具栏保留 `.toolbar`。
+- **3.0.0** 功能图标改为 Lucide SVG。升级时按[图标迁移与组件选型](references/ui.md)替换双端图标名，复查自定义布局和动态配置。双端启用新版默认配色，macOS 新增可编辑的 `ETabBar` 和 Playground 组件概览。
 - 新项目按 `dwy-apple-architecture` 建立共享业务核心和所需平台目标，按 `dwy-ios`、`dwy-macos` 完成平台装配。追加平台时使用独立 Bundle ID，保留原端与核心包，不覆盖已有目录、不自动升级依赖。只有采用对应本地化能力的目标才用 `ELocalizationManager` 和 `AppLanguage`。
 
 涉及内购或订阅，先提醒用户在 App Store Connect 创建对应商品并核对 ID。所有环境只用后台商品，缺失时报告缺项并停用对应购买，禁止模拟商品、写死价格或调试解锁。详见 [商品与权益](references/ui.md)。
@@ -41,12 +42,12 @@ AppleAppKit 0.31.0 起，字段旁的简短说明使用 `EHelpButton(_:message:)
 
 当前 macOS 源码菜单栏使用 `EMenuBarExtra`、`EStatusMenuLayout` 和 `EStatusMenuFooterItem`。普通多级命令嵌套 `EMenu`。复杂面板的子菜单入口用 `EStatusMenuRow`，同级行共用一个 `@State` 持有的 `EStatusMenuSubmenus`，通过 `.eStatusMenuSubmenu(_:in:content:)` 绑定。需要焦点的窗口操作交给环境中的 `eStatusMenuPresentation.perform`。业务侧提供内容、状态标识和动作，避免复制菜单宿主或自行计时。
 
-以下规则适用于 `EButton` 已支持 `iconOnly` 的版本。先查项目锁定版本，旧版本按该版本公开 API 调用。标准图标使用 SF Symbols，传本地化标题和 `systemImage`。iOS 图标随动态字号缩放。
-执行操作统一用 `EButton`，默认显示文字，传 `systemImage` 显示图文，再传 `iconOnly: true` 仅显示图标，弹出操作菜单用 `EMenu`。macOS 文字和图文按钮使用系统按钮背景。内容区和弹窗标题栏的普通纯图标按钮和纯图标菜单默认透明，悬停反馈交给系统。iOS 普通操作默认透明。macOS 的 `EMenu` 与 `EPicker` 保留系统指示器，只有长选中值需要限制宽度时才传 `selectedLabel`。iOS 文字菜单与下拉式 `EPicker` 使用单向下箭头。选项逐项设置与绑定类型一致的 `tag`。iOS 自定义复合标签自行布局指示器，纯图标菜单无需添加箭头。macOS 其余悬停、按下和焦点反馈由系统处理，iOS 触控区域至少 44 × 44 pt。持续选中使用 `.eActionSelected(_:)`，业务层无需指定位置、底色或按压样式。
+以下规则适用于 `EButton` 已支持 `iconOnly` 的版本。先查项目锁定版本，旧版本按该版本公开 API 调用。从 3.0.0 起，macOS 和 iOS 的功能图标必须统一使用 `ELucide` 收录的 Lucide SVG。传本地化标题和 `systemImage`，值为已收录的 Lucide 小写短横线名称。禁止使用 SF Symbols、emoji 或其他功能图标库。品牌 Logo、应用原图、用户内容与系统自绘标记除外。iOS 图标随动态字号缩放。
+执行操作统一用 `EButton`，默认显示文字，传 `systemImage` 显示图文，再传 `iconOnly: true` 仅显示图标，弹出操作菜单用 `EMenu`。AppleAppKit 3.0.0 起，macOS 内容区文字和图文按钮由主题统一绘制，系统工具栏和浮动操作保留原生样式。内容区和弹窗标题栏的普通纯图标按钮和纯图标菜单默认透明，悬停反馈交给系统。iOS 普通操作默认透明。macOS 的 `EMenu` 与 `EPicker` 保留系统指示器，只有长选中值需要限制宽度时才传 `selectedLabel`。iOS 文字菜单与下拉式 `EPicker` 使用单向下箭头。选项逐项设置与绑定类型一致的 `tag`。iOS 自定义复合标签自行布局指示器，纯图标菜单无需添加箭头。macOS 其余悬停、按下和焦点反馈由系统处理，iOS 触控区域至少 44 × 44 pt。持续选中使用 `.eActionSelected(_:)`，业务层无需指定位置、底色或按压样式。
 
 绑定选值用 `EPicker`，承载自定义内容用 `EPopover`，复制用 `ECopyButton`，分享在 macOS 用 `EShareLink`，iOS 用 `EShareButton`。macOS 弹窗关闭用 `ESheetCloseButton`，帮助用 `EHelpButton`，系统工具栏用 `EToolbarIconItem`。组件名不带 Mac 或 IOS 前缀，平台由模块区分。
 
-macOS 纯图标操作由同一层设置按钮边长与符号边长。同一行使用相同 placement 和主题，SF Symbol 走 `EButton("刷新", systemImage: "arrow.clockwise", iconOnly: true) { }` 或在图标槽传 `EImage`，保留原始宽高比。标题栏的帮助、新增和关闭共用 toolbar 尺寸。先核对锁定版本是否实现这套固定尺寸规则。
+macOS 纯图标操作由同一层设置按钮边长与符号边长。同一行使用相同 placement 和主题，Lucide 图标走 `EButton("刷新", systemImage: "refresh-cw", iconOnly: true) { }` 或在图标槽传 `EImage`，保留原始宽高比。标题栏的帮助、新增和关闭共用 toolbar 尺寸。先核对锁定版本是否实现这套固定尺寸规则。
 
 从 0.21.0 起，按宿主选择材质：系统工具栏里的纯图标操作使用 `EToolbarIconItem`，由系统提供材质和点击区域；浮动操作区用 `EActionGroup` 配合 `.eControlPlacement(.floating)`；表单、列表和普通卡片沿用内容主题。每个独立 scene 注入一次主题。
 
@@ -56,7 +57,7 @@ macOS 和 iOS 同组同层级的按钮及菜单触发器共用主题、底色或
 
 ## 双端组件命名与平台分工
 
-支持三档字号的版本在各场景根使用 `.eControlTheme(.standard, textSize: .standard)`，当前源码的标准主题在普通浅色下使用冷白配色和蓝底白字，普通深色保留系统蓝。旧版本按对应标签核对。小、标准、大对应 `.small`、`.standard`、`.large`。iOS 相对系统动态字体调整并保留辅助字号，macOS 相对宿主正文调整。使用 Mac 业务偏好时由 `.eBusinessPreferences` 一次注入。旧版 Mac 的 `.extraLarge` 迁移到 `.large`，接入前核对锁定版本。按钮和输入框沿用系统样式，避免重复绘制常态底板。
+支持三档字号的版本在各场景根使用 `.eControlTheme(.standard, textSize: .standard)`，3.0.0 起两端默认使用浅灰背景和白色卡片，普通深色使用深灰背景和较亮的卡片，保留系统蓝。旧版本按对应标签核对。小、标准、大对应 `.small`、`.standard`、`.large`。iOS 相对系统动态字体调整并保留辅助字号，macOS 相对宿主正文调整。使用 Mac 业务偏好时由 `.eBusinessPreferences` 一次注入。旧版 Mac 的 `.extraLarge` 迁移到 `.large`，接入前核对锁定版本。按钮和输入框复用本端组件，无需叠加背景或固定高度。
 
 - 从 0.22.0 起，双端公开 UI 类型统一用大写 `E` 前缀，视图修饰器用小写 `e` 前缀。标准业务设置使用 `EBusinessStandardSettings` 和 `.eBusinessSettingsSheet`，外观管理使用 `EThemeManager`。已锁定 0.21.0 的项目继续按旧 tag 查证名称。
 - 从 0.22.0 起，双端原生 Sheet 内容可使用 `ESheet`。macOS `.eSheet` 继承宿主语言和主题，由系统管理焦点与输入隔离；iOS 在原生 `.sheet` 内容闭包中使用本端 `ESheet`。标准业务设置继续用 `.eBusinessSettingsSheet`。
@@ -73,7 +74,7 @@ macOS 和 iOS 同组同层级的按钮及菜单触发器共用主题、底色或
 
 - macOS 标准设置使用本端 UI 模块的 `EBusinessStandardSettings` 和 `.eBusinessSettingsSheet`。项目提供命令、权益、帮助与反馈数据；独有页和 Debug 扩展通过公开入口插入。付费弹框使用 `EPaywallConfiguration` 的真实商品和 `EPurchaseStore`（0.18.x 及更早为 `MacPaywallStore`）的实时快照。完整接入见 `foundations/apple/Docs/Mac-Business-Kit.md` 与 `foundations/apple/packages/macOS/eplayground/Hosts/MacBusiness/`。
 
-当前 macOS 系统符号用 `EImage(systemName:)`，iOS 用 `EIcon(systemName:)`。双端可使用带 `systemImage` 的动作、图文按钮和图标菜单。在 scene 根注入 `EControlTheme`，控件外观及菜单反馈沿用系统。Mac 的内容区尺寸档使用 `actionControlSize`；iOS 展示产品为 `EIOSPlayground`（0.16.0–0.18.x 名为 `DesignKitIOSPlayground`）。
+当前 macOS 独立图标用 `EImage(systemName:)`，iOS 用 `EIcon(systemName:)`。两端的 `systemName` 都传 Lucide 名称。双端可使用带 `systemImage` 的动作、图文按钮和图标菜单。在 scene 根注入 `EControlTheme`，控件外观及菜单反馈沿用系统。Mac 的内容区尺寸档使用 `actionControlSize`；iOS 展示产品为 `EIOSPlayground`（0.16.0–0.18.x 名为 `DesignKitIOSPlayground`）。
 
 项目内部仍为 App①、Features②、ProdBiz③、SharedKit④四层，产品 BusinessUI 属于②，平台业务适配属于③；AppleAppKit 的通用产品对应④。单端、双端的统一目录与生成入口见 `dwy-apple-architecture`，不因增加包而增加层级，也不在消费项目建立空 SharedKit 层锚点。
 
@@ -117,9 +118,9 @@ macOS 0.45.0 起用 `EBusinessAboutSettings` 自动显示宿主图标、名称�
 
 锁定版本已提供系统入口时，文案和图片用 `ETextContent`、`EImage`，布局、导航、列表和标签页使用对应 `E` 容器，工具栏和原生 sheet 的承载可通过 `.eToolbar`、`.eSheet` 接入；需要统一 sheet 内容时用 `ESheet`。macOS 有语义样式的文本继续使用 `EText`。
 
-### 产品结构（2.0.1）
+### 产品结构（3.0.0）
 
-应用链接 `EIosKit` 或 `EMacKit`，平台 Kit 再导出 `ESharedKit`。iOS 权限与同步按需另行链接。
+应用链接 `EIosKit` 或 `EMacKit`，平台 Kit 再导出 `ESharedKit` 和图标模块 `ELucide`。图标资源随平台 Kit 打包，不单独链接 SwiftPM 产品。iOS 权限与同步按需另行链接。
 
 只把无界面的逻辑下沉到 `ESharedKit`，禁止引入 SwiftUI、UIKit 或 AppKit。两端分别维护 Design、UI、布局、动效、交互与无障碍。同用途组件尽量对齐名称和通用参数，禁止跨平台依赖。Core 是底层，其他层可访问，Core 不反向依赖 UI 或业务。
 

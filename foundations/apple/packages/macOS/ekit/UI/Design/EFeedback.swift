@@ -87,8 +87,7 @@ private struct EProgressViewModifier: ViewModifier {
                 Button(role: .cancel, action: {
                     cancellation.request(onCancel)
                 }) {
-                    Image(systemName: "xmark.circle.fill")
-                        .symbolRenderingMode(.hierarchical)
+                    Image(lucide: "circle-x")
                         .foregroundStyle(theme.colors.secondaryText)
                         .frame(width: theme.iconSide, height: theme.iconSide)
                         .contentShape(Circle())
@@ -181,17 +180,23 @@ public struct EToast: View {
     public var body: some View {
         ZStack {
             if let message = center.message {
+                let shape = RoundedRectangle(cornerRadius: theme.cardRadius)
                 HStack(spacing: theme.spacing.controlGroup) {
-                    Image(systemName: message.systemImage)
+                    Image(lucide: message.systemImage)
+                        .foregroundStyle(message.tone.color(theme.colors))
                         .accessibilityHidden(true)
                     message.title.text(locale: locale)
+                        .foregroundStyle(theme.colors.text)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                .foregroundStyle(message.tone.color(theme.colors))
                 .font(theme.typography.body)
                 .padding(.horizontal, theme.spacing.group)
                 .padding(.vertical, theme.spacing.controlGroup)
-                .modifier(EFeedbackSurface())
+                .background {
+                    shape.fill(theme.colors.elevatedSurface)
+                        .shadow(color: .black.opacity(0.07), radius: 4, y: 1)
+                }
+                .overlay { shape.strokeBorder(theme.colors.border, lineWidth: theme.borderWidth) }
                 .modifier(EToastPresentation(center, message: message))
             }
         }
@@ -206,26 +211,9 @@ public extension View {
             EToast(center)
                 .frame(maxWidth: 360)
                 .padding(.horizontal)
-                .padding(.bottom, 44)
+                .padding(.bottom, 100)
         }
     }
 }
 
-private struct EFeedbackSurface: ViewModifier {
-    @Environment(\.eControlTheme) private var theme
-    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
-
-    func body(content: Content) -> some View {
-        let shape = RoundedRectangle(cornerRadius: theme.cardRadius)
-        if reduceTransparency {
-            content.background(theme.colors.elevatedSurface, in: shape)
-                .overlay { shape.strokeBorder(theme.colors.border, lineWidth: theme.borderWidth) }
-        } else {
-            content.background {
-                shape.fill(.regularMaterial)
-                    .shadow(color: .black.opacity(0.07), radius: 4, y: 1)
-            }
-        }
-    }
-}
 #endif

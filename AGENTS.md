@@ -13,6 +13,11 @@
 - 按改动在本机、模拟器或真机验证实际行为。分别报告编译、签名、安装和运行结果，真机 SDK 编译通过不代表真机验收通过。本地验证受阻时说明原因和未验证项。
 - GitHub 继续托管源码和 SwiftPM 语义化标签。npm、PyPI 发布及其他非 AppleAppKit 工作流沿用原流程。
 
+## Apple 功能图标
+
+- macOS、iOS 的基础控件、业务组合、Playground 和模板统一使用 ELucide 的 Lucide SVG。给 E 组件的 `systemImage`、`systemName` 等参数传已收录的 Lucide 小写短横线名称；自定义内容用 `Image(lucide:)`、`Label(_:lucide:)`。缺图先补共享资源，禁止直接使用 SF Symbols、emoji 或另引一套功能图标。
+- 品牌 Logo、应用原图、用户内容与系统控件自行绘制的标记保留原样。修改后运行 `python3 -B -m unittest discover -s foundations/apple/Tests -p "test_lucide_icons.py"`，再按平台完成验证。
+
 ## 源码与公开包分发
 
 GitHub 源码仓库公开；npm 与 PyPI 安装包公开发布，允许任何人安装使用。所有 registry 发布必须由 `.github/workflows/publish-*.yml` 使用 OIDC 完成，不使用长期发布 token。发布前验证实际仓库可访问；根工作区保留 `private: true`，可发布 npm 包使用公开 access，Python 包不得包含禁止上传的 Private classifier。`.github/workflows/private-release.yml` 保留跨包 CI 与可选 GitHub 快照，不作为唯一分发渠道。SwiftPM 继续通过同一 Git 仓库的语义化标签消费。不得在 URL、包配置或提交文件中写入私有凭据。

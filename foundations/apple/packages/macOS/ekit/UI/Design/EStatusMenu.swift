@@ -115,7 +115,7 @@ public struct EStatusMenuFooterItem: Identifiable {
     /// Pass the app's localized title and route to its settings. The menu closes before opening it.
     public static func settings(title: String, id: String = "statusMenu.settings", shortcut: KeyboardShortcut? = nil,
                                 shortcutLabel: String? = nil, action: @escaping () -> Void) -> Self {
-        Self(id: id, title: title, symbol: "gearshape", shortcut: shortcut, shortcutLabel: shortcutLabel, action: action)
+        Self(id: id, title: title, symbol: "settings", shortcut: shortcut, shortcutLabel: shortcutLabel, action: action)
     }
 
     /// Uses the application's normal termination path, including its delegate. Supply a custom action if needed.
@@ -199,7 +199,7 @@ public struct EStatusMenuRow: View {
     public var body: some View {
         Button(action: action) {
             HStack(spacing: theme.spacing.controlGroup) {
-                Image(systemName: systemImage)
+                Image(lucide: systemImage)
                     .foregroundStyle(theme.colors.secondaryText)
                     .frame(width: theme.iconGlyph + theme.spacing.inline)
                     .accessibilityHidden(true)
@@ -214,7 +214,7 @@ public struct EStatusMenuRow: View {
                     shortcutLabel.foregroundStyle(theme.colors.secondaryText).accessibilityHidden(true)
                 }
                 if showsSubmenu {
-                    Image(systemName: "chevron.forward")
+                    Image(lucide: "chevron-right")
                         .font(theme.typography.caption.weight(.semibold)).foregroundStyle(theme.colors.tertiaryText)
                         .accessibilityHidden(true)
                 }

@@ -36,7 +36,7 @@
 </tr>
 <tr>
 <td><code>EApplicationIcon</code></td>
-<td>从本机 Launch Services 或显式路径读取原色 Logo，缺失时使用指定 SF Symbol</td>
+<td>从本机 Launch Services 或显式路径读取原色 Logo，缺失时使用指定 Lucide 图标</td>
 </tr>
 <tr>
 <td><code>EProgressView</code></td>
@@ -97,7 +97,7 @@ struct SharedSettingsExample: View {
         ESettingsPage(maxContentWidth: 720) {
             EPageHeader(title: Text(&quot;Actions&quot;), subtitle: Text(&quot;Choose the actions you use.&quot;))
             EItemRow {
-                Label(&quot;Enabled&quot;, systemImage: &quot;checkmark.circle&quot;)
+                Label(&quot;Enabled&quot;, lucide: &quot;circle-check&quot;)
                 Spacer()
                 EToggle(&quot;Enabled&quot;, isOn: $enabled)
             }

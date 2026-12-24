@@ -39,7 +39,7 @@ final class MacFoundationComponentsTests: XCTestCase {
         var theme = EControlTheme.standard
         theme.iconSide = 30
         theme.iconGlyph = 15
-        for name in ["pencil", "trash", "info.circle", "plus", "xmark"] {
+        for name in ["pencil", "trash", "info", "plus", "x"] {
             let button = EButton("Action", systemImage: name, iconOnly: true) {}.eControlTheme(theme)
             XCTAssertEqual(NSHostingView(rootView: button).fittingSize, CGSize(width: 30, height: 30))
             XCTAssertEqual(NSHostingView(rootView: EMenu("Action", systemImage: name) { Button("Choose") {} }.eControlTheme(theme)).fittingSize,
@@ -56,11 +56,13 @@ final class MacFoundationComponentsTests: XCTestCase {
         }
     }
 
-    func testSymbolInkFitsTheSameSquareWithoutStretching() throws {
+    func testLucideInkPreservesViewBoxInsetsWithoutStretching() throws {
         let theme = EControlTheme.standard
+        // Lucide 的 24 点画布保留图形各自的留白，以下为含 2 点描边的最长边。
+        let inkSides: [String: CGFloat] = ["pencil": 22, "trash": 22, "info": 22, "plus": 16, "x": 14]
         for placement in [EControlPlacement.content, .toolbar] {
             let glyphSide = placement == .toolbar ? theme.toolbarGlyph : theme.iconGlyph
-            for name in ["pencil", "trash", "info.circle", "plus", "xmark"] {
+            for (name, inkSide) in inkSides {
                 let icon = EButton(Text("Action"), iconOnly: true, action: {}) {
                     EImage(systemName: name).foregroundStyle(.red)
                 }.eControlPlacement(placement).eControlTheme(theme)
@@ -90,7 +92,7 @@ final class MacFoundationComponentsTests: XCTestCase {
                     }
                 }
                 XCTAssertFalse(ink.isNull, name)
-                XCTAssertEqual(max(ink.width, ink.height) / scale, glyphSide, accuracy: 1, name)
+                XCTAssertEqual(max(ink.width, ink.height) / scale, glyphSide * inkSide / 24, accuracy: 1, name)
                 XCTAssertEqual(ink.midX / scale, host.bounds.midX, accuracy: 1, name)
                 XCTAssertEqual(ink.midY / scale, host.bounds.midY, accuracy: 1, name)
             }
@@ -101,11 +103,11 @@ final class MacFoundationComponentsTests: XCTestCase {
         // 同名重载不能让既有同步调用产生歧义，异步闭包也不需要显式标注。
         _ = EButton("Save") {}
         _ = EButton("Refresh") { await Task.yield() }
-        _ = EButton("Refresh", systemImage: "arrow.clockwise") { await Task.yield() }
+        _ = EButton("Refresh", systemImage: "refresh-cw") { await Task.yield() }
         _ = EButton(emphasis: .primary, action: { await Task.yield() }) { Text("Sync") }
-        _ = EButton("Refresh", systemImage: "arrow.clockwise", iconOnly: true) {}
-        _ = EButton("Refresh", systemImage: "arrow.clockwise", iconOnly: true) { await Task.yield() }
-        _ = EButton(Text("Refresh"), iconOnly: true, action: { await Task.yield() }) { Image(systemName: "arrow.clockwise") }
+        _ = EButton("Refresh", systemImage: "refresh-cw", iconOnly: true) {}
+        _ = EButton("Refresh", systemImage: "refresh-cw", iconOnly: true) { await Task.yield() }
+        _ = EButton(Text("Refresh"), iconOnly: true, action: { await Task.yield() }) { Image(lucide: "refresh-cw") }
     }
 
     func testShareAndCopyActionsBuildFromPublicAPI() {
@@ -123,13 +125,13 @@ final class MacFoundationComponentsTests: XCTestCase {
         toast.show("Done")
         let first = toast.message?.id
         XCTAssertEqual(toast.message?.tone, .neutral)
-        XCTAssertEqual(toast.message?.systemImage, "info.circle")
+        XCTAssertEqual(toast.message?.systemImage, "info")
         toast.show("Done", tone: .warning, systemImage: "trash")
         XCTAssertNotEqual(first, toast.message?.id)
         XCTAssertEqual(toast.message?.tone, .warning)
         XCTAssertEqual(toast.message?.systemImage, "trash")
         XCTAssertEqual(EStatusTone.allCases.map(\.symbolName),
-                       ["info.circle", "checkmark.circle", "exclamationmark.triangle", "exclamationmark.circle"])
+                       ["info", "circle-check", "triangle-alert", "circle-alert"])
         toast.show("Deleted", tone: .error, systemImage: "trash")
         XCTAssertEqual(toast.message?.systemImage, "trash")
         XCTAssertEqual(toast.message?.tone.color(.init()), ESemanticColors().danger)
@@ -163,7 +165,7 @@ final class MacFoundationComponentsTests: XCTestCase {
         XCTAssertEqual(verbatim.announcement(locale: Locale(identifier: "zh-Hans")), "Saved")
         XCTAssertEqual(verbatim.title, .verbatim("Saved"))
         XCTAssertEqual(verbatim.tone, .warning)
-        XCTAssertEqual(verbatim.systemImage, "exclamationmark.triangle")
+        XCTAssertEqual(verbatim.systemImage, "triangle-alert")
     }
 
     func testToastAnnouncementPreservesBundleInterpolationAndInjectedLocale() throws {
@@ -191,8 +193,8 @@ final class MacFoundationComponentsTests: XCTestCase {
         let base = EControlTheme(accent: .purple)
         let compact = base.applyingDensity(.compact)
         let comfortable = base.applyingDensity(.comfortable)
-        XCTAssertEqual(compact.fieldHeight, 24)
-        XCTAssertEqual(comfortable.fieldHeight, 32)
+        XCTAssertEqual(compact.fieldHeight, 26)
+        XCTAssertEqual(comfortable.fieldHeight, 34)
         XCTAssertEqual(compact.applyingDensity(.standard).spacing.group, base.spacing.group)
         XCTAssertLessThan(compact.spacing.section, comfortable.spacing.section)
         XCTAssertEqual(compact.accent, .purple)
@@ -215,10 +217,12 @@ final class MacFoundationComponentsTests: XCTestCase {
         XCTAssertEqual(theme.iconSide, 28)
         XCTAssertEqual(theme.chromeIconSide, 26)
         XCTAssertEqual(theme.toolbarGlyph, 13)
-        XCTAssertEqual(theme.fieldHeight, 28)
+        XCTAssertEqual(theme.fieldHeight, 30)
         XCTAssertEqual(theme.searchHeight, 36)
-        XCTAssertEqual(theme.fieldRadius, 8)
-        XCTAssertEqual(theme.cardRadius, 8)
+        XCTAssertEqual(theme.fieldRadius, 9)
+        XCTAssertEqual(theme.cardRadius, 12)
+        XCTAssertEqual(theme.iconGlyph, 16)
+        XCTAssertEqual(theme.spacing.cardInset, 14)
         XCTAssertEqual(theme.typography.nativeBodySize, NSFont.preferredFont(forTextStyle: .body).pointSize)
         XCTAssertEqual(theme.typography.body, .body)
         XCTAssertEqual(theme.typography.secondary, .subheadline)
@@ -234,8 +238,8 @@ final class MacFoundationComponentsTests: XCTestCase {
             var systemAccent = Color.clear
             NSAppearance(named: name)!.performAsCurrentDrawingAppearance {
                 if name == .aqua {
-                    XCTAssertEqual(rgb(colors.background), 0xFFFFFF)
-                    XCTAssertEqual(rgb(colors.canvas), 0xFFFFFF)
+                    XCTAssertEqual(rgb(colors.background), 0xF5F5F7)
+                    XCTAssertEqual(rgb(colors.canvas), 0xF5F5F7)
                     XCTAssertEqual(rgb(colors.surface), 0xFFFFFF)
                     XCTAssertEqual(rgb(colors.elevatedSurface), 0xFFFFFF)
                     XCTAssertEqual(rgb(colors.sidebarSurface), 0xF0F4F8)
@@ -250,10 +254,10 @@ final class MacFoundationComponentsTests: XCTestCase {
                     XCTAssertEqual(rgb(colors.onAccent), 0xFFFFFF)
                     return
                 }
-                XCTAssertEqual(rgb(colors.background), rgb(Color(nsColor: .windowBackgroundColor)))
-                XCTAssertEqual(rgb(colors.surface), rgb(Color(nsColor: .textBackgroundColor)))
+                XCTAssertEqual(rgb(colors.background), increasedContrast ? rgb(Color(nsColor: .windowBackgroundColor)) : 0x1E1E20)
+                XCTAssertEqual(rgb(colors.surface), increasedContrast ? rgb(Color(nsColor: .textBackgroundColor)) : 0x2C2C2E)
                 XCTAssertEqual(rgb(colors.elevatedSurface), rgb(Color(nsColor: .controlBackgroundColor)))
-                XCTAssertEqual(rgb(colors.canvas), rgb(Color(nsColor: .windowBackgroundColor)))
+                XCTAssertEqual(rgb(colors.canvas), increasedContrast ? rgb(Color(nsColor: .windowBackgroundColor)) : 0x1E1E20)
                 XCTAssertEqual(rgb(colors.text), rgb(Color(nsColor: .labelColor)))
                 if !increasedContrast {
                     XCTAssertEqual(rgb(colors.separator), rgb(Color(nsColor: .separatorColor)))
@@ -268,7 +272,9 @@ final class MacFoundationComponentsTests: XCTestCase {
             XCTAssertEqual(rgb(colors.warning), increasedContrast
                            ? (isDark ? 0xFFE082 : 0x654000)
                            : (isDark ? 0xFBBF24 : 0x946000))
-            XCTAssertNotEqual(rgb(colors.warning), rgb(colors.danger))
+            XCTAssertEqual(rgb(colors.danger), increasedContrast
+                           ? (isDark ? 0xFDA4AF : 0x991B1B)
+                           : (isDark ? 0xFF6C78 : 0xC3313E))
             XCTAssertGreaterThanOrEqual(contrast(colors.accent, colors.onAccent), minimum)
             for foreground in [colors.text, colors.secondaryText, colors.tertiaryText, colors.success, colors.warning, colors.danger] {
                 for background in [colors.background, colors.surface, colors.elevatedSurface, colors.canvas] {

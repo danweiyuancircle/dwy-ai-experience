@@ -27,7 +27,7 @@ public struct EThemePickerView: View {
             .pickerStyle(.menu)
             .accessibilityLabel(loc("settings_theme"))
         } label: {
-            Label(loc("settings_theme"), systemImage: "circle.lefthalf.filled")
+            Label(loc("settings_theme"), lucide: "contrast")
         }
     }
 }

@@ -3,13 +3,13 @@
 ID: designkit.mac.popover
 Module: EMacKit
 Platform: macOS 26.0+
-Playground Package: 0.11.0
+Playground Package: 3.0.0
 
 ## 用途
 在触发控件旁显示原生浮层，用于简短选择或与当前操作相关的内容。
 
 ## 能力
-- 图标入口 — 传入本地化名称和 SF Symbol，使用主题规定的图标按钮。
+- 图标入口 — 传入本地化名称和 Lucide SVG，使用主题规定的图标按钮。
 - 自定义入口 — 把提供的 `show` 回调接到按钮。页面也要控制开关时传入 `isPresented` 绑定。
 - 关闭方式 — 选中后调用内容收到的 `dismiss` 回调。点击浮层外部由系统处理。
 

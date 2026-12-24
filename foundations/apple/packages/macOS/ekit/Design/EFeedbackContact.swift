@@ -38,7 +38,7 @@ public struct EFeedbackContact: Identifiable {
     /// 仅打开含应用名称及版本的邮件草稿，不发送邮件或附带日志。
     public static func email(_ address: String, id: String = "feedback.email") -> Self {
         Self(id: id, title: feedbackText("Email"), detail: Text(verbatim: address), action: .email(address),
-             image: Image(systemName: "envelope")).tinted(.blue)
+             image: Image(lucide: "mail")).tinted(.blue)
     }
 
     /// 打开 Discord 邀请链接。
@@ -63,17 +63,17 @@ public struct EFeedbackContact: Identifiable {
     /// 复制微信号。
     public static func wechat(_ account: String, id: String = "feedback.wechat") -> Self {
         Self(id: id, title: feedbackText("WeChat"), detail: Text(verbatim: account), action: .copy(account),
-             image: Image(systemName: "bubble.left.and.bubble.right")).tinted(.green)
+             image: Image(lucide: "messages-square")).tinted(.green)
     }
 
     /// 打开 Telegram 网页链接。
     public static func telegram(_ url: URL, id: String = "feedback.telegram") -> Self {
-        Self(id: id, title: Text(verbatim: "Telegram"), action: .open(url), image: Image(systemName: "paperplane")).tinted(.blue)
+        Self(id: id, title: Text(verbatim: "Telegram"), action: .open(url), image: Image(lucide: "send")).tinted(.blue)
     }
 
     /// 打开应用提供的 GitHub 反馈页面。
     public static func github(_ url: URL, id: String = "feedback.github") -> Self {
-        Self(id: id, title: Text(verbatim: "GitHub"), action: .open(url), image: Image(systemName: "chevron.left.forwardslash.chevron.right")).tinted(.black)
+        Self(id: id, title: Text(verbatim: "GitHub"), action: .open(url), image: Image(lucide: "code")).tinted(.black)
     }
 
     private func tinted(_ color: Color) -> Self {

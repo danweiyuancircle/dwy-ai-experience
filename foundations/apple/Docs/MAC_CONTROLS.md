@@ -49,7 +49,7 @@ struct ControlsExample: View {
             EToggle("启用", isOn: $enabled)
             EActionGroup {
                 EButton("保存", emphasis: .primary) { print(name) }
-                EButton("刷新", systemImage: "arrow.clockwise", iconOnly: true) {}
+                EButton("刷新", systemImage: "refresh-cw", iconOnly: true) {}
                 EMenu("更多") {
                     Button("重置") { name = "" }
                 }
@@ -78,9 +78,9 @@ python3 -B -m unittest foundations/apple/Tests/test_kit_boundaries.py
 
 ## 轻提示 EToast
 
-每个页面或窗口用 `@State private var toast = EToastCenter()` 持有状态，在根视图挂载一次 `.eToast(toast)`。调用 `toast.show("已复制")` 或 `toast.show("已删除", systemImage: "trash")`，动态原文用 `toast.show(verbatim: text)`。支持 `.neutral`（默认）、`.success`、`.warning`、`.error`。图标可替换为 SF Symbol，颜色跟随状态。新消息替换旧消息，重新计时两秒。VoiceOver 下保留提示。持续信息和操作由页面提供。
+每个页面或窗口用 `@State private var toast = EToastCenter()` 持有状态，在根视图挂载一次 `.eToast(toast)`。调用 `toast.show("已复制")` 或 `toast.show("已删除", systemImage: "trash")`，动态原文用 `toast.show(verbatim: text)`。支持 `.neutral`（默认）、`.success`、`.warning`、`.error`。图标可替换为 Lucide SVG，仅图标跟随状态色，文字使用主题正文色。提示使用主题浮层背景和边框，底边距宿主底部 100 pt。新消息替换旧消息，重新计时两秒。VoiceOver 下保留提示。持续信息和操作由页面提供。
 
-窗口提示使用标准磨砂圆角矩形和轻阴影，降低透明度时使用实色。提示底部居中，距内容底边 44 pt，宽度最多 360 pt。悬停或聚焦时暂停计时，键盘聚焦后可用 Esc、Return 或空格清除。
+窗口提示水平居中，使用圆角和轻阴影，宽度最多 360 pt。悬停或聚焦时暂停计时，键盘聚焦后可用 Esc、Return 或空格清除。
 
 破坏性变更：旧消息绑定改为上述调用，移除独立通知组件。状态色枚举 `EStatusTone.failure` 统一改为 `.error`。
 

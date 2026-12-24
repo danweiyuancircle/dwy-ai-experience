@@ -3,7 +3,7 @@
 ID: designkit.mac.button
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 0.11.0
+Package: 3.0.0
 
 ## Purpose
 Trigger an explicit action with native primary, secondary, plain, destructive, busy and disabled semantics.
@@ -15,7 +15,7 @@ Trigger an explicit action with native primary, secondary, plain, destructive, b
 - Role — ButtonRole.destructive switches the tint to the danger color.
 - Busy — shows a small spinner and disables this button. For a systemImage button, the spinner replaces the icon and keeps the button size stable.
 - Async action — pass an async closure and the button spins, ignores repeated clicks and recovers when the action returns.
-- Custom label — a ViewBuilder label accepts SF Symbols or images; icon-only labels need an accessibility name.
+- Custom label — a ViewBuilder label accepts Lucide SVGs or images; icon-only labels need an accessibility name.
 
 ## Parameters, state and constraints
 Async actions handle their own failure feedback; use isBusy when several entries share one state. Busy blocks only this button; the fixture increments a local count.

@@ -59,7 +59,7 @@ public struct EHelpCenter: View {
                         ForEach(topics) { topic in
                             if let url = topic.documentURL, SupportLink.canOpenDocument(url) {
                                 ELink(destination: url) {
-                                    ELabel { topic.title } icon: { EImage(systemName: "doc.text") }
+                                    ELabel { topic.title } icon: { EImage(systemName: "file-text") }
                                 }
                                 if let summary = topic.summary {
                                     summary.font(theme.typography.secondary).foregroundStyle(theme.colors.secondaryText)

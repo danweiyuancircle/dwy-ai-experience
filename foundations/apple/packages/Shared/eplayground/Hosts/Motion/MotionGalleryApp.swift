@@ -29,8 +29,10 @@ private struct MotionExample: View {
                     .font(.caption).foregroundStyle(.secondary)
                 Text("Change Reduce Motion in system Accessibility settings to compare the same interactions.")
                     .font(.caption).foregroundStyle(.secondary)
-                Button("Reorder rows", systemImage: "arrow.up.arrow.down") {
+                Button {
                     items.reverse()
+                } label: {
+                    Label("Reorder rows", lucide: "arrow-up-down")
                 }
                 VStack(spacing: 8) {
                     ForEach(items, id: \.self) { item in
@@ -40,10 +42,12 @@ private struct MotionExample: View {
                     }
                 }
                 .eMotion(.reorder, value: items)
-                Button("Toggle feedback", systemImage: "checkmark.circle") { showMessage.toggle() }
+                Button { showMessage.toggle() } label: {
+                    Label("Toggle feedback", lucide: "circle-check")
+                }
                 VStack(alignment: .leading) {
                     if showMessage {
-                        Label("Example completed", systemImage: "checkmark.circle")
+                        Label("Example completed", lucide: "circle-check")
                             .padding(12).background(.quaternary, in: RoundedRectangle(cornerRadius: 8))
                             .eTransition(.softMove)
                     }

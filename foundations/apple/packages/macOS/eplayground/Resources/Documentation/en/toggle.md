@@ -3,7 +3,7 @@
 ID: designkit.mac.toggle
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 0.11.0
+Package: 3.0.0
 
 ## Purpose
 Express an immediate Boolean preference using a native switch.

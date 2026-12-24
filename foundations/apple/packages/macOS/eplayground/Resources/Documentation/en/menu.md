@@ -3,7 +3,7 @@
 ID: designkit.mac.menu
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 0.11.0
+Package: 3.0.0
 
 ## Purpose
 Present actions, grouped items and native toggle semantics.
@@ -18,7 +18,7 @@ Present actions, grouped items and native toggle semantics.
 ## Parameters, state and constraints
 Opening or cancelling a menu must not execute actions. Do not nest a Button inside the trigger label or use this as a replacement for Picker.
 
-Icons are optional and owned by the caller: use a native Button with a Label and SF Symbol for an icon, or Text for a text-only item. EMenu applies titleAndIcon to the native Menu as its default label strategy so supplied Label icons, including grouped and submenu items, remain visible on macOS 27; it does not invent icons for Text. Trigger labels follow the caller's Label or Text and can use a more local labelStyle override, such as iconOnly. Trigger and item labels remain independent: a text trigger can open icon items, and an icon-and-text trigger can open text items. Native selection marks, Toggle state, submenu arrows, disabled items and destructive roles stay with the system.
+Icons are optional and owned by the caller: use a native Button with a Label and Lucide SVG for an icon, or Text for a text-only item. EMenu applies titleAndIcon to the native Menu as its default label strategy so supplied Label icons, including grouped and submenu items, remain visible on macOS 27; it does not invent icons for Text. Trigger labels follow the caller's Label or Text and can use a more local labelStyle override, such as iconOnly. Trigger and item labels remain independent: a text trigger can open icon items, and an icon-and-text trigger can open text items. Native selection marks, Toggle state, submenu arrows, disabled items and destructive roles stay with the system.
 
 In the content area, the systemImage initializer gives ordinary and split icon menus a neutral native appearance and equal trigger widths at the same control size. The preview puts both beside each other. Its other menus show a text trigger, icon items, grouped content, Toggle, a submenu, disabled and destructive actions. Actions update the visible local count or Boolean Binding.
 

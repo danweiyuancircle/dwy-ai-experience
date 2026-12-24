@@ -26,7 +26,7 @@ struct MacControlsGallery: App {
             }
             .toolbar {
                 Button { showsSettings = true } label: {
-                    Label { Text("Settings", bundle: .module) } icon: { Image(systemName: "gearshape") }
+                    Label { Text("Settings", bundle: .module) } icon: { Image(lucide: "settings") }
                 }
             }
             .eBusinessSettingsSheet(isPresented: $showsSettings) {
@@ -53,7 +53,7 @@ struct MacControlsGallery: App {
             EGalleryStatusMenu(preferences: preferences, openGallery: presentGallery)
                 .eBusinessPreferences(preferences)
         } label: {
-            Label("EMacKit Playground", systemImage: "square.grid.2x2")
+            Label("EMacKit Playground", lucide: "layout-grid")
         }
     }
 
@@ -80,7 +80,7 @@ private struct EGalleryStatusMenu: View {
                 .font(theme.typography.sectionTitle).padding(theme.spacing.group)
         } content: {
             VStack(spacing: theme.spacing.inline) {
-                EStatusMenuRow(title: Text("Open Playground", bundle: .module), systemImage: "macwindow") {
+                EStatusMenuRow(title: Text("Open Playground", bundle: .module), systemImage: "app-window") {
                     presentation.perform { openGallery(false) }
                 }
                 EPicker(Text("Appearance", bundle: .module), selection: Binding(
@@ -88,7 +88,7 @@ private struct EGalleryStatusMenu: View {
                 )) {
                     ForEach(ThemeMode.allCases) { mode in
                         Label { Text(label(for: mode), bundle: .module) } icon: {
-                            Image(systemName: mode.symbolName)
+                            Image(lucide: mode.symbolName)
                         }.tag(mode)
                     }
                 }

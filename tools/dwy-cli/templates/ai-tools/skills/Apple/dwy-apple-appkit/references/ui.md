@@ -2,7 +2,19 @@
 
 涉及内购或订阅，先提醒用户在 App Store Connect 创建对应商品并核对 ID。所有环境只用后台商品，缺失时报告缺项并停用对应购买，禁止模拟商品、写死价格或调试解锁。
 
-先读消费项目的 `Package.resolved`，核对实际 checkout 的 revision。按主指南区分 0.45.0、1.0.0 和 2.0.0，以下能力以所选标签的公开声明为准。发现版本不符时先说明差异，不擅自升级应用。
+先读消费项目的 `Package.resolved`，核对实际 checkout 的 revision。按主指南区分 0.45.0、1.0.0、2.0.x 和 3.0.0，以下能力以所选标签的公开声明为准。发现版本不符时先说明差异，不擅自升级应用。
+
+## 功能图标（3.0.0 起）
+
+3.0.0 起 macOS 与 iOS 统一使用 `ELucide` 收录的 Lucide SVG。E 组件保留 `systemImage`、`systemName` 等参数名，值改为 Lucide 名称，例如 `EButton("刷新", systemImage: "refresh-cw", iconOnly: true) {}`。自定义内容使用 `Image(lucide: "plus")` 或 `Label("添加", lucide: "plus")`。仅显示图标时仍保留本地化辅助功能名称。
+
+迁移时同步检查常量、枚举、条件分支和动态配置中的旧名称。按语义选择已收录的图标，不能机械替换标点。同步核对 `fallbackSymbol` 和所有复用同一字符串的调用方，例如将 `checkmark` 改为 `check`、`arrow.clockwise` 改为 `refresh-cw`。禁止把 Lucide 名称交给系统符号构造器。品牌 Logo、应用原图、用户内容与系统控件自行绘制的标记保留原样。
+
+在锁定的标签中核对 `foundations/apple/packages/Icons/Lucide.xcassets`。双端原生图片分别使用 `NSImage.lucide(_:)` 和 `UIImage.lucide(_:)`。动态名称缺失会记录错误并显示问号，macOS 允许缺图的入口用 `NSImage.lucideIfAvailable(_:)`。缺图时在基础库安装 EUI 依赖后运行 `node foundations/apple/scripts/import-lucide.mjs icon-name`，传入实际名称。运行 `python3 -B -m unittest discover -s foundations/apple/Tests -p "test_lucide_icons.py"` 检查库内调用和资源，应用仍须验证动态名称与实际打包结果。
+
+## macOS 工作区标签栏（3.0.0 起）
+
+使用 `ETabBar(items:selection:canClose:onAdd:title:)`，标签遵循 `Identifiable`，ID 稳定且唯一，选择绑定为可选 ID。首项不可关闭时固定在滚动区外。省略 `onAdd` 隐藏加号，返回 nil 取消，返回已有 ID 只切换。关闭当前项时先选右侧，若无则选末项，清空后选择为 nil。需要异步确认时用 `canClose` 禁止直接关闭，确认后由宿主更新绑定。页面生命周期由宿主管理。示例见 `foundations/apple/packages/macOS/eplayground/Fixtures/TabBarExample.swift`。
 
 <a id="macos-progress"></a>
 ## macOS 等待与进度选型（当前源码）
@@ -32,7 +44,7 @@
 ## macOS 环境主题（当前源码）
 
 - 在 App 创建一份基础主题，给主窗口、菜单栏和独立窗口复用。启用用户偏好时使用 `.eBusinessPreferences(preferences, theme: baseTheme)`，否则使用 `.eControlTheme(baseTheme)`。各组件读取环境主题，避免在子页面重新注入标准值。
-- 当前标准主题普通浅色使用冷白配色，macOS 为白色主区和浅冷灰侧栏，iOS 为浅冷灰分组底和白色卡片。两端不透明强调底均使用 #076BE3 配白字，普通深色保留系统蓝。跟随用户强调色可设 `baseTheme.accent = Color(nsColor: .controlAccentColor)`。不透明强调色自动推导黑白前景，状态语义单独使用 success、warning、danger。系统焦点环、菜单、搜索按钮和选中材质留给 macOS。
+- 3.0.0 的标准主题浅色背景与卡片为 #F5F5F7 / #FFFFFF，深色为 #1E1E20 / #2C2C2E。危险色分别为 #C3313E 和 #FF6C78。使用主题语义色，增强对比度按本端主题解析。两端不透明强调底均使用 #076BE3 配白字，普通深色保留系统蓝。跟随用户强调色可设 `baseTheme.accent = Color(nsColor: .controlAccentColor)`。不透明强调色自动推导黑白前景，状态语义单独使用 success、warning、danger。系统焦点环、菜单、搜索按钮和选中材质留给 macOS。
 - 侧栏和工具栏用 `.searchable`，内容区用 `ESearchField`，可编辑候选用 `EComboBox`。常规单选用 `EPicker`，长语言名需限制收起宽度时才传 selectedLabel 和 maxLabelWidth。普通子菜单嵌套 `EMenu`，含预览和滑块的面板才使用 `EStatusMenuSubmenus`。
 
 - 系统控件的薄封装沿用系统原名，只加 `E` 前缀，如 `Button` 对应 `EButton`、`Picker` 对应 `EPicker`。组合组件按用途命名。布局、状态和修饰符直接使用 SwiftUI API，不为命名新增包装。
@@ -59,7 +71,7 @@
 macOS 在基础库根运行 `swift run MacControlsGallery --page toast`，可将页面名改为 `loading`。iOS 按 `foundations/apple/packages/iOS/eplayground/Hosts/IOSControls/project.yml` 生成工程，选 `IOSPlayground` scheme 和目标模拟器，启动后按组件名搜索。区分组件预览与业务应用，不覆盖业务安装；单独报告构建、启动和实际交互结果。
 
 1. 在同版本 Playground 按组件名或用途搜索，查看状态、用法约束和 Swift 示例。跨组件组合看应用场景，涉及权限、登录、同步时再查集成指南和所需宿主配置。
-2. 0.45.0 查 `foundations/apple/Sources/iOS/eios-playground/Fixtures/` 与 `foundations/apple/Sources/macOS/emac-playground/Fixtures/`。1.0.0 查 `foundations/apple/Sources/iOS/eplayground/Fixtures/` 与 `foundations/apple/Sources/macOS/eplayground/Fixtures/`。2.0.0 查 `foundations/apple/packages/iOS/eplayground/Fixtures/` 与 `foundations/apple/packages/macOS/eplayground/Fixtures/`。搜索 EToast 示例查看自定义图标，macOS 搜索 EProgressView、iOS 搜索 ELoading 查看加载范围。再核对对应 UI 模块的公开声明。示例中的定时器、演示数据和预览选项不进入产品。
+2. 0.45.0 查 `foundations/apple/Sources/iOS/eios-playground/Fixtures/` 与 `foundations/apple/Sources/macOS/emac-playground/Fixtures/`。1.0.0 查 `foundations/apple/Sources/iOS/eplayground/Fixtures/` 与 `foundations/apple/Sources/macOS/eplayground/Fixtures/`。2.0.0 起查 `foundations/apple/packages/iOS/eplayground/Fixtures/` 与 `foundations/apple/packages/macOS/eplayground/Fixtures/`。3.0.0 起，macOS 在「组件概览」检查实际控件和标签增删，iOS 在「主题与设计令牌」检查阅读清单卡片和颜色。搜索 EToast 示例查看自定义图标，macOS 搜索 EProgressView、iOS 搜索 ELoading 查看加载范围。再核对对应 UI 模块的公开声明。示例中的定时器、演示数据和预览选项不进入产品。
 3. 应用只引入对应平台 Kit，Playground 仅供开发。按 `foundations/apple/Docs/COMPONENT_SPECIFICATIONS.md` 和 `foundations/apple/Docs/DESIGN_TOKENS.md` 核对主题、字号、命中区域与交互状态。
 
 ## 先按任务选入口
@@ -82,7 +94,7 @@ macOS 在基础库根运行 `swift run MacControlsGallery --page toast`，可将
 | 必须确认或关闭 | SwiftUI 用 `.eAlert`，错误传 error 绑定。仅 AppKit 模态返回码用 `EAlert`。 |
 | macOS 设置、帮助、菜单栏 | `EBusinessStandardSettings` 配合 `.eBusinessSettingsSheet`。2.0.0 起，独立设置窗口用 `EBusinessSettingsPanel(standard:)` 并省略 `onClose`，沿用系统关闭按钮。简短说明用 `EHelpButton`。菜单栏用 `EMenuBarExtra` 和 `EStatusMenuLayout`，操作和状态由应用提供。 |
 
-短反馈示例：`toast.show("已保存", tone: .success)`、`toast.show("已删除", systemImage: "trash")`。已解析原文用 `toast.show(verbatim: text)`。默认 `.neutral`，另有 `.success`、`.warning`、`.error`。自定义 SF Symbol 仅替换图标。新消息替换上一条并重新计时两秒，VoiceOver 下保留，macOS 悬停和聚焦也暂停。页面不再另设计时器。
+短反馈示例：`toast.show("已保存", tone: .success)`、`toast.show("已删除", systemImage: "trash")`。已解析原文用 `toast.show(verbatim: text)`。默认 `.neutral`，另有 `.success`、`.warning`、`.error`。自定义 Lucide 图标 仅替换图标。新消息替换上一条并重新计时两秒，VoiceOver 下保留，macOS 悬停和聚焦也暂停。页面不再另设计时器。
 
 交互动效按反馈、悬停、选择、排序或页面切换选择 `EMotionPreset`，随状态变化使用 `.eMotion`。插入与移除用 `.eTransition`。避免整行闪色和夸张回弹。
 
@@ -115,7 +127,7 @@ Debug 设置侧栏独立展示开发者选项，右侧用 `EBusinessDeveloperSet
 ### iOS
 
 - 0.32.0 起，单行 `EToast` 使用胶囊，换行时改为圆角矩形。降低透明度或不支持玻璃时用实色背景。动效优先复用 `.eMotion` 和 `.eTransition`，验证减少动态效果和辅助字号。
-- 当前 EIosKit 标准主题在普通浅色下使用浅冷灰分组底、白色卡片和蓝底白字，普通深色保留系统蓝。iOS 26 起显式主次按钮和短暂反馈自动使用玻璃，密集内容可显式选 `.content`，系统栏内选 `.navigation`。保持正文和内容卡清晰。
+- 3.0.0 的 `EIosKit` 默认图标为 20 pt 并随动态字号缩放，触控区域至少 44 × 44 pt，输入框和卡片圆角分别为 12、16 pt。iOS 26 起显式主次按钮和短暂反馈自动使用玻璃，密集内容可显式选 `.content`，系统栏内选 `.navigation`。保持正文和内容卡清晰。
 - 0.32.0 起，行内使用 `ELoading()`，局部与整页使用 `.eLoading`，挂载范围决定哪些内容暂不可用。只需单个按钮等待时直接使用异步动作。
 - 通用组件的版本分支、原生玻璃、减少透明度和动态字体适配集中在 `EIosKit`；项目表达操作层级和 `eControlPlacement`，不在页面复制 `.glassEffect` / `.glass` 样式分支。内容卡不默认玻璃化，系统导航不重复叠材质。项目专属绘制确需新适配能力时先核对库接口，不用任意 View 包装器绕过边界。
 - 遥控器方向盘、镜像控制等业务专用图形可在业务基础组件内自行适配，须记录具体文件、基础库缺口与验证边界；自行实现部分的系统适配、交互和可访问性由项目负责。既有项目按授权范围收敛散落的业务 UI。
@@ -124,16 +136,16 @@ Debug 设置侧栏独立展示开发者选项，右侧用 `EBusinessDeveloperSet
 
 ### macOS
 
-- 在提供 `EStatusTone.color(_:)` 的版本，状态文字和图标从当前主题取色。普通灰、成功绿、警告琥珀色、危险红共用全局定义。替换 SF Symbol 时仍需明确指定状态。设置行按组放入 `EBusinessSettingsGroup`，不逐行绘制圆角。
+- 在提供 `EStatusTone.color(_:)` 的版本，状态文字和图标从当前主题取色。普通灰、成功绿、警告琥珀色、危险红共用全局定义。替换 Lucide 图标时仍需明确指定状态。设置行按组放入 `EBusinessSettingsGroup`，不逐行绘制圆角。
 - 标准设置从主窗口呈现附属模态框，沿用组件的系统材质侧栏。菜单栏、齿轮与 ⌘, 共用一个入口。字段简短说明使用锚定按钮的 `EHelpButton`。
 - 悬停与选中采用局部反馈，避免整行闪动和夸张回弹。优先复用 `.eMotion` 和 `.eTransition`，验证键盘焦点与减少动态效果。
 - 当前源码的设置组统一用 `ESettingsRow`，按 value、isOn、action 或 control 选择内容。无图标时省略 `systemImage`，不要用空图标占位。标准主题已使用标准密度，仅在确需调整布局时调用 `applyingDensity`，不把字号偏好映射成密度。
 - 菜单栏按 `EMenuBarExtra` 和 `EStatusMenuLayout` 组合。普通子菜单嵌套 `EMenu`，仅为包含滑块或自定义预览的面板使用 `EStatusMenuSubmenus`。后者默认移入立即打开、移出延迟 280 ms 关闭。验证从设备行移入子菜单、键盘操作、关闭菜单后激活窗口。业务状态可叠加在菜单行上，保留辅助功能说明。
 - 0.17.0 起，通用设置优先使用 `EBusinessStandardSettings` 与 `.eBusinessSettingsSheet`，购买使用 `.ePaywall` 或同一 `EPaywallView` 嵌入宿主。页面读取 `EControlTheme` 的语义色与字号。项目只装配业务数据和动作，使用自定义分类和开发者扩展入口加入产品专属设置。
-- 执行操作统一用 `EButton`，默认显示文字，传 `systemImage` 显示图文，再传 `iconOnly: true` 仅显示图标，弹出操作菜单用 `EMenu`。macOS 文字和图文按钮使用系统按钮背景。内容区和弹窗标题栏的普通纯图标按钮和纯图标菜单默认透明，悬停反馈交给系统。iOS 普通操作默认透明。macOS 的 `EMenu` 与 `EPicker` 保留系统指示器，只有长选中值需要限制宽度时才传 `selectedLabel`。iOS 文字菜单与下拉式 `EPicker` 使用单向下箭头。选项逐项设置与绑定类型一致的 `tag`。iOS 自定义复合标签自行布局指示器，纯图标菜单无需添加箭头。macOS 其余悬停、按下和焦点反馈由系统处理，iOS 触控区域至少 44 × 44 pt。持续选中使用 `.eActionSelected(_:)`，业务层无需指定位置、底色或按压样式。
+- 执行操作统一用 `EButton`，默认显示文字，传 `systemImage` 显示图文，再传 `iconOnly: true` 仅显示图标，弹出操作菜单用 `EMenu`。AppleAppKit 3.0.0 起，macOS 内容区文字和图文按钮由主题统一绘制，系统工具栏和浮动操作保留原生样式。内容区和弹窗标题栏的普通纯图标按钮和纯图标菜单默认透明，悬停反馈交给系统。iOS 普通操作默认透明。macOS 的 `EMenu` 与 `EPicker` 保留系统指示器，只有长选中值需要限制宽度时才传 `selectedLabel`。iOS 文字菜单与下拉式 `EPicker` 使用单向下箭头。选项逐项设置与绑定类型一致的 `tag`。iOS 自定义复合标签自行布局指示器，纯图标菜单无需添加箭头。macOS 其余悬停、按下和焦点反馈由系统处理，iOS 触控区域至少 44 × 44 pt。持续选中使用 `.eActionSelected(_:)`，业务层无需指定位置、底色或按压样式。
 - 执行动作用按钮，列出命令用 `EMenu`，绑定选值用 `EPicker`，显示自定义内容用 `EPopover`。只有系统 `.toolbar` 使用 `EToolbarIconItem`。
 - 文本的主题语义使用 `EText` 或 `.eText(_:tone:)`；需要保留原生 Text 类型时使用锁定版本提供的 `ETextContent`。
-- 当前源码的 `EMacKit` 普通浅色默认使用白色主区、浅冷灰侧栏和蓝底白字，普通深色保留系统蓝和 AppKit 动态颜色，正文使用系统语义字体。支持 `applyingDensity` 的版本可选 `.compact`、`.standard`、`.comfortable`，密度与字号独立。应用有品牌或密度需求时，从标准主题改相应角色并在窗口或子树注入 `.eControlTheme(theme)`。组件读 `@Environment(\.eControlTheme)`，静态令牌仅反映标准主题。改强调色须同时验证 `onAccent` 在浅色、深色和增加对比度下的可读性。
+- 3.0.0 的 `EMacKit` 标准密度下内容区文字与图文按钮最小高度为 36 pt，内容图标为 16 pt，控件和卡片圆角分别为 9、12 pt。升级时移除重复的背景、自定义按钮样式和固定高度，并复查窄窗口和大字号。支持 `applyingDensity` 的版本可选 `.compact`、`.standard`、`.comfortable`，密度与字号独立。应用有品牌或密度需求时，从标准主题改相应角色并在窗口或子树注入 `.eControlTheme(theme)`。组件读 `@Environment(\.eControlTheme)`，静态令牌仅反映标准主题。改强调色须同时验证 `onAccent` 在浅色、深色和增加对比度下的可读性。
 - AppleAppKit 0.13.0 起，共享业务页面可选用 Mac 业务组件（0.19.0 起并入 `EMacUI`，此前为 `BusinessKitMac`）的设置面板、购买、帮助反馈、文件保存分享、快捷键、评分、账号与同步入口。应用提供自定义页面、商品、偏好保存与权限策略。设置场景及其弹层使用所选版本提供的入口，接口查 `foundations/apple/Docs/Mac-Business-Kit.md`。
 - macOS 菜单式 `EPicker` 从 AppleAppKit 0.13.1 起支持 `selectedLabel`，用于按选中值布局收起按钮。长文案可设置 `maxLabelWidth`，菜单项保持完整文案与原生单选勾选。
 - SwiftUI 提示使用 `.eAlert`，AppKit 原生返回码使用 `EAlert`，文件选择使用 `EFileDialog`。

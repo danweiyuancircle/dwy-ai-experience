@@ -42,9 +42,14 @@ let package = Package(
             resources: [.copy("Permission/Resources/ThirdPartyNotices.txt")]
         ),
         .target(
+            name: "ELucide",
+            path: "foundations/apple/packages/Icons",
+            resources: [.process("Lucide.xcassets"), .copy("Lucide-LICENSE.txt")]
+        ),
+        .target(
             name: "EMacKit",
             dependencies: [
-                "ESharedKit", googleSignIn, "PermissionFlow", "PermissionFlowExtendedStatus", "SystemSettingsKit",
+                "ESharedKit", "ELucide", googleSignIn, "PermissionFlow", "PermissionFlowExtendedStatus", "SystemSettingsKit",
                 .product(name: "KeyboardShortcuts", package: "KeyboardShortcuts", condition: .when(platforms: [.macOS])),
             ],
             path: "foundations/apple/packages/macOS/ekit",
@@ -52,7 +57,7 @@ let package = Package(
         ),
         .target(
             name: "EIosKit",
-            dependencies: ["ESharedKit", googleSignIn],
+            dependencies: ["ESharedKit", "ELucide", googleSignIn],
             path: "foundations/apple/packages/iOS/ekit",
             exclude: ["Permission"],
             resources: [.process("Design/Resources"), .process("UI/Auth/Resources"), .process("UI/Settings/Resources")]
@@ -92,6 +97,7 @@ let package = Package(
             exclude: ["TEST_CASES.md"]
         ),
         .testTarget(name: "EMacSystemTests", dependencies: ["EMacKit", "PermissionFlow"], path: "foundations/apple/Tests/EMacSystemTests"),
+        .testTarget(name: "ELucideTests", dependencies: ["ELucide"], path: "foundations/apple/Tests/ELucideTests"),
         .testTarget(name: "EMacKitTests", dependencies: ["EMacKit", "ESync"], path: "foundations/apple/Tests/EMacKitTests"),
         .testTarget(name: "EIosKitTests", dependencies: ["EIosKit"], path: "foundations/apple/Tests/EIosKitTests"),
         .testTarget(

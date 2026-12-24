@@ -34,16 +34,16 @@ public struct EReorderableList<Item: Identifiable, Row: View>: View {
         List {
             ForEach(items) { item in
                 HStack(spacing: theme.spacing.group) {
-                    Image(systemName: "line.3.horizontal")
+                    Image(lucide: "menu")
                         .foregroundStyle(theme.colors.tertiaryText)
                         .frame(width: theme.toolbarGlyph).frame(minHeight: theme.fieldHeight)
                         .accessibilityLabel(reorderLabel).help(reorderLabel)
                     row(item)
                 }
                 .contextMenu {
-                    Button { move(item.id, offset: -1) } label: { Label(moveUpLabel, systemImage: "arrow.up") }
+                    Button { move(item.id, offset: -1) } label: { Label(moveUpLabel, lucide: "arrow-up") }
                         .disabled(items.first?.id == item.id)
-                    Button { move(item.id, offset: 1) } label: { Label(moveDownLabel, systemImage: "arrow.down") }
+                    Button { move(item.id, offset: 1) } label: { Label(moveDownLabel, lucide: "arrow-down") }
                         .disabled(items.last?.id == item.id)
                 }
                 .accessibilityElement(children: .contain)

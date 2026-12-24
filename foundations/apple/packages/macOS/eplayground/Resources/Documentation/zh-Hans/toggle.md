@@ -3,7 +3,7 @@
 ID: designkit.mac.toggle
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 0.11.0
+Package: 3.0.0
 
 ## 用途
 用原生开关表达即时布尔选择。

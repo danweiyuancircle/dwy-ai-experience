@@ -24,9 +24,9 @@ struct SheetExample: View {
             case .browse:
                 ESheet(title: Text("Nearby devices"), dismissTitle: Text("Close"), detents: [.medium, .large]) {
                     List {
-                        Label(name, systemImage: "tv")
+                        Label(name, lucide: "tv")
                         ForEach(["Living room TV", "Bedroom TV", "Meeting room display", "Guest room TV"], id: \.self) { device in
-                            Label(device, systemImage: "tv")
+                            Label(device, lucide: "tv")
                         }
                     }
                 }

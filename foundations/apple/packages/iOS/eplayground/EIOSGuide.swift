@@ -25,14 +25,14 @@ enum EIOSDestination: Hashable {
 
     var label: (en: String, zh: String, icon: String) {
         switch self {
-        case .tokens: ("Theme and tokens", "主题与设计令牌", "paintpalette")
-        case .motion: ("Motion and glass", "交互动效与玻璃材质", "square.stack.3d.up")
-        case .workspace: ("Library", "资料库样板", "rectangle.stack")
-        case .account: ("Account and settings", "账户与设置", "person.crop.circle")
+        case .tokens: ("Theme and tokens", "主题与设计令牌", "palette")
+        case .motion: ("Motion and glass", "交互动效与玻璃材质", "layers")
+        case .workspace: ("Library", "资料库样板", "panels-top-left")
+        case .account: ("Account and settings", "账户与设置", "circle-user-round")
         case .permissions: ("Notification permissions", "通知权限", "bell")
-        case .data: ("Cache and formatting", "缓存与格式化", "externaldrive")
+        case .data: ("Cache and formatting", "缓存与格式化", "hard-drive")
         case .guides: ("Integration guides", "集成指南与示例", "book")
-        case .component(let item): (item.symbol, item.chineseName, "square.grid.2x2")
+        case .component(let item): (item.symbol, item.chineseName, "layout-grid")
         }
     }
 
@@ -47,6 +47,7 @@ enum EIOSDestination: Hashable {
 
 #if os(iOS)
 import SwiftUI
+import EIosKit
 import WebKit
 
 struct EIOSGuides: View {
@@ -57,8 +58,11 @@ struct EIOSGuides: View {
         let t = IOSPlaygroundChrome(locale: locale)
         switch EIOSGuide.catalog {
         case .failure(let error):
-            ContentUnavailableView(t("Unavailable", "无法读取指南"), systemImage: "book.closed",
-                                   description: Text(error.localizedDescription))
+            ContentUnavailableView {
+                Label(t("Unavailable", "无法读取指南"), lucide: "book")
+            } description: {
+                Text(error.localizedDescription)
+            }
         case .success(let guides):
             let results = guides.filter { query.isEmpty || $0.title.localizedStandardContains(query)
                 || $0.source.localizedStandardContains(query) || $0.text.localizedStandardContains(query) }
@@ -70,7 +74,7 @@ struct EIOSGuides: View {
                                 if let url = guide.url {
                                     EIOSReader(url: url).navigationTitle(guide.title).navigationBarTitleDisplayMode(.inline)
                                 } else {
-                                    ContentUnavailableView(t("Unavailable", "无法读取指南"), systemImage: "book.closed")
+                                    ContentUnavailableView { Label(t("Unavailable", "无法读取指南"), lucide: "book") }
                                 }
                             } label: { Text(verbatim: guide.title) }
                         }

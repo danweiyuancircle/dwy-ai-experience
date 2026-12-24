@@ -21,7 +21,7 @@ struct ToastExample: View {
             }
             EActionGroup {
                 EButton(resource("Deleted")) { toast.show(resource("Deleted"), tone: .error, systemImage: "trash") }
-                EButton(resource("Added to favorites")) { toast.show(resource("Added to favorites"), tone: .success, systemImage: "star.fill") }
+                EButton(resource("Added to favorites")) { toast.show(resource("Added to favorites"), tone: .success, systemImage: "star") }
             }
         }
         .frame(maxWidth: .infinity, minHeight: 230, alignment: .topLeading)

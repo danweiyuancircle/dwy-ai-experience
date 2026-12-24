@@ -28,7 +28,7 @@ private struct EMotionExamples: View {
 
         var name: LocalizedStringKey { self == .review ? "Review notes" : "Prepare release" }
         var detail: LocalizedStringKey { self == .review ? "Read the draft notes." : "Check the release checklist." }
-        var symbol: String { self == .review ? "note.text" : "shippingbox" }
+        var symbol: String { self == .review ? "notebook" : "package" }
     }
 
     var body: some View {
@@ -48,16 +48,16 @@ private struct EMotionExamples: View {
                             selected = item
                         } label: {
                             HStack {
-                                Image(systemName: item.symbol)
+                                Image(lucide: item.symbol)
                                     .foregroundStyle(hovered == item ? theme.colors.text : theme.colors.secondaryText)
                                     .eMotion(.hover, value: hovered == item)
                                     .accessibilityHidden(true)
                                 Text(item.name, bundle: .module)
                                 Spacer()
-                                Image(systemName: "checkmark").hidden()
+                                Image(lucide: "check").hidden()
                                     .overlay {
                                         if selected == item {
-                                            Image(systemName: "checkmark")
+                                            Image(lucide: "check")
                                                 .foregroundStyle(theme.colors.accent)
                                                 .matchedGeometryEffect(id: "selection", in: selectionIndicator, properties: .position)
                                                 .transition(.identity)
@@ -94,7 +94,7 @@ private struct EMotionExamples: View {
                 Button { showsFeedback.toggle() } label: {
                     Label {
                         Text(showsFeedback ? LocalizedStringKey("Hide feedback") : "Show feedback", bundle: .module)
-                    } icon: { Image(systemName: "checkmark.circle") }
+                    } icon: { Image(lucide: "circle-check") }
                     .padding(.horizontal, theme.spacing.group)
                     .padding(.vertical, theme.spacing.fieldLabel)
                     .background(theme.colors.surface, in: RoundedRectangle(cornerRadius: theme.fieldRadius))
@@ -104,7 +104,7 @@ private struct EMotionExamples: View {
                 ZStack(alignment: .leading) {
                     if showsFeedback {
                         Label { Text("Feedback preview", bundle: .module) } icon: {
-                            Image(systemName: "info.circle").foregroundStyle(theme.colors.accent)
+                            Image(lucide: "info").foregroundStyle(theme.colors.accent)
                         }
                         .eTransition(.softMove)
                     }

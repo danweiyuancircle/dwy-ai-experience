@@ -47,7 +47,7 @@ struct EIOSScenes: View {
                 EButton(Text(t("Reverse", "反转顺序")), iconOnly: true) {
                     withAnimation(EMotionPreset.reorder.animation(reduceMotion: reduceMotion)) { reversed.toggle() }
                 } icon: {
-                    Image(systemName: "arrow.up.arrow.down").resizable()
+                    Image(lucide: "arrow-up-down").resizable()
                 }
                 .eControlPlacement(actionPlacement)
             }
@@ -56,10 +56,10 @@ struct EIOSScenes: View {
                     withAnimation(EMotionPreset.selection.animation(reduceMotion: reduceMotion)) { selected = i }
                 } label: {
                     HStack {
-                        Label(names[i], systemImage: ["book", "pencil", "lightbulb"][i])
+                        Label(names[i], lucide: ["book", "pencil", "lightbulb"][i])
                         Spacer()
-                        if pinned.contains(i) { Image(systemName: "bookmark.fill").foregroundStyle(.secondary) }
-                        if selected == i { Image(systemName: "checkmark").foregroundStyle(.tint).transition(.opacity) }
+                        if pinned.contains(i) { Image(lucide: "bookmark-check").foregroundStyle(.secondary) }
+                        if selected == i { Image(lucide: "check").foregroundStyle(.tint).transition(.opacity) }
                     }.frame(minHeight: 44).contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -76,7 +76,7 @@ struct EIOSScenes: View {
                 }
             } label: {
                 Label(pinned.contains(selected) ? t("Unmark", "取消标记") : t("Mark", "标记"),
-                      systemImage: pinned.contains(selected) ? "bookmark.slash" : "bookmark")
+                      lucide: pinned.contains(selected) ? "bookmark-minus" : "bookmark")
             }.eControlPlacement(actionPlacement)
         }
     }
@@ -89,10 +89,10 @@ struct EIOSScenes: View {
                 Text(t("All", "全部")).tag(false)
                 Text(t("Favorites", "收藏")).tag(true)
             }.pickerStyle(.segmented)
-            if ids.isEmpty { ContentUnavailableView(t("No results", "没有匹配的资料"), systemImage: "folder") }
+            if ids.isEmpty { ContentUnavailableView { Label(t("No results", "没有匹配的资料"), lucide: "folder") } }
             ForEach(ids, id: \.self) { i in
                 HStack {
-                    Label(names[i], systemImage: ["map", "swatchpalette", "books.vertical"][i])
+                    Label(names[i], lucide: ["map", "swatch-book", "library"][i])
                     Spacer()
                     let saved = favorites.contains(i)
                     EButton(Text(saved ? t("Unfavorite", "取消收藏") : t("Favorite", "收藏")), iconOnly: true) {
@@ -100,7 +100,7 @@ struct EIOSScenes: View {
                             if saved { favorites.remove(i) } else { favorites.insert(i) }
                         }
                     } icon: {
-                        Image(systemName: saved ? "star.fill" : "star").resizable()
+                        Image(lucide: "star").resizable()
                     }
                     .eActionSelected(saved)
                     .eControlPlacement(actionPlacement)

@@ -2,7 +2,7 @@
 import AppKit
 import SwiftUI
 
-/// 本机应用图标；缺失应用使用显式符号，不扫描目录、联网或保存图标。
+/// 本机应用图标；缺失应用使用指定的 Lucide 图标，不扫描目录、联网或保存图标。
 public struct EApplicationIcon: View {
     @Environment(\.eControlTheme) private var theme
     private let bundleIdentifier: String
@@ -34,7 +34,7 @@ public struct EApplicationIcon: View {
         if let appPath, FileManager.default.fileExists(atPath: appPath) {
             return NSWorkspace.shared.icon(forFile: appPath)
         }
-        return NSImage(systemSymbolName: fallbackSymbol, accessibilityDescription: nil)
+        return NSImage.lucideIfAvailable(fallbackSymbol)
     }
 }
 #endif

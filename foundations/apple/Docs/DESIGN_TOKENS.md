@@ -38,7 +38,7 @@
 | 圆角 | field、card、group、浮动控件/容器适配 | 系统负责的按钮/窗口圆角交系统；自绘字段/卡片才引用 token，优先同心几何 |
 | 边线 | border、separator、selectionBoundary、focus 各自独立 | UI 尺寸统一用 pt，禁止用 px 或屏幕倍率反算线宽。自绘控件使用 `theme.borderWidth`，默认 1pt，系统焦点由系统绘制 |
 | 层次 | content、navigation、floatingAction、popover、modal 的用途 | 材质与呈现分别处理；zIndex 只在局部宿主定义，不发布全局任意层级数字表 |
-| 图标 | inline、control、navigation、status 的字形尺寸/weight/rendering | 优先 SF Symbols；品牌图片由应用传入，不用 emoji，不把一套图标定死给所有产品 |
+| 图标 | inline、control、navigation、status 的字形尺寸/weight/rendering | 功能图标统一使用 ELucide 的 Lucide SVG；品牌图片由应用传入，不用 emoji |
 | 动效 | feedback、selection、expand、presentation 的角色 | iOS/Mac 曲线与幅度分别决定；原生反馈优先，减少动态效果时提供对应策略 |
 | 材质 | contentSurface、navigation、floatingAction、modalSurface | iOS 26 与 Mac 26 按场景用玻璃；不提供“所有控件统一透明度”开关 |
 
@@ -53,11 +53,11 @@
 | accent / onAccent，增加对比度浅色 | #1E40AF / #FFFFFF | 自有品牌色的高对比映射，不能关闭系统增加对比度效果 |
 | accent / onAccent，增加对比度深色 | #93C5FD / #0A1A33 | 同上；静态色对目标至少 7:1，实际材质仍单独验收 |
 | text.primary / secondary | 普通浅色 #20262C / #64707B | 不允许产品为了品牌整体覆盖正文或降低对比 |
-| background / surface | 普通浅色 iOS 分组 #F4F7FA、卡片 #FFFFFF，macOS 主区和卡片 #FFFFFF，侧栏 #F0F4F8 | 封装在本端资源/映射中，随外观及系统设置变化 |
+| background / surface | 双端浅色 #F5F5F7 / #FFFFFF，深色 #1E1E20 / #2C2C2E | 封装在本端资源/映射中，随外观及系统设置变化 |
 | elevatedSurface | 原生 popover/sheet/面板背景；自绘卡只用本端 surface 与明确分隔 | 不默认给内容卡套玻璃 |
 | border | `theme.colors.border` 在 iOS 浅色为 #DEDEE3、深色为 #3A3A40，macOS 保留系统分隔色 | 卡片与输入框等自绘控件使用，增强对比度时单独适配 |
 | separator | 普通浅色 #E8EBEF | 普通分隔线使用，系统边线不额外叠画 |
-| danger / warning / success | 系统动态 red / orange / green 及原生 role | 危险色不能被 accent 覆盖，状态仍包含文字或必要图标 |
+| danger / warning / success | 危险色浅色 #C3313E、深色 #FF6C78，警告与成功使用系统动态色，保留原生 role | 危险色不能被 accent 覆盖，状态仍包含文字或必要图标 |
 | selection / focus | 普通浅色 iOS 自绘选择底为 #F1F4F7，macOS 自绘选中行叠加 20% 的 #3282E6，原生控件保留系统选择和焦点机制 | 自绘选中条只有在原生机制无法覆盖时引用本端语义，不用颜色单独表达 |
 
 iOS 左滑操作使用 `ESwipeAction`。删除传 `role: .destructive`，组件同时保留系统危险角色并应用动态红色。警告传 `tone: .warning`，组件应用动态橙色。普通动作沿用系统外观。应用传标签和回调，危险角色优先于传入的其他状态；确认删除的交互由调用方决定。

@@ -112,7 +112,7 @@ public struct EBusinessShortcutsView: View {
 
     private var resetRow: some View {
         EBusinessSettingsGroup {
-            ESettingsRow(resetTitle, systemImage: "arrow.counterclockwise", action: { confirmingReset = true })
+            ESettingsRow(resetTitle, systemImage: "rotate-ccw", action: { confirmingReset = true })
         }
     }
 

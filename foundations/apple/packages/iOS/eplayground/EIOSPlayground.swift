@@ -6,6 +6,7 @@ import EIosKit
 /// 可嵌入的 iOS 组件目录。宿主拥有窗口与 scene；本视图不修改 EThemeManager 或用户偏好。
 /// 自带 NavigationSplitView：iPhone 折叠为单栏导航，iPad 横屏双栏。不要再嵌到另一个 NavigationStack 里。
 public struct EIOSPlayground: View {
+    @Environment(\.eControlTheme) private var theme
     @Environment(\.locale) private var locale
     @State private var selection: EIOSDestination?
     @State private var query = ""
@@ -61,6 +62,8 @@ public struct EIOSPlayground: View {
                 }
             }
         }
+        .scrollContentBackground(.hidden)
+        .background(theme.colors.background)
         .overlay {
             if !query.isEmpty, !(EIOSDestination.foundations + EIOSDestination.scenes).contains(where: { $0.matches(query) }),
                !IOSPlaygroundComponent.allCases.contains(where: { $0.matches(query) }) {
@@ -78,7 +81,7 @@ public struct EIOSPlayground: View {
                         Label {
                             Text(text(item.label.en, item.label.zh))
                         } icon: {
-                            Image(systemName: item.label.icon).foregroundStyle(.tint)
+                            Image(lucide: item.label.icon).foregroundStyle(.tint)
                         }
                     }
                     .accessibilityIdentifier("playground.\(String(describing: item)).row")
@@ -108,14 +111,14 @@ public struct EIOSPlayground: View {
                     .navigationBarTitleDisplayMode(.inline)
                 }
             case nil:
-                ContentUnavailableView(text("Select a component", "请选择组件"), systemImage: "square.grid.2x2")
+                ContentUnavailableView { Label(text("Select a component", "请选择组件"), lucide: "layout-grid") }
             }
         }
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 if selection != .guides {
                     Button { showPreviewSettings = true } label: {
-                        Label(text("Preview settings", "预览设置"), systemImage: "slider.horizontal.3")
+                        Label(text("Preview settings", "预览设置"), lucide: "sliders-horizontal")
                     }
                     .accessibilityIdentifier("playground.preview.settings")
                 }
@@ -192,7 +195,7 @@ private struct EIOSPlaygroundDetail: View {
                 Label {
                     Text(verbatim: item.resolve(locale))
                 } icon: {
-                    Image(systemName: "checkmark.circle").foregroundStyle(.secondary).accessibilityHidden(true)
+                    Image(lucide: "circle-check").foregroundStyle(.secondary).accessibilityHidden(true)
                 }
                 .labelStyle(.titleAndIcon)
             }
@@ -222,7 +225,7 @@ private struct EIOSPlaygroundDetail: View {
             Label {
                 Text(verbatim: error.localizedDescription)
             } icon: {
-                Image(systemName: "exclamationmark.triangle")
+                Image(lucide: "triangle-alert")
             }
             .foregroundStyle(.red)
         case nil:
@@ -233,6 +236,7 @@ private struct EIOSPlaygroundDetail: View {
 
 /// 令牌展示直接读取 EControlTheme 的实际值，不自己维护第二份数字表。
 private struct EIOSPlaygroundTokens: View {
+    @State private var itemCount = 3
     @Environment(\.eControlTheme) private var inherited
     @Environment(\.locale) private var locale
     let options: IOSPreviewOptions
@@ -249,6 +253,16 @@ private struct EIOSPlaygroundTokens: View {
                     .foregroundStyle(.secondary)
                 EIOSPreviewArea(options: options) {
                     VStack(alignment: .leading, spacing: 20) {
+                        ECard {
+                            VStack(alignment: .leading, spacing: theme.spacing.group) {
+                                Label(text("Reading list · \(itemCount)", "阅读清单 · \(itemCount)"), lucide: "book")
+                                    .font(.headline)
+                                ViewThatFits(in: .horizontal) {
+                                    HStack { actions(text) }
+                                    VStack(alignment: .leading) { actions(text) }
+                                }
+                            }
+                        }
                         group(text("Colors", "颜色"), swatches(theme))
                         group(text("Typography", "字体"), typography(theme))
                         group(text("Spacing", "间距"), numbers(theme.spacing.values))
@@ -263,6 +277,15 @@ private struct EIOSPlaygroundTokens: View {
         }
         .navigationTitle(Text(verbatim: text("Theme and design tokens", "主题与设计令牌")))
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    @ViewBuilder private func actions(_ text: IOSPlaygroundChrome) -> some View {
+        EButton(emphasis: .primary) { itemCount += 1 } label: {
+            Label(text("Add", "添加"), lucide: "plus")
+        }
+        EButton(role: .destructive) { itemCount -= 1 } label: {
+            Label(text("Remove", "移除"), lucide: "trash")
+        }.disabled(itemCount == 0)
     }
 
     private func group(_ title: String, _ content: some View) -> some View {

@@ -10,10 +10,10 @@ public enum EStatusTone: String, CaseIterable, Sendable {
 
     public var symbolName: String {
         switch self {
-        case .neutral: "info.circle"
-        case .success: "checkmark.circle"
-        case .warning: "exclamationmark.triangle"
-        case .error: "exclamationmark.circle"
+        case .neutral: "info"
+        case .success: "circle-check"
+        case .warning: "triangle-alert"
+        case .error: "circle-alert"
         }
     }
 }
@@ -74,7 +74,7 @@ public final class EToastCenter {
     /// 在页面或窗口根部使用 @State 持有。
     public init() {}
 
-    /// 按宿主语言解析文案。systemImage 只替换状态图标，使用 SF Symbols 名称。
+    /// 按宿主语言解析文案。systemImage 只替换状态图标，使用 Lucide SVG 名称。
     public func show(_ title: LocalizedStringResource, tone: EStatusTone = .neutral, systemImage: String? = nil) {
         message = EToastMessage(title, tone: tone, systemImage: systemImage)
     }

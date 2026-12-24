@@ -17,7 +17,7 @@ struct ToastExample: View {
             }
             HStack {
                 EButton("Deleted") { toast.show("Deleted", systemImage: "trash") }
-                EButton("Added to favorites") { toast.show("Added to favorites", tone: .success, systemImage: "star.fill") }
+                EButton("Added to favorites") { toast.show("Added to favorites", tone: .success, systemImage: "star") }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

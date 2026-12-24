@@ -4,7 +4,7 @@ import EMacKit
 
 struct SidebarItemExample: View {
     var body: some View {
-        ESidebarItem { Label("Files", systemImage: "folder") }
+        ESidebarItem { Label("Files", lucide: "folder") }
     }
 }
 #endif

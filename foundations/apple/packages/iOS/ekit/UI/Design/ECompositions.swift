@@ -138,7 +138,7 @@ public struct ESettingsRow<Label: View, Control: View>: View {
     @ViewBuilder private var accessory: some View {
         switch trailing {
         case .navigation:
-            Image(systemName: "chevron.forward").font(theme.typography.secondary)
+            Image(lucide: "chevron-right").flipsForRightToLeftLayoutDirection(true).font(theme.typography.secondary)
                 .foregroundStyle(.secondary).accessibilityHidden(true)
         case .value(let value):
             value.foregroundStyle(theme.colors.secondary).textSelection(.enabled)
@@ -152,7 +152,7 @@ public struct ESettingsRow<Label: View, Control: View>: View {
     private var heading: some View {
         HStack(spacing: theme.spacing.group) {
             if let systemImage {
-                Image(systemName: systemImage).foregroundStyle(.secondary).accessibilityHidden(true)
+                Image(lucide: systemImage).foregroundStyle(.secondary).accessibilityHidden(true)
             }
             VStack(alignment: .leading, spacing: theme.spacing.inline) {
                 label.font(theme.typography.body)
@@ -232,7 +232,7 @@ public struct EStatusBadge: View {
     }
 
     public var body: some View {
-        Label { title } icon: { Image(systemName: tone.symbolName) }
+        Label { title } icon: { Image(lucide: tone.symbolName) }
             .font(theme.typography.caption)
             .foregroundStyle(tone.color(in: theme))
             .padding(theme.spacing.controlGroup)
@@ -268,7 +268,7 @@ public struct EStateView<Actions: View>: View {
             if phase == .loading {
                 ProgressView().accessibilityHidden(true)
             } else {
-                Image(systemName: systemImage ?? phase.symbol).font(.title).foregroundStyle(.secondary).accessibilityHidden(true)
+                Image(lucide: systemImage ?? phase.symbol).font(.title).foregroundStyle(.secondary).accessibilityHidden(true)
             }
             title.font(theme.typography.sectionTitle).foregroundStyle(theme.colors.primary)
             if let detail { detail.font(theme.typography.secondary).foregroundStyle(theme.colors.secondary) }

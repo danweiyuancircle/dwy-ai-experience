@@ -12,7 +12,7 @@ public struct EDeveloperUnlockRow: View {
 
     public var body: some View {
         ESettingsRow(Text("Unlock all features", tableName: "Settings", bundle: .module),
-                     systemImage: "lock.open.fill",
+                     systemImage: "lock-open",
                      detail: Text("Turn on for lifetime access. Turn off to use actual entitlements.", tableName: "Settings", bundle: .module),
                      isOn: $isOn)
     }

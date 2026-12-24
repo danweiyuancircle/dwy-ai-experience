@@ -69,23 +69,28 @@ public struct EControlTheme: Sendable {
     /// 自绘控件边框宽度，单位为 pt，与屏幕倍率无关。
     public var borderWidth: CGFloat = 1
 
-    /// 仅普通浅色使用冷白配色，深色和增强对比度由 UIKit 解析。
+    /// 普通外观使用主题色，增强对比度和未指定的深色交给 UIKit。
     public struct Colors: Sendable {
         fileprivate static let standard = Colors()
 
-        private static func adaptive(_ rgb: UInt32, system: UIColor) -> Color {
-            let light = UIColor(red: CGFloat(rgb >> 16) / 255, green: CGFloat(rgb >> 8 & 255) / 255,
-                                blue: CGFloat(rgb & 255) / 255, alpha: 1)
+        private static func adaptive(_ rgb: UInt32, dark: UInt32? = nil, system: UIColor) -> Color {
+            func color(_ value: UInt32) -> UIColor {
+                UIColor(red: CGFloat(value >> 16) / 255, green: CGFloat(value >> 8 & 255) / 255,
+                        blue: CGFloat(value & 255) / 255, alpha: 1)
+            }
+            let light = color(rgb)
+            let night = dark.map(color)
             return Color(uiColor: UIColor { traits in
-                guard traits.userInterfaceStyle == .light, traits.accessibilityContrast != .high else {
-                    return system.resolvedColor(with: traits)
+                if traits.accessibilityContrast != .high {
+                    if traits.userInterfaceStyle == .light { return light }
+                    if traits.userInterfaceStyle == .dark, let night { return night }
                 }
-                return light
+                return system.resolvedColor(with: traits)
             })
         }
 
-        public var background = adaptive(0xF4F7FA, system: .systemGroupedBackground)
-        public var surface = adaptive(0xFFFFFF, system: .secondarySystemGroupedBackground)
+        public var background = adaptive(0xF5F5F7, dark: 0x1E1E20, system: .systemGroupedBackground)
+        public var surface = adaptive(0xFFFFFF, dark: 0x2C2C2E, system: .secondarySystemGroupedBackground)
         public var elevatedSurface = Color(uiColor: .tertiarySystemGroupedBackground)
         public var primary = adaptive(0x20262C, system: .label)
         public var secondary = adaptive(0x64707B, system: .secondaryLabel)
@@ -99,7 +104,7 @@ public struct EControlTheme: Sendable {
         })
         public var success = Color(uiColor: .systemGreen)
         public var warning = Color(uiColor: .systemOrange)
-        public var danger = Color(uiColor: .systemRed)
+        public var danger = adaptive(0xC3313E, dark: 0xFF6C78, system: .systemRed)
         public var selection = adaptive(0xF1F4F7, system: .tertiarySystemFill)
     }
 

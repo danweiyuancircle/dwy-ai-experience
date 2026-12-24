@@ -19,7 +19,7 @@ struct TextExample: View {
             EText(resource("Caption text"), role: .caption)
             EText(verbatim: "/Users/example/file.txt", role: .monospaced)
             EText(resource("Failed"), role: .caption, tone: .error)
-            Label("Label with role", systemImage: "tag").eText(.secondary)
+            Label("Label with role", lucide: "tag").eText(.secondary)
         }
     }
 

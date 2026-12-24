@@ -10,7 +10,7 @@ public struct EBusinessSettingsSection: Identifiable {
     public let systemImage: String
     fileprivate let content: () -> AnyView
 
-    /// `systemImage` 使用 SF Symbols 名称，`content` 可包含任何业务视图。
+    /// `systemImage` 使用 Lucide SVG 名称，`content` 可包含任何业务视图。
     public init<Content: View>(
         id: String,
         title: Text,
@@ -95,7 +95,7 @@ public struct EBusinessSettingsPanel: View {
             List(selection: Binding(get: { selected }, set: { selection = $0 })) {
                 ForEach(sections) { section in
                     ESidebarItem {
-                        Label { section.title } icon: { Image(systemName: section.systemImage) }
+                        Label { section.title } icon: { Image(lucide: section.systemImage) }
                     }
                     .tag(section.id)
                     .accessibilityIdentifier("settings.section.\(section.id)")

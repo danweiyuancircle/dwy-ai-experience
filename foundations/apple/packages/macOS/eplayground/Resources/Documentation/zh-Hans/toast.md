@@ -3,14 +3,14 @@
 ID: designkit.mac.toast
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 0.11.0
+Package: 3.0.0
 
 ## 用途
 展示一条无按钮、不阻塞操作的短提示。
 
 ## 能力
 - 状态 — 图标和文字共用普通灰、成功绿、警告琥珀色和危险红。删除示例使用危险色和垃圾桶图标。
-- 自定义图标 — systemImage 替换 SF Symbol，保留状态颜色。
+- 自定义图标 — systemImage 替换 Lucide SVG，保留状态颜色。
 - 连续触发 — 新消息替换上一条，重新计时两秒。
 
 ## 参数、状态与约束

@@ -27,6 +27,26 @@ Apple App Kit（统一公开仓库中的 Apple 产品）版本记录。
 
 ---
 
+## 3.0.0 - 2026-12-24
+
+双端使用内置 Lucide SVG 和新版明暗配色，macOS 提供 ETabBar 与组件概览，iOS 主题页新增交互示例。
+
+### 兼容性
+
+- 破坏性变更：macOS 与 iOS 自有功能图标统一使用 Lucide SVG。升级前将 E 组件的 systemImage、systemName、fallbackSymbol 等值改为已收录的 Lucide 名称（如 checkmark → check）。原生控件自绘标记、应用图片与品牌标识不变。详见 [图标迁移](Docs/DESIGN_CONFIGURATION.md)。
+
+- macOS 普通内容按钮最小高度 36 pt，默认图标 16 pt，控件和卡片圆角为 9 / 12 pt。升级后检查固定高度容器。工具栏和浮动按钮保留原生外观。
+- iOS 默认控件触控区域保持至少 44 pt，图标 20 pt，控件和卡片圆角保持 12 / 16 pt。检查自定义背景和深色下的危险操作。
+- SwiftPM 产品、最低系统、权限和初始化方式不变。纯逻辑模块不依赖图标库。仍传旧图标名的应用应留在 2.0.1 直至完成迁移。
+
+Skill 同步检查：已更新 `tools/dwy-cli/templates/ai-tools/skills/Apple/dwy-apple-appkit/SKILL.md`。
+
+Skill 同步检查：已更新 `tools/dwy-cli/templates/ai-tools/skills/Apple/dwy-macos/SKILL.md`。
+
+Skill 同步检查：已更新 `tools/dwy-cli/templates/ai-tools/skills/Apple/dwy-ios/SKILL.md`。
+
+Skill 同步检查：已更新 `tools/dwy-cli/templates/ai-tools/skills/Apple/dwy-swift/SKILL.md`。
+
 ## 2.0.1 - 2026-12-23
 
 macOS 页内操作栏可使用原生无边框次要按钮。普通内容按钮圆角跟随主题，Playground 新增操作栏场景和图文操作示例。同步双端工程分层文档和检查。

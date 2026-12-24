@@ -15,7 +15,7 @@ struct PopoverExample: View {
 
     var body: some View {
         HStack {
-            EPopover("Quality", systemImage: "slider.horizontal.3") { dismiss in
+            EPopover("Quality", systemImage: "sliders-horizontal") { dismiss in
                 EPicker("Quality", selection: Binding(get: { quality }, set: {
                     quality = $0
                     dismiss()

@@ -23,7 +23,7 @@ public struct ERecoveredCompositionsPreview: View {
                 Spacer()
                 EToggle(text("Enabled", "启用"), isOn: $enabled)
             }
-            ESidebarItem { Label { text("Sidebar item", "侧栏项") } icon: { Image(systemName: "folder") } }
+            ESidebarItem { Label { text("Sidebar item", "侧栏项") } icon: { Image(lucide: "folder") } }
             EForm {
                 EField(text("Name", "名称")) { EInputView(text("Name", "名称"), text: $name) }
                 ELabelValue(text("Current value", "当前值"), value: Text(verbatim: name))

@@ -4,7 +4,7 @@ import EMacKit
 
 struct ItemRowExample: View {
     var body: some View {
-        EItemRow { Label("Action", systemImage: "doc"); Spacer(); EToggle("Enabled", isOn: .constant(true)) }
+        EItemRow { Label("Action", lucide: "file"); Spacer(); EToggle("Enabled", isOn: .constant(true)) }
     }
 }
 #endif

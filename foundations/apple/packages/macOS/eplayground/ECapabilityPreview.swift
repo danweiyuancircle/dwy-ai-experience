@@ -13,18 +13,18 @@ enum ECapabilityItem: String, CaseIterable, Identifiable {
 
     var symbol: String {
         switch self {
-        case .account: "person.crop.circle"
-        case .purchase: "bag"
-        case .help: "questionmark.circle"
+        case .account: "circle-user"
+        case .purchase: "shopping-bag"
+        case .help: "circle-question-mark"
         case .review: "star"
-        case .sync: "arrow.triangle.2.circlepath"
+        case .sync: "refresh-cw"
         case .shortcuts: "keyboard"
-        case .permissions: "hand.raised"
+        case .permissions: "hand"
         case .files: "folder"
-        case .windows: "macwindow"
-        case .logs: "text.alignleft"
-        case .cache: "externaldrive"
-        case .formatting: "number"
+        case .windows: "app-window"
+        case .logs: "text-align-start"
+        case .cache: "hard-drive"
+        case .formatting: "hash"
         }
     }
 }

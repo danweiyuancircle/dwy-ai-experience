@@ -36,7 +36,7 @@ public struct EBusinessAccountView: View {
                 } else if let user = session.session?.user {
                     signedIn(user)
                 } else {
-                    EStateView(.empty, title: workflowText("account.signedOut"), systemImage: "person.crop.circle") {
+                    EStateView(.empty, title: workflowText("account.signedOut"), systemImage: "circle-user") {
                         EButton(emphasis: .primary, action: beginSignIn) { workflowText("account.signIn") }
                     }
                 }

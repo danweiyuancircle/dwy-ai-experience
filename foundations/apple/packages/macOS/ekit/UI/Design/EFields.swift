@@ -69,7 +69,7 @@ public struct EInputView<Leading: View, Trailing: View>: View {
                     text = ""
                     focused = true
                 } label: {
-                    Image(systemName: "xmark.circle.fill")
+                    Image(lucide: "circle-x")
                         .frame(minWidth: 18, minHeight: 18)
                         .contentShape(Rectangle())
                 }

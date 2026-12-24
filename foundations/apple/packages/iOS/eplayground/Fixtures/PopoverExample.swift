@@ -15,7 +15,7 @@ struct PopoverExample: View {
 
     var body: some View {
         HStack {
-            EPopover("Quality", systemImage: "slider.horizontal.3", compactAdaptation: .popover) { dismiss in
+            EPopover("Quality", systemImage: "sliders-horizontal", compactAdaptation: .popover) { dismiss in
                 VStack(alignment: .leading) {
                     ForEach(Quality.allCases, id: \.self) { option in
                         EButton(emphasis: .plain, action: {
@@ -26,7 +26,7 @@ struct PopoverExample: View {
                                 Text(option.rawValue)
                                 Spacer()
                                 if quality == option {
-                                    Image(systemName: "checkmark")
+                                    Image(lucide: "check")
                                         .accessibilityHidden(true)
                                 }
                             }

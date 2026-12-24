@@ -11,10 +11,10 @@ public final class EFileSharingPicker {
         picker.delegate = delegate
     }
 
-    /// 创建可和系统服务同列展示的动作。系统无法载入指定图标时不提供该动作。
+    /// 创建可和系统服务同列展示的动作。找不到指定 Lucide 图标时不提供该动作。
     public static func action(_ title: String, systemImage: String,
                               perform: @escaping () -> Void) -> NSSharingService? {
-        guard let image = NSImage(systemSymbolName: systemImage, accessibilityDescription: nil) else { return nil }
+        guard let image = NSImage.lucideIfAvailable(systemImage) else { return nil }
         return NSSharingService(title: title, image: image, alternateImage: nil, handler: perform)
     }
 

@@ -67,14 +67,14 @@
 <p>单个图标操作沿用 <code>EToolbarIconItem</code>。若一组文字和图标操作需要共享一层系统玻璃，将 <code>eWindowToolbarActions</code> 放在撑满窗口的内容根视图上。每个窗口独立测量可用宽度，宿主无需监听窗口缩放、复制菜单动作或绘制胶囊。系统负责激活状态、明暗和透明度。不要给子按钮再套玻璃或强制修改标题栏高度。</p>
 <pre><code class="language-swift">content.eWindowToolbarActions(compactBelow: 520, moreTitle: Text(&quot;更多&quot;), primary: {
     Button { showInbox = true } label: {
-        Label(&quot;收件箱&quot;, systemImage: &quot;tray&quot;).eToolbarBadge(unread)
+        Label(&quot;收件箱&quot;, lucide: &quot;inbox&quot;).eToolbarBadge(unread)
     }
     .help(&quot;收件箱&quot;)
     .popover(isPresented: $showInbox) { inbox }
 }, leading: {
     if canReset { Button(&quot;重置&quot;, action: reset) }
 }, trailing: {
-    Button(&quot;添加&quot;, systemImage: &quot;plus&quot;, action: add).help(&quot;添加&quot;)
+    Button(action: add) { Label(&quot;添加&quot;, lucide: &quot;plus&quot;) }.help(&quot;添加&quot;)
 })
 </code></pre>
 <ul>
@@ -234,7 +234,7 @@
 <tbody>
 <tr>
 <td>系统工具栏、导航栏</td>
-<td>系统负责整组材质。设置等纯图标操作直接用 <code>EToolbarIconItem(Text(&quot;设置&quot;), systemImage: &quot;gearshape&quot;) { … }</code>，传入本地化名称即可。</td>
+<td>系统负责整组材质。设置等纯图标操作直接用 <code>EToolbarIconItem(Text(&quot;设置&quot;), systemImage: &quot;settings&quot;) { … }</code>，传入本地化名称即可。</td>
 </tr>
 <tr>
 <td>覆盖在内容上的独立操作区</td>

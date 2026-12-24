@@ -6,7 +6,7 @@ final class EStatusMenuTests: XCTestCase {
     @MainActor
     func testStatusRowsFitSingleLineAndDetailedEntriesAndHonorTheme() {
         func height(subtitle: Text?, theme: EControlTheme) -> CGFloat {
-            NSHostingView(rootView: EStatusMenuRow(title: Text("Tools"), systemImage: "gearshape",
+            NSHostingView(rootView: EStatusMenuRow(title: Text("Tools"), systemImage: "settings",
                                                    subtitle: subtitle) {}
                 .frame(width: 260)
                 .eControlTheme(theme)).fittingSize.height

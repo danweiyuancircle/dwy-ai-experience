@@ -62,11 +62,15 @@
 
 ### 内容区的图标与操作
 
-独立的系统符号在 macOS 使用 `EImage(systemName:)`，在 iOS 使用 `EIcon(systemName:)`。动作使用 `EButton`，图标菜单使用 `EMenu`。两者都接受本地化标题和 `systemImage`。图标菜单的标题也是它的辅助功能名称。
+macOS 与 iOS 统一使用 ELucide 收录的 Lucide SVG。E 组件保留 `systemImage`、`systemName` 等参数名，值改为 Lucide 名称，例如 `EButton("刷新", systemImage: "refresh-cw", iconOnly: true) {}`。自定义内容使用 `Image(lucide: "plus")` 或 `Label("添加", lucide: "plus")`。仅显示图标时仍保留本地化辅助功能名称。
+
+迁移时同步检查常量、枚举、条件分支和动态配置中的旧名称。按语义选择已收录的图标，不能机械替换标点。缺图先运行 `node foundations/apple/scripts/import-lucide.mjs icon-name`，将 `icon-name` 换成需要收录的 Lucide 名称，禁止回退到 SF Symbols。品牌 Logo、应用原图、用户内容与系统控件自行绘制的标记保留原样。
+
+独立图标在 macOS 使用 `EImage(systemName:)`，在 iOS 使用 `EIcon(systemName:)`。动作使用 `EButton`，图标菜单使用 `EMenu`。两者都接受本地化标题和 `systemImage`。图标菜单的标题也是它的辅助功能名称。
 
 执行操作统一用 `EButton`，默认显示文字，传 `systemImage` 显示图文，再传 `iconOnly: true` 仅显示图标，弹出操作菜单用 `EMenu`。macOS 文字和图文按钮使用系统按钮背景。内容区和弹窗标题栏的普通纯图标按钮和纯图标菜单默认透明，悬停反馈交给系统。iOS 普通操作默认透明。macOS 的 `EMenu` 与 `EPicker` 保留系统指示器，只有长选中值需要限制宽度时才传 `selectedLabel`。iOS 文字菜单与下拉式 `EPicker` 使用单向下箭头。选项逐项设置与绑定类型一致的 `tag`。iOS 自定义复合标签自行布局指示器，纯图标菜单无需添加箭头。macOS 其余悬停、按下和焦点反馈由系统处理，iOS 触控区域至少 44 × 44 pt。持续选中使用 `.eActionSelected(_:)`，业务层无需指定位置、底色或按压样式。
 
-同组、同层级的操作可以直接放在一个 `HStack` 中。业务传入菜单选项、状态及回调。基础组件组合系统 Button、Menu、Label 和 SF Symbols，通过平台主题选择系统支持的样式和尺寸。普通操作的视觉反馈由基础库统一提供，系统工具栏、拆分菜单和菜单项保持原生行为。独立图标需要朗读时，由页面提供有意义的辅助功能名称。
+同组、同层级的操作可以直接放在一个 `HStack` 中。业务传入菜单选项、状态及回调。基础组件组合系统 Button、Menu、Label 和共享 Lucide SVG，通过平台主题选择系统支持的样式和尺寸。普通操作的视觉反馈由基础库统一提供，系统工具栏、拆分菜单和菜单项保持原生行为。独立图标需要朗读时，由页面提供有意义的辅助功能名称。
 
 默认使用平台的 `EControlTheme.standard`。需要调整产品外观时，在各 scene 根注入同一份配置。验证主题时将图标按钮、图标菜单和图文按钮并排，在默认和自定义主题下检查尺寸档、中心对齐和操作反馈。系统对菜单与按钮保留的几何差异按该版本的实际效果验收，不用自画底板或附加箭头抹平。iOS 另行检查触控区域和辅助字号，macOS 检查悬停提示和键盘焦点。
 

@@ -1,3 +1,14 @@
+"Component overview" = "组件概览";
+"Home" = "首页";
+"Device address" = "设备地址";
+"Reconnect automatically" = "自动重连";
+"Notify on disconnect" = "断开时通知";
+"Test connection" = "测试连接";
+"Disconnect" = "断开连接";
+"Remove device" = "移除设备";
+"All controls" = "全部基础组件";
+"Open example" = "查看示例";
+"Preview only · No device changes" = "仅预览，不会操作真实设备";
 "Plain text" = "明文";
 "Without clear button" = "隐藏清空按钮";
 "General" = "通用";

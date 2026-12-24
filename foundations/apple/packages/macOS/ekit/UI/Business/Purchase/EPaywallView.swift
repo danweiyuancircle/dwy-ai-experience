@@ -204,7 +204,7 @@ private struct EPaywallContent<Summary: View, Details: View>: View {
         } label: {
             ECard {
                 HStack(spacing: theme.spacing.group) {
-                    Image(systemName: owned ? "checkmark.circle.fill" : selected ? "largecircle.fill.circle" : "circle")
+                    Image(lucide: owned ? "circle-check" : selected ? "circle-dot" : "circle")
                         .font(theme.typography.title)
                         .foregroundStyle(selected || owned ? theme.accent : theme.colors.secondaryText)
                         .accessibilityHidden(true)
@@ -334,12 +334,12 @@ private struct EPaywallContent<Summary: View, Details: View>: View {
     private func featureValue(_ value: String?) -> some View {
         if let value {
             if value == "✓" {
-                Image(systemName: "checkmark").accessibilityLabel(Text("Included", tableName: "Purchase", bundle: .module))
+                Image(lucide: "check").accessibilityLabel(Text("Included", tableName: "Purchase", bundle: .module))
             } else {
                 Text(verbatim: value).font(theme.typography.secondary)
             }
         } else {
-            Image(systemName: "minus").accessibilityLabel(Text("Not included", tableName: "Purchase", bundle: .module))
+            Image(lucide: "minus").accessibilityLabel(Text("Not included", tableName: "Purchase", bundle: .module))
         }
     }
 

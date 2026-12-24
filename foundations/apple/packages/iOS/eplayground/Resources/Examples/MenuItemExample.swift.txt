@@ -8,7 +8,7 @@ struct MenuItemExample: View {
         VStack {
             EMenu("Actions") {
                 EMenuItem(Text("Open"), systemImage: "folder") { selection = "Opened" }
-                EMenuItem(Text("Review"), systemImage: "exclamationmark.triangle", tone: .warning) {
+                EMenuItem(Text("Review"), systemImage: "triangle-alert", tone: .warning) {
                     selection = "Review requested"
                 }
                 EMenuItem(Text("Delete"), systemImage: "trash", role: .destructive) { selection = "Delete requested" }

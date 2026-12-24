@@ -47,7 +47,7 @@ public struct EPlayground<ProjectContent: View>: View {
 
     private var guidesButton: some View {
         Button { selection = .foundation(.guides) } label: {
-            Label { Text("Integration guides", bundle: .module) } icon: { Image(systemName: "book") }
+            Label { Text("Integration guides", bundle: .module) } icon: { Image(lucide: "book") }
         }
         .help(Text("Integration guides", bundle: .module))
     }
@@ -55,7 +55,7 @@ public struct EPlayground<ProjectContent: View>: View {
     private var previewButton: some View {
         Button { showPreviewSettings.toggle() } label: {
             Label { Text("Preview settings", bundle: .module) } icon: {
-                Image(systemName: "slider.horizontal.3")
+                Image(lucide: "sliders-horizontal")
             }
         }
         .accessibilityIdentifier("playground.preview.settings")
@@ -69,15 +69,20 @@ public struct EPlayground<ProjectContent: View>: View {
     private var content: some View {
         NavigationSplitView {
             List(selection: $selection) {
+                if menu == .basic && matches("Component overview") {
+                    Label { Text("Component overview", bundle: .module) } icon: { Image(lucide: "layout-grid") }
+                        .tag(EPlaygroundSelection.foundation(.overview))
+                        .accessibilityIdentifier("playground.overview.row")
+                }
                 if menu == .business {
                     if matches("Workspace") || matches("Business settings") || EPlaygroundComponent.settingsPanel.matches(query) {
                         Section {
                             if matches("Workspace") {
-                                Label { Text("Workspace", bundle: .module) } icon: { Image(systemName: "macwindow") }
+                                Label { Text("Workspace", bundle: .module) } icon: { Image(lucide: "app-window") }
                                     .tag(EPlaygroundSelection.foundation(.workspace))
                             }
                             if matches("Business settings") || EPlaygroundComponent.settingsPanel.matches(query) {
-                                Label { Text("Business settings", bundle: .module) } icon: { Image(systemName: "gearshape") }
+                                Label { Text("Business settings", bundle: .module) } icon: { Image(lucide: "settings") }
                                     .tag(EPlaygroundSelection.component(.settingsPanel))
                                     .accessibilityIdentifier("playground.\(EPlaygroundComponent.settingsPanel.id).row")
                             }
@@ -104,7 +109,7 @@ public struct EPlayground<ProjectContent: View>: View {
                         ForEach(capabilities) { item in
                             Label {
                                 Text(item.title, tableName: "Capabilities", bundle: .module)
-                            } icon: { Image(systemName: item.symbol) }
+                            } icon: { Image(lucide: item.symbol) }
                             .tag(EPlaygroundSelection.capability(item))
                         }
                     } header: {
@@ -143,7 +148,7 @@ public struct EPlayground<ProjectContent: View>: View {
                 .padding(theme.spacing.controlGroup)
                 .onChange(of: menu) {
                     query = ""
-                    selection = .component(menu == .basic ? .button : .settingsPanel)
+                    selection = menu == .basic ? .foundation(.overview) : .component(.settingsPanel)
                 }
             }
             .searchable(text: $query, placement: .sidebar, prompt: Text("Search components", bundle: .module))
@@ -151,6 +156,8 @@ public struct EPlayground<ProjectContent: View>: View {
         } detail: {
             Group {
                 switch selection {
+                case .foundation(.overview):
+                    EPlaygroundOverview(options: previewOptions) { selection = .component($0) }
                 case .component(let component):
                     EPlaygroundDetail(component: component, options: previewOptions).id(component)
                 case .foundation(.workspace):
@@ -237,7 +244,8 @@ enum EPlaygroundSelection: Hashable {
 private extension EPlaygroundLaunch {
     var selection: EPlaygroundSelection {
         if let capability { return .capability(capability) }
-        return foundation.map(EPlaygroundSelection.foundation) ?? .component(component ?? .button)
+        if let component { return .component(component) }
+        return .foundation(foundation ?? .overview)
     }
 }
 
@@ -352,7 +360,7 @@ private struct EPlaygroundDetail: View {
         VStack(alignment: .leading, spacing: 8) {
             ForEach(capabilities, id: \.self) { capability in
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Image(systemName: "checkmark.circle.fill").foregroundStyle(theme.colors.success).accessibilityHidden(true)
+                    Image(lucide: "circle-check").foregroundStyle(theme.colors.success).accessibilityHidden(true)
                     (Text(verbatim: capability.title).bold() + Text(verbatim: " — " + capability.detail))
                         .textSelection(.enabled)
                 }
@@ -430,9 +438,14 @@ struct EPlaygroundFixture: View {
     let component: EPlaygroundComponent
     var scenario = EPlaygroundScenario.normal
 
-    @ViewBuilder var body: some View {
+    var body: some View {
+        example
+    }
+
+    @ViewBuilder private var example: some View {
         switch component {
         case .button: ButtonExample(bundle: .module, isBusy: scenario == .busy)
+        case .tabBar: TabBarExample(bundle: .module)
         case .image: ImageExample(bundle: .module)
         case .sheet, .sheetCloseButton: SheetExample(bundle: .module)
         case .popover: PopoverExample()

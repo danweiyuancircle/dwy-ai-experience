@@ -73,7 +73,7 @@ private struct EWindowToolbarActions<Primary: View, Leading: View, Trailing: Vie
                                     Menu {
                                         ForEach(actions) { $0.labelStyle(.titleAndIcon) }
                                     } label: {
-                                        Label { moreTitle } icon: { Image(systemName: "ellipsis") }
+                                        Label { moreTitle } icon: { Image(lucide: "ellipsis") }
                                     }
                                     .menuIndicator(.hidden)
                                     .help(moreTitle)

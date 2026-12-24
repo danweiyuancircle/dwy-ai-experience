@@ -43,7 +43,7 @@ public struct ETextField<Leading: View, Trailing: View>: View {
         HStack(spacing: theme.spacing.fieldLabel) {
             leading
             if type == .search {
-                Image(systemName: "magnifyingglass").foregroundStyle(.secondary).accessibilityHidden(true)
+                Image(lucide: "search").foregroundStyle(.secondary).accessibilityHidden(true)
             }
             if type == .password {
                 SecureField(text: $text, prompt: prompt) { title }
@@ -54,7 +54,7 @@ public struct ETextField<Leading: View, Trailing: View>: View {
             }
             if type == .search && !text.isEmpty {
                 EButton(clearTitle ?? Text("clear", bundle: .module), iconOnly: true, action: { text = "" }) {
-                    EIcon(systemName: "xmark.circle.fill")
+                    EIcon(systemName: "circle-x")
                 }
             }
             trailing
@@ -108,7 +108,7 @@ public struct EField<Label: View, Content: View>: View {
             label.font(theme.typography.sectionTitle)
             content
             if let error {
-                SwiftUI.Label { error } icon: { Image(systemName: "exclamationmark.circle") }
+                SwiftUI.Label { error } icon: { Image(lucide: "circle-alert") }
                     .font(theme.typography.caption)
                     .foregroundStyle(theme.colors.danger)
             } else if let hint {

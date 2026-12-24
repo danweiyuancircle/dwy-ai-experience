@@ -29,7 +29,7 @@ final class BusinessSettingsTests: XCTestCase {
     }
 
     func testSettingsPanelHostsAppSectionsAndHandlesMissingSelection() {
-        let general = EBusinessSettingsSection(id: "general", title: Text("General"), systemImage: "gearshape") {
+        let general = EBusinessSettingsSection(id: "general", title: Text("General"), systemImage: "settings") {
             ECard { Text("App-specific content") }
         }
         let tools = EBusinessSettingsSection(id: "tools", title: Text("Tools"), systemImage: "wrench") {
@@ -60,7 +60,7 @@ final class BusinessSettingsTests: XCTestCase {
     func testSidebarMaterialMatchesSystemTransparencyPreferenceAndSectionCount() {
         _ = NSApplication.shared
         let sections = ["General", "About"].map { title in
-            EBusinessSettingsSection(id: title, title: Text(verbatim: title), systemImage: "gear") { Text(title) }
+            EBusinessSettingsSection(id: title, title: Text(verbatim: title), systemImage: "settings") { Text(title) }
         }
         func usesSidebarMaterial(_ sections: [EBusinessSettingsSection]) -> Bool {
             let content = EBusinessSettingsPanel(sections: sections)
@@ -82,7 +82,7 @@ final class BusinessSettingsTests: XCTestCase {
     }
 
     func testStandardSectionsKeepProductOptionsAndGateDeveloperAccessByBuild() {
-        let product = EBusinessSettingsSection(id: "plugin", title: Text("Plugin"), systemImage: "shippingbox") {
+        let product = EBusinessSettingsSection(id: "plugin", title: Text("Plugin"), systemImage: "package") {
             Text("Version")
         }
         #if DEBUG

@@ -29,7 +29,7 @@ final class ECapabilityPreviewTests: XCTestCase {
     func testEveryCapabilityHasAValidSidebarSymbolAndRendersWithoutAppConfiguration() {
         _ = NSApplication.shared
         for item in ECapabilityItem.allCases {
-            XCTAssertNotNil(NSImage(systemSymbolName: item.symbol, accessibilityDescription: nil), item.id)
+            XCTAssertNotNil(NSImage.lucideIfAvailable(item.symbol), item.id)
             let view = ECapabilityPreview(item: item)
                 .environment(\.locale, Locale(identifier: "zh-Hans"))
                 .frame(width: 560, height: 420)

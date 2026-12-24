@@ -3,7 +3,7 @@
 ID: designkit.mac.picker
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 0.11.0
+Package: 3.0.0
 
 ## 用途
 通过原生菜单或分段选择强类型或 Optional 值。
@@ -17,7 +17,7 @@ Package: 0.11.0
 ## 参数、状态与约束
 tag 必须与 Binding 类型匹配。候选移除不自动改选第一项；提供 nil 或明确未匹配状态。示例显示实际选值。
 
-菜单选项图标可选：Label 与 SF Symbol 提供图标，Text 继续显示纯文字。EPicker 仅在 menu 分支应用 titleAndIcon，使 macOS 27 也显式显示所提供的图标，不改变原生勾选、菜单箭头、tag 或 Binding 语义。触发器标题不决定选项是否带图标。分段呈现保留原样，不套用菜单专属的标签样式覆盖。
+菜单选项图标可选：Label 与 Lucide SVG 提供图标，Text 继续显示纯文字。EPicker 仅在 menu 分支应用 titleAndIcon，使 macOS 27 也显式显示所提供的图标，不改变原生勾选、菜单箭头、tag 或 Binding 语义。触发器标题不决定选项是否带图标。分段呈现保留原样，不套用菜单专属的标签样式覆盖。
 
 示例把纯文字 nil 选项、图文选项、带图标的禁用项和动态纯文字项放在同一菜单，均使用稳定 Optional String tag。分段示例保持纯文字；两个控件的实际选值均在下方可见。
 

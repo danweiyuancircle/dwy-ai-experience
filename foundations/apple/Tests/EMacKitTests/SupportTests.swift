@@ -32,8 +32,9 @@ final class SupportTests: XCTestCase {
         XCTAssertGreaterThan(about.fittingSize.height, 100)
         let row = EFileActions.logs(appName: "Example", settingsTitle: Text("Diagnostics"), detail: Text("Share logs"))
         let host = NSHostingView(rootView: row.frame(width: 480))
-        let button = NSHostingView(rootView: EFileActions.logs(appName: "Example"))
-        XCTAssertGreaterThan(host.fittingSize.height, button.fittingSize.height)
+        let titleOnly = EFileActions.logs(appName: "Example", settingsTitle: Text("Diagnostics"))
+        let singleLine = NSHostingView(rootView: titleOnly.frame(width: 480))
+        XCTAssertGreaterThan(host.fittingSize.height, singleLine.fittingSize.height)
     }
 
     func testConcurrentExportsKeepTheirNamesAndSeparateData() throws {

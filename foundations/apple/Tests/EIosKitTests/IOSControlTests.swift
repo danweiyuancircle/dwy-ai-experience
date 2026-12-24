@@ -23,9 +23,9 @@ final class IOSControlTests: XCTestCase {
             XCTAssertGreaterThanOrEqual(title.width, 80)
             XCTAssertGreaterThan(title.width, title.height)
             XCTAssertGreaterThanOrEqual(title.height, 44)
-            XCTAssertGreaterThanOrEqual(size(EButton("重试", systemImage: "arrow.clockwise", emphasis: emphasis) {}).width, 80)
+            XCTAssertGreaterThanOrEqual(size(EButton("重试", systemImage: "refresh-cw", emphasis: emphasis) {}).width, 80)
         }
-        let icon = size(EButton("关闭", systemImage: "xmark", iconOnly: true) {})
+        let icon = size(EButton("关闭", systemImage: "x", iconOnly: true) {})
         XCTAssertEqual(icon.width, icon.height, accuracy: 0.5)
         XCTAssertLessThan(icon.width, 80)
         XCTAssertLessThan(size(EButton("完成") {}.eControlPlacement(.navigation)).width, 80)
@@ -70,9 +70,9 @@ final class IOSControlTests: XCTestCase {
         func size<V: View>(_ view: V) -> CGSize {
             UIHostingController(rootView: view).sizeThatFits(in: CGSize(width: 320, height: 200))
         }
-        let text = size(EButton("Refresh files", systemImage: "arrow.clockwise") {})
-        let explicit = size(EButton("Refresh files", systemImage: "arrow.clockwise", iconOnly: false) {})
-        let icon = size(EButton("Refresh files", systemImage: "arrow.clockwise", iconOnly: true) {})
+        let text = size(EButton("Refresh files", systemImage: "refresh-cw") {})
+        let explicit = size(EButton("Refresh files", systemImage: "refresh-cw", iconOnly: false) {})
+        let icon = size(EButton("Refresh files", systemImage: "refresh-cw", iconOnly: true) {})
         XCTAssertEqual(text, explicit)
         XCTAssertGreaterThan(text.width, icon.width)
         XCTAssertEqual(icon.width, icon.height, accuracy: 0.5)
@@ -146,14 +146,12 @@ final class IOSControlTests: XCTestCase {
         }
     }
 
-    func testCoolWhiteColorsAndSystemFallbacks() {
+    func testStandardPaletteAndSystemFallbacks() {
         let colors = EControlTheme.standard.colors
         let light = UITraitCollection(userInterfaceStyle: .light)
         let dark = UITraitCollection(userInterfaceStyle: .dark)
         let high = UITraitCollection(traitsFrom: [light, UITraitCollection(accessibilityContrast: .high)])
         let cases: [(Color, UInt32, UIColor)] = [
-            (colors.background, 0xF4F7FA, .systemGroupedBackground),
-            (colors.surface, 0xFFFFFF, .secondarySystemGroupedBackground),
             (colors.primary, 0x20262C, .label),
             (colors.secondary, 0x64707B, .secondaryLabel),
             (colors.separator, 0xE8EBEF, .separator),
@@ -166,6 +164,21 @@ final class IOSControlTests: XCTestCase {
             XCTAssertEqual(value.resolvedColor(with: light), expected)
             for traits in [dark, high] {
                 XCTAssertEqual(value.resolvedColor(with: traits), system.resolvedColor(with: traits))
+            }
+        }
+        let palette: [(Color, UInt32, UInt32, UIColor)] = [
+            (colors.background, 0xF5F5F7, 0x1E1E20, .systemGroupedBackground),
+            (colors.surface, 0xFFFFFF, 0x2C2C2E, .secondarySystemGroupedBackground),
+            (colors.danger, 0xC3313E, 0xFF6C78, .systemRed)
+        ]
+        for (color, day, night, system) in palette {
+            let value = UIColor(color)
+            for (traits, rgb) in [(light, day), (dark, night)] {
+                let expected = UIColor(red: CGFloat(rgb >> 16) / 255, green: CGFloat(rgb >> 8 & 255) / 255,
+                                       blue: CGFloat(rgb & 255) / 255, alpha: 1)
+                XCTAssertEqual(value.resolvedColor(with: traits), expected)
+                let increased = UITraitCollection(traitsFrom: [traits, UITraitCollection(accessibilityContrast: .high)])
+                XCTAssertEqual(value.resolvedColor(with: increased), system.resolvedColor(with: increased))
             }
         }
     }
@@ -213,7 +226,7 @@ final class IOSControlTests: XCTestCase {
     func testMenuItemUsesDangerBeforeWarningAndInheritsTintByDefault() {
         let theme = EControlTheme.standard
         let danger = EMenuItem(Text("Delete"), systemImage: "trash", role: .destructive, tone: .warning) {}
-        let warning = EMenuItem(Text("Warn"), systemImage: "exclamationmark.triangle", tone: .warning) {}
+        let warning = EMenuItem(Text("Warn"), systemImage: "triangle-alert", tone: .warning) {}
         let ordinary = EMenuItem(Text("Edit"), systemImage: "pencil") {}
 
         XCTAssertEqual(danger.tint(in: theme), theme.colors.danger)
@@ -263,7 +276,7 @@ final class IOSControlTests: XCTestCase {
             XCTAssertGreaterThanOrEqual(size.height, 44)
         }
         for placement in [EControlPlacement.automatic, .floating] {
-            for symbol in ["star", "star.fill", "arrow.up.arrow.down"] {
+            for symbol in ["star", "circle-check", "arrow-up-down"] {
                 check(EButton("Favorite", systemImage: symbol, iconOnly: true) {}.eControlPlacement(placement))
             }
             check(EMenu("Options", systemImage: "ellipsis") { Button("Reset") {} }.eControlPlacement(placement))
@@ -279,7 +292,7 @@ final class IOSControlTests: XCTestCase {
             [
                 measure(EButton("Add", systemImage: "plus", iconOnly: true) {}, theme: theme),
                 measure(EMenu("Options", systemImage: "ellipsis") { Button("Reset") {} }, theme: theme),
-                measure(EButton("Save", systemImage: "checkmark") {}, theme: theme)
+                measure(EButton("Save", systemImage: "check") {}, theme: theme)
             ]
         }
         let standard = sizes(.standard)
@@ -328,7 +341,7 @@ final class IOSControlTests: XCTestCase {
 
     func testFloatingActionsKeepMinimumTouchTargets() {
         let group = EActionGroup {
-            EButton("Settings", systemImage: "gearshape", iconOnly: true) {}
+            EButton("Settings", systemImage: "settings", iconOnly: true) {}
             EButton("Save", emphasis: .primary) {}
         }
         .eControlPlacement(.floating)
@@ -342,7 +355,9 @@ final class IOSControlTests: XCTestCase {
         let proposal = CGSize(width: 320, height: 200)
         let theme = EControlTheme.standard
         var firstButton: CGSize?
-        for symbol in ["pencil", "trash", "info.circle", "plus", "xmark"] {
+        // Lucide 的 24 单位画布保留内边距。按路径外沿（含描边）核对墨迹尺寸。
+        let icons: [(String, CGFloat)] = [("pencil", 22), ("trash", 22), ("info", 22), ("plus", 16), ("x", 14)]
+        for (symbol, extent) in icons {
             let icon = EIcon(systemName: symbol).eControlTheme(theme).dynamicTypeSize(.large)
             let slot = UIHostingController(rootView: icon).sizeThatFits(in: proposal)
             XCTAssertEqual(slot.width, theme.size.iconGlyph, accuracy: 0.5, symbol)
@@ -363,7 +378,7 @@ final class IOSControlTests: XCTestCase {
                 }
             }
             XCTAssertFalse(ink.isNull, symbol)
-            XCTAssertEqual(max(ink.width, ink.height) / renderer.scale, slot.width, accuracy: 1, symbol)
+            XCTAssertEqual(max(ink.width, ink.height) / renderer.scale, slot.width * extent / 24, accuracy: 1, symbol)
             let button = EButton("Action", systemImage: symbol, iconOnly: true) {}.eControlTheme(theme)
             let size = UIHostingController(rootView: button).sizeThatFits(in: proposal)
             if let firstButton { XCTAssertEqual(size, firstButton, symbol) }
@@ -371,9 +386,9 @@ final class IOSControlTests: XCTestCase {
         }
     }
 
-    func testSystemIconFollowsThemeAndDynamicType() {
+    func testLucideIconFollowsThemeAndDynamicType() {
         func height(_ theme: EControlTheme, _ typeSize: DynamicTypeSize) -> CGFloat {
-            let icon = EIcon(systemName: "circle.fill").eControlTheme(theme).dynamicTypeSize(typeSize)
+            let icon = EIcon(systemName: "circle").eControlTheme(theme).dynamicTypeSize(typeSize)
             return UIHostingController(rootView: icon).sizeThatFits(in: CGSize(width: 200, height: 200)).height
         }
         var custom = EControlTheme.standard
@@ -399,7 +414,7 @@ final class IOSControlTests: XCTestCase {
 
     func testBusySystemImageButtonKeepsItsSize() {
         func measure(isBusy: Bool) -> CGSize {
-            let button = EButton("Refresh", systemImage: "arrow.clockwise", isBusy: isBusy) {}
+            let button = EButton("Refresh", systemImage: "refresh-cw", isBusy: isBusy) {}
             return UIHostingController(rootView: button)
                 .sizeThatFits(in: CGSize(width: 320, height: 200))
         }
@@ -414,12 +429,12 @@ final class IOSControlTests: XCTestCase {
         // 同名重载不能让既有同步调用产生歧义，异步闭包也不需要显式标注。
         _ = EButton("Save") {}
         _ = EButton("Refresh") { await Task.yield() }
-        _ = EButton("Refresh", systemImage: "arrow.clockwise") { await Task.yield() }
+        _ = EButton("Refresh", systemImage: "refresh-cw") { await Task.yield() }
         _ = EButton(emphasis: .primary, action: { await Task.yield() }) { Text("Sync") }
-        _ = EButton("Refresh", systemImage: "arrow.clockwise", iconOnly: true) {}
-        _ = EButton("Refresh", systemImage: "arrow.clockwise", iconOnly: true) { await Task.yield() }
+        _ = EButton("Refresh", systemImage: "refresh-cw", iconOnly: true) {}
+        _ = EButton("Refresh", systemImage: "refresh-cw", iconOnly: true) { await Task.yield() }
         _ = EButton(Text("Refresh"), iconOnly: true, action: { await Task.yield() }) {
-            Image(systemName: "arrow.clockwise")
+            Image(lucide: "refresh-cw")
         }
     }
 
@@ -473,7 +488,7 @@ final class IOSControlTests: XCTestCase {
         let solid = UIHostingController(rootView: EToast(toast).eControlPlacement(.content))
             .sizeThatFits(in: proposal)
         XCTAssertEqual(solid, short)
-        toast.show(verbatim: String(repeating: "Long feedback. ", count: 4), tone: .error, systemImage: "wifi.slash")
+        toast.show(verbatim: String(repeating: "Long feedback. ", count: 4), tone: .error, systemImage: "wifi-off")
         let long = UIHostingController(rootView: EToast(toast)).sizeThatFits(in: proposal)
         let large = UIHostingController(rootView: EToast(toast).environment(\.dynamicTypeSize, .accessibility3))
             .sizeThatFits(in: proposal)

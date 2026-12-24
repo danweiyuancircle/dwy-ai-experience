@@ -100,7 +100,7 @@ struct EToolbarPreview: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .eWindowToolbarActions(compactBelow: 520, moreTitle: capText("More"), primary: {
             Button { showsInbox = true } label: {
-                Label { capText("Inbox") } icon: { Image(systemName: "tray") }
+                Label { capText("Inbox") } icon: { Image(lucide: "inbox") }
                     .eToolbarBadge(unread)
             }
             .help(capText("Inbox"))
@@ -114,7 +114,7 @@ struct EToolbarPreview: View {
             }
         }, trailing: {
             Button { unread += 1 } label: {
-                Label { capText("Add") } icon: { Image(systemName: "plus") }
+                Label { capText("Add") } icon: { Image(lucide: "plus") }
             }
             .help(capText("Add"))
             .disabled(unread == 100)

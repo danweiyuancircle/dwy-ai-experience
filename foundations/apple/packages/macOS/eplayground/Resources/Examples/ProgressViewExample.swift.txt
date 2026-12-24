@@ -56,7 +56,7 @@ struct ProgressViewExample: View {
             Divider()
             Text("Local loading", bundle: bundle).font(.headline)
             HStack {
-                Label("Notes.md", systemImage: "doc.text")
+                Label("Notes.md", lucide: "file-text")
                 Spacer()
                 EButton(resource("Load section")) { blocking = true }
             }

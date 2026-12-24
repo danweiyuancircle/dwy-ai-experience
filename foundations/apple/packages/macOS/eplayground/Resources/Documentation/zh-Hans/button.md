@@ -3,7 +3,7 @@
 ID: designkit.mac.button
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 0.11.0
+Package: 3.0.0
 
 ## 用途
 触发明确操作，保留原生主次、危险、忙碌和禁用语义。
@@ -15,7 +15,7 @@ Package: 0.11.0
 - 角色 — ButtonRole.destructive 将着色切换为危险色。
 - 忙碌 — 显示小型进度并仅禁用当前按钮。使用 systemImage 的按钮在原图标位置转圈，保持按钮尺寸。
 - 异步动作 — 传入 async 闭包时按钮自动转圈、忽略连点，动作返回后恢复。
-- 自定义标签 — ViewBuilder 标签可放 SF Symbol 或图片，仅图标时必须提供可访问名称。
+- 自定义标签 — ViewBuilder 标签可放 Lucide SVG 或图片，仅图标时必须提供可访问名称。
 
 ## 参数、状态与约束
 异步动作自行处理失败反馈；多个入口共享状态时用 isBusy。忙碌仅禁用此按钮；示例只增加局部计数。

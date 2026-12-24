@@ -3,14 +3,14 @@
 ID: designkit.mac.toast
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 0.11.0
+Package: 3.0.0
 
 ## Purpose
 Display a single nonblocking message without buttons.
 
 ## Capabilities
 - Status — icons and labels share neutral gray, success green, warning amber and danger red. The deletion example uses the trash symbol with the danger color.
-- Icon — systemImage overrides the SF Symbol without changing the tone.
+- Icon — systemImage overrides the Lucide SVG without changing the tone.
 - Replacement — each call replaces the previous message and restarts the two-second timer.
 
 ## Parameters, state and constraints

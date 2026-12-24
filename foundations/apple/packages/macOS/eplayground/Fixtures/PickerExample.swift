@@ -20,9 +20,9 @@ struct PickerExample: View {
             EPicker(resource("Choose an option"), selection: $selected) {
                 Text("No selection", bundle: bundle).tag(nil as String?)
                 if !isEmpty {
-                    Label { Text("First option", bundle: bundle) } icon: { Image(systemName: "star") }
+                    Label { Text("First option", bundle: bundle) } icon: { Image(lucide: "star") }
                         .tag("first" as String?)
-                    Label { Text("Disabled option", bundle: bundle) } icon: { Image(systemName: "lock") }
+                    Label { Text("Disabled option", bundle: bundle) } icon: { Image(lucide: "lock") }
                         .tag("disabled" as String?).disabled(true)
                     if includeOption { Text("Dynamic option", bundle: bundle).tag("dynamic" as String?) }
                 }

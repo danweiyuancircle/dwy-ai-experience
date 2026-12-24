@@ -16,6 +16,7 @@ public enum EPlaygroundComponent: String, CaseIterable, Identifiable, Sendable {
     case statusMenuLayout = "status-menu-layout"
     case statusMenuRow = "status-menu-row"
     case actionGroup = "action-group"
+    case tabBar = "tab-bar"
     case picker = "picker"
     case toggle = "toggle"
     case inputView = "input-view"
@@ -58,6 +59,7 @@ public enum EPlaygroundComponent: String, CaseIterable, Identifiable, Sendable {
         case .statusMenuLayout: "EStatusMenuLayout"
         case .statusMenuRow: "EStatusMenuRow"
         case .actionGroup: "EActionGroup"
+        case .tabBar: "ETabBar"
         case .picker: "EPicker"
         case .toggle: "EToggle"
         case .inputView: "EInputView"
@@ -102,6 +104,7 @@ public enum EPlaygroundComponent: String, CaseIterable, Identifiable, Sendable {
         case .statusMenuLayout: "StatusMenuLayoutExample"
         case .statusMenuRow: "StatusMenuRowExample"
         case .actionGroup: "ActionGroupExample"
+        case .tabBar: "TabBarExample"
         case .picker: "PickerExample"
         case .toggle: "ToggleExample"
         case .inputView: "InputViewExample"
@@ -135,7 +138,7 @@ public enum EPlaygroundComponent: String, CaseIterable, Identifiable, Sendable {
         case .sheetCloseButton, .copyAction, .statusMenuLayout, .statusMenuRow, .actionGroup, .inputView,
              .field, .card, .settingsRow, .labelValue, .statusBadge, .stateView, .toast, .pageHeader,
              .settingsPage, .settingsPanel, .itemRow, .sidebarItem, .applicationIcon, .reorderableList,
-             .managementListStyle, .helpButton:
+             .managementListStyle, .helpButton, .tabBar:
             .composition
         }
     }
@@ -163,7 +166,7 @@ enum EPlaygroundCategory: String, CaseIterable, Identifiable {
 
 /// 包资源与展示/复制共用，缺失时抛错，不静默跳到其他组件。
 public enum EPlaygroundCatalog {
-    public static let version = "0.11.0"
+    public static let version = "3.0.0"
 
     public struct Documentation: Sendable {
         public let markdown: String

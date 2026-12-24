@@ -9,7 +9,7 @@ struct StatusMenuRowExample: View {
     @State private var size = 16.0
 
     var body: some View {
-        EStatusMenuRow(title: Text("Appearance", bundle: .module), systemImage: "circle.lefthalf.filled",
+        EStatusMenuRow(title: Text("Appearance", bundle: .module), systemImage: "contrast",
                        subtitle: dark ? Text("Dark", bundle: .module) : Text("Light", bundle: .module),
                        isSelected: submenus.selection == "appearance", showsSubmenu: true) {
             submenus.select("appearance")
@@ -22,7 +22,7 @@ struct StatusMenuRowExample: View {
                     .background(theme.colors.surface, in: RoundedRectangle(cornerRadius: theme.fieldRadius))
                     .environment(\.colorScheme, dark ? .dark : .light)
                 Slider(value: $size, in: 12...32) { Text("Text size", bundle: .module) }
-                choice(Text("Light", bundle: .module), symbol: "sun.max", dark: false)
+                choice(Text("Light", bundle: .module), symbol: "sun", dark: false)
                 choice(Text("Dark", bundle: .module), symbol: "moon", dark: true)
             }
             .padding(theme.spacing.group).frame(width: 220)

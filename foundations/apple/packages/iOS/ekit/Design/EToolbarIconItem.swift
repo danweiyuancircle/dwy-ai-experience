@@ -33,14 +33,14 @@ public struct EToolbarIconItem: ToolbarContent {
     public static func close(_ title: Text, placement: ToolbarItemPlacement = .cancellationAction,
                              isEnabled: Bool = true, accessibilityIdentifier: String? = nil,
                              action: @escaping () -> Void) -> Self {
-        Self(title, systemImage: "xmark", placement: placement, isEnabled: isEnabled, role: .cancel,
+        Self(title, systemImage: "x", placement: placement, isEnabled: isEnabled, role: .cancel,
              accessibilityIdentifier: accessibilityIdentifier, action: action)
     }
 
     public var body: some ToolbarContent {
         ToolbarItem(placement: placement) {
             let button = Button(role: role, action: action) {
-                Label { title } icon: { Image(systemName: systemImage) }
+                Label { title } icon: { Image(lucide: systemImage) }
             }
             .labelStyle(.iconOnly)
             .help(title)

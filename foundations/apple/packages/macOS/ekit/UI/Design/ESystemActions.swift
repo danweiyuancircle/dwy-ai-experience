@@ -24,7 +24,7 @@ public struct ECopyButton: View {
     }
 
     public var body: some View {
-        EButton(title, systemImage: copied ? "checkmark" : "doc.on.doc", iconOnly: true) {
+        EButton(title, systemImage: copied ? "check" : "copy", iconOnly: true) {
             guard EPasteboard.copy(value) else {
                 copied = false
                 onFailure?()
@@ -35,7 +35,7 @@ public struct ECopyButton: View {
             announcement.locale = locale
             AccessibilityNotification.Announcement(String(localized: announcement)).post()
         }
-        .contentTransition(.symbolEffect(.replace))
+        .contentTransition(.opacity)
         .task(id: copied) {
             guard copied else { return }
             try? await Task.sleep(for: .seconds(1.5))
@@ -63,7 +63,7 @@ public struct EShareLink<Item: Transferable>: View {
 
     public var body: some View {
         ShareLink(item: item, preview: preview) {
-            Label { Text(title) } icon: { EImage(systemName: "square.and.arrow.up") }
+            Label { Text(title) } icon: { EImage(systemName: "share") }
                 .font(theme.typography.body)
         }
         .modifier(EButtonChrome(emphasis: emphasis))

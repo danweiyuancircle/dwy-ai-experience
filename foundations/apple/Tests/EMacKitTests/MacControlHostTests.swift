@@ -10,9 +10,9 @@ final class MacControlHostTests: XCTestCase {
         func size<V: View>(_ view: V) -> CGSize {
             NSHostingView(rootView: view.fixedSize()).fittingSize
         }
-        let text = size(EButton("Refresh files", systemImage: "arrow.clockwise") {})
-        let explicit = size(EButton("Refresh files", systemImage: "arrow.clockwise", iconOnly: false) {})
-        let icon = size(EButton("Refresh files", systemImage: "arrow.clockwise", iconOnly: true) {})
+        let text = size(EButton("Refresh files", systemImage: "refresh-cw") {})
+        let explicit = size(EButton("Refresh files", systemImage: "refresh-cw", iconOnly: false) {})
+        let icon = size(EButton("Refresh files", systemImage: "refresh-cw", iconOnly: true) {})
         XCTAssertEqual(text, explicit)
         XCTAssertGreaterThan(text.width, icon.width)
         XCTAssertEqual(icon.width, icon.height, accuracy: 0.5)
@@ -44,7 +44,7 @@ final class MacControlHostTests: XCTestCase {
         let target = NSView()
 
         let menu = EAppKitMenu.make([
-            .init("Remove", action: action, keyEquivalent: "k", systemImage: "xmark")
+            .init("Remove", action: action, keyEquivalent: "k", systemImage: "x")
         ], target: target, appendingTo: original)
 
         XCTAssertEqual(original.items.map(\.title), ["Inherited"])
@@ -62,10 +62,10 @@ final class MacControlHostTests: XCTestCase {
         _ = NSApplication.shared
         func render(_ theme: EControlTheme, scheme: ColorScheme = .light, size: ControlSize = .regular) throws -> [CGRect] {
             let row = EActionGroup {
-                EButton("Record", systemImage: "record.circle", iconOnly: true) {}
-                EMenu("Options", systemImage: "record.circle") { Button("Option") {} }
+                EButton("Record", systemImage: "circle-dot", iconOnly: true) {}
+                EMenu("Options", systemImage: "circle-dot") { Button("Option") {} }
                 EMenu(Text("Screenshot"), systemImage: "camera", primaryAction: {}) { Button("Copy frame") {} }
-                EButton("Stop", systemImage: "stop.fill") {}
+                EButton("Stop", systemImage: "square") {}
             }
             .eControlTheme(theme)
             .controlSize(size)
@@ -137,7 +137,7 @@ final class MacControlHostTests: XCTestCase {
         }
         // 透明按钮的着色像素只覆盖字形；独立测量宿主布局以验证完整按钮尺寸。
         XCTAssertEqual(standardSurfaces[0].height, EControlTheme.standard.iconGlyph, accuracy: 1)
-        let icon = NSHostingView(rootView: EButton("Record", systemImage: "record.circle", iconOnly: true) {}.fixedSize())
+        let icon = NSHostingView(rootView: EButton("Record", systemImage: "circle-dot", iconOnly: true) {}.fixedSize())
         XCTAssertEqual(icon.fittingSize.height, EControlTheme.standard.iconSide, accuracy: 1)
         XCTAssertEqual(icon.fittingSize.width, EControlTheme.standard.iconSide, accuracy: 1)
         XCTAssertEqual(largeSurfaces[0].height, standardSurfaces[0].height, accuracy: 1)
@@ -161,16 +161,22 @@ final class MacControlHostTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(measure(button.eControlTheme(tall), width: nil).height, tall.fieldHeight)
     }
 
-    func testDefaultTextButtonMatchesNativeButtonSize() {
+    func testContentButtonsShareHeightAndKeepToolbarNative() {
         let title = LocalizedStringResource("Refresh")
+        let ordinary = EButton(title) {}
+        let primary = EButton(title, systemImage: "check", emphasis: .primary) {}
+        let destructive = EButton(title, role: .destructive) {}
+        XCTAssertEqual(measure(ordinary, width: nil).height, 36)
+        XCTAssertEqual(measure(primary, width: nil).height, 36)
+        XCTAssertEqual(measure(destructive.disabled(true), width: nil).height, 36)
         let native = Button {} label: { Text(title).font(EControlTheme.standard.typography.body) }
-        XCTAssertEqual(measure(EButton(title) {}, width: nil), measure(native, width: nil))
+        XCTAssertEqual(measure(ordinary.eControlPlacement(.toolbar), width: nil), measure(native, width: nil))
     }
 
     func testBusySystemImageButtonKeepsItsIntrinsicSize() {
         let refresh = LocalizedStringResource("Refresh")
-        let idle = measure(EButton(refresh, systemImage: "arrow.clockwise", action: {}), width: nil)
-        let busy = measure(EButton(refresh, systemImage: "arrow.clockwise", isBusy: true, action: {}), width: nil)
+        let idle = measure(EButton(refresh, systemImage: "refresh-cw", action: {}), width: nil)
+        let busy = measure(EButton(refresh, systemImage: "refresh-cw", isBusy: true, action: {}), width: nil)
         XCTAssertGreaterThan(idle.width, 0)
         XCTAssertEqual(busy.width, idle.width, accuracy: 0.5)
         XCTAssertEqual(busy.height, idle.height, accuracy: 0.5)
@@ -200,9 +206,10 @@ final class MacControlHostTests: XCTestCase {
         _ = NSApplication.shared
         let size = NSSize(width: 420, height: 240)
         var theme = EControlTheme.standard
-        theme.colors.secondaryText = Color(red: 1, green: 0, blue: 1)
+        theme.colors.text = Color(red: 1, green: 0, blue: 1)
+        theme.colors.success = Color(red: 0, green: 1, blue: 0)
         let toast = EToastCenter()
-        toast.show("Copied")
+        toast.show("Copied", tone: .success)
         let content = Color.white.frame(width: size.width, height: size.height)
             .eToast(toast)
             .eControlTheme(theme)
@@ -216,7 +223,7 @@ final class MacControlHostTests: XCTestCase {
 
         let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
         host.cacheDisplay(in: host.bounds, to: bitmap)
-        // 玻璃背景随环境变化，使用文字像素定位提示中心。
+        // 用不同的主题色区分正文与状态图标。
         let scale = CGFloat(bitmap.pixelsHigh) / size.height
         let rows = (0..<bitmap.pixelsHigh).filter { y in
             (bitmap.pixelsWide / 2 - 40 ..< bitmap.pixelsWide / 2 + 40).contains { x in
@@ -225,14 +232,20 @@ final class MacControlHostTests: XCTestCase {
             }
         }
         let center = try CGFloat(XCTUnwrap(rows.first) + XCTUnwrap(rows.last)) / (2 * scale)
+        XCTAssertTrue(rows.contains { y in
+            (bitmap.pixelsWide / 2 - Int(50 * scale) ..< bitmap.pixelsWide / 2).contains { x in
+                guard let color = bitmap.colorAt(x: x, y: y)?.usingColorSpace(.sRGB) else { return false }
+                return color.greenComponent - max(color.redComponent, color.blueComponent) > 0.45
+            }
+        })
         let height = measure(EToast(toast).eControlTheme(theme), width: nil).height
-        XCTAssertEqual(size.height - center, 44 + height / 2, accuracy: 3)
+        XCTAssertEqual(size.height - center, 100 + height / 2, accuracy: 3)
     }
 
     func testTextFieldAccessoriesMatchesConvenienceFieldAndSupportsNativeAccessory() {
         let title = Text(verbatim: "Name")
         let plain = measure(EInputView(title, text: .constant("Text")))
-        let composite = measure(EInputView(title, text: .constant("Text"), leading: { Image(systemName: "person") }))
+        let composite = measure(EInputView(title, text: .constant("Text"), leading: { Image(lucide: "user") }))
         XCTAssertEqual(composite.height, plain.height, accuracy: 0.5)
         let accessory = Button("Reveal") {}
         let wrapped = measure(EInputView(Text("Password"), text: .constant("secret"), type: .password,
@@ -280,7 +293,7 @@ final class MacControlHostTests: XCTestCase {
     }
 
     func testFileSharingActionUsesTheProvidedTitleAndSkipsMissingSymbol() {
-        let action = EFileSharingPicker.action("Save a copy", systemImage: "square.and.arrow.down") {}
+        let action = EFileSharingPicker.action("Save a copy", systemImage: "download") {}
         XCTAssertEqual(action?.title, "Save a copy")
         XCTAssertNil(EFileSharingPicker.action("Save a copy", systemImage: "missing.sharing.symbol.fixture") {})
     }
@@ -363,13 +376,13 @@ final class MacControlHostTests: XCTestCase {
         enum Choice: Hashable { case first, second, disabled }
         let size = measure(VStack {
             EPicker("Choice", selection: .constant(Choice.first)) {
-                Label("First", systemImage: "star").tag(Choice.first)
+                Label("First", lucide: "star").tag(Choice.first)
                 Text("Second").tag(Choice.second)
-                Label("Disabled", systemImage: "lock").tag(Choice.disabled).disabled(true)
+                Label("Disabled", lucide: "lock").tag(Choice.disabled).disabled(true)
             }
             EPicker("Optional choice", selection: .constant(nil as Choice?)) {
                 Text("None").tag(nil as Choice?)
-                Label("First", systemImage: "star").tag(Choice.first as Choice?)
+                Label("First", lucide: "star").tag(Choice.first as Choice?)
                 Text("Second").tag(Choice.second as Choice?)
             }
             EPicker("Segments", selection: .constant(Choice.first), presentation: .segmented) {
@@ -387,18 +400,18 @@ final class MacControlHostTests: XCTestCase {
             EMenu("Actions") {
                 Section("Group") {
                     Button("Action") {}
-                    Button {} label: { Label("Icon action", systemImage: "play.fill") }
+                    Button {} label: { Label("Icon action", lucide: "play") }
                     Button("Disabled") {}.disabled(true)
-                    Toggle(isOn: .constant(true)) { Label("Enabled", systemImage: "bell") }
+                    Toggle(isOn: .constant(true)) { Label("Enabled", lucide: "bell") }
                     Menu {
-                        Button {} label: { Label("Retry", systemImage: "arrow.clockwise") }
+                        Button {} label: { Label("Retry", lucide: "refresh-cw") }
                         Button("Cancel") {}
-                    } label: { Label("More", systemImage: "folder") }
-                    Button(role: .destructive) {} label: { Label("Delete", systemImage: "trash") }
+                    } label: { Label("More", lucide: "folder") }
+                    Button(role: .destructive) {} label: { Label("Delete", lucide: "trash") }
                 }
             }
             EMenu { Button("Text option") {} } label: {
-                Label("Icon trigger", systemImage: "ellipsis.circle").labelStyle(.titleAndIcon)
+                Label("Icon trigger", lucide: "circle-ellipsis").labelStyle(.titleAndIcon)
             }
             EMenu { Button("Alternative") {} } label: {
                 Text("Custom split trigger")

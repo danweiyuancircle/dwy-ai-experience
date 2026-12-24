@@ -29,7 +29,7 @@ public enum EAppKitMenu {
         for item in items {
             let entry = menu.addItem(withTitle: item.title, action: item.action, keyEquivalent: item.keyEquivalent)
             if let systemImage = item.systemImage {
-                entry.image = NSImage(systemSymbolName: systemImage, accessibilityDescription: nil)
+                entry.image = NSImage.lucide(systemImage)
             }
             entry.target = target
         }

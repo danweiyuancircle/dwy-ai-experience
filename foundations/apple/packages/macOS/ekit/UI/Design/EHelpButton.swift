@@ -14,7 +14,7 @@ public struct EHelpButton: View {
     }
 
     public var body: some View {
-        EPopover(title, systemImage: "questionmark.circle") { dismiss in
+        EPopover(title, systemImage: "circle-question-mark") { dismiss in
             Text(message)
                 .font(theme.typography.body)
                 .foregroundStyle(theme.colors.text)

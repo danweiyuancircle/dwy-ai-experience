@@ -44,14 +44,14 @@
 ```swift
 content.eWindowToolbarActions(compactBelow: 520, moreTitle: Text("更多"), primary: {
     Button { showInbox = true } label: {
-        Label("收件箱", systemImage: "tray").eToolbarBadge(unread)
+        Label("收件箱", lucide: "inbox").eToolbarBadge(unread)
     }
     .help("收件箱")
     .popover(isPresented: $showInbox) { inbox }
 }, leading: {
     if canReset { Button("重置", action: reset) }
 }, trailing: {
-    Button("添加", systemImage: "plus", action: add).help("添加")
+    Button(action: add) { Label("添加", lucide: "plus") }.help("添加")
 })
 ```
 
@@ -159,7 +159,7 @@ content.eWindowToolbarActions(compactBelow: 520, moreTitle: Text("更多"), prim
 
 | 位置 | 组件组合与默认表现 |
 |---|---|
-| 系统工具栏、导航栏 | 系统负责整组材质。设置等纯图标操作直接用 `EToolbarIconItem(Text("设置"), systemImage: "gearshape") { … }`，传入本地化名称即可。 |
+| 系统工具栏、导航栏 | 系统负责整组材质。设置等纯图标操作直接用 `EToolbarIconItem(Text("设置"), systemImage: "settings") { … }`，传入本地化名称即可。 |
 | 覆盖在内容上的独立操作区 | 在 EActionGroup 上设置 .eControlPlacement(.floating)。子按钮继承场景，主要操作使用品牌强调色，次要操作使用中性玻璃。 |
 | 页内常驻操作栏 | 在 `EActionGroup` 上设置 `.eControlPlacement(.contentToolbar)`。次要按钮使用系统无边框样式，主要操作保留强调色。 |
 | 列表、表单、设备卡片 | 沿用默认 content 场景，使用内容表面和常规控件。 |

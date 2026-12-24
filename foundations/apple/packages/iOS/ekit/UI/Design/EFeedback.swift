@@ -16,7 +16,7 @@ public struct EToast: View {
         ZStack {
             if let message = center.message {
                 let label = HStack(spacing: theme.spacing.controlGroup) {
-                    Image(systemName: message.systemImage)
+                    Image(lucide: message.systemImage)
                         .foregroundStyle(message.tone.color(in: theme)).accessibilityHidden(true)
                     message.title.text(locale: locale)
                         .foregroundStyle(theme.colors.primary)
@@ -137,9 +137,8 @@ private struct ELoadingOverlay: View {
             ELoading(title)
             if let onCancel {
                 Button(role: .cancel, action: { cancellation.request(onCancel) }) {
-                    Image(systemName: "xmark.circle.fill")
+                    Image(lucide: "circle-x")
                         .font(.title2)
-                        .symbolRenderingMode(.hierarchical)
                         .foregroundStyle(.secondary)
                         .frame(minWidth: theme.size.iconHit, minHeight: theme.size.iconHit)
                         .contentShape(Circle())

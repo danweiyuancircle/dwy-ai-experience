@@ -58,15 +58,15 @@ final class BusinessSettingsRowsTests: XCTestCase {
             }
             return try XCTUnwrap(columns.first)..<(XCTUnwrap(columns.last) + 1)
         }
-        let value = ESettingsRow(Text("Version"), systemImage: "star.fill", value: Text("1"))
-        let action = ESettingsRow(Text("Rate"), systemImage: "star.fill", action: {})
-        let wrapped = ESettingsRow(Text("Upgrade"), systemImage: "star.fill",
+        let value = ESettingsRow(Text("Version"), systemImage: "star", value: Text("1"))
+        let action = ESettingsRow(Text("Rate"), systemImage: "star", action: {})
+        let wrapped = ESettingsRow(Text("Upgrade"), systemImage: "star",
                                    detail: Text(String(repeating: "Long description ", count: 5)), action: {})
         XCTAssertEqual(try ink(value, in: 0..<20), try ink(action, in: 0..<20))
         let calendar = ESettingsRow(Text("Version"), systemImage: "calendar", action: {})
         XCTAssertEqual(try ink(value, in: 20..<100), try ink(calendar, in: 20..<100))
         let plain = ESettingsRow(Text("Version"), value: Text("1"))
-        let rating = ESettingsRow(Text("Rate"), systemImage: "star.bubble.fill", action: {})
+        let rating = ESettingsRow(Text("Rate"), systemImage: "star", action: {})
         XCTAssertEqual(try ink(plain, in: 0..<20).lowerBound, try ink(rating, in: 0..<20).lowerBound, accuracy: 2)
         XCTAssertEqual(try ink(action, in: 304..<320), try ink(wrapped, in: 304..<320))
     }
@@ -100,7 +100,7 @@ final class BusinessSettingsRowsTests: XCTestCase {
 
     func testGroupHighlightCoversTheFullRowBetweenDividers() throws {
         let group = EBusinessSettingsGroup {
-            ESettingsRow(Text("Privacy"), systemImage: "hand.raised.fill", action: {}).eActionSelected(true)
+            ESettingsRow(Text("Privacy"), systemImage: "hand", action: {}).eActionSelected(true)
         }
         .frame(width: 320)
         .environment(\.colorScheme, .light)
@@ -124,10 +124,10 @@ final class BusinessSettingsRowsTests: XCTestCase {
         var isOn = true
         let binding = Binding(get: { isOn }, set: { isOn = $0 })
         let rows: [AnyView] = [
-            AnyView(ESettingsRow(Text(verbatim: "Version"), systemImage: "info.circle", value: Text(verbatim: "1.0"))),
-            AnyView(ESettingsRow(Text(verbatim: "Debug"), systemImage: "ladybug",
+            AnyView(ESettingsRow(Text(verbatim: "Version"), systemImage: "info", value: Text(verbatim: "1.0"))),
+            AnyView(ESettingsRow(Text(verbatim: "Debug"), systemImage: "bug",
                                        detail: Text(verbatim: "Show extra diagnostics"), isOn: binding)),
-            AnyView(ESettingsRow(Text(verbatim: "Feedback"), systemImage: "envelope",
+            AnyView(ESettingsRow(Text(verbatim: "Feedback"), systemImage: "mail",
                                     detail: Text(verbatim: "Email, Discord"), action: {})),
             AnyView(ESettingsRow(Text(verbatim: "Language"), systemImage: "globe") {
                 Text(verbatim: "English")
@@ -153,12 +153,12 @@ final class BusinessSettingsRowsTests: XCTestCase {
 
     func testGroupSeparatesRowsWithAnInsetDividerButNotAroundThem() {
         let one = EBusinessSettingsGroup {
-            ESettingsRow(Text(verbatim: "A"), systemImage: "info.circle", value: Text(verbatim: "1"))
+            ESettingsRow(Text(verbatim: "A"), systemImage: "info", value: Text(verbatim: "1"))
         }
         let three = EBusinessSettingsGroup {
-            ESettingsRow(Text(verbatim: "A"), systemImage: "info.circle", value: Text(verbatim: "1"))
-            ESettingsRow(Text(verbatim: "B"), systemImage: "info.circle", value: Text(verbatim: "2"))
-            ESettingsRow(Text(verbatim: "C"), systemImage: "info.circle", value: Text(verbatim: "3"))
+            ESettingsRow(Text(verbatim: "A"), systemImage: "info", value: Text(verbatim: "1"))
+            ESettingsRow(Text(verbatim: "B"), systemImage: "info", value: Text(verbatim: "2"))
+            ESettingsRow(Text(verbatim: "C"), systemImage: "info", value: Text(verbatim: "3"))
         }
         let singleHeight = fittingSize(one).height
         let tripleHeight = fittingSize(three).height
@@ -170,13 +170,13 @@ final class BusinessSettingsRowsTests: XCTestCase {
     func testGroupHidesConditionalRowsWithoutLeavingDividers() {
         let show = false
         let group = EBusinessSettingsGroup {
-            ESettingsRow(Text(verbatim: "A"), systemImage: "info.circle", value: Text(verbatim: "1"))
+            ESettingsRow(Text(verbatim: "A"), systemImage: "info", value: Text(verbatim: "1"))
             if show {
-                ESettingsRow(Text(verbatim: "B"), systemImage: "info.circle", value: Text(verbatim: "2"))
+                ESettingsRow(Text(verbatim: "B"), systemImage: "info", value: Text(verbatim: "2"))
             }
         }
         let single = EBusinessSettingsGroup {
-            ESettingsRow(Text(verbatim: "A"), systemImage: "info.circle", value: Text(verbatim: "1"))
+            ESettingsRow(Text(verbatim: "A"), systemImage: "info", value: Text(verbatim: "1"))
         }
         XCTAssertEqual(fittingSize(group).height, fittingSize(single).height, accuracy: 1)
     }

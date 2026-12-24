@@ -20,14 +20,14 @@ public struct ECopyButton: View {
     }
 
     public var body: some View {
-        EButton(title, systemImage: copied ? "checkmark" : "doc.on.doc", iconOnly: true) {
+        EButton(title, systemImage: copied ? "check" : "copy", iconOnly: true) {
             EPasteboard.copy(value)
             copied = true
             var announcement = confirmation
             announcement.locale = locale
             AccessibilityNotification.Announcement(String(localized: announcement)).post()
         }
-        .contentTransition(.symbolEffect(.replace))
+        .contentTransition(.opacity)
         .sensoryFeedback(.success, trigger: copied) { _, now in now }
         .task(id: copied) {
             guard copied else { return }
@@ -55,7 +55,7 @@ public struct EShareButton<Item: Transferable>: View {
 
     public var body: some View {
         ShareLink(item: item, preview: preview) {
-            Label { Text(title) } icon: { EIcon(systemName: "square.and.arrow.up") }
+            Label { Text(title) } icon: { EIcon(systemName: "share") }
                 .modifier(EActionLabelLayout())
         }
         .modifier(EActionStyle(emphasis: emphasis, role: nil))

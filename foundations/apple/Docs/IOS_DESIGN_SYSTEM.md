@@ -68,7 +68,7 @@
 ## 接口约束
 
 - `EButton` 保留 LocalizedStringKey / LocalizedStringResource 或 Text/Label builder 的本地化语义，接收 emphasis、原生 role、isBusy、action；用户原文与已解析 String 用明确路径表达，disabled 与 onSubmit 等继续用原生修饰符。
-- `EButton` 隐藏标题时仍要求明确可访问名称；SF Symbol 与资源图片都可作为 Label，不在库里加载网络图片。
+- `EButton` 隐藏标题时仍要求明确可访问名称；Lucide SVG 与品牌图片都可作为 Label，不在库里加载网络图片。
 - `EPicker<Selection>` 使用强类型 Binding 和原生选项 builder，不把枚举转换成 String/Any；同一组互斥值由一个选择绑定表达。
 - 文本框不擅自 trim、补默认值或保存历史；输入配置、验证和提交由应用负责，密码继续使用 SecureField。
 - 组件只负责展示 busy，不执行网络请求或捕获业务异常；购买、权限、设备归属、成功提示的业务判定由调用方负责。
@@ -104,7 +104,7 @@ EButton("删除") { showConfirm = true }
 
 ## 轻提示 EToast
 
-每个页面或窗口用 `@State private var toast = EToastCenter()` 持有状态，在根视图挂载一次 `.eToast(toast)`。调用 `toast.show("已复制")` 或 `toast.show("已删除", systemImage: "trash")`，动态原文用 `toast.show(verbatim: text)`。支持 `.neutral`（默认）、`.success`、`.warning`、`.error`。图标可替换为 SF Symbol，颜色跟随状态。新消息替换旧消息，重新计时两秒。VoiceOver 下保留提示。持续信息和操作由页面提供。
+每个页面或窗口用 `@State private var toast = EToastCenter()` 持有状态，在根视图挂载一次 `.eToast(toast)`。调用 `toast.show("已复制")` 或 `toast.show("已删除", systemImage: "trash")`，动态原文用 `toast.show(verbatim: text)`。支持 `.neutral`（默认）、`.success`、`.warning`、`.error`。图标可替换为 Lucide SVG，颜色跟随状态。新消息替换旧消息，重新计时两秒。VoiceOver 下保留提示。持续信息和操作由页面提供。
 
 单行提示使用胶囊，换行时使用圆角矩形。iOS 26 及以上的自动或浮动位置使用 Liquid Glass。降低透明度、旧系统或不使用玻璃的位置采用实色。旧通知宿主改为根视图挂载。重试、撤销和表单校验由页面自行实现。
 
@@ -129,19 +129,19 @@ NavigationStack {
 
 导航栏外，文字和图文按钮的标签最小宽度为 80 pt，触控高度至少 44 pt。系统玻璃材质会额外留出边距。长标题按内容扩展，按钮组仍可等宽铺满。纯图标按钮保留方形触控区，系统导航栏沿用原生布局。
 
-标准功能图标统一使用 SF Symbols。图文按钮用 `EButton` 并传 `systemImage`，仅显示图标时再传 `iconOnly: true`，标题保留为辅助功能名称。两类按钮共用图标尺寸、字重和 Dynamic Type 缩放，符号等比居中。纯图标操作和标准图标菜单使用正方形占位，与图文操作共享透明静态外观和按下反馈。默认图标区域为 20 × 20 pt，触控区域至少 44 × 44 pt。页面只传操作语义与符号名。
+标准功能图标统一使用 ELucide 的 Lucide SVG。图文按钮用 `EButton` 并传 `systemImage`，仅显示图标时再传 `iconOnly: true`，标题保留为辅助功能名称。两类按钮共用图标尺寸、字重和 Dynamic Type 缩放，符号等比居中。纯图标操作和标准图标菜单使用正方形占位，与图文操作共享透明静态外观和按下反馈。默认图标区域为 20 × 20 pt，触控区域至少 44 × 44 pt。页面只传操作语义与符号名。
 
 ## Liquid Glass 的使用位置
 
 | 位置 | 组件组合与默认表现 |
 |---|---|
-| 系统工具栏、导航栏 | 系统负责整组材质。设置等纯图标操作直接用 `EToolbarIconItem(Text("设置"), systemImage: "gearshape") { … }`，传入本地化名称即可。 |
+| 系统工具栏、导航栏 | 系统负责整组材质。设置等纯图标操作直接用 `EToolbarIconItem(Text("设置"), systemImage: "settings") { … }`，传入本地化名称即可。 |
 | 覆盖在内容上的独立操作区 | 在 EActionGroup 上设置 .eControlPlacement(.floating)。子按钮继承场景，主要操作使用品牌强调色，次要操作使用中性玻璃。 |
 | 主次操作 | 默认 `.automatic` 下，iOS 26 起主要操作使用强调色玻璃，次要操作使用中性玻璃。普通按钮、菜单触发器和分享默认使用 plain。 |
 | 短暂反馈 | EToast 与 .eProgress 的进度面板使用玻璃，面板内的取消操作不再叠加玻璃。 |
 | 列表、表单、设备卡片 | 正文使用内容表面。可对局部操作设置 `.eControlPlacement(.content)` 保持常规样式。 |
 
-默认普通浅色采用冷白主题，分组底色 #F4F7FA 配白色卡片，不透明主按钮使用 #076BE3 配白字。普通深色保留 UIKit 动态系统蓝，品牌入口可替换强调色对。增加对比度时使用独立高对比色对。降低透明度时，操作回到常规样式，反馈面板使用实色。对 EControlPlacement 做穷举匹配时需包含新增的 automatic。
+默认普通浅色采用冷白主题，分组底色 #F5F5F7 配白色卡片，深色分组底色 #1E1E20 配 #2C2C2E 卡片，不透明主按钮使用 #076BE3 配白字。普通深色保留 UIKit 动态系统蓝，品牌入口可替换强调色对。增加对比度时使用独立高对比色对。降低透明度时，操作回到常规样式，反馈面板使用实色。对 EControlPlacement 做穷举匹配时需包含新增的 automatic。
 
 每个独立场景在根视图注入一次 eControlTheme。品牌色从主题传给标准控件，危险操作仍使用语义色。系统工具栏内无需自绘圆底、模糊或描边。检查浅色、深色、提高对比度和减少透明度下的图标可读性。
 

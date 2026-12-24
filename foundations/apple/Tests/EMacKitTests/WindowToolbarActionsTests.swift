@@ -13,11 +13,11 @@ final class WindowToolbarActionsTests: XCTestCase {
         window.toolbarStyle = .unifiedCompact
         window.setContent {
             Color.clear.eWindowToolbarActions(compactBelow: 600, moreTitle: Text("More"), primary: {
-                Button {} label: { Label("Nearby", systemImage: "antenna.radiowaves.left.and.right").eToolbarBadge(2) }
+                Button {} label: { Label("Nearby", lucide: "radio").eToolbarBadge(2) }
             }, leading: {
                 Button("Unlock") {}
             }, trailing: {
-                Button("Settings", systemImage: "gearshape") {}
+                Button {} label: { Label("Settings", lucide: "settings") }
             })
         }
         func width(at size: CGFloat) throws -> CGFloat {
@@ -44,7 +44,7 @@ final class WindowToolbarActionsTests: XCTestCase {
         let showUnlock = false
         window.setContent {
             Color.clear.eWindowToolbarActions(compactBelow: 600, moreTitle: Text("More"), primary: {
-                Button("Nearby", systemImage: "antenna.radiowaves.left.and.right") {}
+                Button {} label: { Label("Nearby", lucide: "radio") }
             }, leading: {
                 if showUnlock { Button("Unlock") {} }
             }, trailing: {
@@ -63,7 +63,7 @@ final class WindowToolbarActionsTests: XCTestCase {
 
     func testBadgeReservesSpaceOnlyForPositiveCountsAndCapsItsWidth() {
         func size(_ count: Int) -> CGSize {
-            NSHostingView(rootView: Image(systemName: "tray").eToolbarBadge(count).fixedSize()).fittingSize
+            NSHostingView(rootView: Image(lucide: "inbox").eToolbarBadge(count).fixedSize()).fittingSize
         }
         XCTAssertEqual(size(0), size(-1))
         XCTAssertEqual(size(1).width - size(0).width, 17, accuracy: 0.5, "16 pt 角标和 1 pt 间距")

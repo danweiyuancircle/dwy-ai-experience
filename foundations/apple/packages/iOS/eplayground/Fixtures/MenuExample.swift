@@ -14,7 +14,7 @@ struct MenuExample: View {
                 Divider()
                 Button("Dangerous action", role: .destructive) { count += 1 }
             } label: {
-                Label("More actions", systemImage: "ellipsis.circle")
+                Label("More actions", lucide: "circle-ellipsis")
             }
             Text("Action count: \(count)")
         }

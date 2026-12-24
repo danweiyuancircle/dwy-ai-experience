@@ -133,7 +133,9 @@ struct EPreviewArea<Content: View>: View {
         .frame(maxWidth: .infinity)
     }
 
-    private var theme: EControlTheme { options.theme(inheritedTheme) }
+    private var theme: EControlTheme {
+        options.theme(inheritedTheme)
+    }
     private var placement: EControlPlacement { options.controlPlacement ?? inheritedPlacement }
 }
 

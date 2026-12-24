@@ -17,9 +17,9 @@ struct EApplicationScenesPreview: View {
                     Label {
                         Text("Online", bundle: .module)
                     } icon: {
-                        Image(systemName: "checkmark.circle").foregroundStyle(theme.colors.success)
+                        Image(lucide: "circle-check").foregroundStyle(theme.colors.success)
                     }
-                    Label("Studio Mac", systemImage: "desktopcomputer")
+                    Label("Studio Mac", lucide: "monitor")
                 }
             }
             heading("Tasks")
@@ -31,7 +31,7 @@ struct EApplicationScenesPreview: View {
                 heading("Document")
                 Spacer()
                 Button { showsInspector.toggle() } label: {
-                    Label { Text("Inspector", bundle: .module) } icon: { Image(systemName: "sidebar.right") }
+                    Label { Text("Inspector", bundle: .module) } icon: { Image(lucide: "panel-right") }
                 }
             }
             HStack(alignment: .top, spacing: theme.spacing.group) {

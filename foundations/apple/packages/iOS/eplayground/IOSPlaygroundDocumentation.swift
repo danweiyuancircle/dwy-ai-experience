@@ -37,10 +37,10 @@ extension IOSPlaygroundComponent {
                 ])
         case .icon:
             IOSPlaygroundDocumentation(
-                summary: t("Display a system symbol using the scene theme.", "用当前主题展示系统图标。"),
+                summary: t("Display a Lucide SVG using the scene theme.", "用当前主题展示 Lucide SVG 图标。"),
                 capabilities: [
-                    t("Accepts an SF Symbol name.", "支持按 SF Symbol 名称选择图标。"),
-                    t("Reads its size and weight from the theme.", "字号和字重取自主题。"),
+                    t("Accepts a Lucide icon name such as circle-check.", "传入 Lucide 图标名，如 circle-check。"),
+                    t("Reads its size from the theme.", "图标尺寸取自主题。"),
                     t("Scales with Dynamic Type.", "跟随系统动态字体缩放。"),
                 ],
                 constraints: [
@@ -269,7 +269,7 @@ extension IOSPlaygroundComponent {
                 summary: t("Show one brief message without buttons.", "展示一条无按钮、不阻塞操作的短提示。"),
                 capabilities: [
                     t("Neutral, success, warning or error.", "默认普通，支持成功、警告和错误。"),
-                    t("Override the SF Symbol with systemImage.", "systemImage 自定义图标，保留状态颜色。"),
+                    t("Pass a Lucide icon name to systemImage.", "systemImage 传入 Lucide 图标名，保留状态颜色。"),
                     t("Replacement restarts the two-second timer.", "新消息替换上一条，重新计时两秒。"),
                 ],
                 constraints: [

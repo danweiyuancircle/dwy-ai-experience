@@ -42,7 +42,7 @@ struct EmailPasswordAuthApp: App {
                     }
                 } else {
                     ContentUnavailableView {
-                        Label("Sign in to continue", systemImage: "person.crop.circle")
+                        Label("Sign in to continue", lucide: "circle-user-round")
                     } description: {
                         if initializationError { Text("Could not restore your session. Check the backend and network, then sign in.") }
                     }

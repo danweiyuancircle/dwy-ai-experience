@@ -223,7 +223,7 @@ private func gallerySettings(
     onClose: (() -> Void)? = nil
 ) -> some View {
     EBusinessSettingsPanel(sections: [
-        EBusinessSettingsSection(id: "general", title: Text("General"), systemImage: "slider.horizontal.3") {
+        EBusinessSettingsSection(id: "general", title: Text("General"), systemImage: "sliders-horizontal") {
             EBusinessGeneralSettings(preferences: preferences)
         },
         EBusinessSettingsSection(id: "shortcuts", title: Text("Shortcuts"), systemImage: "command") {
@@ -232,12 +232,12 @@ private func gallerySettings(
             case .failure: EStateView(.failure, title: Text("Shortcuts could not be initialized"))
             }
         },
-        EBusinessSettingsSection(id: "account", title: Text("Account and Sync"), systemImage: "person.crop.circle") {
+        EBusinessSettingsSection(id: "account", title: Text("Account and Sync"), systemImage: "circle-user") {
             EBusinessAccountView(session: account, signIn: { try await account.signIn() })
             EBusinessSyncView(state: SyncState(phase: .localOnly, pendingCount: 0, conflictCount: 0,
                                               lastSuccessfulSync: nil, errorCode: nil))
         },
-        EBusinessSettingsSection(id: "about", title: Text("About"), systemImage: "info.circle") {
+        EBusinessSettingsSection(id: "about", title: Text("About"), systemImage: "info") {
             EBusinessAboutSettings()
         },
     ], onClose: onClose)

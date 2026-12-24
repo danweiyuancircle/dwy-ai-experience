@@ -86,7 +86,7 @@ enum EPlaygroundTokens {
 
 /// 启动参数让截图和文档链接能直达页面、外观、语言与示例状态；非法值回退为默认，不影响正常启动。
 struct EPlaygroundLaunch {
-    enum FoundationPage: String { case tokens, motion, workspace, guides }
+    enum FoundationPage: String { case overview, tokens, motion, workspace, guides }
     var capability: ECapabilityItem?
     var component: EPlaygroundComponent?
     var foundation: FoundationPage?

@@ -1,4 +1,4 @@
-# EMacKit Playground · 0.11.0
+# EMacKit Playground · 3.0.0
 
 Platform: macOS 26.0+ · Module: EMacKit · Product: EMacPlayground
 
@@ -13,7 +13,7 @@ Source: `foundations/apple/packages/macOS/eplayground/Fixtures/ButtonExample.swi
 ID: designkit.mac.button
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 0.11.0
+Package: 3.0.0
 
 ## Purpose
 Trigger an explicit action with native primary, secondary, plain, destructive, busy and disabled semantics.
@@ -25,7 +25,7 @@ Trigger an explicit action with native primary, secondary, plain, destructive, b
 - Role — ButtonRole.destructive switches the tint to the danger color.
 - Busy — shows a small spinner and disables this button. For a systemImage button, the spinner replaces the icon and keeps the button size stable.
 - Async action — pass an async closure and the button spins, ignores repeated clicks and recovers when the action returns.
-- Custom label — a ViewBuilder label accepts SF Symbols or images; icon-only labels need an accessibility name.
+- Custom label — a ViewBuilder label accepts Lucide SVGs or images; icon-only labels need an accessibility name.
 
 ## Parameters, state and constraints
 Async actions handle their own failure feedback; use isBusy when several entries share one state. Busy blocks only this button; the fixture increments a local count.
@@ -40,7 +40,7 @@ Available: compiled fixtures use public APIs. Requires host capabilities: window
 ID: designkit.mac.button
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 0.11.0
+Package: 3.0.0
 
 ## 用途
 触发明确操作，保留原生主次、危险、忙碌和禁用语义。
@@ -52,7 +52,7 @@ Package: 0.11.0
 - 角色 — ButtonRole.destructive 将着色切换为危险色。
 - 忙碌 — 显示小型进度并仅禁用当前按钮。使用 systemImage 的按钮在原图标位置转圈，保持按钮尺寸。
 - 异步动作 — 传入 async 闭包时按钮自动转圈、忽略连点，动作返回后恢复。
-- 自定义标签 — ViewBuilder 标签可放 SF Symbol 或图片，仅图标时必须提供可访问名称。
+- 自定义标签 — ViewBuilder 标签可放 Lucide SVG 或图片，仅图标时必须提供可访问名称。
 
 ## 参数、状态与约束
 异步动作自行处理失败反馈；多个入口共享状态时用 isBusy。忙碌仅禁用此按钮；示例只增加局部计数。
@@ -82,7 +82,7 @@ struct ButtonExample: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            EButton(resource("Primary action"), systemImage: "checkmark", emphasis: .primary, isBusy: isBusy) { count += 1 }
+            EButton(resource("Primary action"), systemImage: "check", emphasis: .primary, isBusy: isBusy) { count += 1 }
                 .accessibilityIdentifier("playground.designkit.mac.button.primary")
             EButton(resource("Secondary action"), systemImage: "folder") { count += 1 }
             EButton(resource("Destructive action"), systemImage: "trash", role: .destructive) { count += 1 }
@@ -100,13 +100,13 @@ struct ButtonExample: View {
                 EButton(resource("Add item"), systemImage: "plus", isBusy: isBusy) { count += 1 }
                     .accessibilityIdentifier("playground.designkit.mac.button.toolbar.add")
                 // 异步动作：按钮自己转圈、忽略连点，结束后恢复。把自己的刷新方法放在闭包里。
-                EButton(resource("Refresh"), systemImage: "arrow.clockwise", isBusy: isBusy) {
+                EButton(resource("Refresh"), systemImage: "refresh-cw", isBusy: isBusy) {
                     try? await Task.sleep(for: .seconds(1))
                     refreshes += 1
                 }
                 .accessibilityIdentifier("playground.designkit.mac.button.refresh")
                 Toggle(isOn: $isFavorite) {
-                    Label { Text(resource("Favorite")) } icon: { Image(systemName: "star") }
+                    Label { Text(resource("Favorite")) } icon: { Image(lucide: "star") }
                 }
                 .toggleStyle(.button)
                 .labelStyle(.iconOnly)
@@ -136,7 +136,7 @@ Source: `foundations/apple/packages/macOS/eplayground/Fixtures/ImageExample.swif
 ID: designkit.mac.image
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 0.11.0
+Package: 3.0.0
 
 ## Purpose
 Display a system symbol or an image asset.
@@ -146,24 +146,24 @@ Display a system symbol or an image asset.
 - Placement — a toolbar uses the theme's toolbar glyph size.
 
 ## Parameters, state and constraints
-Use EImage(systemName:) for SF Symbols or EImage(_:bundle:) for assets. Give a meaningful standalone icon a localized accessibility label. Hide decorative icons from accessibility.
+Use EImage(systemName:) for Lucide SVGs or EImage(_:bundle:) for assets. Give a meaningful standalone icon a localized accessibility label. Hide decorative icons from accessibility.
 
 # EImage
 
 ID: designkit.mac.image
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 0.11.0
+Package: 3.0.0
 
 ## 用途
-展示系统符号或资源图片。
+展示Lucide SVG或资源图片。
 
 ## 能力
 - 字体 — 主题提供符号字号和字重。
 - 场景 — 工具栏使用主题的工具栏图标尺寸。
 
 ## 参数、状态与约束
-系统符号用 EImage(systemName:)，普通资源图片用 EImage(_:bundle:)，保留原始尺寸。独立表达含义的图标应有本地化辅助功能名称，装饰图标应从辅助功能树隐藏。
+Lucide SVG用 EImage(systemName:)，普通资源图片用 EImage(_:bundle:)，保留原始尺寸。独立表达含义的图标应有本地化辅助功能名称，装饰图标应从辅助功能树隐藏。
 
 ```swift
 #if os(macOS)
@@ -191,7 +191,7 @@ Source: `foundations/apple/packages/macOS/eplayground/Fixtures/SheetExample.swif
 ID: designkit.mac.sheet
 Module: EMacKit
 Platform: macOS 26.0+
-Playground Package: 0.11.0
+Playground Package: 3.0.0
 
 ## Purpose
 Present a short task or custom settings in the current window’s native sheet.
@@ -214,7 +214,7 @@ Draft edits stay in the preview. Selecting a feedback channel can open a mail dr
 ID: designkit.mac.sheet
 Module: EMacKit
 Platform: macOS 26.0+
-Playground Package: 0.11.0
+Playground Package: 3.0.0
 
 ## 用途
 在当前窗口用原生 Sheet 承载短任务或自定义设置。
@@ -312,13 +312,13 @@ Source: `foundations/apple/packages/macOS/eplayground/Fixtures/PopoverExample.sw
 ID: designkit.mac.popover
 Module: EMacKit
 Platform: macOS 26.0+
-Playground Package: 0.11.0
+Playground Package: 3.0.0
 
 ## Purpose
 Show a short selection or contextual content in a native popover anchored to its trigger.
 
 ## Capabilities
-- Icon trigger — use a localized title and SF Symbol to create a themed icon button.
+- Icon trigger — use a localized title and Lucide SVG to create a themed icon button.
 - Custom trigger — pass the supplied `show` action to a button. Supply an `isPresented` binding when the caller also controls presentation.
 - Closing — call the content's `dismiss` action after a selection. The system handles outside dismissal.
 
@@ -331,13 +331,13 @@ Show a short selection or contextual content in a native popover anchored to its
 ID: designkit.mac.popover
 Module: EMacKit
 Platform: macOS 26.0+
-Playground Package: 0.11.0
+Playground Package: 3.0.0
 
 ## 用途
 在触发控件旁显示原生浮层，用于简短选择或与当前操作相关的内容。
 
 ## 能力
-- 图标入口 — 传入本地化名称和 SF Symbol，使用主题规定的图标按钮。
+- 图标入口 — 传入本地化名称和 Lucide SVG，使用主题规定的图标按钮。
 - 自定义入口 — 把提供的 `show` 回调接到按钮。页面也要控制开关时传入 `isPresented` 绑定。
 - 关闭方式 — 选中后调用内容收到的 `dismiss` 回调。点击浮层外部由系统处理。
 
@@ -363,7 +363,7 @@ struct PopoverExample: View {
 
     var body: some View {
         HStack {
-            EPopover("Quality", systemImage: "slider.horizontal.3") { dismiss in
+            EPopover("Quality", systemImage: "sliders-horizontal") { dismiss in
                 EPicker("Quality", selection: Binding(get: { quality }, set: {
                     quality = $0
                     dismiss()
@@ -401,7 +401,7 @@ Source: `foundations/apple/packages/macOS/eplayground/Fixtures/HelpButtonExample
 ID: designkit.mac.help-button
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 0.11.0
+Package: 3.0.0
 
 ## Purpose
 Place short contextual help beside the setting or action it explains.
@@ -419,7 +419,7 @@ Supply a localized title and a short message. The button inherits the surroundin
 ID: designkit.mac.help-button
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 0.11.0
+Package: 3.0.0
 
 ## 用途
 在设置项或操作旁放置问号按钮，就近解释它的作用。
@@ -486,7 +486,7 @@ Source: `foundations/apple/packages/macOS/eplayground/Fixtures/CopyButtonExample
 ID: designkit.mac.copy-action
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 0.11.0
+Package: 3.0.0
 API available since: AppleAppKit 0.18.0
 
 ## Purpose
@@ -504,7 +504,7 @@ Pass the value, a localized action name and a localized confirmation. Use onFail
 ID: designkit.mac.copy-action
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 0.11.0
+Package: 3.0.0
 API 起始版本：AppleAppKit 0.18.0
 
 ## 用途
@@ -550,7 +550,7 @@ Source: `foundations/apple/packages/macOS/eplayground/Fixtures/ShareLinkExample.
 ID: designkit.mac.share-link
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 0.11.0
+Package: 3.0.0
 API available since: AppleAppKit 0.18.0
 
 ## Purpose
@@ -568,7 +568,7 @@ Pass a localized title and a URL or ESharedFile. Use EMacKit EFileActions for a 
 ID: designkit.mac.share-link
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 0.11.0
+Package: 3.0.0
 API 起始版本：AppleAppKit 0.18.0
 
 ## 用途
@@ -615,7 +615,7 @@ Source: `foundations/apple/packages/macOS/eplayground/Fixtures/MenuExample.swift
 ID: designkit.mac.menu
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 0.11.0
+Package: 3.0.0
 
 ## Purpose
 Present actions, grouped items and native toggle semantics.
@@ -630,7 +630,7 @@ Present actions, grouped items and native toggle semantics.
 ## Parameters, state and constraints
 Opening or cancelling a menu must not execute actions. Do not nest a Button inside the trigger label or use this as a replacement for Picker.
 
-Icons are optional and owned by the caller: use a native Button with a Label and SF Symbol for an icon, or Text for a text-only item. EMenu applies titleAndIcon to the native Menu as its default label strategy so supplied Label icons, including grouped and submenu items, remain visible on macOS 27; it does not invent icons for Text. Trigger labels follow the caller's Label or Text and can use a more local labelStyle override, such as iconOnly. Trigger and item labels remain independent: a text trigger can open icon items, and an icon-and-text trigger can open text items. Native selection marks, Toggle state, submenu arrows, disabled items and destructive roles stay with the system.
+Icons are optional and owned by the caller: use a native Button with a Label and Lucide SVG for an icon, or Text for a text-only item. EMenu applies titleAndIcon to the native Menu as its default label strategy so supplied Label icons, including grouped and submenu items, remain visible on macOS 27; it does not invent icons for Text. Trigger labels follow the caller's Label or Text and can use a more local labelStyle override, such as iconOnly. Trigger and item labels remain independent: a text trigger can open icon items, and an icon-and-text trigger can open text items. Native selection marks, Toggle state, submenu arrows, disabled items and destructive roles stay with the system.
 
 In the content area, the systemImage initializer gives ordinary and split icon menus a neutral native appearance and equal trigger widths at the same control size. The preview puts both beside each other. Its other menus show a text trigger, icon items, grouped content, Toggle, a submenu, disabled and destructive actions. Actions update the visible local count or Boolean Binding.
 
@@ -644,7 +644,7 @@ Available: compiled fixtures use public APIs. Requires host capabilities: window
 ID: designkit.mac.menu
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 0.11.0
+Package: 3.0.0
 
 ## 用途
 展示动作、分组条目和原生菜单勾选。
@@ -659,7 +659,7 @@ Package: 0.11.0
 ## 参数、状态与约束
 打开或取消菜单不执行动作。触发标签内不嵌套 Button，不把动作菜单替代 Picker。
 
-图标由调用方按需提供：带图标的原生 Button 使用 Label 与 SF Symbol，纯文字项使用 Text。EMenu 在原生 Menu 上应用 titleAndIcon 作为默认标签策略，使 macOS 27 中调用方提供的 Label 图标（含分组和子菜单条目）保持显示；不会给 Text 凭空补图标。触发器按调用方的 Label 或 Text 展示，也可用更局部的 labelStyle（如 iconOnly）覆盖。触发器和条目标签互相独立：纯文字触发器可以打开图文条目，图文触发器也可以打开纯文字条目。系统勾选、Toggle 状态、子菜单箭头、禁用与危险角色均保留原生行为。
+图标由调用方按需提供：带图标的原生 Button 使用 Label 与 Lucide SVG，纯文字项使用 Text。EMenu 在原生 Menu 上应用 titleAndIcon 作为默认标签策略，使 macOS 27 中调用方提供的 Label 图标（含分组和子菜单条目）保持显示；不会给 Text 凭空补图标。触发器按调用方的 Label 或 Text 展示，也可用更局部的 labelStyle（如 iconOnly）覆盖。触发器和条目标签互相独立：纯文字触发器可以打开图文条目，图文触发器也可以打开纯文字条目。系统勾选、Toggle 状态、子菜单箭头、禁用与危险角色均保留原生行为。
 
 在内容区，使用 systemImage 初始化的普通图标菜单与分段图标菜单共用中性原生外观，同一尺寸档下的触发器等宽。示例并排展示两种触发器，其余菜单展示纯文字触发器、带图标选项、分组、Toggle、子菜单、禁用和危险操作。动作更新可见的本地计数或布尔绑定。
 
@@ -688,7 +688,7 @@ struct MenuExample: View {
     var body: some View {
         VStack(alignment: .leading, spacing: theme.spacing.group) {
             EActionGroup {
-                EMenu(resource("Actions"), systemImage: "slider.horizontal.3") {
+                EMenu(resource("Actions"), systemImage: "sliders-horizontal") {
                     Button(resource("Run action")) { count += 1 }
                 }.accessibilityIdentifier("playground.designkit.mac.menu.icon-trigger")
                 EMenu(resource("Run action"), systemImage: "camera", primaryAction: { count += 1 }) {
@@ -702,42 +702,42 @@ struct MenuExample: View {
             }.accessibilityIdentifier("playground.designkit.mac.menu.text-only")
             EMenu(resource("Icon menu")) {
                 Button { count += 1 } label: {
-                    Label { Text("Run action", bundle: bundle) } icon: { Image(systemName: "play.fill") }
+                    Label { Text("Run action", bundle: bundle) } icon: { Image(lucide: "play") }
                 }
                 Button {} label: {
-                    Label { Text("Disabled action", bundle: bundle) } icon: { Image(systemName: "eye.slash") }
+                    Label { Text("Disabled action", bundle: bundle) } icon: { Image(lucide: "eye-off") }
                 }.disabled(true)
                 Button(role: .destructive) { count += 1 } label: {
-                    Label { Text("Destructive action", bundle: bundle) } icon: { Image(systemName: "trash") }
+                    Label { Text("Destructive action", bundle: bundle) } icon: { Image(lucide: "trash") }
                 }
             }.accessibilityIdentifier("playground.designkit.mac.menu.with-icons")
             EMenu {
                 Section {
                     Button { count += 1 } label: { Text("Run action", bundle: bundle) }
                     Button { count += 1 } label: {
-                        Label { Text("Save", bundle: bundle) } icon: { Image(systemName: "square.and.arrow.down") }
+                        Label { Text("Save", bundle: bundle) } icon: { Image(lucide: "download") }
                     }
                     Button {} label: { Text("Disabled action", bundle: bundle) }.disabled(true)
                 } header: { Text("Actions", bundle: bundle) }
                 Toggle(isOn: $enabled) {
-                    Label { Text("Enabled", bundle: bundle) } icon: { Image(systemName: "bell") }
+                    Label { Text("Enabled", bundle: bundle) } icon: { Image(lucide: "bell") }
                 }
                 EMenu {
                     Button { count += 1 } label: {
-                        Label { Text("Retry", bundle: bundle) } icon: { Image(systemName: "arrow.clockwise") }
+                        Label { Text("Retry", bundle: bundle) } icon: { Image(lucide: "refresh-cw") }
                     }
                     EMenu(resource("Appearance")) {
                         Toggle(isOn: $dark) {
-                            Label { Text("Dark", bundle: bundle) } icon: { Image(systemName: "moon") }
+                            Label { Text("Dark", bundle: bundle) } icon: { Image(lucide: "moon") }
                         }
                     }
                 } label: {
-                    Label { Text("More actions", bundle: bundle) } icon: { Image(systemName: "folder") }
+                    Label { Text("More actions", bundle: bundle) } icon: { Image(lucide: "folder") }
                 }
                 Divider()
                 Button(role: .destructive) { count += 1 } label: { Text("Destructive action", bundle: bundle) }
             } label: {
-                Label { Text("Mixed menu", bundle: bundle) } icon: { Image(systemName: "ellipsis.circle") }
+                Label { Text("Mixed menu", bundle: bundle) } icon: { Image(lucide: "circle-ellipsis") }
             }.accessibilityIdentifier("playground.designkit.mac.menu.trigger")
             Text("Action count: \(count)", bundle: bundle).accessibilityIdentifier("playground.designkit.mac.menu.result")
             Text(dark ? LocalizedStringKey("Dark") : LocalizedStringKey("Light"), bundle: bundle)
@@ -761,7 +761,7 @@ Source: `foundations/apple/packages/macOS/eplayground/Fixtures/StatusMenuLayoutE
 ID: designkit.mac.status-menu-layout
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 0.11.0
+Package: 3.0.0
 
 ## Purpose
 Lay out a menu bar menu with a header, body and footer.
@@ -779,7 +779,7 @@ The host owns scrolling, menu presentation and the real quit route. This preview
 ID: designkit.mac.status-menu-layout
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 0.11.0
+Package: 3.0.0
 
 ## 用途
 排列菜单栏菜单的标题、正文和底部操作。
@@ -828,7 +828,7 @@ Source: `foundations/apple/packages/macOS/eplayground/Fixtures/StatusMenuRowExam
 ID: designkit.mac.status-menu-row
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 0.11.0
+Package: 3.0.0
 
 ## Purpose
 Provide a compact action or submenu entry in a status menu.
@@ -845,7 +845,7 @@ The host supplies the action, selection and any shortcut binding. The example up
 ID: designkit.mac.status-menu-row
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 0.11.0
+Package: 3.0.0
 
 ## 用途
 在系统菜单栏面板内呈现紧凑的操作或子菜单入口。
@@ -869,7 +869,7 @@ struct StatusMenuRowExample: View {
     @State private var size = 16.0
 
     var body: some View {
-        EStatusMenuRow(title: Text("Appearance", bundle: .module), systemImage: "circle.lefthalf.filled",
+        EStatusMenuRow(title: Text("Appearance", bundle: .module), systemImage: "contrast",
                        subtitle: dark ? Text("Dark", bundle: .module) : Text("Light", bundle: .module),
                        isSelected: submenus.selection == "appearance", showsSubmenu: true) {
             submenus.select("appearance")
@@ -882,7 +882,7 @@ struct StatusMenuRowExample: View {
                     .background(theme.colors.surface, in: RoundedRectangle(cornerRadius: theme.fieldRadius))
                     .environment(\.colorScheme, dark ? .dark : .light)
                 Slider(value: $size, in: 12...32) { Text("Text size", bundle: .module) }
-                choice(Text("Light", bundle: .module), symbol: "sun.max", dark: false)
+                choice(Text("Light", bundle: .module), symbol: "sun", dark: false)
                 choice(Text("Dark", bundle: .module), symbol: "moon", dark: true)
             }
             .padding(theme.spacing.group).frame(width: 220)
@@ -910,7 +910,7 @@ Source: `foundations/apple/packages/macOS/eplayground/Fixtures/ActionGroupExampl
 ID: designkit.mac.action-group
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 0.11.0
+Package: 3.0.0
 
 ## Purpose
 Group related actions in content, toolbar or floating placement.
@@ -933,7 +933,7 @@ Available: compiled fixtures use public APIs. Requires host capabilities: window
 ID: designkit.mac.action-group
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 0.11.0
+Package: 3.0.0
 
 ## 用途
 组合内容区、工具栏或浮动区域中的相关操作。
@@ -984,6 +984,88 @@ struct ActionGroupExample: View {
 #endif
 ```
 
+## designkit.mac.tab-bar
+
+Source: `foundations/apple/packages/macOS/eplayground/Fixtures/TabBarExample.swift`
+
+# ETabBar
+
+ID: designkit.mac.tab-bar
+Module: EMacKit
+Platform: macOS 26.0+
+Package: 3.0.0
+
+## Purpose
+Add, switch and close workspace pages in a single window.
+
+## Capabilities
+- Editing — onAdd returns an item or nil to cancel. Existing IDs are selected once.
+- Pinning — canClose protects individual tabs and pins a protected first tab.
+- Navigation — use arrow keys, Delete or the all-tabs menu. Selection scrolls into view.
+
+## Parameters, state and constraints
+Bind an array and an optional selected ID. Use stable unique IDs. Closing the selected page prefers its right neighbor, then its left, then nil. The host manages content and resources.
+
+# ETabBar
+
+ID: designkit.mac.tab-bar
+Module: EMacKit
+Platform: macOS 26.0+
+Package: 3.0.0
+
+## 用途
+在同一窗口中添加、切换和关闭工作页。
+
+## 能力
+- 编辑 — 加号调用 onAdd，返回空值取消，已有 ID 只选中。
+- 固定 — canClose 返回 false 禁止关闭，首项不可关闭时固定在左侧。
+- 导航 — 支持左右键、删除键和全部标签菜单，选中项跟随滚动。
+
+## 参数、状态与约束
+绑定数组和可选选中 ID，保持 ID 稳定且唯一。关闭当前页先选右邻，再选左邻，无剩余页时清空选择。页面内容和资源由宿主管理。
+
+```swift
+#if os(macOS)
+import SwiftUI
+import EMacKit
+
+struct TabBarExample: View {
+    private struct Page: Identifiable {
+        let id: Int
+        let title: String
+    }
+    var bundle: Bundle = .main
+    @State private var pages = [Page(id: 0, title: "Home"), Page(id: 1, title: "MagicBox_M22"),
+                                Page(id: 2, title: "Pixel 9")]
+    @State private var selected: Int? = 1
+    @State private var number = 2
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            ETabBar(items: $pages, selection: $selected, canClose: { $0.id != 0 }, onAdd: {
+                number += 1
+                return Page(id: number, title: "Tab \(number)")
+            }, title: title) { page in
+                if page.id == 0 {
+                    Image(lucide: "house")
+                } else {
+                    Circle().fill(page.id == 2 ? Color.secondary : .green)
+                        .frame(width: 7, height: 7)
+                }
+            }
+            if let page = pages.first(where: { $0.id == selected }) {
+                title(page).font(.headline)
+            }
+        }
+    }
+
+    private func title(_ page: Page) -> Text {
+        page.id == 0 ? Text("Home", bundle: bundle) : Text(verbatim: page.title)
+    }
+}
+#endif
+```
+
 ## designkit.mac.picker
 
 Source: `foundations/apple/packages/macOS/eplayground/Fixtures/PickerExample.swift`
@@ -993,7 +1075,7 @@ Source: `foundations/apple/packages/macOS/eplayground/Fixtures/PickerExample.swi
 ID: designkit.mac.picker
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 0.11.0
+Package: 3.0.0
 
 ## Purpose
 Choose a strongly typed or Optional value through a native menu or segments.
@@ -1007,7 +1089,7 @@ Choose a strongly typed or Optional value through a native menu or segments.
 ## Parameters, state and constraints
 Tags must match the Binding type. A removed candidate does not select the first item; provide nil or an identifiable unmatched state. The fixture exposes raw selection.
 
-Menu option icons are optional: Label with an SF Symbol supplies an icon, while Text remains text-only. EPicker applies titleAndIcon only in its menu branch, including on macOS 27, without changing the native checkmark, menu arrow, tag or Binding semantics. The trigger title does not determine whether options have icons. Segmented presentation keeps its existing native styling and is not given the menu-only label-style override.
+Menu option icons are optional: Label with a Lucide SVG supplies an icon, while Text remains text-only. EPicker applies titleAndIcon only in its menu branch, including on macOS 27, without changing the native checkmark, menu arrow, tag or Binding semantics. The trigger title does not determine whether options have icons. Segmented presentation keeps its existing native styling and is not given the menu-only label-style override.
 
 The fixture combines a text-only nil option, icon options, a disabled icon option and a dynamic text option, all with stable Optional String tags. Its segmented example remains text-only, and both actual selections are visible below the controls.
 
@@ -1021,7 +1103,7 @@ Available: compiled fixtures use public APIs. Requires host capabilities: window
 ID: designkit.mac.picker
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 0.11.0
+Package: 3.0.0
 
 ## 用途
 通过原生菜单或分段选择强类型或 Optional 值。
@@ -1035,7 +1117,7 @@ Package: 0.11.0
 ## 参数、状态与约束
 tag 必须与 Binding 类型匹配。候选移除不自动改选第一项；提供 nil 或明确未匹配状态。示例显示实际选值。
 
-菜单选项图标可选：Label 与 SF Symbol 提供图标，Text 继续显示纯文字。EPicker 仅在 menu 分支应用 titleAndIcon，使 macOS 27 也显式显示所提供的图标，不改变原生勾选、菜单箭头、tag 或 Binding 语义。触发器标题不决定选项是否带图标。分段呈现保留原样，不套用菜单专属的标签样式覆盖。
+菜单选项图标可选：Label 与 Lucide SVG 提供图标，Text 继续显示纯文字。EPicker 仅在 menu 分支应用 titleAndIcon，使 macOS 27 也显式显示所提供的图标，不改变原生勾选、菜单箭头、tag 或 Binding 语义。触发器标题不决定选项是否带图标。分段呈现保留原样，不套用菜单专属的标签样式覆盖。
 
 示例把纯文字 nil 选项、图文选项、带图标的禁用项和动态纯文字项放在同一菜单，均使用稳定 Optional String tag。分段示例保持纯文字；两个控件的实际选值均在下方可见。
 
@@ -1067,9 +1149,9 @@ struct PickerExample: View {
             EPicker(resource("Choose an option"), selection: $selected) {
                 Text("No selection", bundle: bundle).tag(nil as String?)
                 if !isEmpty {
-                    Label { Text("First option", bundle: bundle) } icon: { Image(systemName: "star") }
+                    Label { Text("First option", bundle: bundle) } icon: { Image(lucide: "star") }
                         .tag("first" as String?)
-                    Label { Text("Disabled option", bundle: bundle) } icon: { Image(systemName: "lock") }
+                    Label { Text("Disabled option", bundle: bundle) } icon: { Image(lucide: "lock") }
                         .tag("disabled" as String?).disabled(true)
                     if includeOption { Text("Dynamic option", bundle: bundle).tag("dynamic" as String?) }
                 }
@@ -1100,7 +1182,7 @@ Source: `foundations/apple/packages/macOS/eplayground/Fixtures/ToggleExample.swi
 ID: designkit.mac.toggle
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 0.11.0
+Package: 3.0.0
 
 ## Purpose
 Express an immediate Boolean preference using a native switch.
@@ -1124,7 +1206,7 @@ Available: compiled fixtures use public APIs. Requires host capabilities: window
 ID: designkit.mac.toggle
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 0.11.0
+Package: 3.0.0
 
 ## 用途
 用原生开关表达即时布尔选择。
@@ -1182,7 +1264,7 @@ Source: `foundations/apple/packages/macOS/eplayground/Fixtures/InputViewExample.
 ID: designkit.mac.input-view
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 0.11.0
+Package: 3.0.0
 
 ## Purpose
 Edit plain text or a masked password. Clear the value without submitting.
@@ -1206,7 +1288,7 @@ Available: compiled fixtures use public APIs. Requires host capabilities: window
 ID: designkit.mac.input-view
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 0.11.0
+Package: 3.0.0
 
 ## 用途
 输入明文或密码。清空时保留焦点，不触发提交。
@@ -1276,7 +1358,7 @@ Source: `foundations/apple/packages/macOS/eplayground/Fixtures/SearchFieldExampl
 ID: designkit.mac.search-field
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 0.11.0
+Package: 3.0.0
 
 ## Purpose
 Filter devices or files inside a view. Type Mac, then clear the search.
@@ -1294,7 +1376,7 @@ Prefer searchable for toolbars and sidebars. Use EInputView for plain or secure 
 ID: designkit.mac.search-field
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 0.11.0
+Package: 3.0.0
 
 ## 用途
 在内容区按关键词筛选设备或文件。试试输入 Mac，再点右侧清空按钮。
@@ -1343,7 +1425,7 @@ Source: `foundations/apple/packages/macOS/eplayground/Fixtures/ComboBoxExample.s
 ID: designkit.mac.combo-box
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 0.11.0
+Package: 3.0.0
 
 ## Purpose
 Edit raw text with native NSComboBox suggestions and explicit submission.
@@ -1369,7 +1451,7 @@ The native ComboBox uses EControlTheme.typography.nativeBodySize. The local larg
 ID: designkit.mac.combo-box
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 0.11.0
+Package: 3.0.0
 
 ## 用途
 用原生 NSComboBox 建议编辑原文并明确提交。
@@ -1441,7 +1523,7 @@ Source: `foundations/apple/packages/macOS/eplayground/Fixtures/FieldExample.swif
 ID: designkit.mac.field
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 0.11.0
+Package: 3.0.0
 
 ## Purpose
 Combine a label, editor, hint and validation error.
@@ -1464,7 +1546,7 @@ Available: compiled fixtures use public APIs. Requires host capabilities: window
 ID: designkit.mac.field
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 0.11.0
+Package: 3.0.0
 
 ## 用途
 组合标签、编辑器、说明与校验错误。
@@ -1524,7 +1606,7 @@ Source: `foundations/apple/packages/macOS/eplayground/Fixtures/CardExample.swift
 ID: designkit.mac.card
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 0.11.0
+Package: 3.0.0
 
 ## Purpose
 Group content on a semantic opaque surface.
@@ -1547,7 +1629,7 @@ Available: compiled fixtures use public APIs. Requires host capabilities: window
 ID: designkit.mac.card
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 0.11.0
+Package: 3.0.0
 
 ## 用途
 在语义实色背景上组织内容。
@@ -1605,7 +1687,7 @@ Source: `foundations/apple/packages/macOS/eplayground/Fixtures/SettingsRowExampl
 ID: designkit.mac.settings-row
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 0.11.0
+Package: 3.0.0
 
 ## Purpose
 Pair a label and explanation with a native setting control.
@@ -1629,7 +1711,7 @@ Available: compiled fixtures use public APIs. Requires host capabilities: window
 ID: designkit.mac.settings-row
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 0.11.0
+Package: 3.0.0
 
 ## 用途
 把标签、说明和原生设置控件放在同一行。
@@ -1685,7 +1767,7 @@ Source: `foundations/apple/packages/macOS/eplayground/Fixtures/LabelValueExample
 ID: designkit.mac.label-value
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 0.11.0
+Package: 3.0.0
 
 ## Purpose
 Display a readable, selectable static value next to its meaning.
@@ -1708,7 +1790,7 @@ Available: compiled fixtures use public APIs. Requires host capabilities: window
 ID: designkit.mac.label-value
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 0.11.0
+Package: 3.0.0
 
 ## 用途
 展示可读可选择的标签值。
@@ -1764,7 +1846,7 @@ Source: `foundations/apple/packages/macOS/eplayground/Fixtures/TextExample.swift
 ID: designkit.mac.text
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 0.11.0
+Package: 3.0.0
 
 ## Purpose
 Show text with a semantic role (body, secondary, caption, title, section title, page title, monospaced) instead of raw system fonts and .secondary colors.
@@ -1788,7 +1870,7 @@ Available: compiled fixtures use public APIs. Requires host capabilities: window
 ID: designkit.mac.text
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 0.11.0
+Package: 3.0.0
 
 ## 用途
 按语义角色（正文、次要、脚注、标题、分组标题、页面标题、等宽）展示文本，取代裸写系统字体与 .secondary。
@@ -1829,7 +1911,7 @@ struct TextExample: View {
             EText(resource("Caption text"), role: .caption)
             EText(verbatim: "/Users/example/file.txt", role: .monospaced)
             EText(resource("Failed"), role: .caption, tone: .error)
-            Label("Label with role", systemImage: "tag").eText(.secondary)
+            Label("Label with role", lucide: "tag").eText(.secondary)
         }
     }
 
@@ -1849,7 +1931,7 @@ Source: `foundations/apple/packages/macOS/eplayground/Fixtures/StatusBadgeExampl
 ID: designkit.mac.status-badge
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 0.11.0
+Package: 3.0.0
 
 ## Purpose
 Present neutral, success, warning and failure with text plus an icon.
@@ -1872,7 +1954,7 @@ Available: compiled fixtures use public APIs. Requires host capabilities: window
 ID: designkit.mac.status-badge
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 0.11.0
+Package: 3.0.0
 
 ## 用途
 通过文字和图标展示普通、成功、警告与失败状态。
@@ -1928,14 +2010,14 @@ Source: `foundations/apple/packages/macOS/eplayground/Fixtures/StateViewExample.
 ID: designkit.mac.state-view
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 0.11.0
+Package: 3.0.0
 
 ## Purpose
 Present an explicit idle, loading, empty, failure or success result.
 
 ## Capabilities
 - Five phases — idle, loading, empty, failure and success.
-- Title, detail and symbol — optional detail text and SF Symbol.
+- Title, detail and symbol — optional detail text and Lucide SVG.
 - Actions slot — a ViewBuilder for retry or follow-up actions.
 
 ## Parameters, state and constraints
@@ -1951,14 +2033,14 @@ Available: compiled fixtures use public APIs. Requires host capabilities: window
 ID: designkit.mac.state-view
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 0.11.0
+Package: 3.0.0
 
 ## 用途
 展示明确的空闲、加载、空内容、失败或成功结果。
 
 ## 能力
 - 五种阶段 — idle、loading、empty、failure、success。
-- 标题、说明与符号 — 可选说明文字和 SF Symbol。
+- 标题、说明与符号 — 可选说明文字和 Lucide SVG。
 - 操作插槽 — ViewBuilder 可放重试等后续操作。
 
 ## 参数、状态与约束
@@ -2026,14 +2108,14 @@ Source: `foundations/apple/packages/macOS/eplayground/Fixtures/ToastExample.swif
 ID: designkit.mac.toast
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 0.11.0
+Package: 3.0.0
 
 ## Purpose
 Display a single nonblocking message without buttons.
 
 ## Capabilities
 - Status — icons and labels share neutral gray, success green, warning amber and danger red. The deletion example uses the trash symbol with the danger color.
-- Icon — systemImage overrides the SF Symbol without changing the tone.
+- Icon — systemImage overrides the Lucide SVG without changing the tone.
 - Replacement — each call replaces the previous message and restarts the two-second timer.
 
 ## Parameters, state and constraints
@@ -2049,14 +2131,14 @@ Available: compiled fixtures use public APIs. Requires host capabilities: window
 ID: designkit.mac.toast
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 0.11.0
+Package: 3.0.0
 
 ## 用途
 展示一条无按钮、不阻塞操作的短提示。
 
 ## 能力
 - 状态 — 图标和文字共用普通灰、成功绿、警告琥珀色和危险红。删除示例使用危险色和垃圾桶图标。
-- 自定义图标 — systemImage 替换 SF Symbol，保留状态颜色。
+- 自定义图标 — systemImage 替换 Lucide SVG，保留状态颜色。
 - 连续触发 — 新消息替换上一条，重新计时两秒。
 
 ## 参数、状态与约束
@@ -2091,7 +2173,7 @@ struct ToastExample: View {
             }
             EActionGroup {
                 EButton(resource("Deleted")) { toast.show(resource("Deleted"), tone: .error, systemImage: "trash") }
-                EButton(resource("Added to favorites")) { toast.show(resource("Added to favorites"), tone: .success, systemImage: "star.fill") }
+                EButton(resource("Added to favorites")) { toast.show(resource("Added to favorites"), tone: .success, systemImage: "star") }
             }
         }
         .frame(maxWidth: .infinity, minHeight: 230, alignment: .topLeading)
@@ -2114,7 +2196,7 @@ Source: `foundations/apple/packages/macOS/eplayground/Fixtures/ProgressViewExamp
 ID: designkit.mac.progress-view
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 0.11.0
+Package: 3.0.0
 
 ## Purpose
 Display determinate or indeterminate external task progress and explicit actions.
@@ -2139,7 +2221,7 @@ Available: compiled fixtures use public APIs. Requires host capabilities: window
 ID: designkit.mac.progress-view
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 0.11.0
+Package: 3.0.0
 
 ## 用途
 展示外部任务的定量或不定量进度与明确操作。
@@ -2218,7 +2300,7 @@ struct ProgressViewExample: View {
             Divider()
             Text("Local loading", bundle: bundle).font(.headline)
             HStack {
-                Label("Notes.md", systemImage: "doc.text")
+                Label("Notes.md", lucide: "file-text")
                 Spacer()
                 EButton(resource("Load section")) { blocking = true }
             }
@@ -2257,7 +2339,7 @@ Source: `foundations/apple/packages/macOS/eplayground/Fixtures/FormExample.swift
 ID: designkit.mac.form
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 0.11.0
+Package: 3.0.0
 
 ## Purpose
 Keep form content scrollable while its action area remains reachable.
@@ -2281,7 +2363,7 @@ Available: compiled fixtures use public APIs. Requires host capabilities: window
 ID: designkit.mac.form
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 0.11.0
+Package: 3.0.0
 
 ## 用途
 表单正文可滚动，动作区始终可达。
@@ -2353,7 +2435,7 @@ Source: `foundations/apple/packages/macOS/eplayground/Fixtures/PageHeaderExample
 ID: designkit.mac.page-header
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 0.11.0
+Package: 3.0.0
 
 ## Purpose
 
@@ -2368,7 +2450,7 @@ Shared page heading and supporting text.
 ID: designkit.mac.page-header
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 0.11.0
+Package: 3.0.0
 
 ## 用途
 
@@ -2400,7 +2482,7 @@ Source: `foundations/apple/packages/macOS/eplayground/Fixtures/SettingsPageExamp
 ID: designkit.mac.settings-page
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 0.11.0
+Package: 3.0.0
 
 ## Purpose
 
@@ -2415,7 +2497,7 @@ Shared page insets and scrolling.
 ID: designkit.mac.settings-page
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 0.11.0
+Package: 3.0.0
 
 ## 用途
 
@@ -2447,7 +2529,7 @@ Source: `foundations/apple/packages/macOS/eplayground/Fixtures/BusinessSettingsP
 ID: designkit.mac.settings-panel
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 0.11.0
+Package: 3.0.0
 
 ## Purpose
 Show the standard settings window: a left sidebar and one scrolling page.
@@ -2466,7 +2548,7 @@ The preview keeps language, appearance and text size in memory. The main window 
 ID: designkit.mac.settings-panel
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 0.11.0
+Package: 3.0.0
 
 ## 用途
 展示标准设置窗口：左侧栏和一页可滚动内容。
@@ -2548,7 +2630,7 @@ package struct BusinessSettingsPanelExample: View {
                     privacy: previewAction("Privacy Policy", in: .helpFeedback)
                 ) {
                     if EAppLog.currentConfig != nil {
-                        ESettingsRow(Text("Logs", bundle: bundle), systemImage: "square.and.arrow.up") {
+                        ESettingsRow(Text("Logs", bundle: bundle), systemImage: "share") {
                             EFileActions.logs(appName: ProcessInfo.processInfo.processName)
                         }
                     } else {
@@ -2592,7 +2674,7 @@ Source: `foundations/apple/packages/macOS/eplayground/Fixtures/ItemRowExample.sw
 ID: designkit.mac.item-row
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 0.11.0
+Package: 3.0.0
 
 ## Purpose
 
@@ -2607,7 +2689,7 @@ Shared row hover, selection and action layout.
 ID: designkit.mac.item-row
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 0.11.0
+Package: 3.0.0
 
 ## 用途
 
@@ -2624,7 +2706,7 @@ import EMacKit
 
 struct ItemRowExample: View {
     var body: some View {
-        EItemRow { Label("Action", systemImage: "doc"); Spacer(); EToggle("Enabled", isOn: .constant(true)) }
+        EItemRow { Label("Action", lucide: "file"); Spacer(); EToggle("Enabled", isOn: .constant(true)) }
     }
 }
 #endif
@@ -2639,7 +2721,7 @@ Source: `foundations/apple/packages/macOS/eplayground/Fixtures/SidebarItemExampl
 ID: designkit.mac.sidebar-item
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 0.11.0
+Package: 3.0.0
 
 ## Purpose
 
@@ -2654,7 +2736,7 @@ Shared sidebar item layout.
 ID: designkit.mac.sidebar-item
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 0.11.0
+Package: 3.0.0
 
 ## 用途
 
@@ -2671,7 +2753,7 @@ import EMacKit
 
 struct SidebarItemExample: View {
     var body: some View {
-        ESidebarItem { Label("Files", systemImage: "folder") }
+        ESidebarItem { Label("Files", lucide: "folder") }
     }
 }
 #endif
@@ -2686,7 +2768,7 @@ Source: `foundations/apple/packages/macOS/eplayground/Fixtures/ApplicationIconEx
 ID: designkit.mac.application-icon
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 0.11.0
+Package: 3.0.0
 
 ## Purpose
 
@@ -2695,14 +2777,14 @@ Local application icons with an explicit missing-app symbol.
 ## Capabilities
 - Installed app icon — resolved from a bundle identifier through Launch Services.
 - Custom path — appPath covers apps not yet registered.
-- Fallback symbol — a required SF Symbol is shown when the app cannot be found.
+- Fallback symbol — a required Lucide SVG is shown when the app cannot be found.
 
 # ApplicationIconExample
 
 ID: designkit.mac.application-icon
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 0.11.0
+Package: 3.0.0
 
 ## 用途
 
@@ -2711,7 +2793,7 @@ Package: 0.11.0
 ## 能力
 - 已安装应用图标 — 按 Bundle ID 通过 Launch Services 解析。
 - 自定义路径 — appPath 覆盖尚未注册的应用。
-- 回退符号 — 找不到应用时显示必填的 SF Symbol。
+- 回退符号 — 找不到应用时显示必填的 Lucide SVG。
 
 ```swift
 #if os(macOS)
@@ -2735,7 +2817,7 @@ Source: `foundations/apple/packages/macOS/eplayground/Fixtures/ReorderableListEx
 ID: designkit.mac.reorderable-list
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 0.11.0
+Package: 3.0.0
 
 ## Purpose
 
@@ -2751,7 +2833,7 @@ Shared reorder interactions with host-owned persistence.
 ID: designkit.mac.reorderable-list
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 0.11.0
+Package: 3.0.0
 
 ## 用途
 
@@ -2785,7 +2867,7 @@ Source: `foundations/apple/packages/macOS/eplayground/Fixtures/ManagementListSty
 ID: designkit.mac.management-list-style
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 0.11.0
+Package: 3.0.0
 
 ## Purpose
 
@@ -2801,7 +2883,7 @@ Shared density and control styles for management lists.
 ID: designkit.mac.management-list-style
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 0.11.0
+Package: 3.0.0
 
 ## 用途
 

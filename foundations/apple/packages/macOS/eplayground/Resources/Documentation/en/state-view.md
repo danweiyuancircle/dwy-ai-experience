@@ -3,14 +3,14 @@
 ID: designkit.mac.state-view
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 0.11.0
+Package: 3.0.0
 
 ## Purpose
 Present an explicit idle, loading, empty, failure or success result.
 
 ## Capabilities
 - Five phases — idle, loading, empty, failure and success.
-- Title, detail and symbol — optional detail text and SF Symbol.
+- Title, detail and symbol — optional detail text and Lucide SVG.
 - Actions slot — a ViewBuilder for retry or follow-up actions.
 
 ## Parameters, state and constraints

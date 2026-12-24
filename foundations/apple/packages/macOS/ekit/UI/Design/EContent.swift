@@ -137,7 +137,7 @@ public struct ESettingsRow<Label: View, Control: View>: View {
     @ViewBuilder private var accessory: some View {
         switch trailing {
         case .navigation:
-            Image(systemName: "chevron.forward").font(theme.typography.secondary)
+            Image(lucide: "chevron-right").font(theme.typography.secondary)
                 .foregroundStyle(theme.colors.secondaryText).accessibilityHidden(true)
         case .value(let value):
             value.foregroundStyle(theme.colors.secondaryText).textSelection(.enabled)
@@ -151,7 +151,7 @@ public struct ESettingsRow<Label: View, Control: View>: View {
     private var heading: some View {
         HStack(spacing: theme.spacing.group) {
             if let systemImage {
-                Image(systemName: systemImage)
+                Image(lucide: systemImage)
                     .frame(width: theme.iconGlyph, alignment: .leading)
                     .foregroundStyle(theme.colors.secondaryText).accessibilityHidden(true)
             }
@@ -219,7 +219,7 @@ public struct EStatusBadge: View {
     }
 
     public var body: some View {
-        Label { title } icon: { Image(systemName: tone.symbolName).accessibilityHidden(true) }
+        Label { title } icon: { Image(lucide: tone.symbolName).accessibilityHidden(true) }
             .font(theme.typography.caption)
             .foregroundStyle(tone.color(theme.colors))
             .padding(theme.spacing.inline)
@@ -264,7 +264,7 @@ public struct EStateView<Actions: View>: View {
             if phase == .loading {
                 ProgressView().accessibilityHidden(true)
             } else {
-                Image(systemName: systemImage ?? phase.symbol)
+                Image(lucide: systemImage ?? phase.symbol)
                     .foregroundStyle(tone.color(theme.colors))
                     .accessibilityHidden(true)
             }

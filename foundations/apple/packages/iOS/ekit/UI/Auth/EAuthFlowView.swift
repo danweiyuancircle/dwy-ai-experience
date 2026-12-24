@@ -226,7 +226,7 @@ public struct EAuthFlowView: View {
             Button {
                 showsPassword.toggle()
             } label: {
-                Image(systemName: showsPassword ? "eye.slash" : "eye")
+                Image(lucide: showsPassword ? "eye-off" : "eye")
             }
             .buttonStyle(.borderless)
             .accessibilityLabel(copy(showsPassword ? "hidePassword" : "showPassword"))

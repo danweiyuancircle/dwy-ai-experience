@@ -41,7 +41,7 @@ public struct EKeyboardButton: View {
 
     public var body: some View {
         Button(action: request) {
-            Label { title } icon: { Image(systemName: "keyboard") }
+            Label { title } icon: { Image(lucide: "keyboard") }
         }
         .labelStyle(.iconOnly)
     }

@@ -26,9 +26,9 @@ public struct EWorkspacePreview: View {
 
         var icon: String {
             switch self {
-            case .all: "square.grid.2x2"
+            case .all: "layout-grid"
             case .online: "wifi"
-            case .offline: "wifi.slash"
+            case .offline: "wifi-off"
             }
         }
 
@@ -50,7 +50,7 @@ public struct EWorkspacePreview: View {
         var online: Bool
         let battery: Int
         let used: Int
-        var symbol: String { name == "Pixel Tablet" ? "ipad" : "iphone.gen3" }
+        var symbol: String { name == "Pixel Tablet" ? "tablet" : "smartphone" }
         static let samples = [
             Device(name: "Pixel 9 Pro", connection: "USB", online: true, battery: 86, used: 68),
             Device(name: "Galaxy S24", connection: "Wi-Fi", online: true, battery: 74, used: 52),
@@ -93,7 +93,7 @@ public struct EWorkspacePreview: View {
                     .padding(.horizontal, theme.spacing.group)
                     HStack {
                         Button { sortAscending = !(sortAscending ?? false) } label: {
-                            HStack { text("Name"); Image(systemName: sortAscending == false ? "chevron.down" : "chevron.up") }
+                            HStack { text("Name"); Image(lucide: sortAscending == false ? "chevron-down" : "chevron-up") }
                         }
                         .buttonStyle(.plain)
                         Spacer()
@@ -105,13 +105,13 @@ public struct EWorkspacePreview: View {
                     .padding(.horizontal, theme.spacing.group * 2)
                     Divider()
                     if matches.isEmpty {
-                        EStateView(.empty, title: text("No matching devices"), systemImage: "magnifyingglass") {}
+                        EStateView(.empty, title: text("No matching devices"), systemImage: "search") {}
                         Spacer()
                     } else {
                         List(selection: Binding(get: { device?.id }, set: { selection = $0 })) {
                             ForEach(matches) { entry in
                                 HStack {
-                                    Label(entry.name, systemImage: entry.symbol)
+                                    Label(entry.name, lucide: entry.symbol)
                                     Spacer()
                                     status(entry).frame(width: 76, alignment: .leading)
                                     if inspectorFits { Text(verbatim: entry.connection).frame(width: 74, alignment: .leading) }
@@ -151,14 +151,14 @@ public struct EWorkspacePreview: View {
 
     private var sidebar: some View {
         VStack(alignment: .leading, spacing: theme.spacing.group) {
-            HStack { Spacer(); Button { sidebarVisible = false } label: { Image(systemName: "sidebar.left") }
+            HStack { Spacer(); Button { sidebarVisible = false } label: { Image(lucide: "panel-left") }
                 .accessibilityLabel(text("Hide sidebar")) }
             .buttonStyle(.plain)
             text("Devices").font(theme.typography.secondary).foregroundStyle(theme.colors.secondaryText)
             ForEach(Filter.allCases, id: \.self) { item in
                 Button { filter = item } label: {
                     EItemRow(isSelected: item == filter) {
-                        Label { text(item.rawValue) } icon: { Image(systemName: item.icon) }
+                        Label { text(item.rawValue) } icon: { Image(lucide: item.icon) }
                             .frame(maxWidth: .infinity, alignment: .leading)
                         Text(devices.filter(item.includes).count.formatted())
                             .foregroundStyle(item == filter ? theme.colors.text : theme.colors.secondaryText)
@@ -166,11 +166,11 @@ public struct EWorkspacePreview: View {
                 }.buttonStyle(.plain)
             }
             text("Tools").font(theme.typography.secondary).foregroundStyle(theme.colors.secondaryText)
-            tool(.apps, symbol: "app.dashed")
+            tool(.apps, symbol: "square-dashed")
             tool(.files, symbol: "folder")
-            tool(.logs, symbol: "text.alignleft")
+            tool(.logs, symbol: "text-align-start")
             Spacer()
-            Button(action: openSettings) { Label { text("Settings") } icon: { Image(systemName: "gearshape") } }
+            Button(action: openSettings) { Label { text("Settings") } icon: { Image(lucide: "settings") } }
                 .buttonStyle(.plain)
         }
         .padding(theme.spacing.group)
@@ -185,7 +185,7 @@ public struct EWorkspacePreview: View {
     }
 
     private func tool(_ item: Panel, symbol: String) -> some View {
-        Button { panel = item } label: { Label { text(item.rawValue) } icon: { Image(systemName: symbol) } }
+        Button { panel = item } label: { Label { text(item.rawValue) } icon: { Image(lucide: symbol) } }
             .buttonStyle(.plain)
     }
 
@@ -194,9 +194,9 @@ public struct EWorkspacePreview: View {
             if canShowSidebar { Button { sidebarVisible = true } label: { text("Show sidebar") } }
             ForEach(Filter.allCases, id: \.self) { item in Button { filter = item } label: { text(item.rawValue) } }
             Divider()
-            tool(.apps, symbol: "app.dashed"); tool(.files, symbol: "folder"); tool(.logs, symbol: "text.alignleft")
+            tool(.apps, symbol: "square-dashed"); tool(.files, symbol: "folder"); tool(.logs, symbol: "text-align-start")
             Button(action: openSettings) { text("Settings") }
-        } label: { Image(systemName: "sidebar.left") }
+        } label: { Image(lucide: "panel-left") }
         .accessibilityLabel(text("Devices"))
         .fixedSize()
     }
@@ -233,7 +233,7 @@ public struct EWorkspacePreview: View {
                         Menu {
                             Button { if let i = devices.firstIndex(where: { $0.id == device.id }) { devices[i].online.toggle() } }
                                 label: { text(device.online ? "Mark offline" : "Mark online") }
-                        } label: { Image(systemName: "ellipsis.circle") }
+                        } label: { Image(lucide: "circle-ellipsis") }
                         .menuStyle(.borderlessButton).fixedSize()
                         .accessibilityLabel(text("Actions"))
                     }
@@ -313,9 +313,9 @@ public struct EWorkspacePreview: View {
                 text("Sample device screen").foregroundStyle(theme.colors.secondaryText)
             }
         case .apps:
-            ForEach(["Camera", "Calendar", "Contacts"], id: \.self) { app in Label { text(app) } icon: { Image(systemName: "app") } }
+            ForEach(["Camera", "Calendar", "Contacts"], id: \.self) { app in Label { text(app) } icon: { Image(lucide: "app-window") } }
         case .files:
-            ForEach(["DCIM", "Download", "Documents"], id: \.self) { folder in Label(folder, systemImage: "folder") }
+            ForEach(["DCIM", "Download", "Documents"], id: \.self) { folder in Label(folder, lucide: "folder") }
         case .logs:
             ForEach(devices) { entry in HStack { Text(verbatim: entry.name); Spacer(); status(entry) } }
         }

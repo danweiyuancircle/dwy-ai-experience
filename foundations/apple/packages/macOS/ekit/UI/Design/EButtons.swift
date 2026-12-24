@@ -2,16 +2,16 @@
 import ESharedKit
 import SwiftUI
 
-/// 系统符号沿用当前场景的主题字体；独立传达含义时由调用方提供本地化辅助功能名称。
+/// Lucide 图标沿用当前场景的主题尺寸；独立传达含义时由调用方提供本地化辅助功能名称。
 public struct EImage: View {
     @Environment(\.eControlTheme) private var theme
     @Environment(\.eControlPlacement) private var placement
     private let image: Image
     private let isSymbol: Bool
 
-    /// SF Symbol 的字号和字重由主题提供。
+    /// 使用 Lucide SVG 名称，图标尺寸由主题提供。
     public init(systemName: String) {
-        image = Image(systemName: systemName)
+        image = Image(lucide: systemName)
         isSymbol = true
     }
 
@@ -33,7 +33,7 @@ public struct EImage: View {
     }
 }
 
-/// 文字和图文操作默认沿用所在容器的按钮样式。内容区和弹窗标题栏的普通纯图标按钮仅在悬停时显示中性底色。
+/// 内容区文字和图文操作使用统一主题，工具栏沿用原生样式。内容区和弹窗标题栏的普通纯图标按钮仅在悬停时显示中性底色。
 ///
 /// 两种忙碌来源：传 `async` 动作时由按钮代管执行状态，执行中忽略重复点击、离开界面时发出取消；
 /// 多个入口共享同一状态时传 `isBusy`。两者任一为真都会转圈并禁用。失败反馈由动作自己处理。
@@ -60,7 +60,7 @@ public struct EButton<Label: View>: View {
         self.label = label
     }
 
-    /// 自定义标签可放 SF Symbol、资源图片或进度文案；图标独占时须提供可访问名称。
+    /// 自定义标签可放 Lucide SVG、资源图片或进度文案；图标独占时须提供可访问名称。
     public init(
         emphasis: EButtonEmphasis = .secondary,
         role: ButtonRole? = nil,
@@ -236,9 +236,31 @@ public struct ESheetCloseButton: View {
 
     public var body: some View {
         EButton(title, iconOnly: true, role: .cancel, action: action) {
-            EImage(systemName: "xmark")
+            EImage(systemName: "x")
         }
         .keyboardShortcut(.cancelAction)
+    }
+}
+
+private struct EContentButtonStyle: ButtonStyle {
+    @Environment(\.eControlTheme) private var theme
+    @Environment(\.isEnabled) private var enabled
+    @Environment(\.colorSchemeContrast) private var contrast
+    let emphasis: EButtonEmphasis
+
+    func makeBody(configuration: Configuration) -> some View {
+        let primary = emphasis == .primary
+        let text = configuration.role == .destructive ? theme.colors.danger : theme.colors.text
+        let shape = RoundedRectangle(cornerRadius: theme.fieldRadius)
+        return configuration.label
+            .fontWeight(.semibold)
+            .padding(.horizontal, theme.spacing.group)
+            .frame(minHeight: theme.actionHeight)
+            .foregroundStyle(primary ? theme.colors.onAccent : text)
+            .background(primary ? theme.accent : theme.colors.actionSurface, in: shape)
+            .overlay { if contrast == .increased { shape.strokeBorder(theme.colors.border, lineWidth: theme.borderWidth) } }
+            .contentShape(Rectangle())
+            .opacity(enabled ? (configuration.isPressed ? 0.7 : 1) : 0.45)
     }
 }
 
@@ -267,8 +289,10 @@ struct EButtonChrome: ViewModifier {
             content.buttonStyle(.plain)
         case (.floating, .primary): content.buttonStyle(.glassProminent)
         case (.floating, .secondary): content.buttonStyle(.glass)
-        case (_, .primary): content.buttonStyle(.borderedProminent)
-        case (.toolbar, .secondary), (.content, .secondary): content
+        case (.content, .primary) where iconOnly: content.buttonStyle(.borderedProminent)
+        case (.content, _): content.buttonStyle(EContentButtonStyle(emphasis: emphasis))
+        case (.toolbar, .primary), (.contentToolbar, .primary): content.buttonStyle(.borderedProminent)
+        case (.toolbar, .secondary): content
         }
     }
 }

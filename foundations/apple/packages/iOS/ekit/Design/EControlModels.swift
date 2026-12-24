@@ -14,11 +14,11 @@ public enum EContentState: Hashable, Sendable {
 
     package var symbol: String {
         switch self {
-        case .idle: "circle.dashed"
+        case .idle: "circle-dashed"
         case .loading: "hourglass"
-        case .empty: "tray"
-        case .failure: "exclamationmark.triangle"
-        case .success: "checkmark.circle"
+        case .empty: "inbox"
+        case .failure: "triangle-alert"
+        case .success: "circle-check"
         }
     }
 }

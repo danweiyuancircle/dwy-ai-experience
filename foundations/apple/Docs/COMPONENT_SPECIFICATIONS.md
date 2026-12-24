@@ -49,7 +49,7 @@
 
 执行操作统一用 `EButton`，默认显示文字，传 `systemImage` 显示图文，再传 `iconOnly: true` 仅显示图标，弹出操作菜单用 `EMenu`。macOS 文字和图文按钮使用系统按钮背景。内容区和弹窗标题栏的普通纯图标按钮和纯图标菜单默认透明，悬停反馈交给系统。iOS 普通操作默认透明。macOS 的 `EMenu` 与 `EPicker` 保留系统指示器，只有长选中值需要限制宽度时才传 `selectedLabel`。iOS 文字菜单与下拉式 `EPicker` 使用单向下箭头。选项逐项设置与绑定类型一致的 `tag`。iOS 自定义复合标签自行布局指示器，纯图标菜单无需添加箭头。macOS 其余悬停、按下和焦点反馈由系统处理，iOS 触控区域至少 44 × 44 pt。持续选中使用 `.eActionSelected(_:)`，业务层无需指定位置、底色或按压样式。
 
-**结构**：可本地化 Label（文字、SF Symbol 或调用方图片）、可选进度展示、原生 Button。Pro 锁标和购买判断仍由产品组合。
+**结构**：可本地化 Label（文字、Lucide SVG 或品牌图片）、可选进度展示、原生 Button。Pro 锁标和购买判断仍由产品组合。
 
 **变体**：primary / secondary / plain；危险动作通过原生 destructive role，不增加一套颜色枚举。macOS 默认 secondary，iOS 默认 plain，文字自然宽度。iOS 表单主动作可由明确组合层铺满，Mac 默认 hug 标题。
 

@@ -220,15 +220,15 @@ private struct EIconSlotLayout: Layout {
     }
 }
 
-/// SF Symbol 的尺寸和字重来自当前主题，前景色继承所在控件的语义。
+/// Lucide SVG 的尺寸来自当前主题，前景色继承所在控件的语义。
 public struct EIcon: View {
     private let systemName: String
 
-    /// 单独传达信息的图标应由调用方提供本地化的辅助功能名称。
+    /// systemName 传 Lucide 的短横线名称。单独传达信息的图标应由调用方提供本地化的辅助功能名称。
     public init(systemName: String) { self.systemName = systemName }
 
     public var body: some View {
-        Image(systemName: systemName)
+        Image(lucide: systemName)
             .resizable()
             .modifier(ESymbolSlot())
     }
@@ -284,7 +284,7 @@ public struct EMenuItem: View {
 
     public var body: some View {
         let item = Button(role: role, action: action) {
-            Label { title } icon: { Image(systemName: systemImage) }
+            Label { title } icon: { Image(lucide: systemImage) }
         }
         if let color = tint(in: theme) {
             item.foregroundStyle(color).tint(color)
@@ -343,7 +343,7 @@ public struct EMenu<Label: View, Content: View>: View {
 private func menuValueLabel(_ value: some View) -> some View {
     HStack(spacing: 6) {
         value
-        Image(systemName: "chevron.down").imageScale(.small).accessibilityHidden(true)
+        Image(lucide: "chevron-down").imageScale(.small).accessibilityHidden(true)
     }
 }
 

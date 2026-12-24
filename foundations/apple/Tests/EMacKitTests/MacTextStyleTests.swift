@@ -54,8 +54,8 @@ final class MacTextStyleTests: XCTestCase {
     func testModifierAppliesRoleToArbitraryViews() {
         var large = EControlTheme()
         large.typography = ETypography(bodySize: 24)
-        let standard = measure(Label("Sample", systemImage: "star").eText(.body), theme: EControlTheme())
-        let enlarged = measure(Label("Sample", systemImage: "star").eText(.body), theme: large)
+        let standard = measure(Label("Sample", lucide: "star").eText(.body), theme: EControlTheme())
+        let enlarged = measure(Label("Sample", lucide: "star").eText(.body), theme: large)
         XCTAssertGreaterThan(enlarged.height, standard.height)
     }
 

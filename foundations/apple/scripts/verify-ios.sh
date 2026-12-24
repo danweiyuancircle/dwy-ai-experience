@@ -4,6 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/../../.."
 export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
 xcodebuild -version
+python3 -B -m unittest discover -s foundations/apple/Tests -p 'test_lucide_icons.py'
 targets="$(xcrun swift package dump-package | python3 -c '
 import json, sys
 for product in json.load(sys.stdin)["products"]:

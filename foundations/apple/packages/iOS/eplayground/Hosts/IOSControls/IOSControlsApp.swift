@@ -100,7 +100,7 @@ private struct IOSControlsShowcase: View {
                 HStack {
                     EButton("Add item", systemImage: "plus", iconOnly: true) { actionCount += 1 }
                         .accessibilityIdentifier("showcase.addItem")
-                    EMenu("More actions", systemImage: "ellipsis.circle") {
+                    EMenu("More actions", systemImage: "circle-ellipsis") {
                         Button("First action") { toast.show("First action completed", tone: .success) }
                             .accessibilityIdentifier("showcase.firstMenuAction")
                         Button("Disabled action") {}.disabled(true)
@@ -108,7 +108,7 @@ private struct IOSControlsShowcase: View {
                         Button("Dangerous action", role: .destructive) {}
                     }
                     .accessibilityIdentifier("showcase.moreActions")
-                    EButton("Retry", systemImage: "arrow.clockwise") { actionCount += 1 }
+                    EButton("Retry", systemImage: "refresh-cw") { actionCount += 1 }
                         .accessibilityIdentifier("showcase.retryAction")
                 }
             }
@@ -180,7 +180,7 @@ private struct IOSControlsShowcase: View {
                 ForEach(EStatusTone.allCases, id: \.self) { tone in
                     EStatusBadge(Text(verbatim: tone.rawValue), tone: tone)
                 }
-                EButton("Operation failed") { toast.show("Connection lost", tone: .error, systemImage: "wifi.slash") }
+                EButton("Operation failed") { toast.show("Connection lost", tone: .error, systemImage: "wifi-off") }
                     .accessibilityIdentifier("showcase.errorToast")
                 EButton("Copied") { toast.show("Copied", tone: .success) }
                     .accessibilityIdentifier("showcase.copyToast")

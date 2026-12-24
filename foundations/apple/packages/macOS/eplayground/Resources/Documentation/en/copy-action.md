@@ -3,7 +3,7 @@
 ID: designkit.mac.copy-action
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 0.11.0
+Package: 3.0.0
 API available since: AppleAppKit 0.18.0
 
 ## Purpose
