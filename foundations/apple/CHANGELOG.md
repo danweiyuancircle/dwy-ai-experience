@@ -41,7 +41,7 @@ macOS 统一弹窗、标签、分段控件和选择列表。两端 Playground �
 Skill 同步检查：已更新 `tools/dwy-cli/templates/ai-tools/skills/Apple/dwy-apple-appkit/SKILL.md`。
 Skill 同步检查：已更新 `tools/dwy-cli/templates/ai-tools/skills/Apple/dwy-apple-appkit/references/ui.md`。
 Skill 同步检查：已更新 `tools/dwy-cli/templates/ai-tools/skills/Apple/dwy-macos/SKILL.md`。
-Skill 同步检查：dwy-ios 无需更新，iOS 仅同步 Playground 目录版本，未变更控件接口或行为。
+Skill 同步检查：dwy-ios 无需更新，移动端仅同步 Playground 目录版本，未变更控件接口或行为。
 Skill 同步检查：dwy-swift 无需更新，语言、并发和包依赖规则均未变化。
 
 ## 4.0.0 - 2026-12-24
