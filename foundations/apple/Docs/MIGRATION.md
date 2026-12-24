@@ -1,6 +1,43 @@
 # iOS/macOS 框架维护入口
 
-## 当前源码的功能图标迁移（尚未发布）
+## 统一下拉与设置行（4.0.0）
+
+本次移除重复入口。3.x 项目先保留原有锁定版本，升级时一并迁移业务代码、测试和 Playground。
+
+| 原调用 | 新入口 |
+| --- | --- |
+| EMenu / EMenuItem | EDropdown / EAction。支持自定义触发标签、分组、嵌套和危险操作。 |
+| EPicker 的菜单模式，包括 selectedLabel | EDropdown，使用 options 中的选项标题。收起时仅测量选中内容。 |
+| EPicker 的非菜单模式 | EChoicePicker，显式指定 presentation，原生选项保留 tag。 |
+| iOS EThemePickerView / ELanguagePickerView | ESettingsRow.picker。外观绑定原有 mode，候选来自 ThemeMode.allCases。语言绑定 ELocalizationManager.shared.language，候选来自 supportedLanguages，使用 displayName。 |
+| EBusinessSettingsGroup | ESettingsGroup，条件行和分隔线由组管理。 |
+| ESettingsRow 初始化器 | 使用 picker、toggle、value、navigation、action、destructive、input 或 slider。替换尾部控件或整行时使用 custom。 |
+
+两端均可在视图中这样使用。示例用 AppStorage 记忆单选，已有设置存储的应用直接传入其绑定。动态选项使用唯一稳定的值，缺项时不重写绑定。图标使用 Lucide 名称。
+
+```swift
+struct PreferencesExample: View {
+    @AppStorage("appearance") private var mode = "auto"
+    @State private var filters: Set<String> = []
+    private let options = [EDropdownOption("auto", "自动"), .init("light", "浅色"), .init("dark", "深色")]
+
+    var body: some View {
+        VStack {
+            ESettingsGroup {
+                ESettingsRow.picker("外观", systemImage: "contrast", selection: $mode, options: options)
+                ESettingsRow.custom("预览") { Text(verbatim: mode) }
+                ESettingsRow.custom { Text("更改立即保存") }
+            }
+            EDropdown("筛选", selection: $filters, options: options)
+            EDropdown("操作") {
+                EAction("清除筛选", systemImage: "trash", role: .destructive) { filters.removeAll() }
+            }
+        }
+    }
+}
+```
+
+## 功能图标迁移（3.x）
 
 这是一次破坏性变更。升级到包含 Lucide 的版本时，`systemImage`、`systemName` 等字符串参数仍可编译，但只接受共享目录里的 Lucide 名称。逐项检查按钮、菜单、设置、提示、标签页、枚举与远端配置。原有 SF 名称例如 `arrow.clockwise` 改为 `refresh-cw`，`gearshape` 改为 `settings`。原生功能图标改用 `Image(lucide:)` 或 `Label(_:lucide:)`。详见[图标使用与补充方式](DESIGN_CONFIGURATION.md#内容区的图标与操作)。
 

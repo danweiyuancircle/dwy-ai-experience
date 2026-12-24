@@ -13,6 +13,7 @@ public enum EPlaygroundComponent: String, CaseIterable, Identifiable, Sendable {
     case copyAction = "copy-action"
     case shareLink = "share-link"
     case menu = "menu"
+    case action = "action"
     case statusMenuLayout = "status-menu-layout"
     case statusMenuRow = "status-menu-row"
     case actionGroup = "action-group"
@@ -55,19 +56,20 @@ public enum EPlaygroundComponent: String, CaseIterable, Identifiable, Sendable {
         case .sheetCloseButton: "ESheetCloseButton"
         case .copyAction: "ECopyButton"
         case .shareLink: "EShareLink"
-        case .menu: "EMenu"
+        case .menu: "EDropdown"
+        case .action: "EAction"
         case .statusMenuLayout: "EStatusMenuLayout"
         case .statusMenuRow: "EStatusMenuRow"
         case .actionGroup: "EActionGroup"
         case .tabBar: "ETabBar"
-        case .picker: "EPicker"
+        case .picker: "EChoicePicker"
         case .toggle: "EToggle"
         case .inputView: "EInputView"
         case .searchField: "ESearchField"
         case .comboBox: "EComboBox"
         case .field: "EField"
         case .card: "ECard"
-        case .settingsRow: "ESettingsRow"
+        case .settingsRow: "ESettingsGroup"
         case .labelValue: "ELabelValue"
         case .text: "EText"
         case .statusBadge: "EStatusBadge"
@@ -100,19 +102,20 @@ public enum EPlaygroundComponent: String, CaseIterable, Identifiable, Sendable {
         case .sheetCloseButton: Self.sheet.fixtureName
         case .copyAction: "CopyButtonExample"
         case .shareLink: "ShareLinkExample"
-        case .menu: "MenuExample"
+        case .menu: "DropdownExample"
+        case .action: "ActionExample"
         case .statusMenuLayout: "StatusMenuLayoutExample"
         case .statusMenuRow: "StatusMenuRowExample"
         case .actionGroup: "ActionGroupExample"
         case .tabBar: "TabBarExample"
-        case .picker: "PickerExample"
+        case .picker: "ChoicePickerExample"
         case .toggle: "ToggleExample"
         case .inputView: "InputViewExample"
         case .searchField: "SearchFieldExample"
         case .comboBox: "ComboBoxExample"
         case .field: "FieldExample"
         case .card: "CardExample"
-        case .settingsRow: "SettingsRowExample"
+        case .settingsRow: "SettingsGroupExample"
         case .labelValue: "LabelValueExample"
         case .text: "TextExample"
         case .statusBadge: "StatusBadgeExample"
@@ -135,7 +138,7 @@ public enum EPlaygroundComponent: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .button, .image, .sheet, .popover, .shareLink, .menu, .picker, .toggle, .searchField, .comboBox, .text, .progressView, .form:
             .native
-        case .sheetCloseButton, .copyAction, .statusMenuLayout, .statusMenuRow, .actionGroup, .inputView,
+        case .sheetCloseButton, .copyAction, .statusMenuLayout, .statusMenuRow, .action, .actionGroup, .inputView,
              .field, .card, .settingsRow, .labelValue, .statusBadge, .stateView, .toast, .pageHeader,
              .settingsPage, .settingsPanel, .itemRow, .sidebarItem, .applicationIcon, .reorderableList,
              .managementListStyle, .helpButton, .tabBar:
@@ -145,6 +148,9 @@ public enum EPlaygroundComponent: String, CaseIterable, Identifiable, Sendable {
 
     func matches(_ query: String) -> Bool {
         if self == .settingsPanel, "EBusinessStandardSettings logs feedback 日志 反馈 帮助与反馈".localizedStandardContains(query) { return true }
+        if self == .settingsRow, "ESettingsRow 设置分组 设置行".localizedStandardContains(query) { return true }
+        if self == .menu, "EDropdownOption 下拉 菜单 单选 多选".localizedStandardContains(query) { return true }
+        if self == .picker, "分段 单选按钮".localizedStandardContains(query) { return true }
         if self == .image, "icon symbol 图标 图片 符号".localizedStandardContains(query) { return true }
         if self == .shareLink, "分享".localizedStandardContains(query) { return true }
         if self == .searchField, "搜索 筛选 查找".localizedStandardContains(query) { return true }

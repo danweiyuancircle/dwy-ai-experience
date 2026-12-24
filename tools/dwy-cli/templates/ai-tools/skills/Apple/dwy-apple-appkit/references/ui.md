@@ -45,9 +45,9 @@
 
 - 在 App 创建一份基础主题，给主窗口、菜单栏和独立窗口复用。启用用户偏好时使用 `.eBusinessPreferences(preferences, theme: baseTheme)`，否则使用 `.eControlTheme(baseTheme)`。各组件读取环境主题，避免在子页面重新注入标准值。
 - 3.0.1 的标准主题浅色背景与卡片为 #F5F5F7 / #FFFFFF，深色为 #1E1E20 / #2C2C2E。危险色分别为 #C3313E 和 #FF6C78。使用主题语义色，增强对比度按本端主题解析。两端不透明强调底均使用 #076BE3 配白字，普通深色保留系统蓝。跟随用户强调色可设 `baseTheme.accent = Color(nsColor: .controlAccentColor)`。不透明强调色自动推导黑白前景，状态语义单独使用 success、warning、danger。系统焦点环、菜单、搜索按钮和选中材质留给 macOS。
-- 侧栏和工具栏用 `.searchable`，内容区用 `ESearchField`，可编辑候选用 `EComboBox`。常规单选用 `EPicker`，长语言名需限制收起宽度时才传 selectedLabel 和 maxLabelWidth。普通子菜单嵌套 `EMenu`，含预览和滑块的面板才使用 `EStatusMenuSubmenus`。
+- 侧栏和工具栏用 `.searchable`，内容区用 `ESearchField`，可编辑候选用 `EComboBox`。常规单选和多选用 `EDropdown`，收起时只显示选中值。普通子菜单嵌套 `EDropdown`，含预览和滑块的面板才使用 `EStatusMenuSubmenus`。
 
-- 系统控件的薄封装沿用系统原名，只加 `E` 前缀，如 `Button` 对应 `EButton`、`Picker` 对应 `EPicker`。组合组件按用途命名。布局、状态和修饰符直接使用 SwiftUI API，不为命名新增包装。
+- 系统控件的薄封装沿用系统原名，只加 `E` 前缀，如 `Button` 对应 `EButton`。组合组件按用途命名。布局、状态和修饰符直接使用 SwiftUI API，不为命名新增包装。
 - 升级前检查锁定版本。原 `EPalette`、`ETypeScale`、`ESpace`、`ERadius` 改读 `@Environment(\.eControlTheme)`，映射见 `foundations/apple/Docs/Mac-Shared-Compositions.md`。
 - 独立工具窗通过 `EToolWindow.setContent` 传入同一个偏好对象和未缩放的基础主题。需要继承应用外观的窗口保持 `appearance = nil`，主题管理器保留单窗显式覆盖。
 - 字号迁移检查本地及云端持久化值，旧 `extraLarge` 映射至 `large`，避免强制解包。
@@ -136,16 +136,21 @@ Debug 设置侧栏独立展示开发者选项，右侧用 `EBusinessDeveloperSet
 
 ### macOS
 
-- 在提供 `EStatusTone.color(_:)` 的版本，状态文字和图标从当前主题取色。普通灰、成功绿、警告琥珀色、危险红共用全局定义。替换 Lucide 图标时仍需明确指定状态。设置行按组放入 `EBusinessSettingsGroup`，不逐行绘制圆角。
+- 在提供 `EStatusTone.color(_:)` 的版本，状态文字和图标从当前主题取色。普通灰、成功绿、警告琥珀色、危险红共用全局定义。替换 Lucide 图标时仍需明确指定状态。设置行按组放入 `ESettingsGroup`，不逐行绘制圆角。
 - 标准设置从主窗口呈现附属模态框，沿用组件的系统材质侧栏。菜单栏、齿轮与 ⌘, 共用一个入口。字段简短说明使用锚定按钮的 `EHelpButton`。
 - 悬停与选中采用局部反馈，避免整行闪动和夸张回弹。优先复用 `.eMotion` 和 `.eTransition`，验证键盘焦点与减少动态效果。
-- 当前源码的设置组统一用 `ESettingsRow`，按 value、isOn、action 或 control 选择内容。无图标时省略 `systemImage`，不要用空图标占位。标准主题已使用标准密度，仅在确需调整布局时调用 `applyingDensity`，不把字号偏好映射成密度。
-- 菜单栏按 `EMenuBarExtra` 和 `EStatusMenuLayout` 组合。普通子菜单嵌套 `EMenu`，仅为包含滑块或自定义预览的面板使用 `EStatusMenuSubmenus`。后者默认移入立即打开、移出延迟 280 ms 关闭。验证从设备行移入子菜单、键盘操作、关闭菜单后激活窗口。业务状态可叠加在菜单行上，保留辅助功能说明。
+- 当前源码的设置组统一用 `ESettingsRow`，先选择对应静态方法，只有缺少合适的内置项时才用 custom。无图标时省略 `systemImage`，不要用空图标占位。标准主题已使用标准密度，仅在确需调整布局时调用 `applyingDensity`，不把字号偏好映射成密度。
+- 菜单栏按 `EMenuBarExtra` 和 `EStatusMenuLayout` 组合。普通子菜单嵌套 `EDropdown`，仅为包含滑块或自定义预览的面板使用 `EStatusMenuSubmenus`。后者默认移入立即打开、移出延迟 280 ms 关闭。验证从设备行移入子菜单、键盘操作、关闭菜单后激活窗口。业务状态可叠加在菜单行上，保留辅助功能说明。
 - 0.17.0 起，通用设置优先使用 `EBusinessStandardSettings` 与 `.eBusinessSettingsSheet`，购买使用 `.ePaywall` 或同一 `EPaywallView` 嵌入宿主。页面读取 `EControlTheme` 的语义色与字号。项目只装配业务数据和动作，使用自定义分类和开发者扩展入口加入产品专属设置。
-- 执行操作统一用 `EButton`，默认显示文字，传 `systemImage` 显示图文，再传 `iconOnly: true` 仅显示图标，弹出操作菜单用 `EMenu`。AppleAppKit 3.0.1 起，macOS 内容区文字和图文按钮由主题统一绘制，系统工具栏和浮动操作保留原生样式。内容区和弹窗标题栏的普通纯图标按钮和纯图标菜单默认透明，悬停反馈交给系统。iOS 普通操作默认透明。3.1.0 起，macOS 内容区图文菜单、按钮、输入框和搜索框默认共用 `theme.size.action`（36 pt），菜单式选择器同步最小布局高度。工具栏、纯图标菜单和拆分菜单保留原生尺寸。只有长选中值需要限制宽度时才传 `selectedLabel`。iOS 文字菜单与下拉式 `EPicker` 使用单向下箭头。选项逐项设置与绑定类型一致的 `tag`。iOS 自定义复合标签自行布局指示器，纯图标菜单无需添加箭头。macOS 其余悬停、按下和焦点反馈由系统处理，iOS 触控区域至少 44 × 44 pt。持续选中使用 `.eActionSelected(_:)`，业务层无需指定位置、底色或按压样式。
-- 执行动作用按钮，列出命令用 `EMenu`，绑定选值用 `EPicker`，显示自定义内容用 `EPopover`。只有系统 `.toolbar` 使用 `EToolbarIconItem`。
+### 统一下拉与设置项（4.0.0，3.x 不可用）
+
+- 先检查项目精确依赖。使用本契约时，两端下拉只用 `EDropdown`。操作菜单传 `EAction`，单选传 `Binding<Value>`，多选传 `Binding<Set<Value>>`，选择模式统一传 `[EDropdownOption<Value>]`。分段等非下拉选择才用 `EChoicePicker`。
+- 设置页只用 `ESettingsGroup` 和 `ESettingsRow` 的 `picker / toggle / value / navigation / action / destructive / input / slider`。普通行禁止手绘背景、分隔线和下拉箭头。进入子页用 navigation，直接执行用 action。
+- 个性化优先 `ESettingsRow.custom("标题") { ... }` 替换右侧控件。整行布局无法复用时用 `ESettingsRow.custom { ... }`，分隔线和背景仍由分组负责。选择记忆由业务绑定现有持久化设置，组件不私存值。Lucide 图标使用 `systemImage:`。
+
+- 执行操作统一用 `EButton`，默认显示文字，传 `systemImage` 显示图文，再传 `iconOnly: true` 仅显示图标，弹出操作菜单用 `EDropdown`。AppleAppKit 3.0.1 起，macOS 内容区文字和图文按钮由主题统一绘制，系统工具栏和浮动操作保留原生样式。内容区和弹窗标题栏的普通纯图标按钮和纯图标菜单默认透明，悬停反馈交给系统。iOS 普通操作默认透明。3.1.0 起，macOS 内容区图文菜单、按钮、输入框和搜索框默认共用 `theme.size.action`（36 pt），菜单式选择器同步最小布局高度。工具栏、纯图标菜单和拆分菜单保留原生尺寸。下拉单选和多选均传 `EDropdownOption` 列表，触发器只展示当前选择。iOS 自定义复合标签自行布局指示器，纯图标菜单无需添加箭头。macOS 其余悬停、按下和焦点反馈由系统处理，iOS 触控区域至少 44 × 44 pt。持续选中使用 `.eActionSelected(_:)`，业务层无需指定位置、底色或按压样式。
+- 执行动作用按钮，列出命令用 `EDropdown`，绑定选值用 `EDropdown`，显示自定义内容用 `EPopover`。只有系统 `.toolbar` 使用 `EToolbarIconItem`。
 - 文本的主题语义使用 `EText` 或 `.eText(_:tone:)`；需要保留原生 Text 类型时使用锁定版本提供的 `ETextContent`。
 - 3.0.1 的 `EMacKit` 标准密度下内容区文字与图文按钮最小高度为 36 pt，内容图标为 16 pt，控件和卡片圆角分别为 9、12 pt。升级时移除重复的背景、自定义按钮样式和固定高度，并复查窄窗口和大字号。支持 `applyingDensity` 的版本可选 `.compact`、`.standard`、`.comfortable`，密度与字号独立。应用有品牌或密度需求时，从标准主题改相应角色并在窗口或子树注入 `.eControlTheme(theme)`。组件读 `@Environment(\.eControlTheme)`，静态令牌仅反映标准主题。改强调色须同时验证 `onAccent` 在浅色、深色和增加对比度下的可读性。
 - AppleAppKit 0.13.0 起，共享业务页面可选用 Mac 业务组件（0.19.0 起并入 `EMacUI`，此前为 `BusinessKitMac`）的设置面板、购买、帮助反馈、文件保存分享、快捷键、评分、账号与同步入口。应用提供自定义页面、商品、偏好保存与权限策略。设置场景及其弹层使用所选版本提供的入口，接口查 `foundations/apple/Docs/Mac-Business-Kit.md`。
-- macOS 菜单式 `EPicker` 从 AppleAppKit 0.13.1 起支持 `selectedLabel`，用于按选中值布局收起按钮。长文案可设置 `maxLabelWidth`，菜单项保持完整文案与原生单选勾选。
 - SwiftUI 提示使用 `.eAlert`，AppKit 原生返回码使用 `EAlert`，文件选择使用 `EFileDialog`。

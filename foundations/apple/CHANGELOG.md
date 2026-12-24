@@ -27,6 +27,23 @@ Apple App Kit（统一公开仓库中的 Apple 产品）版本记录。
 
 ---
 
+## 4.0.0 - 2026-12-24
+
+统一 macOS、iOS 下拉与设置项。升级前对照 [迁移说明](Docs/MIGRATION.md) 同步调整调用、测试与示例。
+
+### 兼容性
+
+- 破坏性变更。EMenu、EMenuItem 迁移为 EDropdown、EAction。EPicker 菜单模式改用 EDropdownOption 列表，常显模式使用 EChoicePicker。
+- EBusinessSettingsGroup 与旧设置行初始化器改用 ESettingsGroup、ESettingsRow 语义工厂。分组根据可见行添加分隔线。
+- iOS EThemePickerView、ELanguagePickerView 改用 ESettingsRow.picker，绑定现有外观与语言设置。自定义尾部控件保留自己的辅助功能名称。
+- 继续支持原系统版本。单选和多选由调用方绑定，保持现有持久化键，不新增权限和依赖。锁定 3.x 的项目可暂缓升级。
+
+Skill 同步检查：已更新 `tools/dwy-cli/templates/ai-tools/skills/Apple/dwy-apple-appkit/SKILL.md`。
+Skill 同步检查：已更新 `tools/dwy-cli/templates/ai-tools/skills/Apple/dwy-apple-appkit/references/ui.md`。
+Skill 同步检查：已更新 `tools/dwy-cli/templates/ai-tools/skills/Apple/dwy-ios/SKILL.md`。
+Skill 同步检查：已更新 `tools/dwy-cli/templates/ai-tools/skills/Apple/dwy-macos/SKILL.md`。
+Skill 同步检查：dwy-swift 无需更新，Swift 语言版本、并发规则及包依赖方式均未变化。
+
 ## 3.1.0 - 2026-12-24
 
 两端通过 `EControlTheme.size.action` 统一内容区控件高度。自绘文字、图标、分隔线、反馈层和 Playground 使用主题配色。新增常见硬编码颜色检查。

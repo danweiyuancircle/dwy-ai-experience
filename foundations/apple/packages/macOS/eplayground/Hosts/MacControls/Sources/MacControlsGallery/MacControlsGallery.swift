@@ -83,15 +83,11 @@ private struct EGalleryStatusMenu: View {
                 EStatusMenuRow(title: Text("Open Playground", bundle: .module), systemImage: "app-window") {
                     presentation.perform { openGallery(false) }
                 }
-                EPicker(Text("Appearance", bundle: .module), selection: Binding(
+                ESettingsRow.picker(Text("Appearance", bundle: .module), selection: Binding(
                     get: { preferences.appearance.mode }, set: { preferences.appearance.mode = $0 }
-                )) {
-                    ForEach(ThemeMode.allCases) { mode in
-                        Label { Text(label(for: mode), bundle: .module) } icon: {
-                            Image(lucide: mode.symbolName)
-                        }.tag(mode)
-                    }
-                }
+                ), options: ThemeMode.allCases.map { mode in
+                    EDropdownOption(mode, Text(label(for: mode), bundle: .module), systemImage: mode.symbolName)
+                })
                 .padding(.horizontal, theme.spacing.controlGroup)
             }
             .padding(.horizontal, theme.spacing.fieldLabel).padding(.bottom, theme.spacing.fieldLabel)

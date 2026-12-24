@@ -264,16 +264,16 @@ public extension EButton where Label == EIcon {
 }
 
 /// 原生图文菜单项。默认继承宿主强调色，危险操作使用主题危险色。
-public struct EMenuItem: View {
+public struct EAction: View {
     @Environment(\.eControlTheme) private var theme
     private let title: Text
-    private let systemImage: String
+    private let systemImage: String?
     private let role: ButtonRole?
     private let tone: EStatusTone?
     private let action: () -> Void
 
     /// tone 用于额外的状态提示，省略时沿用菜单样式。危险角色优先于状态色。
-    public init(_ title: Text, systemImage: String, role: ButtonRole? = nil,
+    public init(_ title: Text, systemImage: String? = nil, role: ButtonRole? = nil,
                 tone: EStatusTone? = nil, action: @escaping () -> Void) {
         self.title = title
         self.systemImage = systemImage
@@ -282,9 +282,19 @@ public struct EMenuItem: View {
         self.action = action
     }
 
+    /// 使用资源标题。systemImage 为 Lucide 图标名，省略时只显示文字。
+    public init(_ title: LocalizedStringResource, systemImage: String? = nil, role: ButtonRole? = nil,
+                tone: EStatusTone? = nil, action: @escaping () -> Void) {
+        self.init(Text(title), systemImage: systemImage, role: role, tone: tone, action: action)
+    }
+
     public var body: some View {
         let item = Button(role: role, action: action) {
-            Label { title } icon: { Image(lucide: systemImage) }
+            if let systemImage {
+                Label { title } icon: { Image(lucide: systemImage) }
+            } else {
+                title
+            }
         }
         if let color = tint(in: theme) {
             item.foregroundStyle(color).tint(color)
@@ -300,22 +310,183 @@ public struct EMenuItem: View {
     }
 }
 
-/// 动作菜单保留原生菜单项角色、分组和禁用语义。自定义触发器沿用宿主样式，label 内不要嵌套 Button。
-public struct EMenu<Label: View, Content: View>: View {
-    @Environment(\.eControlTheme) private var theme
-    private let label: Label
-    private let content: Content
-    private var iconTitle: Text?
+/// 下拉候选项。value 在同一列表中必须唯一且稳定；systemImage 使用 Lucide 名称。
+public struct EDropdownOption<Value: Hashable> {
+    public let value: Value
+    public let title: Text
+    public let systemImage: String?
+    public let disabled: Bool
 
-    public init(@ViewBuilder content: () -> Content, @ViewBuilder label: () -> Label) {
-        self.content = content()
-        self.label = label()
+    /// 选项标题由宿主提供，禁用选项仍显示已有的选中状态。
+    public init(_ value: Value, _ title: Text, systemImage: String? = nil, disabled: Bool = false) {
+        self.value = value
+        self.title = title
+        self.systemImage = systemImage
+        self.disabled = disabled
     }
 
-    @ViewBuilder public var body: some View {
+    /// 使用资源标题，缺省不显示图标。
+    public init(_ value: Value, _ title: LocalizedStringResource, systemImage: String? = nil, disabled: Bool = false) {
+        self.init(value, Text(title), systemImage: systemImage, disabled: disabled)
+    }
+}
+
+/// 统一下拉入口。操作使用菜单内容，单选和多选使用绑定。持久化由宿主绑定负责。
+public struct EDropdown<Value: Hashable, Label: View, Content: View>: View {
+    private enum Source {
+        case actions(EDropdownActions<Label, Content>)
+        case selection(EDropdownSelection<Value>)
+    }
+    private let source: Source
+
+    public var body: some View {
+        switch source {
+        case .actions(let actions): actions
+        case .selection(let selection): selection
+        }
+    }
+}
+
+public extension EDropdown where Value == Never {
+    /// 自定义触发器内不要嵌入按钮；仅图标时需提供可访问名称。
+    init(@ViewBuilder content: () -> Content, @ViewBuilder label: () -> Label,
+         primaryAction: (() -> Void)? = nil) {
+        source = .actions(EDropdownActions(content: content, label: label, primaryAction: primaryAction))
+    }
+
+    /// 文本触发器，菜单内容支持 EAction、分组和子菜单。
+    init(_ title: Text, @ViewBuilder content: () -> Content) where Label == Text {
+        self.init(content: content, label: { title })
+    }
+
+    /// 本地化文本触发器。
+    init(_ title: LocalizedStringResource, @ViewBuilder content: () -> Content) where Label == Text {
+        self.init(Text(title), content: content)
+    }
+
+    /// 纯图标触发器保留标题作为辅助功能名称；提供主动作时使用原生拆分菜单。
+    init(_ title: Text, systemImage: String, primaryAction: (() -> Void)? = nil,
+         @ViewBuilder content: () -> Content) where Label == EIcon {
+        source = .actions(EDropdownActions(title, systemImage: systemImage, primaryAction: primaryAction, content: content))
+    }
+
+    /// 使用资源标题和 Lucide 图标。
+    init(_ title: LocalizedStringResource, systemImage: String, primaryAction: (() -> Void)? = nil,
+         @ViewBuilder content: () -> Content) where Label == EIcon {
+        self.init(Text(title), systemImage: systemImage, primaryAction: primaryAction, content: content)
+    }
+}
+
+public extension EDropdown where Label == Text, Content == EmptyView {
+    /// 单选。无匹配时显示占位，不自动写入首项；可用 Optional 值表示“无”选项。
+    init(_ title: Text, selection: Binding<Value>, options: [EDropdownOption<Value>]) {
+        source = .selection(EDropdownSelection(title: title, selection: selection, options: options))
+    }
+
+    /// 使用资源标题的单选下拉。
+    init(_ title: LocalizedStringResource, selection: Binding<Value>, options: [EDropdownOption<Value>]) {
+        self.init(Text(title), selection: selection, options: options)
+    }
+
+    /// 多选。只增删用户操作的值，暂时缺失的候选值不会被清空。
+    init(_ title: Text, selection: Binding<Set<Value>>, options: [EDropdownOption<Value>]) {
+        source = .selection(EDropdownSelection(title: title, selection: selection, options: options))
+    }
+
+    /// 使用资源标题的多选下拉。
+    init(_ title: LocalizedStringResource, selection: Binding<Set<Value>>, options: [EDropdownOption<Value>]) {
+        self.init(Text(title), selection: selection, options: options)
+    }
+}
+
+struct EDropdownSelection<Value: Hashable>: View {
+    private let title: Text
+    @Binding private var selected: Set<Value>
+    private let multiple: Bool
+    private let options: [EDropdownOption<Value>]
+
+    init(title: Text, selection: Binding<Value>, options: [EDropdownOption<Value>]) {
+        self.title = title
+        _selected = Binding(get: { [selection.wrappedValue] }, set: { values in
+            if let newValue = values.first { selection.wrappedValue = newValue }
+        })
+        multiple = false
+        self.options = options
+    }
+
+    init(title: Text, selection: Binding<Set<Value>>, options: [EDropdownOption<Value>]) {
+        self.title = title
+        _selected = selection
+        multiple = true
+        self.options = options
+    }
+
+    func isOn(_ option: EDropdownOption<Value>) -> Binding<Bool> {
+        Binding {
+            selected.contains(option.value)
+        } set: { on in
+            guard options.contains(where: { $0.value == option.value && !$0.disabled }),
+                  on != selected.contains(option.value) else { return }
+            if multiple {
+                if on { selected.insert(option.value) } else { selected.remove(option.value) }
+            } else if on {
+                selected = [option.value]
+            }
+        }
+    }
+
+    private var summary: Text {
+        let matches = options.filter { selected.contains($0.value) }
+        guard let first = matches.first else { return Text(verbatim: "—") }
+        return matches.count == 1 ? first.title : Text("\(first.title) +\(matches.count - 1)")
+    }
+
+    var body: some View {
+        let current = summary
+        EDropdownActions {
+            ForEach(options, id: \.value) { option in
+                Toggle(isOn: isOn(option)) {
+                    if let name = option.systemImage {
+                        Label { option.title } icon: { Image(lucide: name) }
+                    } else {
+                        option.title
+                    }
+                }
+                .disabled(option.disabled)
+            }
+        } label: {
+            current
+        }
+        .disabled(options.isEmpty)
+        .accessibilityLabel(title)
+        .accessibilityValue(current)
+    }
+}
+
+private struct EDropdownActions<Label: View, Content: View>: View {
+    @Environment(\.eControlTheme) private var theme
+    @Environment(\.eSettingsPickerWidth) private var settingsPickerWidth
+    private let label: Label
+    private let content: Content
+    private let primaryAction: (() -> Void)?
+    private var iconTitle: Text?
+
+    init(@ViewBuilder content: () -> Content, @ViewBuilder label: () -> Label, primaryAction: (() -> Void)? = nil) {
+        self.content = content()
+        self.label = label()
+        self.primaryAction = primaryAction
+    }
+
+    init(_ title: Text, systemImage: String, primaryAction: (() -> Void)?,
+         @ViewBuilder content: () -> Content) where Label == EIcon {
+        self.init(content: content, label: { EIcon(systemName: systemImage) }, primaryAction: primaryAction)
+        iconTitle = title
+    }
+
+    var body: some View {
         if let iconTitle {
             EIconSlotLayout {
-                Menu { content } label: {
+                menu {
                     SwiftUI.Label { iconTitle } icon: { label }
                         .labelStyle(.iconOnly)
                         .frame(minWidth: theme.size.iconHit, minHeight: theme.size.actionHeight)
@@ -323,11 +494,14 @@ public struct EMenu<Label: View, Content: View>: View {
                 .modifier(EActionStyle(emphasis: .plain, role: nil))
             }
         } else {
-            Menu { content } label: {
+            menu {
                 Group {
-                    // 自定义布局（包括透明点击层）自行决定指示器的位置。
                     if Label.self == Text.self {
-                        menuValueLabel(label, spacing: theme.spacing.fieldLabel)
+                        HStack(spacing: theme.spacing.fieldLabel) {
+                            label.lineLimit(1)
+                            Image(lucide: "chevron-down").imageScale(.small).accessibilityHidden(true)
+                        }
+                        .frame(width: settingsPickerWidth, alignment: .trailing)
                     } else {
                         label
                     }
@@ -338,76 +512,50 @@ public struct EMenu<Label: View, Content: View>: View {
             .modifier(EActionStyle(emphasis: .plain, role: nil))
         }
     }
-}
 
-private func menuValueLabel(_ value: some View, spacing: CGFloat) -> some View {
-    HStack(spacing: spacing) {
-        value
-        Image(lucide: "chevron-down").imageScale(.small).accessibilityHidden(true)
+    @ViewBuilder private func menu<Trigger: View>(@ViewBuilder label: () -> Trigger) -> some View {
+        if let primaryAction {
+            Menu(content: { content }, label: label, primaryAction: primaryAction)
+        } else {
+            Menu(content: { content }, label: label)
+        }
     }
 }
 
-public extension EMenu where Label == Text {
-    /// 文本触发器，菜单项和选择行为由原生 Menu 提供。
-    init(_ title: LocalizedStringResource, @ViewBuilder content: () -> Content) {
-        self.init(content: content) { Text(title) }
-    }
-}
-
-public extension EMenu where Label == EIcon {
-    /// 纯图标触发器保留本地化菜单名称，并与同行操作共用触控规格。
-    init(_ title: LocalizedStringResource, systemImage: String, @ViewBuilder content: () -> Content) {
-        self.init(content: content) { EIcon(systemName: systemImage) }
-        iconTitle = Text(title)
-    }
-}
-
-/// 单选呈现独立于动作菜单。调用方为每个选项提供稳定且类型匹配的 tag。
-public enum EPickerPresentation: Sendable {
-    case menu
+/// 非下拉式单选。下拉选择统一使用 EDropdown。
+public enum EChoicePresentation: Sendable {
     case segmented
 }
 
-/// 不因候选增删替调用方改选值；Optional 选择须提供 nil tag 或明确未匹配说明。
-public struct EPicker<Selection: Hashable, Label: View, Content: View>: View {
+/// 分段等常显选择器。每个候选的 tag 须与绑定类型一致。
+public struct EChoicePicker<Selection: Hashable, Content: View>: View {
     @Environment(\.eControlTheme) private var theme
+    private let title: Text
     @Binding private var selection: Selection
-    private let presentation: EPickerPresentation
-    private let label: Label
+    private let presentation: EChoicePresentation
     private let content: Content
 
-    public init(
-        selection: Binding<Selection>,
-        presentation: EPickerPresentation = .menu,
-        @ViewBuilder content: () -> Content,
-        @ViewBuilder label: () -> Label
-    ) {
+    /// 传入稳定的候选与选择绑定，宿主负责持久化。
+    public init(_ title: Text, selection: Binding<Selection>, presentation: EChoicePresentation,
+                @ViewBuilder content: () -> Content) {
+        self.title = title
         _selection = selection
         self.presentation = presentation
         self.content = content()
-        self.label = label()
+    }
+
+    /// 使用本地化资源标题。
+    public init(_ title: LocalizedStringResource, selection: Binding<Selection>, presentation: EChoicePresentation,
+                @ViewBuilder content: () -> Content) {
+        self.init(Text(title), selection: selection, presentation: presentation, content: content)
     }
 
     public var body: some View {
-        Group {
-            switch presentation {
-            case .menu:
-                LabeledContent {
-                    Group(subviews: content) { options in
-                        EMenu {
-                            picker.pickerStyle(.inline).labelsHidden()
-                        } label: {
-                            menuValueLabel(options.first { $0.containerValues.hasTag(selection) }, spacing: theme.spacing.fieldLabel)
-                        }
-                    }
-                } label: { label.foregroundStyle(theme.colors.primary) }
-            case .segmented: picker.pickerStyle(.segmented)
-            }
+        let picker = Picker(selection: $selection) { content } label: { title.foregroundStyle(theme.colors.primary) }
+        switch presentation {
+        case .segmented: picker.pickerStyle(.segmented).frame(minHeight: theme.size.action)
         }
-        .frame(minHeight: theme.size.action)
     }
-
-    private var picker: some View { Picker(selection: $selection) { content } label: { label.foregroundStyle(theme.colors.primary) } }
 }
 
 /// 布尔选择使用原生 Toggle，绑定只负责传递状态，提交由宿主管理。

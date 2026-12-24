@@ -15,7 +15,7 @@ public struct EBusinessGeneralSettings<Language: Hashable & Identifiable>: View 
     private let appearanceName: (ThemeMode) -> Text
     private let sizeTitle: Text
     private let sizeName: (EBusinessTextSize) -> Text
-    private let additionalRows: () -> AnyView
+    private let grouped: (Self) -> AnyView
 
     /// 使用默认语言、外观及字号能力，设置改动立即通知应用。
     public init(preferences: EBusinessPreferences) where Language == AppLanguage {
@@ -69,32 +69,20 @@ public struct EBusinessGeneralSettings<Language: Hashable & Identifiable>: View 
         self.appearanceName = appearanceName
         self.sizeTitle = sizeTitle ?? settingsText("Text Size")
         self.sizeName = sizeName ?? { $0.title }
-        self.additionalRows = { AnyView(additionalRows()) }
+        // 在分组外擦除类型，让空行、条件行和 ForEach 都能参与分隔线布局。
+        self.grouped = { AnyView($0.group(additionalRows)) }
     }
 
-    public var body: some View {
-        EBusinessSettingsGroup {
-            ESettingsRow(appearanceTitle, systemImage: "contrast") {
-                EPicker(appearanceTitle, selection: $appearance) {
-                    ForEach(ThemeMode.allCases) { mode in
-                        appearanceName(mode).tag(mode)
-                    }
-                }.labelsHidden()
-            }
-            ESettingsRow(languageTitle, systemImage: "globe") {
-                EPicker(languageTitle, selection: $language, selectedLabel: languageName, maxLabelWidth: 100) {
-                    ForEach(languages) { candidate in
-                        languageName(candidate).tag(candidate)
-                    }
-                }
-            }
-            ESettingsRow(sizeTitle, systemImage: "type") {
-                EPicker(sizeTitle, selection: $textSize) {
-                    ForEach(EBusinessTextSize.allCases) { size in
-                        sizeName(size).tag(size)
-                    }
-                }.labelsHidden()
-            }
+    public var body: some View { grouped(self) }
+
+    private func group(_ additionalRows: () -> some View) -> some View {
+        ESettingsGroup {
+            ESettingsRow.picker(appearanceTitle, systemImage: "contrast", selection: $appearance,
+                                options: ThemeMode.allCases.map { EDropdownOption($0, appearanceName($0)) })
+            ESettingsRow.picker(languageTitle, systemImage: "globe", selection: $language,
+                                options: languages.map { EDropdownOption($0, languageName($0)) })
+            ESettingsRow.picker(sizeTitle, systemImage: "type", selection: $textSize,
+                                options: EBusinessTextSize.allCases.map { EDropdownOption($0, sizeName($0)) })
             additionalRows()
         }
     }
@@ -149,8 +137,8 @@ public struct EBusinessAboutSettings: View {
             Text(verbatim: appName).font(.title2.bold())
         }
         .frame(maxWidth: .infinity)
-        EBusinessSettingsGroup {
-            ESettingsRow(versionTitle, value: Text(verbatim: version))
+        ESettingsGroup {
+            ESettingsRow.value(versionTitle, value: Text(verbatim: version))
             if let rating { rating.row("star") }
             if let privacyURL {
                 Link(destination: privacyURL) {

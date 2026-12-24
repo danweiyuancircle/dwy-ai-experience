@@ -82,33 +82,36 @@ struct EIOSPreviewControls: View {
         NavigationStack {
             Form {
                 Section {
-                    Picker(text("Appearance", "外观"), selection: $options.appearance) {
-                        ForEach(IOSPreviewOptions.Appearance.allCases) { item in
-                            Text(verbatim: item.title.resolve(locale)).tag(item)
-                        }
+                    ESettingsGroup {
+                        ESettingsRow.picker(Text(text("Appearance", "外观")), selection: $options.appearance,
+                                            options: IOSPreviewOptions.Appearance.allCases.map { item in
+                            EDropdownOption(item, Text(verbatim: item.title.resolve(locale)))
+                        })
+                        .accessibilityIdentifier("playground.preview.appearance")
+                        ESettingsRow.picker(Text(text("Language", "语言")), selection: $options.language, options: [
+                            EDropdownOption(IOSPreviewOptions.Language.inherit, Text(text("Inherit", "跟随宿主"))),
+                            EDropdownOption(IOSPreviewOptions.Language.chinese, Text("简体中文")),
+                            EDropdownOption(IOSPreviewOptions.Language.english, Text("English")),
+                        ])
+                        ESettingsRow.picker(Text(text("Text size", "字号")), selection: $options.scale, options: [
+                            EDropdownOption(IOSPreviewOptions.TextScale.small, Text(text("Small", "小号"))),
+                            EDropdownOption(IOSPreviewOptions.TextScale.standard, Text(text("Standard", "标准"))),
+                            EDropdownOption(IOSPreviewOptions.TextScale.large, Text(text("Large", "大号"))),
+                            EDropdownOption(IOSPreviewOptions.TextScale.accessibility, Text(text("Accessibility", "辅助字号"))),
+                        ]).accessibilityIdentifier("playground.preview.large-text")
+                        ESettingsRow.picker(Text(text("Accent", "主题色")), selection: $options.brand, options: [
+                            EDropdownOption(IOSPreviewOptions.Brand.inherit, Text(text("Inherit", "跟随宿主"))),
+                            EDropdownOption(IOSPreviewOptions.Brand.standard, Text(text("Default", "默认蓝"))),
+                            EDropdownOption(IOSPreviewOptions.Brand.alternate, Text(text("Indigo / Cyan", "靛蓝 / 青色"))),
+                        ]).accessibilityIdentifier("playground.preview.brand")
+                        ESettingsRow.picker(Text(text("Material", "材质")), selection: $options.material, options: [
+                            EDropdownOption(IOSPreviewOptions.Material.inherit, Text(text("Automatic", "自动"))),
+                            EDropdownOption(IOSPreviewOptions.Material.content, Text(text("Content", "普通"))),
+                            EDropdownOption(IOSPreviewOptions.Material.floating, Text(text("Floating", "浮动"))),
+                        ]).accessibilityIdentifier("playground.preview.placement")
                     }
-                    .accessibilityIdentifier("playground.preview.appearance")
-                    Picker(text("Language", "语言"), selection: $options.language) {
-                        Text(text("Inherit", "跟随宿主")).tag(IOSPreviewOptions.Language.inherit)
-                        Text("简体中文").tag(IOSPreviewOptions.Language.chinese)
-                        Text("English").tag(IOSPreviewOptions.Language.english)
-                    }
-                    Picker(text("Text size", "字号"), selection: $options.scale) {
-                        Text(text("Small", "小号")).tag(IOSPreviewOptions.TextScale.small)
-                        Text(text("Standard", "标准")).tag(IOSPreviewOptions.TextScale.standard)
-                        Text(text("Large", "大号")).tag(IOSPreviewOptions.TextScale.large)
-                        Text(text("Accessibility", "辅助字号")).tag(IOSPreviewOptions.TextScale.accessibility)
-                    }.accessibilityIdentifier("playground.preview.large-text")
-                    Picker(text("Accent", "主题色"), selection: $options.brand) {
-                        Text(text("Inherit", "跟随宿主")).tag(IOSPreviewOptions.Brand.inherit)
-                        Text(text("Default", "默认蓝")).tag(IOSPreviewOptions.Brand.standard)
-                        Text(text("Indigo / Cyan", "靛蓝 / 青色")).tag(IOSPreviewOptions.Brand.alternate)
-                    }.accessibilityIdentifier("playground.preview.brand")
-                    Picker(text("Material", "材质"), selection: $options.material) {
-                        Text(text("Automatic", "自动")).tag(IOSPreviewOptions.Material.inherit)
-                        Text(text("Content", "普通")).tag(IOSPreviewOptions.Material.content)
-                        Text(text("Floating", "浮动")).tag(IOSPreviewOptions.Material.floating)
-                    }.accessibilityIdentifier("playground.preview.placement")
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
                 } footer: {
                     Text(verbatim: text("These values only affect the preview area and are not saved.",
                                         "这些值只影响预览区域，不会保存。"))

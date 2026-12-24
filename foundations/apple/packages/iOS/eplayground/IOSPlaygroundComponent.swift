@@ -58,17 +58,17 @@ public enum IOSPlaygroundComponent: String, CaseIterable, Identifiable, Sendable
         case .copyAction: "ECopyButton"
         case .shareButton: "EShareButton"
         case .feedbackCenter: "EFeedbackCenter"
-        case .menu: "EMenu"
-        case .menuItem: "EMenuItem"
+        case .menu: "EDropdown"
+        case .menuItem: "EAction"
         case .swipeAction: "ESwipeAction"
         case .actionGroup: "EActionGroup"
-        case .picker: "EPicker"
+        case .picker: "EChoicePicker"
         case .toggle: "EToggle"
         case .textField: "ETextField"
         case .field: "EField"
         case .form: "EForm"
         case .card: "ECard"
-        case .settingsRow: "ESettingsRow"
+        case .settingsRow: "ESettingsGroup"
         case .labelValue: "ELabelValue"
         case .statusBadge: "EStatusBadge"
         case .stateView: "EStateView"
@@ -102,7 +102,7 @@ public enum IOSPlaygroundComponent: String, CaseIterable, Identifiable, Sendable
         case .button, .actionGroup: [.normal, .disabled, .busy]
         case .textField, .field: [.normal, .disabled, .invalid]
         case .form: [.normal, .disabled, .busy, .invalid]
-        case .picker: [.normal, .disabled, .empty]
+        case .menu: [.normal, .disabled, .empty]
         default: [.normal, .disabled]
         }
     }
@@ -115,17 +115,17 @@ public enum IOSPlaygroundComponent: String, CaseIterable, Identifiable, Sendable
         case .copyAction: "复制"
         case .shareButton: "分享"
         case .feedbackCenter: "意见反馈"
-        case .menu: "菜单"
+        case .menu: "下拉选择与操作菜单"
         case .menuItem: "菜单项"
         case .swipeAction: "侧滑操作"
         case .actionGroup: "操作组"
-        case .picker: "选择器"
+        case .picker: "分段选择器"
         case .toggle: "开关"
         case .textField: "输入框"
         case .field: "表单字段"
         case .form: "表单"
         case .card: "卡片"
-        case .settingsRow: "设置行"
+        case .settingsRow: "设置分组与设置行"
         case .labelValue: "标签与值"
         case .statusBadge: "状态徽标"
         case .stateView: "状态页"

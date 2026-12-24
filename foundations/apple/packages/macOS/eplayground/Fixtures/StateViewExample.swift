@@ -14,13 +14,13 @@ struct StateViewExample: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            EPicker(resource("Content state"), selection: $phase) {
-                Text("Idle", bundle: bundle).tag(0)
-                Text("Loading", bundle: bundle).tag(1)
-                Text("Empty", bundle: bundle).tag(2)
-                Text("Failed", bundle: bundle).tag(3)
-                Text("Succeeded", bundle: bundle).tag(4)
-            }
+            EDropdown(resource("Content state"), selection: $phase, options: [
+                EDropdownOption(0, Text("Idle", bundle: bundle)),
+                EDropdownOption(1, Text("Loading", bundle: bundle)),
+                EDropdownOption(2, Text("Empty", bundle: bundle)),
+                EDropdownOption(3, Text("Failed", bundle: bundle)),
+                EDropdownOption(4, Text("Succeeded", bundle: bundle)),
+            ])
             EStateView(currentPhase, title: resource("Explicit content state"), detail: resource("The caller owns the result and retry decision")) {
                 EButton(resource("Retry")) { count += 1 }
             }

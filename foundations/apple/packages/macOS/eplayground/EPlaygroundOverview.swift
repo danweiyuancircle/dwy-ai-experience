@@ -122,21 +122,11 @@ private struct DeviceSettingsSample: View {
     }
 
     private var settings: some View {
-        VStack(spacing: 0) {
-            ESettingsRow(Text("Device address", bundle: .module), systemImage: "network") {
-                EInputView(Text("Device address", bundle: .module), text: $address, showsClearButton: false)
-                    .frame(width: 138)
-            }.frame(minHeight: 48)
-            Divider().padding(.leading, 26)
-            ESettingsRow(Text("Reconnect automatically", bundle: .module), systemImage: "refresh-cw", isOn: $reconnect)
-                .frame(minHeight: 48)
-            Divider().padding(.leading, 26)
-            ESettingsRow(Text("Notify on disconnect", bundle: .module), systemImage: "bell", isOn: $notify)
-                .frame(minHeight: 48)
+        ESettingsGroup {
+            ESettingsRow.input(Text("Device address", bundle: .module), systemImage: "network", text: $address)
+            ESettingsRow.toggle(Text("Reconnect automatically", bundle: .module), systemImage: "refresh-cw", isOn: $reconnect)
+            ESettingsRow.toggle(Text("Notify on disconnect", bundle: .module), systemImage: "bell", isOn: $notify)
         }
-        .padding(.vertical, 6)
-        .padding(.horizontal, theme.spacing.cardInset)
-        .background(theme.colors.surface, in: RoundedRectangle(cornerRadius: theme.cardRadius))
     }
 
     private func action(_ title: LocalizedStringKey, _ symbol: String,

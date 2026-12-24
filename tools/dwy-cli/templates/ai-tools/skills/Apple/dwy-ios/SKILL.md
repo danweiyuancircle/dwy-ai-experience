@@ -5,6 +5,8 @@ description: 开发、排查、评审或适配 iOS 26+、iPadOS 26+ 应用时使
 
 # iOS 开发
 
+先核对 AppleAppKit 锁定版本。采用4.0.0 统一接口的项目，下拉只用 `EDropdown`，设置页用 `ESettingsGroup` 与 `ESettingsRow` 的语义工厂。按 `dwy-apple-appkit` 选择参数，禁止自行拼装行、箭头和分隔线。3.x 项目沿用锁定版本的接口。
+
 涉及内购或订阅，先提醒用户在 App Store Connect 创建对应商品并核对 ID。所有环境只用后台商品，缺失时报告缺项并停用对应购买，禁止模拟商品、写死价格或调试解锁。
 
 AppleAppKit 3.1.0 起，输入框和搜索框默认跟随 `theme.size.action`，触控下限 44 pt。独立覆盖使用 `size.field` 与 `size.search`。自绘文字读取 `colors.primary` 和 `colors.secondary`，遮罩使用 `colors.scrim`。

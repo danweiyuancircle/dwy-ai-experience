@@ -5,6 +5,8 @@ description: 开发、排查、评审或适配 macOS 应用时使用，涵盖设
 
 # macOS 开发
 
+先核对 AppleAppKit 锁定版本。采用4.0.0 统一接口的项目，下拉只用 `EDropdown`，设置页用 `ESettingsGroup` 与 `ESettingsRow` 的语义工厂。按 `dwy-apple-appkit` 选择参数，禁止自行拼装行、箭头和分隔线。3.x 项目沿用锁定版本的接口。
+
 涉及内购或订阅，先提醒用户在 App Store Connect 创建对应商品并核对 ID。所有环境只用后台商品，缺失时报告缺项并停用对应购买，禁止模拟商品、写死价格或调试解锁。
 
 UI 尺寸统一使用 pt，包括布局、间距、圆角和自绘描边。禁止用 px 定义尺寸或按 `displayScale`、`backingScaleFactor` 反算线宽。自绘控件边框默认 1pt，复用主题。系统分隔线和焦点环由系统绘制。位图采样与导出分辨率不属于 UI 尺寸。

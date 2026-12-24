@@ -53,7 +53,7 @@ public struct EFileActions: View {
         @Bindable var presenter = presenter
         HStack(spacing: theme.spacing.controlGroup) {
             if case .settings(let title, let detail) = layout {
-                ESettingsRow(title, systemImage: "file-search", detail: detail, action: { run(.share) })
+                ESettingsRow.action(title, systemImage: "file-search", detail: detail, action: { run(.share) })
                     .background(EFileActionAnchor(presenter: presenter))
             } else {
                 EButton(action: { run(.share) }) {

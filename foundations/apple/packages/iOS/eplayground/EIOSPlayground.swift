@@ -172,12 +172,9 @@ private struct EIOSPlaygroundDetail: View {
 
     private func stateRow(_ text: IOSPlaygroundChrome) -> some View {
         HStack {
-            Picker(text("Example state", "示例状态"), selection: $scenario) {
-                ForEach(component.scenarios) { item in
-                    Text(verbatim: item.title.resolve(locale)).tag(item)
-                }
-            }
-            .pickerStyle(.menu)
+            EDropdown(Text(text("Example state", "示例状态")), selection: $scenario, options: component.scenarios.map { item in
+                EDropdownOption(item, Text(verbatim: item.title.resolve(locale)))
+            })
             .accessibilityIdentifier("playground.\(component.id).state")
             Spacer()
             EButton {

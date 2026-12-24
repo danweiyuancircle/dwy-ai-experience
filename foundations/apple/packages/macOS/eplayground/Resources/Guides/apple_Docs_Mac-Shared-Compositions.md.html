@@ -1,6 +1,6 @@
 <!doctype html><html lang="zh-Hans"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'"><link rel="stylesheet" href="reader.css"><title>macOS 共享页面组合</title><main><h1 id="macos-共享页面组合">macOS 共享页面组合</h1>
 <p>页面使用 <code>EMacKit</code> 的通用 UI 入口。基础库内部可使用系统原生控件，系统版本适配、通用字号、间距、圆角与交互外观集中在基础库完成。</p>
-<p>在设置页用 <code>EBusinessSettingsGroup</code> 包住同组设置行，整组沿用系统 <code>GroupBox</code> 的圆角和背景。原生分组表单用 <code>EForm(style: .grouped)</code> 配合 <code>Section</code>。普通表单为系统焦点环保留滚动边距。macOS 将 <code>ETextField</code> 改名为 <code>EInputView</code>。原 <code>type: .search</code> 改用 <code>ESearchField</code>，导航搜索使用 <code>.searchable</code>，筛选逻辑由宿主管理。明文与密码有内容时显示清空按钮，传 <code>showsClearButton: false</code> 隐藏。</p>
+<p>在设置页用 <code>ESettingsGroup</code> 包住同组设置行，整组统一绘制主题背景、圆角和缩进分隔线。原生分组表单用 <code>EForm(style: .grouped)</code> 配合 <code>Section</code>。普通表单为系统焦点环保留滚动边距。macOS 将 <code>ETextField</code> 改名为 <code>EInputView</code>。原 <code>type: .search</code> 改用 <code>ESearchField</code>，导航搜索使用 <code>.searchable</code>，筛选逻辑由宿主管理。明文与密码有内容时显示清空按钮，传 <code>showsClearButton: false</code> 隐藏。</p>
 <p>状态图标和文字统一调用 <code>tone.color(theme.colors)</code>。浅色和深色默认值分别为普通灰 <code>#6B6B74 / #8E8E96</code>、成功绿 <code>#047857 / #4ADE80</code>、警告琥珀色 <code>#946000 / #FBBF24</code>、危险红 <code>#B91C1C / #FB7185</code>。增强对比度另由主题解析。自定义图标不改变状态。显式传 <code>.neutral</code> 的文字改用普通状态灰，想保留正文颜色时省略 tone。</p>
 <table>
 <thead>

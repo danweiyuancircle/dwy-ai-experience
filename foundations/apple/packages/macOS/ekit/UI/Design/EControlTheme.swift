@@ -265,6 +265,10 @@ public struct EControlTheme: Sendable {
     public var cardRadius: CGFloat = 12
     /// 自绘控件边框宽度，单位为 pt，与屏幕倍率无关。
     public var borderWidth: CGFloat = 1
+    /// 设置值、输入和滑动控件共用的尾部宽度。
+    public var settingsControlWidth: CGFloat = 128
+    /// 行高跟随标准操作尺寸，给内容保留上下内边距。
+    public var settingsRowHeight: CGFloat { actionHeight + spacing.inline * 2 }
     public var iconGlyph: CGFloat = 16
     public var iconWeight: Font.Weight = .semibold
     /// 内容区操作使用原生尺寸档。默认继承系统或宿主指定的 controlSize。

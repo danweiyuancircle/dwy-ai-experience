@@ -40,39 +40,41 @@ struct EPreviewControls: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Preview settings", bundle: .module).font(.headline)
-            EPicker(resource("Appearance"), selection: $options.appearance) {
-                Text("Inherit", bundle: .module).tag(0)
-                Text("Light", bundle: .module).tag(1)
-                Text("Dark", bundle: .module).tag(2)
-            }.accessibilityIdentifier("playground.preview.appearance")
-            EPicker(resource("Accent color"), selection: $options.accent) {
-                Text("Inherit", bundle: .module).tag(EPreviewOptions.Accent.inherit)
-                Text("System accent", bundle: .module).tag(EPreviewOptions.Accent.system)
-                Text("Indigo", bundle: .module).tag(EPreviewOptions.Accent.indigo)
-            }.accessibilityIdentifier("playground.preview.accent")
-            EPicker(resource("Language"), selection: $options.language) {
-                Text("Inherit", bundle: .module).tag(0)
-                Text("English", bundle: .module).tag(1)
-                Text("简体中文", bundle: .module).tag(2)
-            }.accessibilityIdentifier("playground.preview.locale")
-            EPicker(resource("Density"), selection: $options.density) {
-                Text("Inherit", bundle: .module).tag(nil as EControlTheme.Density?)
-                Text("Compact", bundle: .module).tag(EControlTheme.Density.compact)
-                Text("Standard", bundle: .module).tag(EControlTheme.Density.standard)
-                Text("Comfortable", bundle: .module).tag(EControlTheme.Density.comfortable)
-            }.accessibilityIdentifier("playground.preview.density")
-            EPicker(resource("Text size"), selection: $options.textSize) {
-                Text("Small", bundle: .module).tag(EBusinessTextSize.small)
-                Text("Standard", bundle: .module).tag(EBusinessTextSize.standard)
-                Text("Large", bundle: .module).tag(EBusinessTextSize.large)
-            }.accessibilityIdentifier("playground.preview.large-text")
-            EPicker(resource("Material placement"), selection: $options.placement) {
-                Text("Inherit", bundle: .module).tag(0)
-                Text("Content", bundle: .module).tag(1)
-                Text("Toolbar", bundle: .module).tag(2)
-                Text("Content toolbar", bundle: .module).tag(4)
-                Text("Floating", bundle: .module).tag(3)
-            }.accessibilityIdentifier("playground.preview.placement")
+            ESettingsGroup {
+                ESettingsRow.picker(resource("Appearance"), selection: $options.appearance, options: [
+                    EDropdownOption(0, Text("Inherit", bundle: .module)),
+                    EDropdownOption(1, Text("Light", bundle: .module)),
+                    EDropdownOption(2, Text("Dark", bundle: .module)),
+                ]).accessibilityIdentifier("playground.preview.appearance")
+                ESettingsRow.picker(resource("Accent color"), selection: $options.accent, options: [
+                    EDropdownOption(EPreviewOptions.Accent.inherit, Text("Inherit", bundle: .module)),
+                    EDropdownOption(EPreviewOptions.Accent.system, Text("System accent", bundle: .module)),
+                    EDropdownOption(EPreviewOptions.Accent.indigo, Text("Indigo", bundle: .module)),
+                ]).accessibilityIdentifier("playground.preview.accent")
+                ESettingsRow.picker(resource("Language"), selection: $options.language, options: [
+                    EDropdownOption(0, Text("Inherit", bundle: .module)),
+                    EDropdownOption(1, Text("English", bundle: .module)),
+                    EDropdownOption(2, Text("简体中文", bundle: .module)),
+                ]).accessibilityIdentifier("playground.preview.locale")
+                ESettingsRow.picker(resource("Density"), selection: $options.density, options: [
+                    EDropdownOption<EControlTheme.Density?>(nil, Text("Inherit", bundle: .module)),
+                    EDropdownOption<EControlTheme.Density?>(EControlTheme.Density.compact, Text("Compact", bundle: .module)),
+                    EDropdownOption<EControlTheme.Density?>(EControlTheme.Density.standard, Text("Standard", bundle: .module)),
+                    EDropdownOption<EControlTheme.Density?>(EControlTheme.Density.comfortable, Text("Comfortable", bundle: .module)),
+                ]).accessibilityIdentifier("playground.preview.density")
+                ESettingsRow.picker(resource("Text size"), selection: $options.textSize, options: [
+                    EDropdownOption(EBusinessTextSize.small, Text("Small", bundle: .module)),
+                    EDropdownOption(EBusinessTextSize.standard, Text("Standard", bundle: .module)),
+                    EDropdownOption(EBusinessTextSize.large, Text("Large", bundle: .module)),
+                ]).accessibilityIdentifier("playground.preview.large-text")
+                ESettingsRow.picker(resource("Material placement"), selection: $options.placement, options: [
+                    EDropdownOption(0, Text("Inherit", bundle: .module)),
+                    EDropdownOption(1, Text("Content", bundle: .module)),
+                    EDropdownOption(2, Text("Toolbar", bundle: .module)),
+                    EDropdownOption(4, Text("Content toolbar", bundle: .module)),
+                    EDropdownOption(3, Text("Floating", bundle: .module)),
+                ]).accessibilityIdentifier("playground.preview.placement")
+            }
             EButton(resource("Use host settings")) { options = EPreviewOptions() }
                 .accessibilityIdentifier("playground.preview.reset")
             DisclosureGroup(isExpanded: $showSystemInformation) {

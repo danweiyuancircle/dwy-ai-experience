@@ -65,7 +65,7 @@ package struct BusinessSettingsPanelExample: View {
                     privacy: previewAction("Privacy Policy", in: .helpFeedback)
                 ) {
                     if EAppLog.currentConfig != nil {
-                        ESettingsRow(Text("Logs", bundle: bundle), systemImage: "share") {
+                        ESettingsRow.custom(Text("Logs", bundle: bundle), systemImage: "share") {
                             EFileActions.logs(appName: ProcessInfo.processInfo.processName)
                         }
                     } else {

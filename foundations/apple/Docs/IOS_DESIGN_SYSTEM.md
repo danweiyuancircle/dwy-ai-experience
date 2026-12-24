@@ -69,7 +69,7 @@
 
 - `EButton` 保留 LocalizedStringKey / LocalizedStringResource 或 Text/Label builder 的本地化语义，接收 emphasis、原生 role、isBusy、action；用户原文与已解析 String 用明确路径表达，disabled 与 onSubmit 等继续用原生修饰符。
 - `EButton` 隐藏标题时仍要求明确可访问名称；Lucide SVG 与品牌图片都可作为 Label，不在库里加载网络图片。
-- `EPicker<Selection>` 使用强类型 Binding 和原生选项 builder，不把枚举转换成 String/Any；同一组互斥值由一个选择绑定表达。
+- `EDropdown` 使用强类型 Binding 和 EDropdownOption 选项列表，不把枚举转换成 String/Any；同一组互斥值由一个选择绑定表达。
 - 文本框不擅自 trim、补默认值或保存历史；输入配置、验证和提交由应用负责，密码继续使用 SecureField。
 - 组件只负责展示 busy，不执行网络请求或捕获业务异常；购买、权限、设备归属、成功提示的业务判定由调用方负责。
 - 所有新 API 发布前以实际抽取用例和独立示例验证；不为了两端命名对称增加无实际职责的 wrapper。

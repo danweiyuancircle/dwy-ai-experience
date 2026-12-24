@@ -68,6 +68,10 @@ public struct EControlTheme: Sendable {
 
     /// 自绘控件边框宽度，单位为 pt，与屏幕倍率无关。
     public var borderWidth: CGFloat = 1
+    /// 设置值、输入和滑动控件共用的尾部宽度。
+    public var settingsControlWidth: CGFloat = 128
+    /// 行高跟随标准操作尺寸，给内容保留上下内边距。
+    public var settingsRowHeight: CGFloat { max(size.row, size.actionHeight) + spacing.inline * 2 }
 
     /// 普通外观使用主题色，增强对比度和未指定的深色交给 UIKit。
     public struct Colors: Sendable {

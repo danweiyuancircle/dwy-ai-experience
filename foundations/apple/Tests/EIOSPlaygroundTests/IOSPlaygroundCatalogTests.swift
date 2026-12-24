@@ -79,6 +79,16 @@ final class IOSPlaygroundCatalogTests: XCTestCase {
         XCTAssertEqual(text.resolve(Locale(identifier: "fr")), "Reset")
     }
 
+    func testDropdownAndSettingsCatalogEntries() {
+        XCTAssertEqual(IOSPlaygroundComponent.menu.symbol, "EDropdown")
+        XCTAssertEqual(IOSPlaygroundComponent.picker.symbol, "EChoicePicker")
+        XCTAssertEqual(IOSPlaygroundComponent.settingsRow.symbol, "ESettingsGroup")
+        XCTAssertTrue(IOSPlaygroundComponent.settingsRow.matches("ESettingsRow"))
+        XCTAssertTrue(IOSPlaygroundComponent.menu.matches("多选"))
+        XCTAssertTrue(IOSPlaygroundComponent.menu.scenarios.contains(.empty))
+        XCTAssertFalse(IOSPlaygroundComponent.picker.scenarios.contains(.empty))
+    }
+
     func testSearchMatchesSymbolAndStableIDCaseInsensitively() {
         XCTAssertTrue(IOSPlaygroundComponent.textField.matches("secure"))
         XCTAssertTrue(IOSPlaygroundComponent.textField.matches("PASSWORD"))
@@ -114,7 +124,7 @@ final class IOSPlaygroundCatalogTests: XCTestCase {
         }
         XCTAssertTrue(IOSPlaygroundComponent.button.scenarios.contains(.busy))
         XCTAssertTrue(IOSPlaygroundComponent.field.scenarios.contains(.invalid))
-        XCTAssertTrue(IOSPlaygroundComponent.picker.scenarios.contains(.empty))
+        XCTAssertTrue(IOSPlaygroundComponent.menu.scenarios.contains(.empty))
         XCTAssertEqual(Set(IOSPlaygroundComponent.form.scenarios), [.normal, .disabled, .busy, .invalid])
     }
 

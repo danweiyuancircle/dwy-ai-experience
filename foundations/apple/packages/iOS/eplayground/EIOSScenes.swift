@@ -86,10 +86,10 @@ struct EIOSScenes: View {
         let names = [t("Travel notes", "旅行手记"), t("Design references", "设计参考"), t("Reading list", "阅读清单")]
         let ids = names.indices.filter { (!favoritesOnly || favorites.contains($0)) && (query.isEmpty || names[$0].localizedStandardContains(query)) }
         return VStack(alignment: .leading, spacing: 16) {
-            Picker(t("Filter", "筛选"), selection: $favoritesOnly) {
+            EChoicePicker(Text(t("Filter", "筛选")), selection: $favoritesOnly, presentation: .segmented) {
                 Text(t("All", "全部")).tag(false)
                 Text(t("Favorites", "收藏")).tag(true)
-            }.pickerStyle(.segmented)
+            }
             if ids.isEmpty { ContentUnavailableView { Label(t("No results", "没有匹配的资料"), lucide: "folder") } }
             ForEach(ids, id: \.self) { i in
                 HStack {
@@ -113,7 +113,8 @@ struct EIOSScenes: View {
 
     private var account: some View {
         VStack(alignment: .leading, spacing: 16) {
-            EThemePickerView(mode: $mode)
+            ESettingsRow.picker(Text(t("Appearance", "外观")), systemImage: "contrast", selection: $mode,
+                                options: ThemeMode.allCases.map { EDropdownOption($0, Text($0.displayName)) })
             ETextField(Text(t("Email", "邮箱")), text: $email)
                 .textInputAutocapitalization(.never).keyboardType(.emailAddress).autocorrectionDisabled()
             if !email.isEmpty {

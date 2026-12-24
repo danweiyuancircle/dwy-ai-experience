@@ -8,15 +8,13 @@ struct StateViewExample: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            EPicker(selection: $state) {
-                Text("Idle").tag(EContentState.idle)
-                Text("Loading").tag(EContentState.loading)
-                Text("Success").tag(EContentState.success)
-                Text("Empty").tag(EContentState.empty)
-                Text("Failure").tag(EContentState.failure)
-            } label: {
-                Text("Content state")
-            }
+            EDropdown("Content state", selection: $state, options: [
+                EDropdownOption(EContentState.idle, Text("Idle")),
+                EDropdownOption(EContentState.loading, Text("Loading")),
+                EDropdownOption(EContentState.success, Text("Success")),
+                EDropdownOption(EContentState.empty, Text("Empty")),
+                EDropdownOption(EContentState.failure, Text("Failure")),
+            ])
             EStateView(state, title: Text("Explicit content state"), detail: Text("The component never infers success from the data")) {
                 EButton("Retry") { state = .loading }
             }

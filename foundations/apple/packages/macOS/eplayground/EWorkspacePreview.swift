@@ -190,12 +190,12 @@ public struct EWorkspacePreview: View {
     }
 
     private func navigationMenu(canShowSidebar: Bool) -> some View {
-        Menu {
-            if canShowSidebar { Button { sidebarVisible = true } label: { text("Show sidebar") } }
-            ForEach(Filter.allCases, id: \.self) { item in Button { filter = item } label: { text(item.rawValue) } }
+        EDropdown {
+            if canShowSidebar { EAction(text("Show sidebar")) { sidebarVisible = true } }
+            ForEach(Filter.allCases, id: \.self) { item in EAction(text(item.rawValue)) { filter = item } }
             Divider()
             tool(.apps, symbol: "square-dashed"); tool(.files, symbol: "folder"); tool(.logs, symbol: "text-align-start")
-            Button(action: openSettings) { text("Settings") }
+            EAction(text("Settings"), action: openSettings)
         } label: { Image(lucide: "panel-left") }
         .accessibilityLabel(text("Devices"))
         .fixedSize()
@@ -230,9 +230,10 @@ public struct EWorkspacePreview: View {
                     text("Device details").font(theme.typography.sectionTitle)
                     Spacer()
                     if let device {
-                        Menu {
-                            Button { if let i = devices.firstIndex(where: { $0.id == device.id }) { devices[i].online.toggle() } }
-                                label: { text(device.online ? "Mark offline" : "Mark online") }
+                        EDropdown {
+                            EAction(text(device.online ? "Mark offline" : "Mark online")) {
+                                if let i = devices.firstIndex(where: { $0.id == device.id }) { devices[i].online.toggle() }
+                            }
                         } label: { Image(lucide: "circle-ellipsis") }
                         .menuStyle(.borderlessButton).fixedSize()
                         .accessibilityLabel(text("Actions"))

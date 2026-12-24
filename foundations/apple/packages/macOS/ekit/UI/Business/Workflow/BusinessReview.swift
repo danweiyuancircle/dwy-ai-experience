@@ -51,7 +51,7 @@ public struct EBusinessReviewRow: View {
     public init(url: URL) { self.url = url }
 
     public var body: some View {
-        ESettingsRow(workflowText("review.title")) {
+        ESettingsRow.custom(workflowText("review.title")) {
             Link(destination: url) { workflowText("review.open") }
         }
     }

@@ -15,4 +15,4 @@ Playground Package: 3.1.0
 
 ## 参数、状态与约束
 - 默认锚定触发控件的边界。省略 `arrowEdge` 时由 SwiftUI 决定箭头方向。
-- 内容按实际任务设置尺寸和留白。示例使用 `EPicker` 的 `.radioGroup` 展示系统单选按钮。
+- 内容按实际任务设置尺寸和留白。示例使用 `EChoicePicker` 的 `.radioGroup` 展示系统单选按钮。

@@ -12,6 +12,20 @@ class KitBoundaries(unittest.TestCase):
         for platform in ("iOS", "macOS"):
             self.assertTrue((SOURCES / platform / "ekit/Core/EGoogleSignInProvider.swift").is_file(), platform)
 
+    def test_dropdown_and_settings_contract(self):
+        obsolete = re.compile(r"\b(?:EMenu|EMenuItem|EPicker|EPickerPresentation|EBusinessSettingsGroup|EThemePickerView|ELanguagePickerView)\b|\bESettingsRow\s*\(")
+        for platform in ("macOS", "iOS"):
+            for folder in ("ekit", "eplayground"):
+                for path in (SOURCES / platform / folder).rglob("*.swift"):
+                    source = path.read_text()
+                    if path.name not in {"ESelectionControls.swift", "EControls.swift"}:
+                        self.assertNotRegex(source, r"\bPicker\s*\(", str(path))
+                    if "Fixtures" in path.parts:
+                        self.assertNotRegex(source, r"\bMenu\s*[\({]", str(path))
+                    match = obsolete.search(source)
+                    if match:
+                        self.fail(f"{path.relative_to(SOURCES)} uses obsolete {match.group()}")
+
     def test_platform_imports(self):
         for folder, forbidden in (
             ("Shared", "SwiftUI|UIKit|AppKit|EIosKit|EMacKit"),

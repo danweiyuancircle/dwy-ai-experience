@@ -10,7 +10,7 @@ final class MacFoundationComponentsTests: XCTestCase {
         var theme = EControlTheme.standard
         theme.colors.text = Color(.sRGB, red: 1, green: 0, blue: 0)
         for scheme in [ColorScheme.light, .dark] {
-            let sample = ESettingsRow {
+            let sample = ESettingsRow.custom {
                 HStack(spacing: 0) {
                     Rectangle()
                     Rectangle().foregroundStyle(Color(.sRGB, red: 0, green: 0, blue: 1))
@@ -75,7 +75,7 @@ final class MacFoundationComponentsTests: XCTestCase {
         for name in ["pencil", "trash", "info", "plus", "x"] {
             let button = EButton("Action", systemImage: name, iconOnly: true) {}.eControlTheme(theme)
             XCTAssertEqual(NSHostingView(rootView: button).fittingSize, CGSize(width: 30, height: 30))
-            XCTAssertEqual(NSHostingView(rootView: EMenu("Action", systemImage: name) { Button("Choose") {} }.eControlTheme(theme)).fittingSize,
+            XCTAssertEqual(NSHostingView(rootView: EDropdown("Action", systemImage: name) { Button("Choose") {} }.eControlTheme(theme)).fittingSize,
                            CGSize(width: 30, height: 30))
             let icon = EImage(systemName: name).eControlTheme(theme)
             XCTAssertEqual(NSHostingView(rootView: icon).fittingSize, CGSize(width: 15, height: 15))
@@ -434,7 +434,7 @@ final class MacFoundationComponentsTests: XCTestCase {
         _ = NSApplication.shared
         let host = NSHostingView(rootView: VStack {
             ECard {
-                ESettingsRow("A long localized setting title", detail: "Description can wrap across lines") {
+                ESettingsRow.custom("A long localized setting title", detail: Text("Description can wrap across lines")) {
                     EToggle("Enabled", isOn: .constant(true))
                 }
                 ELabelValue("Value", value: Text(verbatim: "User original text"))

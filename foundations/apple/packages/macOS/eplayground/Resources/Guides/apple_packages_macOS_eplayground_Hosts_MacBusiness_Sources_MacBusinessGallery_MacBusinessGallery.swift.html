@@ -96,35 +96,30 @@ private struct BusinessGalleryHome: View {
                 title: Text(&quot;Mac Business Kit&quot;),
                 subtitle: Text(&quot;Shared settings and business flows&quot;)
             )
-            ECard {
-                ESettingsRow(Text(&quot;Settings&quot;)) {
+            ESettingsGroup {
+                ESettingsRow.custom(Text(&quot;Settings&quot;)) {
                     EButton(&quot;Open Sheet&quot;) { showSettings = true }
                 }
-                Divider()
-                ESettingsRow(Text(&quot;Demo Purchase&quot;), detail: purchaseMessage) {
+                ESettingsRow.custom(Text(&quot;Demo Purchase&quot;), detail: purchaseMessage) {
                     EButton(&quot;Open Paywall&quot;) { showPaywall = true }
                 }
-                Divider()
-                ESettingsRow(Text(&quot;Help and Feedback&quot;)) {
+                ESettingsRow.custom(Text(&quot;Help and Feedback&quot;)) {
                     EButton(&quot;Open Help&quot;) { showHelp = true }
                 }
-                Divider()
-                ESettingsRow(Text(&quot;File Actions&quot;)) {
+                ESettingsRow.custom(Text(&quot;File Actions&quot;)) {
                     EFileActions(fileName: &quot;example.txt&quot;) { .data(Data(&quot;Example export\n&quot;.utf8)) }
                 }
-                Divider()
-                EFileActions.logs(appName: &quot;MacBusinessGallery&quot;, settingsTitle: Text(&quot;Diagnostics&quot;))
-                Divider()
-                ESettingsRow(Text(&quot;Form Sheet and Shortcut&quot;)) {
+                ESettingsRow.custom {
+                    EFileActions.logs(appName: &quot;MacBusinessGallery&quot;, settingsTitle: Text(&quot;Diagnostics&quot;))
+                }
+                ESettingsRow.custom(Text(&quot;Form Sheet and Shortcut&quot;)) {
                     EButton(&quot;Open Form&quot;) { showForm = true }
                         .keyboardShortcut((try? shortcuts.get())?.shortcut(for: &quot;show-form&quot;)?.keyboardShortcut)
                 }
-                Divider()
-                ESettingsRow(Text(&quot;Global Gallery Shortcut&quot;), detail: hotkeyError) {
+                ESettingsRow.custom(Text(&quot;Global Gallery Shortcut&quot;), detail: hotkeyError) {
                     EButton(globalHotkey == nil ? &quot;Enable ⌃⌥⇧⌘J&quot; : &quot;Disable Shortcut&quot;) { toggleGlobalHotkey() }
                 }
-                Divider()
-                ESettingsRow(Text(&quot;Review Eligibility&quot;), detail: reviewMessage) {
+                ESettingsRow.custom(Text(&quot;Review Eligibility&quot;), detail: reviewMessage) {
                     EButton(&quot;Record Action&quot;) {
                         reviewMessage = review.recordSuccessfulEvent()
                             ? Text(&quot;Eligible to request a rating&quot;) : Text(&quot;Action recorded&quot;)
@@ -159,7 +154,7 @@ private struct BusinessGalleryHome: View {
         .sheet(isPresented: $showForm) {
             ESheet(title: Text(&quot;Example Form&quot;), onClose: { showForm = false }) {
                 ECard {
-                    ESettingsRow(Text(&quot;Note&quot;)) { EInputView(Text(&quot;Note&quot;), text: $note) }
+                    ESettingsRow.input(Text(&quot;Note&quot;), text: $note)
                 }
             } footer: {
                 HStack {

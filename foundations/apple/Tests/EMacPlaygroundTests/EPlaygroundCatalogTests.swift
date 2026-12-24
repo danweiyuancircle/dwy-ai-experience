@@ -211,6 +211,16 @@ final class EPlaygroundCatalogTests: XCTestCase {
         XCTAssertNil(EPlaygroundLaunch(arguments: ["--page"]).component)
     }
 
+    func testDropdownAndSettingsCatalogEntries() {
+        XCTAssertEqual(EPlaygroundComponent.menu.symbol, "EDropdown")
+        XCTAssertEqual(EPlaygroundComponent.picker.symbol, "EChoicePicker")
+        XCTAssertEqual(EPlaygroundComponent.settingsRow.symbol, "ESettingsGroup")
+        XCTAssertTrue(EPlaygroundComponent.settingsRow.matches("ESettingsRow"))
+        XCTAssertTrue(EPlaygroundComponent.menu.matches("多选"))
+        XCTAssertTrue(EPlaygroundComponent.menu.scenarios.contains(.empty))
+        XCTAssertFalse(EPlaygroundComponent.picker.scenarios.contains(.empty))
+    }
+
     func testSearchIncludesStableIDAndSymbol() {
         XCTAssertTrue(EPlaygroundComponent.helpButton.matches("帮助"))
         XCTAssertEqual(EPlaygroundComponent.progressView.category, .native)

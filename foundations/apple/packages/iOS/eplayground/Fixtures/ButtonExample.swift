@@ -19,8 +19,8 @@ struct ButtonExample: View {
             EButton("Disabled action") {}.disabled(true)
             HStack {
                 EButton("Add item", systemImage: "plus", iconOnly: true, isBusy: isBusy) { count += 1 }
-                EMenu("Options", systemImage: "ellipsis") {
-                    Button("Reset") { count = 0 }
+                EDropdown("Options", systemImage: "ellipsis") {
+                    EAction("Reset") { count = 0 }
                 }
                 EButton("Delete item", systemImage: "trash", role: .destructive) { count += 1 }
             }

@@ -93,17 +93,16 @@ extension IOSPlaygroundComponent {
                 ])
         case .menu:
             IOSPlaygroundDocumentation(
-                summary: t("Action menu that keeps native item roles, grouping and disabled semantics.",
-                           "保留原生菜单项角色、分组和禁用语义的操作菜单。"),
+                summary: t("EDropdown presents single selection, multiple selection and actions.",
+                           "EDropdown 统一提供单选、多选和操作菜单。"),
                 capabilities: [
-                    t("Menu items are native Button, Divider and role: .destructive.", "菜单项为原生 Button、Divider 和 role: .destructive。"),
-                    t("Disabled items stay visible and non-interactive.", "禁用项保持可见且不可点击。"),
-                    t("Icon and text triggers use the current action height.", "图标和文字触发器共用当前主题的操作高度。"),
-                    t("The system presents the menu indicator for the current platform and placement.", "菜单指示由系统根据平台和所在位置呈现。"),
+                    t("Bind one value or a Set and provide EDropdownOption values.", "绑定单值或 Set，并提供 EDropdownOption 选项。"),
+                    t("Use EAction for commands with optional Lucide icons and destructive roles.", "用 EAction 声明操作，可选 Lucide 图标和危险角色。"),
+                    t("Disabled options remain visible.", "禁用项保持可见。"),
                 ],
                 constraints: [
-                    t("Do not nest a Button inside the label; use EPicker for selection instead of actions.",
-                      "label 内不要嵌套 Button；选择用 EPicker，不要用菜单。"),
+                    t("Bind to persistent storage to remember the selection across launches.", "需要重启后记忆时，绑定到持久化状态。"),
+                    t("Keep option values unique. Removing an option does not change the binding.", "选项值保持唯一，移除候选不会自动改写绑定值。"),
                 ])
         case .menuItem:
             IOSPlaygroundDocumentation(
@@ -136,16 +135,14 @@ extension IOSPlaygroundComponent {
                 ])
         case .picker:
             IOSPlaygroundDocumentation(
-                summary: t("Single selection with menu or segmented presentation.", "菜单或分段呈现的单选。"),
+                summary: t("Segmented single selection.", "分段单选。"),
                 capabilities: [
-                    t("Presentation: .menu or .segmented.", "呈现：.menu 或 .segmented。"),
-                    t("Optional selection via a nil tag.", "通过 nil tag 支持 Optional 选择。"),
-                    t("Disabled options and dynamically added or removed options.", "支持禁用选项与动态增删候选。"),
+                    t("Use .segmented for a few mutually exclusive choices.", "少量互斥选项用 .segmented。"),
+                    t("Use .labelsHidden() when the settings row already displays a title.", "设置行已有标题时用 .labelsHidden() 隐藏重复标签。"),
+                    t("The selection binding reflects the active segment.", "当前分段由绑定值决定。"),
                 ],
                 constraints: [
-                    t("It never changes the selection when options change; show your own notice for stale values.",
-                      "候选变化时不替调用方改选值，失效值需自行提示。"),
-                    t("Each option needs a stable tag whose type matches the selection.", "每个选项需稳定且类型匹配的 tag。"),
+                    t("Use a stable tag matching the selection type. Use EDropdown for dropdowns.", "tag 必须稳定且类型与绑定值一致。下拉选择统一用 EDropdown。"),
                 ])
         case .toggle:
             IOSPlaygroundDocumentation(
@@ -208,15 +205,15 @@ extension IOSPlaygroundComponent {
                 ])
         case .settingsRow:
             IOSPlaygroundDocumentation(
-                summary: t("Settings row with label, optional detail and a trailing control.", "带标签、可选说明和尾部控件的设置行。"),
+                summary: t("ESettingsRow provides settings rows inside one group.", "ESettingsRow 把标准设置行放在同一分组中。"),
                 capabilities: [
-                    t("Horizontal layout at normal text sizes.", "正常字号下水平排列。"),
-                    t("Switches to vertical layout at accessibility text sizes.", "辅助功能字号下切换为纵向。"),
-                    t("Optional secondary detail text.", "可选的次级说明文字。"),
+                    t("The group manages dividers, insets and corners.", "分组统一管理分隔线、内边距和圆角。"),
+                    t("Use picker, toggle, input, slider and value for standard rows.", "常用行直接用 picker、toggle、input、slider 和 value。"),
+                    t("Use navigation, action or destructive for tappable rows.", "整行点击用 navigation、action 或 destructive。"),
+                    t("Use custom for a trailing control or a complete custom row.", "用 custom 自定义尾部控件或整行。"),
                 ],
                 constraints: [
-                    t("Use value, isOn, action or a custom control. Only action makes the entire row interactive.",
-                      "用 value、isOn、action 或自定义控件。仅 action 让整行可点击。"),
+                    t("Supply the label once and let the group draw the dividers.", "标题只传一次，行间分隔线交给分组。"),
                 ])
         case .labelValue:
             IOSPlaygroundDocumentation(

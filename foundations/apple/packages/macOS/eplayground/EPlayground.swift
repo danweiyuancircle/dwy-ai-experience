@@ -140,7 +140,7 @@ public struct EPlayground<ProjectContent: View>: View {
             }
             .listStyle(.sidebar)
             .safeAreaInset(edge: .top, spacing: 0) {
-                EPicker(Text("Components", bundle: .module), selection: $menu, presentation: .segmented) {
+                EChoicePicker(Text("Components", bundle: .module), selection: $menu, presentation: .segmented) {
                     Text("Basic components", bundle: .module).tag(EPlaygroundSelection.Menu.basic)
                     Text("Business components", bundle: .module).tag(EPlaygroundSelection.Menu.business)
                 }
@@ -302,11 +302,9 @@ private struct EPlaygroundDetail: View {
 
     private var controls: some View {
         EActionGroup {
-            EPicker(resource("Example state"), selection: $scenario) {
-                ForEach(component.scenarios) { item in
-                    Text(LocalizedStringKey(item.rawValue), bundle: .module).tag(item)
-                }
-            }
+            EDropdown(resource("Example state"), selection: $scenario, options: component.scenarios.map { item in
+                EDropdownOption(item, Text(LocalizedStringKey(item.rawValue), bundle: .module))
+            })
             .fixedSize()
             .accessibilityIdentifier("playground.\(component.id).state")
             EButton(resource("Reset example")) { resetID += 1 }
@@ -429,7 +427,7 @@ extension EPlaygroundComponent {
         case .button, .actionGroup: [.normal, .disabled, .busy]
         case .field: [.normal, .disabled, .invalid]
         case .form: [.normal, .disabled, .busy, .invalid]
-        case .picker, .comboBox: [.normal, .disabled, .empty]
+        case .menu, .comboBox: [.normal, .disabled, .empty]
         default: [.normal, .disabled]
         }
     }
@@ -453,18 +451,19 @@ struct EPlaygroundFixture: View {
         case .helpButton: HelpButtonExample(bundle: .module)
         case .copyAction: CopyButtonExample(bundle: .module)
         case .shareLink: ShareLinkExample(bundle: .module)
-        case .menu: MenuExample(bundle: .module)
+        case .menu: DropdownExample(bundle: .module, isEmpty: scenario == .empty)
+        case .action: ActionExample(bundle: .module)
         case .statusMenuLayout: StatusMenuLayoutExample()
         case .statusMenuRow: StatusMenuRowExample()
         case .actionGroup: ActionGroupExample(bundle: .module, isBusy: scenario == .busy)
-        case .picker: PickerExample(bundle: .module, isEmpty: scenario == .empty)
+        case .picker: ChoicePickerExample(bundle: .module)
         case .toggle: ToggleExample(bundle: .module)
         case .inputView: InputViewExample(bundle: .module)
         case .searchField: SearchFieldExample(bundle: .module)
         case .comboBox: ComboBoxExample(bundle: .module, isEmpty: scenario == .empty)
         case .field: FieldExample(bundle: .module, isInvalid: scenario == .invalid)
         case .card: CardExample(bundle: .module)
-        case .settingsRow: SettingsRowExample(bundle: .module)
+        case .settingsRow: SettingsGroupExample(bundle: .module)
         case .labelValue: LabelValueExample(bundle: .module)
         case .text: TextExample(bundle: .module)
         case .statusBadge: StatusBadgeExample(bundle: .module)

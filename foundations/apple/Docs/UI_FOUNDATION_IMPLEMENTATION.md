@@ -9,7 +9,7 @@
 | 意图 | 入口 |
 |---|---|
 | 立即执行 | `EButton`。图文用 `systemImage`，纯图标加 `iconOnly: true`，保留本地化标题。自定义图片放在 label 中。单个操作等待用异步 action 或 `isBusy`。 |
-| 展开命令、绑定选项、切换布尔值 | 分别使用 `EMenu`、`EPicker`、`EToggle`。macOS 勾选框传 `style: .checkbox`。 |
+| 展开命令、绑定选项、切换布尔值 | 命令和选项共用 `EDropdown`，布尔值使用 `EToggle`。macOS 勾选框传 `style: .checkbox`。 |
 | 输入 | macOS `ESearchField`（行内搜索）或 `EInputView`、iOS `ETextField` 默认明文，密码传 `type: .password`，macOS 行内搜索用 `ESearchField`，导航用 `.searchable`，iOS 搜索用 `type: .search`。多行文本传 `axis: .vertical`，附件用 leading 和 trailing。标签、提示和错误用 `EField`。 |
 | 表单、设置 | `EForm` 默认滚动布局，系统分组用 `style: .grouped`。设置用 `ESettingsRow`，只读传 value，开关传 isOn，跳转传 action，自定义控件用 control。 |
 | 页面状态 | `EStateView(.empty, title: "暂无内容")`。状态由 `EContentState` 提供，业务决定重试和结果。 |
@@ -24,8 +24,8 @@
 | 产品 | EIosKit | EMacKit |
 | 源码 | `foundations/apple/packages/iOS/ekit/UI/Design/` | `foundations/apple/packages/macOS/ekit/UI/Design/` |
 | 主题 | EControlTheme、EAccentColors | EControlTheme、ESemanticColors、ETypography、ESpacing |
-| 操作 | EButton、EMenu、EMenuItem、EActionGroup、EToolbarIconItem | EButton、EMenu、EActionGroup |
-| 选择 | EPicker（menu/segmented）、EToggle | EPicker（menu/segmented）、EToggle（switch/checkbox） |
+| 操作 | EButton、EDropdown、EAction、EActionGroup、EToolbarIconItem | EButton、EDropdown、EAction、EActionGroup |
+| 选择 | EDropdown、EChoicePicker、EToggle | EDropdown、EChoicePicker、EToggle（switch/checkbox） |
 | 输入 | ETextField、EField、EForm | EInputView、ESearchField、EField、EForm、EComboBox |
 | 内容 | ECard、ESettingsRow、ELabelValue、EStatusBadge、EStateView | ECard、ESettingsRow、ELabelValue、EStatusBadge、EStateView |
 | 反馈 | EToast、EToastCenter、ELoading、EProgressValue、EProgress、.eProgress | EToast、EToastCenter、EProgressValue、EProgressView、.eProgressView |
@@ -51,7 +51,7 @@
 
 原生按钮负责 pressed/keyboard/disabled；busy 保留名称并阻止重复动作。iOS 浮动操作在 26+ 使用原生玻璃，18 保留标准样式。内容卡片不默认玻璃化。Menu 内继续使用系统 Button/Toggle/Section，不另造菜单模型。
 
-iOS `EMenu` 的自定义 `label` 由所在容器提供外观，可直接放进系统工具栏或使用页面已画好的触发器。内容区需要标准按钮外观时使用标题或图标初始化器。有“按钮保持原位”要求的 Sheet 挂在页面上，工具栏按钮只更新呈现状态。
+iOS `EDropdown` 的自定义 `label` 由所在容器提供外观，可直接放进系统工具栏或使用页面已画好的触发器。内容区需要标准按钮外观时使用标题或图标初始化器。有“按钮保持原位”要求的 Sheet 挂在页面上，工具栏按钮只更新呈现状态。
 
 `EKeyboardButton` 通过 `input:` 接受 UIKit 或第三方输入宿主，通过 `focus:` 接受 SwiftUI 字段的 `FocusState` 绑定。UIKit 宿主也可直接使用 `EKeyboard.request(for:)` 与 `EKeyboard.dismiss(for:)`。获得输入焦点后，软件键盘仍由系统根据当前输入设备决定是否显示。
 

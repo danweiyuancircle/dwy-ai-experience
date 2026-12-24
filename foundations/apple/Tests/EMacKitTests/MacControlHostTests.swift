@@ -6,17 +6,72 @@ import XCTest
 
 @MainActor
 final class MacControlHostTests: XCTestCase {
+    func testDropdownDoesNotInventOrClearSelections() {
+        let first = EDropdownOption(1, "One")
+        let second = EDropdownOption(2, "Two")
+        let locked = EDropdownOption(3, "Locked", disabled: true)
+        var selected = 99
+        var writes = 0
+        let single = EDropdownSelection(title: Text("Mode"), selection: Binding(
+            get: { selected }, set: { selected = $0; writes += 1 }
+        ), options: [first, locked])
+        XCTAssertFalse(single.isOn(first).wrappedValue)
+        single.isOn(locked).wrappedValue = true
+        single.isOn(second).wrappedValue = true
+        XCTAssertEqual(selected, 99)
+        XCTAssertEqual(writes, 0)
+        single.isOn(first).wrappedValue = true
+        single.isOn(first).wrappedValue = false
+        XCTAssertEqual(selected, 1)
+        XCTAssertEqual(writes, 1)
+
+        var ids: Set<Int> = [1, 99]
+        let multiple = EDropdownSelection(title: Text("Tags"), selection: Binding(
+            get: { ids }, set: { ids = $0 }
+        ), options: [first, second, locked])
+        XCTAssertTrue(multiple.isOn(first).wrappedValue)
+        multiple.isOn(second).wrappedValue = true
+        multiple.isOn(locked).wrappedValue = true
+        XCTAssertEqual(ids, [1, 2, 99])
+        multiple.isOn(first).wrappedValue = false
+        XCTAssertEqual(ids, [2, 99])
+    }
+
+    func testStandardAndCustomSettingsCanShareAGroup() {
+        let options = [EDropdownOption(1, "One"), EDropdownOption(2, "Two")]
+        let group = ESettingsGroup {
+            ESettingsRow.picker("Mode", selection: .constant(1), options: options)
+            ESettingsRow.picker("Filters", selection: .constant(Set([1])), options: options)
+            ESettingsRow.toggle("Enabled", isOn: .constant(true))
+            ESettingsRow.input("Name", text: .constant("Test"))
+            ESettingsRow.slider("Level", value: .constant(0.5), in: 0...1)
+            ESettingsRow.value("Version", value: Text("1"))
+            ESettingsRow.navigation("Details") {}
+            ESettingsRow.action("Refresh") {}
+            ESettingsRow.destructive("Remove") {}
+            ESettingsRow.custom("Tint") { Circle().frame(width: 16, height: 16) }
+            ESettingsRow.custom { Text("Custom") }
+        }.frame(width: 320)
+        #if os(macOS)
+        let size = NSHostingView(rootView: group).fittingSize
+        #else
+        let size = UIHostingController(rootView: group).sizeThatFits(in: CGSize(width: 320, height: 2000))
+        #endif
+        XCTAssertEqual(size.width, 320, accuracy: 1)
+        XCTAssertGreaterThanOrEqual(size.height, 10 * 44)
+    }
+
     func testContentMenuMatchesActionHeight() {
         for height: CGFloat in [36, 44] {
             var theme = EControlTheme.standard
             theme.size.action = height
             let button = EButton("Connect", systemImage: "plus", emphasis: .primary) {}
-            let menu = EMenu { Button("Share") {} } label: { Label("Tools", lucide: "wrench") }
-            let text = EMenu("Tools") { Button("Share") {} }
+            let menu = EDropdown { Button("Share") {} } label: { Label("Tools", lucide: "wrench") }
+            let text = EDropdown("Tools") { Button("Share") {} }
             let expected = measure(button.eControlTheme(theme), width: nil).height
             let input = EInputView("Address", text: .constant(""))
             let search = ESearchField("Search", text: .constant(""))
-            let picker = EPicker("Mode", selection: .constant(0)) { Text("Auto").tag(0) }
+            let picker = EDropdown("Mode", selection: .constant(0), options: [.init(0, "Auto")])
             for control in [AnyView(input), AnyView(search), AnyView(picker)] {
                 XCTAssertEqual(measure(control.eControlTheme(theme), width: 240).height, expected, accuracy: 1)
             }
@@ -86,8 +141,8 @@ final class MacControlHostTests: XCTestCase {
         func render(_ theme: EControlTheme, scheme: ColorScheme = .light, size: ControlSize = .regular) throws -> [CGRect] {
             let row = EActionGroup {
                 EButton("Record", systemImage: "circle-dot", iconOnly: true) {}
-                EMenu("Options", systemImage: "circle-dot") { Button("Option") {} }
-                EMenu(Text("Screenshot"), systemImage: "camera", primaryAction: {}) { Button("Copy frame") {} }
+                EDropdown("Options", systemImage: "circle-dot") { Button("Option") {} }
+                EDropdown(Text("Screenshot"), systemImage: "camera", primaryAction: {}) { Button("Copy frame") {} }
                 EButton("Stop", systemImage: "square") {}
             }
             .eControlTheme(theme)
@@ -398,29 +453,29 @@ final class MacControlHostTests: XCTestCase {
     func testPublicNativeSelectionAndMenuCompositionBuildInAHost() {
         enum Choice: Hashable { case first, second, disabled }
         let size = measure(VStack {
-            EPicker("Choice", selection: .constant(Choice.first)) {
-                Label("First", lucide: "star").tag(Choice.first)
-                Text("Second").tag(Choice.second)
-                Label("Disabled", lucide: "lock").tag(Choice.disabled).disabled(true)
-            }
-            EPicker("Optional choice", selection: .constant(nil as Choice?)) {
-                Text("None").tag(nil as Choice?)
-                Label("First", lucide: "star").tag(Choice.first as Choice?)
-                Text("Second").tag(Choice.second as Choice?)
-            }
-            EPicker("Segments", selection: .constant(Choice.first), presentation: .segmented) {
+            EDropdown("Choice", selection: .constant(Choice.first), options: [
+                .init(.first, "First", systemImage: "star"), .init(.second, "Second"),
+                .init(.disabled, "Disabled", systemImage: "lock", disabled: true)
+            ])
+            EDropdown("Optional choice", selection: .constant(nil as Choice?), options: [
+                .init(nil, "None"), .init(.first, "First", systemImage: "star"), .init(.second, "Second")
+            ])
+            EDropdown("Multiple", selection: .constant(Set([Choice.first])), options: [
+                EDropdownOption(Choice.first, "First"), .init(.second, "Second")
+            ])
+            EChoicePicker("Segments", selection: .constant(Choice.first), presentation: .segmented) {
                 Text("First").tag(Choice.first)
                 Text("Second").tag(Choice.second)
             }
-            EPicker("Inline", selection: .constant(Choice.first), presentation: .inline) {
+            EChoicePicker("Inline", selection: .constant(Choice.first), presentation: .inline) {
                 Text("First").tag(Choice.first)
                 Text("Second").tag(Choice.second)
             }
-            EPicker("Radio group", selection: .constant(Choice.first), presentation: .radioGroup) {
+            EChoicePicker("Radio group", selection: .constant(Choice.first), presentation: .radioGroup) {
                 Text("First").tag(Choice.first)
                 Text("Second").tag(Choice.second)
             }
-            EMenu("Actions") {
+            EDropdown("Actions") {
                 Section("Group") {
                     Button("Action") {}
                     Button {} label: { Label("Icon action", lucide: "play") }
@@ -433,10 +488,10 @@ final class MacControlHostTests: XCTestCase {
                     Button(role: .destructive) {} label: { Label("Delete", lucide: "trash") }
                 }
             }
-            EMenu { Button("Text option") {} } label: {
+            EDropdown { Button("Text option") {} } label: {
                 Label("Icon trigger", lucide: "circle-ellipsis").labelStyle(.titleAndIcon)
             }
-            EMenu { Button("Alternative") {} } label: {
+            EDropdown { Button("Alternative") {} } label: {
                 Text("Custom split trigger")
             } primaryAction: {}
             EToggle("Enabled", isOn: .constant(true))
@@ -464,31 +519,16 @@ final class MacControlHostTests: XCTestCase {
     func testMenuPickerMeasuresOnlyTheSelectedLabel() {
         let longName = String(repeating: "Long language name ", count: 5)
         func width(candidate: String, selected: Int, maximum: CGFloat? = nil) -> CGFloat {
-            measure(EPicker(Text("Language"), selection: .constant(selected), selectedLabel: {
-                Text(verbatim: $0 == 0 ? "System" : candidate)
-            }, maxLabelWidth: maximum) {
-                Text("System").tag(0)
-                Text(verbatim: candidate).tag(1)
-            }, width: nil).width
+            measure(EDropdown(Text("Language"), selection: .constant(selected), options: [
+                .init(0, Text(verbatim: "System")), .init(1, Text(verbatim: candidate))
+            ]).frame(maxWidth: maximum), width: maximum).width
         }
 
         let short = width(candidate: "French", selected: 0)
-        let native = measure(Menu { Button("French") {} } label: {
-            Text(verbatim: "System")
-        }.menuIndicator(.visible).fixedSize(), width: nil)
-        XCTAssertEqual(short, native.width, accuracy: 1)
-        let automatic = measure(EPicker(Text("Language"), selection: .constant(0)) {
-            ForEach([0, 1], id: \.self) { id in
-                Text(verbatim: id == 0 ? "System" : longName).tag(id)
-            }
-        }.labelsHidden().fixedSize(), width: nil)
-        let system = measure(Picker("Language", selection: .constant(0)) {
-            Text("System").tag(0)
-            Text(verbatim: longName).tag(1)
-        }.pickerStyle(.menu).labelsHidden().fixedSize(), width: nil)
-        XCTAssertEqual(automatic.width, system.width, accuracy: 1)
+        let trigger = measure(EDropdown(Text(verbatim: "System")) { EAction("French") {} }, width: nil)
+        XCTAssertEqual(short, trigger.width, accuracy: 1)
         XCTAssertEqual(width(candidate: longName, selected: 0), short, accuracy: 1)
-        XCTAssertEqual(width(candidate: longName, selected: 0, maximum: 100), short, accuracy: 1)
+        XCTAssertEqual(width(candidate: longName, selected: 0, maximum: 100), width(candidate: "French", selected: 0, maximum: 100), accuracy: 1)
         let capped = width(candidate: longName, selected: 1, maximum: 100)
         XCTAssertGreaterThan(capped, short)
         XCTAssertLessThan(capped, width(candidate: longName, selected: 1))

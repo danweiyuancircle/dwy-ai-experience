@@ -100,12 +100,12 @@ private struct IOSControlsShowcase: View {
                 HStack {
                     EButton("Add item", systemImage: "plus", iconOnly: true) { actionCount += 1 }
                         .accessibilityIdentifier("showcase.addItem")
-                    EMenu("More actions", systemImage: "circle-ellipsis") {
-                        Button("First action") { toast.show("First action completed", tone: .success) }
+                    EDropdown("More actions", systemImage: "circle-ellipsis") {
+                        EAction("First action") { toast.show("First action completed", tone: .success) }
                             .accessibilityIdentifier("showcase.firstMenuAction")
-                        Button("Disabled action") {}.disabled(true)
+                        EAction("Disabled action") {}.disabled(true)
                         Divider()
-                        Button("Dangerous action", role: .destructive) {}
+                        EAction("Dangerous action", role: .destructive) {}
                     }
                     .accessibilityIdentifier("showcase.moreActions")
                     EButton("Retry", systemImage: "refresh-cw") { actionCount += 1 }
@@ -119,20 +119,19 @@ private struct IOSControlsShowcase: View {
         ECard {
             VStack(alignment: .leading) {
                 Text("Selection").font(.headline)
-                EPicker(selection: $selected) {
-                    Text("No selection").tag(nil as Int?)
-                    Text("First option").tag(1 as Int?)
-                    Text("Disabled option").tag(2 as Int?).disabled(true)
-                    if showThirdOption { Text("Third option").tag(3 as Int?) }
-                } label: { Text("Choose an option") }
+                EDropdown("Choose an option", selection: $selected, options: [
+                    EDropdownOption<Int?>(nil, "No selection"),
+                    EDropdownOption<Int?>(1, "First option"),
+                    EDropdownOption<Int?>(2, "Disabled option", disabled: true),
+                ] + (showThirdOption ? [EDropdownOption<Int?>(3, "Third option")] : []))
                 EToggle(isOn: $showThirdOption) { Text("Include third option") }
                 if selected == 3 && !showThirdOption {
                     EStatusBadge(Text("The current option was removed. Choose another option."), tone: .warning)
                 }
-                EPicker(selection: $segment, presentation: .segmented) {
+                EChoicePicker("Segment", selection: $segment, presentation: .segmented) {
                     Text("First").tag(0)
                     Text("Second").tag(1)
-                } label: { Text("Segment") }
+                }
                 .accessibilityIdentifier("showcase.segment")
                 Text("Selected segment: \(segment)")
                     .accessibilityIdentifier("showcase.segmentValue")
@@ -231,15 +230,15 @@ private struct IOSControlsShowcase: View {
         ECard {
             VStack(alignment: .leading) {
                 Text("Compositions").font(.headline)
-                ESettingsRow(Text("Preference"), detail: Text("Changes remain local to this demonstration"), isOn: $enabled)
+                ESettingsRow.toggle(Text("Preference"), detail: Text("Changes remain local to this demonstration"), isOn: $enabled)
                 ELabelValue { Text("Original text") } value: { Text(verbatim: name) }
-                EPicker(selection: $contentState) {
-                    Text("Idle").tag(EContentState.idle)
-                    Text("Loading").tag(EContentState.loading)
-                    Text("Success").tag(EContentState.success)
-                    Text("Empty").tag(EContentState.empty)
-                    Text("Failure").tag(EContentState.failure)
-                } label: { Text("Content state") }
+                EDropdown("Content state", selection: $contentState, options: [
+                    EDropdownOption(EContentState.idle, Text("Idle")),
+                    EDropdownOption(EContentState.loading, Text("Loading")),
+                    EDropdownOption(EContentState.success, Text("Success")),
+                    EDropdownOption(EContentState.empty, Text("Empty")),
+                    EDropdownOption(EContentState.failure, Text("Failure")),
+                ])
                 EStateView(contentState, title: Text("Explicit content state"), detail: Text("The component never infers success from the data")) {
                     EButton("Retry") { contentState = .loading }
                 }

@@ -87,7 +87,7 @@ iOS `IOSControlTests` 覆盖 Toast 紧凑尺寸、切换实色时尺寸保持、
 
 ## Mac 基础组件与 Playground
 
-`MacControlHostTests` 验证原生搜索输入与清空、宿主字号与尺寸档、普通选择器与系统等宽以及语言选择限宽。`MacFoundationComponentsTests` 验证切换强调色时的前景对比度和状态色独立性。`EStatusMenuTests` 验证面板行高继承。
+`MacControlHostTests` 验证原生搜索输入与清空、宿主字号与尺寸档、下拉单选与多选写回、禁用与缺失选项保留以及语言选择限宽。`MacFoundationComponentsTests` 验证切换强调色时的前景对比度和状态色独立性。`EStatusMenuTests` 验证面板行高继承。
 
 `HelpButtonTests` 覆盖上下文帮助按钮继承宿主图标尺寸。`EPlaygroundCatalogTests` 验证加载和任务进度共用 `EProgressView` 入口且移除旧 ID。`LoadingTests` 覆盖行内加载、局部百分比遮罩尺寸保持、不定进度、带取消的确定进度，以及任务状态变化时原生 sheet 挂载到所属窗口和解除。
 
@@ -115,7 +115,7 @@ macOS 统一目录测试覆盖工作区、指南、各能力入口解析，能�
 
 macOS 诊断分享手动验收。启动 `MacBusinessGallery`，确认通用文件仍有分享和另存为，日志区只有一个原生分享按钮。取消系统分享后应能再次打开。将诊断 ZIP 分享到测试目标并解压，核对当前应用日志和 `diagnostics.json` 中的应用名称、版本、构建号、macOS 版本、硬件型号、芯片及总内存。
 
-`BusinessSettingsRowsTests` 验证信息、开关、菜单、导航四种设置行铺满给定宽度且高度合理，`EBusinessSettingsGroup` 只在行与行之间加分隔线，条件行不显示时不留下多余分隔线。
+`BusinessSettingsRowsTests` 验证标准设置行的宽度、行高与点击范围，`ESettingsGroup` 分隔线从标题起始处绘制，跟随主题边框色。条件行隐藏后无多余分隔线。`IOSControlTests` 验证双端相同的下拉写回规则、标准行与自定义行混排，以及可见行之间的主题分隔线。
 
 `StoreKitPurchaseEntitlementTests` 检查买断、续订到期、宽限期、撤销和升级的权益判断。真实商品和账号的端到端验证由消费 App 在沙盒及目标系统完成。
 

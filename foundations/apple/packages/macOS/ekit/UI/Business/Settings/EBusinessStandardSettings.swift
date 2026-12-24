@@ -87,8 +87,8 @@ public struct EBusinessDeveloperSettings: View {
     public var body: some View {
         VStack(alignment: .leading, spacing: theme.spacing.section) {
             if let unlockAll {
-                EBusinessSettingsGroup {
-                    ESettingsRow(title, systemImage: "lock-open", detail: detail, isOn: unlockAll)
+                ESettingsGroup {
+                    ESettingsRow.toggle(title, systemImage: "lock-open", detail: detail, isOn: unlockAll)
                 }
             }
             extra()
@@ -113,7 +113,7 @@ public struct EBusinessSettingsAction {
     }
 
     @MainActor func row(_ image: String) -> some View {
-        ESettingsRow(title, systemImage: image, detail: detail, action: perform)
+        ESettingsRow.navigation(title, systemImage: image, detail: detail, action: perform)
     }
 }
 
@@ -138,11 +138,11 @@ public struct EBusinessUnlockSettings: View {
     }
 
     public var body: some View {
-        EBusinessSettingsGroup {
+        ESettingsGroup {
             if let openUpgrade {
-                ESettingsRow(title, systemImage: "star", detail: status, action: openUpgrade)
+                ESettingsRow.navigation(title, systemImage: "star", detail: status, action: openUpgrade)
             } else {
-                ESettingsRow(title, systemImage: "star", value: status)
+                ESettingsRow.value(title, systemImage: "star", value: status)
             }
             if let manageSubscription { manageSubscription.row("calendar") }
             if let lifetimeUpgrade { lifetimeUpgrade.row("star") }
@@ -169,12 +169,12 @@ public struct EBusinessHelpSettings<Extra: View>: View {
     }
 
     public var body: some View {
-        EBusinessSettingsGroup {
+        ESettingsGroup {
             if let help { help.row("circle-question-mark").accessibilityIdentifier("help.open") }
             extra
             if contacts.contains(where: \.isConfigured) {
                 EFeedbackCenter(contacts: contacts) {
-                    ESettingsRow(feedbackText("Contact us"), systemImage: "message-circle-more") {
+                    ESettingsRow.custom(feedbackText("Contact us"), systemImage: "message-circle-more") {
                         Image(lucide: "chevron-right").font(theme.typography.secondary)
                             .foregroundStyle(theme.colors.secondaryText).accessibilityHidden(true)
                     }

@@ -25,8 +25,8 @@ struct ButtonExample: View {
             EActionGroup {
                 EButton(resource("Add item"), systemImage: "plus", iconOnly: true, isBusy: isBusy) { count += 1 }
                     .accessibilityIdentifier("playground.designkit.mac.button.icon")
-                EMenu(resource("Actions"), systemImage: "ellipsis") {
-                    Button(resource("Add item")) { count += 1 }
+                EDropdown(resource("Actions"), systemImage: "ellipsis") {
+                    EAction(resource("Add item")) { count += 1 }
                 }
                 EButton(resource("Add item"), systemImage: "plus") { count += 1 }
             }

@@ -6,7 +6,7 @@
 
 打开 `--page designkit.mac.progress-view` 对照行内等待、任务进度、局部加载和窗口加载。只有任务独占当前窗口时才选择窗口级等待。
 
-独立 Gallery 支持 `--page workspace` 打开三栏设备样板，`--page guides` 阅读离线指南和接入示例，`--page capability.permissions` 打开权限示例。设备为本地样例，账户、购买和同步涉及宿主配置的步骤见集成指南。工作区左下角设置由 `EPlayground(openSettings:)` 交给宿主打开附属模态框，省略时打开预览设置。预览设置可独立调整强调色、布局密度、字号、语言和外观。搜索组件 `ESearchField` 演示原生输入与清空，`EMenu` 演示多级命令。
+独立 Gallery 支持 `--page workspace` 打开三栏设备样板，`--page guides` 阅读离线指南和接入示例，`--page capability.permissions` 打开权限示例。设备为本地样例，账户、购买和同步涉及宿主配置的步骤见集成指南。工作区左下角设置由 `EPlayground(openSettings:)` 交给宿主打开附属模态框，省略时打开预览设置。预览设置可独立调整强调色、布局密度、字号、语言和外观。搜索组件 `ESearchField` 演示原生输入与清空，`EDropdown` 演示单选、多选和多级命令，ESettingsGroup 演示标准与自定义设置行。
 
 修改指南或示例后，在仓库根目录执行 `node foundations/apple/packages/macOS/eplayground/Scripts/sync-guides.mjs`。追加 `--check` 校验离线副本。生成时使用前端 Playground 已安装的 markdown-it，运行时无需 Node。
 

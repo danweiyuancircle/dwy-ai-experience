@@ -6,6 +6,61 @@ import UIKit
 
 @MainActor
 final class IOSControlTests: XCTestCase {
+    func testDropdownDoesNotInventOrClearSelections() {
+        let first = EDropdownOption(1, "One")
+        let second = EDropdownOption(2, "Two")
+        let locked = EDropdownOption(3, "Locked", disabled: true)
+        var selected = 99
+        var writes = 0
+        let single = EDropdownSelection(title: Text("Mode"), selection: Binding(
+            get: { selected }, set: { selected = $0; writes += 1 }
+        ), options: [first, locked])
+        XCTAssertFalse(single.isOn(first).wrappedValue)
+        single.isOn(locked).wrappedValue = true
+        single.isOn(second).wrappedValue = true
+        XCTAssertEqual(selected, 99)
+        XCTAssertEqual(writes, 0)
+        single.isOn(first).wrappedValue = true
+        single.isOn(first).wrappedValue = false
+        XCTAssertEqual(selected, 1)
+        XCTAssertEqual(writes, 1)
+
+        var ids: Set<Int> = [1, 99]
+        let multiple = EDropdownSelection(title: Text("Tags"), selection: Binding(
+            get: { ids }, set: { ids = $0 }
+        ), options: [first, second, locked])
+        XCTAssertTrue(multiple.isOn(first).wrappedValue)
+        multiple.isOn(second).wrappedValue = true
+        multiple.isOn(locked).wrappedValue = true
+        XCTAssertEqual(ids, [1, 2, 99])
+        multiple.isOn(first).wrappedValue = false
+        XCTAssertEqual(ids, [2, 99])
+    }
+
+    func testStandardAndCustomSettingsCanShareAGroup() {
+        let options = [EDropdownOption(1, "One"), EDropdownOption(2, "Two")]
+        let group = ESettingsGroup {
+            ESettingsRow.picker("Mode", selection: .constant(1), options: options)
+            ESettingsRow.picker("Filters", selection: .constant(Set([1])), options: options)
+            ESettingsRow.toggle("Enabled", isOn: .constant(true))
+            ESettingsRow.input("Name", text: .constant("Test"))
+            ESettingsRow.slider("Level", value: .constant(0.5), in: 0...1)
+            ESettingsRow.value("Version", value: Text("1"))
+            ESettingsRow.navigation("Details") {}
+            ESettingsRow.action("Refresh") {}
+            ESettingsRow.destructive("Remove") {}
+            ESettingsRow.custom("Tint") { Circle().frame(width: 16, height: 16) }
+            ESettingsRow.custom { Text("Custom") }
+        }.frame(width: 320)
+        #if os(macOS)
+        let size = NSHostingView(rootView: group).fittingSize
+        #else
+        let size = UIHostingController(rootView: group).sizeThatFits(in: CGSize(width: 320, height: 2000))
+        #endif
+        XCTAssertEqual(size.width, 320, accuracy: 1)
+        XCTAssertGreaterThanOrEqual(size.height, 10 * 44)
+    }
+
     func testRelativeTextSize() {
         XCTAssertEqual(EBusinessTextSize.small.applying(to: .large), .medium)
         XCTAssertEqual(EBusinessTextSize.standard.applying(to: .xLarge), .xLarge)
@@ -183,9 +238,23 @@ final class IOSControlTests: XCTestCase {
         }
     }
 
+    func testSettingsBorderOnlyAppearsBetweenVisibleRows() throws {
+        func pixels(second: Bool, border: Color) throws -> Data {
+            var theme = EControlTheme.standard
+            theme.colors.border = border
+            let group = ESettingsGroup {
+                ESettingsRow.value("First", value: Text("1"))
+                if second { ESettingsRow.value("Second", value: Text("2")) }
+            }.frame(width: 320).eControlTheme(theme)
+            return try XCTUnwrap(ImageRenderer(content: group).uiImage?.pngData())
+        }
+        XCTAssertEqual(try pixels(second: false, border: .red), try pixels(second: false, border: .blue))
+        XCTAssertNotEqual(try pixels(second: true, border: .red), try pixels(second: true, border: .blue))
+    }
+
     func testSettingsTitleAndIconIndependentlyFollowThemeColors() throws {
         func pixels(_ theme: EControlTheme) throws -> Data {
-            let row = ESettingsRow(Text("Name"), systemImage: "search") { EmptyView() }
+            let row = ESettingsRow.custom(Text("Name"), systemImage: "search") { EmptyView() }
                 .frame(width: 220).eControlTheme(theme)
             return try XCTUnwrap(ImageRenderer(content: row).uiImage?.pngData())
         }
@@ -263,9 +332,9 @@ final class IOSControlTests: XCTestCase {
 
     func testMenuItemUsesDangerBeforeWarningAndInheritsTintByDefault() {
         let theme = EControlTheme.standard
-        let danger = EMenuItem(Text("Delete"), systemImage: "trash", role: .destructive, tone: .warning) {}
-        let warning = EMenuItem(Text("Warn"), systemImage: "triangle-alert", tone: .warning) {}
-        let ordinary = EMenuItem(Text("Edit"), systemImage: "pencil") {}
+        let danger = EAction(Text("Delete"), systemImage: "trash", role: .destructive, tone: .warning) {}
+        let warning = EAction(Text("Warn"), systemImage: "triangle-alert", tone: .warning) {}
+        let ordinary = EAction(Text("Edit"), systemImage: "pencil") {}
 
         XCTAssertEqual(danger.tint(in: theme), theme.colors.danger)
         XCTAssertEqual(warning.tint(in: theme), theme.colors.warning)
@@ -317,7 +386,7 @@ final class IOSControlTests: XCTestCase {
             for symbol in ["star", "circle-check", "arrow-up-down"] {
                 check(EButton("Favorite", systemImage: symbol, iconOnly: true) {}.eControlPlacement(placement))
             }
-            check(EMenu("Options", systemImage: "ellipsis") { Button("Reset") {} }.eControlPlacement(placement))
+            check(EDropdown("Options", systemImage: "ellipsis") { Button("Reset") {} }.eControlPlacement(placement))
         }
     }
 
@@ -329,9 +398,9 @@ final class IOSControlTests: XCTestCase {
         func sizes(_ theme: EControlTheme) -> [CGSize] {
             [
                 measure(EButton("Add", systemImage: "plus", iconOnly: true) {}, theme: theme),
-                measure(EMenu("Options", systemImage: "ellipsis") { Button("Reset") {} }, theme: theme),
+                measure(EDropdown("Options", systemImage: "ellipsis") { Button("Reset") {} }, theme: theme),
                 measure(EButton("Save", systemImage: "check") {}, theme: theme),
-                measure(EMenu("Options") { Button("Reset") {} }, theme: theme),
+                measure(EDropdown("Options") { Button("Reset") {} }, theme: theme),
                 measure(ETextField("Name", text: .constant("")), theme: theme),
                 measure(ETextField("Find", text: .constant(""), type: .search), theme: theme)
             ]
@@ -382,11 +451,10 @@ final class IOSControlTests: XCTestCase {
             UIHostingController(rootView: view.fixedSize())
                 .sizeThatFits(in: CGSize(width: 320, height: 200))
         }
-        let menu = EMenu { Button("Other") {} } label: { Text(verbatim: "Default") }
-        let picker = EPicker(selection: .constant(nil as Int?)) {
-            Text(verbatim: "Default").tag(nil as Int?)
-            Text(verbatim: "Long unselected option").tag(1 as Int?)
-        } label: { Text("Language") }
+        let menu = EDropdown { Button("Other") {} } label: { Text(verbatim: "Default") }
+        let picker = EDropdown("Language", selection: .constant(nil as Int?), options: [
+            .init(nil, Text(verbatim: "Default")), .init(1, Text(verbatim: "Long unselected option"))
+        ])
         let expected = size(menu)
         XCTAssertGreaterThan(expected.width, size(Text(verbatim: "Default")).width)
         XCTAssertEqual(size(picker.labelsHidden()).width, expected.width, accuracy: 1)
@@ -394,7 +462,7 @@ final class IOSControlTests: XCTestCase {
 
     func testCustomMenuUsesSharedActionHeight() {
         func measure(_ theme: EControlTheme) -> CGSize {
-            let menu = EMenu { Button("Open", action: {}) } label: { Text("Options") }
+            let menu = EDropdown { Button("Open", action: {}) } label: { Text("Options") }
             return UIHostingController(rootView: menu.eControlTheme(theme))
                 .sizeThatFits(in: CGSize(width: 320, height: 200))
         }
@@ -589,7 +657,7 @@ final class IOSControlTests: XCTestCase {
             EField(Text("A long field title that must remain readable"), error: Text("A long validation error remains readable and does not discard the current value.")) {
                 ETextField(Text("Title"), text: .constant("  original text  "), isInvalid: true)
             }
-            ESettingsRow(Text("Preference"), detail: Text("A long explanation that grows with the preferred text size"), isOn: .constant(true))
+            ESettingsRow.toggle(Text("Preference"), detail: Text("A long explanation that grows with the preferred text size"), isOn: .constant(true))
         }
         .environment(\.dynamicTypeSize, typeSize)
         let host = UIHostingController(rootView: view)

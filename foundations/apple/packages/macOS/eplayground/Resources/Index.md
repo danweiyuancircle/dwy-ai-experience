@@ -90,8 +90,8 @@ struct ButtonExample: View {
             EActionGroup {
                 EButton(resource("Add item"), systemImage: "plus", iconOnly: true, isBusy: isBusy) { count += 1 }
                     .accessibilityIdentifier("playground.designkit.mac.button.icon")
-                EMenu(resource("Actions"), systemImage: "ellipsis") {
-                    Button(resource("Add item")) { count += 1 }
+                EDropdown(resource("Actions"), systemImage: "ellipsis") {
+                    EAction(resource("Add item")) { count += 1 }
                 }
                 EButton(resource("Add item"), systemImage: "plus") { count += 1 }
             }
@@ -324,7 +324,7 @@ Show a short selection or contextual content in a native popover anchored to its
 
 ## Parameters, state and constraints
 - The popover attaches to the trigger's bounds by default. Omit `arrowEdge` to let SwiftUI choose its direction.
-- Size and pad the content for the task. The example uses `EPicker` with `.radioGroup` to display native radio buttons.
+- Size and pad the content for the task. The example uses `EChoicePicker` with `.radioGroup` to display native radio buttons.
 
 # EPopover
 
@@ -343,7 +343,7 @@ Playground Package: 3.1.0
 
 ## 参数、状态与约束
 - 默认锚定触发控件的边界。省略 `arrowEdge` 时由 SwiftUI 决定箭头方向。
-- 内容按实际任务设置尺寸和留白。示例使用 `EPicker` 的 `.radioGroup` 展示系统单选按钮。
+- 内容按实际任务设置尺寸和留白。示例使用 `EChoicePicker` 的 `.radioGroup` 展示系统单选按钮。
 
 ```swift
 #if os(macOS)
@@ -364,7 +364,7 @@ struct PopoverExample: View {
     var body: some View {
         HStack {
             EPopover("Quality", systemImage: "sliders-horizontal") { dismiss in
-                EPicker("Quality", selection: Binding(get: { quality }, set: {
+                EChoicePicker("Quality", selection: Binding(get: { quality }, set: {
                     quality = $0
                     dismiss()
                 }), presentation: .radioGroup) {
@@ -608,9 +608,9 @@ struct ShareLinkExample: View {
 
 ## designkit.mac.menu
 
-Source: `foundations/apple/packages/macOS/eplayground/Fixtures/MenuExample.swift`
+Source: `foundations/apple/packages/macOS/eplayground/Fixtures/DropdownExample.swift`
 
-# EMenu
+# EDropdown
 
 ID: designkit.mac.menu
 Module: EMacKit
@@ -618,30 +618,22 @@ Platform: macOS 26.0+
 Package: 3.1.0
 
 ## Purpose
-Present actions, grouped items and native toggle semantics.
-
-Content menus with text use the same minimum height and corner radius as content buttons.
+Use one dropdown for single selection, multiple selection or commands.
 
 ## Capabilities
-- Nested commands — Open Mixed menu, More actions, then Appearance. The system opens and closes submenus.
-- Native menu — items, state marks and keyboard behavior are rendered by the system.
-- Custom trigger — a ViewBuilder label supports icons or images; icon-only triggers need an accessibility label.
-- Localized title — a LocalizedStringResource title builds a text trigger.
-- Split menu — primaryAction runs from the main region; the menu indicator opens alternatives.
+- Single selection — Bind a value and provide EDropdownOption values. The optional example includes a nil option and a removable choice.
+- Multiple selection — Bind a Set. Select the same option again to remove it.
+- Commands — Declare EAction items, groups and nested EDropdown menus. Open Mixed menu, More actions, then Appearance.
+- Split trigger — primaryAction runs the main command. The indicator opens alternatives.
+- Icons — Pass a Lucide name to systemImage. Provide an accessibility label for icon-only triggers.
 
 ## Parameters, state and constraints
-Opening or cancelling a menu must not execute actions. Do not nest a Button inside the trigger label or use this as a replacement for Picker.
-
-Icons are optional and owned by the caller: use a native Button with a Label and Lucide SVG for an icon, or Text for a text-only item. EMenu applies titleAndIcon to the native Menu as its default label strategy so supplied Label icons, including grouped and submenu items, remain visible on macOS 27; it does not invent icons for Text. Trigger labels follow the caller's Label or Text and can use a more local labelStyle override, such as iconOnly. Trigger and item labels remain independent: a text trigger can open icon items, and an icon-and-text trigger can open text items. Native selection marks, Toggle state, submenu arrows, disabled items and destructive roles stay with the system.
-
-In the content area, the systemImage initializer gives ordinary and split icon menus a neutral native appearance and equal trigger widths at the same control size. The preview puts both beside each other. Its other menus show a text trigger, icon items, grouped content, Toggle, a submenu, disabled and destructive actions. Actions update the visible local count or Boolean Binding.
-
-The fixture owns only local @State and resets on component changes or reset. Its bundle parameter defaults to .main; the catalog explicitly injects its own resource bundle. Copy into an app or resource-bearing SwiftPM consumer. Preview settings live in one window-level popover and persist while switching components, affecting only the preview subtree. System information and full documentation/code start collapsed.
+Keep option values unique. Removing an option leaves the binding unchanged. This demo uses local state. Bind to persistent state for selection across launches. Closing a menu must not run a command.
 
 ## Validation status and known limits
 Available: compiled fixtures use public APIs. Requires host capabilities: windows, keyboard and accessibility. Resource/source consistency is checked automatically. macOS 26 foreground interaction, IME, VoiceOver, dynamic materials and cross-window edges require separate acceptance; displayed state is not business success.
 
-# EMenu
+# EDropdown
 
 ID: designkit.mac.menu
 Module: EMacKit
@@ -649,23 +641,17 @@ Platform: macOS 26.0+
 Package: 3.1.0
 
 ## 用途
-展示动作、分组条目和原生菜单勾选。3.1.0 起，macOS 内容区图文菜单、按钮、输入框和搜索框默认共用 `theme.size.action`（36 pt），菜单式选择器同步最小布局高度。工具栏、纯图标菜单和拆分菜单保留原生尺寸。
+下拉单选、多选和操作菜单统一用 EDropdown。
 
 ## 能力
-- 多级命令 — 依次打开混合菜单、更多操作、外观。子菜单展开和关闭由系统处理。
-- 原生菜单 — 菜单项、状态标记和键盘行为由系统渲染。
-- 自定义触发器 — ViewBuilder 标签支持图标或图片，仅图标时需提供可访问标签。
-- 本地化标题 — LocalizedStringResource 标题生成文字触发器。
-- 分段菜单 — 主区执行 primaryAction，菜单指示器打开其他选项。
+- 单选 — 绑定单值并传入 EDropdownOption 列表。示例提供空值和可动态移除的候选。
+- 多选 — 绑定 Set，再次选择同一项可取消。
+- 命令 — 用 EAction、分组和嵌套 EDropdown 组合多级操作。依次打开混合菜单、更多操作和外观。
+- 分离按钮 — primaryAction 执行主操作，点击箭头打开其他命令。
+- 图标 — systemImage 接受 Lucide 图标名。纯图标触发器要提供辅助功能标签。
 
 ## 参数、状态与约束
-打开或取消菜单不执行动作。触发标签内不嵌套 Button，不把动作菜单替代 Picker。
-
-图标由调用方按需提供：带图标的原生 Button 使用 Label 与 Lucide SVG，纯文字项使用 Text。EMenu 在原生 Menu 上应用 titleAndIcon 作为默认标签策略，使 macOS 27 中调用方提供的 Label 图标（含分组和子菜单条目）保持显示；不会给 Text 凭空补图标。触发器按调用方的 Label 或 Text 展示，也可用更局部的 labelStyle（如 iconOnly）覆盖。触发器和条目标签互相独立：纯文字触发器可以打开图文条目，图文触发器也可以打开纯文字条目。系统勾选、Toggle 状态、子菜单箭头、禁用与危险角色均保留原生行为。
-
-在内容区，使用 systemImage 初始化的普通图标菜单与分段图标菜单共用中性原生外观，同一尺寸档下的触发器等宽。示例并排展示两种触发器，其余菜单展示纯文字触发器、带图标选项、分组、Toggle、子菜单、禁用和危险操作。动作更新可见的本地计数或布尔绑定。
-
-示例只持局部 @State，切换组件或重置后恢复。bundle 参数默认 .main；目录显式注入所属资源 bundle，可复制到应用或带资源的 SwiftPM 消费方。预览设置集中在 Playground 顶部弹出层，当前窗口切换组件时保留，仅作用预览子树；系统信息与完整说明/代码默认折叠。
+选项值必须唯一。候选被移除时绑定值保持不变。示例只用本地状态，跨启动记忆需绑定持久化状态。取消菜单不执行操作。
 
 ## 验证状态与已知限制
 可用：编译示例直接调用公开 API；需宿主能力：窗口、键盘与辅助功能。资源/源码一致性有自动校验；macOS 26 前台交互、IME、VoiceOver、真实材质和跨窗口边缘仍需单独验收，展示状态不代表业务成功。
@@ -676,59 +662,74 @@ import SwiftUI
 import EMacKit
 
 /// 独立可复制示例；默认使用应用 bundle，Playground 显式注入其资源 bundle。
-struct MenuExample: View {
+struct DropdownExample: View {
     @Environment(\.eControlTheme) private var theme
     private let bundle: Bundle
     @State private var count = 0
     @State private var enabled = false
     @State private var dark = false
+    @State private var selected: String?
+    @State private var marked: Set<Int> = [0]
+    @State private var includeOption = true
+    private let isEmpty: Bool
 
-    init(bundle: Bundle = .main) {
+    init(bundle: Bundle = .main, isEmpty: Bool = false) {
+        self.isEmpty = isEmpty
         self.bundle = bundle
+    }
+
+    private var options: [EDropdownOption<String?>] {
+        if isEmpty { return [] }
+        var choices: [EDropdownOption<String?>] = [
+            EDropdownOption(nil, resource("No selection")),
+            EDropdownOption("first", resource("First option"), systemImage: "star"),
+            EDropdownOption("disabled", resource("Disabled option"), systemImage: "lock", disabled: true),
+        ]
+        if includeOption { choices.append(EDropdownOption("dynamic", resource("Dynamic option"))) }
+        return choices
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: theme.spacing.group) {
+            EDropdown(resource("Choose an option"), selection: $selected, options: options)
+                .accessibilityIdentifier("playground.designkit.mac.menu.single")
+            EToggle(resource("Include dynamic option"), isOn: $includeOption, style: .checkbox)
+                .disabled(isEmpty)
+            Text(verbatim: selected ?? "nil").accessibilityIdentifier("playground.designkit.mac.menu.selection")
+            EDropdown(resource("Multiple selection"), selection: $marked, options: isEmpty ? [] : [
+                EDropdownOption(0, resource("First")),
+                EDropdownOption(1, resource("Second")),
+            ])
             EActionGroup {
-                EMenu(resource("Actions"), systemImage: "sliders-horizontal") {
-                    Button(resource("Run action")) { count += 1 }
+                EDropdown(resource("Actions"), systemImage: "sliders-horizontal") {
+                    EAction(resource("Run action")) { count += 1 }
                 }.accessibilityIdentifier("playground.designkit.mac.menu.icon-trigger")
-                EMenu(resource("Run action"), systemImage: "camera", primaryAction: { count += 1 }) {
-                    Button(resource("Save")) { count += 2 }
+                EDropdown(resource("Run action"), systemImage: "camera", primaryAction: { count += 1 }) {
+                    EAction(resource("Save")) { count += 2 }
                 }.accessibilityIdentifier("playground.designkit.mac.menu.split-trigger")
             }
             .controlSize(.small)
-            EMenu(resource("Text-only menu")) {
-                Button { count += 1 } label: { Text("Run action", bundle: bundle) }
-                Button {} label: { Text("Disabled action", bundle: bundle) }.disabled(true)
+            EDropdown(resource("Text-only menu")) {
+                EAction(resource("Run action")) { count += 1 }
+                EAction(resource("Disabled action")) {}.disabled(true)
             }.accessibilityIdentifier("playground.designkit.mac.menu.text-only")
-            EMenu(resource("Icon menu")) {
-                Button { count += 1 } label: {
-                    Label { Text("Run action", bundle: bundle) } icon: { Image(lucide: "play") }
-                }
-                Button {} label: {
-                    Label { Text("Disabled action", bundle: bundle) } icon: { Image(lucide: "eye-off") }
-                }.disabled(true)
-                Button(role: .destructive) { count += 1 } label: {
-                    Label { Text("Destructive action", bundle: bundle) } icon: { Image(lucide: "trash") }
-                }
+            EDropdown(resource("Icon menu")) {
+                EAction(resource("Run action"), systemImage: "play") { count += 1 }
+                EAction(resource("Disabled action"), systemImage: "eye-off") {}.disabled(true)
+                EAction(resource("Destructive action"), systemImage: "trash", role: .destructive) { count += 1 }
             }.accessibilityIdentifier("playground.designkit.mac.menu.with-icons")
-            EMenu {
+            EDropdown {
                 Section {
-                    Button { count += 1 } label: { Text("Run action", bundle: bundle) }
-                    Button { count += 1 } label: {
-                        Label { Text("Save", bundle: bundle) } icon: { Image(lucide: "download") }
-                    }
-                    Button {} label: { Text("Disabled action", bundle: bundle) }.disabled(true)
+                    EAction(resource("Run action")) { count += 1 }
+                    EAction(resource("Save"), systemImage: "download") { count += 1 }
+                    EAction(resource("Disabled action")) {}.disabled(true)
                 } header: { Text("Actions", bundle: bundle) }
                 Toggle(isOn: $enabled) {
                     Label { Text("Enabled", bundle: bundle) } icon: { Image(lucide: "bell") }
                 }
-                EMenu {
-                    Button { count += 1 } label: {
-                        Label { Text("Retry", bundle: bundle) } icon: { Image(lucide: "refresh-cw") }
-                    }
-                    EMenu(resource("Appearance")) {
+                EDropdown {
+                    EAction(resource("Retry"), systemImage: "refresh-cw") { count += 1 }
+                    EDropdown(resource("Appearance")) {
                         Toggle(isOn: $dark) {
                             Label { Text("Dark", bundle: bundle) } icon: { Image(lucide: "moon") }
                         }
@@ -737,7 +738,7 @@ struct MenuExample: View {
                     Label { Text("More actions", bundle: bundle) } icon: { Image(lucide: "folder") }
                 }
                 Divider()
-                Button(role: .destructive) { count += 1 } label: { Text("Destructive action", bundle: bundle) }
+                EAction(resource("Destructive action"), role: .destructive) { count += 1 }
             } label: {
                 Label { Text("Mixed menu", bundle: bundle) } icon: { Image(lucide: "circle-ellipsis") }
             }.accessibilityIdentifier("playground.designkit.mac.menu.trigger")
@@ -749,6 +750,75 @@ struct MenuExample: View {
 
     private func resource(_ value: String.LocalizationValue) -> LocalizedStringResource {
         LocalizedStringResource(value, bundle: .atURL(bundle.bundleURL))
+    }
+}
+#endif
+```
+
+## designkit.mac.action
+
+Source: `foundations/apple/packages/macOS/eplayground/Fixtures/ActionExample.swift`
+
+# EAction
+
+ID: designkit.mac.action
+Module: EMacKit
+Platform: macOS 26.0+
+Package: 3.1.0
+
+## Purpose
+Declare a command inside EDropdown.
+
+## Capabilities
+- Label — Use a localized title and optional Lucide icon.
+- Role — The disabled command stays visible. The destructive command resets the example counter.
+
+## Parameters, state and constraints
+Execute work only in the action closure. For persistent selection use the selection binding on EDropdown.
+
+## Validation status and known limits
+Available: compiled fixtures use public APIs. Requires host capabilities: windows, keyboard and accessibility. Resource/source consistency is checked automatically. macOS 26 foreground interaction, IME, VoiceOver, dynamic materials and cross-window edges require separate acceptance; displayed state is not business success.
+
+# EAction
+
+ID: designkit.mac.action
+Module: EMacKit
+Platform: macOS 26.0+
+Package: 3.1.0
+
+## 用途
+在 EDropdown 中声明操作项。
+
+## 能力
+- 标签 — 提供本地化标题，可搭配 Lucide 图标。
+- 角色 — 禁用项保持可见。示例中的危险操作会清零计数。
+
+## 参数、状态与约束
+只在操作闭包中执行命令。记录选中值用 EDropdown 的 selection 绑定。
+
+## 验证状态与已知限制
+可用：编译示例直接调用公开 API；需宿主能力：窗口、键盘与辅助功能。资源/源码一致性有自动校验；macOS 26 前台交互、IME、VoiceOver、真实材质和跨窗口边缘仍需单独验收，展示状态不代表业务成功。
+
+```swift
+#if os(macOS)
+import SwiftUI
+import EMacKit
+
+/// 由 EDropdown 展示动作，角色与禁用状态由 EAction 声明。
+struct ActionExample: View {
+    var bundle: Bundle = .main
+    @State private var count = 0
+
+    var body: some View {
+        VStack {
+            EDropdown(Text("Actions", bundle: bundle)) {
+                EAction(Text("Run action", bundle: bundle), systemImage: "play") { count += 1 }
+                EAction(Text("Disabled action", bundle: bundle), systemImage: "lock") {}.disabled(true)
+                Divider()
+                EAction(Text("Destructive action", bundle: bundle), systemImage: "trash", role: .destructive) { count = 0 }
+            }
+            Text("Action count: \(count)", bundle: bundle)
+        }
     }
 }
 #endif
@@ -837,7 +907,7 @@ Provide a compact action or submenu entry in a status menu.
 
 ## Capabilities
 - Selection — a one-line action or a title with a subtitle shares the theme’s typography and hover feedback.
-- Submenu — use `eStatusMenuSubmenu` for panels with sliders or previews. Nest `EMenu` for ordinary commands.
+- Submenu — use `eStatusMenuSubmenu` for panels with sliders or previews. Nest `EDropdown` for ordinary commands.
 
 ## Parameters, state and constraints
 The host supplies the action, selection and any shortcut binding. The example updates a local choice displayed in the row.
@@ -854,7 +924,7 @@ Package: 3.1.0
 
 ## 能力
 - 选中反馈 — 单行操作和带副标题的双行操作都读取当前主题的字号与悬停色。
-- 子菜单 — 含滑块和预览的自定义面板用 `eStatusMenuSubmenu`。普通多级命令用嵌套 `EMenu`。
+- 子菜单 — 含滑块和预览的自定义面板用 `eStatusMenuSubmenu`。普通多级命令用嵌套 `EDropdown`。
 
 ## 参数、状态与约束
 宿主提供动作、选中状态及快捷键绑定。示例中的外观选项仅更新本行显示的值。
@@ -1071,9 +1141,9 @@ struct TabBarExample: View {
 
 ## designkit.mac.picker
 
-Source: `foundations/apple/packages/macOS/eplayground/Fixtures/PickerExample.swift`
+Source: `foundations/apple/packages/macOS/eplayground/Fixtures/ChoicePickerExample.swift`
 
-# EPicker
+# EChoicePicker
 
 ID: designkit.mac.picker
 Module: EMacKit
@@ -1081,27 +1151,19 @@ Platform: macOS 26.0+
 Package: 3.1.0
 
 ## Purpose
-Choose a strongly typed or Optional value through a native menu or segments.
+Present a small set of mutually exclusive choices directly on screen.
 
 ## Capabilities
-- Menu presentation — the system picker controls sizing and the menu indicator. Use selectedLabel only to limit long values.
-- Segmented presentation — EPickerPresentation.segmented for a few mutually exclusive options.
-- Typed selection — options carry tags that match the Selection type; disabled items are kept.
-- Selected label — selectedLabel and maxLabelWidth shorten the collapsed label without trimming the menu.
+- Segments — Use .segmented to display short labels side by side.
+- Radio buttons — The .radioGroup example shares the same binding. Use .inline for an inline list.
 
 ## Parameters, state and constraints
-Tags must match the Binding type. A removed candidate does not select the first item; provide nil or an identifiable unmatched state. The fixture exposes raw selection.
-
-Menu option icons are optional: Label with a Lucide SVG supplies an icon, while Text remains text-only. EPicker applies titleAndIcon only in its menu branch, including on macOS 27, without changing the native checkmark, menu arrow, tag or Binding semantics. The trigger title does not determine whether options have icons. Segmented presentation keeps its existing native styling and is not given the menu-only label-style override.
-
-The fixture combines a text-only nil option, icon options, a disabled icon option and a dynamic text option, all with stable Optional String tags. Its segmented example remains text-only, and both actual selections are visible below the controls.
-
-The fixture owns only local @State and resets on component changes or reset. Its bundle parameter defaults to .main; the catalog explicitly injects its own resource bundle. Copy into an app or resource-bearing SwiftPM consumer. Preview settings live in one window-level popover and persist while switching components, affecting only the preview subtree. System information and full documentation/code start collapsed.
+Each tag must be stable and match the binding type. Use EDropdown for every dropdown selection.
 
 ## Validation status and known limits
 Available: compiled fixtures use public APIs. Requires host capabilities: windows, keyboard and accessibility. Resource/source consistency is checked automatically. macOS 26 foreground interaction, IME, VoiceOver, dynamic materials and cross-window edges require separate acceptance; displayed state is not business success.
 
-# EPicker
+# EChoicePicker
 
 ID: designkit.mac.picker
 Module: EMacKit
@@ -1109,22 +1171,14 @@ Platform: macOS 26.0+
 Package: 3.1.0
 
 ## 用途
-通过原生菜单或分段选择强类型或 Optional 值。
+在页面中直接展示少量互斥选项。
 
 ## 能力
-- 菜单呈现 — 系统 Picker 决定默认宽度和指示器。语言名过长时才使用 selectedLabel 限宽。
-- 分段呈现 — EPickerPresentation.segmented 适合少量互斥选项。
-- 强类型选择 — 选项 tag 与 Selection 类型一致，保留禁用项语义。
-- 选中标签 — selectedLabel 与 maxLabelWidth 只缩短收起状态的标签，不影响菜单内完整选项。
+- 分段 — .segmented 将短选项并排放置。
+- 单选按钮 — .radioGroup 示例与分段共用同一绑定。内联列表用 .inline。
 
 ## 参数、状态与约束
-tag 必须与 Binding 类型匹配。候选移除不自动改选第一项；提供 nil 或明确未匹配状态。示例显示实际选值。
-
-菜单选项图标可选：Label 与 Lucide SVG 提供图标，Text 继续显示纯文字。EPicker 仅在 menu 分支应用 titleAndIcon，使 macOS 27 也显式显示所提供的图标，不改变原生勾选、菜单箭头、tag 或 Binding 语义。触发器标题不决定选项是否带图标。分段呈现保留原样，不套用菜单专属的标签样式覆盖。
-
-示例把纯文字 nil 选项、图文选项、带图标的禁用项和动态纯文字项放在同一菜单，均使用稳定 Optional String tag。分段示例保持纯文字；两个控件的实际选值均在下方可见。
-
-示例只持局部 @State，切换组件或重置后恢复。bundle 参数默认 .main；目录显式注入所属资源 bundle，可复制到应用或带资源的 SwiftPM 消费方。预览设置集中在 Playground 顶部弹出层，当前窗口切换组件时保留，仅作用预览子树；系统信息与完整说明/代码默认折叠。
+tag 必须稳定，类型与绑定值一致。下拉选择统一用 EDropdown。
 
 ## 验证状态与已知限制
 可用：编译示例直接调用公开 API；需宿主能力：窗口、键盘与辅助功能。资源/源码一致性有自动校验；macOS 26 前台交互、IME、VoiceOver、真实材质和跨窗口边缘仍需单独验收，展示状态不代表业务成功。
@@ -1135,36 +1189,24 @@ import SwiftUI
 import EMacKit
 
 /// 独立可复制示例；默认使用应用 bundle，Playground 显式注入其资源 bundle。
-struct PickerExample: View {
+struct ChoicePickerExample: View {
     private let bundle: Bundle
-    private let isEmpty: Bool
-    @State private var selected: String? = nil
     @State private var segment = 0
-    @State private var includeOption = true
 
-    init(bundle: Bundle = .main, isEmpty: Bool = false) {
+    init(bundle: Bundle = .main) {
         self.bundle = bundle
-        self.isEmpty = isEmpty
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            EPicker(resource("Choose an option"), selection: $selected) {
-                Text("No selection", bundle: bundle).tag(nil as String?)
-                if !isEmpty {
-                    Label { Text("First option", bundle: bundle) } icon: { Image(lucide: "star") }
-                        .tag("first" as String?)
-                    Label { Text("Disabled option", bundle: bundle) } icon: { Image(lucide: "lock") }
-                        .tag("disabled" as String?).disabled(true)
-                    if includeOption { Text("Dynamic option", bundle: bundle).tag("dynamic" as String?) }
-                }
-            }.accessibilityIdentifier("playground.designkit.mac.picker.menu")
-            EToggle(resource("Include dynamic option"), isOn: $includeOption, style: .checkbox)
-            EPicker(resource("Segment"), selection: $segment, presentation: .segmented) {
+            EChoicePicker(resource("Segment"), selection: $segment, presentation: .segmented) {
                 Text("First", bundle: bundle).tag(0)
                 Text("Second", bundle: bundle).tag(1)
             }.accessibilityIdentifier("playground.designkit.mac.picker.segment")
-            Text(verbatim: selected ?? "nil").accessibilityIdentifier("playground.designkit.mac.picker.selection")
+            EChoicePicker(resource("Segment"), selection: $segment, presentation: .radioGroup) {
+                Text("First", bundle: bundle).tag(0)
+                Text("Second", bundle: bundle).tag(1)
+            }
             Text("Selected segment: \(segment)", bundle: bundle).accessibilityIdentifier("playground.designkit.mac.picker.result")
         }
     }
@@ -1683,9 +1725,9 @@ struct CardExample: View {
 
 ## designkit.mac.settings-row
 
-Source: `foundations/apple/packages/macOS/eplayground/Fixtures/SettingsRowExample.swift`
+Source: `foundations/apple/packages/macOS/eplayground/Fixtures/SettingsGroupExample.swift`
 
-# ESettingsRow
+# ESettingsGroup
 
 ID: designkit.mac.settings-row
 Module: EMacKit
@@ -1693,23 +1735,20 @@ Platform: macOS 26.0+
 Package: 3.1.0
 
 ## Purpose
-Pair a label and explanation with a native setting control.
+Group standard and custom ESettingsRow items with automatic dividers, insets and corners.
 
 ## Capabilities
-- Usage — Use value for read-only text, isOn for toggles, action for navigation and control for a custom view.
-- Title and detail — a title with optional secondary detail text.
-- Trailing control — any control (switch, picker, button) placed on the trailing side.
-- Natural growth — long text wraps and the row grows instead of truncating.
+- Standard rows — Use picker, toggle, input, slider or value. The picker uses EDropdown and accepts one value or a Set.
+- Commands — Use navigation, action or destructive when the entire row should respond.
+- Custom content — Use custom with a title for a trailing control or supply a complete row with custom { … }.
 
 ## Parameters, state and constraints
-The row adapts to narrow space without a fixed height. The caller owns selection and persistence; the row adds no tap or navigation behavior.
-
-The fixture owns only local @State and resets on component changes or reset. Its bundle parameter defaults to .main; the catalog explicitly injects its own resource bundle. Copy into an app or resource-bearing SwiftPM consumer. Preview settings live in one window-level popover and persist while switching components, affecting only the preview subtree. System information and full documentation/code start collapsed.
+Supply each title once. The group draws separators. Bind values to the host settings for persistence.
 
 ## Validation status and known limits
 Available: compiled fixtures use public APIs. Requires host capabilities: windows, keyboard and accessibility. Resource/source consistency is checked automatically. macOS 26 foreground interaction, IME, VoiceOver, dynamic materials and cross-window edges require separate acceptance; displayed state is not business success.
 
-# ESettingsRow
+# ESettingsGroup
 
 ID: designkit.mac.settings-row
 Module: EMacKit
@@ -1717,18 +1756,15 @@ Platform: macOS 26.0+
 Package: 3.1.0
 
 ## 用途
-把标签、说明和原生设置控件放在同一行。
+将标准和自定义 ESettingsRow 放入同一分组，统一分隔线、内边距和圆角。
 
 ## 能力
-- 用法 — 只读传 value，开关传 isOn，跳转传 action，菜单等控件放在 control 中。
-- 标题与说明 — 标题加可选的次要说明。
-- 尾部控件 — 可在右侧放任意控件（开关、选择器、按钮）。
-- 自然增高 — 长文本换行并增高，不截断。
+- 标准行 — 使用 picker、toggle、input、slider 或 value。picker 内置 EDropdown，支持单值或 Set。
+- 整行操作 — 按用途使用 navigation、action 或 destructive。
+- 自定义 — custom 传标题可替换尾部控件，custom { … } 可替换整行。
 
 ## 参数、状态与约束
-窄空间自适应，不固定高度。选择和持久化由宿主负责；行本身不添加点击或导航行为。
-
-示例只持局部 @State，切换组件或重置后恢复。bundle 参数默认 .main；目录显式注入所属资源 bundle，可复制到应用或带资源的 SwiftPM 消费方。预览设置集中在 Playground 顶部弹出层，当前窗口切换组件时保留，仅作用预览子树；系统信息与完整说明/代码默认折叠。
+每行只传一次标题。行间分隔线由分组绘制。需要记忆时将选项绑定到宿主偏好设置。
 
 ## 验证状态与已知限制
 可用：编译示例直接调用公开 API；需宿主能力：窗口、键盘与辅助功能。资源/源码一致性有自动校验；macOS 26 前台交互、IME、VoiceOver、真实材质和跨窗口边缘仍需单独验收，展示状态不代表业务成功。
@@ -1739,8 +1775,10 @@ import SwiftUI
 import EMacKit
 
 /// 独立可复制示例；默认使用应用 bundle，Playground 显式注入其资源 bundle。
-struct SettingsRowExample: View {
+struct SettingsGroupExample: View {
     private let bundle: Bundle
+    @State private var appearance = 0
+    @State private var segment = 0
     @State private var enabled = false
 
     init(bundle: Bundle = .main) {
@@ -1748,14 +1786,22 @@ struct SettingsRowExample: View {
     }
 
     var body: some View {
-        ESettingsRow(resource("Background work"),
-                     detail: resource("This long explanation wraps and the control moves below the title when space is limited"),
-                     isOn: $enabled)
-            .accessibilityIdentifier("playground.designkit.mac.settings-row.control")
-    }
-
-    private func resource(_ value: String.LocalizationValue) -> LocalizedStringResource {
-        LocalizedStringResource(value, bundle: .atURL(bundle.bundleURL))
+        ESettingsGroup {
+            ESettingsRow.picker(Text("Appearance", bundle: bundle), systemImage: "sun", selection: $appearance, options: [
+                EDropdownOption(0, Text("Light", bundle: bundle), systemImage: "sun"),
+                EDropdownOption(1, Text("Dark", bundle: bundle), systemImage: "moon"),
+            ])
+            ESettingsRow.toggle(Text("Background work", bundle: bundle), systemImage: "bell",
+                                detail: Text("This long explanation wraps and the control moves below the title when space is limited", bundle: bundle), isOn: $enabled)
+                .accessibilityIdentifier("playground.designkit.mac.settings-row.control")
+            ESettingsRow.custom(Text("Segment", bundle: bundle), systemImage: "sliders-horizontal") {
+                EChoicePicker(Text("Segment", bundle: bundle), selection: $segment, presentation: .segmented) {
+                    Text("First", bundle: bundle).tag(0)
+                    Text("Second", bundle: bundle).tag(1)
+                }
+                .labelsHidden()
+            }
+        }
     }
 }
 #endif
@@ -2071,13 +2117,13 @@ struct StateViewExample: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            EPicker(resource("Content state"), selection: $phase) {
-                Text("Idle", bundle: bundle).tag(0)
-                Text("Loading", bundle: bundle).tag(1)
-                Text("Empty", bundle: bundle).tag(2)
-                Text("Failed", bundle: bundle).tag(3)
-                Text("Succeeded", bundle: bundle).tag(4)
-            }
+            EDropdown(resource("Content state"), selection: $phase, options: [
+                EDropdownOption(0, Text("Idle", bundle: bundle)),
+                EDropdownOption(1, Text("Loading", bundle: bundle)),
+                EDropdownOption(2, Text("Empty", bundle: bundle)),
+                EDropdownOption(3, Text("Failed", bundle: bundle)),
+                EDropdownOption(4, Text("Succeeded", bundle: bundle)),
+            ])
             EStateView(currentPhase, title: resource("Explicit content state"), detail: resource("The caller owns the result and retry decision")) {
                 EButton(resource("Retry")) { count += 1 }
             }
@@ -2633,7 +2679,7 @@ package struct BusinessSettingsPanelExample: View {
                     privacy: previewAction("Privacy Policy", in: .helpFeedback)
                 ) {
                     if EAppLog.currentConfig != nil {
-                        ESettingsRow(Text("Logs", bundle: bundle), systemImage: "share") {
+                        ESettingsRow.custom(Text("Logs", bundle: bundle), systemImage: "share") {
                             EFileActions.logs(appName: ProcessInfo.processInfo.processName)
                         }
                     } else {
@@ -2904,7 +2950,7 @@ import EMacKit
 
 struct ManagementListStyleExample: View {
     var body: some View {
-        List { ESettingsRow("Application") { EToggle("Enabled", isOn: .constant(true)) } }
+        List { ESettingsRow.toggle("Application", isOn: .constant(true)) }
             .modifier(EManagementListStyle()).frame(height: 140)
     }
 }

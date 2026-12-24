@@ -1,4 +1,4 @@
-# ESettingsRow
+# ESettingsGroup
 
 ID: designkit.mac.settings-row
 Module: EMacKit
@@ -6,18 +6,15 @@ Platform: macOS 26.0+
 Package: 3.1.0
 
 ## 用途
-把标签、说明和原生设置控件放在同一行。
+将标准和自定义 ESettingsRow 放入同一分组，统一分隔线、内边距和圆角。
 
 ## 能力
-- 用法 — 只读传 value，开关传 isOn，跳转传 action，菜单等控件放在 control 中。
-- 标题与说明 — 标题加可选的次要说明。
-- 尾部控件 — 可在右侧放任意控件（开关、选择器、按钮）。
-- 自然增高 — 长文本换行并增高，不截断。
+- 标准行 — 使用 picker、toggle、input、slider 或 value。picker 内置 EDropdown，支持单值或 Set。
+- 整行操作 — 按用途使用 navigation、action 或 destructive。
+- 自定义 — custom 传标题可替换尾部控件，custom { … } 可替换整行。
 
 ## 参数、状态与约束
-窄空间自适应，不固定高度。选择和持久化由宿主负责；行本身不添加点击或导航行为。
-
-示例只持局部 @State，切换组件或重置后恢复。bundle 参数默认 .main；目录显式注入所属资源 bundle，可复制到应用或带资源的 SwiftPM 消费方。预览设置集中在 Playground 顶部弹出层，当前窗口切换组件时保留，仅作用预览子树；系统信息与完整说明/代码默认折叠。
+每行只传一次标题。行间分隔线由分组绘制。需要记忆时将选项绑定到宿主偏好设置。
 
 ## 验证状态与已知限制
 可用：编译示例直接调用公开 API；需宿主能力：窗口、键盘与辅助功能。资源/源码一致性有自动校验；macOS 26 前台交互、IME、VoiceOver、真实材质和跨窗口边缘仍需单独验收，展示状态不代表业务成功。

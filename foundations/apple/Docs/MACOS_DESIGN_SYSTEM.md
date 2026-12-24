@@ -108,7 +108,7 @@ content.eWindowToolbarActions(compactBelow: 520, moreTitle: Text("更多"), prim
 
 - `foundations/apple/packages/macOS/ekit/UI/Design/EControlTheme.swift`：主题、场景、输入外壳。
 - `foundations/apple/packages/macOS/ekit/UI/Design/EButtons.swift`：EButton、EActionGroup。
-- `foundations/apple/packages/macOS/ekit/UI/Design/ESelectionControls.swift`：EMenu、EPicker、EToggle。
+- `foundations/apple/packages/macOS/ekit/UI/Design/ESelectionControls.swift`：EDropdown、EChoicePicker、EToggle。
 - `foundations/apple/packages/macOS/ekit/UI/Design/EFields.swift`：EInputView、EField。
 - `foundations/apple/packages/macOS/ekit/UI/Design/ESearchField.swift`：内容区使用 NSSearchField。侧边栏与工具栏使用系统 searchable。输入候选列表用 EComboBox。
 - `foundations/apple/packages/macOS/ekit/UI/Design/EComboBox.swift`：建议下拉与输入法键盘守卫。
@@ -129,7 +129,7 @@ content.eWindowToolbarActions(compactBelow: 520, moreTitle: Text("更多"), prim
 - 原生控件支持的 ButtonRole、controlSize、keyboardShortcut、Binding、Label 沿用；API 不重复包装原生状态。
 - 材质与基本状态集中在少量内部样式处；页面不再自行添加玻璃、圆角、描边、按压和禁用颜色。
 - 同一业务动作可以在各场景复用组件，但 toolbar 与独立浮动区域不能都强制画一层相同背景。
-- `EField` 不决定业务校验；`EMenu` 不持有应用路由；`EActionGroup` 不向全局注册快捷键；组件库不记录用户密码、设备或账号票据。
+- `EField` 不决定业务校验；`EDropdown` 不持有应用路由；`EActionGroup` 不向全局注册快捷键；组件库不记录用户密码、设备或账号票据。
 - 编辑弹框由宿主提供稳定尺寸，使用 ESheet 默认滚动正文，标题和操作栏留在正文外。避免对整张动态表单使用纵向 fixedSize。长错误、辅助字号和多行输入不得挤掉关闭或保存按钮。
 - 字段校验使用 EField 的 error 和 EInputView 的 isInvalid，错误替代普通提示。允许中间态的输入在编辑中只禁用提交，失焦后再提示。存储失败保留在表单级，输入和焦点不重置。
 - 文案从调用方传入或使用库自身完整本地化资源，不读 ADBox loc 单例或要求应用必须存在某些 key。
@@ -151,7 +151,7 @@ content.eWindowToolbarActions(compactBelow: 520, moreTitle: Text("更多"), prim
 
 ## 纯图标按钮尺寸
 
-执行操作统一用 `EButton`，默认显示文字，传 `systemImage` 显示图文，再传 `iconOnly: true` 仅显示图标，弹出操作菜单用 `EMenu`。macOS 内容区文字和图文按钮使用主题背景。内容区和弹窗标题栏的普通纯图标按钮和纯图标菜单默认透明，悬停反馈交给系统。iOS 普通操作默认透明。3.1.0 起，macOS 内容区图文菜单、按钮、输入框和搜索框默认共用 `theme.size.action`（36 pt），菜单式选择器同步最小布局高度。工具栏、纯图标菜单和拆分菜单保留原生尺寸。只有长选中值需要限制宽度时才传 `selectedLabel`。iOS 文字菜单与下拉式 `EPicker` 使用单向下箭头。选项逐项设置与绑定类型一致的 `tag`。iOS 自定义复合标签自行布局指示器，纯图标菜单无需添加箭头。macOS 其余悬停、按下和焦点反馈由系统处理，iOS 触控区域至少 44 × 44 pt。持续选中使用 `.eActionSelected(_:)`，业务层无需指定位置、底色或按压样式。
+执行操作统一用 `EButton`，默认显示文字，传 `systemImage` 显示图文，再传 `iconOnly: true` 仅显示图标，弹出操作菜单用 `EDropdown`。macOS 内容区文字和图文按钮使用主题背景。内容区和弹窗标题栏的普通纯图标按钮和纯图标菜单默认透明，悬停反馈交给系统。iOS 普通操作默认透明。3.1.0 起，macOS 内容区图文菜单、按钮、输入框和搜索框默认共用 `theme.size.action`（36 pt），菜单式选择器同步最小布局高度。工具栏、纯图标菜单和拆分菜单保留原生尺寸。下拉单选和多选均传 `EDropdownOption` 列表，触发器只展示当前选择。iOS 自定义复合标签自行布局指示器，纯图标菜单无需添加箭头。macOS 其余悬停、按下和焦点反馈由系统处理，iOS 触控区域至少 44 × 44 pt。持续选中使用 `.eActionSelected(_:)`，业务层无需指定位置、底色或按压样式。
 
 纯图标菜单与按钮共用主题边长和符号槽。标题栏整组继承同一尺寸，关闭用 `ESheetCloseButton`，帮助用 `EHelpButton`，无需逐个指定样式。
 

@@ -2,7 +2,7 @@
 
 页面使用 `EMacKit` 的通用 UI 入口。基础库内部可使用系统原生控件，系统版本适配、通用字号、间距、圆角与交互外观集中在基础库完成。
 
-在设置页用 `EBusinessSettingsGroup` 包住同组设置行，整组沿用系统 `GroupBox` 的圆角和背景。原生分组表单用 `EForm(style: .grouped)` 配合 `Section`。普通表单为系统焦点环保留滚动边距。macOS 将 `ETextField` 改名为 `EInputView`。原 `type: .search` 改用 `ESearchField`，导航搜索使用 `.searchable`，筛选逻辑由宿主管理。明文与密码有内容时显示清空按钮，传 `showsClearButton: false` 隐藏。
+在设置页用 `ESettingsGroup` 包住同组设置行，整组统一绘制主题背景、圆角和缩进分隔线。原生分组表单用 `EForm(style: .grouped)` 配合 `Section`。普通表单为系统焦点环保留滚动边距。macOS 将 `ETextField` 改名为 `EInputView`。原 `type: .search` 改用 `ESearchField`，导航搜索使用 `.searchable`，筛选逻辑由宿主管理。明文与密码有内容时显示清空按钮，传 `showsClearButton: false` 隐藏。
 
 状态图标和文字统一调用 `tone.color(theme.colors)`。浅色和深色默认值分别为普通灰 `#6B6B74 / #8E8E96`、成功绿 `#047857 / #4ADE80`、警告琥珀色 `#946000 / #FBBF24`、危险红 `#B91C1C / #FB7185`。增强对比度另由主题解析。自定义图标不改变状态。显式传 `.neutral` 的文字改用普通状态灰，想保留正文颜色时省略 tone。
 

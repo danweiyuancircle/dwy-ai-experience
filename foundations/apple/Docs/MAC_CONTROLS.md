@@ -18,13 +18,9 @@
 - 行内等待用 `EProgressView()`，任务进度用 `EProgressView("上传", progress: ratio, onCancel: cancel)`。只锁定当前区域用 `.eProgressView(running, title: title)`，必须独占当前窗口时在窗口根视图加 `scope: .window`。省略比例显示转圈，取消清理完成后再关闭。
 - 破坏性变更：macOS 的 `ELoading` 和 `EProgress` 合并为 `EProgressView`，`.eLoading` 和 `.eProgress` 合并为 `.eProgressView`。显式类型 `ELoading.Scope` 改用 `EProgressScope`。`EIcon`、`EShareButton`、`EStatusMenu` 分别改用 `EImage`、`EShareLink`、`EMenuBarExtra`。菜单行和布局组件沿用原名。
 
-### 可选菜单图标（0.8.0-beta.5）
+### 下拉与非下拉选择
 
-EMenu 继续接受原生 Button / Toggle / Section / Menu：选项用 Text 表示纯文字，用 Label 表示图文。组件在原生 Menu 上设置 titleAndIcon 默认策略，兼容 macOS 27 的菜单图标默认隐藏行为；不为纯文字补默认图标。触发器的 Label / Text 由调用方独立提供，纯图标触发器直接使用 `EMenu(_:systemImage:content:)`。
-
-EPicker 默认使用系统 Picker 的 menu 样式，长语言名称可显式使用 selectedLabel 限宽，原生 tag、选中勾号、禁用与 Binding 保留；带图标选项的闭合选中值也遵循原生展示。segmented 分支不变。实际示例位于 `foundations/apple/packages/macOS/eplayground/Fixtures/MenuExample.swift` 与 `foundations/apple/packages/macOS/eplayground/Fixtures/PickerExample.swift`。
-
-最低支持及各版本的编译、运行与未验范围统一记录在 `foundations/apple/Docs/PLATFORM_COMPATIBILITY.md`。锁定 0.8.0-beta.4 的消费项目须显式升级至 0.8.0-beta.5 才获得此改动。
+操作菜单使用 `EDropdown` 和 `EAction`。嵌套菜单使用相同入口，按需使用原生 Section 和 Divider。单选、多选使用 `selection:` 与 `options:`。绑定值是选项身份，标题可随语言变化。分段、内联和单选组用 `EChoicePicker`。迁移步骤见 `foundations/apple/Docs/MIGRATION.md`。
 
 以下代码可放在已链接当前源码 EMacKit 的 Mac target 中；部署最低 macOS 26。独立完整应用位于 `foundations/apple/packages/macOS/eplayground/Hosts/MacControls/Sources/MacControlsGallery/MacControlsGallery.swift`。
 
@@ -42,16 +38,15 @@ struct ControlsExample: View {
             EField("名称", hint: "输入由应用保存") {
                 EInputView("名称", text: $name)
             }
-            EPicker("模式", selection: $mode) {
-                Text("标准").tag("standard")
-                Text("紧凑").tag("compact")
-            }
+            EDropdown("模式", selection: $mode, options: [
+                .init("standard", "标准"), .init("compact", "紧凑")
+            ])
             EToggle("启用", isOn: $enabled)
             EActionGroup {
                 EButton("保存", emphasis: .primary) { print(name) }
                 EButton("刷新", systemImage: "refresh-cw", iconOnly: true) {}
-                EMenu("更多") {
-                    Button("重置") { name = "" }
+                EDropdown("更多") {
+                    EAction("重置") { name = "" }
                 }
             }
         }

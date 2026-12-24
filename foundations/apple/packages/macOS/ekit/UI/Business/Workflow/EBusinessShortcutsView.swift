@@ -111,8 +111,8 @@ public struct EBusinessShortcutsView: View {
     }
 
     private var resetRow: some View {
-        EBusinessSettingsGroup {
-            ESettingsRow(resetTitle, systemImage: "rotate-ccw", action: { confirmingReset = true })
+        ESettingsGroup {
+            ESettingsRow.action(resetTitle, systemImage: "rotate-ccw", action: { confirmingReset = true })
         }
     }
 
@@ -121,12 +121,12 @@ public struct EBusinessShortcutsView: View {
             title.font(theme.typography.secondary.weight(.semibold))
                 .foregroundStyle(theme.colors.secondaryText)
                 .accessibilityAddTraits(.isHeader)
-            EBusinessSettingsGroup(content: rows)
+            ESettingsGroup(content: rows)
         }
     }
 
     private func row(_ setting: EBusinessShortcutSetting) -> some View {
-        ESettingsRow(setting.title, systemImage: setting.systemImage) {
+        ESettingsRow.custom(setting.title, systemImage: setting.systemImage) {
             KeyboardShortcuts.Recorder(shortcut: setting.shortcut)
                 .shortcutValidation(setting.validate)
                 .fixedSize()
