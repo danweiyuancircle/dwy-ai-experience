@@ -13,7 +13,7 @@ description: 接入、开发、排查、升级或评审 AppleAppKit 时使用，
 - **1.0.0** 改用 `ESharedKit`、`EIosKit`、`EMacKit`。同步修改依赖、导入、权限类型与测试，不留旧入口。见 `foundations/apple/Docs/MIGRATION.md`。下文的 0.x 版本号标明能力引入或变化时间，不代表当时使用 1.0.0 模块名。
 - **2.0.0** 将 iOS 单项权限产品合并为 `EIOSPermission`，定位改用 `EPermissions.location`。删除 `ESocialSignInGoogle` 依赖与导入，改用本端 Kit 的 Google 登录入口。`ESharedKit` 会引入 GoogleSignIn SDK。源码根目录改为 `foundations/apple/packages/`。从 0.45.0 直升时也要应用 1.0.0 的映射。
 - **2.0.1** macOS 的 `EControlPlacement` 新增 `.contentToolbar`。穷举场景的 switch 需补齐此分支。页内常驻操作组使用新场景，窗口工具栏保留 `.toolbar`。
-- 历史缓存可能将 3.0.0 解析为旧的操作栏提交。接入新版下拉与设置组件请精确锁定 4.0.0，并核对检出提交与远端标签一致。
+- 历史缓存可能将 3.0.0 解析为旧的操作栏提交。接入新版下拉与设置组件请精确锁定 4.1.0，并核对检出提交与远端标签一致。
 - **4.0.0** 移除旧下拉、设置行及 iOS 外观和语言专用入口。按统一下拉与设置项章节迁移，更新业务代码、测试和示例。
 - **3.1.0** 在场景根注入 `.eControlTheme(theme)`，用 `theme.size.action` 设置内容区基准高度。自绘内容使用语义色，品牌渠道与原生材质保留系统或品牌配色。
 - **3.0.2** 修正 macOS 内容区动作菜单高度，使用主题尺寸，业务不再单独设置高度和圆角。
@@ -47,6 +47,13 @@ AppleAppKit 0.31.0 起，字段旁的简短说明使用 `EHelpButton(_:message:)
 当前 macOS 源码菜单栏使用 `EMenuBarExtra`、`EStatusMenuLayout` 和 `EStatusMenuFooterItem`。普通多级命令嵌套 `EDropdown`。复杂面板的子菜单入口用 `EStatusMenuRow`，同级行共用一个 `@State` 持有的 `EStatusMenuSubmenus`，通过 `.eStatusMenuSubmenu(_:in:content:)` 绑定。需要焦点的窗口操作交给环境中的 `eStatusMenuPresentation.perform`。业务侧提供内容、状态标识和动作，避免复制菜单宿主或自行计时。
 
 以下规则适用于 `EButton` 已支持 `iconOnly` 的版本。先查项目锁定版本，旧版本按该版本公开 API 调用。从 3.0.1 起，macOS 和 iOS 的功能图标必须统一使用 `ELucide` 收录的 Lucide SVG。传本地化标题和 `systemImage`，值为已收录的 Lucide 小写短横线名称。禁止使用 SF Symbols、emoji 或其他功能图标库。品牌 Logo、应用原图、用户内容与系统自绘标记除外。iOS 图标随动态字号缩放。
+### macOS 窗口与分组列表（4.1.0 起）
+
+- 弹窗用 `ESheet`，标题栏操作直接放 `EButton`。弹窗标题栏和标签共享 `compactActionHeight`（标准 32 pt），独立窗口工具栏才用 `.toolbar`。分段选择使用 `EChoicePicker(.segmented)` 的原生尺寸档，按主题设置 `actionControlSize`，不单独拉伸背景。
+- 工作区一律使用 `ETabBar`。简单页面绑定数组。宿主管理会话时传入只读数组、非可选选择绑定、`addTitle`、`status` 和增删回调，在完成确认后更新数组。不要在外部另画加号。
+- 单操作列表用 `EItemGroup(.summary, maxVisibleRows: 3)` 或 `EItemGroup(.compact)`，行用 `EItemRow(systemImage:tint:action:content:)`。分组负责背景、圆角、分隔线和滚动。设置项仍用 `ESettingsGroup`。
+- 普通图标用 `EImage(systemName:)`。仅原生 Image 参数或图像处理使用 `.native`，原生菜单着色用 `EImage.menuIcon`，Apple 登录品牌标志专用 `EImage.appleSignInLogo`。
+
 ### 统一下拉与设置项（4.0.0，3.x 不可用）
 
 - 先检查项目精确依赖。使用本契约时，两端下拉只用 `EDropdown`。操作菜单传 `EAction`，单选传 `Binding<Value>`，多选传 `Binding<Set<Value>>`，选择模式统一传 `[EDropdownOption<Value>]`。分段等非下拉选择才用 `EChoicePicker`。

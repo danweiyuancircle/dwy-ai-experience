@@ -3,12 +3,13 @@
 ID: designkit.mac.sheet
 Module: EMacKit
 Platform: macOS 26.0+
-Playground Package: 3.1.0
+Playground Package: 4.1.0
 
 ## Purpose
 Present a short task or custom settings in the current window’s native sheet.
 
 ## Capabilities
+- Header — Actions and close buttons share a 32 pt height at standard density. Place EButton directly in the toolbar slot.
 - In AppleAppKit 0.35.0 or later, pass a running or failed task to replace the body and actions. Clear it to show the result.
 - Native presentation — eSheet accepts a Boolean or item binding and fits the presentation to its content.
 - Shared layout — ESheet keeps the title and footer outside the scrollable body.

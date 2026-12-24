@@ -3,7 +3,7 @@
 ID: designkit.mac.button
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 3.1.0
+Package: 4.1.0
 
 ## Purpose
 Trigger an explicit action with native primary, secondary, plain, destructive, busy and disabled semantics.

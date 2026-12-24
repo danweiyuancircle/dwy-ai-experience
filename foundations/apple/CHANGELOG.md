@@ -27,6 +27,23 @@ Apple App Kit（统一公开仓库中的 Apple 产品）版本记录。
 
 ---
 
+## 4.1.0 - 2026-12-24
+
+macOS 统一弹窗、标签、分段控件和选择列表。两端 Playground 的组件目录版本同步至 4.1.0。
+
+### 兼容性
+
+- 保留 4.0.0 的接口。ETabBar 新增宿主管理增删请求的初始化器，原有绑定数组模式不变。
+- 弹窗标题栏操作和标签默认高 32 pt。固定高度弹窗需复核正文空间。分段控件按主题使用原生尺寸档，可用 actionControlSize 覆盖。
+- 新增 EItemGroup 和单操作 EItemRow。EImage 支持解码图片、原生菜单着色和 Apple 登录品牌标志。
+- iOS 控件行为、最低系统、依赖、权限与数据存储不变。3.x 升级仍需先完成 4.0.0 迁移。
+
+Skill 同步检查：已更新 `tools/dwy-cli/templates/ai-tools/skills/Apple/dwy-apple-appkit/SKILL.md`。
+Skill 同步检查：已更新 `tools/dwy-cli/templates/ai-tools/skills/Apple/dwy-apple-appkit/references/ui.md`。
+Skill 同步检查：已更新 `tools/dwy-cli/templates/ai-tools/skills/Apple/dwy-macos/SKILL.md`。
+Skill 同步检查：dwy-ios 无需更新，iOS 仅同步 Playground 目录版本，未变更控件接口或行为。
+Skill 同步检查：dwy-swift 无需更新，语言、并发和包依赖规则均未变化。
+
 ## 4.0.0 - 2026-12-24
 
 统一 macOS、iOS 下拉与设置项。升级前对照 [迁移说明](Docs/MIGRATION.md) 同步调整调用、测试与示例。

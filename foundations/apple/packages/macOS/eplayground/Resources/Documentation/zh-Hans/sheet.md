@@ -3,12 +3,13 @@
 ID: designkit.mac.sheet
 Module: EMacKit
 Platform: macOS 26.0+
-Playground Package: 3.1.0
+Playground Package: 4.1.0
 
 ## 用途
 在当前窗口用原生 Sheet 承载短任务或自定义设置。
 
 ## 能力
+- 标题栏 — 标准密度下操作和关闭按钮共用 32 pt 高度，工具栏插槽内直接放 EButton。
 - 从 0.35.0 起，耗时操作给 `ESheet` 传 `task: ESheetTask?`。`.running` 可传进度和取消回调，`.failed` 提供关闭与可选重试。传 `nil` 恢复正文和操作区。宿主负责取消任务、立即关闭或恢复上次结果，并忽略旧任务回调。
 - 原生呈现 — eSheet 接收布尔值或条目绑定，随内容决定弹窗尺寸。
 - 统一布局 — ESheet 将标题和底部操作留在滚动正文之外。

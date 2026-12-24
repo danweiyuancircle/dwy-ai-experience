@@ -3,12 +3,13 @@
 ID: designkit.mac.picker
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 3.1.0
+Package: 4.1.0
 
 ## Purpose
 Present a small set of mutually exclusive choices directly on screen.
 
 ## Capabilities
+- Theme — Segments inherit the theme size and tint. An explicit actionControlSize takes precedence. macOS draws the actual height and corners.
 - Segments — Use .segmented to display short labels side by side.
 - Radio buttons — The .radioGroup example shares the same binding. Use .inline for an inline list.
 

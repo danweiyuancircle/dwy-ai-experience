@@ -474,6 +474,7 @@ struct EPlaygroundFixture: View {
         case .pageHeader: PageHeaderExample()
         case .settingsPage: SettingsPageExample()
         case .settingsPanel: BusinessSettingsPanelExample()
+        case .itemGroup: ItemGroupExample()
         case .itemRow: ItemRowExample()
         case .sidebarItem: SidebarItemExample()
         case .applicationIcon: ApplicationIconExample()

@@ -47,19 +47,122 @@ public struct ESettingsPage<Content: View>: View {
     }
 }
 
-/// 多操作设置行外壳；不合并内部焦点，排序与业务动作仍由宿主处理。
-public struct EItemRow<Content: View>: View {
+/// 选择列表的图标和行高规格。摘要行给两行文字和图标底板留出空间。
+public enum EItemLayout: Sendable {
+    case compact, summary
+
+    fileprivate func height(_ theme: EControlTheme) -> CGFloat {
+        self == .summary ? theme.actionHeight + 2 * theme.spacing.group + theme.borderWidth : theme.actionHeight
+    }
+
+    fileprivate func iconWidth(_ theme: EControlTheme) -> CGFloat {
+        self == .summary ? theme.actionHeight : theme.iconGlyph
+    }
+}
+
+private extension EnvironmentValues {
+    @Entry var itemLayout: EItemLayout = .compact
+}
+
+/// 带图标的单操作列表。每个可见子项是一条 EItemRow，组内共用主题背景、分隔线和滚动上限。
+public struct EItemGroup<Content: View>: View {
     @Environment(\.eControlTheme) private var theme
-    @State private var hovered = false
-    private let isSelected: Bool
+    private let layout: EItemLayout
+    private let maxVisibleRows: Int?
     private let content: Content
 
-    public init(isSelected: Bool = false, @ViewBuilder content: () -> Content) {
-        self.isSelected = isSelected
+    /// 不指定 maxVisibleRows 时随内容展开；指定正数时由分组管理纵向滚动。
+    public init(_ layout: EItemLayout, maxVisibleRows: Int? = nil, @ViewBuilder content: () -> Content) {
+        self.layout = layout
+        self.maxVisibleRows = maxVisibleRows
         self.content = content()
     }
 
     public var body: some View {
+        let shape = RoundedRectangle(cornerRadius: theme.cardRadius, style: .continuous)
+        Group(subviews: content) { rows in
+            if let first = rows.first {
+                let list = VStack(spacing: 0) {
+                    ForEach(rows) { row in
+                        if row.id != first.id {
+                            theme.colors.border.frame(height: theme.borderWidth)
+                                .padding(.leading, theme.spacing.cardInset + layout.iconWidth(theme) + theme.spacing.group)
+                                .padding(.trailing, theme.spacing.cardInset)
+                                .accessibilityHidden(true)
+                        }
+                        row
+                    }
+                }
+                Group {
+                    if let limit = maxVisibleRows, limit > 0, rows.count > limit {
+                        ScrollView { list }
+                            .frame(height: CGFloat(limit) * layout.height(theme) + CGFloat(limit - 1) * theme.borderWidth)
+                    } else {
+                        list
+                    }
+                }
+                .background(theme.colors.surface)
+                .clipShape(shape)
+                .overlay { shape.strokeBorder(theme.colors.border, lineWidth: theme.borderWidth).allowsHitTesting(false) }
+            }
+        }
+        .environment(\.itemLayout, layout)
+    }
+}
+
+/// 普通多操作行保留内部焦点；选择列表中的单操作行由整行按钮处理点击。
+public struct EItemRow<Content: View>: View {
+    @Environment(\.eControlTheme) private var theme
+    @Environment(\.itemLayout) private var layout
+    @State private var hovered = false
+    private let isSelected: Bool
+    private let content: Content
+    private let command: (image: String, tint: Color?, action: () -> Void)?
+
+    /// 自定义复合行，可包含多个独立操作。
+    public init(isSelected: Bool = false, @ViewBuilder content: () -> Content) {
+        self.isSelected = isSelected
+        self.content = content()
+        command = nil
+    }
+
+    /// EItemGroup 的单操作行。图标使用 Lucide 名称，内容仅放入非交互标签。
+    public init(systemImage: String, tint: Color? = nil, action: @escaping () -> Void,
+                @ViewBuilder content: () -> Content) {
+        isSelected = false
+        self.content = content()
+        command = (systemImage, tint, action)
+    }
+
+    public var body: some View {
+        if let command {
+            let tint = command.tint ?? theme.accent
+            let side = layout.iconWidth(theme)
+            let glyph = layout == .summary ? theme.iconGlyph + theme.spacing.inline : theme.iconGlyph
+            Button(action: command.action) {
+                HStack(spacing: theme.spacing.group) {
+                    Image(lucide: command.image).resizable().scaledToFit()
+                        .foregroundStyle(tint)
+                        .frame(width: glyph, height: glyph)
+                        .frame(width: side, height: side)
+                        .background(layout == .summary ? tint.opacity(0.1) : .clear,
+                                    in: RoundedRectangle(cornerRadius: theme.fieldRadius))
+                        .accessibilityHidden(true)
+                    content
+                }
+                .padding(.horizontal, theme.spacing.cardInset)
+                .frame(maxWidth: .infinity, minHeight: layout.height(theme), alignment: .leading)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .background(hovered ? theme.colors.hover : .clear)
+            .onHover { hovered = $0 }
+        } else {
+            composite
+        }
+    }
+
+    private var composite: some View {
         HStack(spacing: theme.spacing.group) { content }
             .padding(.horizontal, theme.spacing.group)
             .padding(.vertical, theme.spacing.inline)

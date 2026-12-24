@@ -8,6 +8,8 @@ PACKAGES = Path(__file__).resolve().parents[1] / "packages"
 CATALOG = PACKAGES / "Icons/Lucide.xcassets"
 AUTH_VIEW = Path("iOS/ekit/UI/Auth/EAuthFlowView.swift")
 APPLE_SIGN_IN = 'Label(copy("appleSignIn"), systemImage: "apple.logo")'
+MAC_IMAGE = Path("macOS/ekit/UI/Design/EButtons.swift")
+APPLE_SIGN_IN_LOGO = 'public static var appleSignInLogo: Image { Image(systemName: "apple.logo") }'
 UPSTREAM = {("iOS", "PermissionsKit"), ("macOS", "PermissionFlow")}
 NATIVE = {
     "Image", "UIImage", "NSImage", "Label", "Button", "Menu", "Toggle",
@@ -25,6 +27,8 @@ TOKEN = re.compile(
 def violations(path, source, names):
     if path == AUTH_VIEW:
         source = source.replace(APPLE_SIGN_IN, "")
+    if path == MAC_IMAGE:
+        source = source.replace(APPLE_SIGN_IN_LOGO, "")
     # 跟踪嵌套调用，区分原生 Label 和仍接受 systemImage 参数的 E 组件。
     calls = []
     for token in TOKEN.finditer(source):
@@ -74,5 +78,8 @@ class LucideIconTests(unittest.TestCase):
         ):
             self.assertTrue(errors(source), source)
         self.assertFalse(errors(APPLE_SIGN_IN, AUTH_VIEW))
+        self.assertFalse(errors(APPLE_SIGN_IN_LOGO, MAC_IMAGE))
+        self.assertTrue(errors(APPLE_SIGN_IN_LOGO))
+        self.assertTrue(errors('Image(systemName: "apple.logo")', MAC_IMAGE))
         self.assertFalse(errors('EButton("Add", systemImage: "plus") {} // Image(systemName: name)'))
         self.assertFalse(errors('Label("Add", lucide: "plus")'))

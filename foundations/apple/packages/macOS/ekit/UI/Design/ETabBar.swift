@@ -10,6 +10,10 @@ public struct ETabBar<Item: Identifiable, Icon: View>: View {
     private let onAdd: (() -> Item?)?
     private let title: (Item) -> Text
     private let icon: (Item) -> Icon
+    private var requestClose: ((Item) -> Void)?
+    private var addTitle = Text("tabs.add", tableName: "Tabs", bundle: .module)
+    private var status: ((Item) -> Text)?
+    private var showsList = true
     @FocusState private var focused: Item.ID?
 
     /// 首项不可关闭时固定在滚动区外。省略 onAdd 隐藏加号，返回 nil 取消，已有 ID 只切换。
@@ -33,6 +37,23 @@ public struct ETabBar<Item: Identifiable, Icon: View>: View {
         self.init(items: items, selection: selection, canClose: canClose, onAdd: onAdd, title: title) { _ in EmptyView() }
     }
 
+    /// 宿主管理会话时只通知增删请求，不预先改变选择。首个不可关闭项固定在左侧。
+    /// status 为读屏和悬停提供带状态的完整标题。空间受限的窗口工具栏可隐藏标签列表菜单。
+    public init(items: [Item], selection: Binding<Item.ID>, canClose: @escaping (Item) -> Bool,
+                addTitle: Text, onAdd: (() -> Void)?, onClose: @escaping (Item) -> Void,
+                showsList: Bool = true, title: @escaping (Item) -> Text, status: @escaping (Item) -> Text,
+                @ViewBuilder icon: @escaping (Item) -> Icon) {
+        let selected = Binding<Item.ID?>(get: { selection.wrappedValue }, set: { value in
+            if let value { selection.wrappedValue = value }
+        })
+        self.init(items: .constant(items), selection: selected, canClose: canClose,
+                  onAdd: onAdd.map { request in { request(); return nil } }, title: title, icon: icon)
+        self.requestClose = onClose
+        self.addTitle = addTitle
+        self.status = status
+        self.showsList = showsList
+    }
+
     func add() {
         guard let item = onAdd?() else { return }
         if !items.contains(where: { $0.id == item.id }) { items.append(item) }
@@ -41,6 +62,10 @@ public struct ETabBar<Item: Identifiable, Icon: View>: View {
 
     func close(_ id: Item.ID) {
         guard let index = items.firstIndex(where: { $0.id == id }), canClose(items[index]) else { return }
+        if let requestClose {
+            requestClose(items[index])
+            return
+        }
         items.remove(at: index)
         if selection == id { selection = index < items.count ? items[index].id : items.last?.id }
     }
@@ -70,13 +95,17 @@ public struct ETabBar<Item: Identifiable, Icon: View>: View {
             }
             if onAdd != nil {
                 Button(action: add) {
-                    Image(lucide: "plus").frame(width: 30, height: theme.tabHeight).contentShape(Rectangle())
+                    Image(lucide: "plus").resizable().scaledToFit()
+                        .frame(width: theme.tabAddGlyph, height: theme.tabAddGlyph)
+                        .frame(width: theme.tabHeight, height: theme.tabHeight)
+                        .background(theme.colors.hover.opacity(0.6), in: RoundedRectangle(cornerRadius: theme.fieldRadius))
+                        .contentShape(Rectangle())
                 }
-                .accessibilityLabel(Text("tabs.add", tableName: "Tabs", bundle: .module))
-                .help(Text("tabs.add", tableName: "Tabs", bundle: .module))
+                .accessibilityLabel(addTitle)
+                .help(addTitle)
             }
             Spacer(minLength: 0)
-            if !items.isEmpty {
+            if showsList && !items.isEmpty {
                 Menu {
                     ForEach(items) { item in
                         Button { selection = item.id } label: {
@@ -130,7 +159,8 @@ public struct ETabBar<Item: Identifiable, Icon: View>: View {
                 return .handled
             }
             .accessibilityAddTraits(selected ? .isSelected : [])
-            .help(title(item))
+            .accessibilityLabel(status?(item) ?? title(item))
+            .help(status?(item) ?? title(item))
             if closable {
                 Button { close(item.id) } label: {
                     Image(lucide: "x").font(.caption.weight(.medium))

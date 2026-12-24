@@ -6,30 +6,50 @@ import SwiftUI
 public struct EImage: View {
     @Environment(\.eControlTheme) private var theme
     @Environment(\.eControlPlacement) private var placement
-    private let image: Image
+    /// 解码图片、原生菜单或第三方参数需要 Image 时使用。一般功能图标直接展示 EImage 以继承主题。
+    public let native: Image
     private let isSymbol: Bool
 
     /// 使用 Lucide SVG 名称，图标尺寸由主题提供。
     public init(systemName: String) {
-        image = Image(lucide: systemName)
+        native = Image(lucide: systemName)
         isSymbol = true
     }
 
     /// 普通资源图片保留原生尺寸与渲染模式。
     public init(_ name: String, bundle: Bundle? = nil) {
-        image = Image(name, bundle: bundle)
+        native = Image(name, bundle: bundle)
         isSymbol = false
     }
 
     public var body: some View {
         if isSymbol {
             let side = placement == .toolbar ? theme.toolbarGlyph : theme.iconGlyph
-            image.resizable().scaledToFit()
+            native.resizable().scaledToFit()
                 .fontWeight(theme.iconWeight)
                 .frame(width: side, height: side)
         } else {
-            image
+            native
         }
+    }
+
+    /// 解码后的应用图标、二维码和预览图保留原生比例。
+    public init(nsImage: NSImage) {
+        native = Image(nsImage: nsImage)
+        isSymbol = false
+    }
+
+    /// 仅用于 Apple 登录品牌标志。普通功能图标必须使用 Lucide。
+    public static var appleSignInLogo: Image { Image(systemName: "apple.logo") }
+
+    /// 原生菜单忽略图标视图的 frame 和前景色，使用指定边长的 Lucide 画布承载状态色。
+    public static func menuIcon(_ name: String, tint: Color?, size: CGFloat) -> Image {
+        Image(size: CGSize(width: size, height: size)) { context in
+            var image = context.resolve(Image(lucide: name))
+            if let tint { image.shading = .color(tint) }
+            context.draw(image, in: CGRect(x: 0, y: 0, width: size, height: size))
+        }
+        .renderingMode(tint == nil ? .template : .original)
     }
 }
 

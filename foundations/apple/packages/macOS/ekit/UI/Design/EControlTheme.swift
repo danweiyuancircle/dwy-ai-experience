@@ -251,8 +251,18 @@ public struct EControlTheme: Sendable {
         get { (searchOverride ?? size.action) + densityOffset }
         set { searchOverride = newValue - densityOffset }
     }
-    /// 紧凑标签比同密度的标准操作低 4 pt。
-    public var tabHeight: CGFloat { max(0, actionHeight - 4) }
+    /// 标签与弹窗标题栏共用紧凑高度，跟随全局操作高度和密度。
+    public var compactActionHeight: CGFloat { max(0, actionHeight - 4) }
+    public var tabHeight: CGFloat { compactActionHeight }
+    /// 标签新增图标比普通图标大一档，点击区域与标签等高。
+    public var tabAddGlyph: CGFloat { iconGlyph + 2 }
+
+    var sheetHeaderTheme: Self {
+        var header = self
+        header.actionHeight = compactActionHeight
+        header.iconSide = compactActionHeight
+        return header
+    }
     /// 标签和反馈图标沿用标准 9 pt 控件对应的 10 pt 圆角。
     public var badgeRadius: CGFloat { fieldRadius * 10 / 9 }
     /// 内容图标操作的最小布局空间；系统按钮底板由原生尺寸档决定。

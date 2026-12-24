@@ -3,7 +3,7 @@
 ID: designkit.mac.status-badge
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 3.1.0
+Package: 4.1.0
 
 ## 用途
 通过文字和图标展示普通、成功、警告与失败状态。

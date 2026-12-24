@@ -3,7 +3,7 @@
 ID: designkit.mac.form
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 3.1.0
+Package: 4.1.0
 
 ## Purpose
 Keep form content scrollable while its action area remains reachable.

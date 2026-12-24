@@ -3,7 +3,7 @@
 ID: designkit.mac.settings-row
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 3.1.0
+Package: 4.1.0
 
 ## Purpose
 Group standard and custom ESettingsRow items with automatic dividers, insets and corners.

@@ -33,7 +33,8 @@ public struct EBusinessSheetHeader<Toolbar: View>: View {
                 ESheetCloseButton(Text("Close", tableName: "Settings", bundle: .module), action: onClose)
             }
         }
-        .eControlPlacement(.toolbar)
+        .eControlPlacement(.content)
+        .eControlTheme(theme.sheetHeaderTheme)
         .padding(.horizontal, theme.spacing.pageInset)
         .padding(.vertical, theme.spacing.controlGroup)
     }

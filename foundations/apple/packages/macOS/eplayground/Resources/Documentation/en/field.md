@@ -3,7 +3,7 @@
 ID: designkit.mac.field
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 3.1.0
+Package: 4.1.0
 
 ## Purpose
 Combine a label, editor, hint and validation error.

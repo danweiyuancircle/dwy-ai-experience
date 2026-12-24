@@ -3,7 +3,7 @@
 ID: designkit.mac.settings-row
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 3.1.0
+Package: 4.1.0
 
 ## 用途
 将标准和自定义 ESettingsRow 放入同一分组，统一分隔线、内边距和圆角。

@@ -36,6 +36,7 @@ public enum EPlaygroundComponent: String, CaseIterable, Identifiable, Sendable {
     case pageHeader = "page-header"
     case settingsPage = "settings-page"
     case settingsPanel = "settings-panel"
+    case itemGroup = "item-group"
     case itemRow = "item-row"
     case sidebarItem = "sidebar-item"
     case applicationIcon = "application-icon"
@@ -80,6 +81,7 @@ public enum EPlaygroundComponent: String, CaseIterable, Identifiable, Sendable {
         case .pageHeader: "EPageHeader"
         case .settingsPage: "ESettingsPage"
         case .settingsPanel: "EBusinessSettingsPanel"
+        case .itemGroup: "EItemGroup"
         case .itemRow: "EItemRow"
         case .sidebarItem: "ESidebarItem"
         case .applicationIcon: "EApplicationIcon"
@@ -126,6 +128,7 @@ public enum EPlaygroundComponent: String, CaseIterable, Identifiable, Sendable {
         case .pageHeader: "PageHeaderExample"
         case .settingsPage: "SettingsPageExample"
         case .settingsPanel: "BusinessSettingsPanelExample"
+        case .itemGroup: "ItemGroupExample"
         case .itemRow: "ItemRowExample"
         case .sidebarItem: "SidebarItemExample"
         case .applicationIcon: "ApplicationIconExample"
@@ -140,7 +143,7 @@ public enum EPlaygroundComponent: String, CaseIterable, Identifiable, Sendable {
             .native
         case .sheetCloseButton, .copyAction, .statusMenuLayout, .statusMenuRow, .action, .actionGroup, .inputView,
              .field, .card, .settingsRow, .labelValue, .statusBadge, .stateView, .toast, .pageHeader,
-             .settingsPage, .settingsPanel, .itemRow, .sidebarItem, .applicationIcon, .reorderableList,
+             .settingsPage, .settingsPanel, .itemGroup, .itemRow, .sidebarItem, .applicationIcon, .reorderableList,
              .managementListStyle, .helpButton, .tabBar:
             .composition
         }
@@ -148,6 +151,7 @@ public enum EPlaygroundComponent: String, CaseIterable, Identifiable, Sendable {
 
     func matches(_ query: String) -> Bool {
         if self == .settingsPanel, "EBusinessStandardSettings logs feedback 日志 反馈 帮助与反馈".localizedStandardContains(query) { return true }
+        if self == .itemGroup, "EItemGroup 分组列表 摘要行".localizedStandardContains(query) { return true }
         if self == .settingsRow, "ESettingsRow 设置分组 设置行".localizedStandardContains(query) { return true }
         if self == .menu, "EDropdownOption 下拉 菜单 单选 多选".localizedStandardContains(query) { return true }
         if self == .picker, "分段 单选按钮".localizedStandardContains(query) { return true }
@@ -172,7 +176,7 @@ enum EPlaygroundCategory: String, CaseIterable, Identifiable {
 
 /// 包资源与展示/复制共用，缺失时抛错，不静默跳到其他组件。
 public enum EPlaygroundCatalog {
-    public static let version = "3.1.0"
+    public static let version = "4.1.0"
 
     public struct Documentation: Sendable {
         public let markdown: String

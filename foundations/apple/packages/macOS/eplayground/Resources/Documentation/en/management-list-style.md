@@ -3,7 +3,7 @@
 ID: designkit.mac.management-list-style
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 3.1.0
+Package: 4.1.0
 
 ## Purpose
 

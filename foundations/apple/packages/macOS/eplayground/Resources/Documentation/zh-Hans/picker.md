@@ -3,12 +3,13 @@
 ID: designkit.mac.picker
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 3.1.0
+Package: 4.1.0
 
 ## 用途
 在页面中直接展示少量互斥选项。
 
 ## 能力
+- 主题 — 分段选择跟随主题尺寸档和强调色，显式 actionControlSize 优先。实际高度与圆角由系统绘制。
 - 分段 — .segmented 将短选项并排放置。
 - 单选按钮 — .radioGroup 示例与分段共用同一绑定。内联列表用 .inline。
 

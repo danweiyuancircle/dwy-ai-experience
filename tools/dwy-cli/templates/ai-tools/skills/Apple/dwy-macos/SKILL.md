@@ -5,7 +5,9 @@ description: 开发、排查、评审或适配 macOS 应用时使用，涵盖设
 
 # macOS 开发
 
-先核对 AppleAppKit 锁定版本。采用4.0.0 统一接口的项目，下拉只用 `EDropdown`，设置页用 `ESettingsGroup` 与 `ESettingsRow` 的语义工厂。按 `dwy-apple-appkit` 选择参数，禁止自行拼装行、箭头和分隔线。3.x 项目沿用锁定版本的接口。
+先核对 AppleAppKit 锁定版本。采用 4.0.0 及以上统一接口的项目，下拉只用 `EDropdown`，设置页用 `ESettingsGroup` 与 `ESettingsRow` 的语义工厂。按 `dwy-apple-appkit` 选择参数，禁止自行拼装行、箭头和分隔线。3.x 项目沿用锁定版本的接口。
+
+4.1.0 起用 ETabBar 管理标签，ESheet 提供标题栏操作尺寸，EItemGroup 和 EItemRow 提供分组选择列表，详见 `dwy-apple-appkit`。
 
 涉及内购或订阅，先提醒用户在 App Store Connect 创建对应商品并核对 ID。所有环境只用后台商品，缺失时报告缺项并停用对应购买，禁止模拟商品、写死价格或调试解锁。
 

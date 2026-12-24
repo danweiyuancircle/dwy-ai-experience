@@ -3,7 +3,7 @@ import SwiftUI
 
 public extension View {
     /// 挂在占满窗口宽度的根视图。宽度低于 compactBelow（pt）时，前后操作按原顺序进入更多菜单。
-    /// primary 放始终可见的按钮及其弹层。两侧请用带标题的原生 Button，确保菜单和辅助功能可读。
+    /// primary 用 EButton 承载始终可见的操作及弹层。两侧用带标题的 EAction，确保折叠菜单和辅助功能可读。
     func eWindowToolbarActions<Primary: View, Leading: View, Trailing: View>(
         compactBelow: CGFloat,
         moreTitle: Text,
@@ -84,6 +84,7 @@ private struct EWindowToolbarActions<Primary: View, Leading: View, Trailing: Vie
                         }
                     }
                     .labelStyle(.iconOnly)
+                    .eControlPlacement(.toolbar)
                     .buttonStyle(EWindowToolbarButtonStyle())
                     .padding(.horizontal, 2)
                     .fixedSize()

@@ -319,10 +319,21 @@ public struct EChoicePicker<Selection: Hashable, Content: View>: View {
     public var body: some View {
         let picker = Picker(selection: $selection) { content } label: { title.foregroundStyle(theme.colors.text) }
         switch presentation {
-        case .segmented: picker.pickerStyle(.segmented)
+        case .segmented:
+            picker.pickerStyle(.segmented)
+                .controlSize(theme.actionControlSize ?? segmentedSize)
+                .tint(theme.accent)
         case .inline: picker.pickerStyle(.inline)
         case .radioGroup: picker.pickerStyle(.radioGroup)
         }
+    }
+
+    // macOS 按尺寸档绘制分段底板和命中区，单独增加外框高度不会改变控件本身。
+    private var segmentedSize: ControlSize {
+        let standard = EControlTheme.standard
+        if theme.actionHeight <= standard.applyingDensity(.compact).actionHeight { return .regular }
+        if theme.actionHeight >= standard.applyingDensity(.comfortable).actionHeight { return .extraLarge }
+        return .large
     }
 }
 
