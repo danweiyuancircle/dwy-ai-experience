@@ -65,35 +65,11 @@ extension EStatusTone {
     public func color(_ colors: ESemanticColors) -> Color {
         switch self {
         case .neutral: colors.secondaryText
+        case .primary: colors.accent
         case .success: colors.success
         case .warning: colors.warning
         case .error: colors.danger
         }
-    }
-}
-
-/// 非交互状态标签，图标和文字同时表达状态。
-public struct EStatusBadge: View {
-    @Environment(\.eControlTheme) private var theme
-    private let title: Text
-    private let tone: EStatusTone
-
-    public init(_ title: LocalizedStringResource, tone: EStatusTone = .neutral) {
-        self.init(Text(title), tone: tone)
-    }
-
-    public init(_ title: Text, tone: EStatusTone = .neutral) {
-        self.title = title
-        self.tone = tone
-    }
-
-    public var body: some View {
-        Label { title } icon: { Image(lucide: tone.symbolName).accessibilityHidden(true) }
-            .font(theme.typography.caption)
-            .foregroundStyle(tone.color(theme.colors))
-            .padding(theme.spacing.inline)
-            .background(theme.colors.surface, in: Capsule())
-            .accessibilityElement(children: .combine)
     }
 }
 
@@ -148,6 +124,27 @@ public struct EStateView<Actions: View>: View {
         .padding(theme.spacing.pageInset)
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .contain)
+    }
+
+    /// 独占页面时居中并限制阅读宽度，长说明可滚动。嵌入列表时直接使用原视图。
+    public func page(maxContentWidth: CGFloat = 480) -> some View {
+        StatePage(content: self, maxContentWidth: maxContentWidth)
+    }
+}
+
+private struct StatePage<Content: View>: View {
+    @Environment(\.eControlTheme) private var theme
+    let content: Content
+    let maxContentWidth: CGFloat
+
+    var body: some View {
+        GeometryReader { viewport in
+            ScrollView {
+                content.frame(maxWidth: maxContentWidth)
+                    .frame(maxWidth: .infinity, minHeight: viewport.size.height)
+            }
+        }
+        .background(theme.colors.background)
     }
 }
 #endif

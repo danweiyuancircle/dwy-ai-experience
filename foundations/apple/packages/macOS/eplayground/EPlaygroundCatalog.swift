@@ -4,6 +4,7 @@ import Foundation
 /// 稳定组件身份，不随标题、语言或目录位置变化。辅助值类型随所属组件说明。
 public enum EPlaygroundComponent: String, CaseIterable, Identifiable, Sendable {
     case button = "button"
+    case icon = "icon"
     case image = "image"
     case sheet = "sheet"
     case popover = "popover"
@@ -25,15 +26,20 @@ public enum EPlaygroundComponent: String, CaseIterable, Identifiable, Sendable {
     case comboBox = "combo-box"
     case field = "field"
     case card = "card"
+    case cardGrid = "card-grid"
+    case cardItem = "card-item"
     case settingsRow = "settings-row"
     case labelValue = "label-value"
     case text = "text"
-    case statusBadge = "status-badge"
+    case badge = "badge"
+    case tag = "tag"
     case stateView = "state-view"
     case toast = "toast"
     case progressView = "progress-view"
     case form = "form"
     case pageHeader = "page-header"
+    case managementPage = "management-page"
+    case editorPage = "editor-page"
     case settingsPage = "settings-page"
     case settingsPanel = "settings-panel"
     case itemGroup = "item-group"
@@ -50,35 +56,41 @@ public enum EPlaygroundComponent: String, CaseIterable, Identifiable, Sendable {
     public var symbol: String {
         switch self {
         case .button: "EButton"
+        case .icon: "EIcon"
         case .image: "EImage"
         case .sheet: "ESheet"
         case .popover: "EPopover"
         case .helpButton: "EHelpButton"
         case .sheetCloseButton: "ESheetCloseButton"
         case .copyAction: "ECopyButton"
-        case .shareLink: "EShareLink"
+        case .shareLink: "EShareButton"
         case .menu: "EDropdown"
         case .action: "EAction"
         case .statusMenuLayout: "EStatusMenuLayout"
         case .statusMenuRow: "EStatusMenuRow"
         case .actionGroup: "EActionGroup"
-        case .tabBar: "ETabBar"
-        case .picker: "EChoicePicker"
+        case .tabBar: "ETabs"
+        case .picker: "ESegmented"
         case .toggle: "EToggle"
-        case .inputView: "EInputView"
+        case .inputView: "EInput"
         case .searchField: "ESearchField"
         case .comboBox: "EComboBox"
         case .field: "EField"
         case .card: "ECard"
+        case .cardGrid: "ECardGrid"
+        case .cardItem: "ECardItem"
         case .settingsRow: "ESettingsGroup"
         case .labelValue: "ELabelValue"
         case .text: "EText"
-        case .statusBadge: "EStatusBadge"
+        case .badge: "EBadge"
+        case .tag: "ETag"
         case .stateView: "EStateView"
         case .toast: "EToast"
-        case .progressView: "EProgressView"
+        case .progressView: "EProgress"
         case .form: "EForm"
         case .pageHeader: "EPageHeader"
+        case .managementPage: "EManagementPage"
+        case .editorPage: "EEditorPage"
         case .settingsPage: "ESettingsPage"
         case .settingsPanel: "EBusinessSettingsPanel"
         case .itemGroup: "EItemGroup"
@@ -97,35 +109,41 @@ public enum EPlaygroundComponent: String, CaseIterable, Identifiable, Sendable {
     var fixtureName: String {
         switch self {
         case .button: "ButtonExample"
+        case .icon: "IconExample"
         case .image: "ImageExample"
         case .sheet: "SheetExample"
         case .popover: "PopoverExample"
         case .helpButton: "HelpButtonExample"
         case .sheetCloseButton: Self.sheet.fixtureName
         case .copyAction: "CopyButtonExample"
-        case .shareLink: "ShareLinkExample"
+        case .shareLink: "ShareButtonExample"
         case .menu: "DropdownExample"
         case .action: "ActionExample"
         case .statusMenuLayout: "StatusMenuLayoutExample"
         case .statusMenuRow: "StatusMenuRowExample"
         case .actionGroup: "ActionGroupExample"
-        case .tabBar: "TabBarExample"
-        case .picker: "ChoicePickerExample"
+        case .tabBar: "TabsExample"
+        case .picker: "SegmentedExample"
         case .toggle: "ToggleExample"
-        case .inputView: "InputViewExample"
+        case .inputView: "InputExample"
         case .searchField: "SearchFieldExample"
         case .comboBox: "ComboBoxExample"
         case .field: "FieldExample"
         case .card: "CardExample"
+        case .cardGrid: "CardGridExample"
+        case .cardItem: "CardItemExample"
         case .settingsRow: "SettingsGroupExample"
         case .labelValue: "LabelValueExample"
         case .text: "TextExample"
-        case .statusBadge: "StatusBadgeExample"
+        case .badge: "BadgeExample"
+        case .tag: "TagExample"
         case .stateView: "StateViewExample"
         case .toast: "ToastExample"
-        case .progressView: "ProgressViewExample"
+        case .progressView: "ProgressExample"
         case .form: "FormExample"
         case .pageHeader: "PageHeaderExample"
+        case .managementPage: "ManagementPageExample"
+        case .editorPage: "EditorPageExample"
         case .settingsPage: "SettingsPageExample"
         case .settingsPanel: "BusinessSettingsPanelExample"
         case .itemGroup: "ItemGroupExample"
@@ -139,10 +157,11 @@ public enum EPlaygroundComponent: String, CaseIterable, Identifiable, Sendable {
 
     var category: EPlaygroundCategory {
         switch self {
-        case .button, .image, .sheet, .popover, .shareLink, .menu, .picker, .toggle, .searchField, .comboBox, .text, .progressView, .form:
+        case .button, .icon, .image, .sheet, .popover, .shareLink, .menu, .picker, .toggle, .searchField, .comboBox, .text, .progressView, .form:
             .native
         case .sheetCloseButton, .copyAction, .statusMenuLayout, .statusMenuRow, .action, .actionGroup, .inputView,
-             .field, .card, .settingsRow, .labelValue, .statusBadge, .stateView, .toast, .pageHeader,
+             .field, .card, .cardGrid, .cardItem, .settingsRow, .labelValue, .badge, .tag, .stateView, .toast, .pageHeader,
+             .managementPage, .editorPage,
              .settingsPage, .settingsPanel, .itemGroup, .itemRow, .sidebarItem, .applicationIcon, .reorderableList,
              .managementListStyle, .helpButton, .tabBar:
             .composition
@@ -150,12 +169,21 @@ public enum EPlaygroundComponent: String, CaseIterable, Identifiable, Sendable {
     }
 
     func matches(_ query: String) -> Bool {
+        if self == .managementPage, "管理页面 设备管理 搜索 筛选 网格 列表".localizedStandardContains(query) { return true }
+        if self == .editorPage, "编辑页面 编辑表单 保存 取消".localizedStandardContains(query) { return true }
+        if self == .settingsPage, "设置页面 偏好设置".localizedStandardContains(query) { return true }
+        if self == .stateView, "状态页面 空白 失败 重试".localizedStandardContains(query) { return true }
+        if self == .cardGrid, "ECardGridLayout summary tile 卡片网格 设备网格 应用网格 自适应".localizedStandardContains(query) { return true }
+        if self == .cardItem, "hover actions 卡片项 摘要卡 设备卡片 图标卡 悬停操作".localizedStandardContains(query) { return true }
+        if self == .badge, "数字角标 圆点 未读".localizedStandardContains(query) { return true }
+        if self == .tag, "分类标签 状态标签".localizedStandardContains(query) { return true }
         if self == .settingsPanel, "EBusinessStandardSettings logs feedback 日志 反馈 帮助与反馈".localizedStandardContains(query) { return true }
         if self == .itemGroup, "EItemGroup 分组列表 摘要行".localizedStandardContains(query) { return true }
         if self == .settingsRow, "ESettingsRow 设置分组 设置行".localizedStandardContains(query) { return true }
         if self == .menu, "EDropdownOption 下拉 菜单 单选 多选".localizedStandardContains(query) { return true }
-        if self == .picker, "分段 单选按钮".localizedStandardContains(query) { return true }
-        if self == .image, "icon symbol 图标 图片 符号".localizedStandardContains(query) { return true }
+        if self == .picker, "分段 单选 切换".localizedStandardContains(query) { return true }
+        if self == .image, "图片 资源".localizedStandardContains(query) { return true }
+        if self == .icon, "icon symbol 图标 符号".localizedStandardContains(query) { return true }
         if self == .shareLink, "分享".localizedStandardContains(query) { return true }
         if self == .searchField, "搜索 筛选 查找".localizedStandardContains(query) { return true }
         if self == .inputView, "secure password clear textfield 密码 清空 输入 明文".localizedStandardContains(query) { return true }
@@ -176,7 +204,7 @@ enum EPlaygroundCategory: String, CaseIterable, Identifiable {
 
 /// 包资源与展示/复制共用，缺失时抛错，不静默跳到其他组件。
 public enum EPlaygroundCatalog {
-    public static let version = "4.1.0"
+    public static let version = "5.0.0"
 
     public struct Documentation: Sendable {
         public let markdown: String

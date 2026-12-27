@@ -2,6 +2,9 @@
 import SwiftUI
 
 /// A native popover attached to its trigger. Use it for short contextual choices or custom content.
+/// Read-only content relies on outside dismissal. Do not add a Close button.
+/// Dismiss after a single choice. Keep multiple choices and sliders open while editing.
+/// Use .eAlert for confirmation and ESheet for complex forms.
 public struct EPopover<Trigger: View, Content: View>: View {
     @State private var isShowing = false
     private let isPresented: Binding<Bool>?
@@ -36,7 +39,7 @@ public struct EPopover<Trigger: View, Content: View>: View {
     }
 }
 
-public extension EPopover where Trigger == EButton<EImage> {
+public extension EPopover where Trigger == EButton<EIcon> {
     /// Uses a themed icon button. `title` supplies its accessible name and tooltip.
     init(
         _ title: LocalizedStringResource,

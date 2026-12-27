@@ -55,7 +55,7 @@ public struct EShareButton<Item: Transferable>: View {
 
     public var body: some View {
         ShareLink(item: item, preview: preview) {
-            Label { Text(title) } icon: { EIcon(systemName: "share") }
+            Label { Text(title) } icon: { EIcon("share") }
                 .modifier(EActionLabelLayout())
         }
         .modifier(EActionStyle(emphasis: emphasis, role: nil))

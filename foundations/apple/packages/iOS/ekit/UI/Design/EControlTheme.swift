@@ -189,7 +189,7 @@ public struct EControlTheme: Sendable {
         // 保持标准主题下的图标与浮层比例，圆角归零时所有自绘表面同步变直。
         var badge: CGFloat { field * 5 / 6 }
         var overlay: CGFloat { card * 1.5 }
-        var compactOverlay: CGFloat { card * 1.75 }
+        var compactOverlay: CGFloat { field }
     }
 }
 

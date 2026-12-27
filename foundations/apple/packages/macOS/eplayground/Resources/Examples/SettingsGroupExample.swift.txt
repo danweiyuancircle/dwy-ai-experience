@@ -23,7 +23,7 @@ struct SettingsGroupExample: View {
                                 detail: Text("This long explanation wraps and the control moves below the title when space is limited", bundle: bundle), isOn: $enabled)
                 .accessibilityIdentifier("playground.designkit.mac.settings-row.control")
             ESettingsRow.custom(Text("Segment", bundle: bundle), systemImage: "sliders-horizontal") {
-                EChoicePicker(Text("Segment", bundle: bundle), selection: $segment, presentation: .segmented) {
+                ESegmented(Text("Segment", bundle: bundle), selection: $segment) {
                     Text("First", bundle: bundle).tag(0)
                     Text("Second", bundle: bundle).tag(1)
                 }

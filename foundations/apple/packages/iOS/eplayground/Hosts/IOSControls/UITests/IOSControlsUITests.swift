@@ -44,9 +44,11 @@ final class IOSControlsUITests: XCTestCase {
     }
 
     func testSegmentSelectionWritesBinding() {
-        let control = app.segmentedControls["showcase.segment"]
+        let control = app.descendants(matching: .any).matching(identifier: "showcase.segment").firstMatch
         reveal(control)
         let second = control.buttons.element(boundBy: 1)
+        XCTAssertGreaterThanOrEqual(second.frame.height, 44)
+        XCTAssertEqual(second.frame.width, control.buttons.element(boundBy: 0).frame.width, accuracy: 1)
         second.tap()
         XCTAssertTrue(second.isSelected)
         XCTAssertEqual(app.staticTexts["showcase.segmentValue"].value as? String, "1")

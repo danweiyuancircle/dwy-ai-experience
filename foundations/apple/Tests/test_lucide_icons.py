@@ -20,6 +20,7 @@ TOKEN = re.compile(
     r'//[^\n]*|/\*.*?\*/|""".*?"""|"(?:\\.|[^"\\])*"'
     r'|(?P<arg>\b(?:systemName|systemSymbolName|systemImage|fallbackSymbol|lucide))'
     r'\s*:\s*(?:"(?P<literal>[^"\\]*)")?'
+    r'|(?P<icon>\bEIcon\s*\(\s*"(?P<icon_name>[^"\\]*)"\s*\))'
     r'|(?P<open>(?:(?P<call>\w+)(?:\.init)?\s*)?\()|\)', re.S
 )
 
@@ -32,7 +33,12 @@ def violations(path, source, names):
     # 跟踪嵌套调用，区分原生 Label 和仍接受 systemImage 参数的 E 组件。
     calls = []
     for token in TOKEN.finditer(source):
-        if token.group("arg"):
+        if token["icon"]:
+            name = token["icon_name"]
+            if name not in names:
+                line = source.count("\n", 0, token.start()) + 1
+                yield f"{path}:{line} Lucide 资源未收录 {name!r}"
+        elif token.group("arg"):
             arg, name = token.group("arg", "literal")
             if arg != "lucide" and calls and calls[-1] in NATIVE:
                 reason = f"{calls[-1]} 使用了系统符号入口 {arg}"
@@ -74,7 +80,7 @@ class LucideIconTests(unittest.TestCase):
             'Image(systemName: name)', 'NSImage(systemSymbolName: icon, accessibilityDescription: nil)',
             'UIImage.init(systemName: "plus")', 'Label(copy("title"),\n systemImage: name)',
             'Button("Add", systemImage: "plus") {}', 'EIcon(systemName: "xmark.circle")',
-            'Image(lucide: "missing")', APPLE_SIGN_IN,
+            'Image(lucide: "missing")', 'EIcon("missing")', APPLE_SIGN_IN,
         ):
             self.assertTrue(errors(source), source)
         self.assertFalse(errors(APPLE_SIGN_IN, AUTH_VIEW))

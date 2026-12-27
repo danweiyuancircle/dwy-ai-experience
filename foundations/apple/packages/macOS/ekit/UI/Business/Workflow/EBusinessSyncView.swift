@@ -39,7 +39,7 @@ public struct EBusinessSyncView: View {
                     EStateView(.loading, title: workflowText("sync.loading"))
                 }
             }
-            if failed { EStatusBadge(workflowText("sync.operationFailed"), tone: .error) }
+            if failed { ETag(workflowText("sync.operationFailed"), tone: .error, icon: EStatusTone.error.symbolName) }
         }
         .task {
             streamedState = nil
@@ -57,7 +57,7 @@ public struct EBusinessSyncView: View {
     private func content(_ state: SyncState) -> some View {
         let presentation = Self.presentation(for: state.phase)
         return VStack(alignment: .leading, spacing: theme.spacing.controlGroup) {
-            EStatusBadge(workflowText(presentation.title), tone: presentation.tone)
+            ETag(workflowText(presentation.title), tone: presentation.tone, icon: presentation.tone.symbolName)
             ELabelValue(workflowText("sync.pending"), value: Text(state.pendingCount, format: .number))
             ELabelValue(workflowText("sync.conflicts"), value: Text(state.conflictCount, format: .number))
             if let lastSync = state.lastSuccessfulSync {

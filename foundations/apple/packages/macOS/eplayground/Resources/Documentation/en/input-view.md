@@ -1,16 +1,16 @@
-# EInputView
+# EInput
 
 ID: designkit.mac.input-view
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 4.1.0
+Package: 5.0.0
 
 ## Purpose
 Edit plain text or a masked password. Clear the value without submitting.
 
 ## Capabilities
 - Input mode — Plain text by default. Use type: .password for a masked SecureField.
-- Clear button — Shown for nonempty values. Set showsClearButton: false to hide it.
+- Clear button — Appears only when the field is focused and contains text. Clearing keeps focus in the field. Set showsClearButton: false to hide it.
 - Title as placeholder — the title is both placeholder and accessibility name.
 - Rich title — accepts LocalizedStringResource or Text.
 

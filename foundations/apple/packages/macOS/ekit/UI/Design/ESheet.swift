@@ -77,10 +77,10 @@ public struct ESheet<Content: View, Toolbar: View, Footer: View>: View {
         switch task {
         case let .running(title, progress, cancel):
             if let progress {
-                EProgressView(title, progress: progress, onCancel: cancel)
+                EProgress(title, progress: progress, onCancel: cancel)
             } else {
                 VStack(spacing: theme.spacing.group) {
-                    EProgressView().accessibilityHidden(true)
+                    EProgress().accessibilityHidden(true)
                     title.foregroundStyle(theme.colors.text)
                     if let cancel {
                         EButton(emphasis: .secondary, role: .cancel, action: cancel) {

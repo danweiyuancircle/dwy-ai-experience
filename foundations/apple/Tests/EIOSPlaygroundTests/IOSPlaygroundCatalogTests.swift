@@ -42,6 +42,8 @@ final class IOSPlaygroundCatalogTests: XCTestCase {
         }
         XCTAssertFalse(symbols.isEmpty)
         XCTAssertEqual(Set(IOSPlaygroundComponent.allCases.map(\.symbol)), symbols.union(["eAlert"]))
+        XCTAssertTrue(IOSPlaygroundComponent.badge.matches("角标"))
+        XCTAssertTrue(IOSPlaygroundComponent.tag.matches("标签"))
     }
 
     func testEveryComponentBelongsToExactlyOneNonEmptyCategory() {
@@ -81,7 +83,7 @@ final class IOSPlaygroundCatalogTests: XCTestCase {
 
     func testDropdownAndSettingsCatalogEntries() {
         XCTAssertEqual(IOSPlaygroundComponent.menu.symbol, "EDropdown")
-        XCTAssertEqual(IOSPlaygroundComponent.picker.symbol, "EChoicePicker")
+        XCTAssertEqual(IOSPlaygroundComponent.picker.symbol, "ESegmented")
         XCTAssertEqual(IOSPlaygroundComponent.settingsRow.symbol, "ESettingsGroup")
         XCTAssertTrue(IOSPlaygroundComponent.settingsRow.matches("ESettingsRow"))
         XCTAssertTrue(IOSPlaygroundComponent.menu.matches("多选"))

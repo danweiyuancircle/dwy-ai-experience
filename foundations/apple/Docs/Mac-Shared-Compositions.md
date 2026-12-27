@@ -2,7 +2,7 @@
 
 页面使用 `EMacKit` 的通用 UI 入口。基础库内部可使用系统原生控件，系统版本适配、通用字号、间距、圆角与交互外观集中在基础库完成。
 
-在设置页用 `ESettingsGroup` 包住同组设置行，整组统一绘制主题背景、圆角和缩进分隔线。原生分组表单用 `EForm(style: .grouped)` 配合 `Section`。普通表单为系统焦点环保留滚动边距。macOS 将 `ETextField` 改名为 `EInputView`。原 `type: .search` 改用 `ESearchField`，导航搜索使用 `.searchable`，筛选逻辑由宿主管理。明文与密码有内容时显示清空按钮，传 `showsClearButton: false` 隐藏。
+在设置页用 `ESettingsGroup` 包住同组设置行，整组统一绘制主题背景、圆角和缩进分隔线。原生分组表单用 `EForm(style: .grouped)` 配合 `Section`。普通表单为系统焦点环保留滚动边距。两端输入框统一用 `EInput`。原 `type: .search` 改用 `ESearchField`，导航搜索使用 `.searchable`，筛选逻辑由宿主管理。单行、多行和密码输入框仅在聚焦且有内容时显示清空按钮，清空后保留焦点，传 `showsClearButton: false` 隐藏。
 
 状态图标和文字统一调用 `tone.color(theme.colors)`。浅色和深色默认值分别为普通灰 `#6B6B74 / #8E8E96`、成功绿 `#047857 / #4ADE80`、警告琥珀色 `#946000 / #FBBF24`、危险红 `#B91C1C / #FB7185`。增强对比度另由主题解析。自定义图标不改变状态。显式传 `.neutral` 的文字改用普通状态灰，想保留正文颜色时省略 tone。
 
@@ -15,7 +15,7 @@
 | `EManagementListStyle` | 管理列表的紧凑控件密度与原生列表样式 |
 | `EReorderableList` | 拖拽和辅助功能等效排序；宿主提供稳定 ID 和持久化回调 |
 | `EApplicationIcon` | 从本机 Launch Services 或显式路径读取原色 Logo，缺失时使用指定 Lucide 图标 |
-| `EProgressView` | 行内等待、任务进度、说明和动作区布局；取消不会伪装为任务已经结束 |
+| `EProgress` | 行内等待、任务进度、说明和动作区布局；取消不会伪装为任务已经结束 |
 | `EStateView` | 加载/空态/失败组合；`systemImage` 只指定展示图标，状态与动作由业务提供 |
 | `EText`、`.eText(_:tone:)` | 文本语义角色（`body`、`secondary`、`caption`、`title`、`sectionTitle`、`pageTitle`、`monospaced`）。字体读 `ETypography`，颜色读 `ESemanticColors`，`tone` 复用 `EStatusTone` 表达成功/警告/失败色，状态仍须配有文字。修饰符可用于 `Text`、`Label` 等任意视图，业务页面不再裸写 `.font(.caption)`、`.foregroundStyle(.secondary)` |
 

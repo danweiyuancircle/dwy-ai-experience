@@ -10,11 +10,11 @@
 |---|---|
 | 立即执行 | `EButton`。图文用 `systemImage`，纯图标加 `iconOnly: true`，保留本地化标题。自定义图片放在 label 中。单个操作等待用异步 action 或 `isBusy`。 |
 | 展开命令、绑定选项、切换布尔值 | 命令和选项共用 `EDropdown`，布尔值使用 `EToggle`。macOS 勾选框传 `style: .checkbox`。 |
-| 输入 | macOS `ESearchField`（行内搜索）或 `EInputView`、iOS `ETextField` 默认明文，密码传 `type: .password`，macOS 行内搜索用 `ESearchField`，导航用 `.searchable`，iOS 搜索用 `type: .search`。多行文本传 `axis: .vertical`，附件用 leading 和 trailing。标签、提示和错误用 `EField`。 |
+| 输入 | 双端 `EInput` 默认明文，密码传 `type: .password`，macOS 行内搜索用 `ESearchField`，导航用 `.searchable`，iOS 搜索用 `type: .search`。多行文本传 `axis: .vertical`，附件用 leading 和 trailing。标签、提示和错误用 `EField`。 |
 | 表单、设置 | `EForm` 默认滚动布局，系统分组用 `style: .grouped`。设置用 `ESettingsRow`，只读传 value，开关传 isOn，跳转传 action，自定义控件用 control。 |
 | 页面状态 | `EStateView(.empty, title: "暂无内容")`。状态由 `EContentState` 提供，业务决定重试和结果。 |
-| 等待 | macOS 行内用 `EProgressView()`，阻断宿主用 `.eProgressView(isLoading)`。iOS 行内用 `ELoading()`，阻断宿主用 `.eLoading(isLoading)`。 |
-| 任务进度 | macOS 用 `EProgressView("上传", progress: ratio, onCancel: cancel)`，局部用 `.eProgressView(running, title: Text("上传"), progress: ratio)`，窗口独占加 `scope: .window`。iOS 使用 `EProgress`、`.eProgress`。 |
+| 等待 | macOS 行内用 `EProgress()`，阻断宿主用 `.eProgressView(isLoading)`。iOS 行内用 `ELoading()`，阻断宿主用 `.eLoading(isLoading)`。 |
+| 任务进度 | macOS 用 `EProgress("上传", progress: ratio, onCancel: cancel)`，局部用 `.eProgressView(running, title: Text("上传"), progress: ratio)`，窗口独占加 `scope: .window`。iOS 使用 `EProgress`、`.eProgress`。 |
 | 反馈和弹层 | 短反馈用 `EToast`。SwiftUI 提示、确认、错误统一用 `.eAlert`，编辑或浏览用 `.eSheet`。仅需 AppKit 模态返回码时使用 macOS `EAlert`。 |
 
 ## 产品与实现
@@ -25,10 +25,10 @@
 | 源码 | `foundations/apple/packages/iOS/ekit/UI/Design/` | `foundations/apple/packages/macOS/ekit/UI/Design/` |
 | 主题 | EControlTheme、EAccentColors | EControlTheme、ESemanticColors、ETypography、ESpacing |
 | 操作 | EButton、EDropdown、EAction、EActionGroup、EToolbarIconItem | EButton、EDropdown、EAction、EActionGroup |
-| 选择 | EDropdown、EChoicePicker、EToggle | EDropdown、EChoicePicker、EToggle（switch/checkbox） |
-| 输入 | ETextField、EField、EForm | EInputView、ESearchField、EField、EForm、EComboBox |
-| 内容 | ECard、ESettingsRow、ELabelValue、EStatusBadge、EStateView | ECard、ESettingsRow、ELabelValue、EStatusBadge、EStateView |
-| 反馈 | EToast、EToastCenter、ELoading、EProgressValue、EProgress、.eProgress | EToast、EToastCenter、EProgressValue、EProgressView、.eProgressView |
+| 选择 | EDropdown、ESegmented、EToggle | EDropdown、ESegmented、EToggle（switch/checkbox） |
+| 输入 | EInput、EField、EForm | EInput、ESearchField、EField、EForm、EComboBox |
+| 内容 | ECard、ESettingsRow、ELabelValue、ETag、EBadge、EStateView | ECard、ESettingsRow、ELabelValue、ETag、EBadge、EStateView |
+| 反馈 | EToast、EToastCenter、ELoading、EProgressValue、EProgress、.eProgress | EToast、EToastCenter、EProgressValue、EProgress、.eProgressView |
 | 独立示例 | `foundations/apple/packages/iOS/eplayground/Hosts/IOSControls/` | `foundations/apple/packages/macOS/eplayground/Hosts/MacControls/` |
 
 两端共享 EMacKit / EIosKit 的组件语义，各自实现。外观偏好由 `EThemeManager` 管理，沿用已有持久化键。控件主题只承载值，业务服务和任务由宿主注入。
@@ -131,7 +131,7 @@ DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodegen generate
 
 ## 0.8.0-beta.2 增量
 
-字段附件使用 EInputView 的 leading 和 trailing，EComboBox 支持可选双向焦点绑定与原生语义字号。
+字段附件使用 EInput 的 leading 和 trailing，EComboBox 支持可选双向焦点绑定与原生语义字号。
 
 可选产品 EMacPlayground 单向依赖 EMacKit。目录覆盖 Design 层的可视组件，业务设置可在 ESheet 示例中打开。每项含直接编译的 fixture、双语约束说明与可复制源码。脚本检查源码和复制资源逐字一致，目录使用稳定 ID 和辅助功能标识。统一预览设置位于窗口顶部，切换组件保留。预览通过独立 NSHostingView 局部覆盖环境，宿主偏好由 `EThemeManager` 管理。接入与维护见 `foundations/apple/packages/macOS/eplayground/README.md`。
 

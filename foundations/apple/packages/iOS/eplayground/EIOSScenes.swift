@@ -86,7 +86,7 @@ struct EIOSScenes: View {
         let names = [t("Travel notes", "旅行手记"), t("Design references", "设计参考"), t("Reading list", "阅读清单")]
         let ids = names.indices.filter { (!favoritesOnly || favorites.contains($0)) && (query.isEmpty || names[$0].localizedStandardContains(query)) }
         return VStack(alignment: .leading, spacing: 16) {
-            EChoicePicker(Text(t("Filter", "筛选")), selection: $favoritesOnly, presentation: .segmented) {
+            ESegmented(Text(t("Filter", "筛选")), selection: $favoritesOnly) {
                 Text(t("All", "全部")).tag(false)
                 Text(t("Favorites", "收藏")).tag(true)
             }
@@ -115,7 +115,7 @@ struct EIOSScenes: View {
         VStack(alignment: .leading, spacing: 16) {
             ESettingsRow.picker(Text(t("Appearance", "外观")), systemImage: "contrast", selection: $mode,
                                 options: ThemeMode.allCases.map { EDropdownOption($0, Text($0.displayName)) })
-            ETextField(Text(t("Email", "邮箱")), text: $email)
+            EInput(Text(t("Email", "邮箱")), text: $email)
                 .textInputAutocapitalization(.never).keyboardType(.emailAddress).autocorrectionDisabled()
             if !email.isEmpty {
                 Text(EEmailPasswordRules.isValidEmail(email) ? t("Valid format", "格式正确") : t("Check your email format", "请检查邮箱格式"))
@@ -170,7 +170,7 @@ private struct EIOSCacheExample: View {
     var body: some View {
         let t = IOSPlaygroundChrome(locale: locale)
         VStack(alignment: .leading, spacing: 16) {
-            ETextField(Text(t("Sample text", "示例文本")), text: $value)
+            EInput(Text(t("Sample text", "示例文本")), text: $value)
             LabeledContent("UTF-8", value: EByteCount.compact(UInt64(value.utf8.count)))
             EActionGroup {
                 EButton(emphasis: .primary) {

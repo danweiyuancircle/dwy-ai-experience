@@ -17,7 +17,7 @@ struct SettingsGroupExample: View {
             ESettingsRow.toggle(Text("Preference"), systemImage: "bell",
                                 detail: Text("Changes remain local to this demonstration"), isOn: $enabled)
             ESettingsRow.custom(Text("Segment"), systemImage: "sliders-horizontal") {
-                EChoicePicker(Text("Segment"), selection: $segment, presentation: .segmented) {
+                ESegmented(Text("Segment"), selection: $segment) {
                     Text("First").tag(0)
                     Text("Second").tag(1)
                 }

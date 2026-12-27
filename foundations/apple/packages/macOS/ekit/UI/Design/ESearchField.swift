@@ -40,6 +40,7 @@ public struct ESearchField: View {
     public var body: some View {
         ENativeSearchField(title: title.resolve(locale: locale), text: $text, bodySize: theme.typography.nativeBodySize)
             .frame(minHeight: theme.searchHeight)
+            .layoutValue(key: ManagementSearch.self, value: true)
     }
 }
 

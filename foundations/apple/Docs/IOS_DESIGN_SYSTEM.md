@@ -1,8 +1,12 @@
 # iOS 设计规范与组件抽取方案
 
-日期：2026-11-12。状态：第二版设计基线，已补齐 Skill 对照细则；组件实现、迁移和设备验收尚未完成。
+2026-12-27 · iOS 26+。现有能力按 EIosKit 5.0.0 工作树核对。管理布局为待评审方案，业务迁移和真机验收尚未执行。
 
 完整组件目录与交付标准见 `foundations/apple/Docs/UI_FOUNDATION_PLAN.md`；tokens 和配置遵循 `foundations/apple/Docs/DESIGN_TOKENS.md`、`foundations/apple/Docs/DESIGN_CONFIGURATION.md`。本文件负责 iOS 的平台差异，不重复维护另一份全局 token 表。
+
+## 标签与角标
+
+`ETag` 用于非交互属性与状态，图标可选。`EBadge(count:)` 和 `EBadge(dot:)` 悬浮在单个图标右上角。导航栏指定 `.eControlPlacement(.navigation)` 预留溢出空间。数字保留真实辅助功能值，圆点的业务说明由宿主提供。
 
 ## 平台目标
 
@@ -40,30 +44,40 @@
 - 允许系统选择方向时使用不指定 arrowEdge 的原生重载。按尺寸类别验证弹层。
 - 验证触发、滚动、边缘、旋转/窗口变化、取消再开、原目标确认与焦点/键盘恢复。编译或起终点截图不能证明锚点和动态过程正确。
 
-## 组件与实际来源
+## 从任务选组件
 
-以下 ADBox 路径相对 ADBox 仓库根，目标路径相对基础库仓库根。
+先确认项目锁定的 AppleAppKit 版本。以下按 5.0.0 源码说明，旧项目用锁定版本的同类能力。示例取自 `foundations/apple/packages/iOS/eplayground/Fixtures/`，逐一核对可用 API。禁止把 Mac 的页面类型、鼠标悬停或固定阅读宽度直接移到手机上。
 
-| 组件族 | ADBox 当前来源 | 提取与改造边界 |
+| 任务 | 结构和交互 | 可复制示例 |
 |---|---|---|
-| 操作/图标按钮 | `foundations/apple/packages/Foundation/DesignKit/ButtonStyles.swift`；各页 Button label | 封装原生 Button 的层级、Label、busy、disabled、role；现有 PressStyle 是样式，不是完整按钮 |
-| 动作菜单/单选 | `ios/TVRemote/Features/Global/Settings/SettingsView.swift`、`ios/TVRemote/Features/RemoteControl/Apps/AppsView.swift`、`ios/TVRemote/Features/DeviceConnection/ADBGuide/ADBGuideView.swift` | Menu 与 Picker 分开；保留 Binding、tag、禁用项与系统菜单语义，不把动作菜单当选值器 |
-| 输入/密码/搜索 | `ios/TVRemote/Features/DeviceConnection/Discover/DeviceEditSheet.swift`、`ios/TVRemote/Features/RemoteControl/Shortcuts/ShortcutsView.swift` 等 | 通用外壳不负责 IP、端口、命令或账号校验；不截断正在组合的中文，不自动改写值 |
-| 表单行/设置行 | `ios/TVRemote/Features/Global/Settings/SettingsView.swift` 与编辑表单 | 接收标签、说明、错误与内容槽；保持移动端排版，长文案/错误可换行 |
-| 页头/弹层头 | `foundations/apple/packages/Foundation/DesignKit/PageHeaderBar.swift` | 分开返回与关闭 API；补可访问名称、触点和长标题评估，不机械复制当前 30×34 的返回按钮框 |
-| 非模态提示 | `foundations/apple/packages/Foundation/DesignKit/ToastView.swift`、`foundations/apple/packages/Foundation/DesignKit/NoticeAlert.swift` | 展示内容与宿主状态分开；覆盖初始消息、替换、取消、销毁和计时；重要失败不靠短暂 toast 承载 |
-| 输入弹窗 | `foundations/apple/packages/Foundation/DesignKit/InputDialog.swift` | 只抽可复用呈现和动作；字数上限由业务策略决定，取消标题由应用本地化提供，不依赖应用 loc 单例 |
-| 进度遮罩 | `foundations/apple/packages/Foundation/DesignKit/BlockingProgressOverlay.swift` | 显示进度和可选取消动作，不启动任务、不自行设置超时、不把取消显示成成功 |
-| 分享/收键盘/触觉 | `foundations/apple/packages/Foundation/DesignKit/ShareSheet.swift`、`foundations/apple/packages/Foundation/DesignKit/KeyboardDismiss.swift`、`foundations/apple/packages/Foundation/DesignKit/Haptics.swift` | UIKit 适配留本端；分享锚点、多 scene、滚动不被手势拦截、偏好注入须验证 |
+| 浏览设备、快捷指令、进程 | 需要同时看标题和副信息时用原生 List。行首图标、主副标题、行尾状态或操作。进入详情和行尾操作分开，保留原生侧滑，关键动作有可见入口。 | SwipeActionExample、DropdownExample |
+| 浏览应用、图片或素材 | 主要靠图标识别时用 LazyVGrid 和 ECard。按可用宽度、文字和字号决定列数，辅助字号可切到摘要行。单一动作使用 ECard(action:)，有独立操作时用静态卡片与同级按钮。 | CardExample、ActionExample |
+| 搜索、分类与结果 | 导航内优先 searchable，已有页内工具区可用 EInput。少量互斥条件用 ESegmented，放不下用 EDropdown。筛选后保留输入和清除入口。 | InputExample、SegmentedExample、DropdownExample |
+| 编辑与提交 | EForm 包含 EField 和 EInput，错误紧随字段，取消保留原值。提交放在 actions 或系统工具栏，避免重复。弹层沿用 ESheet。 | FormExample、FieldExample、SheetExample |
+| 偏好与属性 | ESettingsGroup 分组，ESettingsRow 放开关和选项，ELabelValue 展示只读信息。长值允许换行，可复制值加 ECopyButton。 | SettingsGroupExample、LabelValueExample、CopyButtonExample |
+| 加载、空白、失败 | 初次空白给创建入口，无匹配给清除筛选，失败给恢复动作。EStateView 占结果区域，刷新尽量保留旧内容，EProgress 表示局部工作。 | StateViewExample、ProgressExample |
 
-通用组件落在 `foundations/apple/packages/iOS/ekit/UI/Design/`。建议按 Controls、Feedback、Presentation 分组，随着实际抽取创建，不预先铺空目录。
+采用 EControlTheme 的语义字号与颜色。外边距由 spacing.pageInset(horizontalSizeClass:) 决定，卡片使用 cardInset，分组之间用 section，同组控件用 controlGroup。宿主和组件只留一层内边距。使用当前版本已收录的 Lucide 名称，实际应用图标保留原图。
 
-## 不直接复制的内容
+## ADBox 提炼清单
 
-- `ios/TVRemote/Features/RemoteControl/Remote/RemoteControls.swift` 的 DPad 依赖 `RemoteKey`，属于 ADBox 遥控业务；可复用的图标按键视觉可用基础按钮表达，方向盘整体不进入通用库。
-- `foundations/apple/packages/Foundation/DesignKit/Palette.swift` 的 gold 实际是 ADBox 蓝强调色；保留业务别名兼容，公共主题使用 accent 等语义。
-- `foundations/apple/packages/Foundation/DesignKit/ControlTokens.swift` 中已有桌面规格，不能整体作为 iOS 规范搬入库。
-- 完整连接页、付费墙、设备信息、文件管理、录屏抓包生命周期及账号状态留业务；认证品牌按钮复用既有认证 UI 产品。
+下表路径相对 ADBox 仓库根。现有页面用来识别重复职责，候选项没有新增同名公开 API。UI 实现归 `foundations/apple/packages/iOS/ekit/UI/Design/`。
+
+| 优先级 | 重复来源 | 基础库负责 | 业务保留 |
+|---|---|---|---|
+| 1 · 摘要行 | `apps/ios/Features/DeviceConnection/Discover/DiscoverView.swift`、`apps/ios/Features/DeviceConnection/Discover/NearbyDevicesSheet.swift`、`apps/ios/Features/RemoteControl/Shortcuts/ShortcutsView.swift` | 候选为图标、两级文字与独立尾部控件的布局。窄宽和辅助字号下尾部换行。保留外层 List。 | 发现动画、连接状态、指令内容、执行和删除确认 |
+| 2 · 管理页 | `apps/ios/Features/RemoteControl/Apps/AppsView.swift`、`apps/ios/Features/RemoteControl/Remote/ProcessView.swift`、`apps/ios/Features/RemoteControl/Files/FilesView.swift` | 候选为工具区、结果区与状态切换。图标网格和列表共用搜索筛选位置。仅在已有常用数据时考虑顶部常用网格。 | 包名搜索、分类、排序、进程操作、路径与文件权限 |
+| 3 · 属性 | `apps/ios/Features/RemoteControl/Remote/DeviceInfoDetailView.swift`、`apps/ios/Features/RemoteControl/Apps/AppsView.swift` | 先组合 ELabelValue 与 ECopyButton，检查长值、辅助字号和复制反馈，再判断是否需要新类型。 | 数据格式、敏感值与可复制策略 |
+| 4 · 编辑与设置 | `apps/ios/Features/DeviceConnection/Discover/DeviceEditSheet.swift`、`apps/ios/Features/RemoteControl/Remote/DisplaySettingsView.swift`、`apps/ios/Features/Global/Settings/SettingsView.swift` | 沿用现有表单、行和系统呈现，优先补整页示例。 | 输入校验、保存、权限、偏好与业务生命周期 |
+
+遥控方向盘、连接协议、付费权益、录屏抓包、设备发现和业务品牌不进入通用组件。组件接受展示数据、绑定和回调，不创建业务服务。
+
+## 新组件交付要求
+
+1. 列出至少两个真实复用点和现有组件无法表达的行为。只改变文案、图标或排列时优先提供组合示例。
+2. 先写一份能脱离业务运行的 Playground 示例，展示默认、长文本、禁用和适用的错误恢复状态。每个交互只有一个语义入口，独立尾部操作不能触发行主动作。
+3. 不用固定屏幕宽度推导列数。按下方验收矩阵测试可读性、可点击范围、焦点和恢复路径，保存预览及行为测试，区分设计稿与原生验收结果。
+4. 同步组件说明、示例源码副本、离线指南及 AI 选型规则，注明适用版本。新项目先复制最接近的示例，替换数据与回调。
 
 ## 接口约束
 
@@ -89,9 +103,9 @@ EButton("删除") { showConfirm = true }
 
 ## 实施与验收
 
-1. 提高基础库 iOS 清单、iOS 模板及相关文档到 26.0，保留其他模块已发布接口；iOS 旧兼容版发布策略不在组件库中实现。
-2. 先抽按钮、表单和选择，再抽提示及呈现。每类都有公开接口示例、状态表和有意义的交互/边界测试。
-3. 建立不依赖 ADBox 的展示 target，运行 iOS 26 与当前最新支持大版本，按已知差异增加具体版本。覆盖 375/393/430 pt、长文案/Dynamic Type、iPad 弹层锚点、旋转、安全区、键盘、VoiceOver、减少透明度/动态效果和增加对比度。
+1. 保持 iOS 26.0 最低版本，新增系统能力显式检查可用性。
+2. 对照 EIOSPlayground 中的示例和项目锁定版本。能通过组合解决时保留已有公开入口。
+3. 在独立 iOS Playground 验证 375/393/430 pt、长文案、动态字体、iPad 分屏与弹层锚点、旋转、安全区、键盘、VoiceOver、减少透明度和增强对比度。
 4. ADBox 本地 wrapper 先薄接公开组件，保留既有业务行为；使用已发布固定版本后再删除被替代实现。不能用最新工作树冒充 ADBox 已锁定版本。
 5. iOS 26 与最新支持版本验证原生材质、降低透明度和动态过程；均验证输入法、焦点和确认/取消/失败链路，不以截图或构建代替操作。
 
@@ -110,7 +124,7 @@ EButton("删除") { showConfirm = true }
 
 ## 通用加载
 
-带标题的加载遮罩按可用高度自动布局。宽裕时使用竖排面板和独立取消区，紧凑时使用横向胶囊和带辅助功能名称的关闭按钮。无标题时使用紧凑样式。
+带标题的加载遮罩按可用高度自动布局。宽裕时使用竖排面板和独立取消区，紧凑时使用与输入框同圆角的实色卡片、主题色系统转圈和可选的 Lucide 取消按钮，保留至少 44 pt 触控区与辅助功能名称。无标题时使用紧凑样式。
 
 行内使用 ELoading() 或 ELoading(Text("加载中…"))。局部加载挂在卡片或内容区域，整页加载挂在 NavigationStack 外层。仅阻止被修饰容器内的交互。加载不跨窗口或已独立呈现的 sheet。
 

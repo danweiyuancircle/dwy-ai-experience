@@ -1,5 +1,6 @@
 <!doctype html><html lang="zh-Hans"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'"><link rel="stylesheet" href="reader.css"><title>嵌入 macOS Playground</title><main><h1 id="emacplayground">EMacPlayground</h1>
 <h2 id="统一目录">统一目录</h2>
+<p>在「基础组件 → 页面模板」直接操作九个整页示例。用 <code>--page pages</code> 打开设备页，或用 <code>--page pages.apps</code> 直达应用管理。其余后缀为 <code>devices</code>、<code>materials</code>、<code>templates</code>、<code>settings</code>、<code>properties</code>、<code>editor</code>、<code>empty</code>、<code>failure</code>。底部「用法与代码」打开同源示例。操作只修改本地演示状态。</p>
 <p>左侧用「基础组件」浏览原生基础组件、通用组合组件、系统能力与主题，用「业务组件」浏览工作区、业务设置面板、账户、购买、帮助、评分、同步、快捷键和宿主提供的组合。搜索只筛选当前菜单，切换菜单会清空搜索。右侧保留交互预览，工具栏书本按钮打开集成指南。</p>
 <p>打开 <code>--page designkit.mac.progress-view</code> 对照行内等待、任务进度、局部加载和窗口加载。只有任务独占当前窗口时才选择窗口级等待。</p>
 <p>独立 Gallery 支持 <code>--page workspace</code> 打开三栏设备样板，<code>--page guides</code> 阅读离线指南和接入示例，<code>--page capability.permissions</code> 打开权限示例。设备为本地样例，账户、购买和同步涉及宿主配置的步骤见集成指南。工作区左下角设置由 <code>EPlayground(openSettings:)</code> 交给宿主打开附属模态框，省略时打开预览设置。预览设置可独立调整强调色、布局密度、字号、语言和外观。搜索组件 <code>ESearchField</code> 演示原生输入与清空，<code>EDropdown</code> 演示单选、多选和多级命令，ESettingsGroup 演示标准与自定义设置行。</p>

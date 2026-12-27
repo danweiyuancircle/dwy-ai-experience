@@ -35,6 +35,7 @@ enum EPlaygroundTokens {
             ColorToken(name: "accent", color: colors.accent),
             ColorToken(name: "onAccent", color: colors.onAccent),
             ColorToken(name: "hover", color: colors.hover),
+            ColorToken(name: "pressed", color: colors.pressed),
             ColorToken(name: "selection", color: colors.selection),
             ColorToken(name: "success", color: colors.success),
             ColorToken(name: "warning", color: colors.warning),
@@ -94,6 +95,7 @@ struct EPlaygroundLaunch {
     var capability: ECapabilityItem?
     var component: EPlaygroundComponent?
     var foundation: FoundationPage?
+    var template: EPageTemplate?
     var options = EPreviewOptions()
     var scenario = EPlaygroundScenario.normal
 
@@ -105,6 +107,8 @@ struct EPlaygroundLaunch {
             return arguments[index + 1]
         }
         if let page = value(after: "--page") {
+            if page == "pages" { template = .devices }
+            if page.hasPrefix("pages.") { template = EPageTemplate(rawValue: String(page.dropFirst(6))) }
             foundation = FoundationPage(rawValue: page)
             capability = ECapabilityItem.allCases.first { "capability." + $0.id == page }
             component = EPlaygroundComponent.allCases.first { $0.id == page || $0.rawValue == page }?.exampleComponent

@@ -6,7 +6,7 @@ public enum EBusinessTextSize: String, CaseIterable, Identifiable, Sendable {
 }
 
 /// 输入语义决定原生编辑器。密码不能通过普通文本框或多行输入展示。
-public enum ETextFieldType: Sendable { case text, password, search }
+public enum EInputType: Sendable { case text, password, search }
 
 /// 调用方明确提供的内容状态，不能根据数据集合推断。
 public enum EContentState: Hashable, Sendable {

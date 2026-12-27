@@ -15,12 +15,12 @@
 ## 当前接口示例
 
 - 字段或操作旁的简短说明使用 `EHelpButton(_:message:)`。按钮负责锚定 popover，包含它的 sheet 保持打开。
-- 行内等待用 `EProgressView()`，任务进度用 `EProgressView("上传", progress: ratio, onCancel: cancel)`。只锁定当前区域用 `.eProgressView(running, title: title)`，必须独占当前窗口时在窗口根视图加 `scope: .window`。省略比例显示转圈，取消清理完成后再关闭。
-- 破坏性变更：macOS 的 `ELoading` 和 `EProgress` 合并为 `EProgressView`，`.eLoading` 和 `.eProgress` 合并为 `.eProgressView`。显式类型 `ELoading.Scope` 改用 `EProgressScope`。`EIcon`、`EShareButton`、`EStatusMenu` 分别改用 `EImage`、`EShareLink`、`EMenuBarExtra`。菜单行和布局组件沿用原名。
+- 行内等待用 `EProgress()`，任务进度用 `EProgress("上传", progress: ratio, onCancel: cancel)`。只锁定当前区域用 `.eProgressView(running, title: title)`，必须独占当前窗口时在窗口根视图加 `scope: .window`。省略比例显示转圈，取消清理完成后再关闭。
+macOS 进度范围使用 `EProgressScope`，菜单栏使用 `EMenuBarExtra`。
 
 ### 下拉与非下拉选择
 
-操作菜单使用 `EDropdown` 和 `EAction`。嵌套菜单使用相同入口，按需使用原生 Section 和 Divider。单选、多选使用 `selection:` 与 `options:`。绑定值是选项身份，标题可随语言变化。分段、内联和单选组用 `EChoicePicker`。迁移步骤见 `foundations/apple/Docs/MIGRATION.md`。
+操作菜单使用 `EDropdown` 和 `EAction`。嵌套菜单使用相同入口，按需使用原生 Section 和 Divider。单选、多选使用 `selection:` 与 `options:`。绑定值是选项身份，标题可随语言变化。分段选择用 `ESegmented`。迁移步骤见 `foundations/apple/Docs/MIGRATION.md`。
 
 以下代码可放在已链接当前源码 EMacKit 的 Mac target 中；部署最低 macOS 26。独立完整应用位于 `foundations/apple/packages/macOS/eplayground/Hosts/MacControls/Sources/MacControlsGallery/MacControlsGallery.swift`。
 
@@ -36,7 +36,7 @@ struct ControlsExample: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             EField("名称", hint: "输入由应用保存") {
-                EInputView("名称", text: $name)
+                EInput("名称", text: $name)
             }
             EDropdown("模式", selection: $mode, options: [
                 .init("standard", "标准"), .init("compact", "紧凑")
@@ -81,9 +81,9 @@ python3 -B -m unittest foundations/apple/Tests/test_kit_boundaries.py
 
 `MacControlHostTests` 验证短提示宽高、长文换行、正文字号变化，以及实际窗口宿主中的提示底部间距和内容尺寸。前台键盘与 VoiceOver 仍需交互验收。
 
-### macOS 窗口与分组列表（4.1.0 起）
+### macOS 窗口与分组列表（5.0.0 源码）
 
-- 弹窗用 `ESheet`，标题栏操作直接放 `EButton`。弹窗标题栏和标签共享 `compactActionHeight`（标准 32 pt），独立窗口工具栏才用 `.toolbar`。分段选择使用 `EChoicePicker(.segmented)` 的原生尺寸档，按主题设置 `actionControlSize`，不单独拉伸背景。
-- 工作区一律使用 `ETabBar`。简单页面绑定数组。宿主管理会话时传入只读数组、非可选选择绑定、`addTitle`、`status` 和增删回调，在完成确认后更新数组。不要在外部另画加号。
+- 弹窗用 `ESheet`，标题栏操作直接放 `EButton`。弹窗标题栏和标签共享 `compactActionHeight`（标准 32 pt），独立窗口工具栏才用 `.toolbar`。分段选择使用 `ESegmented`，macOS 默认高 36 pt。选中背景由控件滑动，业务只提供绑定和带 `.tag` 的选项。
+- 工作区一律使用 `ETabs`。简单页面绑定数组。宿主管理会话时传入只读数组、非可选选择绑定、`addTitle`、`status` 和增删回调，在完成确认后更新数组。不要在外部另画加号。
 - 单操作列表用 `EItemGroup(.summary, maxVisibleRows: 3)` 或 `EItemGroup(.compact)`，行用 `EItemRow(systemImage:tint:action:content:)`。分组负责背景、圆角、分隔线和滚动。设置项仍用 `ESettingsGroup`。
-- 普通图标用 `EImage(systemName:)`。仅原生 Image 参数或图像处理使用 `.native`，原生菜单着色用 `EImage.menuIcon`，Apple 登录品牌标志专用 `EImage.appleSignInLogo`。
+- 普通图标用 `EIcon("star")`。原生 Image 参数用 `Image(lucide: "star")`，已有 macOS 图标或图片可取 `.native`，原生菜单着色用 `EImage.menuIcon`，Apple 登录品牌标志专用 `EImage.appleSignInLogo`。

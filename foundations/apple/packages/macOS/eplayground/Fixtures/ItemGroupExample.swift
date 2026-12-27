@@ -11,7 +11,7 @@ struct ItemGroupExample: View {
                 EItemRow(systemImage: "monitor", action: { selected = name }) {
                     Text(verbatim: name)
                     Spacer()
-                    if selected == name { EImage(systemName: "check") }
+                    if selected == name { EIcon("check") }
                 }
             }
         }
@@ -19,7 +19,7 @@ struct ItemGroupExample: View {
             EItemRow(systemImage: "wifi", action: { selected = "Home" }) {
                 Text(verbatim: "Home")
                 Spacer()
-                EImage(systemName: "chevron-right")
+                EIcon("chevron-right")
             }
         }
     }

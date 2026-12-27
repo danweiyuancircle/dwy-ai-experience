@@ -14,37 +14,6 @@ public extension View {
         modifier(EWindowToolbarActions(compactBelow: compactBelow, moreTitle: moreTitle,
                                        primary: primary(), leading: leading(), trailing: trailing()))
     }
-
-    /// 用在主按钮的 Label 上。零和负数不占位，超过 99 显示 99+，辅助功能保留实际值。
-    /// 系统 badge 在组合工具栏项上会锚定整组的右边缘。
-    @ViewBuilder
-    func eToolbarBadge(_ count: Int) -> some View {
-        if count > 0 {
-            HStack(alignment: .top, spacing: 1) {
-                self.frame(minHeight: 20)
-                EToolbarCount(count: count)
-            }
-            .accessibilityElement(children: .combine)
-            .accessibilityValue(Text(verbatim: String(count)))
-        } else {
-            self
-        }
-    }
-}
-
-private struct EToolbarCount: View {
-    @Environment(\.eControlTheme) private var theme
-    let count: Int
-
-    var body: some View {
-        Text(verbatim: count > 99 ? "99+" : String(count))
-            .font(.system(size: 10, weight: .semibold).monospacedDigit())
-            .foregroundStyle(theme.colors.onAccent)
-            .padding(.horizontal, 3)
-            .frame(minWidth: 16, minHeight: 16)
-            .background(theme.colors.accent, in: Capsule())
-            .accessibilityHidden(true)
-    }
 }
 
 private struct EWindowToolbarActions<Primary: View, Leading: View, Trailing: View>: ViewModifier {
@@ -110,8 +79,8 @@ private struct EWindowToolbarLabel: View {
             .padding(.horizontal, 6)
             .frame(minWidth: 30, minHeight: 24)
             .contentShape(Rectangle())
-            .background(configuration.isPressed ? theme.colors.text.opacity(0.12)
-                        : hovering && enabled ? theme.colors.hover : .clear, in: Capsule())
+            .background(theme.colors.buttonFeedback(hovering: hovering && enabled, pressed: configuration.isPressed),
+                        in: Capsule())
             .onHover { hovering = $0 }
             .opacity(enabled ? 1 : 0.5)
     }

@@ -67,7 +67,7 @@ public struct EFileActions: View {
                 }
             }
             if presenter.busy {
-                EProgressView().accessibilityLabel(supportText("Preparing file"))
+                EProgress().accessibilityLabel(supportText("Preparing file"))
             }
         }
         .disabled(presenter.busy)

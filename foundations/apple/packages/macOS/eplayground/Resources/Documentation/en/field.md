@@ -3,7 +3,7 @@
 ID: designkit.mac.field
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 4.1.0
+Package: 5.0.0
 
 ## Purpose
 Combine a label, editor, hint and validation error.
@@ -11,7 +11,7 @@ Combine a label, editor, hint and validation error.
 ## Capabilities
 - Label and hint — wraps any input with a title and optional hint text.
 - Error state — an error message replaces the hint and is shown in the danger color.
-- Any content — works with EInputView inputs and native controls.
+- Any content — works with EInput inputs and native controls.
 
 ## Parameters, state and constraints
 Error replaces hint without changing input or focus. The caller owns validation and provides an editor with the correct accessible title.

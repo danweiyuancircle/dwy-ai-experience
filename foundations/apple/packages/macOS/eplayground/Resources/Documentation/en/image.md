@@ -3,14 +3,14 @@
 ID: designkit.mac.image
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 4.1.0
+Package: 5.0.0
 
 ## Purpose
-Display a system symbol or an image asset.
+Display a bundled asset or a decoded image.
 
 ## Capabilities
-- Typography — the theme supplies the symbol's point size and weight.
-- Placement — a toolbar uses the theme's toolbar glyph size.
+- Assets — load a named image from a bundle.
+- Decoded images — display an NSImage without applying the icon theme.
 
 ## Parameters, state and constraints
-Use EImage(systemName:) for Lucide SVGs or EImage(_:bundle:) for assets. Give a meaningful standalone icon a localized accessibility label. Hide decorative icons from accessibility.
+Use EImage(nsImage:) for decoded images. Use native when a SwiftUI Image is required.

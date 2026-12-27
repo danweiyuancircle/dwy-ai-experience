@@ -10,7 +10,7 @@ struct FieldExample: View {
 
     var body: some View {
         EField(Text("Name"), hint: Text("Whitespace is preserved"), error: isInvalid ? Text("Enter a value before saving") : nil) {
-            ETextField(Text("Name"), text: $name, isInvalid: isInvalid)
+            EInput(Text("Name"), text: $name, isInvalid: isInvalid)
         }
     }
 }

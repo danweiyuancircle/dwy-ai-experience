@@ -126,9 +126,9 @@ private struct IOSControlsShowcase: View {
                 ] + (showThirdOption ? [EDropdownOption<Int?>(3, "Third option")] : []))
                 EToggle(isOn: $showThirdOption) { Text("Include third option") }
                 if selected == 3 && !showThirdOption {
-                    EStatusBadge(Text("The current option was removed. Choose another option."), tone: .warning)
+                    ETag(Text("The current option was removed. Choose another option."), tone: .warning, icon: "triangle-alert")
                 }
-                EChoicePicker("Segment", selection: $segment, presentation: .segmented) {
+                ESegmented("Segment", selection: $segment) {
                     Text("First").tag(0)
                     Text("Second").tag(1)
                 }
@@ -144,7 +144,7 @@ private struct IOSControlsShowcase: View {
         VStack(alignment: .leading) {
             Text("Fields").font(.headline)
             EField(Text("Name"), hint: Text("Whitespace is preserved"), error: failure ? Text("Enter a value before saving") : nil) {
-                ETextField(Text("Name"), text: $name, isInvalid: failure)
+                EInput(Text("Name"), text: $name, isInvalid: failure)
                     .focused($nameFocused)
                     .submitLabel(.done)
                     .onSubmit { nameFocused = false }
@@ -152,9 +152,9 @@ private struct IOSControlsShowcase: View {
             }
             Text(verbatim: name)
                 .accessibilityIdentifier("showcase.nameValue")
-            ETextField(Text("Password"), text: $password, type: .password).textContentType(.newPassword)
-            ETextField(Text("Search"), text: $search, type: .search, clearTitle: Text("Clear search"))
-            ETextField(Text("Read only"), text: .constant("Original value")).disabled(true)
+            EInput(Text("Password"), text: $password, type: .password).textContentType(.newPassword)
+            EInput(Text("Search"), text: $search, type: .search, clearTitle: Text("Clear search"))
+            EInput(Text("Read only"), text: .constant("Original value")).disabled(true)
             EActionGroup {
                 EButton("Save", emphasis: .primary) {
                     nameFocused = false
@@ -177,7 +177,8 @@ private struct IOSControlsShowcase: View {
                     .wechat("AppSupport")
                 ])
                 ForEach(EStatusTone.allCases, id: \.self) { tone in
-                    EStatusBadge(Text(verbatim: tone.rawValue), tone: tone)
+                    ETag(Text(verbatim: tone.rawValue), tone: tone,
+                         icon: tone == .neutral || tone == .primary ? nil : tone.symbolName)
                 }
                 EButton("Operation failed") { toast.show("Connection lost", tone: .error, systemImage: "wifi-off") }
                     .accessibilityIdentifier("showcase.errorToast")

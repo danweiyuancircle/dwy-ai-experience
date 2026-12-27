@@ -16,6 +16,18 @@ public struct ESemanticColors: Sendable {
     public var sidebarSurface: Color
     /// 未选中内容的指针反馈；宿主可独立覆盖，不随品牌色变化。
     public var hover = Color.primary.opacity(0.07)
+    private var pressedOverride: Color?
+    /// 按下背景默认跟随当前文字色的 12% 不透明度。显式覆盖后独立于文字色。
+    public var pressed: Color {
+        get { pressedOverride ?? text.opacity(0.12) }
+        set { pressedOverride = newValue }
+    }
+
+    func buttonFeedback(hovering: Bool, pressed: Bool) -> Color {
+        if pressed { return self.pressed }
+        return hovering ? hover : .clear
+    }
+
     /// 自绘浮层阴影，原生窗口阴影由系统管理。
     public var shadow = Color.black.opacity(0.07)
     public var separator: Color
@@ -47,12 +59,38 @@ public struct ESemanticColors: Sendable {
     public init() { self = Self.standard }
 
     private static func foreground(for color: NSColor) -> NSColor {
+        luminance(color) > 0.179 ? .black : .white
+    }
+
+    private static func luminance(_ color: NSColor) -> CGFloat {
         func linear(_ component: CGFloat) -> CGFloat {
             component <= 0.04045 ? component / 12.92 : pow((component + 0.055) / 1.055, 2.4)
         }
-        let luminance = 0.2126 * linear(color.redComponent)
+        return 0.2126 * linear(color.redComponent)
             + 0.7152 * linear(color.greenComponent) + 0.0722 * linear(color.blueComponent)
-        return luminance > 0.179 ? .black : .white
+    }
+
+    // 原色图片创建后不能切换为模板，须在宿主和弹出菜单可能使用的外观下都可读。
+    static func supportsMenuTint(_ tint: Color) -> Bool {
+        let appearances: [NSAppearance.Name] = [.aqua, .darkAqua, .accessibilityHighContrastAqua, .accessibilityHighContrastDarkAqua]
+        return appearances.allSatisfy { name in
+            var readable = false
+            NSAppearance(named: name)?.performAsCurrentDrawingAppearance {
+                readable = hasMenuContrast(tint)
+            }
+            return readable
+        }
+    }
+
+    // 原色图标高亮时不会自动反色，普通和选中背景都要满足图标 3:1 的对比度。
+    private static func hasMenuContrast(_ tint: Color) -> Bool {
+        guard let rgb = NSColor(tint).usingColorSpace(.sRGB), rgb.alphaComponent == 1 else { return false }
+        let icon = luminance(rgb) + 0.05
+        return [NSColor.windowBackgroundColor, .selectedContentBackgroundColor, .controlAccentColor].allSatisfy { background in
+            guard let color = background.usingColorSpace(.sRGB) else { return false }
+            let surface = luminance(color) + 0.05
+            return max(icon, surface) >= 3 * min(icon, surface)
+        }
     }
 
     // AppKit 按系统设置选择有效外观，传入名称可独立检验各套色值。

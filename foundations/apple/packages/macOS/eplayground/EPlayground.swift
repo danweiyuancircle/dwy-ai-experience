@@ -74,6 +74,22 @@ public struct EPlayground<ProjectContent: View>: View {
                         .tag(EPlaygroundSelection.foundation(.overview))
                         .accessibilityIdentifier("playground.overview.row")
                 }
+                if menu == .basic {
+                    let pages = EPageTemplate.allCases.filter {
+                        matches("Page templates", table: "Pages") || $0.title(locale: locale).localizedStandardContains(query)
+                            || $0.rawValue.localizedStandardContains(query)
+                            || $0.source.symbol.localizedStandardContains(query)
+                    }
+                    if !pages.isEmpty {
+                        Section {
+                            ForEach(pages, id: \.self) { page in
+                                Text(verbatim: page.title(locale: locale))
+                                    .tag(EPlaygroundSelection.page(page))
+                                    .accessibilityIdentifier("playground.pages.\(page.rawValue)")
+                            }
+                        } header: { Text("Page templates", tableName: "Pages", bundle: .module) }
+                    }
+                }
                 if menu == .business {
                     if matches("Workspace") || matches("Business settings") || EPlaygroundComponent.settingsPanel.matches(query) {
                         Section {
@@ -140,7 +156,7 @@ public struct EPlayground<ProjectContent: View>: View {
             }
             .listStyle(.sidebar)
             .safeAreaInset(edge: .top, spacing: 0) {
-                EChoicePicker(Text("Components", bundle: .module), selection: $menu, presentation: .segmented) {
+                ESegmented(Text("Components", bundle: .module), selection: $menu) {
                     Text("Basic components", bundle: .module).tag(EPlaygroundSelection.Menu.basic)
                     Text("Business components", bundle: .module).tag(EPlaygroundSelection.Menu.business)
                 }
@@ -158,6 +174,25 @@ public struct EPlayground<ProjectContent: View>: View {
                 switch selection {
                 case .foundation(.overview):
                     EPlaygroundOverview(options: previewOptions) { selection = .component($0) }
+                case .page(let page):
+                    VStack(spacing: 0) {
+                        page.preview
+                            .id(page)
+                            .eControlTheme(previewOptions.theme(theme))
+                            .environment(\.locale, previewOptions.locale ?? locale)
+                            .environment(\.colorScheme, previewOptions.scheme ?? scheme)
+                        Divider()
+                        HStack {
+                            Text(verbatim: page.invocation).font(.caption.monospaced()).foregroundStyle(theme.colors.secondaryText)
+                                .textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
+                            Spacer()
+                            Button {
+                                query = ""
+                                selection = .component(page.source)
+                            } label: { Text("Usage and code", tableName: "Pages", bundle: .module) }
+                        }
+                        .padding(theme.spacing.controlGroup)
+                    }
                 case .component(let component):
                     EPlaygroundDetail(component: component, options: previewOptions).id(component)
                 case .foundation(.workspace):
@@ -231,18 +266,20 @@ enum EPlaygroundSelection: Hashable {
             case .account, .purchase, .help, .review, .sync, .shortcuts: .business
             case .permissions, .files, .windows, .logs, .cache, .formatting: .basic
             }
-        case .component, .foundation: .basic
+        case .component, .foundation, .page: .basic
         }
     }
 
     case component(EPlaygroundComponent)
+    case page(EPageTemplate)
     case foundation(EPlaygroundLaunch.FoundationPage)
     case capability(ECapabilityItem)
     case project
 }
 
-private extension EPlaygroundLaunch {
+extension EPlaygroundLaunch {
     var selection: EPlaygroundSelection {
+        if let template { return .page(template) }
         if let capability { return .capability(capability) }
         if let component { return .component(component) }
         return .foundation(foundation ?? .overview)
@@ -444,35 +481,41 @@ struct EPlaygroundFixture: View {
     @ViewBuilder private var example: some View {
         switch component {
         case .button: ButtonExample(bundle: .module, isBusy: scenario == .busy)
-        case .tabBar: TabBarExample(bundle: .module)
-        case .image: ImageExample(bundle: .module)
+        case .tabBar: TabsExample(bundle: .module)
+        case .icon: IconExample(bundle: .module)
+        case .image: ImageExample()
         case .sheet, .sheetCloseButton: SheetExample(bundle: .module)
-        case .popover: PopoverExample()
+        case .popover: PopoverExample(bundle: .module)
         case .helpButton: HelpButtonExample(bundle: .module)
         case .copyAction: CopyButtonExample(bundle: .module)
-        case .shareLink: ShareLinkExample(bundle: .module)
+        case .shareLink: ShareButtonExample(bundle: .module)
         case .menu: DropdownExample(bundle: .module, isEmpty: scenario == .empty)
         case .action: ActionExample(bundle: .module)
         case .statusMenuLayout: StatusMenuLayoutExample()
         case .statusMenuRow: StatusMenuRowExample()
         case .actionGroup: ActionGroupExample(bundle: .module, isBusy: scenario == .busy)
-        case .picker: ChoicePickerExample(bundle: .module)
+        case .picker: SegmentedExample(bundle: .module)
         case .toggle: ToggleExample(bundle: .module)
-        case .inputView: InputViewExample(bundle: .module)
+        case .inputView: InputExample(bundle: .module)
         case .searchField: SearchFieldExample(bundle: .module)
         case .comboBox: ComboBoxExample(bundle: .module, isEmpty: scenario == .empty)
         case .field: FieldExample(bundle: .module, isInvalid: scenario == .invalid)
         case .card: CardExample(bundle: .module)
+        case .cardGrid: CardGridExample(bundle: .module)
+        case .cardItem: CardItemExample(bundle: .module)
         case .settingsRow: SettingsGroupExample(bundle: .module)
         case .labelValue: LabelValueExample(bundle: .module)
         case .text: TextExample(bundle: .module)
-        case .statusBadge: StatusBadgeExample(bundle: .module)
-        case .stateView: StateViewExample(bundle: .module)
+        case .badge: BadgeExample(bundle: .module)
+        case .tag: TagExample(bundle: .module)
+        case .stateView: StateViewExample(bundle: .module).frame(height: 320)
         case .toast: ToastExample(bundle: .module)
-        case .progressView: ProgressViewExample(bundle: .module)
+        case .progressView: ProgressExample(bundle: .module)
         case .form: FormExample(bundle: .module, isBusy: scenario == .busy, isInvalid: scenario == .invalid)
         case .pageHeader: PageHeaderExample()
-        case .settingsPage: SettingsPageExample()
+        case .managementPage: ManagementPageExample(bundle: .module).frame(height: 380)
+        case .editorPage: EditorPageExample(bundle: .module).frame(height: 300)
+        case .settingsPage: SettingsPageExample(bundle: .module).frame(height: 280)
         case .settingsPanel: BusinessSettingsPanelExample()
         case .itemGroup: ItemGroupExample()
         case .itemRow: ItemRowExample()

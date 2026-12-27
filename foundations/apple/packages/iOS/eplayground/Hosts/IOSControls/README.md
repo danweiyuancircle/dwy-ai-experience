@@ -17,7 +17,7 @@ DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodebuild -project fou
 
 可访问性验证应覆盖长文本、375/393/430pt、辅助字号、横竖屏、iPad、安全区/键盘、VoiceOver、外接键盘、减少透明度/动态效果与增加对比度。iOS 26 起主次操作默认使用原生玻璃，选择普通材质可对照常规样式。构建与布局测试不能替代输入法、密码 AutoFill、触摸边缘及动态材质的现场验收。
 
-字段用 `ETextField`，密码传 `type: .password`，搜索传 `type: .search`，前后附件用 leading 和 trailing。宿主拥有键盘收起、提交与取消，组件不替业务校验或 trim 输入。
+字段用 `EInput`，密码传 `type: .password`，搜索传 `type: .search`，前后附件用 leading 和 trailing。宿主拥有键盘收起、提交与取消，组件不替业务校验或 trim 输入。
 
 每个页面或窗口用 `@State private var toast = EToastCenter()` 持有状态，在根视图挂载一次 `.eToast(toast)`。调用 `toast.show("已复制")` 或 `toast.show("已删除", systemImage: "trash")`，动态原文用 `toast.show(verbatim: text)`。支持 `.neutral`（默认）、`.success`、`.warning`、`.error`。图标可替换为 Lucide SVG，颜色跟随状态。新消息替换旧消息，重新计时两秒。VoiceOver 下保留提示。持续信息和操作由页面提供。
 

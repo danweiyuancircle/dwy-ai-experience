@@ -222,13 +222,13 @@ private struct EIconSlotLayout: Layout {
 
 /// Lucide SVG 的尺寸来自当前主题，前景色继承所在控件的语义。
 public struct EIcon: View {
-    private let systemName: String
+    private let name: String
 
-    /// systemName 传 Lucide 的短横线名称。单独传达信息的图标应由调用方提供本地化的辅助功能名称。
-    public init(systemName: String) { self.systemName = systemName }
+    /// name 传 Lucide 的短横线名称。单独传达信息的图标应由调用方提供本地化的辅助功能名称。
+    public init(_ name: String) { self.name = name }
 
     public var body: some View {
-        Image(lucide: systemName)
+        Image(lucide: name)
             .resizable()
             .modifier(ESymbolSlot())
     }
@@ -252,20 +252,20 @@ public extension EButton where Label == EIcon {
     init(_ title: LocalizedStringResource, systemImage: String, iconOnly: Bool = false, emphasis: EButtonEmphasis = .plain,
          role: ButtonRole? = nil, isBusy: Bool = false, action: @escaping () -> Void) {
         self.init(emphasis: emphasis, role: role, isBusy: isBusy, action: .sync(action),
-                  label: .image(title: Text(title), icon: EIcon(systemName: systemImage), iconOnly: iconOnly))
+                  label: .image(title: Text(title), icon: EIcon(systemImage), iconOnly: iconOnly))
     }
 
     /// 异步按钮与同步按钮共用图标布局，执行期间禁止重复点击。
     init(_ title: LocalizedStringResource, systemImage: String, iconOnly: Bool = false, emphasis: EButtonEmphasis = .plain,
          role: ButtonRole? = nil, isBusy: Bool = false, action: @escaping @MainActor () async -> Void) {
         self.init(emphasis: emphasis, role: role, isBusy: isBusy, action: .async(action),
-                  label: .image(title: Text(title), icon: EIcon(systemName: systemImage), iconOnly: iconOnly))
+                  label: .image(title: Text(title), icon: EIcon(systemImage), iconOnly: iconOnly))
     }
 }
 
 /// 原生图文菜单项。默认继承宿主强调色，危险操作使用主题危险色。
 public struct EAction: View {
-    @Environment(\.eControlTheme) private var theme
+    @Environment(\.self) private var environment
     private let title: Text
     private let systemImage: String?
     private let role: ButtonRole?
@@ -296,17 +296,17 @@ public struct EAction: View {
                 title
             }
         }
-        if let color = tint(in: theme) {
+        if let color = tint(in: environment) {
             item.foregroundStyle(color).tint(color)
         } else {
             item
         }
     }
 
-    func tint(in theme: EControlTheme) -> Color? {
-        if role == .destructive { return theme.colors.danger }
+    func tint(in environment: EnvironmentValues) -> Color? {
+        if role == .destructive { return environment.eControlTheme.colors.danger }
         guard let tone, tone != .neutral else { return nil }
-        return tone.color(in: theme)
+        return tone.color(in: environment)
     }
 }
 
@@ -479,7 +479,7 @@ private struct EDropdownActions<Label: View, Content: View>: View {
 
     init(_ title: Text, systemImage: String, primaryAction: (() -> Void)?,
          @ViewBuilder content: () -> Content) where Label == EIcon {
-        self.init(content: content, label: { EIcon(systemName: systemImage) }, primaryAction: primaryAction)
+        self.init(content: content, label: { EIcon(systemImage) }, primaryAction: primaryAction)
         iconTitle = title
     }
 
@@ -522,38 +522,131 @@ private struct EDropdownActions<Label: View, Content: View>: View {
     }
 }
 
-/// 非下拉式单选。下拉选择统一使用 EDropdown。
-public enum EChoicePresentation: Sendable {
-    case segmented
+private extension ContainerValues {
+    @Entry var eSegmentDisabled = false
 }
 
-/// 分段等常显选择器。每个候选的 tag 须与绑定类型一致。
-public struct EChoicePicker<Selection: Hashable, Content: View>: View {
+public extension View {
+    /// 禁用 ESegmented 的单个选项，应用在带 tag 的标签上。禁用整个控件使用 disabled。
+    func eSegmentDisabled(_ disabled: Bool = true) -> some View {
+        containerValue(\.eSegmentDisabled, disabled)
+    }
+}
+
+/// 等宽分段单选。每个选项须提供与绑定同类型的唯一 tag，动态列表保持稳定的 ID。
+public struct ESegmented<Selection: Hashable, Content: View>: View {
     @Environment(\.eControlTheme) private var theme
-    private let title: Text
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.layoutDirection) private var direction
+    @Environment(\.isEnabled) private var enabled
+    @Environment(\.colorSchemeContrast) private var contrast
+    @Environment(\.colorScheme) private var scheme
+    @FocusState private var focused: Selection?
     @Binding private var selection: Selection
-    private let presentation: EChoicePresentation
+    private let title: Text
     private let content: Content
 
-    /// 传入稳定的候选与选择绑定，宿主负责持久化。
-    public init(_ title: Text, selection: Binding<Selection>, presentation: EChoicePresentation,
-                @ViewBuilder content: () -> Content) {
+    /// 标题供辅助功能朗读。选择由宿主管理，候选变化不会重置绑定。
+    public init(_ title: Text, selection: Binding<Selection>, @ViewBuilder content: () -> Content) {
         self.title = title
         _selection = selection
-        self.presentation = presentation
         self.content = content()
     }
 
-    /// 使用本地化资源标题。
-    public init(_ title: LocalizedStringResource, selection: Binding<Selection>, presentation: EChoicePresentation,
-                @ViewBuilder content: () -> Content) {
-        self.init(Text(title), selection: selection, presentation: presentation, content: content)
+    /// 使用本地化标题，选项支持静态标签和 ForEach。
+    public init(_ title: LocalizedStringResource, selection: Binding<Selection>, @ViewBuilder content: () -> Content) {
+        self.init(Text(title), selection: selection, content: content)
     }
 
     public var body: some View {
-        let picker = Picker(selection: $selection) { content } label: { title.foregroundStyle(theme.colors.primary) }
-        switch presentation {
-        case .segmented: picker.pickerStyle(.segmented).frame(minHeight: theme.size.action)
+        Group(subviews: content) { choices in
+            let values = choices.compactMap { $0.containerValues.tag(for: Selection.self) }
+            let available = choices.compactMap { item in
+                item.containerValues.eSegmentDisabled ? nil : item.containerValues.tag(for: Selection.self)
+            }
+            ESegmentLayout {
+                ForEach(choices) { item in
+                    if let value = item.containerValues.tag(for: Selection.self) {
+                        segment(item, value: value, available: available)
+                    }
+                }
+            }
+            // 滑块常驻同一层，避免不同 Button 的标签分别重建背景导致切换跳帧。
+            .background {
+                if let index = values.firstIndex(of: selection) {
+                    GeometryReader { proxy in
+                        let width = proxy.size.width / CGFloat(values.count)
+                        Capsule().fill(theme.accentPair(scheme: scheme, contrast: contrast).accent)
+                            .padding(.vertical, theme.spacing.inline * 1.5)
+                            .padding(.horizontal, theme.spacing.inline / 2)
+                            .frame(width: width, height: proxy.size.height)
+                            .offset(x: CGFloat(index) * width)
+                    }
+                    .allowsHitTesting(false)
+                }
+            }
+            .background {
+                Capsule().fill(theme.colors.selection)
+                    .padding(.vertical, theme.spacing.inline)
+            }
+            .animation(reduceMotion ? nil : .easeInOut(duration: 0.22), value: selection)
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel(title)
+        }
+    }
+
+    private func segment(_ item: Subview, value: Selection, available: [Selection]) -> some View {
+        let selected = selection == value
+        let disabled = item.containerValues.eSegmentDisabled
+        let pair = theme.accentPair(scheme: scheme, contrast: contrast)
+        return Button {
+            if !selected { selection = value }
+        } label: {
+            item.font(theme.typography.body.weight(.medium))
+                .foregroundStyle(selected ? pair.foreground : theme.colors.primary)
+                .multilineTextAlignment(.center)
+                .lineLimit(2)
+                .minimumScaleFactor(0.85)
+                .padding(.horizontal, theme.spacing.controlGroup)
+                .padding(.vertical, theme.spacing.controlGroup)
+                .frame(minWidth: 0, maxWidth: .infinity, minHeight: max(44, theme.size.actionHeight), maxHeight: .infinity)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .focused($focused, equals: value)
+        .onKeyPress(keys: [.leftArrow, .rightArrow]) { key in
+            guard enabled, let index = available.firstIndex(of: value) else { return .ignored }
+            let forward = (key.key == .rightArrow) == (direction == .leftToRight)
+            let next = index + (forward ? 1 : -1)
+            guard available.indices.contains(next) else { return .ignored }
+            selection = available[next]
+            focused = available[next]
+            return .handled
+        }
+        .disabled(disabled)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+}
+
+// 按最长选项计算固有宽度。窄窗口下按等分后的实际宽度测量换行高度，保证整段可点击。
+private struct ESegmentLayout: Layout {
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        guard !subviews.isEmpty else { return .zero }
+        let count = CGFloat(subviews.count)
+        let width = proposal.width.flatMap { $0.isFinite ? $0 : nil }
+            ?? (subviews.map { $0.sizeThatFits(.unspecified).width }.max() ?? 0) * count
+        let cell = ProposedViewSize(width: width / count, height: nil)
+        let height = subviews.map { $0.sizeThatFits(cell).height }.max() ?? 0
+        return CGSize(width: width, height: height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        guard !subviews.isEmpty else { return }
+        let width = bounds.width / CGFloat(subviews.count)
+        let cell = ProposedViewSize(width: width, height: bounds.height)
+        for (index, item) in subviews.enumerated() {
+            item.place(at: CGPoint(x: bounds.minX + (CGFloat(index) + 0.5) * width, y: bounds.midY),
+                       anchor: .center, proposal: cell)
         }
     }
 }

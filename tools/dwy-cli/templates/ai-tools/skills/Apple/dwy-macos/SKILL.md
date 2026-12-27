@@ -7,7 +7,7 @@ description: 开发、排查、评审或适配 macOS 应用时使用，涵盖设
 
 先核对 AppleAppKit 锁定版本。采用 4.0.0 及以上统一接口的项目，下拉只用 `EDropdown`，设置页用 `ESettingsGroup` 与 `ESettingsRow` 的语义工厂。按 `dwy-apple-appkit` 选择参数，禁止自行拼装行、箭头和分隔线。3.x 项目沿用锁定版本的接口。
 
-4.1.0 起用 ETabBar 管理标签，ESheet 提供标题栏操作尺寸，EItemGroup 和 EItemRow 提供分组选择列表，详见 `dwy-apple-appkit`。
+5.0.0 使用 `ETabs` 管理标签，分段选择使用 `ESegmented`，默认高 36 pt。独立图标用 `EIcon("star")`，普通图片用 `EImage`。ESheet 提供标题栏操作尺寸，EItemGroup 和 EItemRow 提供分组选择列表，详见 `dwy-apple-appkit`。
 
 涉及内购或订阅，先提醒用户在 App Store Connect 创建对应商品并核对 ID。所有环境只用后台商品，缺失时报告缺项并停用对应购买，禁止模拟商品、写死价格或调试解锁。
 
@@ -17,7 +17,7 @@ UI 尺寸统一使用 pt，包括布局、间距、圆角和自绘描边。禁�
 
 3.1.0 起，macOS 内容区图文菜单、按钮、输入框和搜索框默认共用 `theme.size.action`（36 pt），菜单式选择器同步最小布局高度。工具栏、纯图标菜单和拆分菜单保留原生尺寸。 原输入框默认 30 pt，保持旧高度可单独设置 `fieldHeight = 30`。自绘文字读取 `colors.text` 和 `colors.secondaryText`，浮层阴影使用 `colors.shadow`。
 
-AppleAppKit 3.0.1 起，内容区文字与图文按钮共用主题样式，功能图标使用 Lucide SVG。窗口工具栏与浮动操作沿用原生外观。内容区和弹窗标题栏的普通纯图标按钮和纯图标菜单默认透明，悬停反馈交给系统。行悬停可显示操作组，键盘与 VoiceOver 也须能发现并执行这些操作。页面主次按钮、系统工具栏、持续选中态和专用控制按各自语义呈现。
+AppleAppKit 3.0.1 起，内容区文字与图文按钮共用主题样式，功能图标使用 Lucide SVG。窗口工具栏与浮动操作沿用原生外观。内容区和弹窗标题栏的普通纯图标按钮和纯图标菜单默认透明，悬停和按下背景分别使用主题的 colors.hover 和 colors.pressed。行悬停可显示操作组，键盘与 VoiceOver 也须能发现并执行这些操作。页面主次按钮、系统工具栏、持续选中态和专用控制按各自语义呈现。
 
 ### 权限、工作台与操作反馈
 
@@ -41,7 +41,9 @@ AppleAppKit 3.0.1 起，内容区文字与图文按钮共用主题样式，功�
 
 按需阅读 [窗口与系统外观](references/ui-adaptation.md)、[弹窗差异](references/presentations.md) 和 [macOS 踩坑](references/pitfalls.md)。界面变更先确定目标系统、窗口尺寸、键鼠和辅助功能验证；签名或启动通过不等于目标系统交互与视觉验收。
 
-问号或信息按钮触发的简短只读说明必须使用锚定到按钮的 `.popover`。需要独占输入的弹框必须使用系统模态（`.sheet`、`.alert`、`.confirmationDialog`、AppKit sheet / modal），禁止用 overlay、ZStack 或透明拦截层在页面内叠加模拟模态；不给底页自绘蒙层或模糊。实现与评审弹框时按 [弹窗差异](references/presentations.md) 核对呈现方式、键盘和验收要求。
+简短只读说明用锚定触发控件的 `EPopover`，点击外部由系统收起，不加“关闭”“知道了”或 ×。普通菜单和选值用 `EDropdown`。自定义浮层内单选完成后调用 `dismiss()`，多选、滑块等连续调整保持打开。需要明确确认时 SwiftUI 用 `.eAlert`，仅 macOS AppKit 需要原生返回码时用 `EAlert`。复杂表单用 `ESheet`。iOS 紧凑布局若适配为 sheet，按实际呈现提供退出路径，不能只依赖点击外部。
+
+需要独占输入的弹框必须使用系统模态（`.sheet`、`.alert`、`.confirmationDialog`、AppKit sheet / modal），禁止用 overlay、ZStack 或透明拦截层在页面内叠加模拟模态；不给底页自绘蒙层或模糊。实现与评审弹框时按 [弹窗差异](references/presentations.md) 核对呈现方式、键盘和验收要求。
 
 **菜单标题统一省略末尾的省略号。**
 

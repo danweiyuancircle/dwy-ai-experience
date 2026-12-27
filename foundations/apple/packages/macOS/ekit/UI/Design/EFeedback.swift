@@ -23,12 +23,12 @@ public extension View {
     /// 任务阻止继续操作时使用，默认只覆盖局部。省略 progress 表示未知进度，宿主完成清理后再复位 isPresented。
     func eProgressView(_ isPresented: Bool, title: Text? = nil, scope: EProgressScope = .local,
                    progress: Double? = nil, phase: ETaskPhase = .running, onCancel: (() -> Void)? = nil) -> some View {
-        modifier(EProgressViewModifier(isLoading: isPresented, scope: scope, title: title,
+        modifier(EProgressModifier(isLoading: isPresented, scope: scope, title: title,
                                   progress: progress, phase: phase, onCancel: onCancel))
     }
 }
 
-private struct EProgressViewModifier: ViewModifier {
+private struct EProgressModifier: ViewModifier {
     let isLoading: Bool
     let scope: EProgressScope
     @Environment(\.eControlTheme) private var theme
@@ -52,7 +52,7 @@ private struct EProgressViewModifier: ViewModifier {
     }
 
     private var windowContent: some View {
-        EProgressView(title ?? Text("common.loading", tableName: "Workflow", bundle: .module),
+        EProgress(title ?? Text("common.loading", tableName: "Workflow", bundle: .module),
                   progress: progress, phase: phase, onCancel: onCancel)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(theme.spacing.pageInset)
@@ -61,36 +61,37 @@ private struct EProgressViewModifier: ViewModifier {
     }
 
     private var localOverlay: some View {
-        ZStack {
+        let shape = RoundedRectangle(cornerRadius: theme.fieldRadius, style: .continuous)
+        return ZStack {
             theme.colors.background.opacity(reduceTransparency ? 1 : 0.68)
-            if reduceTransparency {
-                indicator.background(theme.colors.elevatedSurface, in: Capsule())
-                    .overlay { Capsule().strokeBorder(theme.colors.border, lineWidth: theme.borderWidth) }
-            } else {
-                indicator.glassEffect(.regular, in: Capsule())
-            }
+            indicator
+                .background(theme.colors.surface, in: shape)
+                .overlay { shape.strokeBorder(theme.colors.border, lineWidth: theme.borderWidth).allowsHitTesting(false) }
         }
     }
 
     private var indicator: some View {
-        HStack(spacing: theme.spacing.controlGroup) {
-            if !phase.isActive {
-                title.foregroundStyle(theme.colors.text)
-            } else if let fraction = progress.flatMap(EProgressValue.init) {
-                if let title { title.font(theme.typography.body).foregroundStyle(theme.colors.text).lineLimit(1).truncationMode(.middle) }
-                Text(fraction.fraction, format: .percent.precision(.fractionLength(0)).rounded(rule: .down))
+        let fraction = progress.flatMap(EProgressValue.init)?.fraction
+        let canCancel = onCancel != nil && phase == .running
+        return HStack(spacing: theme.spacing.controlGroup) {
+            if phase.isActive {
+                ELocalProgressRing(fraction: fraction)
+                    .accessibilityHidden(title != nil || fraction != nil)
+            }
+            title?.font(theme.typography.body.weight(.medium))
+                .foregroundStyle(theme.colors.text).lineLimit(1).truncationMode(.middle)
+            if phase.isActive, let fraction {
+                Text(fraction, format: .percent.precision(.fractionLength(0)).rounded(rule: .down))
                     .monospacedDigit().foregroundStyle(theme.colors.secondaryText).fixedSize()
-            } else {
-                EInlineProgress(title).lineLimit(1).truncationMode(.middle)
             }
             if let onCancel, phase == .running {
                 Button(role: .cancel, action: {
                     cancellation.request(onCancel)
                 }) {
-                    Image(lucide: "circle-x")
+                    EIcon("x")
                         .foregroundStyle(theme.colors.secondaryText)
                         .frame(width: theme.iconSide, height: theme.iconSide)
-                        .contentShape(Circle())
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .disabled(cancellation.requested)
@@ -99,13 +100,41 @@ private struct EProgressViewModifier: ViewModifier {
             }
         }
         .padding(.leading, theme.spacing.group)
-        .padding(.trailing, onCancel == nil ? theme.spacing.group : theme.spacing.inline)
-        .padding(.vertical, onCancel == nil ? theme.spacing.controlGroup : theme.spacing.inline)
+        .padding(.trailing, canCancel ? theme.spacing.controlGroup : theme.spacing.group)
+        .padding(.vertical, theme.spacing.inline)
+        .frame(minHeight: theme.actionHeight + theme.spacing.controlGroup)
+    }
+}
+
+private struct ELocalProgressRing: View {
+    @Environment(\.eControlTheme) private var theme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    let fraction: Double?
+
+    var body: some View {
+        let stroke = StrokeStyle(lineWidth: theme.iconGlyph / 8, lineCap: .round)
+        let arc = Circle().trim(from: 0, to: fraction ?? 0.32)
+            .stroke(theme.accent, style: stroke)
+            .rotationEffect(.degrees(-90))
+        Circle().stroke(theme.accent.opacity(0.16), style: stroke)
+            .overlay {
+                if fraction == nil && !reduceMotion {
+                    arc.keyframeAnimator(initialValue: 0.0, repeating: true) { view, angle in
+                        view.rotationEffect(.degrees(angle))
+                    } keyframes: { _ in
+                        LinearKeyframe(360.0, duration: 0.85)
+                    }
+                } else {
+                    arc
+                }
+            }
+            .frame(width: theme.iconGlyph, height: theme.iconGlyph)
+            .accessibilityRepresentation { ProgressView(value: fraction) }
     }
 }
 
 /// 任务进度由宿主回写。无有效比例时显示不定进度，取消请求不结束任务。
-public struct EProgressView<Actions: View>: View {
+public struct EProgress<Actions: View>: View {
     @Environment(\.eControlTheme) private var theme
     @State private var cancellation = ETaskCancellation()
     private let title: Text?

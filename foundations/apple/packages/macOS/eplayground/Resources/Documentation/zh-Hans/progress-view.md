@@ -1,17 +1,17 @@
-# EProgressView
+# EProgress
 
 ID: designkit.mac.progress-view
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 4.1.0
+Package: 5.0.0
 
 ## 用途
 展示外部任务的定量或不定量进度与明确操作。
 
 ## 能力
-- 行内等待 — 列表行刷新或已有弹窗内等待时用 EProgressView()，可传标题，不阻止其他操作。
+- 行内等待 — 列表行刷新或已有弹窗内等待时用 EProgress()，可传标题，不阻止其他操作。
 - 任务进度 — 已知总量时传 progress: 0...1 展示进度条。hint 放说明，actions 放其他操作。
-- 局部加载 — 仅当前区域不能编辑时，把 .eProgressView 挂在该区域，其他区域仍可操作。
+- 局部加载 — 仅当前区域不能编辑时，把 .eProgressView 挂在该区域，其他区域仍可操作。局部卡片使用主题色进度环，传入有效进度时同时显示百分比。
 - 窗口加载 — 整个窗口必须等待时，在窗口根视图使用 .eProgressView 并传 scope: .window。
 - 取消 — onCancel 只请求一次取消。宿主清理完成后再关闭等待状态。
 

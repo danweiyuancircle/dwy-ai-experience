@@ -3,7 +3,7 @@
 ID: designkit.mac.search-field
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 4.1.0
+Package: 5.0.0
 
 ## 用途
 在内容区按关键词筛选设备或文件。试试输入 Mac，再点右侧清空按钮。
@@ -14,4 +14,4 @@ Package: 4.1.0
 - 绑定 — 组件更新查询词，筛选和异步请求由宿主负责。
 
 ## 参数、状态与约束
-工具栏和侧边栏优先使用系统 searchable。明文和密码使用 EInputView。组件不保存搜索历史。
+工具栏和侧边栏优先使用系统 searchable。明文和密码使用 EInput。组件不保存搜索历史。

@@ -69,7 +69,7 @@ final class MacControlHostTests: XCTestCase {
             let menu = EDropdown { Button("Share") {} } label: { Label("Tools", lucide: "wrench") }
             let text = EDropdown("Tools") { Button("Share") {} }
             let expected = measure(button.eControlTheme(theme), width: nil).height
-            let input = EInputView("Address", text: .constant(""))
+            let input = EInput("Address", text: .constant(""))
             let search = ESearchField("Search", text: .constant(""))
             let picker = EDropdown("Mode", selection: .constant(0), options: [.init(0, "Auto")])
             for control in [AnyView(input), AnyView(search), AnyView(picker)] {
@@ -322,38 +322,156 @@ final class MacControlHostTests: XCTestCase {
 
     func testTextFieldAccessoriesMatchesConvenienceFieldAndSupportsNativeAccessory() {
         let title = Text(verbatim: "Name")
-        let plain = measure(EInputView(title, text: .constant("Text")))
-        let composite = measure(EInputView(title, text: .constant("Text"), leading: { Image(lucide: "user") }))
+        let plain = measure(EInput(title, text: .constant("Text")))
+        let composite = measure(EInput(title, text: .constant("Text"), leading: { Image(lucide: "user") }))
         XCTAssertEqual(composite.height, plain.height, accuracy: 0.5)
         let accessory = Button("Reveal") {}
-        let wrapped = measure(EInputView(Text("Password"), text: .constant("secret"), type: .password,
+        let wrapped = measure(EInput(Text("Password"), text: .constant("secret"), type: .password,
                                          trailing: { accessory }))
         XCTAssertGreaterThanOrEqual(wrapped.height, max(EControlTheme.standard.fieldHeight, measure(accessory).height))
-        let search = measure(EInputView("Search", text: .constant(""))
+        let search = measure(EInput("Search", text: .constant(""))
             .eControlTheme(EControlTheme(fieldHeight: 52, searchHeight: 52)))
         XCTAssertGreaterThanOrEqual(search.height, 52)
     }
 
     func testInputClearButtonTracksContentAndOptOut() {
         for type in [EInputType.text, .password] {
-            XCTAssertFalse(EInputView("Value", text: .constant(""), type: type).clearButtonVisible)
-            XCTAssertTrue(EInputView("Value", text: .constant("abc"), type: type).clearButtonVisible)
-            XCTAssertFalse(EInputView("Value", text: .constant("abc"), type: type, showsClearButton: false).clearButtonVisible)
+            XCTAssertFalse(EInput("Value", text: .constant(""), type: type).canClear)
+            XCTAssertTrue(EInput("Value", text: .constant("abc"), type: type).canClear)
+            XCTAssertFalse(EInput("Value", text: .constant("abc"), type: type, showsClearButton: false).canClear)
         }
     }
 
+    func testOnlyFocusedInputShowsClearButtonAndKeepsFocusAfterClearing() throws {
+        struct Form: View {
+            @State var path = "/sdcard"
+            var body: some View {
+                VStack(spacing: 0) {
+                    EInput("Path", text: $path).frame(height: 50)
+                    EInput("Password", text: .constant("abc"), type: .password).frame(height: 50)
+                    EInput("Notes", text: .constant("notes"), axis: .vertical).frame(height: 50)
+                }
+            }
+        }
+        var theme = EControlTheme.standard
+        theme.colors.secondaryText = Color(nsColor: .magenta)
+        let host = NSHostingView(rootView: Form().eControlTheme(theme))
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 320, height: 150),
+                              styleMask: .titled, backing: .buffered, defer: false)
+        window.contentView = host
+        window.makeKeyAndOrderFront(nil)
+        defer { window.orderOut(nil) }
+        RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.1))
+
+        func clearButtonRows() throws -> [Int] {
+            let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
+            host.cacheDisplay(in: host.bounds, to: bitmap)
+            return (0..<3).filter { row in
+                let y = (2 * row + 1) * bitmap.pixelsHigh / 6
+                return (bitmap.pixelsWide * 9 / 10..<bitmap.pixelsWide).contains { x in
+                    guard let color = bitmap.colorAt(x: x, y: y)?.usingColorSpace(.sRGB) else { return false }
+                    return min(color.redComponent, color.blueComponent) - color.greenComponent > 0.4
+                }
+            }
+        }
+        for row in [1, 2, 0] {
+            try click(window, at: NSPoint(x: 40, y: 125 - 50 * row))
+            XCTAssertEqual(try clearButtonRows(), [row])
+        }
+        try click(window, at: NSPoint(x: 305, y: 125))
+        XCTAssertEqual(try clearButtonRows(), [])
+        let editor = try XCTUnwrap(window.firstResponder as? NSTextView)
+        XCTAssertEqual(editor.string, "")
+        editor.insertText("a", replacementRange: editor.selectedRange())
+        RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.05))
+        XCTAssertEqual(try clearButtonRows(), [0])
+    }
+
     func testLargeTextFieldCanGrowBeyondTheNormalFieldHeight() {
-        let normal = measure(EInputView("Name", text: .constant("Text")))
-        let large = measure(EInputView("Name", text: .constant("Text")).font(.system(size: 40)))
+        let normal = measure(EInput("Name", text: .constant("Text")))
+        let large = measure(EInput("Name", text: .constant("Text")).font(.system(size: 40)))
         XCTAssertGreaterThanOrEqual(normal.height, 28)
         XCTAssertGreaterThan(large.height, normal.height)
+    }
+
+    func testPrefilledInputOpensWithCaretAtEndAndAllowsSelectAll() throws {
+        struct Prompt: View {
+            @State var text = "/sdcard/文件📁"
+            @FocusState var focused: Bool
+
+            var body: some View {
+                EInput("Path", text: $text)
+                    .focused($focused)
+                    .onAppear { focused = true }
+            }
+        }
+
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 350, height: 80),
+                              styleMask: .titled, backing: .buffered, defer: false)
+        window.contentView = NSHostingView(rootView: Prompt())
+        window.makeKeyAndOrderFront(nil)
+        defer { window.orderOut(nil) }
+        RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.15))
+        let editor = try XCTUnwrap(window.firstResponder as? NSTextView)
+        let path = "/sdcard/文件📁"
+        XCTAssertEqual(editor.selectedRange(), NSRange(location: path.utf16.count, length: 0))
+        editor.insertText("/a", replacementRange: editor.selectedRange())
+        XCTAssertEqual(editor.string, path + "/a")
+        editor.selectAll(nil)
+        RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.05))
+        XCTAssertEqual(editor.selectedRange(), NSRange(location: 0, length: editor.string.utf16.count))
+    }
+
+    func testFirstClickInPrefilledInputPreservesNativeSelection() throws {
+        let path = "/sdcard/Documents"
+        let native = try firstClickSelection(TextField("Path", text: .constant(path)).textFieldStyle(.plain)
+            .padding(.horizontal, EControlTheme.standard.spacing.controlGroup))
+        let input = try firstClickSelection(EInput("Path", text: .constant(path)))
+        XCTAssertEqual(input, native)
+        XCTAssertLessThan(input.location, path.utf16.count)
+    }
+
+    private func firstClickSelection(_ field: some View) throws -> NSRange {
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 350, height: 100),
+                              styleMask: .titled, backing: .buffered, defer: false)
+        window.contentView = NSHostingView(rootView: VStack(spacing: 0) {
+            TextField("First", text: .constant("")).frame(height: 50)
+            field.frame(height: 50)
+        })
+        window.makeKeyAndOrderFront(nil)
+        defer { window.orderOut(nil) }
+        RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.1))
+        try click(window, at: NSPoint(x: 65, y: 25))
+        let editor = try XCTUnwrap(window.firstResponder as? NSTextView)
+        XCTAssertEqual(editor.string, "/sdcard/Documents")
+        return editor.selectedRange()
+    }
+
+    private func click(_ window: NSWindow, at point: NSPoint) throws {
+        func mouse(_ type: NSEvent.EventType) throws -> NSEvent {
+            try XCTUnwrap(NSEvent.mouseEvent(with: type, location: point,
+                modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
+                context: nil, eventNumber: 1, clickCount: 1, pressure: 1))
+        }
+        let up = try mouse(.leftMouseUp)
+        // 部分编辑器会在按下时跟踪到松开，只补发本次点击尚未处理的事件。
+        NSApp.postEvent(up, atStart: true)
+        window.sendEvent(try mouse(.leftMouseDown))
+        if let pending = window.nextEvent(matching: .leftMouseUp, until: .distantPast, inMode: .default, dequeue: true) {
+            if pending.windowNumber == window.windowNumber && pending.locationInWindow == point {
+                window.sendEvent(pending)
+            } else {
+                NSApp.postEvent(pending, atStart: true)
+            }
+        }
+        RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.1))
     }
 
     func testInputUsesThemeSurfaceAndKeepsClearButtonInside() throws {
         var theme = EControlTheme.standard
         theme.colors.surface = Color(red: 1, green: 0, blue: 1)
         theme.fieldHeight = 48
-        let view = EInputView("Search", text: .constant("1241"))
+        let view = EInput("Search", text: .constant("1241"))
             .eControlTheme(theme).frame(width: 320)
         let host = NSHostingView(rootView: view)
         let window = NSWindow(contentRect: CGRect(origin: .zero, size: host.fittingSize),
@@ -378,8 +496,8 @@ final class MacControlHostTests: XCTestCase {
 
     func testVerticalTextFieldGrowsForMultilineContent() {
         let value = Binding.constant("First line\nSecond line\nThird line")
-        let single = measure(EInputView("Command", text: value), width: 220)
-        let multiple = measure(EInputView("Command", text: value, axis: .vertical)
+        let single = measure(EInput("Command", text: value), width: 220)
+        let multiple = measure(EInput("Command", text: value, axis: .vertical)
             .lineLimit(1...4), width: 220)
         XCTAssertGreaterThan(multiple.height, single.height)
     }
@@ -443,9 +561,9 @@ final class MacControlHostTests: XCTestCase {
     }
 
     func testLongValidationMessageWrapsRatherThanClipping() {
-        let short = measure(EField("Name", error: "Error") { EInputView("Name", text: .constant("")) })
+        let short = measure(EField("Name", error: "Error") { EInput("Name", text: .constant("")) })
         let long = measure(EField(Text("Name"), error: Text(verbatim: String(repeating: "A long validation message. ", count: 12))) {
-            EInputView("Name", text: .constant(""))
+            EInput("Name", text: .constant(""))
         })
         XCTAssertGreaterThan(long.height, short.height)
     }
@@ -463,15 +581,7 @@ final class MacControlHostTests: XCTestCase {
             EDropdown("Multiple", selection: .constant(Set([Choice.first])), options: [
                 EDropdownOption(Choice.first, "First"), .init(.second, "Second")
             ])
-            EChoicePicker("Segments", selection: .constant(Choice.first), presentation: .segmented) {
-                Text("First").tag(Choice.first)
-                Text("Second").tag(Choice.second)
-            }
-            EChoicePicker("Inline", selection: .constant(Choice.first), presentation: .inline) {
-                Text("First").tag(Choice.first)
-                Text("Second").tag(Choice.second)
-            }
-            EChoicePicker("Radio group", selection: .constant(Choice.first), presentation: .radioGroup) {
+            ESegmented("Segments", selection: .constant(Choice.first)) {
                 Text("First").tag(Choice.first)
                 Text("Second").tag(Choice.second)
             }
@@ -500,7 +610,7 @@ final class MacControlHostTests: XCTestCase {
                 EButton("Camera", systemImage: "camera", iconOnly: true) {}
                 EButton("Busy", isBusy: true) {}
             }.eControlPlacement(.floating)
-            EInputView("Password", text: .constant(""), type: .password)
+            EInput("Password", text: .constant(""), type: .password)
         })
         XCTAssertTrue(size.width.isFinite && size.height.isFinite)
         XCTAssertGreaterThan(size.height, 100)

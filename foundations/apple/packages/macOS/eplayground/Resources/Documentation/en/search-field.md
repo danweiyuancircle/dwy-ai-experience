@@ -3,7 +3,7 @@
 ID: designkit.mac.search-field
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 4.1.0
+Package: 5.0.0
 
 ## Purpose
 Filter devices or files inside a view. Type Mac, then clear the search.
@@ -14,4 +14,4 @@ Filter devices or files inside a view. Type Mac, then clear the search.
 - Binding — The field updates the query. The host handles filtering and requests.
 
 ## Parameters, state and constraints
-Prefer searchable for toolbars and sidebars. Use EInputView for plain or secure entry. The field does not save search history.
+Prefer searchable for toolbars and sidebars. Use EInput for plain or secure entry. The field does not save search history.

@@ -1,9 +1,9 @@
-# EShareLink
+# EShareButton
 
 ID: designkit.mac.share-link
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 4.1.0
+Package: 5.0.0
 API available since: AppleAppKit 0.18.0
 
 ## Purpose

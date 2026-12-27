@@ -1,5 +1,30 @@
 # iOS/macOS 框架维护入口
 
+## 5.0.0 组件统一
+
+双端源码移除下列旧接口。锁定 4.x 的项目继续使用对应标签的 API。升级时同时迁移业务、测试与示例，已有设置绑定和持久化键保持不变。
+
+| 旧接口 | 新接口 |
+| --- | --- |
+| EStatusBadge | 改为 ETag，默认纯文字。需要保留原图标时使用 `ETag(title, tone: tone, icon: tone.symbolName)`。EStatusTone 新增 .primary，穷举 switch 须补分支。 |
+| .eToolbarBadge(count) | 改为 `EBadge(count: count) { label }`，数字悬浮在单个图标右上角。工具栏使用 .toolbar（macOS）或 .navigation（iOS）预留空间。 |
+| EChoicePicker、EChoicePresentation | 分段改用 ESegmented，删除 presentation 参数，保留稳定的 .tag。标签上的 .disabled(flag) 改为 .eSegmentDisabled(flag)，整组仍用 .disabled(flag)。移除 radioGroup 和 inline。希望使用下拉时改用 EDropdown 和 EDropdownOption，设置行使用 ESettingsRow.picker。 |
+| EInputView、ETextField、ETextFieldType | 两种输入框统一用 EInput，输入类型用 EInputType。macOS 行内搜索继续用 ESearchField。 |
+| EProgressView | EProgress。macOS 的遮罩修饰符仍为 .eProgressView。 |
+| EShareLink、ETabBar | EShareButton、ETabs。标签仍由宿主管理绑定或增删请求。 |
+| EImage(systemName:)、EIcon(systemName:) | 双端功能图标改用 EIcon("refresh-cw")。图片使用 EImage。需要原生 Image 的参数使用 Image(lucide: "refresh-cw")。按钮等组件的 systemImage 参数保持不变。 |
+
+分段选择示例使用业务提供的 `@Binding var mode: Int`。每项必须有稳定、唯一且与绑定类型一致的标签。
+
+```swift
+ESegmented("显示范围", selection: $mode) {
+    Text("最近").tag(0)
+    Text("全部").tag(1)
+}
+```
+
+macOS 默认高 36 pt，iOS 使用胶囊外观，点击高度至少 44 pt。选中背景滑动由组件处理，业务不叠加动画或另绘背景。复核外部绑定变化、长文案、键盘操作和辅助功能标签。
+
 ## 统一下拉与设置行（4.0.0）
 
 本次移除重复入口。3.x 项目先保留原有锁定版本，升级时一并迁移业务代码、测试和 Playground。

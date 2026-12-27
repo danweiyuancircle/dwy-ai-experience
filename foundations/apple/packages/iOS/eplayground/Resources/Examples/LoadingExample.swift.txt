@@ -15,7 +15,7 @@ struct LoadingExample: View {
                 EButton("Load this section", emphasis: .primary) { loading = true }
                 EButton("Action count: \(count)") { count += 1 }
             }
-            .frame(maxWidth: .infinity, minHeight: 172)
+            .frame(maxWidth: .infinity, minHeight: 112)
             .opacity(loading ? 0 : 1)
             .eLoading(loading, title: Text("Loading…")) { loading = false }
             .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))

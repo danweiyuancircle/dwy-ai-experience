@@ -1,5 +1,12 @@
 # Apple 回归用例
 
+## ESegmented 分段选择
+
+- macOS 的 `MacSegmentedPickerTests` 检查 36 pt 默认高度、注入主题高度、等宽边缘点击及禁用项。单项用 `.eSegmentDisabled()`，整组用 `.disabled(true)`。
+- iOS 的 `IOSSegmentedTests` 检查最小 44 pt 点击高度、主题高度和从右到左的滑块位置。`IOSControlsUITests.testSegmentSelectionWritesBinding` 点击第二项再点第一项，断言选中状态与绑定值同步。
+- 动画验收时关闭“减弱动态效果”，录制两次切换。逐帧检查同一滑块经过中间位置，起点与终点分别对齐选项。开启“减弱动态效果”后复测，应直接切换。
+- 键盘聚焦后按左右方向键，确认跳过禁用项且不越界。切换为从右到左布局后，方向键仍沿屏幕对应方向移动。
+
 ## macOS 窗口工具栏
 
 `WindowToolbarActionsTests` 验证单组原生工具栏在窄窗口折叠、隐藏操作不占位，以及正数角标最小 16 pt、间距 1 pt、零和负数不占位、超过 99 显示 99+。
@@ -89,7 +96,7 @@ iOS `IOSControlTests` 覆盖 Toast 紧凑尺寸、切换实色时尺寸保持、
 
 `MacControlHostTests` 验证原生搜索输入与清空、宿主字号与尺寸档、下拉单选与多选写回、禁用与缺失选项保留以及语言选择限宽。`MacFoundationComponentsTests` 验证切换强调色时的前景对比度和状态色独立性。`EStatusMenuTests` 验证面板行高继承。
 
-`HelpButtonTests` 覆盖上下文帮助按钮继承宿主图标尺寸。`EPlaygroundCatalogTests` 验证加载和任务进度共用 `EProgressView` 入口且移除旧 ID。`LoadingTests` 覆盖行内加载、局部百分比遮罩尺寸保持、不定进度、带取消的确定进度，以及任务状态变化时原生 sheet 挂载到所属窗口和解除。
+`HelpButtonTests` 覆盖上下文帮助按钮继承宿主图标尺寸。`EPlaygroundCatalogTests` 验证加载和任务进度共用 `EProgress` 入口且移除旧 ID。`LoadingTests` 覆盖行内加载、局部百分比遮罩尺寸保持、不定进度、带取消的确定进度，以及任务状态变化时原生 sheet 挂载到所属窗口和解除。
 
 `EStatusMenuTests` 覆盖真实菜单行的单行/双行高度、注入字号与悬停切换。`SettingsRowsTests` 同时装配带图标及省略图标的标准设置行。独立宿主手动验收入口见 `foundations/apple/packages/macOS/eplayground/Hosts/MacControls/README.md`。
 

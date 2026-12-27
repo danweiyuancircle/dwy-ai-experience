@@ -32,7 +32,7 @@ struct SheetExample: View {
             @Bindable var draft = draft
             ESheet(title: Text("Edit name", bundle: bundle), onClose: { self.draft = nil }) {
                 EField(Text("Name", bundle: bundle)) {
-                    EInputView(Text("Name", bundle: bundle), text: $draft.name)
+                    EInput(Text("Name", bundle: bundle), text: $draft.name)
                         .accessibilityIdentifier("playground.designkit.mac.sheet.name")
                 }
             } footer: {

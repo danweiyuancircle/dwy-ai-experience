@@ -47,7 +47,7 @@
 
 ## 2. 操作按钮与图标按钮
 
-执行操作统一用 `EButton`，默认显示文字，传 `systemImage` 显示图文，再传 `iconOnly: true` 仅显示图标，弹出操作菜单用 `EDropdown`。macOS 内容区文字和图文按钮使用主题背景。内容区和弹窗标题栏的普通纯图标按钮和纯图标菜单默认透明，悬停反馈交给系统。iOS 普通操作默认透明。3.1.0 起，macOS 内容区图文菜单、按钮、输入框和搜索框默认共用 `theme.size.action`（36 pt），菜单式选择器同步最小布局高度。工具栏、纯图标菜单和拆分菜单保留原生尺寸。下拉单选和多选均传 `EDropdownOption` 列表，触发器只展示当前选择。iOS 自定义复合标签自行布局指示器，纯图标菜单无需添加箭头。macOS 其余悬停、按下和焦点反馈由系统处理，iOS 触控区域至少 44 × 44 pt。持续选中使用 `.eActionSelected(_:)`，业务层无需指定位置、底色或按压样式。
+执行操作统一用 `EButton`，默认显示文字，传 `systemImage` 显示图文，再传 `iconOnly: true` 仅显示图标，弹出操作菜单用 `EDropdown`。macOS 内容区文字和图文按钮使用主题背景。内容区和弹窗标题栏的普通纯图标按钮和纯图标菜单默认透明，悬停和按下背景分别使用主题的 colors.hover 和 colors.pressed。iOS 普通操作默认透明。3.1.0 起，macOS 内容区图文菜单、按钮、输入框和搜索框默认共用 `theme.size.action`（36 pt），菜单式选择器同步最小布局高度。工具栏、纯图标菜单和拆分菜单保留原生尺寸。下拉单选和多选均传 `EDropdownOption` 列表，触发器只展示当前选择。iOS 自定义复合标签自行布局指示器，纯图标菜单无需添加箭头。macOS 其余悬停、按下和焦点反馈由系统处理，iOS 触控区域至少 44 × 44 pt。持续选中使用 `.eActionSelected(_:)`，业务层无需指定位置、底色或按压样式。
 
 **结构**：可本地化 Label（文字、Lucide SVG 或品牌图片）、可选进度展示、原生 Button。Pro 锁标和购买判断仍由产品组合。
 
@@ -80,9 +80,9 @@
 
 ## 4. 单选与分段选择
 
-**结构**：原生 Picker，强类型 Selection: Hashable、Binding<Selection> 和带稳定 tag 的原生选项；Optional 选择必须有对应 nil/占位策略。
+**结构**：下拉使用 EDropdown 与 EDropdownOption，分段使用 ESegmented 和带稳定 .tag 的选项，两者都由业务提供绑定；Optional 选择必须有对应 nil/占位策略。
 
-**默认**：普通单选走平台适用的 menu 呈现，分段用独立明确变体。Mac 的设置值直接用 Picker.menu，不为统一外观再手写选值 Menu。iOS 保留系统尺寸类别适配。
+**默认**：设置项使用 ESettingsRow.picker。分段默认在 macOS 高 36 pt，iOS 使用胶囊形，点击高度至少 44 pt。组件处理选中背景的滑动动画。
 
 **事件**：只在用户完成有效选值时回写；外部 Binding 更新也立即显示。打开、取消、焦点移动、候选重排不隐式写业务。当前选择被删除时，不自动改成第一项；由业务提供有效候选或 nil/未匹配状态，控件保持可识别状态且不静默提交。
 
@@ -160,6 +160,8 @@
 
 ## 11. 导航局部与原生呈现承载
 
+简短只读说明用锚定触发控件的 `EPopover`，点击外部由系统收起，不加“关闭”“知道了”或 ×。普通菜单和选值用 `EDropdown`。自定义浮层内单选完成后调用 `dismiss()`，多选、滑块等连续调整保持打开。需要明确确认时 SwiftUI 用 `.eAlert`，仅 macOS AppKit 需要原生返回码时用 `EAlert`。复杂表单用 `ESheet`。iOS 紧凑布局若适配为 sheet，按实际呈现提供退出路径，不能只依赖点击外部。
+
 **iOS**：返回与关闭分开；优先原生 Navigation/Sheet。自定义页头标题可截断，正文可换行，触点/键盘路径符合本端规范。popover/confirmationDialog 挂实际触发入口，尺寸类别差异按 iOS 规范。
 
 **Mac**：toolbar、窗口与焦点保持原生约束。公共工具栏操作组不拥有 tab 保活、全局快捷键或窗口注册；自定义弹层如果不能明确处理蒙层、首次点击、焦点恢复和取消，不从 ADBox 整体搬进库。
@@ -170,7 +172,7 @@
 
 **剪贴板**：macOS 的 `EPasteboard.copy(_:to:)` 默认清空并写入系统剪贴板，返回写入是否成功。iOS 的 `EPasteboard.copy(_:)` 保留原签名。`ECopyButton` 成功后原位显示对勾并自动复位、向 VoiceOver 播报确认文案，iOS 还触发系统成功触感。macOS 可通过 `onFailure` 处理失败。需要页面级成功提示时用 `EPasteboard` 自行组合，不两处同时反馈。
 
-**分享**：macOS `EShareLink` 和 iOS `EShareButton` 直接使用系统 `ShareLink`，系统提供隔空投送、邮件、已安装的分享扩展和 iOS 的“存储到文件”。外观与同层级 `EButton` 一致。内容生成成本高时传 `ESharedFile`，只在用户选择目标后生成；生成失败由系统终止分享。Mac 需要“保存到…”单独入口时用 `EMacKit.EFileActions`。不写死第三方分享按钮，不接 SDK。
+**分享**：双端 `EShareButton` 直接使用系统 `ShareLink`，系统提供隔空投送、邮件、已安装的分享扩展和 iOS 的“存储到文件”。外观与同层级 `EButton` 一致。内容生成成本高时传 `ESharedFile`，只在用户选择目标后生成；生成失败由系统终止分享。Mac 需要“保存到…”单独入口时用 `EMacKit.EFileActions`。不写死第三方分享按钮，不接 SDK。
 
 **验收**：复制后粘贴内容正确、确认态自动恢复、VoiceOver 播报；分享面板正常弹出、取消后可再次分享、延迟内容只在选目标后生成。
 

@@ -38,14 +38,11 @@ struct PopoverExample: View {
                 .padding()
             }
 
-            EPopover(isPresented: $showsDetails) { show in
+            EPopover(isPresented: $showsDetails, compactAdaptation: .popover) { show in
                 EButton("Show details", action: show)
-            } content: { dismiss in
-                VStack(alignment: .leading) {
-                    Text("Current quality: \(quality.rawValue)")
-                    EButton("Close", action: dismiss)
-                }
-                .padding()
+            } content: { _ in
+                Text("Current quality: \(quality.rawValue)")
+                    .padding()
             }
         }
     }

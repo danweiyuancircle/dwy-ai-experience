@@ -1,9 +1,9 @@
-# ETabBar
+# ETabs
 
 ID: designkit.mac.tab-bar
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 4.1.0
+Package: 5.0.0
 
 ## 用途
 在同一窗口中添加、切换和关闭工作页。

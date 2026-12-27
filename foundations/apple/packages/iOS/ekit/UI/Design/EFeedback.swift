@@ -6,7 +6,7 @@ import ESharedKit
 /// 无操作的短反馈。由 .eToast 挂在页面根部，或在自定义位置直接放置。
 public struct EToast: View {
     @Environment(\.eControlTheme) private var theme
-    @Environment(\.locale) private var locale
+    @Environment(\.self) private var environment
     private let center: EToastCenter
 
     /// 与调用 show 的页面共用同一实例。
@@ -17,8 +17,8 @@ public struct EToast: View {
             if let message = center.message {
                 let label = HStack(spacing: theme.spacing.controlGroup) {
                     Image(lucide: message.systemImage)
-                        .foregroundStyle(message.tone.color(in: theme)).accessibilityHidden(true)
-                    message.title.text(locale: locale)
+                        .foregroundStyle(message.tone.color(in: environment)).accessibilityHidden(true)
+                    message.title.text(locale: environment.locale)
                         .foregroundStyle(theme.colors.primary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -90,6 +90,8 @@ private struct ELoadingOverlay: View {
     let onCancel: (() -> Void)?
 
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.colorSchemeContrast) private var contrast
 
     var body: some View {
         ZStack {
@@ -135,13 +137,13 @@ private struct ELoadingOverlay: View {
     private var compact: some View {
         HStack(spacing: theme.spacing.controlGroup) {
             ELoading(title)
+                .tint(theme.accentPair(scheme: scheme, contrast: contrast).accent)
             if let onCancel {
                 Button(role: .cancel, action: { cancellation.request(onCancel) }) {
-                    Image(lucide: "circle-x")
-                        .font(.title2)
+                    EIcon("x")
                         .foregroundStyle(theme.colors.secondary)
                         .frame(minWidth: theme.size.iconHit, minHeight: theme.size.iconHit)
-                        .contentShape(Circle())
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .disabled(cancellation.requested)
@@ -152,6 +154,7 @@ private struct ELoadingOverlay: View {
         .padding(.trailing, onCancel == nil ? theme.spacing.group : theme.spacing.inline)
         .padding(.vertical, onCancel == nil ? theme.spacing.group : theme.spacing.inline)
         .modifier(EFeedbackSurface(shape: RoundedRectangle(cornerRadius: theme.radius.compactOverlay, style: .continuous)))
+        .eControlPlacement(.content)
     }
 }
 

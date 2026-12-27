@@ -86,37 +86,15 @@ public extension ELabelValue where Label == Text, Value == Text {
 }
 
 extension EStatusTone {
-    func color(in theme: EControlTheme) -> Color {
-        switch self {
+    func color(in environment: EnvironmentValues) -> Color {
+        let theme = environment.eControlTheme
+        return switch self {
         case .neutral: theme.colors.primary
+        case .primary: theme.accentPair(scheme: environment.colorScheme, contrast: environment.colorSchemeContrast).accent
         case .success: theme.colors.success
         case .warning: theme.colors.warning
         case .error: theme.colors.danger
         }
-    }
-}
-
-/// 非交互状态标签不隐含按钮；长状态文案可换行。
-public struct EStatusBadge: View {
-    @Environment(\.eControlTheme) private var theme
-    private let title: Text
-    private let tone: EStatusTone
-
-    public init(_ title: LocalizedStringResource, tone: EStatusTone = .neutral) {
-        self.init(Text(title), tone: tone)
-    }
-
-    public init(_ title: Text, tone: EStatusTone = .neutral) {
-        self.title = title
-        self.tone = tone
-    }
-
-    public var body: some View {
-        Label { title } icon: { Image(lucide: tone.symbolName) }
-            .font(theme.typography.caption)
-            .foregroundStyle(tone.color(in: theme))
-            .padding(theme.spacing.controlGroup)
-            .background(theme.colors.selection, in: Capsule())
     }
 }
 

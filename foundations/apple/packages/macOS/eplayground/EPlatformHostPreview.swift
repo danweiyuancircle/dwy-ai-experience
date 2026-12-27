@@ -47,7 +47,7 @@ public struct EPlatformHostPreview: View {
             EButton("Show tool window") {
                 let window = EToolWindow(title: "Shared tool window", size: NSSize(width: 400, height: 180))
                 window.setContent(preferences: preferences, theme: baseTheme ?? theme) {
-                    EProgressView(Text("Preview only")) {
+                    EProgress(Text("Preview only")) {
                         EButton("Close") { [weak window] in window?.close() }
                     }
                 }
@@ -58,7 +58,7 @@ public struct EPlatformHostPreview: View {
         .padding()
         .eSheet(isPresented: $showsSheet) {
             ESheet(title: Text("Sheet")) {
-                EField("Name") { EInputView("Name", text: $sheetText) }
+                EField("Name") { EInput("Name", text: $sheetText) }
             } footer: {
                 EActionGroup {
                     EButton("Cancel", role: .cancel) { showsSheet = false }
@@ -100,8 +100,9 @@ struct EToolbarPreview: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .eWindowToolbarActions(compactBelow: 520, moreTitle: capText("More"), primary: {
             Button { showsInbox = true } label: {
-                Label { capText("Inbox") } icon: { Image(lucide: "inbox") }
-                    .eToolbarBadge(unread)
+                EBadge(count: unread) {
+                    Label { capText("Inbox") } icon: { Image(lucide: "inbox") }
+                }
             }
             .help(capText("Inbox"))
             .popover(isPresented: $showsInbox) {

@@ -1,9 +1,10 @@
 #if os(macOS)
 import SwiftUI
 
-/// 原生图文菜单项。默认继承宿主强调色，危险操作使用主题危险色。
+/// 原生菜单项。标题跟随系统高亮，图标在对比度允许时显示状态色。
 public struct EAction: View {
     @Environment(\.eControlTheme) private var theme
+    @Environment(\.isEnabled) private var isEnabled
     private let title: Text
     private let systemImage: String?
     private let role: ButtonRole?
@@ -27,18 +28,16 @@ public struct EAction: View {
     }
 
     public var body: some View {
-        let item = Button(role: role, action: action) {
+        Button(role: role, action: action) {
             if let systemImage {
-                Label { title } icon: { Image(lucide: systemImage) }
+                Label { title } icon: {
+                    EImage.menuIcon(systemImage, tint: isEnabled ? tint(in: theme) : nil, size: theme.iconGlyph)
+                }
             } else {
                 title
             }
         }
-        if let color = tint(in: theme) {
-            item.foregroundStyle(color).tint(color)
-        } else {
-            item
-        }
+        .tint(systemImage == nil && isEnabled ? tint(in: theme) : nil)
     }
 
     func tint(in theme: EControlTheme) -> Color? {
@@ -104,13 +103,13 @@ public extension EDropdown where Value == Never {
 
     /// 纯图标触发器保留标题作为辅助功能名称；提供主动作时使用原生拆分菜单。
     init(_ title: Text, systemImage: String, primaryAction: (() -> Void)? = nil,
-         @ViewBuilder content: () -> Content) where Label == SwiftUI.Label<Text, EImage> {
+         @ViewBuilder content: () -> Content) where Label == SwiftUI.Label<Text, EIcon> {
         source = .actions(EDropdownActions(title, systemImage: systemImage, primaryAction: primaryAction, content: content))
     }
 
     /// 使用资源标题和 Lucide 图标。
     init(_ title: LocalizedStringResource, systemImage: String, primaryAction: (() -> Void)? = nil,
-         @ViewBuilder content: () -> Content) where Label == SwiftUI.Label<Text, EImage> {
+         @ViewBuilder content: () -> Content) where Label == SwiftUI.Label<Text, EIcon> {
         self.init(Text(title), systemImage: systemImage, primaryAction: primaryAction, content: content)
     }
 }
@@ -223,7 +222,7 @@ private struct EDropdownActions<Label: View, Content: View>: View {
     }
 
     init(_ title: Text, systemImage: String, primaryAction: (() -> Void)?,
-         @ViewBuilder content: () -> Content) where Label == SwiftUI.Label<Text, EImage> {
+         @ViewBuilder content: () -> Content) where Label == SwiftUI.Label<Text, EIcon> {
         trigger = .systemImage(title: title, name: systemImage)
         self.content = content()
         self.primaryAction = primaryAction
@@ -244,7 +243,7 @@ private struct EDropdownActions<Label: View, Content: View>: View {
             Menu { content } label: {
                 HStack(spacing: theme.spacing.controlGroup) {
                     label.lineLimit(1)
-                    EImage(systemName: "chevron-down").accessibilityHidden(true)
+                    EIcon("chevron-down").accessibilityHidden(true)
                 }
                 .frame(width: settingsPickerWidth.map { max(0, $0 - 2 * theme.spacing.group) }, alignment: .trailing)
             }
@@ -263,9 +262,9 @@ private struct EDropdownActions<Label: View, Content: View>: View {
         case let .systemImage(title, name):
             nativeMenu {
                 if primaryAction == nil {
-                    EImage(systemName: name).frame(maxWidth: .infinity, maxHeight: .infinity)
+                    EIcon(name).frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else {
-                    SwiftUI.Label { title } icon: { EImage(systemName: name) }.labelStyle(.iconOnly)
+                    SwiftUI.Label { title } icon: { EIcon(name) }.labelStyle(.iconOnly)
                 }
             }
             .labelStyle(.titleAndIcon)
@@ -286,54 +285,132 @@ private struct EDropdownActions<Label: View, Content: View>: View {
     }
 }
 
-/// 非下拉式单选。下拉选择统一使用 EDropdown。
-public enum EChoicePresentation: Sendable {
-    case segmented
-    case inline
-    case radioGroup
+private extension ContainerValues {
+    @Entry var eSegmentDisabled = false
 }
 
-/// 分段等常显选择器。每个候选的 tag 须与绑定类型一致。
-public struct EChoicePicker<Selection: Hashable, Content: View>: View {
+public extension View {
+    /// 禁用 ESegmented 的单个选项，应用在带 tag 的标签上。禁用整个控件使用 disabled。
+    func eSegmentDisabled(_ disabled: Bool = true) -> some View {
+        containerValue(\.eSegmentDisabled, disabled)
+    }
+}
+
+/// 等宽分段单选。每个选项须提供与绑定同类型的唯一 tag，动态列表保持稳定的 ID。
+public struct ESegmented<Selection: Hashable, Content: View>: View {
     @Environment(\.eControlTheme) private var theme
-    private let title: Text
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.layoutDirection) private var direction
+    @Environment(\.isEnabled) private var enabled
+    @Environment(\.colorSchemeContrast) private var contrast
+    @FocusState private var focused: Selection?
     @Binding private var selection: Selection
-    private let presentation: EChoicePresentation
+    private let title: Text
     private let content: Content
 
-    /// 传入稳定的候选与选择绑定，宿主负责持久化。
-    public init(_ title: Text, selection: Binding<Selection>, presentation: EChoicePresentation,
-                @ViewBuilder content: () -> Content) {
+    /// 标题供辅助功能朗读。选择由宿主管理，候选变化不会重置绑定。
+    public init(_ title: Text, selection: Binding<Selection>, @ViewBuilder content: () -> Content) {
         self.title = title
         _selection = selection
-        self.presentation = presentation
         self.content = content()
     }
 
-    /// 使用本地化资源标题。
-    public init(_ title: LocalizedStringResource, selection: Binding<Selection>, presentation: EChoicePresentation,
-                @ViewBuilder content: () -> Content) {
-        self.init(Text(title), selection: selection, presentation: presentation, content: content)
+    /// 使用本地化标题，选项支持静态标签和 ForEach。
+    public init(_ title: LocalizedStringResource, selection: Binding<Selection>, @ViewBuilder content: () -> Content) {
+        self.init(Text(title), selection: selection, content: content)
     }
 
     public var body: some View {
-        let picker = Picker(selection: $selection) { content } label: { title.foregroundStyle(theme.colors.text) }
-        switch presentation {
-        case .segmented:
-            picker.pickerStyle(.segmented)
-                .controlSize(theme.actionControlSize ?? segmentedSize)
-                .tint(theme.accent)
-        case .inline: picker.pickerStyle(.inline)
-        case .radioGroup: picker.pickerStyle(.radioGroup)
+        Group(subviews: content) { choices in
+            let values = choices.compactMap { $0.containerValues.tag(for: Selection.self) }
+            let available = choices.compactMap { item in
+                item.containerValues.eSegmentDisabled ? nil : item.containerValues.tag(for: Selection.self)
+            }
+            ESegmentLayout {
+                ForEach(choices) { item in
+                    if let value = item.containerValues.tag(for: Selection.self) {
+                        segment(item, value: value, available: available)
+                    }
+                }
+            }
+            // 滑块常驻同一层，避免不同 Button 的标签分别重建背景导致切换跳帧。
+            .background {
+                if let index = values.firstIndex(of: selection) {
+                    GeometryReader { proxy in
+                        let width = proxy.size.width / CGFloat(values.count)
+                        let inset = theme.spacing.inline / 2
+                        RoundedRectangle(cornerRadius: max(0, theme.fieldRadius - inset / 2), style: .continuous)
+                            .fill(theme.accent)
+                            .padding(inset)
+                            .frame(width: width, height: proxy.size.height)
+                            .offset(x: CGFloat(index) * width)
+                    }
+                    .allowsHitTesting(false)
+                }
+            }
+            .background {
+                let shape = RoundedRectangle(cornerRadius: theme.fieldRadius, style: .continuous)
+                shape.fill(theme.colors.actionSurface)
+                if contrast == .increased { shape.strokeBorder(theme.colors.border, lineWidth: theme.borderWidth) }
+            }
+            .animation(reduceMotion ? nil : .easeInOut(duration: 0.22), value: selection)
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel(title)
         }
     }
 
-    // macOS 按尺寸档绘制分段底板和命中区，单独增加外框高度不会改变控件本身。
-    private var segmentedSize: ControlSize {
-        let standard = EControlTheme.standard
-        if theme.actionHeight <= standard.applyingDensity(.compact).actionHeight { return .regular }
-        if theme.actionHeight >= standard.applyingDensity(.comfortable).actionHeight { return .extraLarge }
-        return .large
+    private func segment(_ item: Subview, value: Selection, available: [Selection]) -> some View {
+        let selected = selection == value
+        let disabled = item.containerValues.eSegmentDisabled
+        return Button {
+            if !selected { selection = value }
+        } label: {
+            item.font(theme.typography.body.weight(.medium))
+                .foregroundStyle(selected ? theme.colors.onAccent : theme.colors.text)
+                .multilineTextAlignment(.center)
+                .lineLimit(2)
+                .minimumScaleFactor(0.85)
+                .padding(.horizontal, theme.spacing.controlGroup)
+                .padding(.vertical, theme.spacing.inline)
+                .frame(minWidth: 0, maxWidth: .infinity, minHeight: theme.actionHeight, maxHeight: .infinity)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .focused($focused, equals: value)
+        .onKeyPress(keys: [.leftArrow, .rightArrow]) { key in
+            guard enabled, let index = available.firstIndex(of: value) else { return .ignored }
+            let forward = (key.key == .rightArrow) == (direction == .leftToRight)
+            let next = index + (forward ? 1 : -1)
+            guard available.indices.contains(next) else { return .ignored }
+            selection = available[next]
+            focused = available[next]
+            return .handled
+        }
+        .disabled(disabled)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+}
+
+// 按最长选项计算固有宽度。窄窗口下按等分后的实际宽度测量换行高度，保证整段可点击。
+private struct ESegmentLayout: Layout {
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        guard !subviews.isEmpty else { return .zero }
+        let count = CGFloat(subviews.count)
+        let width = proposal.width.flatMap { $0.isFinite ? $0 : nil }
+            ?? (subviews.map { $0.sizeThatFits(.unspecified).width }.max() ?? 0) * count
+        let cell = ProposedViewSize(width: width / count, height: nil)
+        let height = subviews.map { $0.sizeThatFits(cell).height }.max() ?? 0
+        return CGSize(width: width, height: height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        guard !subviews.isEmpty else { return }
+        let width = bounds.width / CGFloat(subviews.count)
+        let cell = ProposedViewSize(width: width, height: bounds.height)
+        for (index, item) in subviews.enumerated() {
+            item.place(at: CGPoint(x: bounds.minX + (CGFloat(index) + 0.5) * width, y: bounds.midY),
+                       anchor: .center, proposal: cell)
+        }
     }
 }
 

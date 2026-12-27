@@ -6,6 +6,21 @@ import UIKit
 
 @MainActor
 final class IOSControlTests: XCTestCase {
+    func testBadgeAnchorsAboveTrailingCorner() {
+        let icon = Color.clear.frame(width: 16, height: 16)
+        func size(_ count: Int, placement: EControlPlacement) -> CGSize {
+            let host = UIHostingController(rootView: EBadge(count: count) { icon }.eControlPlacement(placement))
+            return host.sizeThatFits(in: CGSize(width: 120, height: 120))
+        }
+        XCTAssertEqual(size(0, placement: .navigation), CGSize(width: 16, height: 16))
+        XCTAssertEqual(size(108, placement: .content), CGSize(width: 16, height: 16))
+        let single = size(1, placement: .navigation)
+        XCTAssertEqual(single.height, 24, accuracy: 0.5)
+        XCTAssertTrue(single.width > 16 && single.width < 32)
+        XCTAssertEqual(size(100, placement: .navigation), size(1234, placement: .navigation))
+        XCTAssertEqual(EBadge(count: 10, max: 9) { EmptyView() }.value, "9+")
+    }
+
     func testDropdownDoesNotInventOrClearSelections() {
         let first = EDropdownOption(1, "One")
         let second = EDropdownOption(2, "Two")
@@ -326,6 +341,10 @@ final class IOSControlTests: XCTestCase {
         ))
         XCTAssertEqual(standard.colors.danger, custom.colors.danger)
         XCTAssertEqual(standard.colors.primary, custom.colors.primary)
+        var environment = EnvironmentValues()
+        environment.eControlTheme = custom
+        environment.colorScheme = .light
+        XCTAssertEqual(EStatusTone.primary.color(in: environment), .purple)
         XCTAssertEqual(custom.accentPair(scheme: .dark, contrast: .increased).accent, .white)
         XCTAssertEqual(custom.accentPair(scheme: .light, contrast: .standard).accent, .purple)
     }
@@ -336,9 +355,9 @@ final class IOSControlTests: XCTestCase {
         let warning = EAction(Text("Warn"), systemImage: "triangle-alert", tone: .warning) {}
         let ordinary = EAction(Text("Edit"), systemImage: "pencil") {}
 
-        XCTAssertEqual(danger.tint(in: theme), theme.colors.danger)
-        XCTAssertEqual(warning.tint(in: theme), theme.colors.warning)
-        XCTAssertNil(ordinary.tint(in: theme))
+        XCTAssertEqual(danger.tint(in: EnvironmentValues()), theme.colors.danger)
+        XCTAssertEqual(warning.tint(in: EnvironmentValues()), theme.colors.warning)
+        XCTAssertNil(ordinary.tint(in: EnvironmentValues()))
     }
 
     func testSwipeActionUsesDangerBeforeWarningAndKeepsDefaultAppearanceForOrdinaryActions() {
@@ -347,9 +366,9 @@ final class IOSControlTests: XCTestCase {
         let warning = ESwipeAction(tone: .warning, action: {}) { Text("Warn") }
         let ordinary = ESwipeAction(action: {}) { Text("Edit") }
 
-        XCTAssertEqual(danger.tint(in: theme), theme.colors.danger)
-        XCTAssertEqual(warning.tint(in: theme), theme.colors.warning)
-        XCTAssertNil(ordinary.tint(in: theme))
+        XCTAssertEqual(danger.tint(in: EnvironmentValues()), theme.colors.danger)
+        XCTAssertEqual(warning.tint(in: EnvironmentValues()), theme.colors.warning)
+        XCTAssertNil(ordinary.tint(in: EnvironmentValues()))
     }
 
     func testKeyboardRequestRequiresKeyWindowAndDismissesOnlyItsInput() throws {
@@ -401,8 +420,8 @@ final class IOSControlTests: XCTestCase {
                 measure(EDropdown("Options", systemImage: "ellipsis") { Button("Reset") {} }, theme: theme),
                 measure(EButton("Save", systemImage: "check") {}, theme: theme),
                 measure(EDropdown("Options") { Button("Reset") {} }, theme: theme),
-                measure(ETextField("Name", text: .constant("")), theme: theme),
-                measure(ETextField("Find", text: .constant(""), type: .search), theme: theme)
+                measure(EInput("Name", text: .constant("")), theme: theme),
+                measure(EInput("Find", text: .constant(""), type: .search), theme: theme)
             ]
         }
         let standard = sizes(.standard)
@@ -437,7 +456,7 @@ final class IOSControlTests: XCTestCase {
         var theme = EControlTheme.standard
         XCTAssertEqual(theme.radius.badge, 10)
         XCTAssertEqual(theme.radius.overlay, 24)
-        XCTAssertEqual(theme.radius.compactOverlay, 28)
+        XCTAssertEqual(theme.radius.compactOverlay, theme.radius.field)
         theme.radius.field = 0
         theme.radius.card = 0
         XCTAssertEqual(theme.radius.badge, 0)
@@ -492,7 +511,7 @@ final class IOSControlTests: XCTestCase {
         // Lucide 的 24 单位画布保留内边距。按路径外沿（含描边）核对墨迹尺寸。
         let icons: [(String, CGFloat)] = [("pencil", 22), ("trash", 22), ("info", 22), ("plus", 16), ("x", 14)]
         for (symbol, extent) in icons {
-            let icon = EIcon(systemName: symbol).eControlTheme(theme).dynamicTypeSize(.large)
+            let icon = EIcon(symbol).eControlTheme(theme).dynamicTypeSize(.large)
             let slot = UIHostingController(rootView: icon).sizeThatFits(in: proposal)
             XCTAssertEqual(slot.width, theme.size.iconGlyph, accuracy: 0.5, symbol)
             XCTAssertEqual(slot.height, slot.width, accuracy: 0.5, symbol)
@@ -522,7 +541,7 @@ final class IOSControlTests: XCTestCase {
 
     func testLucideIconFollowsThemeAndDynamicType() {
         func height(_ theme: EControlTheme, _ typeSize: DynamicTypeSize) -> CGFloat {
-            let icon = EIcon(systemName: "circle").eControlTheme(theme).dynamicTypeSize(typeSize)
+            let icon = EIcon("circle").eControlTheme(theme).dynamicTypeSize(typeSize)
             return UIHostingController(rootView: icon).sizeThatFits(in: CGSize(width: 200, height: 200)).height
         }
         var custom = EControlTheme.standard
@@ -541,7 +560,7 @@ final class IOSControlTests: XCTestCase {
         theme.size.toolbarAction = 22
         XCTAssertEqual([theme.size.iconHit, theme.size.action, theme.size.field, theme.size.search,
                         theme.size.row, theme.size.toolbarAction], Array(repeating: 44, count: 6))
-        let field = ETextField(Text("Search"), text: .constant("query"), type: .search, clearTitle: Text("Clear"))
+        let field = EInput(Text("Search"), text: .constant("query"), type: .search, clearTitle: Text("Clear"))
         XCTAssertGreaterThanOrEqual(UIHostingController(rootView: field.eControlTheme(theme))
             .sizeThatFits(in: CGSize(width: 180, height: 200)).height, 44)
     }
@@ -644,9 +663,9 @@ final class IOSControlTests: XCTestCase {
     func testVerticalTextFieldGrowsForMultilineContent() {
         let value = Binding.constant("First line\nSecond line\nThird line")
         let proposal = CGSize(width: 220, height: 500)
-        let single = UIHostingController(rootView: ETextField(Text("Command"), text: value))
+        let single = UIHostingController(rootView: EInput(Text("Command"), text: value))
             .sizeThatFits(in: proposal)
-        let multiple = UIHostingController(rootView: ETextField(Text("Command"), text: value, axis: .vertical)
+        let multiple = UIHostingController(rootView: EInput(Text("Command"), text: value, axis: .vertical)
             .lineLimit(1...4))
             .sizeThatFits(in: proposal)
         XCTAssertGreaterThan(multiple.height, single.height)
@@ -655,7 +674,7 @@ final class IOSControlTests: XCTestCase {
     private func measuredForm(width: CGFloat, typeSize: DynamicTypeSize) -> CGSize {
         let view = VStack {
             EField(Text("A long field title that must remain readable"), error: Text("A long validation error remains readable and does not discard the current value.")) {
-                ETextField(Text("Title"), text: .constant("  original text  "), isInvalid: true)
+                EInput(Text("Title"), text: .constant("  original text  "), isInvalid: true)
             }
             ESettingsRow.toggle(Text("Preference"), detail: Text("A long explanation that grows with the preferred text size"), isOn: .constant(true))
         }

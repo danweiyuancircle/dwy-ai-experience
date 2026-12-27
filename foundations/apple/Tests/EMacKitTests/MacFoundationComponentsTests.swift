@@ -60,7 +60,7 @@ final class MacFoundationComponentsTests: XCTestCase {
     }
 
     func testTaskActionsSitBelowTheProgress() {
-        let view = EProgressView("Loading") {
+        let view = EProgress("Loading") {
             Color.clear.frame(width: 180, height: 70)
         }
         let size = NSHostingView(rootView: view).fittingSize
@@ -77,7 +77,7 @@ final class MacFoundationComponentsTests: XCTestCase {
             XCTAssertEqual(NSHostingView(rootView: button).fittingSize, CGSize(width: 30, height: 30))
             XCTAssertEqual(NSHostingView(rootView: EDropdown("Action", systemImage: name) { Button("Choose") {} }.eControlTheme(theme)).fittingSize,
                            CGSize(width: 30, height: 30))
-            let icon = EImage(systemName: name).eControlTheme(theme)
+            let icon = EIcon(name).eControlTheme(theme)
             XCTAssertEqual(NSHostingView(rootView: icon).fittingSize, CGSize(width: 15, height: 15))
         }
         let add = EButton("Add", systemImage: "plus", iconOnly: true) {}.eControlPlacement(.toolbar)
@@ -97,7 +97,7 @@ final class MacFoundationComponentsTests: XCTestCase {
             let glyphSide = placement == .toolbar ? theme.toolbarGlyph : theme.iconGlyph
             for (name, inkSide) in inkSides {
                 let icon = EButton(Text("Action"), iconOnly: true, action: {}) {
-                    EImage(systemName: name).foregroundStyle(.red)
+                    EIcon(name).foregroundStyle(.red)
                 }.eControlPlacement(placement).eControlTheme(theme)
                     .environment(\.colorScheme, .light)
                     .frame(width: 46, height: 46).background(.white)
@@ -146,8 +146,8 @@ final class MacFoundationComponentsTests: XCTestCase {
     func testShareAndCopyActionsBuildFromPublicAPI() {
         let file = ESharedFile(fileName: "logs.txt") { Data("log".utf8) }
         let views: [NSView] = [
-            NSHostingView(rootView: EShareLink("Share", url: URL(string: "https://example.com")!)),
-            NSHostingView(rootView: EShareLink("Share logs", file: file, emphasis: .primary)),
+            NSHostingView(rootView: EShareButton("Share", url: URL(string: "https://example.com")!)),
+            NSHostingView(rootView: EShareButton("Share logs", file: file, emphasis: .primary)),
             NSHostingView(rootView: ECopyButton("value", title: "Copy", confirmation: "Copied")),
         ]
         for view in views { XCTAssertGreaterThan(view.fittingSize.width, 0) }
@@ -164,7 +164,7 @@ final class MacFoundationComponentsTests: XCTestCase {
         XCTAssertEqual(toast.message?.tone, .warning)
         XCTAssertEqual(toast.message?.systemImage, "trash")
         XCTAssertEqual(EStatusTone.allCases.map(\.symbolName),
-                       ["info", "circle-check", "triangle-alert", "circle-alert"])
+                       ["info", "info", "circle-check", "triangle-alert", "circle-alert"])
         toast.show("Deleted", tone: .error, systemImage: "trash")
         XCTAssertEqual(toast.message?.systemImage, "trash")
         XCTAssertEqual(toast.message?.tone.color(.init()), ESemanticColors().danger)
@@ -350,6 +350,21 @@ final class MacFoundationComponentsTests: XCTestCase {
         }
     }
 
+    func testIconButtonFeedbackUsesThemeAndPressTakesPriority() {
+        var colors = EControlTheme.standard.colors
+        XCTAssertEqual(colors.pressed, colors.text.opacity(0.12))
+        colors.hover = .mint
+        colors.text = .purple
+        XCTAssertEqual(colors.buttonFeedback(hovering: false, pressed: false), .clear)
+        XCTAssertEqual(colors.buttonFeedback(hovering: true, pressed: false), .mint)
+        XCTAssertEqual(colors.buttonFeedback(hovering: true, pressed: true), Color.purple.opacity(0.12))
+        colors.pressed = .indigo
+        colors.text = .orange
+        XCTAssertEqual(colors.buttonFeedback(hovering: false, pressed: true), .indigo)
+        XCTAssertEqual(colors.buttonFeedback(hovering: true, pressed: true), .indigo)
+        XCTAssertEqual(colors.buttonFeedback(hovering: true, pressed: false), .mint)
+    }
+
     func testHoverIsIndependentOfAccentAndSupportsOverrides() {
         var theme = EControlTheme.standard
         theme.accent = .purple
@@ -439,9 +454,9 @@ final class MacFoundationComponentsTests: XCTestCase {
                 }
                 ELabelValue("Value", value: Text(verbatim: "User original text"))
             }
-            EStatusBadge("Failure", tone: .error)
+            ETag("Failure", tone: .error, icon: "circle-alert")
             EStateView(.empty, title: "Empty") { EButton("Add") {} }
-            EProgressView("Transferring", progress: 0.4) { EButton("Cancel") {} }
+            EProgress("Transferring", progress: 0.4) { EButton("Cancel") {} }
             EToggle("Remember", isOn: .constant(false), style: .checkbox)
         }.frame(width: 280))
         let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 280, height: 1000),

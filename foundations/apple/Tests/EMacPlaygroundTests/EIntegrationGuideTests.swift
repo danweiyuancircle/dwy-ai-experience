@@ -26,7 +26,8 @@ final class EIntegrationGuideTests: XCTestCase {
         let target = try XCTUnwrap(guides.first { $0.source.hasSuffix("/COMPONENT_SPECIFICATIONS.md") }?.url)
         let html = try String(contentsOf: source, encoding: .utf8)
         let fragment = "liquid-glass-的适用范围"
-        XCTAssertTrue(html.removingPercentEncoding?.contains(target.lastPathComponent + "#" + fragment) == true)
+        let encodedFragment = try XCTUnwrap(fragment.addingPercentEncoding(withAllowedCharacters: .urlFragmentAllowed))
+        XCTAssertTrue(html.contains("href=\"\(target.lastPathComponent)#\(encodedFragment)\""))
         XCTAssertTrue(try String(contentsOf: target, encoding: .utf8).contains("id=\"\(fragment)\""))
     }
 }

@@ -55,11 +55,11 @@ final class MacRecoveredCompositionTests: XCTestCase {
     func testContentStateAndFormBuildWithLocalizedAndVerbatimContent() {
         let size = measure(VStack {
             EStateView(.empty, title: Text(verbatim: "No files"), detail: Text("Choose another folder"), systemImage: "folder")
-            EForm { EInputView("Name", text: .constant("")) } actions: { EButton("Save") {} }
+            EForm { EInput("Name", text: .constant("")) } actions: { EButton("Save") {} }
                 .frame(height: 150)
             ESidebarItem { Label("Files", lucide: "folder") }
             List { Text("Managed item") }.modifier(EManagementListStyle()).frame(height: 60)
-            EProgressView(Text("Processing"), progress: 0.5, hint: Text("Completed files stay available")) {
+            EProgress(Text("Processing"), progress: 0.5, hint: Text("Completed files stay available")) {
                 EButton("Cancel") {}
             }
         })

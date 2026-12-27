@@ -1,14 +1,14 @@
 #if os(macOS)
+import AppKit
 import SwiftUI
 import EMacKit
 
-/// 独立状态图标使用产品本地化名称，字号和字重由当前主题提供。
+/// 使用宿主应用的真实图像演示按比例缩放。
 struct ImageExample: View {
-    var bundle: Bundle = .main
-
     var body: some View {
-        EImage(systemName: "star")
-            .accessibilityLabel(Text("Custom icon", bundle: bundle))
+        EImage(nsImage: NSApplication.shared.applicationIconImage)
+            .native.resizable().scaledToFit().frame(width: 48, height: 48)
+            .accessibilityHidden(true)
     }
 }
 #endif

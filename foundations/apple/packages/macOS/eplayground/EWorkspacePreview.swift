@@ -203,10 +203,10 @@ public struct EWorkspacePreview: View {
 
     private var addButton: some View {
         EPopover(isPresented: $adding) { show in
-            EButton(text("Add sample device"), iconOnly: true, action: show) { EImage(systemName: "plus") }
+            EButton(text("Add sample device"), iconOnly: true, action: show) { EIcon("plus") }
         } content: { dismiss in
             VStack(alignment: .leading) {
-                EInputView(text("Device name"), text: $name)
+                EInput(text("Device name"), text: $name)
                 EButton(emphasis: .primary) {
                     let entry = Device(name: name.trimmingCharacters(in: .whitespacesAndNewlines),
                                        connection: "Wi-Fi", online: true, battery: 100, used: 0)

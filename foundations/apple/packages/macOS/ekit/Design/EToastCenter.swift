@@ -1,16 +1,17 @@
 #if os(macOS)
 import SwiftUI
 
-/// 状态语义与品牌色独立，图标和文字同时表达状态。
+/// 状态与强调语义，primary 跟随品牌色。
 public enum EStatusTone: String, CaseIterable, Sendable {
     case neutral
+    case primary
     case success
     case warning
     case error
 
     public var symbolName: String {
         switch self {
-        case .neutral: "info"
+        case .neutral, .primary: "info"
         case .success: "circle-check"
         case .warning: "triangle-alert"
         case .error: "circle-alert"

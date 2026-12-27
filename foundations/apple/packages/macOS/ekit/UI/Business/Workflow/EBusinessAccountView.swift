@@ -42,7 +42,7 @@ public struct EBusinessAccountView: View {
                 }
             }
             if let failure {
-                EStatusBadge(workflowText(failure), tone: .error)
+                ETag(workflowText(failure), tone: .error, icon: EStatusTone.error.symbolName)
             }
         }
         .eSheet(isPresented: $showingEmail) {
@@ -66,7 +66,7 @@ public struct EBusinessAccountView: View {
             if let email = user.email, !email.isEmpty {
                 Text(verbatim: email).font(theme.typography.secondary)
             }
-            EStatusBadge(workflowText("account.signedIn"), tone: .success)
+            ETag(workflowText("account.signedIn"), tone: .success, icon: EStatusTone.success.symbolName)
             HStack(spacing: theme.spacing.controlGroup) {
                 if let manageAccount {
                     EButton(action: manageAccount) { workflowText("account.manage") }
@@ -113,12 +113,12 @@ private struct EEmailSignInSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: theme.spacing.group) {
             EPageHeader(title: workflowText("account.signIn"))
-            EInputView(workflowText("account.email"), text: $email)
+            EInput(workflowText("account.email"), text: $email)
                 .textContentType(.emailAddress)
-            EInputView(workflowText("account.password"), text: $password, type: .password)
+            EInput(workflowText("account.password"), text: $password, type: .password)
                 .textContentType(.password)
             if failed {
-                EStatusBadge(workflowText("account.signInFailed"), tone: .error)
+                ETag(workflowText("account.signInFailed"), tone: .error, icon: EStatusTone.error.symbolName)
             }
             HStack {
                 Spacer()

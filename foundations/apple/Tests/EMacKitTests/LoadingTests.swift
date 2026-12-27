@@ -34,12 +34,28 @@ final class LoadingTests: XCTestCase {
         XCTAssertEqual(requests, 2)
     }
 
+    func testLocalProgressUsesThemeAccentForBothRingModes() throws {
+        _ = NSApplication.shared
+        func render(_ accent: Color, progress: Double?) throws -> Data {
+            var theme = EControlTheme()
+            theme.accent = accent
+            let view = Color.clear.frame(width: 260, height: 88)
+                .eProgressView(true, title: Text("Preparing"), progress: progress)
+                .eControlTheme(theme)
+            let image = try XCTUnwrap(ImageRenderer(content: view).cgImage)
+            return try XCTUnwrap(NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:]))
+        }
+        for fraction: Double? in [nil, 0.5] {
+            XCTAssertNotEqual(try render(.red, progress: fraction), try render(.blue, progress: fraction))
+        }
+    }
+
     func testInlineAndLocalLoadingPreserveLayout() {
         _ = NSApplication.shared
-        let task = NSHostingView(rootView: EProgressView("Copy", progress: 0.5, hint: Text("1 of 2")))
-        XCTAssertGreaterThan(task.fittingSize.height, NSHostingView(rootView: EProgressView("Copy")).fittingSize.height)
-        let spinner = NSHostingView(rootView: EProgressView())
-        let labeled = NSHostingView(rootView: EProgressView(Text("Loading")))
+        let task = NSHostingView(rootView: EProgress("Copy", progress: 0.5, hint: Text("1 of 2")))
+        XCTAssertGreaterThan(task.fittingSize.height, NSHostingView(rootView: EProgress("Copy")).fittingSize.height)
+        let spinner = NSHostingView(rootView: EProgress())
+        let labeled = NSHostingView(rootView: EProgress(Text("Loading")))
         XCTAssertGreaterThan(labeled.fittingSize.width, spinner.fittingSize.width)
         for loading in [false, true] {
             let host = Color.clear.frame(width: 250, height: 92)

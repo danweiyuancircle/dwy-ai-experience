@@ -7,6 +7,30 @@ import AppKit
 
 final class EPlaygroundCatalogTests: XCTestCase {
     @MainActor
+    func testPageTemplatesOpenWithSourceAndLocalizedTitles() throws {
+        XCTAssertEqual(EPageTemplate.apps.title(locale: Locale(identifier: "zh-Hans")), "应用管理")
+        XCTAssertEqual(EPageTemplate.apps.title(locale: Locale(identifier: "en")), "App management")
+        XCTAssertEqual(EPageTemplate.allCases.map(\.rawValue),
+                       ["devices", "apps", "materials", "templates", "settings", "properties", "editor", "empty", "failure"])
+        for page in EPageTemplate.allCases {
+            let launch = EPlaygroundLaunch(arguments: ["--page", "pages." + page.rawValue])
+            XCTAssertEqual(launch.selection, .page(page))
+            XCTAssertEqual(launch.selection.menu, .basic)
+            XCTAssertTrue(page.invocation.hasPrefix(page.source.fixtureName + "("))
+            for language in ["zh-Hans", "en"] {
+                XCTAssertNotEqual(page.title(locale: Locale(identifier: language)), page.rawValue)
+                let doc = try EPlaygroundCatalog.documentation(for: page.source, locale: Locale(identifier: language))
+                XCTAssertTrue(doc.swift.contains(page.source.fixtureName))
+                let host = NSHostingView(rootView: page.preview.environment(\.locale, Locale(identifier: language))
+                    .frame(width: 620, height: 420))
+                host.layoutSubtreeIfNeeded()
+                XCTAssertEqual(host.fittingSize, NSSize(width: 620, height: 420))
+            }
+        }
+        XCTAssertEqual(EPlaygroundLaunch(arguments: ["--page", "pages"]).selection, .page(.devices))
+    }
+
+    @MainActor
     func testOverviewCoversBasicCatalog() {
         let catalog = EPlaygroundComponent.catalogComponents.filter { EPlaygroundSelection.component($0).menu == .basic }
         for count in 1...3 {
@@ -147,6 +171,8 @@ final class EPlaygroundCatalogTests: XCTestCase {
         // 设置侧栏在 Business，不在 Design 目录的覆盖扫描里。
         symbols.insert("EBusinessSettingsPanel")
         XCTAssertEqual(Set(EPlaygroundComponent.allCases.map(\.symbol)), symbols)
+        XCTAssertTrue(EPlaygroundComponent.badge.matches("角标"))
+        XCTAssertTrue(EPlaygroundComponent.tag.matches("标签"))
     }
 
     func testEveryComponentListsStructuredCapabilitiesInBothLanguages() throws {
@@ -175,8 +201,10 @@ final class EPlaygroundCatalogTests: XCTestCase {
         XCTAssertEqual(EPlaygroundTokens.radii(theme).first { $0.name == "fieldRadius" }?.value, 10)
         XCTAssertEqual(EPlaygroundTokens.controlSizes(theme).first { $0.name == "fieldHeight" }?.value, 32)
         theme.colors.border = .purple
+        theme.colors.pressed = .indigo
         let colors = EPlaygroundTokens.colors(theme.colors)
-        XCTAssertEqual(colors.count, 19)
+        XCTAssertEqual(colors.count, 20)
+        XCTAssertEqual(colors.first { $0.name == "pressed" }?.color, .indigo)
         XCTAssertEqual(colors.first { $0.name == "actionSurface" }?.color, theme.colors.actionSurface)
         XCTAssertEqual(colors.first { $0.name == "shadow" }?.color, theme.colors.shadow)
         XCTAssertEqual(colors.first { $0.name == "border" }?.color, .purple)
@@ -188,6 +216,10 @@ final class EPlaygroundCatalogTests: XCTestCase {
         let background = EControlTheme.standard.colors.background
         XCTAssertEqual(EPlaygroundTokens.hex(background, scheme: .light), "#F5F5F7")
         XCTAssertEqual(EPlaygroundTokens.hex(background, scheme: .dark), "#1E1E20")
+        let colors = EControlTheme.standard.colors
+        XCTAssertEqual(EPlaygroundTokens.hex(colors.pressed, scheme: .light), "#20262C 12%")
+        XCTAssertEqual(EPlaygroundTokens.hex(colors.pressed, scheme: .dark),
+                       EPlaygroundTokens.hex(colors.text.opacity(0.12), scheme: .dark))
         let probe = Color(nsColor: NSColor(name: nil) { $0.name == .darkAqua ? .black : .white })
         XCTAssertEqual(EPlaygroundTokens.hex(probe, scheme: .light), "#FFFFFF")
         XCTAssertEqual(EPlaygroundTokens.hex(probe, scheme: .dark), "#000000")
@@ -213,7 +245,7 @@ final class EPlaygroundCatalogTests: XCTestCase {
 
     func testDropdownAndSettingsCatalogEntries() {
         XCTAssertEqual(EPlaygroundComponent.menu.symbol, "EDropdown")
-        XCTAssertEqual(EPlaygroundComponent.picker.symbol, "EChoicePicker")
+        XCTAssertEqual(EPlaygroundComponent.picker.symbol, "ESegmented")
         XCTAssertEqual(EPlaygroundComponent.settingsRow.symbol, "ESettingsGroup")
         XCTAssertTrue(EPlaygroundComponent.settingsRow.matches("ESettingsRow"))
         XCTAssertTrue(EPlaygroundComponent.menu.matches("多选"))
@@ -226,13 +258,13 @@ final class EPlaygroundCatalogTests: XCTestCase {
         XCTAssertEqual(EPlaygroundComponent.progressView.category, .native)
         XCTAssertEqual(EPlaygroundComponent.inputView.category, .composition)
         XCTAssertTrue(EPlaygroundComponent.progressView.matches("全局加载"))
-        XCTAssertEqual(EPlaygroundComponent.catalogComponents.filter { $0.matches("EProgressView") }, [.progressView])
+        XCTAssertEqual(EPlaygroundComponent.catalogComponents.filter { $0.matches("EProgress") }, [.progressView])
         XCTAssertTrue(EPlaygroundComponent.progressView.matches("局部加载"))
         XCTAssertEqual(EPlaygroundLaunch(arguments: ["--page", "progress-view"]).component, .progressView)
         XCTAssertNil(EPlaygroundComponent(rawValue: "loading"))
         XCTAssertNil(EPlaygroundComponent(rawValue: "progress"))
         XCTAssertTrue(EPlaygroundComponent.inputView.matches("secure"))
-        XCTAssertEqual(EPlaygroundComponent.catalogComponents.filter { $0.matches("搜索") }, [.searchField])
+        XCTAssertEqual(EPlaygroundComponent.catalogComponents.filter { $0.matches("搜索") }, [.searchField, .managementPage])
         XCTAssertEqual(EPlaygroundComponent.searchField.category, .native)
         XCTAssertTrue(EPlaygroundComponent.comboBox.matches("designkit.mac.combo-box"))
         XCTAssertFalse(EPlaygroundComponent.button.matches("checkbox"))

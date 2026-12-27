@@ -24,7 +24,7 @@ struct EPlaygroundOverview: View {
                 EPreviewArea(options: options) {
                     VStack(alignment: .leading, spacing: 14) {
                         heading(.tabBar)
-                        TabBarExample(bundle: .module)
+                        TabsExample(bundle: .module)
                         Divider()
                         DeviceSettingsSample()
                     }

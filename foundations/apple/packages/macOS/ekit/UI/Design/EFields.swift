@@ -7,8 +7,8 @@ public enum EInputType: Sendable {
     case password
 }
 
-/// 输入框默认在有内容时提供清空操作，不附加搜索图标。提交与校验由宿主管理。
-public struct EInputView<Leading: View, Trailing: View>: View {
+/// 单行明文首次自动聚焦时光标停在末尾。仅聚焦且有内容时提供清空操作，提交与校验由宿主管理。
+public struct EInput<Leading: View, Trailing: View>: View {
     @FocusState private var focused: Bool
     @Environment(\.eControlTheme) private var theme
     private let title: Text
@@ -50,7 +50,7 @@ public struct EInputView<Leading: View, Trailing: View>: View {
         self.trailing = trailing()
     }
 
-    var clearButtonVisible: Bool { showsClearButton && !text.isEmpty }
+    var canClear: Bool { showsClearButton && !text.isEmpty }
 
     public var body: some View {
         HStack(spacing: theme.spacing.fieldLabel) {
@@ -60,11 +60,16 @@ public struct EInputView<Leading: View, Trailing: View>: View {
                     SecureField(text: $text, prompt: prompt) { title }
                 } else {
                     TextField(text: $text, prompt: prompt, axis: axis) { title }
+                        .background {
+                            if axis == .horizontal {
+                                EInitialCaret(focused: focused).allowsHitTesting(false)
+                            }
+                        }
                 }
             }
             .textFieldStyle(.plain)
             .focused($focused)
-            if clearButtonVisible {
+            if focused && canClear {
                 Button {
                     text = ""
                     focused = true
@@ -90,6 +95,28 @@ public struct EInputView<Leading: View, Trailing: View>: View {
                 .strokeBorder(isInvalid ? theme.colors.danger : border, lineWidth: focused ? 3 : theme.borderWidth)
                 .allowsHitTesting(false)
         }
+    }
+}
+
+// 绑定 SwiftUI TextSelection 会让首次鼠标点入回到行首。只在首次聚焦时收起本窗口的全选。
+private struct EInitialCaret: NSViewRepresentable {
+    let focused: Bool
+
+    final class Anchor: NSView {
+        var didFocus = false
+    }
+
+    func makeNSView(context: Context) -> Anchor { Anchor() }
+
+    func updateNSView(_ view: Anchor, context: Context) {
+        guard focused, !view.didFocus,
+              let editor = view.window?.firstResponder as? NSTextView, editor.isFieldEditor,
+              view.convert(editor.bounds, from: editor).intersects(view.bounds) else { return }
+        view.didFocus = true
+        let length = editor.string.utf16.count
+        guard length > 0, editor.selectedRange() == NSRange(location: 0, length: length) else { return }
+        editor.setSelectedRange(NSRange(location: length, length: 0))
+        editor.scrollRangeToVisible(editor.selectedRange())
     }
 }
 

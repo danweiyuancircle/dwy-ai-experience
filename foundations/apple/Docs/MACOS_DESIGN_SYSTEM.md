@@ -44,7 +44,7 @@
 ```swift
 content.eWindowToolbarActions(compactBelow: 520, moreTitle: Text("更多"), primary: {
     Button { showInbox = true } label: {
-        Label("收件箱", lucide: "inbox").eToolbarBadge(unread)
+        EBadge(count: unread) { Label("收件箱", lucide: "inbox") }
     }
     .help("收件箱")
     .popover(isPresented: $showInbox) { inbox }
@@ -57,10 +57,29 @@ content.eWindowToolbarActions(compactBelow: 520, moreTitle: Text("更多"), prim
 
 - 宽窗从前到后显示 leading、primary、trailing。宽度低于 compactBelow 时保留 primary 和它的弹层锚点，其他可见动作按原顺序进入更多菜单。两侧都为空时隐藏菜单。520 pt 是示例，项目应按导航区、窗口最小宽度和最长本地化标题确定阈值。
 - 两侧传原生 Button，菜单沿用标题、禁用状态和操作。始终需要弹层锚点的按钮放在 primary。独立的操作类别继续用原生 ToolbarSpacer 分开。页内操作行独立布局。
-- 在主按钮的 Label 上用 `eToolbarBadge`。角标占用布局空间，零或负数隐藏，超过 99 显示 99+，辅助功能读实际计数。独立工具栏项可直接用系统 badge，整组上的系统角标会落到最末一个操作上。
+- 用 `EBadge(count:)` 包裹主按钮的 Label。角标悬浮在图标右上角，工具栏自动预留溢出空间，零或负数隐藏，超过 99 显示 99+，辅助功能读实际计数。独立工具栏项可直接用系统 badge，整组上的系统角标会落到最末一个操作上。
 - 在 macOS Playground 的「窗口与对话框」打开「预览窗口工具栏」，缩放独立窗口，切换重置按钮，验证角标、更多菜单和收件箱弹层。对照 [Apple 的工具栏指南](https://developer.apple.com/design/human-interface-guidelines/toolbars) 和 [AppKit 系统分组说明](https://developer.apple.com/videos/play/wwdc2025/310/)。
 
+## Mac 整页复用（AppleAppKit 5.0.0）
+
+列宽由主题预设。需要与详情栏共享断点时传 `minimumColumnWidth`（含内边距）。原图使用 `iconStyle: .original`，自行指定图像尺寸。`ECardItem` 的 `label` 可放状态和地址，独立操作只放 `actions`。全页状态用 `.page(maxContentWidth:)`，默认 480 pt。多栏工作区由宿主安排导航和尺寸，内嵌 `EBusinessSettingsPanel` 或设置分组。
+
+先核对项目锁定版本。旧版只用对应版本公开能力，沿用下表布局，不直接调用新版 API 或自行升级。新页面先按任务选模板，复制对应示例，只替换业务数据、文案、校验与回调。示例目录为 `foundations/apple/packages/macOS/eplayground/Fixtures/`。
+
+| 场景 | 默认结构 | 示例 |
+|---|---|---|
+| 浏览、查找与管理 | `EManagementPage(title:)` 正文放 `ECardGrid` 或 `ESettingsGroup`。可选 `tools` 插槽先放搜索框 `ESearchField`，再平铺 `ESegmented`、菜单或按钮。搜索占余宽，其他控件按内容宽度排列，放不下自动换行。可省略搜索。标题旁的页级操作放 `actions`。List 或 Table 用 `layout: .fill`，固定操作放 `footer`。 | ManagementPageExample.swift |
+| 独立编辑 | `EEditorPage(title:subtitle:)` 正文放 `EField`，actions 依次放取消、保存。默认 640pt 宽度上限，可通过 maxContentWidth 调整、滚动表单和固定操作区。弹窗继续用 `ESheet`。 | EditorPageExample.swift |
+| 空白、加载、失败 | `EStateView(...).page()` 独占区域，短内容居中、长说明滚动。已有标题或筛选时内嵌 `EStateView`，保留清空筛选或重试入口。 | StateViewExample.swift |
+| 设置与属性 | `ESettingsPage(maxContentWidth: 640)` 内依次放 `EPageHeader`、`ESettingsGroup`。逐项启停用 `ESettingsRow.toggle`，只读属性用 `ELabelValue`。 | SettingsPageExample.swift |
+
+标准设置弹窗用于常规偏好，复杂三栏工作台保留宿主导航并嵌入设置内容。页面标题与操作放不下时，操作换至下一行。表格、可重排列表及自带滚动的正文选择填充模式，避免两层滚动条。
+
 ## 跨应用内容与状态
+
+- 设备、项目和常用位置使用 `ECardGrid(.summary)`，应用和素材使用 `ECardGrid(.tile)`。网格随容器宽度增减列，外层负责滚动。正文以标题和可选的地址或路径为主，图标来自 ELucide 或实际业务图片。
+- `ECardItem` 的主操作独立于 actions。摘要卡右侧放编辑、信息等纯图标操作，图标卡右上角放单个操作或下拉菜单。指针进入、键盘聚焦或启用 VoiceOver 时显示，普通选中状态不常驻工具。危险操作由宿主确认。
+- 逐项启停模板、偏好和菜单条目用 `ESettingsGroup` 与 `ESettingsRow`，开关常驻。只读属性用 `ELabelValue`。编辑表单复用 `EForm`、`EField` 和 `EActionGroup`，空白和失败复用 `EStateView` 并提供下一步操作。
 
 | 阅读或操作任务 | 默认承载 |
 |---|---|
@@ -68,7 +87,7 @@ content.eWindowToolbarActions(compactBelow: 520, moreTitle: Text("更多"), prim
 | 扫读任务或密集记录 | 原生 List / Table 管理选择和键盘导航。自定义多操作行 EItemRow 的选中使用 selection，悬停使用 hover，焦点留给内部控件。 |
 | 连续阅读、编辑文档或预览作品 | 正文使用稳定底面；编辑器优先使用平台原生滚动和文本选择。属性按组放在检查器。 |
 
-普通浅色默认采用白色主区、冷灰侧栏和浅蓝选中行，不透明强调底使用 #076BE3 配白字。普通深色保留系统蓝，增加对比度时使用高对比蓝色。要跟随系统强调色，在入口设置 `theme.accent = Color(nsColor: .controlAccentColor)`。替换不透明强调色会同时推导 `colors.onAccent`，保留成功、警告和危险状态色。标准正文跟随系统语义字体。通过 `.eControlTheme(.standard, textSize: .small)` 注入字号，小、标准、大相对基准分别为 −1、0、+2 pt。破坏性变更：原 `EBusinessTextSize.extraLarge` 调用改为 `.large`，已存特大偏好按大号读取。通过入口注入 `.eControlTheme(EControlTheme.standard.applyingDensity(.compact))` 可切换布局密度。紧凑、标准、宽松（`.compact`、`.standard`、`.comfortable`）的输入框高度分别为 24、28、32 pt，字号和原生工具栏不随密度变化。品牌应用可覆盖 accent 与 onAccent；普通悬停沿用中性反馈，选中使用独立的 selection。内容区普通图标按钮悬停时保持透明，按下和键盘聚焦时显示反馈。原生工具栏继续使用系统材质。
+普通浅色默认采用白色主区、冷灰侧栏和浅蓝选中行，不透明强调底使用 #076BE3 配白字。普通深色保留系统蓝，增加对比度时使用高对比蓝色。要跟随系统强调色，在入口设置 `theme.accent = Color(nsColor: .controlAccentColor)`。替换不透明强调色会同时推导 `colors.onAccent`，保留成功、警告和危险状态色。标准正文跟随系统语义字体。通过 `.eControlTheme(.standard, textSize: .small)` 注入字号，小、标准、大相对基准分别为 −1、0、+2 pt。破坏性变更：原 `EBusinessTextSize.extraLarge` 调用改为 `.large`，已存特大偏好按大号读取。通过入口注入 `.eControlTheme(EControlTheme.standard.applyingDensity(.compact))` 可切换布局密度。紧凑、标准、宽松（`.compact`、`.standard`、`.comfortable`）的输入框高度分别为 24、28、32 pt，字号和原生工具栏不随密度变化。品牌应用可覆盖 accent 与 onAccent；普通悬停沿用中性反馈，选中使用独立的 selection。内容区普通纯图标按钮和纯图标菜单默认透明。悬停背景 colors.hover 默认为 7% 的中性前景色，按下背景 colors.pressed 默认跟随文字色的 12% 不透明度。单独设置 colors.pressed 后，修改文字色不会改变按下背景。原生工具栏继续使用系统材质。
 
 在共享 Playground 的“主题与令牌”页，用同一主题查看设备卡、任务列表和带检查器的编辑区。切换明暗外观及非蓝品牌色，核对选中行与相邻悬停行仍可区分；在提高对比度、减少透明度的系统环境中检查正文可读性和焦点可见性。
 
@@ -108,8 +127,8 @@ content.eWindowToolbarActions(compactBelow: 520, moreTitle: Text("更多"), prim
 
 - `foundations/apple/packages/macOS/ekit/UI/Design/EControlTheme.swift`：主题、场景、输入外壳。
 - `foundations/apple/packages/macOS/ekit/UI/Design/EButtons.swift`：EButton、EActionGroup。
-- `foundations/apple/packages/macOS/ekit/UI/Design/ESelectionControls.swift`：EDropdown、EChoicePicker、EToggle。
-- `foundations/apple/packages/macOS/ekit/UI/Design/EFields.swift`：EInputView、EField。
+- `foundations/apple/packages/macOS/ekit/UI/Design/ESelectionControls.swift`：EDropdown、ESegmented、EToggle。
+- `foundations/apple/packages/macOS/ekit/UI/Design/EFields.swift`：EInput、EField。
 - `foundations/apple/packages/macOS/ekit/UI/Design/ESearchField.swift`：内容区使用 NSSearchField。侧边栏与工具栏使用系统 searchable。输入候选列表用 EComboBox。
 - `foundations/apple/packages/macOS/ekit/UI/Design/EComboBox.swift`：建议下拉与输入法键盘守卫。
 
@@ -131,7 +150,7 @@ content.eWindowToolbarActions(compactBelow: 520, moreTitle: Text("更多"), prim
 - 同一业务动作可以在各场景复用组件，但 toolbar 与独立浮动区域不能都强制画一层相同背景。
 - `EField` 不决定业务校验；`EDropdown` 不持有应用路由；`EActionGroup` 不向全局注册快捷键；组件库不记录用户密码、设备或账号票据。
 - 编辑弹框由宿主提供稳定尺寸，使用 ESheet 默认滚动正文，标题和操作栏留在正文外。避免对整张动态表单使用纵向 fixedSize。长错误、辅助字号和多行输入不得挤掉关闭或保存按钮。
-- 字段校验使用 EField 的 error 和 EInputView 的 isInvalid，错误替代普通提示。允许中间态的输入在编辑中只禁用提交，失焦后再提示。存储失败保留在表单级，输入和焦点不重置。
+- 字段校验使用 EField 的 error 和 EInput 的 isInvalid，错误替代普通提示。允许中间态的输入在编辑中只禁用提交，失焦后再提示。存储失败保留在表单级，输入和焦点不重置。
 - 文案从调用方传入或使用库自身完整本地化资源，不读 ADBox loc 单例或要求应用必须存在某些 key。
 
 ## 验收与迁移
@@ -151,7 +170,7 @@ content.eWindowToolbarActions(compactBelow: 520, moreTitle: Text("更多"), prim
 
 ## 纯图标按钮尺寸
 
-执行操作统一用 `EButton`，默认显示文字，传 `systemImage` 显示图文，再传 `iconOnly: true` 仅显示图标，弹出操作菜单用 `EDropdown`。macOS 内容区文字和图文按钮使用主题背景。内容区和弹窗标题栏的普通纯图标按钮和纯图标菜单默认透明，悬停反馈交给系统。iOS 普通操作默认透明。3.1.0 起，macOS 内容区图文菜单、按钮、输入框和搜索框默认共用 `theme.size.action`（36 pt），菜单式选择器同步最小布局高度。工具栏、纯图标菜单和拆分菜单保留原生尺寸。下拉单选和多选均传 `EDropdownOption` 列表，触发器只展示当前选择。iOS 自定义复合标签自行布局指示器，纯图标菜单无需添加箭头。macOS 其余悬停、按下和焦点反馈由系统处理，iOS 触控区域至少 44 × 44 pt。持续选中使用 `.eActionSelected(_:)`，业务层无需指定位置、底色或按压样式。
+执行操作统一用 `EButton`，默认显示文字，传 `systemImage` 显示图文，再传 `iconOnly: true` 仅显示图标，弹出操作菜单用 `EDropdown`。macOS 内容区文字和图文按钮使用主题背景。内容区和弹窗标题栏的普通纯图标按钮和纯图标菜单默认透明，悬停和按下背景分别使用主题的 colors.hover 和 colors.pressed。iOS 普通操作默认透明。3.1.0 起，macOS 内容区图文菜单、按钮、输入框和搜索框默认共用 `theme.size.action`（36 pt），菜单式选择器同步最小布局高度。工具栏、纯图标菜单和拆分菜单保留原生尺寸。下拉单选和多选均传 `EDropdownOption` 列表，触发器只展示当前选择。iOS 自定义复合标签自行布局指示器，纯图标菜单无需添加箭头。macOS 其余悬停、按下和焦点反馈由系统处理，iOS 触控区域至少 44 × 44 pt。持续选中使用 `.eActionSelected(_:)`，业务层无需指定位置、底色或按压样式。
 
 纯图标菜单与按钮共用主题边长和符号槽。标题栏整组继承同一尺寸，关闭用 `ESheetCloseButton`，帮助用 `EHelpButton`，无需逐个指定样式。
 

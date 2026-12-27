@@ -10,18 +10,23 @@ struct PopoverExample: View {
         case ultra = "Ultra HD"
     }
 
+    var bundle: Bundle = .main
     @State private var quality = Quality.smooth
     @State private var showsDetails = false
 
+    private func resource(_ key: String.LocalizationValue) -> LocalizedStringResource {
+        LocalizedStringResource(key, bundle: .atURL(bundle.bundleURL))
+    }
+
     var body: some View {
         HStack {
-            EPopover("Quality", systemImage: "sliders-horizontal") { dismiss in
-                EChoicePicker("Quality", selection: Binding(get: { quality }, set: {
+            EPopover(resource("Quality"), systemImage: "sliders-horizontal") { dismiss in
+                ESegmented(resource("Quality"), selection: Binding(get: { quality }, set: {
                     quality = $0
                     dismiss()
-                }), presentation: .radioGroup) {
+                })) {
                     ForEach(Quality.allCases, id: \.self) { option in
-                        Text(option.rawValue).tag(option)
+                        Text(LocalizedStringKey(option.rawValue), bundle: bundle).tag(option)
                     }
                 }
                 .labelsHidden()
@@ -30,13 +35,10 @@ struct PopoverExample: View {
             }
 
             EPopover(isPresented: $showsDetails) { show in
-                EButton("Show details", action: show)
-            } content: { dismiss in
-                VStack(alignment: .leading) {
-                    Text("Current quality: \(quality.rawValue)")
-                    EButton("Close", action: dismiss)
-                }
-                .padding()
+                EButton(resource("Show details"), action: show)
+            } content: { _ in
+                Text("Current quality: \(bundle.localizedString(forKey: quality.rawValue, value: nil, table: nil))", bundle: bundle)
+                    .padding()
             }
         }
     }

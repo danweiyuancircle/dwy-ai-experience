@@ -13,7 +13,7 @@ final class WindowToolbarActionsTests: XCTestCase {
         window.toolbarStyle = .unifiedCompact
         window.setContent {
             Color.clear.eWindowToolbarActions(compactBelow: 600, moreTitle: Text("More"), primary: {
-                Button {} label: { Label("Nearby", lucide: "radio").eToolbarBadge(2) }
+                Button {} label: { EBadge(count: 2) { Label("Nearby", lucide: "radio") } }
             }, leading: {
                 Button("Unlock") {}
             }, trailing: {
@@ -61,12 +61,37 @@ final class WindowToolbarActionsTests: XCTestCase {
         XCTAssertEqual(widths[0], widths[1], accuracy: 1)
     }
 
+    func testBadgeUsesTopTrailingCornerInBothAppearances() throws {
+        for scheme in [ColorScheme.light, .dark] {
+            for placement in [EControlPlacement.content, .toolbar] {
+                let sample = EBadge(count: 108) { Color.gray.frame(width: 16, height: 16) }.eControlPlacement(placement)
+                    .frame(width: 60, height: 44, alignment: .bottomLeading)
+                    .environment(\.colorScheme, scheme)
+                let bitmap = NSBitmapImageRep(cgImage: try XCTUnwrap(ImageRenderer(content: sample).cgImage))
+                let upper = try XCTUnwrap(bitmap.colorAt(x: 18, y: 25)?.usingColorSpace(.sRGB))
+                XCTAssertGreaterThan(upper.blueComponent, upper.redComponent)
+                XCTAssertEqual(bitmap.colorAt(x: 18, y: 40)?.alphaComponent, 0)
+            }
+        }
+    }
+
+    func testOverlayLeavesLabelSizeUnchanged() {
+        let label = Color.clear.frame(width: 24, height: 24)
+        let expected = CGSize(width: 24, height: 24)
+        XCTAssertEqual(NSHostingView(rootView: EBadge(count: 123) { label }).fittingSize, expected)
+        XCTAssertEqual(NSHostingView(rootView: EBadge(dot: true) { label }).fittingSize, expected)
+        XCTAssertEqual(NSHostingView(rootView: EBadge(dot: false) { label }).fittingSize, expected)
+        XCTAssertEqual(EBadge(count: 9, max: 9) { EmptyView() }.value, "9")
+        XCTAssertEqual(EBadge(count: 10, max: 9) { EmptyView() }.value, "9+")
+    }
+
     func testBadgeReservesSpaceOnlyForPositiveCountsAndCapsItsWidth() {
         func size(_ count: Int) -> CGSize {
-            NSHostingView(rootView: Image(lucide: "inbox").eToolbarBadge(count).fixedSize()).fittingSize
+            NSHostingView(rootView: EBadge(count: count) { Color.clear.frame(width: 16, height: 16) }.eControlPlacement(.toolbar).fixedSize()).fittingSize
         }
         XCTAssertEqual(size(0), size(-1))
-        XCTAssertEqual(size(1).width - size(0).width, 17, accuracy: 0.5, "16 pt 角标和 1 pt 间距")
+        XCTAssertEqual(size(1).height, 24, accuracy: 0.5, "角标中心与图标顶边对齐")
+        XCTAssertLessThan(size(1).width, 32, "角标必须与图标横向重叠")
         XCTAssertGreaterThan(size(1).width, size(0).width)
         XCTAssertGreaterThan(size(12).width, size(1).width)
         XCTAssertEqual(size(100), size(123456))

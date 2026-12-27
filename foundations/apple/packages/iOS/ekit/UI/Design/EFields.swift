@@ -2,11 +2,11 @@
 import SwiftUI
 
 /// 统一文本、密码和搜索输入。前后操作放在同一个字段内，焦点、提交和校验由宿主管理。
-public struct ETextField<Leading: View, Trailing: View>: View {
+public struct EInput<Leading: View, Trailing: View>: View {
     @Environment(\.eControlTheme) private var theme
     private let title: Text
     @Binding private var text: String
-    private let type: ETextFieldType
+    private let type: EInputType
     private let prompt: Text?
     private let isInvalid: Bool
     private let axis: Axis
@@ -15,7 +15,7 @@ public struct ETextField<Leading: View, Trailing: View>: View {
     private let trailing: Trailing
 
     /// 默认使用单行输入。搜索清除仅清空绑定，密码始终使用原生安全编辑器。
-    public init(_ title: LocalizedStringResource, text: Binding<String>, type: ETextFieldType = .text,
+    public init(_ title: LocalizedStringResource, text: Binding<String>, type: EInputType = .text,
                 prompt: Text? = nil, isInvalid: Bool = false, axis: Axis = .horizontal, clearTitle: Text? = nil,
                 @ViewBuilder leading: () -> Leading = { EmptyView() },
                 @ViewBuilder trailing: () -> Trailing = { EmptyView() }) {
@@ -24,7 +24,7 @@ public struct ETextField<Leading: View, Trailing: View>: View {
     }
 
     /// 已解析的标题可显式传 Text。axis 只对普通文本生效，clearTitle 只用于搜索。
-    public init(_ title: Text, text: Binding<String>, type: ETextFieldType = .text,
+    public init(_ title: Text, text: Binding<String>, type: EInputType = .text,
                 prompt: Text? = nil, isInvalid: Bool = false, axis: Axis = .horizontal, clearTitle: Text? = nil,
                 @ViewBuilder leading: () -> Leading = { EmptyView() },
                 @ViewBuilder trailing: () -> Trailing = { EmptyView() }) {
@@ -57,7 +57,7 @@ public struct ETextField<Leading: View, Trailing: View>: View {
             .foregroundStyle(theme.colors.primary)
             if type == .search && !text.isEmpty {
                 EButton(clearTitle ?? Text("clear", bundle: .module), iconOnly: true, action: { text = "" }) {
-                    EIcon(systemName: "circle-x")
+                    EIcon("circle-x")
                 }
             }
             trailing

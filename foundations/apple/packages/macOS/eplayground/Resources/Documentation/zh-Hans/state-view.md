@@ -3,7 +3,7 @@
 ID: designkit.mac.state-view
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 4.1.0
+Package: 5.0.0
 
 ## 用途
 展示明确的空闲、加载、空内容、失败或成功结果。
@@ -12,6 +12,7 @@ Package: 4.1.0
 - 五种阶段 — idle、loading、empty、failure、success。
 - 标题、说明与符号 — 可选说明文字和 Lucide SVG。
 - 操作插槽 — ViewBuilder 可放重试等后续操作。
+- 整页状态 — 状态占满整页时调用 .page()，搜索无结果时保留行内样式。示例重试按钮只统计点击次数。
 
 ## 参数、状态与约束
 阶段和重试动作由宿主提供。空数据不能推断成功或加载；不自动重试。

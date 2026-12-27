@@ -57,7 +57,7 @@ struct SheetExample: View {
                 .disabled(editedName.isEmpty || editedName == name)
             }) {
                 EForm {
-                    ETextField(Text("Device name"), text: $draft)
+                    EInput(Text("Device name"), text: $draft)
                 }
             }
         }

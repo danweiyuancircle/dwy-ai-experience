@@ -25,7 +25,7 @@ public struct ERecoveredCompositionsPreview: View {
             }
             ESidebarItem { Label { text("Sidebar item", "侧栏项") } icon: { Image(lucide: "folder") } }
             EForm {
-                EField(text("Name", "名称")) { EInputView(text("Name", "名称"), text: $name) }
+                EField(text("Name", "名称")) { EInput(text("Name", "名称"), text: $name) }
                 ELabelValue(text("Current value", "当前值"), value: Text(verbatim: name))
             } actions: {
                 EButton(emphasis: .primary, action: { toast.show(verbatim: string("Example state updated", "示例状态已更新"), tone: .success) }) { text("Save locally", "仅在示例中保存") }
@@ -38,7 +38,7 @@ public struct ERecoveredCompositionsPreview: View {
             }
             .frame(height: 130)
             EStateView(.empty, title: text("No results", "暂无结果"), systemImage: "folder")
-            EProgressView(text("Processing", "正在处理"), progress: 0.5,
+            EProgress(text("Processing", "正在处理"), progress: 0.5,
                                   hint: text("Cancellation belongs to the host task.", "取消由宿主任务处理。")) {
                 EButton(action: { enabled = false }) { text("Cancel example", "取消示例") }
             }

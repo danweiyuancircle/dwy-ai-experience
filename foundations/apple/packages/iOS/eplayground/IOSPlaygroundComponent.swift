@@ -36,7 +36,8 @@ public enum IOSPlaygroundComponent: String, CaseIterable, Identifiable, Sendable
     case card = "card"
     case settingsRow = "settings-row"
     case labelValue = "label-value"
-    case statusBadge = "status-badge"
+    case badge = "badge"
+    case tag = "tag"
     case stateView = "state-view"
     case toast = "toast"
     case loading = "loading"
@@ -62,15 +63,16 @@ public enum IOSPlaygroundComponent: String, CaseIterable, Identifiable, Sendable
         case .menuItem: "EAction"
         case .swipeAction: "ESwipeAction"
         case .actionGroup: "EActionGroup"
-        case .picker: "EChoicePicker"
+        case .picker: "ESegmented"
         case .toggle: "EToggle"
-        case .textField: "ETextField"
+        case .textField: "EInput"
         case .field: "EField"
         case .form: "EForm"
         case .card: "ECard"
         case .settingsRow: "ESettingsGroup"
         case .labelValue: "ELabelValue"
-        case .statusBadge: "EStatusBadge"
+        case .badge: "EBadge"
+        case .tag: "ETag"
         case .stateView: "EStateView"
         case .toast: "EToast"
         case .loading: "ELoading"
@@ -90,7 +92,7 @@ public enum IOSPlaygroundComponent: String, CaseIterable, Identifiable, Sendable
         case .button, .keyboardButton, .copyAction, .shareButton, .menu, .menuItem, .swipeAction, .actionGroup: .actions
         case .picker, .toggle: .selection
         case .textField, .field, .form: .input
-        case .icon, .card, .settingsRow, .labelValue, .statusBadge, .stateView, .videoPlayer: .content
+        case .icon, .card, .settingsRow, .labelValue, .badge, .tag, .stateView, .videoPlayer: .content
         case .toast, .loading, .progress, .feedbackCenter: .feedback
         case .alert, .sheet, .popover: .dialogs
         }
@@ -127,7 +129,8 @@ public enum IOSPlaygroundComponent: String, CaseIterable, Identifiable, Sendable
         case .card: "卡片"
         case .settingsRow: "设置分组与设置行"
         case .labelValue: "标签与值"
-        case .statusBadge: "状态徽标"
+        case .badge: "数字角标与圆点"
+        case .tag: "分类与状态标签"
         case .stateView: "状态页"
         case .toast: "轻提示"
         case .loading: "通用加载"

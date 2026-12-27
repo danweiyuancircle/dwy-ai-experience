@@ -1,16 +1,16 @@
-# EInputView
+# EInput
 
 ID: designkit.mac.input-view
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 4.1.0
+Package: 5.0.0
 
 ## 用途
 输入明文或密码。清空时保留焦点，不触发提交。
 
 ## 能力
 - 输入模式 — 默认明文，type: .password 使用原生 SecureField 遮蔽输入。
-- 清空按钮 — 有内容时显示，传 showsClearButton: false 隐藏。
+- 清空按钮 — 仅在输入框聚焦且有内容时显示，清空后保留焦点。传 showsClearButton: false 隐藏。
 - 标题即占位 — title 同时是占位文字和辅助功能名称。
 - 标题形式 — 支持 LocalizedStringResource 或 Text。
 

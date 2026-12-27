@@ -1,17 +1,17 @@
-# EProgressView
+# EProgress
 
 ID: designkit.mac.progress-view
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 4.1.0
+Package: 5.0.0
 
 ## Purpose
 Display determinate or indeterminate external task progress and explicit actions.
 
 ## Capabilities
-- Inline waiting — EProgressView() shows a spinner. Add a title for context.
+- Inline waiting — EProgress() shows a spinner. Add a title for context.
 - Task progress — Pass a fraction in 0...1 for a progress bar. Use hint for details and actions for additional controls.
-- Local loading — .eProgressView blocks only its host. Use it on a section that cannot be edited while updating.
+- Local loading — .eProgressView blocks only its host. Use it on a section that cannot be edited while updating. The local card shows an accent ring and adds a percentage for known progress.
 - Window loading — Add scope: .window on the window root only when the whole window must wait.
 - Cancellation — onCancel requests cancellation once. Keep the task visible until cleanup finishes.
 

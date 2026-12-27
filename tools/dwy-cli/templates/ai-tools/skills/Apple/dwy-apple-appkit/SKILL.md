@@ -5,6 +5,14 @@ description: 接入、开发、排查、升级或评审 AppleAppKit 时使用，
 
 # AppleAppKit 自有基础库
 
+**5.0.0 接入约定。** 先查消费项目的精确版本，4.x 项目使用对应标签的接口，禁止提前更新版本。下文组件示例采用 5.0.0 命名。迁移对照见 `foundations/apple/Docs/MIGRATION.md`。
+
+- 分段选择统一用 `ESegmented("范围", selection: $mode) { ... }`，内容使用 `.tag` 提供与绑定类型匹配的稳定标签。单项禁用用 `.eSegmentDisabled(flag)`，整组用 `.disabled(flag)`。macOS 默认高 36 pt，iOS 为胶囊形，点击高度至少 44 pt。选中背景由组件滑动，业务不要增加外框、动画或自绘选中样式。
+- 输入用 `EInput`，显式输入类型用 `EInputType`。进度用 `EProgress`，分享用 `EShareButton`，Mac 工作区标签用 `ETabs`。
+- 功能图标用 `EIcon("star")`，普通图片用 `EImage`。原生 Image 参数用 `Image(lucide: "star")`。保留按钮等组件的 `systemImage` 参数。
+
+简短只读说明用锚定触发控件的 `EPopover`，点击外部由系统收起，不加“关闭”“知道了”或 ×。普通菜单和选值用 `EDropdown`。自定义浮层内单选完成后调用 `dismiss()`，多选、滑块等连续调整保持打开。需要明确确认时 SwiftUI 用 `.eAlert`，仅 macOS AppKit 需要原生返回码时用 `EAlert`。复杂表单用 `ESheet`。iOS 紧凑布局若适配为 sheet，按实际呈现提供退出路径，不能只依赖点击外部。
+
 ## 先确定消费版本
 
 核对每个目标的实际依赖、`Package.resolved` 和 checkout revision。以锁定版本的清单、公开声明和示例为准。维护基础库时查工作区源码。应用升级须获授权，按已发布版本精确锁定，不把主干能力当作已安装能力。
@@ -13,7 +21,7 @@ description: 接入、开发、排查、升级或评审 AppleAppKit 时使用，
 - **1.0.0** 改用 `ESharedKit`、`EIosKit`、`EMacKit`。同步修改依赖、导入、权限类型与测试，不留旧入口。见 `foundations/apple/Docs/MIGRATION.md`。下文的 0.x 版本号标明能力引入或变化时间，不代表当时使用 1.0.0 模块名。
 - **2.0.0** 将 iOS 单项权限产品合并为 `EIOSPermission`，定位改用 `EPermissions.location`。删除 `ESocialSignInGoogle` 依赖与导入，改用本端 Kit 的 Google 登录入口。`ESharedKit` 会引入 GoogleSignIn SDK。源码根目录改为 `foundations/apple/packages/`。从 0.45.0 直升时也要应用 1.0.0 的映射。
 - **2.0.1** macOS 的 `EControlPlacement` 新增 `.contentToolbar`。穷举场景的 switch 需补齐此分支。页内常驻操作组使用新场景，窗口工具栏保留 `.toolbar`。
-- 历史缓存可能将 3.0.0 解析为旧的操作栏提交。接入新版下拉与设置组件请精确锁定 4.1.0，并核对检出提交与远端标签一致。
+- 历史缓存可能将 3.0.0 解析为旧的操作栏提交。接入本版组件请精确锁定 5.0.0，并核对检出提交与远端标签一致。
 - **4.0.0** 移除旧下拉、设置行及 iOS 外观和语言专用入口。按统一下拉与设置项章节迁移，更新业务代码、测试和示例。
 - **3.1.0** 在场景根注入 `.eControlTheme(theme)`，用 `theme.size.action` 设置内容区基准高度。自绘内容使用语义色，品牌渠道与原生材质保留系统或品牌配色。
 - **3.0.2** 修正 macOS 内容区动作菜单高度，使用主题尺寸，业务不再单独设置高度和圆角。
@@ -26,7 +34,7 @@ UI 尺寸统一使用 pt，包括布局、间距、圆角和自绘描边。禁�
 
 涉及 UI 选型、Playground 或升级时先读[组件选型与迁移](references/ui.md)。先确认应用锁定的版本，再查该版本的示例、公开声明和接入约束。
 
-AppleAppKit 0.44.0 起，在窗口全宽根视图用 `eWindowToolbarActions` 组合右侧操作。主操作常驻，窄窗口将辅助按钮收进更多菜单。角标用 `eToolbarBadge` 修饰按钮标签，组内不叠加玻璃背景。导航标签独立放在导航位。
+AppleAppKit 0.44.0 起，在窗口全宽根视图用 `eWindowToolbarActions` 组合右侧操作。主操作常驻，窄窗口将辅助按钮收进更多菜单。5.0.0 起用 `EBadge(count:)` 包裹单个按钮标签，4.x 使用 `eToolbarBadge`，组内不叠加玻璃背景。导航标签独立放在导航位。
 
 macOS 主窗口标记、恢复与 Dock 重开共用一个 `EMainWindow` 的 `marker`、`show(in:open:)` 和 `handleDockReopen(in:hasVisibleWindows:open:)`。新窗口挂载后才能执行的业务动作留在宿主。
 
@@ -47,24 +55,24 @@ AppleAppKit 0.31.0 起，字段旁的简短说明使用 `EHelpButton(_:message:)
 当前 macOS 源码菜单栏使用 `EMenuBarExtra`、`EStatusMenuLayout` 和 `EStatusMenuFooterItem`。普通多级命令嵌套 `EDropdown`。复杂面板的子菜单入口用 `EStatusMenuRow`，同级行共用一个 `@State` 持有的 `EStatusMenuSubmenus`，通过 `.eStatusMenuSubmenu(_:in:content:)` 绑定。需要焦点的窗口操作交给环境中的 `eStatusMenuPresentation.perform`。业务侧提供内容、状态标识和动作，避免复制菜单宿主或自行计时。
 
 以下规则适用于 `EButton` 已支持 `iconOnly` 的版本。先查项目锁定版本，旧版本按该版本公开 API 调用。从 3.0.1 起，macOS 和 iOS 的功能图标必须统一使用 `ELucide` 收录的 Lucide SVG。传本地化标题和 `systemImage`，值为已收录的 Lucide 小写短横线名称。禁止使用 SF Symbols、emoji 或其他功能图标库。品牌 Logo、应用原图、用户内容与系统自绘标记除外。iOS 图标随动态字号缩放。
-### macOS 窗口与分组列表（4.1.0 起）
+### macOS 窗口与分组列表（5.0.0 源码）
 
-- 弹窗用 `ESheet`，标题栏操作直接放 `EButton`。弹窗标题栏和标签共享 `compactActionHeight`（标准 32 pt），独立窗口工具栏才用 `.toolbar`。分段选择使用 `EChoicePicker(.segmented)` 的原生尺寸档，按主题设置 `actionControlSize`，不单独拉伸背景。
-- 工作区一律使用 `ETabBar`。简单页面绑定数组。宿主管理会话时传入只读数组、非可选选择绑定、`addTitle`、`status` 和增删回调，在完成确认后更新数组。不要在外部另画加号。
+- 弹窗用 `ESheet`，标题栏操作直接放 `EButton`。弹窗标题栏和标签共享 `compactActionHeight`（标准 32 pt），独立窗口工具栏才用 `.toolbar`。分段选择使用 `ESegmented`，macOS 默认高 36 pt。选中背景由控件滑动，业务只提供绑定和带 `.tag` 的选项。
+- 工作区一律使用 `ETabs`。简单页面绑定数组。宿主管理会话时传入只读数组、非可选选择绑定、`addTitle`、`status` 和增删回调，在完成确认后更新数组。不要在外部另画加号。
 - 单操作列表用 `EItemGroup(.summary, maxVisibleRows: 3)` 或 `EItemGroup(.compact)`，行用 `EItemRow(systemImage:tint:action:content:)`。分组负责背景、圆角、分隔线和滚动。设置项仍用 `ESettingsGroup`。
-- 普通图标用 `EImage(systemName:)`。仅原生 Image 参数或图像处理使用 `.native`，原生菜单着色用 `EImage.menuIcon`，Apple 登录品牌标志专用 `EImage.appleSignInLogo`。
+- 普通图标用 `EIcon("star")`。原生 Image 参数用 `Image(lucide: "star")`，已有 macOS 图标或图片可取 `.native`，原生菜单着色用 `EImage.menuIcon`，Apple 登录品牌标志专用 `EImage.appleSignInLogo`。
 
 ### 统一下拉与设置项（4.0.0，3.x 不可用）
 
-- 先检查项目精确依赖。使用本契约时，两端下拉只用 `EDropdown`。操作菜单传 `EAction`，单选传 `Binding<Value>`，多选传 `Binding<Set<Value>>`，选择模式统一传 `[EDropdownOption<Value>]`。分段等非下拉选择才用 `EChoicePicker`。
+- 先检查项目精确依赖。使用本契约时，两端下拉只用 `EDropdown`。操作菜单传 `EAction`，单选传 `Binding<Value>`，多选传 `Binding<Set<Value>>`，选择模式统一传 `[EDropdownOption<Value>]`。5.0.0 源码的分段选择用 `ESegmented`。
 - 设置页只用 `ESettingsGroup` 和 `ESettingsRow` 的 `picker / toggle / value / navigation / action / destructive / input / slider`。普通行禁止手绘背景、分隔线和下拉箭头。进入子页用 navigation，直接执行用 action。
 - 个性化优先 `ESettingsRow.custom("标题") { ... }` 替换右侧控件。整行布局无法复用时用 `ESettingsRow.custom { ... }`，分隔线和背景仍由分组负责。选择记忆由业务绑定现有持久化设置，组件不私存值。Lucide 图标使用 `systemImage:`。
 
-执行操作统一用 `EButton`，默认显示文字，传 `systemImage` 显示图文，再传 `iconOnly: true` 仅显示图标，弹出操作菜单用 `EDropdown`。AppleAppKit 3.0.1 起，macOS 内容区文字和图文按钮由主题统一绘制，系统工具栏和浮动操作保留原生样式。内容区和弹窗标题栏的普通纯图标按钮和纯图标菜单默认透明，悬停反馈交给系统。iOS 普通操作默认透明。3.1.0 起，macOS 内容区图文菜单、按钮、输入框和搜索框默认共用 `theme.size.action`（36 pt），菜单式选择器同步最小布局高度。工具栏、纯图标菜单和拆分菜单保留原生尺寸。下拉单选和多选均传 `EDropdownOption` 列表，触发器只展示当前选择。iOS 自定义复合标签自行布局指示器，纯图标菜单无需添加箭头。macOS 其余悬停、按下和焦点反馈由系统处理，iOS 触控区域至少 44 × 44 pt。持续选中使用 `.eActionSelected(_:)`，业务层无需指定位置、底色或按压样式。
+执行操作统一用 `EButton`，默认显示文字，传 `systemImage` 显示图文，再传 `iconOnly: true` 仅显示图标，弹出操作菜单用 `EDropdown`。AppleAppKit 3.0.1 起，macOS 内容区文字和图文按钮由主题统一绘制，系统工具栏和浮动操作保留原生样式。内容区和弹窗标题栏的普通纯图标按钮和纯图标菜单默认透明，悬停和按下背景分别使用主题的 colors.hover 和 colors.pressed。iOS 普通操作默认透明。3.1.0 起，macOS 内容区图文菜单、按钮、输入框和搜索框默认共用 `theme.size.action`（36 pt），菜单式选择器同步最小布局高度。工具栏、纯图标菜单和拆分菜单保留原生尺寸。下拉单选和多选均传 `EDropdownOption` 列表，触发器只展示当前选择。iOS 自定义复合标签自行布局指示器，纯图标菜单无需添加箭头。macOS 其余悬停、按下和焦点反馈由系统处理，iOS 触控区域至少 44 × 44 pt。持续选中使用 `.eActionSelected(_:)`，业务层无需指定位置、底色或按压样式。
 
-绑定选值用 `EDropdown`，承载自定义内容用 `EPopover`，复制用 `ECopyButton`，分享在 macOS 用 `EShareLink`，iOS 用 `EShareButton`。macOS 弹窗关闭用 `ESheetCloseButton`，帮助用 `EHelpButton`，系统工具栏用 `EToolbarIconItem`。组件名不带 Mac 或 IOS 前缀，平台由模块区分。
+绑定选值用 `EDropdown`，承载自定义内容用 `EPopover`，复制用 `ECopyButton`，分享用 `EShareButton`。macOS 弹窗关闭用 `ESheetCloseButton`，帮助用 `EHelpButton`，系统工具栏用 `EToolbarIconItem`。组件名不带 Mac 或 IOS 前缀，平台由模块区分。
 
-macOS 纯图标操作由同一层设置按钮边长与符号边长。同一行使用相同 placement 和主题，Lucide 图标走 `EButton("刷新", systemImage: "refresh-cw", iconOnly: true) { }` 或在图标槽传 `EImage`，保留原始宽高比。标题栏的帮助、新增和关闭共用 toolbar 尺寸。先核对锁定版本是否实现这套固定尺寸规则。
+macOS 纯图标操作由同一层设置按钮边长与符号边长。同一行使用相同 placement 和主题，Lucide 图标走 `EButton("刷新", systemImage: "refresh-cw", iconOnly: true) { }` 或在图标槽传 `EIcon`，保留原始宽高比。标题栏的帮助、新增和关闭共用 toolbar 尺寸。先核对锁定版本是否实现这套固定尺寸规则。
 
 从 0.21.0 起，按宿主选择材质：系统工具栏里的纯图标操作使用 `EToolbarIconItem`，由系统提供材质和点击区域；浮动操作区用 `EActionGroup` 配合 `.eControlPlacement(.floating)`；表单、列表和普通卡片沿用内容主题。每个独立 scene 注入一次主题。
 
@@ -91,7 +99,7 @@ macOS 和 iOS 同组同层级的按钮及菜单触发器共用主题、底色或
 
 - macOS 标准设置使用本端 UI 模块的 `EBusinessStandardSettings` 和 `.eBusinessSettingsSheet`。项目提供命令、权益、帮助与反馈数据；独有页和 Debug 扩展通过公开入口插入。付费弹框使用 `EPaywallConfiguration` 的真实商品和 `EPurchaseStore`（0.18.x 及更早为 `MacPaywallStore`）的实时快照。完整接入见 `foundations/apple/Docs/Mac-Business-Kit.md` 与 `foundations/apple/packages/macOS/eplayground/Hosts/MacBusiness/`。
 
-当前 macOS 独立图标用 `EImage(systemName:)`，iOS 用 `EIcon(systemName:)`。两端的 `systemName` 都传 Lucide 名称。双端可使用带 `systemImage` 的动作、图文按钮和图标菜单。在 scene 根注入 `EControlTheme`，控件外观及菜单反馈沿用系统。Mac 的内容区尺寸档使用 `actionControlSize`；iOS 展示产品为 `EIOSPlayground`（0.16.0–0.18.x 名为 `DesignKitIOSPlayground`）。
+独立图标用 `EIcon("star")`。双端可使用带 `systemImage` 的动作、图文按钮和图标菜单。在 scene 根注入 `EControlTheme`，控件外观及菜单反馈沿用系统。Mac 的内容区尺寸档使用 `actionControlSize`；iOS 展示产品为 `EIOSPlayground`（0.16.0–0.18.x 名为 `DesignKitIOSPlayground`）。
 
 项目内部仍为 App①、Features②、ProdBiz③、SharedKit④四层，产品 BusinessUI 属于②，平台业务适配属于③；AppleAppKit 的通用产品对应④。单端、双端的统一目录与生成入口见 `dwy-apple-architecture`，不因增加包而增加层级，也不在消费项目建立空 SharedKit 层锚点。
 
@@ -113,7 +121,7 @@ macOS 和 iOS 同组同层级的按钮及菜单触发器共用主题、底色或
 
 双端意见反馈（0.43.0 起）统一使用 `EFeedbackCenter(contacts:)`。从 macOS 0.41.0 的 `EFeedbackContacts` 迁移时，`EBusinessHelpSettings` 移除 `feedback`、`showFeedback`、`feedbackOptions`，与 `EHelpCenter` 共用 `contacts: [EFeedbackContact] = []`。空数组隐藏入口，非空按顺序每行一个动作。macOS 和 iPad 使用 popover，iPhone 使用 sheet。自定义入口时尾闭包只提供标签，不嵌套按钮。
 
-优先用 `.email("help@example.com")`、`.discord(url)`、`.qqGroup("123456789")`、`.qq("123")`、`.wechat("AppSupport")`、`.telegram(url)`、`.github(url)`。邮件预填应用名和版本，不自动附日志。重复使用同一预设时用 `id:` 区分目标。自定义 `EFeedbackContact` 传唯一 ID，图标用 `image: EImage(systemName: name)` 或应用资源 `EImage("Asset")`。邮件用 `.email(address)`，固定链接用 `.open(url)`，复制用 `.copy(text)`，点击后异步解析链接用 `.openOnDemand`，返回 URL 或 nil，宿主不重复打开。
+优先用 `.email("help@example.com")`、`.discord(url)`、`.qqGroup("123456789")`、`.qq("123")`、`.wechat("AppSupport")`、`.telegram(url)`、`.github(url)`。邮件预填应用名和版本，不自动附日志。重复使用同一预设时用 `id:` 区分目标。自定义 `EFeedbackContact` 传唯一 ID，图标用 `image: Image(lucide: name)` 或应用资源 `Image("Asset")`。邮件用 `.email(address)`，固定链接用 `.open(url)`，复制用 `.copy(text)`，点击后异步解析链接用 `.openOnDemand`，返回 URL 或 nil，宿主不重复打开。
 自定义分享入口用 `EPreparedExportFile.prepare(_:fileName:)`，同名数据隔离存放。服务读取结束、失败或取消后调用 `cleanUp()`，借用文件由原持有方管理。标准分享与另存继续用 `EFileActions(fileName:load:)`。
 
 macOS 诊断分享（0.43.0 起）将 `EFileActions.logs(fileNamePrefix:)` 迁移为 `EFileActions.logs(appName:)`，传入实际应用名称。启动时用 `EAppLog.bootstrap(config:)` 配置应用独立日志目录。默认显示一个原生分享按钮。0.45.0 起，设置页 additionalRows 直接放入 `EFileActions.logs(appName: "Example", settingsTitle: Text("Diagnostics"))`，可传 `detail`。点击整行才生成归档并打开分享面板，无需在外层包按钮或设置行。ZIP 包含应用日志和 `diagnostics.json`，记录应用名称、版本、构建号、macOS 版本、硬件型号、芯片、总内存。接入已发布版本前先核对对应标签的接口。
@@ -174,11 +182,11 @@ AppleAppKit 0.39.0 中，SwiftUI 提示、确认和错误统一挂载 `.eAlert`�
 | 禁止在业务页面直接写 | 改用 |
 | --- | --- |
 | `.font(.caption)`、`.font(.footnote)`、`.font(.headline)` 等系统字体；`.foregroundStyle(.secondary)`；`.font(.system(size:))` | `EText(_:role:tone:)` 或 `.eText(_:tone:)`，字体与颜色来自 `ETypography` 与 `ESemanticColors`（0.16.0 起） |
-| 裸 `Button`、`Toggle`、`Picker`、`TextField`、`SecureField`、`Menu` | `EButton`、`EToggle`、`EDropdown`、macOS `ESearchField`（行内搜索）或 `EInputView`、iOS `ETextField`（密码传 `type: .password`）、`EDropdown` |
-| 裸 `ProgressView` 与手写空态、失败态 | `EStateView`，macOS 用 `EProgressView`，iOS 用 `ELoading`、`EProgress` |
+| 裸 `Button`、`Toggle`、`Picker`、`TextField`、`SecureField`、`Menu` | `EButton`、`EToggle`、`EDropdown`、macOS `ESearchField`（行内搜索）或 `EInput`、iOS `EInput`（密码传 `type: .password`）、`EDropdown` |
+| 裸 `ProgressView` 与手写空态、失败态 | `EStateView`，macOS 用 `EProgress`，iOS 用 `ELoading`、`EProgress` |
 | `NSOpenPanel`、`NSSavePanel` | `EFileDialog` |
 | 手写 `busy` + `Task` + `defer` 复位来让按钮转圈、防连点 | `EButton` 直接传 `async` 动作（0.18.0 起）；多入口共享状态时仍用 `isBusy` |
-| `NSPasteboard` / `UIPasteboard` 直接写入；`NSSharingServicePicker`、`UIActivityViewController` 包装 | `EPasteboard.copy`、`ECopyButton`。macOS 用 `EShareLink`，iOS 用 `EShareButton`（延迟内容用 `ESharedFile`，0.18.0 起） |
+| `NSPasteboard` / `UIPasteboard` 直接写入；`NSSharingServicePicker`、`UIActivityViewController` 包装 | `EPasteboard.copy`、`ECopyButton`。双端用 `EShareButton`（延迟内容用 `ESharedFile`，0.18.0 起） |
 | `NSAlert`，以及 `.alert` 中手写错误文案 | AppKit `EAlert`、SwiftUI `.eAlert` |
 | 无按钮短反馈 | 0.32.0 起使用 `EToast`、`EToastCenter` |
 
@@ -188,4 +196,4 @@ AppleAppKit 0.39.0 中，SwiftUI 提示、确认和错误统一挂载 `.eAlert`�
 
 ### 反馈组件选型
 
-`EToast` 仅用于无按钮短反馈。当前 macOS 加载与进度统一使用 `EProgressView` 或 `.eProgressView`，按 [macOS 进度选型](references/ui.md#macos-progress) 选择形态。持续信息和操作留在页面。先按[组件选型与迁移](references/ui.md)区分宿主、任务范围与确认要求。
+`EToast` 仅用于无按钮短反馈。当前 macOS 加载与进度统一使用 `EProgress` 或 `.eProgressView`，按 [macOS 进度选型](references/ui.md#macos-progress) 选择形态。持续信息和操作留在页面。先按[组件选型与迁移](references/ui.md)区分宿主、任务范围与确认要求。

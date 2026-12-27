@@ -27,6 +27,31 @@ Apple App Kit（统一公开仓库中的 Apple 产品）版本记录。
 
 ---
 
+## 5.0.0 - 2026-12-27
+
+- Mac 管理页支持自滚动正文 `.fill`、可换行工具和固定 `footer`。`ECardGrid` 开放最小列宽，`ECardItem` 支持自定义文字和原图样式。编辑与状态页支持内容宽度配置。Mac Playground 增加九个页面模板。
+
+- macOS 新增 `EManagementPage`、`EEditorPage` 和 `EStateView.page()`。管理页支持自适应卡片网格及分组列表，编辑页固定底部操作区。四类页面的选型和示例见 [Mac 设计规范](Docs/MACOS_DESIGN_SYSTEM.md)。
+
+- 双端新增右上角数字与圆点 `EBadge`，移除 `eToolbarBadge`。`EStatusBadge` 替换为 `ETag`，默认不附图标。`EStatusTone` 增加 `.primary`，穷举匹配需要更新。
+
+统一双端分段选择与组件命名。此版本有破坏性变更，见[迁移说明](Docs/MIGRATION.md)。
+
+### 兼容性
+
+- EChoicePicker 和 EChoicePresentation 移除。分段使用 ESegmented，保留 selection 绑定与 .tag。radioGroup 和 inline 不再提供。
+- macOS 分段默认高 36 pt，iOS 使用胶囊形分段，点击高度至少 44 pt。选中背景由组件执行滑动动画。
+- EInputView 与 ETextField 统一为 EInput，ETextFieldType 改为 EInputType。EProgressView、EShareLink 和 ETabBar 依次改为 EProgress、EShareButton 和 ETabs。
+- 功能图标改用 EIcon("名称")，普通图片用 EImage。原生图片参数使用 Image(lucide:)。EButton 等图文组件保留 systemImage 参数，继续传 Lucide 名称。
+
+Skill 同步检查：已更新 `tools/dwy-cli/templates/ai-tools/skills/Apple/dwy-apple-appkit/SKILL.md`。
+Skill 同步检查：已更新 `tools/dwy-cli/templates/ai-tools/skills/Apple/dwy-apple-appkit/references/ui.md`。
+Skill 同步检查：已更新 `tools/dwy-cli/templates/ai-tools/skills/Apple/dwy-ios/SKILL.md`。
+Skill 同步检查：已更新 `tools/dwy-cli/templates/ai-tools/skills/Apple/dwy-ios/references/design-system.md`。
+Skill 同步检查：已更新 `tools/dwy-cli/templates/ai-tools/skills/Apple/dwy-macos/SKILL.md`。
+Skill 同步检查：已更新 `tools/dwy-cli/templates/ai-tools/skills/Apple/dwy-macos/references/design-system.md`。
+Skill 同步检查：dwy-swift 无需更新，语言版本、并发约束及包依赖方式未变化。
+
 ## 4.1.0 - 2026-12-24
 
 macOS 统一弹窗、标签、分段控件和选择列表。两端 Playground 的组件目录版本同步至 4.1.0。

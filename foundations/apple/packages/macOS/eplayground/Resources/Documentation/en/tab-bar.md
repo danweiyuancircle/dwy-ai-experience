@@ -1,9 +1,9 @@
-# ETabBar
+# ETabs
 
 ID: designkit.mac.tab-bar
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 4.1.0
+Package: 5.0.0
 
 ## Purpose
 Add, switch and close workspace pages in a single window.

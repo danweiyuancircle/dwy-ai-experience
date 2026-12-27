@@ -3,57 +3,70 @@ import ESharedKit
 import SwiftUI
 
 /// Lucide 图标沿用当前场景的主题尺寸；独立传达含义时由调用方提供本地化辅助功能名称。
-public struct EImage: View {
+public struct EIcon: View {
     @Environment(\.eControlTheme) private var theme
     @Environment(\.eControlPlacement) private var placement
-    /// 解码图片、原生菜单或第三方参数需要 Image 时使用。一般功能图标直接展示 EImage 以继承主题。
+    /// 原生菜单和第三方参数需要具体 Image 时使用。
     public let native: Image
-    private let isSymbol: Bool
 
-    /// 使用 Lucide SVG 名称，图标尺寸由主题提供。
-    public init(systemName: String) {
-        native = Image(lucide: systemName)
-        isSymbol = true
-    }
-
-    /// 普通资源图片保留原生尺寸与渲染模式。
-    public init(_ name: String, bundle: Bundle? = nil) {
-        native = Image(name, bundle: bundle)
-        isSymbol = false
+    /// name 必须是已收录的 Lucide 短横线名称。
+    public init(_ name: String) {
+        native = Image(lucide: name)
     }
 
     public var body: some View {
-        if isSymbol {
-            let side = placement == .toolbar ? theme.toolbarGlyph : theme.iconGlyph
-            native.resizable().scaledToFit()
-                .fontWeight(theme.iconWeight)
-                .frame(width: side, height: side)
-        } else {
-            native
-        }
+        let side = placement == .toolbar ? theme.toolbarGlyph : theme.iconGlyph
+        native.resizable().scaledToFit()
+            .fontWeight(theme.iconWeight)
+            .frame(width: side, height: side)
     }
+}
+
+/// 资源图片与解码后的用户内容保留原生尺寸及渲染模式。
+public struct EImage: View {
+    /// 供需要 SwiftUI.Image 的原生接口使用。
+    public let native: Image
+
+    /// 加载指定资源包中的图片。
+    public init(_ name: String, bundle: Bundle? = nil) {
+        native = Image(name, bundle: bundle)
+    }
+
+    public var body: some View { native }
 
     /// 解码后的应用图标、二维码和预览图保留原生比例。
     public init(nsImage: NSImage) {
         native = Image(nsImage: nsImage)
-        isSymbol = false
     }
 
     /// 仅用于 Apple 登录品牌标志。普通功能图标必须使用 Lucide。
     public static var appleSignInLogo: Image { Image(systemName: "apple.logo") }
 
-    /// 原生菜单忽略图标视图的 frame 和前景色，使用指定边长的 Lucide 画布承载状态色。
+    /// 原生菜单使用图片自身尺寸。未指定颜色或对比度不足时由系统随外观、高亮和禁用状态着色。
     public static func menuIcon(_ name: String, tint: Color?, size: CGFloat) -> Image {
-        Image(size: CGSize(width: size, height: size)) { context in
-            var image = context.resolve(Image(lucide: name))
-            if let tint { image.shading = .color(tint) }
-            context.draw(image, in: CGRect(x: 0, y: 0, width: size, height: size))
+        let image = menuTemplate(name, size: size)
+        guard let tint, ESemanticColors.supportsMenuTint(tint) else {
+            return Image(nsImage: image).renderingMode(.template)
         }
-        .renderingMode(tint == nil ? .template : .original)
+        let colored = NSImage(size: image.size, flipped: false) { rect in
+            image.draw(in: rect)
+            NSColor(tint).setFill()
+            rect.fill(using: .sourceIn)
+            return true
+        }
+        return Image(nsImage: colored).renderingMode(.original)
+    }
+
+    static func menuTemplate(_ name: String, size: CGFloat) -> NSImage {
+        // Bundle 按名称共享图片，修改原图会改变其他菜单和工具栏的尺寸。
+        let image = NSImage.lucide(name).copy() as! NSImage
+        image.size = NSSize(width: size, height: size)
+        image.isTemplate = true
+        return image
     }
 }
 
-/// 内容区文字和图文操作使用统一主题，工具栏沿用原生样式。内容区和弹窗标题栏的普通纯图标按钮仅在悬停时显示中性底色。
+/// 内容区文字和图文操作使用统一主题，工具栏沿用原生样式。内容区和弹窗标题栏的普通纯图标按钮使用主题的悬停和按下背景。
 ///
 /// 两种忙碌来源：传 `async` 动作时由按钮代管执行状态，执行中忽略重复点击、离开界面时发出取消；
 /// 多个入口共享同一状态时传 `isBusy`。两者任一为真都会转圈并禁用。失败反馈由动作自己处理。
@@ -228,19 +241,19 @@ struct EActionSelection: ViewModifier {
     }
 }
 
-public extension EButton where Label == EImage {
+public extension EButton where Label == EIcon {
     /// 默认显示图标和文字。iconOnly 保留本地化名称，忙碌时进度占用原图标位置。
     init(_ title: LocalizedStringResource, systemImage: String, iconOnly: Bool = false, emphasis: EButtonEmphasis = .secondary,
          role: ButtonRole? = nil, isBusy: Bool = false, action: @escaping () -> Void) {
         self.init(emphasis: emphasis, role: role, isBusy: isBusy, action: .sync(action),
-                  label: .image(title: Text(title), icon: EImage(systemName: systemImage), iconOnly: iconOnly))
+                  label: .image(title: Text(title), icon: EIcon(systemImage), iconOnly: iconOnly))
     }
 
     /// 异步按钮与同步按钮共用图标布局，执行期间禁止重复点击。
     init(_ title: LocalizedStringResource, systemImage: String, iconOnly: Bool = false, emphasis: EButtonEmphasis = .secondary,
          role: ButtonRole? = nil, isBusy: Bool = false, action: @escaping @MainActor () async -> Void) {
         self.init(emphasis: emphasis, role: role, isBusy: isBusy, action: .async(action),
-                  label: .image(title: Text(title), icon: EImage(systemName: systemImage), iconOnly: iconOnly))
+                  label: .image(title: Text(title), icon: EIcon(systemImage), iconOnly: iconOnly))
     }
 }
 
@@ -256,7 +269,7 @@ public struct ESheetCloseButton: View {
 
     public var body: some View {
         EButton(title, iconOnly: true, role: .cancel, action: action) {
-            EImage(systemName: "x")
+            EIcon("x")
         }
         .keyboardShortcut(.cancelAction)
     }
@@ -284,6 +297,22 @@ private struct EContentButtonStyle: ButtonStyle {
     }
 }
 
+private struct EContentIconButtonStyle: ButtonStyle {
+    @Environment(\.eControlTheme) private var theme
+    @Environment(\.isEnabled) private var enabled
+    @Environment(\.eActionIsSelected) private var selected
+    @State private var hovering = false
+
+    func makeBody(configuration: Configuration) -> some View {
+        let feedback = theme.colors.buttonFeedback(hovering: hovering, pressed: configuration.isPressed)
+        return configuration.label
+            .foregroundColor(configuration.role == .destructive ? theme.colors.danger : nil)
+            .background(enabled && !selected ? feedback : .clear, in: RoundedRectangle(cornerRadius: theme.fieldRadius))
+            .onHover { hovering = $0 }
+            .opacity(enabled ? 1 : 0.5)
+    }
+}
+
 struct EButtonChrome: ViewModifier {
     @Environment(\.controlSize) private var controlSize
     @Environment(\.eControlPlacement) private var placement
@@ -305,7 +334,9 @@ struct EButtonChrome: ViewModifier {
     @ViewBuilder private func styled(_ content: Content) -> some View {
         switch (placement, emphasis) {
         case (.contentToolbar, .secondary): content.buttonStyle(.borderless)
-        case (_, .secondary) where iconOnly && placement != .floating:
+        case (.content, .secondary) where iconOnly:
+            content.buttonStyle(EContentIconButtonStyle())
+        case (.toolbar, .secondary) where iconOnly:
             content.buttonStyle(.plain)
         case (.floating, .primary): content.buttonStyle(.glassProminent)
         case (.floating, .secondary): content.buttonStyle(.glass)

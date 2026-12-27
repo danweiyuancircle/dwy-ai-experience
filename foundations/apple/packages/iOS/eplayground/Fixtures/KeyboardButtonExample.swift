@@ -9,7 +9,7 @@ struct KeyboardButtonExample: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            ETextField(Text("Note"), text: $text)
+            EInput(Text("Note"), text: $text)
                 .focused($focused)
             EKeyboardButton(Text("Show keyboard"), focus: $focused)
         }

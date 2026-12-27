@@ -137,8 +137,8 @@ extension IOSPlaygroundComponent {
             IOSPlaygroundDocumentation(
                 summary: t("Segmented single selection.", "分段单选。"),
                 capabilities: [
-                    t("Use .segmented for a few mutually exclusive choices.", "少量互斥选项用 .segmented。"),
-                    t("Use .labelsHidden() when the settings row already displays a title.", "设置行已有标题时用 .labelsHidden() 隐藏重复标签。"),
+                    t("Use ESegmented for a few mutually exclusive choices.", "少量互斥选项用 ESegmented。"),
+                    t("Apply .eSegmentDisabled() to a tagged option or .disabled(true) to the whole control.", "单项禁用用 .eSegmentDisabled()，整组禁用用 .disabled(true)。"),
                     t("The selection binding reflects the active segment.", "当前分段由绑定值决定。"),
                 ],
                 constraints: [
@@ -227,16 +227,28 @@ extension IOSPlaygroundComponent {
                     t("Pass user text with Text(verbatim:) so it is not looked up as a localization key.",
                       "用户原文用 Text(verbatim:)，避免被当作本地化 key。"),
                 ])
-        case .statusBadge:
+        case .badge:
             IOSPlaygroundDocumentation(
-                summary: t("Non-interactive status tag with icon and text.", "带图标和文字的非交互状态标签。"),
+                summary: t("Wrap a view in EBadge to show a count or a dot.", "用 EBadge 包裹视图，展示数字角标或圆点。"),
                 capabilities: [
-                    t("Tones: neutral, success, warning, error.", "语气：neutral、success、warning、error。"),
-                    t("Icon and text both convey status, never color alone.", "图标与文字同时表达状态，不只靠颜色。"),
-                    t("Long text wraps.", "长文案可换行。"),
+                    t("Hide non-positive counts and cap the display at 99+ by default.", "非正数自动隐藏，默认超过 99 显示 99+。"),
+                    t("VoiceOver keeps the full count.", "辅助功能保留完整数量。"),
+                    t("Counts float at the top trailing corner, including in navigation bars.", "内容区和导航栏的数字都悬浮在右上角。"),
                 ],
                 constraints: [
-                    t("Status colors are independent from the brand accent.", "状态色与品牌强调色相互独立。"),
+                    t("Use a custom button label outside the fixed-size iconOnly slot.", "用按钮的自定义标签，避免放进 iconOnly 的固定尺寸图标槽。"),
+                    t("Describe the meaning of a dot on its host.", "在宿主的辅助功能描述中说明圆点含义。"),
+                ])
+        case .tag:
+            IOSPlaygroundDocumentation(
+                summary: t("Label a category or status with a non-interactive tag.", "用非交互标签标注分类或状态。"),
+                capabilities: [
+                    t("Choose neutral, primary, success, warning or error.", "支持普通、主色、成功、警告和错误五种语义色。"),
+                    t("Use text alone for categories.", "分类可仅显示文字。"),
+                    t("Add a Lucide icon to clarify status.", "可用 Lucide 图标辅助表达状态。"),
+                ],
+                constraints: [
+                    t("Explain the status in words as well as color.", "用文字说明状态，避免只靠颜色区分。"),
                 ])
         case .stateView:
             IOSPlaygroundDocumentation(
@@ -279,7 +291,7 @@ extension IOSPlaygroundComponent {
                 capabilities: [
                     t("Use ELoading() alone or add a title.", "ELoading() 只显示转圈，也可传入说明文字。"),
                     t("Attach .eLoading to a section or the root navigation container.", "在局部容器或根导航容器上挂载 .eLoading。"),
-                    t("The panel adapts to a compact capsule in short containers.", "空间充足时上下排列，高度有限时自动切换为紧凑胶囊。"),
+                    t("Short containers use a compact card with a tinted spinner.", "高度有限时使用紧凑圆角卡片和主题色转圈，空间充足时保留竖排面板。"),
                     t("An optional cancel action stays available while content is disabled.", "加载期间禁用底层操作，可选的取消按钮仍可用。")
                 ],
                 constraints: [
@@ -316,9 +328,10 @@ extension IOSPlaygroundComponent {
                 capabilities: [
                     t("Use a themed icon button or create a trigger that calls show.", "可用主题图标按钮，也可自定义调用 show 的触发器。"),
                     t("Pass a binding for external control or use the built-in state.", "可传入绑定由页面控制，也可使用组件内置状态。"),
-                    t("Call dismiss after choosing an item or closing custom content.", "选择或关闭自定义内容时调用 dismiss。")
+                    t("Dismiss after a single choice. Keep multiple selections and sliders open.", "单选后调用 dismiss()，多选或调节滑块时保持打开。")
                 ],
                 constraints: [
+                    t("Read-only popovers dismiss on outside tap without a Close button.", "只读浮层点外部关闭，不放关闭按钮。"),
                     t("Compact layouts use the system presentation. Choose compactAdaptation: .popover only for small content that fits.",
                       "紧凑布局默认由系统适配。只有内容足够简短时才指定 compactAdaptation: .popover。")
                 ]

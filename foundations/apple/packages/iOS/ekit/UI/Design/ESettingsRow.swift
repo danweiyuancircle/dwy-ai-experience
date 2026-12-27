@@ -86,7 +86,7 @@ public enum ESettingsRow {
 
     /// 单行输入。保存与校验由宿主处理。
     public static func input(_ title: Text, systemImage: String? = nil, detail: Text? = nil, text: Binding<String>) -> some View {
-        item(title, systemImage, detail, bounded: true) { ETextField(title, text: text) }
+        item(title, systemImage, detail, bounded: true) { EInput(title, text: text) }
     }
 
     /// 连续滑动，绑定值和范围使用相同单位。
