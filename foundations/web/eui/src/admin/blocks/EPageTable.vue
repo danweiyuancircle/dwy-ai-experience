@@ -58,8 +58,10 @@ const { t } = useBlueLocale()
       <ESpinner v-if="loading" />
       <slot v-else name="empty"><EEmpty :title="t('暂无数据', 'No data')" /></slot>
     </div>
-    <EPagination v-if="paged" :total="total!" :model-value="page" :page-size="pageSize" :page-sizes="pageSizes"
-      :show-total="showTotal" :show-size-changer="pageSizes.length > 0" @update:model-value="emit('update:page', $event)"
-      @update:page-size="emit('update:pageSize', $event)" />
+    <slot v-if="paged" name="pagination" :page="page" :page-size="pageSize" :total="total">
+      <EPagination :total="total!" :model-value="page" :page-size="pageSize" :page-sizes="pageSizes"
+        :show-total="showTotal" :show-size-changer="pageSizes.length > 0" @update:model-value="emit('update:page', $event)"
+        @update:page-size="emit('update:pageSize', $event)" />
+    </slot>
   </div>
 </template>

@@ -259,6 +259,19 @@ describe('mobileLayout stack', () => {
     expect(wrapper.find('[data-slot="table-stack"]').exists()).toBe(false)
   })
 
+  it('窄屏整行插槽替换默认列布局并保留行点击', async () => {
+    mockViewportWidth(375)
+    const wrapper = mount(ETable, {
+      props: { columns: stackColumns, data: stackData, mobileLayout: 'stack' },
+      slots: { 'stack-row': '<template #stack-row="{ row, index }">{{ index }}-{{ row.name }}</template>' },
+    })
+    const item = wrapper.get('[data-slot="table-stack-item"]')
+    expect(item.text()).toBe('0-张三')
+    await item.trigger('click')
+    expect(wrapper.emitted('row-click')?.[0]?.[0]).toEqual(stackData[0])
+    wrapper.unmount()
+  })
+
   it('stack + 窄屏出卡片', () => {
     mockViewportWidth(375)
     const wrapper = mount(ETable, {

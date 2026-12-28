@@ -5,6 +5,20 @@ import { describe, expect, it } from 'vitest'
 import { EPageTable } from '../../../../src/admin/components'
 
 describe('EPageTable 正式 EUI 交互', () => {
+  it('受控排序只更新表头并通知调用方，保留服务端行序', async () => {
+    const wrapper = mount(EPageTable, {
+      props: { columns: [{ key: 'id', title: '编号', sortable: true }], data: [{ id: 2 }, { id: 1 }],
+        sortState: { key: 'id', order: 'asc' } },
+    })
+    expect(wrapper.get('th').attributes('aria-sort')).toBe('ascending')
+    await wrapper.get('th button').trigger('click')
+    expect(wrapper.emitted('sort')).toEqual([['id', 'desc']])
+    expect(wrapper.get('tbody tr').text()).toBe('2')
+    await wrapper.setProps({ sortState: { key: 'id', order: 'desc' } })
+    expect(wrapper.get('th').attributes('aria-sort')).toBe('descending')
+    wrapper.unmount()
+  })
+
   it('透传表头文字、行名称、禁用状态和当前页选择', async () => {
     const wrapper = mount(EPageTable, {
       props: { columns: [{ key: 'id', title: '编号' }], data: [{ id: 1 }], selectable: true,

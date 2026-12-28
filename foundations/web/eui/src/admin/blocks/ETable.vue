@@ -2,7 +2,7 @@
 import { useBlueLocale } from '../../core/locale'
 import { computed, ref, useId, useAttrs, h } from 'vue'
 import { ArrowDown, ArrowUp, ArrowUpDown, ChevronRight } from 'lucide-vue-next'
-import ERecordEllipsis from './ERecordEllipsis.vue'
+import { ETooltip } from '../../components/tooltip'
 import { ESpinner } from '../../core/index'
 import { Checkbox as ECheckbox } from '../../ui/checkbox'
 import { Table, TableBody, TableHeader, TableHead, TableRow, TableCell, TableEmpty } from '../../ui/table'
@@ -118,8 +118,8 @@ const { t } = useBlueLocale()
               <span v-if="mobileLayout === 'stack'" class="shrink-0 text-muted-foreground sm:hidden">{{ col.title }}</span>
               <slot :name="'cell-' + col.key" :row="row" :value="row[col.key]" :index="index">
                 <renderValue v-if="col.render" :col="col" :row="row" :index="index" />
-                <ERecordEllipsis v-else-if="typeof row[col.key] === 'string' && row[col.key]"
-                  :text="row[col.key]" :class="fixedLayout() ? 'max-w-full' : 'max-w-xs'" tooltip-class="max-w-[min(32rem,85vw)] text-wrap [overflow-wrap:anywhere]" />
+                <ETooltip overflow v-else-if="typeof row[col.key] === 'string' && row[col.key]"
+                  :content="row[col.key]" :class="fixedLayout() ? 'max-w-full' : 'max-w-xs'" />
                 <template v-else>{{ row[col.key] }}</template>
               </slot>
             </TableCell>

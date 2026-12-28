@@ -10,7 +10,7 @@ defineEmits<{ 'update:modelValue': [page: number]; 'update:pageSize': [size: num
 const { t } = useBlueLocale()
 </script>
 <template>
-  <div data-slot="pagination-wrapper" class="flex max-w-full shrink-0 flex-wrap items-center justify-center gap-3 py-2 text-sm">
+  <div data-slot="pagination-wrapper" class="@container flex max-w-full shrink-0 flex-wrap items-center justify-center gap-x-2 gap-y-1 py-2 text-sm">
     <span v-if="showTotal" class="text-muted-foreground">{{ t('共 ' + total + ' 条', total + (total === 1 ? ' item' : ' items')) }}</span>
     <ESelect v-if="showSizeChanger && pageSizes?.length" class="w-auto" :aria-label="t('每页条数', 'Items per page')" :model-value="pageSize"
       :options="pageSizes.map(value => ({ label: value + t(' 条/页', ' per page'), value }))"
@@ -22,7 +22,7 @@ const { t } = useBlueLocale()
         <template v-for="(item, i) in items" :key="i">
           <PaginationItem v-if="item.type === 'page'" :value="item.value" :aria-label="t('第 ' + item.value + ' 页', 'Page ' + item.value)" :is-active="item.value === (modelValue ?? 1)"
             :aria-current="item.value === (modelValue ?? 1) ? 'page' : undefined"
-            :class="item.value === (modelValue ?? 1) && 'border-primary bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground'">{{ item.value }}</PaginationItem>
+            :class="item.value === (modelValue ?? 1) ? 'border-primary bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground' : '@max-[26rem]:hidden'">{{ item.value }}</PaginationItem>
           <PaginationEllipsis v-else :index="i"><MoreHorizontal class="size-4" /><span class="sr-only">{{ t('更多页', 'More pages') }}</span></PaginationEllipsis>
         </template>
         <PaginationNext :aria-label="t('下一页', 'Next page')"><ChevronRight /></PaginationNext>

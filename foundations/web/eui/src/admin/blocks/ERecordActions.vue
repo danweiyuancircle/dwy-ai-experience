@@ -16,7 +16,7 @@ defineProps<{
 defineEmits<{ select: [key: string] }>()
 const { t } = useBlueLocale()
 // 行内和菜单触发器共享同一份 EButton 参数，间距只由父容器提供。
-const button = { variant: 'link', size: 'sm', class: 'px-0' } as const
+const button = { variant: 'link', size: 'sm', class: 'px-0 max-sm:min-h-11 dark:text-[color:color-mix(in_oklab,var(--primary)_40%,var(--foreground))]' } as const
 </script>
 
 <template>

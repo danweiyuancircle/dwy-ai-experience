@@ -1,8 +1,10 @@
 # 管理组合组件测试
 
+`foundations/web/eui/tests/admin/components/paged-table/EPageTable.eui.test.ts` 覆盖受控排序的表头状态、排序事件和服务端行序。
+
 `foundations/web/eui/tests/admin/components/business.test.ts` 验证筛选仅应用后生效、清空选择、分页表格透传行键、固定列不改原始列、操作前后值、当前空间和导入提交禁用。
 
-ERecordEllipsis 用例检查调用方限宽类作用于单元格文字，提示层单独使用 tooltipClass。
+表格全文阅读复用根入口 ETooltip。单行、两行、触屏与键盘交互用例见 `foundations/web/eui/tests/components/tooltip-overflow.test.ts`。
 
 EAdminShell 无障碍用例同时核对默认全宽和窄版页头、正文共享居中容器。EPageTable 正式 EUI 用例覆盖堆叠模式移除外框、翻页、改变页容量和首条记录后只复位纵向滚动。
 
@@ -22,8 +24,6 @@ EAdminShell 无障碍用例同时核对默认全宽和窄版页头、正文共�
 | `foundations/web/eui/tests/admin/components/paged-table/EPageTable.test.ts` | 操作槽靠右，不进表格；顶栏按钮留在表格外，单元格插槽进表格；total 大于 0 时分页带默认每页条数；省略每页条数时使用统一默认值 50；没有行时不渲染表格和列名，空态仍在；加载中且没有行时只留加载圈；没写空态时用暂无数据；不传 total 时不渲染分页；翻页和改每页条数原样抛出；表头排序和行点击原样抛出；fill 关掉时表格区不占满剩余高度；showTotal 可关 |
 | `foundations/web/eui/tests/admin/components/record-board/ERecordBoard.test.ts` | 四区按说明、筛选、汇总、明细排列；没传说明和汇总时不渲染这两区；展示标签和值，danger 才强调数值 |
 | `foundations/web/eui/tests/admin/components/record-code/ERecordCode.test.ts` | 有单号时等宽显示，空值用淡色破折号 |
-| `foundations/web/eui/tests/admin/components/record-ellipsis/ERecordEllipsis.test.ts` | 完整可见文本不增加键盘停靠，真实截断才可聚焦查看全文；短横和空值只显示占位 |
-| `foundations/web/eui/tests/admin/components/record-ellipsis/ERecordEllipsis.eui.test.ts` | 正式 EUI 提示触发器仅使真实截断文本可聚焦，并保留完整文本可读性；窄屏 Enter 和空格均打开全文，且不误触父级行操作 |
 | `foundations/web/eui/tests/admin/components/record-period/ERecordPeriod.test.ts` | 日期框收成内容宽度，且不能清空；点快捷档向外抛，半截区间不抛 |
 | `foundations/web/eui/tests/admin/components/record-profile/ERecordProfile.test.ts` | 点返回向外抛，身份卡按标题、徽章、说明、操作排；没有标题时不画身份卡，默认插槽仍在 |
 | `foundations/web/eui/tests/admin/components/record-search/ERecordSearch.eui.test.ts` | 原生搜索语义、关闭自动填充、输入更新关键词，回车与查询按钮均向页面提交；持久标签关联唯一真实输入 id；清空按钮和手动删空各只提交一次查询；外部重置不额外请求；输入法合成回车不提交 |
@@ -36,4 +36,4 @@ EAdminShell 无障碍用例同时核对默认全宽和窄版页头、正文共�
 
 运行命令：`pnpm --filter @dwydev/eadmin test`。真实制品、类型与消费方验收由包级验证另行覆盖。
 
-`foundations/web/eui/tests/admin/components/EAdminShell.accessibility.test.ts` 验证滚动区为焦点环留出等量内边距与负外边距，侧栏折叠后首页链接仍有系统名称与首页用途；未配置 logo 时，链接和非链接品牌区均显示成熟图标作为可见入口。
+`foundations/web/eui/tests/admin/components/EAdminShell.accessibility.test.ts` 验证自定义页头替换自动标题并保留操作与路由正文、滚动区留出焦点环空间、侧栏折叠后首页链接仍有系统名称与首页用途。未配置 logo 时，链接和非链接品牌区均显示成熟图标作为可见入口。

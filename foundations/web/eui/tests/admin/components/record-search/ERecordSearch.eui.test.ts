@@ -12,6 +12,7 @@ describe('ERecordSearch 正式 EUI 交互', () => {
     expect(input.attributes('type')).toBe('search')
     expect(input.attributes('autocomplete')).toBe('off')
     expect(input.attributes('enterkeyhint')).toBe('search')
+    expect(wrapper.get('button').attributes('aria-label')).toBe('查询')
     await input.setValue('alice')
     expect(wrapper.emitted('update:modelValue')).toEqual([['alice']])
     await input.trigger('keydown', { key: 'Enter' })

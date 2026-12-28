@@ -93,6 +93,9 @@ function notify() {
     <p class="text-sm">当前筛选结果共 24 条，包含所有分页。</p>
     <EButton v-if="shape === '带操作'" class="mt-3" @click="open = false; result = '已确认范围'">确认范围</EButton>
   </EPopover>
+  <ETooltip v-else-if="name === 'ETooltip' && (shape === '单行省略' || shape === '两行省略')"
+    overflow :lines="shape === '两行省略' ? 2 : 1" class="max-w-48" :disabled="disabled"
+    content="导出当前筛选范围内的全部记录，包含每条记录的创建时间、负责人、执行结果和失败原因。" />
   <ETooltip v-else-if="name === 'ETooltip'" content="导出当前筛选的全部记录" :side="side" :disabled="disabled || shape === '禁用提示'">
     <EButton :size="size" :disabled="disabled" variant="outline" @click="message.info('演示模式不会生成文件')">导出</EButton>
   </ETooltip>

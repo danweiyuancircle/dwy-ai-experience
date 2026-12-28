@@ -71,6 +71,8 @@ const isLogoLink = () => !!props.logoTo
     v-model:collapsed="collapsed"
     router
   >
+    <template v-if="$slots.sidebar" #sidebar><slot name="sidebar" :active="activeKey" :menu="menuItems" /></template>
+    <template v-if="$slots.footer" #sidebar-footer><slot name="footer" /></template>
     <!-- 覆盖默认 logo 区：整块可点，折叠时仅图标仍可点 -->
     <template #logo>
       <router-link
@@ -138,8 +140,14 @@ const isLogoLink = () => !!props.logoTo
     <!-- 单列设置和表单通过路由声明窄版，页头与滚动区共用同一条对齐线。 -->
     <div class="flex h-full min-h-0 w-full flex-1 flex-col"
       :class="{ 'mx-auto max-w-[50rem]': route.meta.pageWidth === 'narrow' }">
-      <!-- 上：页面标题（固定，不随业务内容滚动） -->
-      <EAdminPageHero :enabled="pageHero" />
+      <!-- 自定义页头取代自动页头，不重复输出路由名。 -->
+      <div v-if="$slots.pageHeader || $slots.actions" class="mb-3 flex shrink-0 flex-wrap items-center gap-2">
+        <slot name="pageHeader" :route="route">
+          <EAdminPageHero :enabled="pageHero" class="mb-0" />
+        </slot>
+        <div v-if="$slots.actions" class="ml-auto flex flex-wrap items-center gap-2"><slot name="actions" /></div>
+      </div>
+      <EAdminPageHero v-else :enabled="pageHero" />
       <!-- 下：业务页；min-h-0 才能让子页 h-full + 内部滚动生效 -->
       <!-- 为贴边控件的 3px 外环留出绘制空间，负边距保持内容与页头对齐。 -->
       <div class="-m-1 min-h-0 flex-1 overflow-y-auto p-1">

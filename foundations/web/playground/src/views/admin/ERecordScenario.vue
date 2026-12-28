@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
-import { EPageTable, ERecordBoard, ERecordCode, ERecordEllipsis, ERecordPeriod, ERecordProfile } from '@dwydev/eui/admin/components'
+import { ETooltip } from '@dwydev/eui'
+import { EPageTable, ERecordActions, ERecordBoard, ERecordCode, ERecordPeriod, ERecordProfile } from '@dwydev/eui/admin/components'
 
 const route = useRoute()
 const plans = [
@@ -41,8 +42,12 @@ const rows = computed(() => {
       </template>
       <EPageTable mobile-layout="stack" :columns="columns" :data="rows" :filtered="!!range" :fill="false">
         <template #cell-id="{ row }"><ERecordCode :text="row.id" /></template>
-        <template #cell-title="{ row }"><EButton size="sm" variant="link" class="h-auto px-0" @click="selected = row">{{ row.title }}</EButton></template>
-        <template #cell-description="{ row }"><ERecordEllipsis class="max-w-48" :text="row.description" /></template>
+        <template #cell-title="{ row }">
+          <ERecordActions v-slot="{ button }">
+            <EButton v-bind="button" @click="selected = row">{{ row.title }}</EButton>
+          </ERecordActions>
+        </template>
+        <template #cell-description="{ row }"><ETooltip overflow class="max-w-48" :content="row.description" /></template>
       </EPageTable>
     </ERecordBoard>
   </div>

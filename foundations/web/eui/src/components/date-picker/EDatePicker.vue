@@ -333,7 +333,7 @@ const hasShortcuts = computed(() => props.shortcuts && props.shortcuts.length > 
             'outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]',
             'disabled:cursor-not-allowed disabled:opacity-50',
             !hasValue && 'text-muted-foreground',
-            type === 'daterange' && 'min-w-[280px]',
+            type === 'daterange' && 'min-w-[min(280px,100%)]',
             props.class,
           )"
         >

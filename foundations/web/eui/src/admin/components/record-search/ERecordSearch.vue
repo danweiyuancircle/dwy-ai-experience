@@ -73,7 +73,8 @@ function onEnter(event: KeyboardEvent) {
       autocomplete="off"
       enterkeyhint="search"
       :model-value="modelValue"
-      class="pr-9 [&::-webkit-search-cancel-button]:hidden"
+      class="[&::-webkit-search-cancel-button]:hidden"
+      :class="{ 'pr-9': modelValue }"
       :placeholder="placeholder"
       :maxlength="maxlength"
       @update:model-value="onInput"
@@ -86,7 +87,8 @@ function onEnter(event: KeyboardEvent) {
       <X aria-hidden="true" />
     </EButton>
   </div>
-  <EButton type="button" :loading="loading" @click="emit('search')">
-    <Search v-if="!loading" aria-hidden="true" />{{ buttonText ?? t('查询', 'Search') }}
+  <EButton type="button" :loading="loading" :aria-label="buttonText ?? t('查询', 'Search')"
+    :class="!buttonText && '@max-[16rem]:size-11 @max-[16rem]:px-0'" @click="emit('search')">
+    <Search v-if="!loading" aria-hidden="true" /><span :class="!buttonText && '@max-[16rem]:sr-only'">{{ buttonText ?? t('查询', 'Search') }}</span>
   </EButton>
 </template>

@@ -1,5 +1,15 @@
 # @dwydev/eui
 
+## 响应式目录
+
+从根入口导入 EViewToggle、ECardGrid、ECard 和 ETable。切换只改变视图，保留搜索条件和同一份数据。卡片标题和操作使用 header、footer 插槽，正文按业务组合。圆角取主题的 rounded-xl，网格按容器宽度排一至三列。列表使用 `mobile-layout="stack"`。详见 `foundations/web/eui/playground/preview/ESample.vue`。
+
+### 文字提示与全文阅读
+
+从 `@dwydev/eui` 导入 `ETooltip`。普通提示用默认插槽放触发元素，例如 `<ETooltip content="导出筛选结果"><EButton>导出</EButton></ETooltip>`。
+
+表格自定义列使用 `<ETooltip overflow class="max-w-48" :content="row.name" />`，卡片简介使用 `<ETooltip overflow :lines="2" :content="row.description" />`。默认一行，`emptyText` 默认为 `—`，`class` 限制触发文字宽度，`tooltipClass` 只作用于浮层。仅实际截断时支持悬停或聚焦阅读。可移入浮层，点按固定后选中复制，按 Esc 或点击外部关闭。
+
 ## 从 4.x 升级
 
 5.0 将 Blue 设为默认实现。4.x 项目可继续锁定原版本。升级时将 `@dwydev/eui/blue` 和 `@dwydev/eui/blue/theme` 分别改为 `@dwydev/eui` 和 `@dwydev/eui/theme`，账号组件从 `@dwydev/eui/auth/account` 导入。
@@ -92,7 +102,9 @@ const metrics: OverviewMetric[] = [
 
 ## Blue 独立预览入口
 
-第二版 Playground 位于 `foundations/web/eui/playground`，与第一版 `foundations/web/playground` 分开。在 `foundations/web/eui` 运行 `pnpm dev:playground`，使用 `pnpm build:playground` 生成独立站点。目录按主题样式设计、基础组件、AI 组件、业务基础组件分组，支持中文和组件名搜索。打开 `#/play/theme` 查看配色，`#/play/typography` 查看排版，`#/play/spacing` 查看间距与圆角。组合示例归入基础组件。通过顶部「系统演示」或搜索结果在新标签页打开管理后台、用户控制台和产品官网。业务组件概览 `#/play/business/catalog` 提供用途说明、分项示例和「打开管理后台」入口。业务组件仅演示本地数据，认证示例不连接服务，勿输入真实凭据。
+第二版 Playground 位于 `foundations/web/eui/playground`，与第一版 `foundations/web/playground` 分开。在 `foundations/web/eui` 运行 `pnpm dev:playground`，使用 `pnpm build:playground` 生成独立站点。资源目录 `#/play` 汇集主题、基础组件、AI、业务、工具、图表与动效、扩展组件、后台模板及系统演示。搜索可匹配中文、导出名和包路径。`#/play/api` 从本地包的 exports 和 TypeScript 源码生成索引，含类型、样式和可复制的导入语句。修改公开入口后重启开发服务或重新构建。按需示例可查看源码，部分示例引用仓库内的演示数据和局部组件。部署在子目录时运行 `pnpm build:playground --base ./`。
+
+工具库从 `#/play/kit/catalog` 进入。后台模板从 `#/play/templates/catalog` 进入，打开模板后可独立预览。打开 `#/play/theme` 查看配色，`#/play/typography` 查看排版，`#/play/spacing` 查看间距与圆角。组合示例归入基础组件。通过顶部「系统演示」或搜索结果在新标签页打开管理后台、用户控制台和产品官网。业务组件概览 `#/play/business/catalog` 提供用途说明、分项示例和「打开管理后台」入口。业务组件仅演示本地数据，认证示例不连接服务，勿输入真实凭据。
 
 应用从 `@dwydev/eui` 按需导入组件，在全局 CSS 中导入 `@dwydev/eui/theme`。亮色默认蓝色，根节点可加 `dark` 或 `theme-green` 等预设，也可以在导入之后覆盖 CSS 变量。
 
@@ -121,7 +133,7 @@ const metrics: OverviewMetric[] = [
 
 页面布局沿用 4 px 基准。标签与说明用 4 px，同行控件用 8 px，表单与内容组用 16 px，独立区块用 24 px。组件内部沿用上游样式。当前页、悬停、危险操作按各自的语义变量取色。切换主题时把颜色类和暗色类放在文档根节点，让传送到 body 的弹窗和抽屉也能继承。
 
-EPageTable 默认在有高度限制的父容器内滚动表身，工具栏和页码留在外侧。等宽布局可传 `table-class="table-fixed"` 并为各列指定宽度。普通字符串超长时单行省略，悬停或聚焦可查看完整文本。插槽内容按业务需要换行，需单行展示时可使用 ERecordEllipsis。侧栏一级和二级当前链接使用 `--sidebar-accent` 和 `--sidebar-accent-foreground`，以半粗体区别于悬停。主按钮和当前页码保留主题主色。
+EPageTable 默认在有高度限制的父容器内滚动表身，工具栏和页码留在外侧。等宽布局可传 `table-class="table-fixed"` 并为各列指定宽度。普通字符串默认单行省略，无需额外包裹。自定义列按业务需要换行或使用 `ETooltip overflow`。侧栏一级和二级当前链接使用 `--sidebar-accent` 和 `--sidebar-accent-foreground`，以半粗体区别于悬停。主按钮和当前页码保留主题主色。
 
 应用根节点使用 EConfigProvider，消息入口需要导入 `vue-sonner/style.css`。表单和对话框从 `@dwydev/eui` 导入。ECard 保留官方插槽，EPanel 将标题、描述、操作和内容组合到卡片中。
 

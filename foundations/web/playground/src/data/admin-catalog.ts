@@ -67,7 +67,7 @@ export const adminExamples: AdminExample[] = [
       ERecordBoard: ['记录面板', 'notice、filters、summary 分别承载说明、筛选和汇总，默认插槽放明细。试试没有匹配数据的日期范围。'],
       ERecordPeriod: ['日期区间', '传入 presets、preset 和 range。监听 update:preset 与 update:range，在宿主计算闭区间并同步筛选。'],
       ERecordCode: ['编号', 'text 支持数字与字符串，缺失时显示 emptyText，默认是破折号。'],
-      ERecordEllipsis: ['长文本', '为 text 所在列提供宽度约束。截断时悬停或键盘聚焦查看全文，完整内容不占 Tab 停靠点。'],
+      ERecordActions: ['行操作', '默认插槽提供 button 属性，绑定到 EButton。点击套餐名称查看详情，次要操作可通过 items 放入菜单。'],
     },
   },
   {

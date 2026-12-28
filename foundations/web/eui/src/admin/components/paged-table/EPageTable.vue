@@ -20,6 +20,8 @@ const props = withDefaults(
   defineProps<{
     /** 列定义，原样交给 ETable */
     columns?: TableColumn[]
+    /** 服务端排序传入当前查询状态，监听 sort 后更新查询。 */
+    sortState?: ETableProps['sortState']
     /**
      * 当前页行。壳不读取字段。
      * 用 any：各页行接口不同，收窄后页面回调无法再传进来。
@@ -147,7 +149,7 @@ onBeforeUnmount(() => {
 })
 
 /** 壳自己摆的槽。其余 #cell-* / #expand 才进表格，避免新建按钮漏进表头。 */
-const SHELL_SLOT_NAMES = new Set(['toolbar', 'actions', 'empty'])
+const SHELL_SLOT_NAMES = new Set(['toolbar', 'actions', 'empty', 'pagination'])
 
 const forwardedSlotNames = computed<string[]>(() =>
   Object.keys(slots).filter((name) => !SHELL_SLOT_NAMES.has(name)),
@@ -241,6 +243,7 @@ function handleExpanded(keys: (string | number)[]) {
         :aria-describedby="hasHorizontalOverflow ? scrollHintId : undefined"
         :class="tableClass"
         :columns="columns"
+        :sort-state="sortState"
         :mobile-layout="mobileLayout"
         :data="tableData"
         :loading="loading"
@@ -263,16 +266,17 @@ function handleExpanded(keys: (string | number)[]) {
         </template>
       </ETable>
     </div>
-    <EPagination
-      v-if="showPagination"
-      :model-value="page"
-      :total="total ?? 0"
-      :page-size="pageSize"
-      :page-sizes="pageSizes"
-      :show-total="showTotal"
-      show-size-changer
-      @update:model-value="emit('update:page', $event)"
-      @update:page-size="emit('update:pageSize', $event)"
-    />
+    <slot v-if="showPagination" name="pagination" :page="page" :page-size="pageSize" :total="total">
+      <EPagination
+        :model-value="page"
+        :total="total ?? 0"
+        :page-size="pageSize"
+        :page-sizes="pageSizes"
+        :show-total="showTotal"
+        show-size-changer
+        @update:model-value="emit('update:page', $event)"
+        @update:page-size="emit('update:pageSize', $event)"
+      />
+    </slot>
   </div>
 </template>

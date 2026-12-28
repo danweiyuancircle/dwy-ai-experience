@@ -5,7 +5,7 @@ export const feedbackShapes: Record<string, string[]> = {
   EConfirmDialog: ['危险操作', '普通确认', '仅提示'],
   ESheet: ['右侧', '左侧', '顶部', '底部'],
   EPopover: ['默认', '上方', '带操作'],
-  ETooltip: ['上方', '下方', '左侧', '右侧', '禁用提示'],
+  ETooltip: ['上方', '下方', '左侧', '右侧', '禁用提示', '单行省略', '两行省略'],
   EDropdown: ['默认', '带图标', '禁用选项', '分隔与危险项'],
   EProgress: ['默认', '未开始', '已完成', '细进度条'],
   ESkeleton: ['头像与文字', '多行文字', '图片卡片'],

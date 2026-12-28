@@ -1,5 +1,35 @@
 # @dwydev/eui
 
+## 5.2.0 - 2026-12-28
+
+- Playground 新增资源目录、公开 API 索引、工具库、图表与动效、扩展示例、后台模板，支持搜索、查看源码和独立预览。仅变更示例站，无需迁移。
+
+- `ETooltip overflow` 新增 `#trigger`，链接可通过 `textRef` 仅在文字截断时展示提示。`@dwydev/eui/admin/components` 中 `EPageTable` 的 stack 模式支持 `#stack-row` 自定义窄屏行内容。
+
+- `@dwydev/eui/admin/composables` 新增 `useLocalList`，为全量数据提供搜索和分页。配置中心合并普通与高级配置，统一在分页表格中查询。
+
+- EPageTable 支持通过 sortState 控制表头升降序，保留服务端行序。可排序表头支持键盘操作。
+
+- EUI Playground 新增标准列表、统计明细、网格列表、数据概览、对象详情、设置表单六个可直接打开的页面模板，沿用现有组件和主题。
+- EAdminLayout 支持自定义侧栏内部导航、定位导航、用户区与同行页头操作。顶栏已有标题时移除正文重复标题，未显示顶栏标题的 EAdminShell 保留正文页头。ERecordBoard 将筛选与操作同行排列，ERecordMetric 紧凑显示。EPageTable 允许通过 `#pagination` 替换底部分页内容。
+- **破坏性变更** 移除 `@dwydev/eui/admin/components` 的 `ERecordEllipsis`。改从 `@dwydev/eui` 导入 `ETooltip`，将 `<ERecordEllipsis :text="row.name" />` 改为 `<ETooltip overflow :content="row.name" />`。保留 `emptyText`、触发文字的 `class` 和浮层的 `tooltipClass`。默认显示一行，卡片简介传 `:lines="2"`。普通提示继续使用 `content` 和默认插槽。
+- 全文浮层支持悬停与键盘预览、点按固定和选中复制。修复展开时单元格额外间距导致的行高变化。
+- 新增 ECardGrid、EViewToggle，ECard 支持 header 和 footer。修正后台正文高度传递，窄屏分页保留当前页、前后翻页和每页条数。
+- 管理后台的操作列统一使用左对齐的文字按钮，按可用操作动态补位。`@dwydev/eui/admin/components` 新增 ERecordActions 公开导出。配置和公告拆分为独立表格场景，行内可直接编辑。
+
+- 统一管理组件入口与 Playground 的概览卡片。EStatCard 支持主值说明、对照、明细、进度和趋势插槽，EDataOverview 快捷入口改为两列。QuantZone 概览合并为用户、用量和资金三组，趋势与明细联动。
+
+- 新增根入口 EAccountMenu，放入 EAdminLayout 的 footer 即可展示身份切换、个人设置和退出登录。控制台移除重复的顶部切换按钮和个人设置导航，保留原设置地址。
+
+- 列表工具栏统一按下拉筛选、附加筛选、关键词、查询按钮排列，窄容器按组换行。全站流量的统计口径改用下拉框。原放在 `filters` 插槽中的操作按钮请移到表格 `actions` 插槽。修复同组页面切换时侧栏未重新展开的问题。
+- 个人设置与控制台共用响应式账号面板，侧栏统一定位当前菜单项。
+
+- 日期和时间选择器改用主题化弹层，支持键盘打开与手输校验。依赖原生 date、time 输入框的选择器需要更新。
+- Cloud 示例清空记录日期区间时返回 null，修复旧筛选残留。公开的 `ERecordPeriod` 仍仅在选中完整区间时发送日期对。EAdminLayout 统一固定页头，侧栏和正文独立滚动，保留焦点环空间。
+- 将快捷标题和操作移到 ECard，恢复上游 Card 源码。
+
+- Skill 同步检查：已更新 `tools/dwy-cli/templates/ai-tools/skills/Vue/dwy-vue-appkit/SKILL.md`、`tools/dwy-cli/templates/ai-tools/skills/Vue/dwy-vue-appkit/references/eui/frontend-page-patterns.md` 和 `tools/dwy-cli/templates/ai-tools/skills/Vue/dwy-vue-appkit/references/eui/eui-design-guide.md`，覆盖模板选择、分页表格、移动端交互及长文本迁移。已同步 `tools/dwy-cli/templates/ai-tools/skills/Vue/dwy-vue-appkit/references/version-resolution.md` 与 `tools/dwy-cli/templates/ai-tools/skills/Vue/dwy-vue-appkit/references/eui/v5.md` 的版本索引与迁移步骤。
+
 ## 5.1.0 - 2026-12-23
 
 - 新增独立入口 `@dwydev/eui/ai`，覆盖 shadcn-vue AI Elements 的 21 种组合及附件、纯文本代码块，复用现有主题。Playground 新增 23 个独立示例与综合对话，并补齐开发环境的源码别名。

@@ -1,6 +1,3 @@
-/**
- * 明细页分区壳。
- * 页头、请求和分页留在页面，这里只导出四区布局和汇总数字。
- */
-export { default as ERecordBoard } from './ERecordBoard.vue'
-export { default as ERecordMetric } from './ERecordMetric.vue'
+/** 明细面板和汇总指标。页面提供筛选、操作、汇总与明细，负责请求及分页。 */
+export { default as ERecordBoard } from '../../blocks/ERecordBoard.vue'
+export { default as ERecordMetric } from '../../blocks/ERecordMetric.vue'

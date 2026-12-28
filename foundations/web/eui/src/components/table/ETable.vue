@@ -72,7 +72,7 @@ const tanstackColumns = computed<ColumnDef<Record<string, any>>[]>(() =>
 )
 
 const sorting = computed<SortingState>(() => {
-  if (!sortState.value.direction || !sortState.value.key) return []
+  if (props.sortState || !sortState.value.direction || !sortState.value.key) return []
   return [{ id: sortState.value.key, desc: sortState.value.direction === 'desc' }]
 })
 
@@ -109,6 +109,10 @@ function handleRowClick(row: Record<string, any>, index: number) {
 function handleSort(column: TableColumn) {
   if (!column.sortable) return
 
+  if (props.sortState) {
+    emit('sort', column.key, getSortDirection(column) === 'asc' ? 'desc' : 'asc')
+    return
+  }
   let direction: 'asc' | 'desc' | null = 'asc'
   if (sortState.value.key === column.key) {
     if (sortState.value.direction === 'asc') {
@@ -126,6 +130,7 @@ function handleSort(column: TableColumn) {
 
 function getSortDirection(column: TableColumn): 'asc' | 'desc' | null {
   if (!column.sortable) return null
+  if (props.sortState) return props.sortState.key === column.key ? props.sortState.order : null
   if (sortState.value.key !== column.key) return null
   return sortState.value.direction
 }
@@ -537,14 +542,15 @@ function onResizeMouseUp() {
               getFixedClass(column),
             )"
             :style="getColumnStyle(column)"
+            :aria-sort="getSortDirection(column) === 'asc' ? 'ascending' : getSortDirection(column) === 'desc' ? 'descending' : undefined"
             @click="handleSort(column)"
           >
-            <span class="inline-flex items-center gap-1">
+            <component :is="column.sortable ? 'button' : 'span'" :type="column.sortable ? 'button' : undefined" class="inline-flex items-center gap-1">
               {{ column.title }}
               <ArrowUp v-if="getSortDirection(column) === 'asc'" class="size-3.5 text-foreground" />
               <ArrowDown v-else-if="getSortDirection(column) === 'desc'" class="size-3.5 text-foreground" />
               <ArrowUpDown v-else-if="column.sortable" class="size-3.5 opacity-40" />
-            </span>
+            </component>
             <!-- Column resize handle -->
             <span
               v-if="resizable"
@@ -751,7 +757,7 @@ function onResizeMouseUp() {
     <div
       v-else
       data-slot="table-stack"
-      class="flex flex-col gap-3 p-1"
+      :class="$slots['stack-row'] ? 'divide-y' : 'flex flex-col gap-3 p-1'"
     >
       <div
         v-if="!sortedData || sortedData.length === 0"
@@ -764,7 +770,7 @@ function onResizeMouseUp() {
         :key="getRowKey(row, dataIndex(idx))"
         data-slot="table-stack-item"
         :class="cn(
-          'rounded-lg border bg-card p-4 text-left',
+          $slots['stack-row'] ? 'p-3 text-left' : 'rounded-lg border bg-card p-4 text-left',
           getRowClassName(row, dataIndex(idx)),
         )"
         @click="handleRowClick(row, dataIndex(idx))"
@@ -781,7 +787,8 @@ function onResizeMouseUp() {
             @update:model-value="handleSelectRow(row, dataIndex(idx))"
           />
         </div>
-        <div class="flex flex-col gap-2">
+        <slot v-if="$slots['stack-row']" name="stack-row" :row="row" :index="dataIndex(idx)" />
+        <div v-else class="flex flex-col gap-2">
           <div
             v-for="(column, colIndex) in columns"
             :key="column.key"

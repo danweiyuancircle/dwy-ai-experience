@@ -2,6 +2,7 @@
 export const library = {
   '基础': {
     EToggle: '切换按钮', EToggleGroup: '切换组', EToggleGroupItem: '切换项',
+    EViewToggle: '网格与列表切换',
     EButton: '按钮', EInput: '输入框', ELabel: '标签', EBadge: '徽标', EAvatar: '头像', ESeparator: '分隔线',
   },
   '表单': {
@@ -20,6 +21,7 @@ export const library = {
   },
   '卡片': {
     ECard: '卡片', ECardHeader: '卡片头部', ECardTitle: '卡片标题', ECardDescription: '卡片描述',
+    ECardGrid: '自适应卡片网格',
     ECardAction: '卡片操作', ECardContent: '卡片内容', ECardFooter: '卡片底部',
   },
   '布局与配置': {

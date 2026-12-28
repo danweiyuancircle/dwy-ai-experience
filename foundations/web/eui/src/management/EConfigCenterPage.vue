@@ -8,7 +8,7 @@ import {
   EButton,
   EDialog,
   EBadge,
-  ETable,
+  EEmpty,
   EForm,
   EFormDialog,
   EFormItem,
@@ -16,6 +16,9 @@ import {
   useMessage,
   useMessageBox,
 } from '../core/index'
+import { EPageTable } from '../admin/components/paged-table'
+import EListToolbar from '../admin/components/list-toolbar/EListToolbar.vue'
+import { useLocalList } from '../admin/composables'
 import EConfigFieldControl from './EConfigFieldControl.vue'
 import type { ConfigFieldSpec } from '../admin/components/config-field/types'
 import { formatBy } from '../kit'
@@ -44,8 +47,6 @@ const props = defineProps<{
 
 const message = useMessage()
 const messageBox = useMessageBox()
-/** 高级设置默认收着。查询内部参数不和改价、锁定放在同一眼。 */
-const advancedOpen = ref(false)
 const groups = ref<ConfigGroupBrief[]>([])
 const isLoading = ref(false)
 
@@ -63,31 +64,17 @@ const formId = useId()
 /** 体积字段当前编辑单位，key = field_key */
 const byteUnits = ref<Record<string, ByteUnit>>({})
 
-/** 按级别分节，节内按种类排序。高级组单独折叠。 */
-const sections = computed(() => {
-  const levelMap = new Map<string, { level: string; level_sort: number; groups: ConfigGroupBrief[] }>()
-  for (const group of groups.value) {
-    if (group.group_advanced) continue
-    const level = group.group_level || t('其他', 'Other')
-    let section = levelMap.get(level)
-    if (!section) {
-      section = { level, level_sort: group.level_sort ?? 999, groups: [] }
-      levelMap.set(level, section)
-    }
-    section.groups.push(group)
-  }
-  const list = [...levelMap.values()].sort((a, b) => a.level_sort - b.level_sort)
-  for (const section of list) {
-    section.groups.sort((a, b) => (a.kind_sort ?? 0) - (b.kind_sort ?? 0) || a.group_key.localeCompare(b.group_key))
-  }
-  return list
-})
+const sortedGroups = computed(() => [...groups.value].sort((a, b) =>
+  Number(!!a.group_advanced) - Number(!!b.group_advanced)
+  || a.level_sort - b.level_sort || a.kind_sort - b.kind_sort || a.group_key.localeCompare(b.group_key),
+))
 
-/** 高级组按级别和种类排，折叠区里不再分节标题。 */
-const advancedGroups = computed(() =>
-  groups.value
-    .filter((group) => group.group_advanced)
-    .sort((a, b) => a.level_sort - b.level_sort || a.kind_sort - b.kind_sort || a.group_key.localeCompare(b.group_key)),
+function category(group: ConfigGroupBrief) {
+  return group.group_advanced ? t('高级设置', 'Advanced settings') : group.group_level || t('其他', 'Other')
+}
+
+const { table, keyword, search } = useLocalList(sortedGroups, group =>
+  [group.group_title, category(group), group.group_level, group.group_kind, group.group_key].join(' '),
 )
 
 async function loadGroups() {
@@ -280,28 +267,27 @@ async function saveValidatedConfig() {
 }
 
 onMounted(loadGroups)
-const visibleGroups = computed(() => {
-  const rows = sections.value.flatMap(section => section.groups)
-  return advancedOpen.value ? rows.concat(advancedGroups.value) : rows
-})
 const columns = computed<TableColumn[]>(() => [
   { key: 'group_title', title: t('配置名称', 'Setting') },
   { key: 'group_level', title: t('分类', 'Category') },
   { key: 'highlights', title: t('当前值', 'Current values') },
-  ...(visibleGroups.value.some(group => group.updated_at)
+  ...(groups.value.some(group => group.updated_at)
     ? [{ key: 'updated_at', title: t('更新时间', 'Updated') }] : []),
   { key: 'actions', title: t('操作', 'Actions'), width: 120 },
 ])
 </script>
 
 <template>
-  <div class="min-w-0 space-y-3">
-    <ETable class="overflow-hidden rounded-lg border" mobile-layout="stack" row-key="group_key"
-      :columns="columns" :data="visibleGroups" :loading="isLoading"
-      :empty-text="t('还没有可改的配置', 'No settings available')">
-      <template #cell-group_level="{ row }">
-        {{ row.group_advanced ? t('高级设置', 'Advanced settings') : row.group_level || t('其他', 'Other') }}
+  <div class="flex h-full min-h-0 min-w-0 flex-col p-1">
+    <EPageTable v-bind="table" class="flex-1" mobile-layout="stack" row-key="group_key"
+      :columns="columns" :loading="isLoading">
+      <template #toolbar>
+        <EListToolbar v-model="keyword" :placeholder="t('配置名称或分类', 'Setting or category')" :maxlength="160" :loading="isLoading" @search="search" />
       </template>
+      <template #empty>
+        <EEmpty :title="table.filtered ? t('没有匹配的配置', 'No matching settings') : t('还没有可改的配置', 'No settings available')" />
+      </template>
+      <template #cell-group_level="{ row }">{{ category(row) }}</template>
       <template #cell-highlights="{ row }">
         <div v-if="row.highlights?.length" class="flex min-w-0 flex-wrap gap-x-4 gap-y-1 whitespace-normal [overflow-wrap:anywhere]">
           <span v-for="item in row.highlights" :key="item.label">
@@ -321,11 +307,7 @@ const columns = computed<TableColumn[]>(() => [
             :aria-label="row.group_title + t('说明', ' details')" @click="openHelp(row)">{{ t('说明', 'Details') }}</EButton>
         </ERecordActions>
       </template>
-    </ETable>
-    <EButton v-if="advancedGroups.length" data-testid="config-advanced" variant="outline"
-      :aria-expanded="advancedOpen" @click="advancedOpen = !advancedOpen">
-      {{ advancedOpen ? t('收起高级设置', 'Hide advanced settings') : t(`高级设置（${advancedGroups.length}）`, `Advanced settings (${advancedGroups.length})`) }}
-    </EButton>
+    </EPageTable>
     <EDialog v-model:open="isHelpOpen" :title="helpGroup?.group_title">
       <div v-if="helpGroup" class="space-y-3 text-sm">
         <p v-if="helpGroup.group_description">{{ helpGroup.group_description }}</p>

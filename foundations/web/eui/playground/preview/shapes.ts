@@ -6,6 +6,8 @@ export const shapes: Record<string, string[]> = {
   ...formShapes,
   ...feedbackShapes,
   EToggle: ['默认', '描边'],
+  EViewToggle: ['网格', '列表'],
+  ECardGrid: ['内容卡片', '底部按钮'],
   EToggleGroup: ['单选', '多选'],
   EToggleGroupItem: ['可选', '禁用项'],
   EMenu: ['单层', '分组'],

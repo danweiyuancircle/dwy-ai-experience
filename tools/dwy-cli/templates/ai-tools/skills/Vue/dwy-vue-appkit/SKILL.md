@@ -13,6 +13,7 @@ EUI 4.0.0 是统一发包的起点。先按[版本索引](references/version-res
 
 - 4.x 项目沿用原入口和主题。4.2 已采用 Blue 的项目保留对应的 `/blue` 子入口，不套用 5.x 的导入方式。
 - 5.x 项目或明确要求从 4.x 升级时，先读 [EUI 5.x 接入与迁移](references/eui/v5.md)。版本提示不触发升级。
+- 5.2.0 起移除管理组件 ERecordEllipsis。升级时按 [5.2.0 迁移清单](references/eui/v5.md#从-51x-升级到-520)改用根入口 ETooltip 的 overflow 模式，并核对排序、分页、日期控件和布局插槽。5.0.x、5.1.x 不套用这些新接口。
 
 只安装 `@dwydev/eui`，所有子入口共享同一个版本。分页从 `@dwydev/eui/admin/composables` 导入。按实际使用的模块安装 peer，工具入口需要 axios、dayjs，后台路由需要 vue-router。
 
@@ -21,7 +22,15 @@ EUI 4.0.0 是统一发包的起点。先按[版本索引](references/version-res
 - UI 应用根部接入 EConfigProvider，Tailwind 之后只引入一次 `@dwydev/eui/theme`。所有模块复用主题，不另引业务 CSS，不额外扫描整个 node_modules 或 dist。统一主题包含公共样式和扫描生成的工具类，JS 摇树不会自动删除这些 CSS。
 - 生产构建检查首屏静态依赖、异步分块和 CSS 的 gzip 体积。仅按钮页面不得带入后台、认证、支付或工具模块，纯工具入口不得带入 UI 和主题。升级前后比较同一页面，发现首屏增加要定位具体导入链。
 
+- 功能图标直接从 `lucide-vue-next` 按需具名导入，例如 `import { CircleHelp, Download, Package } from 'lucide-vue-next'`。不全量导入、不另建图标映射或包装组件，不混用其他图标库或 emoji。已有组件自带图标时不重复添加。纯图标按钮提供 `aria-label`，文字旁的装饰图标设 `aria-hidden="true"`。品牌标志、插画和数据图形按项目设计。
+
+## EUI 5.x Playground
+
+从 `#/play` 进入。查可用入口与导入语句用 `#/play/api`，查工具用 `#/play/kit/catalog`。以项目安装版本为准，示例内相对路径不能当作 npm 子入口。后台先选 `#/play/templates/catalog`，优先用 EPageTable 与现有插槽。项目特有操作留在页面。官网先读[落地页规范](references/eui/eui-landing-design-guide.md)，按具体项目的受众、品牌、内容和主要操作单独设计版式。两类页面都核对手机和桌面、亮色和深色。
+
 ## EUI 5.x Blue 后台页面
+
+复刻后台先读[前端页面组合规范](references/eui/frontend-page-patterns.md)，从标准列表、统计明细、网格列表、数据概览、对象详情、设置表单中选择模板。在 EUI Playground 搜索「页面模板」核对真实交互。先核对已安装版本是否提供相应插槽。EAdminLayout 顶栏已显示标题时，正文不重复标题。旧 EAdminShell 没有顶栏标题时保留正文页头。保留原业务字段、权限、操作、状态和返回路径，逐页核对桌面与窄屏截图。
 
 AI 对话、引用、工具调用和任务进度在 5.1.0 起从 `@dwydev/eui/ai` 按需导入，见 [AI 组件接入](references/eui/v5.md#ai-组件)。5.0.x 尚无该子入口。
 
@@ -30,7 +39,10 @@ AI 对话、引用、工具调用和任务进度在 5.1.0 起从 `@dwydev/eui/ai
 先检查实际安装包的公开导出，再查看 `foundations/web/eui/playground` 对应场景。5.x 使用默认根入口和主题，按需加载业务模块。不要通过重装运行时依赖更新 shadcn-vue 源码。由基础库同步上游并验证发布，应用升级 EUI 后重新构建。配色与暗色类放在文档根节点，覆盖传送到 body 的浮层。
 
 - 页面组合间距优先使用 4、8、16、24 px，分别对应紧邻文案、同行筛选、内容组和独立区块。表格行操作文字间隔 16 px。不要覆盖上游控件内部间距，侧栏强调色与主按钮分开。
-- 查询页复用 EListToolbar、EPageTable、ERequestFeedback。排序和分页跟随实际请求，支持 sort-state 的版本从同一份状态恢复表头。条件变化从首屏查起，失败时保留条件并允许重试。
+- 标准列表默认单行。筛选用 EListToolbar 的 `#filters`，搜索在筛选之后，页面级导航、说明与导出同行靠右，用图标配文字。手机可用带无障碍名称的图标按钮。业务对象标题和订阅状态仅在对象详情中保留。
+- 窄屏需要紧凑明细时，`EPageTable mobile-layout="stack"` 用 `#stack-row="{ row, index }"` 替换逐字段布局。行点击与分页仍由表格管理，原有表头排序要提供等效入口。
+- 链接溢出使用 `<ETooltip overflow :content="name"><template #trigger="{ textRef }"><EButton variant="link" class="max-w-full"><span :ref="textRef" class="truncate">{{ name }}</span></EButton></template></ETooltip>`。只测量实际截断文字，链接保留原点击行为。纯文字直接用 overflow。以上插槽须核对安装版本支持。
+- 管理端独立列表默认用带分页的 `EPageTable`，单页也保留总数和分页。`#toolbar` 放 `EListToolbar`，搜索和筛选同行，`#actions` 放新建等页面操作，行操作用 `ERecordActions`。同步时间、数量等状态放在整个按钮组之前，禁止穿插在按钮之间。按钮间距 8px，主操作在最右，窄屏优先整组换行。窄屏换行，表身独立滚动，分页固定在底部。接口已分页时直接绑定返回总数与当前页，禁止二次切片。接口返回全量时用 `useLocalList` 先筛选再分页。使用前核对安装版本导出。排序和分页跟随实际请求，支持 sort-state 的版本从同一份状态恢复表头。条件变化从首屏查起，失败时保留条件并允许重试。
 - 已导出 ERecordPreview 时，列表速览用它展示已授权字段，完整档案用 ERecordProfile。动作由业务传入，保留服务端鉴权、确认和失败处理。返回保留条件、页码、仍有效的勾选和滚动，跨账号清空。不要把用户身份、计费或权限规则写进通用组件。
 - 验收正常、空数据、加载、失败重试、无权限、窄屏和明暗模式，核对真实请求参数与最终状态。新增能力同步示例、测试和使用说明。
 

@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils'
 import { describe, it, expect } from 'vitest'
-import ETooltip from '@/components/tooltip/ETooltip.vue'
+import { ETooltip } from '@/core'
 
 describe('ETooltip', () => {
   it('mounts without error', () => {
@@ -76,6 +76,7 @@ describe('ETooltip', () => {
     })
     await wrapper.find('button').trigger('click')
     await wrapper.vm.$nextTick()
+    expect(document.querySelector('[data-slot="tooltip-content"]')?.classList).toContain('select-text')
     expect(document.body.textContent).toContain('Click tip')
     wrapper.unmount()
   })

@@ -7,6 +7,10 @@ import EConfigProvider from '@/components/config-provider/EConfigProvider.vue'
 enableAutoUnmount(afterEach)
 
 describe('EDatePicker', () => {
+  it('区间触发器的最小宽度不超过筛选弹窗的内容宽度', () => {
+    const wrapper = mount(EDatePicker, { props: { type: 'daterange' } })
+    expect(wrapper.get('button').classes()).toContain('min-w-[min(280px,100%)]')
+  })
   it('renders a trigger button', () => {
     const wrapper = mount(EDatePicker)
     expect(wrapper.find('button').exists()).toBe(true)

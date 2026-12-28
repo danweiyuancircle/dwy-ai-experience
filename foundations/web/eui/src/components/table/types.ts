@@ -12,6 +12,8 @@ export interface ETableProps {
   data?: Record<string, any>[]
   /** 列定义 */
   columns?: TableColumn[]
+  /** 外部控制表头排序时，调用方负责按排序结果提供数据。 */
+  sortState?: { key: string; order: 'asc' | 'desc' | null }
   /** 是否显示 loading 蒙层 */
   loading?: boolean
   /** 行唯一标识字段，默认 'id' */

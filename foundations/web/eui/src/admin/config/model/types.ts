@@ -29,7 +29,7 @@ export interface ConfigGroupBrief {
   kind_sort: number
   /** 项数 */
   item_count: number
-  /** 高级设置。列表里默认折叠 */
+  /** 高级设置。管理端统一列在普通配置之后 */
   group_advanced?: boolean
   /** 保存前再用影响文案确认 */
   confirm_on_save?: boolean

@@ -92,7 +92,7 @@ it('公告页加载列表且不自动执行写操作', async () => {
   wrapper.unmount()
 })
 
-it('配置表一行一组，展开高级配置不预取详情，编辑仅加载所选组', async () => {
+it('配置表一行一组，搜索高级配置不预取详情，编辑仅加载所选组', async () => {
   const group = { group_key: 'example', group_title: 'SDK 设置', item_count: 1 }
   const api = {
     fetchConfigGroups: vi.fn().mockResolvedValue({ data: { items: [
@@ -106,15 +106,19 @@ it('配置表一行一组，展开高级配置不预取详情，编辑仅加载�
   const wrapper = mount(EConfigCenterPage, { props: { api } })
   await flushPromises()
   expect(api.fetchConfigGroup).not.toHaveBeenCalled()
-  expect(wrapper.findAll('tbody tr')).toHaveLength(2)
+  expect(wrapper.findAll('tbody tr')).toHaveLength(3)
   const access = wrapper.findAll('tbody tr').find(row => row.text().includes('访问设置'))!
   expect(access.text()).toContain('允许访问')
   expect(access.text()).toContain('Off')
-  expect(wrapper.find('[aria-label="编辑缓存"]').exists()).toBe(false)
-  await wrapper.get('[data-testid="config-advanced"]').trigger('click')
-  expect(wrapper.findAll('tbody tr')).toHaveLength(3)
+  expect(wrapper.find('[data-testid="config-advanced"]').exists()).toBe(false)
+  const input = wrapper.get('input[placeholder="配置名称或分类"]')
+  await input.setValue('缓存')
+  await input.trigger('keydown.enter')
+  expect(wrapper.findAll('tbody tr')).toHaveLength(1)
   expect(wrapper.get('[aria-label="编辑缓存"]').text()).toBe('编辑')
   expect(api.fetchConfigGroup).not.toHaveBeenCalled()
+  await input.setValue('SDK')
+  await input.trigger('keydown.enter')
   expect(wrapper.get('[aria-label="编辑SDK 设置"]').text()).toBe('编辑')
   await wrapper.get('[aria-label="编辑SDK 设置"]').trigger('click')
   expect(api.fetchConfigGroup).toHaveBeenCalledWith('example')

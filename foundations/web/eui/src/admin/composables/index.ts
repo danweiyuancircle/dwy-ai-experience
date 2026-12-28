@@ -7,3 +7,4 @@ export type {
   PagedListFetcherResult,
   PagedListRequest,
 } from './usePagedList'
+export { useLocalList } from './useLocalList'

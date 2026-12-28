@@ -5,7 +5,11 @@
 | 实际安装版本 | 适用资料 |
 |---|---|
 | EUI 4.0.0 起的 4.x | [基础组件](eui/guide.md)、[工具](ekit/guide.md)、[后台](eadmin/guide.md)、[认证](eauth/guide.md)、[支付](payment/guide.md) |
-| EUI 5.0.0 起的 5.x | [默认 Blue、入口迁移与回归](eui/v5.md)、[后台交互](eui/eui-blue-admin.md)、[工具](ekit/guide.md)、[认证](eauth/guide.md)、[支付](payment/guide.md)。5.1.0 起增加 [AI 组件](eui/v5.md#ai-组件) |
+| EUI 5.0.x | [默认 Blue 与入口迁移](eui/v5.md#默认入口与组件变化)，无 AI 子入口 |
+| EUI 5.1.x | [默认 Blue](eui/v5.md#默认入口与组件变化)和 [AI 组件](eui/v5.md#ai-组件)，长文本仍用管理组件 ERecordEllipsis |
+| EUI 5.2.0 起的 5.x | [5.2.0 接入与迁移](eui/v5.md#从-51x-升级到-520)、[页面模板](eui/frontend-page-patterns.md)、[AI 组件](eui/v5.md#ai-组件)。已移除 ERecordEllipsis |
+
+5.x 共用[后台交互](eui/eui-blue-admin.md)、[工具](ekit/guide.md)、[认证](eauth/guide.md)和[支付](payment/guide.md)。较新指南提到的组件、插槽和组合函数仅在安装版本已导出时使用。
 
 4.x 保持当前实现。4.2.0 引入的 Blue 是可选入口，已使用 `@dwydev/eui/blue` 的项目继续配套使用 `@dwydev/eui/blue/theme`。只有明确迁移到 5.x 时才替换这些路径。上游最新版本仅用于提示，不决定选读哪一行。
 

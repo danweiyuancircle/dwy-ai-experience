@@ -27,7 +27,7 @@ const searchItems: SearchItem[] = [
   { title: 'Card 卡片', module: 'EUI 组件', path: '/eui/card', content: '卡片容器' },
   { title: 'Badge 徽标', module: 'EUI 组件', path: '/eui/badge', content: '徽标 标签 badge variant' },
   { title: 'Alert 提示', module: 'EUI 组件', path: '/eui/alert', content: '警告提示 alert closable destructive' },
-  { title: 'Tooltip 文字提示', module: 'EUI 组件', path: '/eui/tooltip', content: '提示气泡 tooltip 悬停' },
+  { title: 'Tooltip 文字提示', module: 'EUI 组件', path: '/eui/tooltip', content: '提示气泡 ETooltip 悬停 overflow 长文本 省略 全文阅读' },
   { title: 'Popover 气泡卡片', module: 'EUI 组件', path: '/eui/popover', content: '气泡卡片 popover 点击 富内容' },
   { title: 'Dropdown 下拉菜单', module: 'EUI 组件', path: '/eui/dropdown', content: '下拉菜单' },
   { title: 'Pagination 分页', module: 'EUI 组件', path: '/eui/pagination', content: '分页器' },

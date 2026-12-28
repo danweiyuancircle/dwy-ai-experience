@@ -39,6 +39,16 @@ const PaginationStub = defineComponent({
   template: '<div class="pager-stub" />',
 })
 
+it('自定义分页接收当前页、总数和条数，留在表格滚动区域之外', () => {
+  const wrapper = mount(EPageTable, {
+    props: { data: [{ id: 1 }], page: 2, total: 80, pageSize: 50 },
+    slots: { pagination: ({ page, total, pageSize }) => h('div', { class: 'custom' }, [page, total, pageSize].join('/')) },
+    global: { stubs: { ETable: TableStub, EPagination: PaginationStub } },
+  })
+  expect(wrapper.get('.custom').text()).toBe('2/80/50')
+  expect(wrapper.find('.paged-table-body .custom, .pager-stub').exists()).toBe(false)
+})
+
 /** 挂上表格和分页 stub，避免 happy-dom 渲染不出 eui 表格单元格 */
 function mountList(props: Record<string, unknown> = {}, withToolbar = true) {
   return mount(EPageTable, {

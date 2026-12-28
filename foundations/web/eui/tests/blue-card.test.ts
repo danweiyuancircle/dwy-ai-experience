@@ -1,9 +1,27 @@
 import { mount } from '@vue/test-utils'
 import { h } from 'vue'
 import { expect, it, vi } from 'vitest'
-import { ECard, ECardAction, ECardContent, ECardHeader, ECardTitle } from '../src/core'
+import { ECard, ECardAction, ECardContent, ECardGrid, ECardHeader, ECardTitle, EViewToggle } from '../src/core'
 import ERecordProfile from '../src/admin/blocks/ERecordProfile.vue'
 import { Card } from '../src/ui/card'
+
+it('网格卡片复用主题圆角，自定义头部与底部不影响内容', () => {
+  const grid = mount(ECardGrid, { slots: { default: () => h(ECard, null, {
+    header: () => '产品', default: () => '简介', footer: () => '查看',
+  }) } })
+  expect(grid.get('[data-slot="card"]').classes()).toContain('rounded-xl')
+  expect(grid.get('[data-slot="card-header"]').text()).toBe('产品')
+  expect(grid.get('[data-slot="card-content"]').text()).toBe('简介')
+  expect(grid.get('[data-slot="card-footer"]').text()).toBe('查看')
+})
+
+it('网格和列表为必选单选，窄屏按钮保留可访问名称', async () => {
+  const view = mount(EViewToggle, { props: { modelValue: 'grid' } })
+  await view.get('[aria-label="网格"]').trigger('click')
+  expect(view.emitted('update:modelValue')).toBeUndefined()
+  await view.get('[aria-label="列表"]').trigger('click')
+  expect(view.emitted('update:modelValue')).toEqual([['list']])
+})
 
 it('底层 Card 透传原生 title，只有 ECard 组合快捷标题与操作', async () => {
   const raw = mount(Card, { attrs: { title: '提示' } })

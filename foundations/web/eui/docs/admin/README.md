@@ -119,7 +119,7 @@ import { STATUS_TONE } from '@dwydev/eui/admin/status/tone'
 
 `EPageTable` 在实际横向溢出时显示滑动提示，并使滚动区可键盘聚焦。需要常驻的行操作列直接使用既有列属性 `{ key: 'actions', title: '操作', width: 80, fixed: 'right' }`；仅固定较窄的操作列，避免占满窄屏。列定义及 `#cell-*` 插槽仍原样转交 EUI。
 
-`ERecordEllipsis` 仅在文本实际截断时开启全文提示与键盘停靠，完整文本与占位符不增加 Tab 次数。
+根入口 `ETable` 的普通字符串列内置全文提示。`EPageTable` 或自定义列需要全文提示时，在 `#cell-列键` 中使用 `ETooltip overflow`。从 `@dwydev/eui` 导入 `ETooltip`，使用 `<ETooltip overflow class="max-w-48" :content="row.name" />`。卡片简介可传 `:lines="2"`。仅在文本实际截断时开启全文提示与键盘停靠，完整文本与占位符不增加 Tab 次数。
 
 ```ts
 const list = usePagedList({

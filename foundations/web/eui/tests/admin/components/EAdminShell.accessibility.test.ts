@@ -11,6 +11,20 @@ vi.mock('@/kit', async () => {
 })
 
 describe('EAdminShell 无障碍', () => {
+  it('宿主提供页头时替换自动页头，保留操作和路由正文', async () => {
+    const router = createRouter({ history: createMemoryHistory(), routes: [
+      { path: '/', meta: { title: '账单' }, component: { template: '<p>明细表</p>' } },
+    ] })
+    await router.push('/')
+    const wrapper = mount(EAdminShell, {
+      props: { title: '测试管理台', menuItems: [] },
+      global: { plugins: [router], stubs: { EAdminLayout: { template: '<div><slot /></div>' } } },
+      slots: { pageHeader: '<h1>账单</h1>', actions: '<button>查询</button>' },
+    })
+    expect(wrapper.text()).toBe('账单查询明细表')
+    expect(wrapper.find('[data-slot="admin-page-hero"]').exists()).toBe(false)
+    wrapper.unmount()
+  })
   it('滚动视口给贴边控件的焦点环留出空间且不改变内容对齐', async () => {
     const router = createRouter({ history: createMemoryHistory(), routes: [
       { path: '/', component: { template: '<input />' } },

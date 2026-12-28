@@ -25,11 +25,15 @@ it('切换语言时分页、搜索与重试跟随翻译，宿主内容保持不�
   w.unmount()
 })
 
-it('窄容器分页允许换行，切换页码仍可操作', async () => {
-  const w = mount(EPagination, { props: { total: 200, pageSize: 10, modelValue: 1, pageSizes: [10, 20], showSizeChanger: true } })
-  expect(w.get('[data-slot=pagination-wrapper]').classes()).toContain('max-w-full')
+it('窄容器分页保留当前页和翻页按钮，收起相邻页码', async () => {
+  const w = mount(EPagination, { props: { total: 200, pageSize: 10, modelValue: 10, pageSizes: [10, 20], showSizeChanger: true } })
+  expect(w.get('[data-slot=pagination-wrapper]').classes()).toEqual(expect.arrayContaining(['max-w-full', '@container', 'shrink-0']))
+  for (const page of [9, 11]) {
+    expect(w.get(`[aria-label="第 ${page} 页"]`).classes()).toContain('@max-[26rem]:hidden')
+  }
+  expect(w.get('[aria-current=page]').classes()).not.toContain('@max-[26rem]:hidden')
   await w.get('[data-slot=pagination-next]').trigger('click')
-  expect(w.emitted('update:modelValue')).toEqual([[2]])
+  expect(w.emitted('update:modelValue')).toEqual([[11]])
   w.unmount()
 })
 

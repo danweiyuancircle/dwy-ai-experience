@@ -9,8 +9,26 @@ it('后台页头独立于正文滚动区，首行控件保留焦点环空间', a
     title: 'EUI', home: '/', menu: [], active: '/', page: '组件目录',
   }, () => h('input', { type: 'search' })))
   expect(html).toContain('h-dvh')
+  expect(html.match(/组件目录/g)).toHaveLength(1)
+  expect(html).not.toContain('data-slot="admin-page-tools"')
   expect(html).toMatch(/<\/header>\s*<div data-slot="admin-layout-content" class="[^"]*overflow-y-auto/)
-  expect(html).toMatch(/<div class="[^"]*pt-2[^"]*">(?:<!--.*?-->)*<input type="search"/)
+  expect(html).toMatch(/<div class="[^"]* h-full [^"]*pt-2[^"]*">(?:<!--.*?-->)*<input type="search"/)
+})
+
+it('后台可替换导航并扩展顶栏、对象标题和操作，不重复显示默认菜单和面包屑', async () => {
+  const html = await renderToString(h(EAdminLayout, {
+    title: '品牌', home: '/', active: '/usage', page: '默认页名',
+    menu: [{ title: '默认菜单', url: '/usage' }],
+  }, {
+    sidebar: ({ active }) => h('button', '自选菜单' + active),
+    breadcrumb: ({ page }) => h('strong', '当前位置' + page),
+    logo: () => '图标', footer: () => '页脚', header: () => '通知', user: () => '账户',
+    pageHeader: () => '对象名称', actions: () => '编辑', default: () => '正文',
+  }))
+  expect(html).not.toContain('默认菜单')
+  expect(html.match(/默认页名/g)).toHaveLength(1)
+  for (const label of ['自选菜单/usage', '当前位置默认页名', '图标', '页脚', '通知', '账户', '对象名称', '编辑', '正文'])
+    expect(html).toContain(label)
 })
 
 it('详情页直接进入时展开并标记当前子菜单', async () => {

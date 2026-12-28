@@ -1,6 +1,6 @@
 {
   "name": "@dwydev/eui",
-  "version": "5.1.0",
+  "version": "5.2.0",
   "type": "module",
   "description": "Vue 3 UI, utilities, admin, authentication and payments",
   "license": "MIT",
@@ -174,8 +174,8 @@
   },
   "scripts": {
     "dev:cloud": "vite cloud",
-    "dev:playground": "vite playground --config cloud/vite.config.ts",
-    "build:playground": "vite build playground --config cloud/vite.config.ts",
+    "dev:playground": "vite playground --config playground/vite.config.ts",
+    "build:playground": "vite build playground --config playground/vite.config.ts",
     "build:cloud": "vite build cloud",
     "sync:ui": "node scripts/sync-ui.mjs",
     "build": "vite build && node scripts/gen-manifest.mjs && node scripts/gen-kit-manifest.mjs",

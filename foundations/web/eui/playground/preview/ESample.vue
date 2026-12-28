@@ -6,6 +6,7 @@ import {
   EExpandableText, ECard, ECardHeader, ECardTitle, ECardDescription, ECardAction, ECardContent,
   ECardFooter, EPanel, EPageHeader, EConfigProvider, ESelect,
   EAccountMenu, EMenu, EToggle, EToggleGroup, EToggleGroupItem,
+  EViewToggle, ECardGrid, ETooltip,
 } from '../../src/core'
 import EFormSample from './EFormSample.vue'
 import EFeedbackSample from './EFeedbackSample.vue'
@@ -20,6 +21,7 @@ const props = defineProps<{
   loading: boolean
 }>()
 const page = ref(1)
+const view = ref<'grid' | 'list'>(props.shape === '列表' ? 'list' : 'grid')
 const tab = ref('day')
 const menu = ref('members')
 const roles = [{ value: 'user', label: '普通用户' }, { value: 'admin', label: '管理员' }]
@@ -105,6 +107,17 @@ const selected = ref<number[]>([])
     <ETabs v-else-if="name === 'ETabs'" v-model="tab" :items="[{key:'day',label:'今日'},{key:'week',label:'本周'}]">
       <template #tab-day>今日完成 8 项</template><template #tab-week>本周完成 36 项</template>
     </ETabs>
+    <EViewToggle v-else-if="name === 'EViewToggle'" v-model="view" />
+    <ECardGrid v-else-if="name === 'ECardGrid'" class="w-full">
+      <ECard v-for="item in ['量价因子', '基础指标', '日内波动']" :key="item">
+        <template #header><ECardTitle>{{ item }}</ECardTitle><EBadge variant="secondary">已发布</EBadge></template>
+        <ETooltip overflow :lines="2" class="text-sm text-muted-foreground"
+          :content="item + '每日收盘后更新，包含历史数据、计算说明和完整字段列表。订阅后可通过数据接口按交易日查询。'" />
+        <template v-if="shape === '底部按钮'" #footer>
+          <EButton size="sm" variant="outline" @click="accountAction = item">{{ accountAction === item ? '已选' : '选择' }}</EButton>
+        </template>
+      </ECard>
+    </ECardGrid>
     <ECard v-else-if="name in library.卡片" class="w-full max-w-sm">
       <ECardHeader v-if="shape !== '仅内容'">
         <ECardTitle><FileText v-if="['带图标','图文操作'].includes(shape)" class="mr-2 inline size-4" />团队周报</ECardTitle>

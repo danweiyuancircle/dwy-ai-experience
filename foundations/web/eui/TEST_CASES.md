@@ -1,5 +1,16 @@
 # @dwydev/eui 测试用例清单
 
+- 在 `foundations/web/eui` 运行 `node --test playground/*.test.mjs playground/*/*.test.mjs`。对照 package.json 检查入口、导出类型、同名组件关联和示例源码。分组测试核对工具、图表与动效、扩展组件清单。
+- 浏览器检查桌面亮色与手机暗色。搜索 maskPhone 后进入 API 索引并复制导入语句，查看工具与模板源码。独立预览后台模板，切换后台示例菜单并检查登录预览禁用输入和提交。
+- `foundations/web/eui/playground/catalog.test.mjs` 检查六类页面模板的名称、独立地址、搜索结果和按需加载入口。
+- 浏览器验收时搜索「页面模板」，分别检查标准列表查询翻页、统计明细筛选与汇总联动、网格和列表切换保留查询、数据概览周期联动、对象详情返回、设置表单校验与取消。核对顶栏标题只出现一次、窄屏筛选换行、分页不随表身滚动。原有 EAdminShell 无顶栏标题时核对正文页头仍可见。
+
+- `foundations/web/eui/tests/blue-card.test.ts` 覆盖网格卡片的主题圆角、头部、内容、操作和网格列表单选。原有快捷标题与显式组合保持可用。
+- `foundations/web/eui/tests/components/tooltip.test.ts` 覆盖普通提示的默认插槽、关闭状态、方向、禁用、延迟与点击触发。
+- `foundations/web/eui/tests/components/tooltip-overflow.test.ts` 覆盖链接截断提示与点击透传、单行宽度与两行高度测量、占位符、触发文字和浮层样式分离、键盘与触屏打开、点按固定、移入浮层、Esc 与外部关闭、内容变化和父行点击隔离。
+- `foundations/web/eui/tests/admin/components/record-search/` 验证查询按钮在窄屏保留辅助名称。
+- `foundations/web/eui/tests/blue-admin.test.ts` 和 `foundations/web/eui/tests/blue.test.ts` 检查布局高度传递和窄屏分页。浏览器回归需验证长页可达、表格单独滚动及分页留在可视区。
+
 5.0 回归覆盖配置日期选择与清空、记录标题、搜索清空事件和窄屏键盘提示。安装包用例检查默认 Blue 主题、首屏 JS/CSS、账号、管理和 shell 入口。
 
 轮播测试使用 Vue ref 绑定视口；配置测试在 EConfigProvider 默认插槽中挂载消费组件，验证默认尺寸和层级。
@@ -16,7 +27,8 @@
 - `foundations/web/eui/tests/blue-forms.test.ts` 验证异步建议、日期、数值、开关及选择器。
 - `foundations/web/eui/tests/blue-auth.test.ts` 验证策略、登录、设密、凭证及邮箱冷却。
 - `foundations/web/eui/tests/blue-admin.test.ts` 验证四列指标、图表卡说明与筛选、跨页选择、排序、行操作、输入法、状态语义、长文本省略、分页与表身分离、翻页回顶和当前页主题色。
-- `foundations/web/eui/tests/blue-management.test.ts` 验证单位换算和公告、配置加载边界。
+- `foundations/web/eui/tests/blue-management.test.ts` 验证单位换算和公告、配置加载边界，以及普通和高级配置同表搜索。
+- `foundations/web/eui/tests/admin/composables/useLocalList.test.ts` 验证全量列表筛选、切页和数据缩减后的页码修正。
 - `foundations/web/eui/tests/blue-payment.test.ts` 验证付款码、过期时间及关闭与取消分离。
 - `foundations/web/eui/tests/blue.test.ts` 同时覆盖按钮加载禁用与事件、链接禁用和表格搜索翻页。
 - `foundations/web/eui/tests/fixtures/bundle.mjs` 用安装后的 Blue 按钮入口检查按需加载、侧栏样式和预设，防止混入原布局。
@@ -427,7 +439,7 @@
 
 ## 14. useFormField / ETable P0P1
 
-`foundations/web/eui/tests/components/table.test.ts` 覆盖默认无文字、48px 选择列、动态提示、选中行背景、自定义文字点击、全选与半选、加载禁用、固定列偏移和定宽表格的剩余宽度分配。
+`foundations/web/eui/tests/components/table.test.ts` 覆盖窄屏整行插槽和行点击、默认无文字、48px 选择列、动态提示、选中行背景、自定义文字点击、全选与半选、加载禁用、固定列偏移和定宽表格的剩余宽度分配。
 
 | # | 用例 | 测试要点 |
 |---|------|---------|
@@ -484,13 +496,14 @@ EDialog 从 2.1.0 起是 `bg-black/30 backdrop-blur-sm`。确认框和命令式 
 
 ---
 
-## 17. EDatePicker 国际化与交互（30 个）
+## 17. EDatePicker 国际化与交互（31 个）
 
 `tests/components/date-picker.test.ts`
 
 | 用例 | 数量 | 测试要点 |
 |------|------|---------|
 | 触发按钮、自定义占位、禁用、图标 | 4 | 保留原有渲染契约 |
+| 窄容器区间选择 | 1 | 区间按钮最小宽度不超过筛选弹窗可用宽度 |
 | 无 Provider 的默认文案 | 4 | date/month/year 为「请选择日期」，daterange 为「开始日期 至 结束日期」 |
 | 默认 Provider 文案 | 4 | 四种模式统一默认中文 |
 | Provider 文案覆盖 | 4 | 日期占位、区间起止、分隔符读取 locale |

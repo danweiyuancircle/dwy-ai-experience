@@ -51,40 +51,42 @@ function follow(url: string, event: MouseEvent) {
       </SidebarMenuItem></SidebarMenu>
     </SidebarHeader>
     <SidebarContent ref="content">
-      <SidebarGroup>
-        <SidebarMenu>
-          <template v-for="item in menu" :key="item.url">
-            <Collapsible v-if="item.children" as-child class="group/collapsible" :open="expanded === item.url" @update:open="toggle(item.url, $event)">
-              <SidebarMenuItem>
-                <CollapsibleTrigger as-child>
-                  <SidebarMenuButton :tooltip="item.title">
+      <slot name="sidebar" :menu="menu" :active="active" :navigate="follow">
+        <SidebarGroup>
+          <SidebarMenu>
+            <template v-for="item in menu" :key="item.url">
+              <Collapsible v-if="item.children" as-child class="group/collapsible" :open="expanded === item.url" @update:open="toggle(item.url, $event)">
+                <SidebarMenuItem>
+                  <CollapsibleTrigger as-child>
+                    <SidebarMenuButton :tooltip="item.title">
+                      <component v-if="item.icon" :is="item.icon" /><span>{{ item.title }}</span>
+                      <ChevronRight class="ml-auto transition-transform group-data-[state=open]/collapsible:rotate-90" />
+                    </SidebarMenuButton>
+                  </CollapsibleTrigger>
+                  <CollapsibleContent>
+                    <SidebarMenuSub>
+                      <SidebarMenuSubItem v-for="child in item.children" :key="child.url">
+                        <SidebarMenuSubButton as-child :class="currentLink" :is-active="child.url === active">
+                          <a :href="child.url" :aria-current="child.url === active ? 'page' : undefined" @click="follow(child.url, $event)">
+                            <span>{{ child.title }}</span>
+                          </a>
+                        </SidebarMenuSubButton>
+                      </SidebarMenuSubItem>
+                    </SidebarMenuSub>
+                  </CollapsibleContent>
+                </SidebarMenuItem>
+              </Collapsible>
+              <SidebarMenuItem v-else>
+                <SidebarMenuButton as-child :class="currentLink" :tooltip="item.title" :is-active="item.url === active">
+                  <a :href="item.url" :aria-current="item.url === active ? 'page' : undefined" @click="follow(item.url, $event)">
                     <component v-if="item.icon" :is="item.icon" /><span>{{ item.title }}</span>
-                    <ChevronRight class="ml-auto transition-transform group-data-[state=open]/collapsible:rotate-90" />
-                  </SidebarMenuButton>
-                </CollapsibleTrigger>
-                <CollapsibleContent>
-                  <SidebarMenuSub>
-                    <SidebarMenuSubItem v-for="child in item.children" :key="child.url">
-                      <SidebarMenuSubButton as-child :class="currentLink" :is-active="child.url === active">
-                        <a :href="child.url" :aria-current="child.url === active ? 'page' : undefined" @click="follow(child.url, $event)">
-                          <span>{{ child.title }}</span>
-                        </a>
-                      </SidebarMenuSubButton>
-                    </SidebarMenuSubItem>
-                  </SidebarMenuSub>
-                </CollapsibleContent>
+                  </a>
+                </SidebarMenuButton>
               </SidebarMenuItem>
-            </Collapsible>
-            <SidebarMenuItem v-else>
-              <SidebarMenuButton as-child :class="currentLink" :tooltip="item.title" :is-active="item.url === active">
-                <a :href="item.url" :aria-current="item.url === active ? 'page' : undefined" @click="follow(item.url, $event)">
-                  <component v-if="item.icon" :is="item.icon" /><span>{{ item.title }}</span>
-                </a>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          </template>
-        </SidebarMenu>
-      </SidebarGroup>
+            </template>
+          </SidebarMenu>
+        </SidebarGroup>
+      </slot>
     </SidebarContent>
     <SidebarFooter v-if="$slots.footer"><slot name="footer" /></SidebarFooter>
     <SidebarRail :aria-label="t('切换侧栏', 'Toggle sidebar')" :title="t('切换侧栏', 'Toggle sidebar')" />

@@ -13,7 +13,7 @@
 | 圆角 | 统一 `rounded-md`（0.625rem），不混用不同圆角 |
 | 阴影 | 仅 `shadow-xs` / `shadow-sm`，不用 `shadow-lg` 及以上 |
 | 边框 | 1px `border-border`，不用粗边框 |
-| 图标 | 只用 `lucide-vue-next`，不用 emoji、不用其他图标库 |
+| 图标 | 功能图标直接从 `lucide-vue-next` 按需具名导入，例如 `import { CircleHelp, Download, Package } from 'lucide-vue-next'`。不全量导入、不另建图标映射或包装组件，不混用其他图标库或 emoji。已有组件自带图标时不重复添加。纯图标按钮提供 `aria-label`，文字旁的装饰图标设 `aria-hidden="true"`。品牌标志、插画和数据图形按项目设计。 |
 | 字体 | 系统字体栈（不引入额外字体），依赖 Tailwind 默认 |
 
 ## 二、颜色系统
@@ -58,17 +58,29 @@ neutral（默认）| blue | green | rose | orange | violet | slate
 
 ### 页面结构
 
-后台页头和列表分别复用 EAdmin 的页头与分页表。直接从公开入口导入。
+先按[前端页面组合规范](frontend-page-patterns.md)选择标准列表、统计明细、网格列表、数据概览、对象详情或设置表单。在 EUI Playground 搜索「页面模板」查看同一布局中的六种示例。
+
+- `EAdminLayout` 的顶栏默认显示唯一路由标题。`#sidebar` 定制侧栏内部导航，保留 `#logo`、`#footer` 与抽屉。`#breadcrumb` 替换默认定位，`#header` 与 `#user` 放顶栏操作与账号。`#pageHeader` 和 `#actions` 同行，正文放默认插槽。旧版 `EAdminShell` 没有顶栏标题时保留正文页头。
+- 统计明细用 `ERecordBoard` 的 `#filters` 与 `#actions` 同行展示筛选和操作。`#notice`、`#summary` 和明细不再套卡。汇总使用紧凑的 `ERecordMetric`。
+- 服务端分页排序用 `<EPageTable :sort-state="{ key: sortBy, order }" @sort="onSort" />`。列设 `sortable: true`，在 `onSort(key, order)` 中更新查询、回到第一页并请求数据。表头按升序和降序切换，保留接口行序。
+- 标准列表将查询放到 `EPageTable` 内，表身独立滚动。默认分页留在容器底部，替换内容使用 `#pagination`。以下片段用于已有顶栏标题的布局。
 
 ```vue
 <script setup lang="ts">
-import { EAdminPageHeader } from '@dwydev/eui/admin'
-import { EPageTable } from '@dwydev/eui/admin/components'
+import { ref } from 'vue'
+import { EListToolbar, EPageTable } from '@dwydev/eui/admin/components'
+import { useLocalList } from '@dwydev/eui/admin/composables'
+
+const rows = ref([{ id: 1, name: '张三' }])
+const { table, keyword, search } = useLocalList(rows, row => row.name)
 </script>
 
 <template>
-  <EAdminPageHeader title="用户管理" />
-  <EPageTable :columns="[{ key: 'name', title: '姓名' }]" :data="[]" />
+  <EPageTable v-bind="table" class="min-h-0 flex-1" row-key="id" mobile-layout="stack" :columns="[{ key: 'name', title: '姓名' }]">
+    <template #toolbar>
+      <EListToolbar v-model="keyword" placeholder="姓名" :maxlength="64" @search="search" />
+    </template>
+  </EPageTable>
 </template>
 ```
 
@@ -139,32 +151,12 @@ import { EPageTable } from '@dwydev/eui/admin/components'
 
 ### 表格页
 
-管理系统优先组合 `@dwydev/eui/admin/components` 的 `EPageTable`、`ERecordSearch` 和 `EStatusBadge`。查询控件放 `#toolbar`，页面操作放 `#actions`。将已提交的筛选条件传成 `filtered`，查询失败使用 `ERequestFeedback` 提供重试。下例适用于仅依赖 EUI 的页面。
+标准列表默认单行。筛选用 EListToolbar 的 `#filters`，搜索在筛选之后，页面级导航、说明与导出同行靠右，用图标配文字。手机可用带无障碍名称的图标按钮。业务对象标题和订阅状态仅在对象详情中保留。
+- 窄屏需要紧凑明细时，`EPageTable mobile-layout="stack"` 用 `#stack-row="{ row, index }"` 替换逐字段布局。行点击与分页仍由表格管理，原有表头排序要提供等效入口。
+- 链接溢出使用 `<ETooltip overflow :content="name"><template #trigger="{ textRef }"><EButton variant="link" class="max-w-full"><span :ref="textRef" class="truncate">{{ name }}</span></EButton></template></ETooltip>`。只测量实际截断文字，链接保留原点击行为。纯文字直接用 overflow。以上插槽须核对安装版本支持。
+- 管理端独立列表默认用带分页的 `EPageTable`，单页也保留总数和分页。`#toolbar` 放 `EListToolbar`，搜索和筛选同行，`#actions` 放新建等页面操作，行操作用 `ERecordActions`。同步时间、数量等状态放在整个按钮组之前，禁止穿插在按钮之间。按钮间距 8px，主操作在最右，窄屏优先整组换行。窄屏换行，表身独立滚动，分页固定在底部。接口已分页时直接绑定返回总数与当前页，禁止二次切片。接口返回全量时用 `useLocalList` 先筛选再分页。
 
-```vue
-<!-- 筛选栏 -->
-<EForm inline :model="filters">
-  <EFormItem label="关键词">
-    <EInput v-model="filters.keyword" placeholder="搜索..." />
-  </EFormItem>
-  <EFormItem>
-    <EButton @click="search">搜索</EButton>
-  </EFormItem>
-</EForm>
-
-<!-- 表格 -->
-<ETable :data="list" :columns="columns" :loading="loading" />
-
-<!-- 分页 -->
-<EPagination
-  v-model="page"
-  :total="total"
-  v-model:pageSize="pageSize"
-  :page-sizes="[10, 20, 50, 100]"
-  show-size-changer
-  show-total
-/>
-```
+不要手拼 `ETable` 和 `EPagination`。详情内嵌短明细可用 `ETable`。查询失败用 `ERequestFeedback` 保留条件并提供重试。
 
 ### 弹窗
 
@@ -226,7 +218,7 @@ import { EPageTable } from '@dwydev/eui/admin/components'
 | 布局壳 | `EAdminLayout` 375px 可开抽屉；顶栏不裁切 |
 | 列表 | 默认横滑。内容型列表（摘要、说明）用 `mobile-layout="stack"` 出卡片键值。操作密的后台表保持 `scroll`。**禁止**页面 `if (isMobile) 删 columns`。`EPagination` 默认 `mode="auto"` |
 | 表单 | 标签置顶 / `EField orientation="responsive"` |
-| 提示 | 禁止 hover-only 作为唯一入口（`ETooltip trigger="auto"`） |
+| 提示 | 重要信息需可通过键盘和触屏获取。普通辅助提示用 `<ETooltip content="导出筛选结果"><EButton>导出</EButton></ETooltip>` |
 
 ## 八、ESelect 特殊约束
 
@@ -241,8 +233,12 @@ import { EPageTable } from '@dwydev/eui/admin/components'
 </ECard>
 ```
 
-- 卡片用 `rounded-lg border bg-card`，不加阴影
-- 卡片标题和内容间距 `mb-4`
+- 目录页使用根入口的 ECardGrid，直接放 ECard。卡片继承主题 rounded-xl 和单层边框，不在页面重写圆角。根据可用宽度自动排为一、二或三列。
+- 使用 ECard 的 header 和 footer 插槽时，标题、状态放在 header，正文和指标放在默认插槽，操作放在 footer。组件负责内边距、对齐和底部分隔线。仅使用默认插槽时可自行组合 ECardHeader 等子组件。
+- EViewToggle 放在搜索工具栏右侧，v-model 使用 grid 或 list。两种布局共用查询结果、权限和操作。手机上只显示图标，列表用 ETable 的 mobile-layout="stack"。
+- 长文本从 `@dwydev/eui` 导入 `ETooltip`。普通字符串列沿用表格内置省略。自定义列使用 `<ETooltip overflow class="max-w-48" :content="row.name" />`，卡片简介使用 `<ETooltip overflow :lines="2" :content="row.description" />`。直接传原文，无需插槽。默认单行，`lines` 可取 1 或 2，`emptyText` 默认为 `—`。用 `class` 约束触发文字宽度，`tooltipClass` 仅用于浮层。
+- 仅实际截断时提供全文阅读。检查悬停、键盘聚焦、移入浮层、点按固定、选中复制、Esc 与外部关闭。浮层随主题切换，开关时保持行高和相邻行位置不变。
+- EPageTable 放在有明确高度的 flex 容器内，沿途使用 min-h-0。保留表格内部滚动，不给分页加 fixed 定位。验收窄屏下的搜索、视图切换、长文本、表头和分页。
 - 统计卡片用紧凑内边距 `p-4`
 - 统计卡片仅用于用户当前任务需要的真实指标，不作为页头装饰
 
