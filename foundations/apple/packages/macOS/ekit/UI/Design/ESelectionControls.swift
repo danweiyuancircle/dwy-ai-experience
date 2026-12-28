@@ -290,9 +290,75 @@ private extension ContainerValues {
 }
 
 public extension View {
-    /// 禁用 ESegmented 的单个选项，应用在带 tag 的标签上。禁用整个控件使用 disabled。
+    /// 禁用 ESegmented 或 EUnderlineTabs 的单个选项，应用在带 tag 的标签上。禁用整个控件使用 disabled。
     func eSegmentDisabled(_ disabled: Bool = true) -> some View {
         containerValue(\.eSegmentDisabled, disabled)
+    }
+}
+
+/// 二级导航的文字标签。等宽适合弹窗，内容宽度适合页内分类。
+public enum EUnderlineTabLayout: Sendable {
+    case equal
+    case content
+}
+
+/// 下划线单选。每个标签必须有与 selection 类型相同且唯一的 tag。
+public struct EUnderlineTabs<Selection: Hashable, Content: View>: View {
+    @Environment(\.eControlTheme) private var theme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Namespace private var indicator
+    @Binding private var selection: Selection
+    private let title: Text
+    private let layout: EUnderlineTabLayout
+    private let content: Content
+
+    /// 标题用于辅助功能。选择由宿主管理，重复点击不回写。
+    public init(_ title: Text, selection: Binding<Selection>, layout: EUnderlineTabLayout = .equal,
+                @ViewBuilder content: () -> Content) {
+        self.title = title
+        _selection = selection
+        self.layout = layout
+        self.content = content()
+    }
+
+    public var body: some View {
+        let row = layout == .equal ? AnyLayout(ESegmentLayout()) : AnyLayout(HStackLayout(spacing: 0))
+        Group(subviews: content) { choices in
+            row {
+                ForEach(choices) { item in
+                    if let value = item.containerValues.tag(for: Selection.self) {
+                        let selected = selection == value
+                        Button {
+                            if !selected { selection = value }
+                        } label: {
+                            item.font(theme.typography.body.weight(selected ? .semibold : .medium))
+                                .foregroundStyle(selected ? theme.colors.accent : theme.colors.secondaryText)
+                                .padding(.vertical, 8)
+                                .padding(.horizontal, layout == .content ? theme.spacing.cardInset : 0)
+                                .frame(maxWidth: layout == .equal ? .infinity : nil)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .disabled(item.containerValues.eSegmentDisabled)
+                        .accessibilityAddTraits(selected ? .isSelected : [])
+                        .overlay(alignment: .bottom) {
+                            if selected {
+                                Rectangle().fill(theme.colors.accent).frame(height: 2)
+                                    .matchedGeometryEffect(id: "selection", in: indicator)
+                                    .allowsHitTesting(false)
+                            }
+                        }
+                    }
+                }
+            }
+            .background(alignment: .bottom) {
+                Rectangle().fill(theme.colors.separator).frame(height: 1)
+            }
+            .animation(reduceMotion ? nil : .easeInOut(duration: 0.18), value: selection)
+            .geometryGroup()
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel(title)
+        }
     }
 }
 

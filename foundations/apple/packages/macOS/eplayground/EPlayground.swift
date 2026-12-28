@@ -495,6 +495,7 @@ struct EPlaygroundFixture: View {
         case .statusMenuRow: StatusMenuRowExample()
         case .actionGroup: ActionGroupExample(bundle: .module, isBusy: scenario == .busy)
         case .picker: SegmentedExample(bundle: .module)
+        case .underlineTabs: UnderlineTabsExample(bundle: .module)
         case .toggle: ToggleExample(bundle: .module)
         case .inputView: InputExample(bundle: .module)
         case .searchField: SearchFieldExample(bundle: .module)

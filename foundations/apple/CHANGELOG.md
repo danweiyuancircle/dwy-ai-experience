@@ -27,6 +27,24 @@ Apple App Kit（统一公开仓库中的 Apple 产品）版本记录。
 
 ---
 
+## 5.1.0 - 2026-12-28
+
+macOS 新增 `EUnderlineTabs`，用于分段选择下的二级分类。Mac Playground 提供独立的中英文说明和可复制示例。
+
+### 兼容性
+
+- 向后兼容 5.0.0，无需迁移现有页面。
+- Mac 可用 `selection` 和唯一的 `.tag` 接入，默认等宽，传 `layout: .content` 按内容宽度排列。
+- 单项禁用使用 `.eSegmentDisabled()`。选中线跟随主题和减少动态效果设置。
+- iOS 保留原有分段交互，部署版本、权限和外部依赖不变。
+
+Skill 同步检查：已更新 `tools/dwy-cli/templates/ai-tools/skills/Apple/dwy-apple-appkit/SKILL.md`。
+Skill 同步检查：已更新 `tools/dwy-cli/templates/ai-tools/skills/Apple/dwy-macos/SKILL.md`。
+Skill 同步检查：已更新 `tools/dwy-cli/templates/ai-tools/skills/Apple/dwy-ios/SKILL.md`。
+Skill 同步检查：已更新 `tools/dwy-cli/templates/ai-tools/skills/Apple/dwy-ios/references/design-system.md`。
+Skill 同步检查：已更新 `tools/dwy-cli/templates/ai-tools/skills/Apple/dwy-apple-appkit/references/ui.md`。
+Skill 同步检查：已更新 `tools/dwy-cli/templates/ai-tools/skills/Apple/dwy-macos/references/design-system.md`。
+
 ## 5.0.0 - 2026-12-27
 
 - Mac 管理页支持自滚动正文 `.fill`、可换行工具和固定 `footer`。`ECardGrid` 开放最小列宽，`ECardItem` 支持自定义文字和原图样式。编辑与状态页支持内容宽度配置。Mac Playground 增加九个页面模板。

@@ -3,7 +3,7 @@
 ID: designkit.mac.sidebar-item
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.0.0
+Package: 5.1.0
 
 ## 用途
 

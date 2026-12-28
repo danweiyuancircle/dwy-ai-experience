@@ -83,7 +83,7 @@
 <li>用 <code>EBadge(count:)</code> 包裹主按钮的 Label。角标悬浮在图标右上角，工具栏自动预留溢出空间，零或负数隐藏，超过 99 显示 99+，辅助功能读实际计数。独立工具栏项可直接用系统 badge，整组上的系统角标会落到最末一个操作上。</li>
 <li>在 macOS Playground 的「窗口与对话框」打开「预览窗口工具栏」，缩放独立窗口，切换重置按钮，验证角标、更多菜单和收件箱弹层。对照 <a href="https://developer.apple.com/design/human-interface-guidelines/toolbars">Apple 的工具栏指南</a> 和 <a href="https://developer.apple.com/videos/play/wwdc2025/310/">AppKit 系统分组说明</a>。</li>
 </ul>
-<h2 id="mac-整页复用appleappkit-500">Mac 整页复用（AppleAppKit 5.0.0）</h2>
+<h2 id="mac-整页复用appleappkit-510">Mac 整页复用（AppleAppKit 5.1.0）</h2>
 <p>列宽由主题预设。需要与详情栏共享断点时传 <code>minimumColumnWidth</code>（含内边距）。原图使用 <code>iconStyle: .original</code>，自行指定图像尺寸。<code>ECardItem</code> 的 <code>label</code> 可放状态和地址，独立操作只放 <code>actions</code>。全页状态用 <code>.page(maxContentWidth:)</code>，默认 480 pt。多栏工作区由宿主安排导航和尺寸，内嵌 <code>EBusinessSettingsPanel</code> 或设置分组。</p>
 <p>先核对项目锁定版本。旧版只用对应版本公开能力，沿用下表布局，不直接调用新版 API 或自行升级。新页面先按任务选模板，复制对应示例，只替换业务数据、文案、校验与回调。示例目录为 <code>foundations/apple/packages/macOS/eplayground/Fixtures/</code>。</p>
 <table>
@@ -220,7 +220,15 @@
 <ul>
 <li><code>foundations/apple/packages/macOS/ekit/UI/Design/EControlTheme.swift</code>：主题、场景、输入外壳。</li>
 <li><code>foundations/apple/packages/macOS/ekit/UI/Design/EButtons.swift</code>：EButton、EActionGroup。</li>
-<li><code>foundations/apple/packages/macOS/ekit/UI/Design/ESelectionControls.swift</code>：EDropdown、ESegmented、EToggle。</li>
+<li><code>foundations/apple/packages/macOS/ekit/UI/Design/ESelectionControls.swift</code> 提供 EDropdown、ESegmented、EUnderlineTabs 和 EToggle。</li>
+</ul>
+<p>一级模式用 <code>ESegmented</code>，二级分类用 <code>EUnderlineTabs</code>。默认等宽，页内短分类可传 <code>layout: .content</code>。提供唯一的同类型标签，单项禁用用 <code>.eSegmentDisabled()</code>。控件负责分隔线、选中指示和减少动态效果适配。</p>
+<pre><code class="language-swift">EUnderlineTabs(Text(&quot;配对方式&quot;), selection: $method) {
+    Text(&quot;扫码配对&quot;).tag(0)
+    Text(&quot;手动输入&quot;).tag(1)
+}
+</code></pre>
+<ul>
 <li><code>foundations/apple/packages/macOS/ekit/UI/Design/EFields.swift</code>：EInput、EField。</li>
 <li><code>foundations/apple/packages/macOS/ekit/UI/Design/ESearchField.swift</code>：内容区使用 NSSearchField。侧边栏与工具栏使用系统 searchable。输入候选列表用 EComboBox。</li>
 <li><code>foundations/apple/packages/macOS/ekit/UI/Design/EComboBox.swift</code>：建议下拉与输入法键盘守卫。</li>

@@ -6,6 +6,21 @@ import EMacKit
 
 @MainActor
 final class MacPageTests: XCTestCase {
+    func testUnderlineTabsFillOnlyInEqualLayout() {
+        _ = NSApplication.shared
+        func width(_ layout: EUnderlineTabLayout) -> CGFloat {
+            let tabs = EUnderlineTabs(Text("Mode"), selection: .constant(0), layout: layout) {
+                Text("QR").tag(0)
+                Text("Manual").tag(1)
+            }
+            return NSHostingController(rootView: tabs)
+                .sizeThatFits(in: CGSize(width: 380, height: 100)).width
+        }
+        XCTAssertEqual(width(.equal), 380, accuracy: 1)
+        XCTAssertGreaterThan(width(.content), 0)
+        XCTAssertLessThan(width(.content), 380)
+    }
+
     func testSearchAbsorbsExtraWidthAndAccessoriesWrapTogether() async {
         _ = NSApplication.shared
         func measure(_ width: CGFloat) -> [CGRect] {

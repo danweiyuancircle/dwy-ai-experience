@@ -3,7 +3,7 @@
 ID: designkit.mac.tag
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.0.0
+Package: 5.1.0
 
 ## 用途
 用非交互标签标注分类或状态。

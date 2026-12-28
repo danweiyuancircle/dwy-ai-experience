@@ -1,5 +1,9 @@
 # Apple 回归用例
 
+## Mac 二级标签
+
+- `MacPageTests.testUnderlineTabsFillOnlyInEqualLayout` 检查等宽铺满与按内容收缩。Playground 搜索「下划线」切换标签，禁用项不可选。开启减少动态效果后选中线立即切换。
+
 ## ESegmented 分段选择
 
 - macOS 的 `MacSegmentedPickerTests` 检查 36 pt 默认高度、注入主题高度、等宽边缘点击及禁用项。单项用 `.eSegmentDisabled()`，整组用 `.disabled(true)`。

@@ -60,7 +60,7 @@ content.eWindowToolbarActions(compactBelow: 520, moreTitle: Text("更多"), prim
 - 用 `EBadge(count:)` 包裹主按钮的 Label。角标悬浮在图标右上角，工具栏自动预留溢出空间，零或负数隐藏，超过 99 显示 99+，辅助功能读实际计数。独立工具栏项可直接用系统 badge，整组上的系统角标会落到最末一个操作上。
 - 在 macOS Playground 的「窗口与对话框」打开「预览窗口工具栏」，缩放独立窗口，切换重置按钮，验证角标、更多菜单和收件箱弹层。对照 [Apple 的工具栏指南](https://developer.apple.com/design/human-interface-guidelines/toolbars) 和 [AppKit 系统分组说明](https://developer.apple.com/videos/play/wwdc2025/310/)。
 
-## Mac 整页复用（AppleAppKit 5.0.0）
+## Mac 整页复用（AppleAppKit 5.1.0）
 
 列宽由主题预设。需要与详情栏共享断点时传 `minimumColumnWidth`（含内边距）。原图使用 `iconStyle: .original`，自行指定图像尺寸。`ECardItem` 的 `label` 可放状态和地址，独立操作只放 `actions`。全页状态用 `.page(maxContentWidth:)`，默认 480 pt。多栏工作区由宿主安排导航和尺寸，内嵌 `EBusinessSettingsPanel` 或设置分组。
 
@@ -127,7 +127,16 @@ content.eWindowToolbarActions(compactBelow: 520, moreTitle: Text("更多"), prim
 
 - `foundations/apple/packages/macOS/ekit/UI/Design/EControlTheme.swift`：主题、场景、输入外壳。
 - `foundations/apple/packages/macOS/ekit/UI/Design/EButtons.swift`：EButton、EActionGroup。
-- `foundations/apple/packages/macOS/ekit/UI/Design/ESelectionControls.swift`：EDropdown、ESegmented、EToggle。
+- `foundations/apple/packages/macOS/ekit/UI/Design/ESelectionControls.swift` 提供 EDropdown、ESegmented、EUnderlineTabs 和 EToggle。
+
+一级模式用 `ESegmented`，二级分类用 `EUnderlineTabs`。默认等宽，页内短分类可传 `layout: .content`。提供唯一的同类型标签，单项禁用用 `.eSegmentDisabled()`。控件负责分隔线、选中指示和减少动态效果适配。
+
+```swift
+EUnderlineTabs(Text("配对方式"), selection: $method) {
+    Text("扫码配对").tag(0)
+    Text("手动输入").tag(1)
+}
+```
 - `foundations/apple/packages/macOS/ekit/UI/Design/EFields.swift`：EInput、EField。
 - `foundations/apple/packages/macOS/ekit/UI/Design/ESearchField.swift`：内容区使用 NSSearchField。侧边栏与工具栏使用系统 searchable。输入候选列表用 EComboBox。
 - `foundations/apple/packages/macOS/ekit/UI/Design/EComboBox.swift`：建议下拉与输入法键盘守卫。

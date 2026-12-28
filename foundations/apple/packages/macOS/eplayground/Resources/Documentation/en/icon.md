@@ -3,7 +3,7 @@
 ID: designkit.mac.icon
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.0.0
+Package: 5.1.0
 
 ## Purpose
 Display a Lucide SVG icon.

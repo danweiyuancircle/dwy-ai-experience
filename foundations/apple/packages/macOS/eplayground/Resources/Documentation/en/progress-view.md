@@ -3,7 +3,7 @@
 ID: designkit.mac.progress-view
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.0.0
+Package: 5.1.0
 
 ## Purpose
 Display determinate or indeterminate external task progress and explicit actions.

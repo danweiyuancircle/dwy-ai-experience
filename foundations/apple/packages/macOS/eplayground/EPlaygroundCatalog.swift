@@ -20,6 +20,7 @@ public enum EPlaygroundComponent: String, CaseIterable, Identifiable, Sendable {
     case actionGroup = "action-group"
     case tabBar = "tab-bar"
     case picker = "picker"
+    case underlineTabs = "underline-tabs"
     case toggle = "toggle"
     case inputView = "input-view"
     case searchField = "search-field"
@@ -71,6 +72,7 @@ public enum EPlaygroundComponent: String, CaseIterable, Identifiable, Sendable {
         case .actionGroup: "EActionGroup"
         case .tabBar: "ETabs"
         case .picker: "ESegmented"
+        case .underlineTabs: "EUnderlineTabs"
         case .toggle: "EToggle"
         case .inputView: "EInput"
         case .searchField: "ESearchField"
@@ -124,6 +126,7 @@ public enum EPlaygroundComponent: String, CaseIterable, Identifiable, Sendable {
         case .actionGroup: "ActionGroupExample"
         case .tabBar: "TabsExample"
         case .picker: "SegmentedExample"
+        case .underlineTabs: "UnderlineTabsExample"
         case .toggle: "ToggleExample"
         case .inputView: "InputExample"
         case .searchField: "SearchFieldExample"
@@ -157,7 +160,7 @@ public enum EPlaygroundComponent: String, CaseIterable, Identifiable, Sendable {
 
     var category: EPlaygroundCategory {
         switch self {
-        case .button, .icon, .image, .sheet, .popover, .shareLink, .menu, .picker, .toggle, .searchField, .comboBox, .text, .progressView, .form:
+        case .button, .icon, .image, .sheet, .popover, .shareLink, .menu, .picker, .underlineTabs, .toggle, .searchField, .comboBox, .text, .progressView, .form:
             .native
         case .sheetCloseButton, .copyAction, .statusMenuLayout, .statusMenuRow, .action, .actionGroup, .inputView,
              .field, .card, .cardGrid, .cardItem, .settingsRow, .labelValue, .badge, .tag, .stateView, .toast, .pageHeader,
@@ -182,6 +185,7 @@ public enum EPlaygroundComponent: String, CaseIterable, Identifiable, Sendable {
         if self == .settingsRow, "ESettingsRow 设置分组 设置行".localizedStandardContains(query) { return true }
         if self == .menu, "EDropdownOption 下拉 菜单 单选 多选".localizedStandardContains(query) { return true }
         if self == .picker, "分段 单选 切换".localizedStandardContains(query) { return true }
+        if self == .underlineTabs, "下划线 二级标签 分类".localizedStandardContains(query) { return true }
         if self == .image, "图片 资源".localizedStandardContains(query) { return true }
         if self == .icon, "icon symbol 图标 符号".localizedStandardContains(query) { return true }
         if self == .shareLink, "分享".localizedStandardContains(query) { return true }
@@ -204,7 +208,7 @@ enum EPlaygroundCategory: String, CaseIterable, Identifiable {
 
 /// 包资源与展示/复制共用，缺失时抛错，不静默跳到其他组件。
 public enum EPlaygroundCatalog {
-    public static let version = "5.0.0"
+    public static let version = "5.1.0"
 
     public struct Documentation: Sendable {
         public let markdown: String
