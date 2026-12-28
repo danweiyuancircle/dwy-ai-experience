@@ -21,6 +21,23 @@ final class MacPageTests: XCTestCase {
         XCTAssertLessThan(width(.content), 380)
     }
 
+    func testUnderlineTabsMeasureTallestLabelWithoutFillingSheetHeight() {
+        _ = NSApplication.shared
+        for layout in [EUnderlineTabLayout.equal, .content] {
+            func height(_ label: String) -> CGFloat {
+                let tabs = EUnderlineTabs(Text("Mode"), selection: .constant(0), layout: layout) {
+                    Text("QR").tag(0)
+                    Text(label).tag(1)
+                }
+                return NSHostingController(rootView: tabs)
+                    .sizeThatFits(in: CGSize(width: 380, height: 540)).height
+            }
+            let mixed = height("Manual\nconnection")
+            XCTAssertGreaterThan(mixed, height("Manual"))
+            XCTAssertLessThan(mixed, 100)
+        }
+    }
+
     func testSearchAbsorbsExtraWidthAndAccessoriesWrapTogether() async {
         _ = NSApplication.shared
         func measure(_ width: CGFloat) -> [CGRect] {

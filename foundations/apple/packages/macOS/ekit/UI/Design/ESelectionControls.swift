@@ -305,6 +305,8 @@ public enum EUnderlineTabLayout: Sendable {
 /// 下划线单选。每个标签必须有与 selection 类型相同且唯一的 tag。
 public struct EUnderlineTabs<Selection: Hashable, Content: View>: View {
     @Environment(\.eControlTheme) private var theme
+    @Environment(\.layoutDirection) private var direction
+    @FocusState private var focused: Selection?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Namespace private var indicator
     @Binding private var selection: Selection
@@ -324,6 +326,9 @@ public struct EUnderlineTabs<Selection: Hashable, Content: View>: View {
     public var body: some View {
         let row = layout == .equal ? AnyLayout(ESegmentLayout()) : AnyLayout(HStackLayout(spacing: 0))
         Group(subviews: content) { choices in
+            let available = choices.compactMap { item in
+                item.containerValues.eSegmentDisabled ? nil : item.containerValues.tag(for: Selection.self)
+            }
             row {
                 ForEach(choices) { item in
                     if let value = item.containerValues.tag(for: Selection.self) {
@@ -335,10 +340,21 @@ public struct EUnderlineTabs<Selection: Hashable, Content: View>: View {
                                 .foregroundStyle(selected ? theme.colors.accent : theme.colors.secondaryText)
                                 .padding(.vertical, 8)
                                 .padding(.horizontal, layout == .content ? theme.spacing.cardInset : 0)
-                                .frame(maxWidth: layout == .equal ? .infinity : nil)
+                                // 同行的长标签换行时，短标签仍须共享底线和完整点击高度。
+                                .frame(maxWidth: layout == .equal ? .infinity : nil, maxHeight: .infinity)
                                 .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
+                        .focused($focused, equals: value)
+                        .onKeyPress(keys: [.leftArrow, .rightArrow]) { key in
+                            guard let i = available.firstIndex(of: value) else { return .ignored }
+                            let forward = (key.key == .rightArrow) == (direction == .leftToRight)
+                            let next = i + (forward ? 1 : -1)
+                            guard available.indices.contains(next) else { return .ignored }
+                            focused = available[next]
+                            if selection != available[next] { selection = available[next] }
+                            return .handled
+                        }
                         .disabled(item.containerValues.eSegmentDisabled)
                         .accessibilityAddTraits(selected ? .isSelected : [])
                         .overlay(alignment: .bottom) {
@@ -351,6 +367,7 @@ public struct EUnderlineTabs<Selection: Hashable, Content: View>: View {
                     }
                 }
             }
+            .fixedSize(horizontal: false, vertical: true)
             .background(alignment: .bottom) {
                 Rectangle().fill(theme.colors.separator).frame(height: 1)
             }
