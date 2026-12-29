@@ -14,7 +14,7 @@ description: 开发、排查、评审或适配 iOS 26+、iPadOS 26+ 应用时使
 - 在 iOS Playground「主题与设计令牌」对照卡片和列表。检查窄屏、辅助字号和安全区，空间不足时降列或换行。图标操作保留至少 44 × 44 pt 的触控范围，主要操作必须可见或可通过系统菜单访问。
 - 验收时核对浅色、深色、长文案和关键状态。切换布局须保留选择、筛选和编辑状态。交付说明实际检查项与未验证项。
 
-AppleAppKit 5.1.1 使用 `ESegmented`、`EInput`、`EIcon("star")`、`EProgress` 和 `EShareButton`。已发布项目按锁定版本选用组件。
+AppleAppKit 5.1.2 使用 `ESegmented`、`EInput`、`EIcon("star")`、`EProgress` 和 `EShareButton`。已发布项目按锁定版本选用组件。
 
 简短只读说明用锚定触发控件的 `EPopover`，点击外部由系统收起，不加“关闭”“知道了”或 ×。普通菜单和选值用 `EDropdown`。自定义浮层内单选完成后调用 `dismiss()`，多选、滑块等连续调整保持打开。需要明确确认时 SwiftUI 用 `.eAlert`，仅 macOS AppKit 需要原生返回码时用 `EAlert`。复杂表单用 `ESheet`。iOS 紧凑布局若适配为 sheet，按实际呈现提供退出路径，不能只依赖点击外部。
 

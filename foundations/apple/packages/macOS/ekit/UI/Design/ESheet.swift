@@ -171,6 +171,7 @@ private struct ESheetContentStyle: ViewModifier {
     func body(content: Content) -> some View {
         content
             .eControlTheme(theme)
+            .environment(\.eIsSheetHeader, false)
             .environment(\.locale, locale)
             .environment(\.colorScheme, colorScheme)
             .presentationSizing(.fitted)

@@ -3,7 +3,7 @@
 ID: designkit.mac.text
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.1
+Package: 5.1.2
 
 ## Purpose
 Show text with a semantic role (body, secondary, caption, title, section title, page title, monospaced) instead of raw system fonts and .secondary colors.

@@ -1,4 +1,4 @@
-# EMacKit Playground · 5.1.1
+# EMacKit Playground · 5.1.2
 
 Platform: macOS 26.0+ · Module: EMacKit · Product: EMacPlayground
 
@@ -13,7 +13,7 @@ Source: `foundations/apple/packages/macOS/eplayground/Fixtures/ButtonExample.swi
 ID: designkit.mac.button
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.1
+Package: 5.1.2
 
 ## Purpose
 Trigger an explicit action with native primary, secondary, plain, destructive, busy and disabled semantics.
@@ -40,7 +40,7 @@ Available: compiled fixtures use public APIs. Requires host capabilities: window
 ID: designkit.mac.button
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.1
+Package: 5.1.2
 
 ## 用途
 触发明确操作，保留原生主次、危险、忙碌和禁用语义。
@@ -136,7 +136,7 @@ Source: `foundations/apple/packages/macOS/eplayground/Fixtures/IconExample.swift
 ID: designkit.mac.icon
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.1
+Package: 5.1.2
 
 ## Purpose
 Display a Lucide SVG icon.
@@ -153,7 +153,7 @@ Use EIcon("star") for Lucide icons, EImage(_:bundle:) for assets, and Image(luci
 ID: designkit.mac.icon
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.1
+Package: 5.1.2
 
 ## 用途
 展示 Lucide SVG 功能图标。
@@ -191,7 +191,7 @@ Source: `foundations/apple/packages/macOS/eplayground/Fixtures/ImageExample.swif
 ID: designkit.mac.image
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.1
+Package: 5.1.2
 
 ## Purpose
 Display a bundled asset or a decoded image.
@@ -208,7 +208,7 @@ Use EImage(nsImage:) for decoded images. Use native when a SwiftUI Image is requ
 ID: designkit.mac.image
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.1
+Package: 5.1.2
 
 ## 用途
 显示资源图片或已解码的图片。
@@ -246,13 +246,13 @@ Source: `foundations/apple/packages/macOS/eplayground/Fixtures/SheetExample.swif
 ID: designkit.mac.sheet
 Module: EMacKit
 Platform: macOS 26.0+
-Playground Package: 5.1.1
+Playground Package: 5.1.2
 
 ## Purpose
 Present a short task or custom settings in the current window’s native sheet.
 
 ## Capabilities
-- Header — Actions and close buttons share a 32 pt height at standard density. Place EButton directly in the toolbar slot.
+- Header — Type a name to enable Copy. Copy and Close share the same compact hit area (32 pt by default) and hover or keyboard focus feedback. Place actions directly in the toolbar slot and let the header set their style.
 - In AppleAppKit 0.35.0 or later, pass a running or failed task to replace the body and actions. Clear it to show the result.
 - Native presentation — eSheet accepts a Boolean or item binding and fits the presentation to its content.
 - Shared layout — ESheet keeps the title and footer outside the scrollable body.
@@ -270,13 +270,13 @@ Draft edits stay in the preview. Selecting a feedback channel can open a mail dr
 ID: designkit.mac.sheet
 Module: EMacKit
 Platform: macOS 26.0+
-Playground Package: 5.1.1
+Playground Package: 5.1.2
 
 ## 用途
 在当前窗口用原生 Sheet 承载短任务或自定义设置。
 
 ## 能力
-- 标题栏 — 标准密度下操作和关闭按钮共用 32 pt 高度，工具栏插槽内直接放 EButton。
+- 标题栏 — 输入名称后可复制。复制和关闭按钮共用紧凑点击区域（标准 32 pt）与悬停、键盘聚焦反馈。操作直接放入 toolbar 插槽，由标题栏统一设置样式。
 - 从 0.35.0 起，耗时操作给 `ESheet` 传 `task: ESheetTask?`。`.running` 可传进度和取消回调，`.failed` 提供关闭与可选重试。传 `nil` 恢复正文和操作区。宿主负责取消任务、立即关闭或恢复上次结果，并忽略旧任务回调。
 - 原生呈现 — eSheet 接收布尔值或条目绑定，随内容决定弹窗尺寸。
 - 统一布局 — ESheet 将标题和底部操作留在滚动正文之外。
@@ -327,6 +327,9 @@ struct SheetExample: View {
                     EInput(Text("Name", bundle: bundle), text: $draft.name)
                         .accessibilityIdentifier("playground.designkit.mac.sheet.name")
                 }
+            } toolbar: {
+                ECopyButton(draft.name, title: resource("Copy name"), confirmation: resource("Copied"))
+                    .disabled(draft.name.isEmpty)
             } footer: {
                 EActionGroup {
                     EButton(resource("Cancel"), role: .cancel) { self.draft = nil }
@@ -369,7 +372,7 @@ Source: `foundations/apple/packages/macOS/eplayground/Fixtures/PopoverExample.sw
 ID: designkit.mac.popover
 Module: EMacKit
 Platform: macOS 26.0+
-Playground Package: 5.1.1
+Playground Package: 5.1.2
 
 ## Purpose
 Show a short selection or contextual content in a native popover anchored to its trigger.
@@ -388,7 +391,7 @@ Show a short selection or contextual content in a native popover anchored to its
 ID: designkit.mac.popover
 Module: EMacKit
 Platform: macOS 26.0+
-Playground Package: 5.1.1
+Playground Package: 5.1.2
 
 ## 用途
 在触发控件旁显示原生浮层，用于简短选择或与当前操作相关的内容。
@@ -460,7 +463,7 @@ Source: `foundations/apple/packages/macOS/eplayground/Fixtures/HelpButtonExample
 ID: designkit.mac.help-button
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.1
+Package: 5.1.2
 
 ## Purpose
 Place short contextual help beside the setting or action it explains.
@@ -478,7 +481,7 @@ Supply a localized title and a short message. The button inherits the surroundin
 ID: designkit.mac.help-button
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.1
+Package: 5.1.2
 
 ## 用途
 在设置项或操作旁放置问号按钮，就近解释它的作用。
@@ -545,7 +548,7 @@ Source: `foundations/apple/packages/macOS/eplayground/Fixtures/CopyButtonExample
 ID: designkit.mac.copy-action
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.1
+Package: 5.1.2
 API available since: AppleAppKit 0.18.0
 
 ## Purpose
@@ -563,7 +566,7 @@ Pass the value, a localized action name and a localized confirmation. Use onFail
 ID: designkit.mac.copy-action
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.1
+Package: 5.1.2
 API 起始版本：AppleAppKit 0.18.0
 
 ## 用途
@@ -609,7 +612,7 @@ Source: `foundations/apple/packages/macOS/eplayground/Fixtures/ShareButtonExampl
 ID: designkit.mac.share-link
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.1
+Package: 5.1.2
 API available since: AppleAppKit 0.18.0
 
 ## Purpose
@@ -627,7 +630,7 @@ Pass a localized title and a URL or ESharedFile. Use EMacKit EFileActions for a 
 ID: designkit.mac.share-link
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.1
+Package: 5.1.2
 API 起始版本：AppleAppKit 0.18.0
 
 ## 用途
@@ -674,7 +677,7 @@ Source: `foundations/apple/packages/macOS/eplayground/Fixtures/DropdownExample.s
 ID: designkit.mac.menu
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.1
+Package: 5.1.2
 
 ## Purpose
 Use one dropdown for single selection, multiple selection or commands.
@@ -697,7 +700,7 @@ Available: compiled fixtures use public APIs. Requires host capabilities: window
 ID: designkit.mac.menu
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.1
+Package: 5.1.2
 
 ## 用途
 下拉单选、多选和操作菜单统一用 EDropdown。
@@ -823,7 +826,7 @@ Source: `foundations/apple/packages/macOS/eplayground/Fixtures/ActionExample.swi
 ID: designkit.mac.action
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.1
+Package: 5.1.2
 
 ## Purpose
 Declare a command inside EDropdown.
@@ -843,7 +846,7 @@ Available: compiled fixtures use public APIs. Requires host capabilities: window
 ID: designkit.mac.action
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.1
+Package: 5.1.2
 
 ## 用途
 在 EDropdown 中声明操作项。
@@ -892,7 +895,7 @@ Source: `foundations/apple/packages/macOS/eplayground/Fixtures/StatusMenuLayoutE
 ID: designkit.mac.status-menu-layout
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.1
+Package: 5.1.2
 
 ## Purpose
 Lay out a menu bar menu with a header, body and footer.
@@ -910,7 +913,7 @@ The host owns scrolling, menu presentation and the real quit route. This preview
 ID: designkit.mac.status-menu-layout
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.1
+Package: 5.1.2
 
 ## 用途
 排列菜单栏菜单的标题、正文和底部操作。
@@ -959,7 +962,7 @@ Source: `foundations/apple/packages/macOS/eplayground/Fixtures/StatusMenuRowExam
 ID: designkit.mac.status-menu-row
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.1
+Package: 5.1.2
 
 ## Purpose
 Provide a compact action or submenu entry in a status menu.
@@ -976,7 +979,7 @@ The host supplies the action, selection and any shortcut binding. The example up
 ID: designkit.mac.status-menu-row
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.1
+Package: 5.1.2
 
 ## 用途
 在系统菜单栏面板内呈现紧凑的操作或子菜单入口。
@@ -1041,7 +1044,7 @@ Source: `foundations/apple/packages/macOS/eplayground/Fixtures/ActionGroupExampl
 ID: designkit.mac.action-group
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.1
+Package: 5.1.2
 
 ## Purpose
 Group related actions in content, toolbar or floating placement.
@@ -1064,7 +1067,7 @@ Available: compiled fixtures use public APIs. Requires host capabilities: window
 ID: designkit.mac.action-group
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.1
+Package: 5.1.2
 
 ## 用途
 组合内容区、工具栏或浮动区域中的相关操作。
@@ -1124,7 +1127,7 @@ Source: `foundations/apple/packages/macOS/eplayground/Fixtures/TabsExample.swift
 ID: designkit.mac.tab-bar
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.1
+Package: 5.1.2
 
 ## Purpose
 Add, switch and close workspace pages in a single window.
@@ -1143,7 +1146,7 @@ Bind an array and an optional selected ID. Use stable unique IDs. Closing the se
 ID: designkit.mac.tab-bar
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.1
+Package: 5.1.2
 
 ## 用途
 在同一窗口中添加、切换和关闭工作页。
@@ -1209,7 +1212,7 @@ Source: `foundations/apple/packages/macOS/eplayground/Fixtures/SegmentedExample.
 ID: designkit.mac.picker
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.1
+Package: 5.1.2
 
 ## Purpose
 Present a small set of mutually exclusive choices directly on screen.
@@ -1230,7 +1233,7 @@ Available: compiled fixtures use public APIs. Requires host capabilities: window
 ID: designkit.mac.picker
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.1
+Package: 5.1.2
 
 ## 用途
 在页面中直接展示少量互斥选项。
@@ -1287,7 +1290,7 @@ Source: `foundations/apple/packages/macOS/eplayground/Fixtures/UnderlineTabsExam
 ID: designkit.mac.underline-tabs
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.1
+Package: 5.1.2
 
 ## Purpose
 Choose a secondary category without adding a second filled control.
@@ -1302,7 +1305,7 @@ Choose a secondary category without adding a second filled control.
 ID: designkit.mac.underline-tabs
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.1
+Package: 5.1.2
 
 ## 用途
 在一级分段选择下方切换二级分类，用下划线标明当前选项。
@@ -1349,7 +1352,7 @@ Source: `foundations/apple/packages/macOS/eplayground/Fixtures/ToggleExample.swi
 ID: designkit.mac.toggle
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.1
+Package: 5.1.2
 
 ## Purpose
 Express an immediate Boolean preference using a native switch.
@@ -1373,7 +1376,7 @@ Available: compiled fixtures use public APIs. Requires host capabilities: window
 ID: designkit.mac.toggle
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.1
+Package: 5.1.2
 
 ## 用途
 用原生开关表达即时布尔选择。
@@ -1431,7 +1434,7 @@ Source: `foundations/apple/packages/macOS/eplayground/Fixtures/InputExample.swif
 ID: designkit.mac.input-view
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.1
+Package: 5.1.2
 
 ## Purpose
 Edit plain text or a masked password. Clear the value without submitting.
@@ -1455,7 +1458,7 @@ Available: compiled fixtures use public APIs. Requires host capabilities: window
 ID: designkit.mac.input-view
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.1
+Package: 5.1.2
 
 ## 用途
 输入明文或密码。清空时保留焦点，不触发提交。
@@ -1525,7 +1528,7 @@ Source: `foundations/apple/packages/macOS/eplayground/Fixtures/SearchFieldExampl
 ID: designkit.mac.search-field
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.1
+Package: 5.1.2
 
 ## Purpose
 Filter devices or files inside a view. Type Mac, then clear the search.
@@ -1543,7 +1546,7 @@ Prefer searchable for toolbars and sidebars. Use EInput for plain or secure entr
 ID: designkit.mac.search-field
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.1
+Package: 5.1.2
 
 ## 用途
 在内容区按关键词筛选设备或文件。试试输入 Mac，再点右侧清空按钮。
@@ -1592,7 +1595,7 @@ Source: `foundations/apple/packages/macOS/eplayground/Fixtures/ComboBoxExample.s
 ID: designkit.mac.combo-box
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.1
+Package: 5.1.2
 
 ## Purpose
 Edit raw text with native NSComboBox suggestions and explicit submission.
@@ -1618,7 +1621,7 @@ The native ComboBox uses EControlTheme.typography.nativeBodySize. The local larg
 ID: designkit.mac.combo-box
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.1
+Package: 5.1.2
 
 ## 用途
 用原生 NSComboBox 建议编辑原文并明确提交。
@@ -1690,7 +1693,7 @@ Source: `foundations/apple/packages/macOS/eplayground/Fixtures/FieldExample.swif
 ID: designkit.mac.field
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.1
+Package: 5.1.2
 
 ## Purpose
 Combine a label, editor, hint and validation error.
@@ -1713,7 +1716,7 @@ Available: compiled fixtures use public APIs. Requires host capabilities: window
 ID: designkit.mac.field
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.1
+Package: 5.1.2
 
 ## 用途
 组合标签、编辑器、说明与校验错误。
@@ -1773,7 +1776,7 @@ Source: `foundations/apple/packages/macOS/eplayground/Fixtures/CardExample.swift
 ID: designkit.mac.card
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.1
+Package: 5.1.2
 
 ## Purpose
 Group content on a semantic opaque surface.
@@ -1796,7 +1799,7 @@ Available: compiled fixtures use public APIs. Requires host capabilities: window
 ID: designkit.mac.card
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.1
+Package: 5.1.2
 
 ## 用途
 在语义实色背景上组织内容。
@@ -1854,7 +1857,7 @@ Source: `foundations/apple/packages/macOS/eplayground/Fixtures/CardGridExample.s
 ID: designkit.mac.card-grid
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.1
+Package: 5.1.2
 
 ## Purpose
 Arrange device summaries or app icons in columns that adapt to the available width.
@@ -1875,7 +1878,7 @@ Resize the window to check the column count in both grids. Selecting an item sho
 ID: designkit.mac.card-grid
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.1
+Package: 5.1.2
 
 ## 用途
 在可用宽度内排列设备摘要或应用图标，随窗口宽度调整列数。
@@ -1949,7 +1952,7 @@ Source: `foundations/apple/packages/macOS/eplayground/Fixtures/CardItemExample.s
 ID: designkit.mac.card-item
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.1
+Package: 5.1.2
 
 ## Purpose
 Give a device or project card a primary action and independent secondary controls.
@@ -1970,7 +1973,7 @@ Clicking the card body should increment the action count. The side button should
 ID: designkit.mac.card-item
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.1
+Package: 5.1.2
 
 ## 用途
 让卡片主体执行主操作，同时为设备或项目提供独立的辅助操作。
@@ -2041,7 +2044,7 @@ Source: `foundations/apple/packages/macOS/eplayground/Fixtures/SettingsGroupExam
 ID: designkit.mac.settings-row
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.1
+Package: 5.1.2
 
 ## Purpose
 Group standard and custom ESettingsRow items with automatic dividers, insets and corners.
@@ -2062,7 +2065,7 @@ Available: compiled fixtures use public APIs. Requires host capabilities: window
 ID: designkit.mac.settings-row
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.1
+Package: 5.1.2
 
 ## 用途
 将标准和自定义 ESettingsRow 放入同一分组，统一分隔线、内边距和圆角。
@@ -2125,7 +2128,7 @@ Source: `foundations/apple/packages/macOS/eplayground/Fixtures/LabelValueExample
 ID: designkit.mac.label-value
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.1
+Package: 5.1.2
 
 ## Purpose
 Display a readable, selectable static value next to its meaning.
@@ -2148,7 +2151,7 @@ Available: compiled fixtures use public APIs. Requires host capabilities: window
 ID: designkit.mac.label-value
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.1
+Package: 5.1.2
 
 ## 用途
 展示可读可选择的标签值。
@@ -2204,7 +2207,7 @@ Source: `foundations/apple/packages/macOS/eplayground/Fixtures/TextExample.swift
 ID: designkit.mac.text
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.1
+Package: 5.1.2
 
 ## Purpose
 Show text with a semantic role (body, secondary, caption, title, section title, page title, monospaced) instead of raw system fonts and .secondary colors.
@@ -2228,7 +2231,7 @@ Available: compiled fixtures use public APIs. Requires host capabilities: window
 ID: designkit.mac.text
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.1
+Package: 5.1.2
 
 ## 用途
 按语义角色（正文、次要、脚注、标题、分组标题、页面标题、等宽）展示文本，取代裸写系统字体与 .secondary。
@@ -2289,7 +2292,7 @@ Source: `foundations/apple/packages/macOS/eplayground/Fixtures/BadgeExample.swif
 ID: designkit.mac.badge
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.1
+Package: 5.1.2
 
 ## Purpose
 Add an unread count or a dot to a host view.
@@ -2310,7 +2313,7 @@ The catalog checks the example source against the fixture. Verify layout and Voi
 ID: designkit.mac.badge
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.1
+Package: 5.1.2
 
 ## 用途
 在宿主视图上展示未读数或圆点。
@@ -2370,7 +2373,7 @@ Source: `foundations/apple/packages/macOS/eplayground/Fixtures/TagExample.swift`
 ID: designkit.mac.tag
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.1
+Package: 5.1.2
 
 ## Purpose
 Label categories and statuses with a non-interactive tag.
@@ -2391,7 +2394,7 @@ The catalog checks the example source against the fixture. Verify layout and Voi
 ID: designkit.mac.tag
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.1
+Package: 5.1.2
 
 ## 用途
 用非交互标签标注分类或状态。
@@ -2440,7 +2443,7 @@ Source: `foundations/apple/packages/macOS/eplayground/Fixtures/StateViewExample.
 ID: designkit.mac.state-view
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.1
+Package: 5.1.2
 
 ## Purpose
 Present an explicit idle, loading, empty, failure or success result.
@@ -2464,7 +2467,7 @@ Available: compiled fixtures use public APIs. Requires host capabilities: window
 ID: designkit.mac.state-view
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.1
+Package: 5.1.2
 
 ## 用途
 展示明确的空闲、加载、空内容、失败或成功结果。
@@ -2566,7 +2569,7 @@ Source: `foundations/apple/packages/macOS/eplayground/Fixtures/ToastExample.swif
 ID: designkit.mac.toast
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.1
+Package: 5.1.2
 
 ## Purpose
 Display a single nonblocking message without buttons.
@@ -2589,7 +2592,7 @@ Available: compiled fixtures use public APIs. Requires host capabilities: window
 ID: designkit.mac.toast
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.1
+Package: 5.1.2
 
 ## 用途
 展示一条无按钮、不阻塞操作的短提示。
@@ -2654,7 +2657,7 @@ Source: `foundations/apple/packages/macOS/eplayground/Fixtures/ProgressExample.s
 ID: designkit.mac.progress-view
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.1
+Package: 5.1.2
 
 ## Purpose
 Display determinate or indeterminate external task progress and explicit actions.
@@ -2679,7 +2682,7 @@ Available: compiled fixtures use public APIs. Requires host capabilities: window
 ID: designkit.mac.progress-view
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.1
+Package: 5.1.2
 
 ## 用途
 展示外部任务的定量或不定量进度与明确操作。
@@ -2797,7 +2800,7 @@ Source: `foundations/apple/packages/macOS/eplayground/Fixtures/FormExample.swift
 ID: designkit.mac.form
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.1
+Package: 5.1.2
 
 ## Purpose
 Keep form content scrollable while its action area remains reachable.
@@ -2821,7 +2824,7 @@ Available: compiled fixtures use public APIs. Requires host capabilities: window
 ID: designkit.mac.form
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.1
+Package: 5.1.2
 
 ## 用途
 表单正文可滚动，动作区始终可达。
@@ -2893,7 +2896,7 @@ Source: `foundations/apple/packages/macOS/eplayground/Fixtures/PageHeaderExample
 ID: designkit.mac.page-header
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.1
+Package: 5.1.2
 
 ## Purpose
 
@@ -2908,7 +2911,7 @@ Shared page heading and supporting text.
 ID: designkit.mac.page-header
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.1
+Package: 5.1.2
 
 ## 用途
 
@@ -2940,7 +2943,7 @@ Source: `foundations/apple/packages/macOS/eplayground/Fixtures/ManagementPageExa
 ID: designkit.mac.management-page
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.1
+Package: 5.1.2
 
 ## Purpose
 Browse devices, applications or templates with a shared header and search controls.
@@ -2958,7 +2961,7 @@ Use ManagementPageExample(scene: .apps) for apps, .devices for devices, .materia
 ID: designkit.mac.management-page
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.1
+Package: 5.1.2
 
 ## 用途
 浏览设备、应用或模板，统一标题、搜索和筛选布局。
@@ -3207,7 +3210,7 @@ Source: `foundations/apple/packages/macOS/eplayground/Fixtures/EditorPageExample
 ID: designkit.mac.editor-page
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.1
+Package: 5.1.2
 
 ## Purpose
 Edit a draft with a page title, scrollable fields and persistent actions.
@@ -3224,7 +3227,7 @@ Keep the draft separate from saved data. The example restores the last saved val
 ID: designkit.mac.editor-page
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.1
+Package: 5.1.2
 
 ## 用途
 编辑草稿时统一标题、可滚动字段和固定底部操作区。
@@ -3279,7 +3282,7 @@ Source: `foundations/apple/packages/macOS/eplayground/Fixtures/SettingsPageExamp
 ID: designkit.mac.settings-page
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.1
+Package: 5.1.2
 
 ## Purpose
 
@@ -3295,7 +3298,7 @@ Shared page insets and scrolling.
 ID: designkit.mac.settings-page
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.1
+Package: 5.1.2
 
 ## 用途
 
@@ -3358,7 +3361,7 @@ Source: `foundations/apple/packages/macOS/eplayground/Fixtures/BusinessSettingsP
 ID: designkit.mac.settings-panel
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.1
+Package: 5.1.2
 
 ## Purpose
 Show the standard settings window: a left sidebar and one scrolling page.
@@ -3377,7 +3380,7 @@ The preview keeps language, appearance and text size in memory. The main window 
 ID: designkit.mac.settings-panel
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.1
+Package: 5.1.2
 
 ## 用途
 展示标准设置窗口：左侧栏和一页可滚动内容。
@@ -3503,7 +3506,7 @@ Source: `foundations/apple/packages/macOS/eplayground/Fixtures/ItemGroupExample.
 ID: designkit.mac.item-group
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.1
+Package: 5.1.2
 
 ## Purpose
 Choose items in a group with automatic separators.
@@ -3517,7 +3520,7 @@ Choose items in a group with automatic separators.
 ID: designkit.mac.item-group
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.1
+Package: 5.1.2
 
 ## 用途
 选择列表按可见行自动绘制分隔线。
@@ -3565,7 +3568,7 @@ Source: `foundations/apple/packages/macOS/eplayground/Fixtures/ItemRowExample.sw
 ID: designkit.mac.item-row
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.1
+Package: 5.1.2
 
 ## Purpose
 
@@ -3581,7 +3584,7 @@ Shared row hover, selection and action layout.
 ID: designkit.mac.item-row
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.1
+Package: 5.1.2
 
 ## 用途
 
@@ -3614,7 +3617,7 @@ Source: `foundations/apple/packages/macOS/eplayground/Fixtures/SidebarItemExampl
 ID: designkit.mac.sidebar-item
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.1
+Package: 5.1.2
 
 ## Purpose
 
@@ -3629,7 +3632,7 @@ Shared sidebar item layout.
 ID: designkit.mac.sidebar-item
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.1
+Package: 5.1.2
 
 ## 用途
 
@@ -3661,7 +3664,7 @@ Source: `foundations/apple/packages/macOS/eplayground/Fixtures/ApplicationIconEx
 ID: designkit.mac.application-icon
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.1
+Package: 5.1.2
 
 ## Purpose
 
@@ -3677,7 +3680,7 @@ Local application icons with an explicit missing-app symbol.
 ID: designkit.mac.application-icon
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.1
+Package: 5.1.2
 
 ## 用途
 
@@ -3710,7 +3713,7 @@ Source: `foundations/apple/packages/macOS/eplayground/Fixtures/ReorderableListEx
 ID: designkit.mac.reorderable-list
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.1
+Package: 5.1.2
 
 ## Purpose
 
@@ -3726,7 +3729,7 @@ Shared reorder interactions with host-owned persistence.
 ID: designkit.mac.reorderable-list
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.1
+Package: 5.1.2
 
 ## 用途
 
@@ -3760,7 +3763,7 @@ Source: `foundations/apple/packages/macOS/eplayground/Fixtures/ManagementListSty
 ID: designkit.mac.management-list-style
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.1
+Package: 5.1.2
 
 ## Purpose
 
@@ -3776,7 +3779,7 @@ Shared density and control styles for management lists.
 ID: designkit.mac.management-list-style
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.1
+Package: 5.1.2
 
 ## 用途
 

@@ -3,7 +3,7 @@
 ID: designkit.mac.page-header
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.1
+Package: 5.1.2
 
 ## 用途
 

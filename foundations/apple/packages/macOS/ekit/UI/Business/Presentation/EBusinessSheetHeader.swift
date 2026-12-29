@@ -9,7 +9,7 @@ public struct EBusinessSheetHeader<Toolbar: View>: View {
 
     private let toolbar: Toolbar
 
-    /// toolbar 放在标题与关闭按钮之间。设置页可省略标题。底部已有取消操作时传 nil，避免重复关闭入口。
+    /// toolbar 放在标题与关闭按钮之间，操作直接继承紧凑内容样式。底部已有取消操作时 onClose 传 nil。
     public init(title: Text? = nil, onClose: (() -> Void)?,
                 @ViewBuilder toolbar: () -> Toolbar = { EmptyView() }) {
         self.title = title
@@ -33,7 +33,7 @@ public struct EBusinessSheetHeader<Toolbar: View>: View {
                 ESheetCloseButton(Text("Close", tableName: "Settings", bundle: .module), action: onClose)
             }
         }
-        .eControlPlacement(.content)
+        .environment(\.eIsSheetHeader, true)
         .eControlTheme(theme.sheetHeaderTheme)
         .padding(.horizontal, theme.spacing.pageInset)
         .padding(.vertical, theme.spacing.controlGroup)

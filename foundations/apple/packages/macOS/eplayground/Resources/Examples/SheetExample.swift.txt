@@ -35,6 +35,9 @@ struct SheetExample: View {
                     EInput(Text("Name", bundle: bundle), text: $draft.name)
                         .accessibilityIdentifier("playground.designkit.mac.sheet.name")
                 }
+            } toolbar: {
+                ECopyButton(draft.name, title: resource("Copy name"), confirmation: resource("Copied"))
+                    .disabled(draft.name.isEmpty)
             } footer: {
                 EActionGroup {
                     EButton(resource("Cancel"), role: .cancel) { self.draft = nil }

@@ -81,9 +81,9 @@ python3 -B -m unittest foundations/apple/Tests/test_kit_boundaries.py
 
 `MacControlHostTests` 验证短提示宽高、长文换行、正文字号变化，以及实际窗口宿主中的提示底部间距和内容尺寸。前台键盘与 VoiceOver 仍需交互验收。
 
-### macOS 窗口与分组列表（5.1.1 源码）
+### macOS 窗口与分组列表（5.1.2 源码）
 
-- 弹窗用 `ESheet`，标题栏操作直接放 `EButton`。弹窗标题栏和标签共享 `compactActionHeight`（标准 32 pt），独立窗口工具栏才用 `.toolbar`。分段选择使用 `ESegmented`，macOS 默认高 36 pt。选中背景由控件滑动，业务只提供绑定和带 `.tag` 的选项。
+- macOS 弹窗使用 `ESheet` 或 `EBusinessSheetHeader` 的 `toolbar` 插槽。复制、分享、帮助等操作直接放入插槽，继承与关闭按钮相同的点击区域和反馈。子组件禁止覆盖 `.eControlPlacement` 或自绘悬停底色。仅系统窗口工具栏使用 `.toolbar`，页内常驻操作组使用 `.contentToolbar`。标题栏和标签共享 `compactActionHeight`（标准 32 pt）。分段选择使用 `ESegmented`，macOS 默认高 36 pt。选中背景由控件滑动，业务只提供绑定和带 `.tag` 的选项。
 - 工作区一律使用 `ETabs`。简单页面绑定数组。宿主管理会话时传入只读数组、非可选选择绑定、`addTitle`、`status` 和增删回调，在完成确认后更新数组。不要在外部另画加号。
 - 单操作列表用 `EItemGroup(.summary, maxVisibleRows: 3)` 或 `EItemGroup(.compact)`，行用 `EItemRow(systemImage:tint:action:content:)`。分组负责背景、圆角、分隔线和滚动。设置项仍用 `ESettingsGroup`。
 - 普通图标用 `EIcon("star")`。原生 Image 参数用 `Image(lucide: "star")`，已有 macOS 图标或图片可取 `.native`，原生菜单着色用 `EImage.menuIcon`，Apple 登录品牌标志专用 `EImage.appleSignInLogo`。

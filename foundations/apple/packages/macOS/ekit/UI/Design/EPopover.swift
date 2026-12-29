@@ -35,6 +35,7 @@ public struct EPopover<Trigger: View, Content: View>: View {
         trigger { presentation.wrappedValue = true }
             .popover(isPresented: presentation, attachmentAnchor: attachmentAnchor, arrowEdge: arrowEdge) {
                 content { presentation.wrappedValue = false }
+                    .environment(\.eIsSheetHeader, false)
             }
     }
 }

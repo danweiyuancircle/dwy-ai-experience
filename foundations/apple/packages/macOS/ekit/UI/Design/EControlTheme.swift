@@ -23,9 +23,9 @@ public struct ESemanticColors: Sendable {
         set { pressedOverride = newValue }
     }
 
-    func buttonFeedback(hovering: Bool, pressed: Bool) -> Color {
+    func buttonFeedback(hovering: Bool, focused: Bool = false, pressed: Bool) -> Color {
         if pressed { return self.pressed }
-        return hovering ? hover : .clear
+        return hovering || focused ? hover : .clear
     }
 
     /// 自绘浮层阴影，原生窗口阴影由系统管理。
@@ -356,7 +356,14 @@ public enum EControlPlacement: Sendable {
 
 extension EnvironmentValues {
     @Entry public var eControlTheme = EControlTheme.standard
-    @Entry public var eControlPlacement: EControlPlacement = .content
+    @Entry var eIsSheetHeader = false
+    @Entry private var requestedPlacement: EControlPlacement = .content
+
+    /// 弹窗标题栏由容器统一布局，子视图的工具栏样式不能缩小操作区或移除悬停反馈。
+    public var eControlPlacement: EControlPlacement {
+        get { eIsSheetHeader ? .content : requestedPlacement }
+        set { requestedPlacement = newValue }
+    }
 }
 
 extension View {

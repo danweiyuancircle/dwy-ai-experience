@@ -3,7 +3,7 @@
 ID: designkit.mac.search-field
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.1
+Package: 5.1.2
 
 ## Purpose
 Filter devices or files inside a view. Type Mac, then clear the search.

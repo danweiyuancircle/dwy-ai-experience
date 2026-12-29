@@ -4,7 +4,7 @@
 
 先按任务和可用宽度组合导航、列表、卡片与表单。下表提供示例，业务层决定页面结构、操作位置与内容顺序。自定义内容读取 `@Environment(\.eControlTheme)`，按角色取 `radius.field`、`radius.card`、`radius.group`、`spacing.cardInset` 和 `spacing.pageInset(horizontalSizeClass:)`。原生列表与卡片已有的边距、底色和分隔线只应用一次。保留动态字体与最小触控范围。
 
-先确认项目锁定的 AppleAppKit 版本。以下按 5.1.1 源码说明，旧项目用锁定版本的同类能力。示例取自 `foundations/apple/packages/iOS/eplayground/Fixtures/`，逐一核对可用 API。禁止把 Mac 的页面类型、鼠标悬停或固定阅读宽度直接移到手机上。
+先确认项目锁定的 AppleAppKit 版本。以下按 5.1.2 源码说明，旧项目用锁定版本的同类能力。示例取自 `foundations/apple/packages/iOS/eplayground/Fixtures/`，逐一核对可用 API。禁止把 Mac 的页面类型、鼠标悬停或固定阅读宽度直接移到手机上。
 
 | 任务 | 结构和交互 | 可复制示例 |
 |---|---|---|
@@ -23,7 +23,7 @@
 
 - App 和独立 scene 在各自根注入主题，沿用语义字号、动态字体与触控区域。独立图标按钮使用正方形命中框，图标等比居中。
 
-- AppleAppKit 5.1.1 源码中，`EIcon("star")` 和 `EButton` 等组件接收 Lucide 名称。旧系统符号名称按语义迁移。用 iOS Playground 的「主题与设计令牌」检查浅色、深色与增强对比度，保留系统导航、菜单和浮动操作的原生交互。
+- AppleAppKit 5.1.2 源码中，`EIcon("star")` 和 `EButton` 等组件接收 Lucide 名称。旧系统符号名称按语义迁移。用 iOS Playground 的「主题与设计令牌」检查浅色、深色与增强对比度，保留系统导航、菜单和浮动操作的原生交互。
 
 - 评审自定义 `.glass` 或 `.glassEffect` 时，先确认它悬浮在哪块可见内容上，并检查父容器是否把样式传给无关子控件。系统导航、工具栏和 sheet 采用平台外观；表单、列表和弹窗内部操作使用标准控件。分别验证可见外形与命中范围。[Apple HIG · Materials](https://developer.apple.com/design/human-interface-guidelines/materials)
 

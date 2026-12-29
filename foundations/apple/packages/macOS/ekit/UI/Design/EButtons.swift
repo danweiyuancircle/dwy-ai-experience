@@ -300,11 +300,12 @@ private struct EContentButtonStyle: ButtonStyle {
 private struct EContentIconButtonStyle: ButtonStyle {
     @Environment(\.eControlTheme) private var theme
     @Environment(\.isEnabled) private var enabled
+    @Environment(\.isFocused) private var focused
     @Environment(\.eActionIsSelected) private var selected
     @State private var hovering = false
 
     func makeBody(configuration: Configuration) -> some View {
-        let feedback = theme.colors.buttonFeedback(hovering: hovering, pressed: configuration.isPressed)
+        let feedback = theme.colors.buttonFeedback(hovering: hovering, focused: focused, pressed: configuration.isPressed)
         return configuration.label
             .foregroundColor(configuration.role == .destructive ? theme.colors.danger : nil)
             .background(enabled && !selected ? feedback : .clear, in: RoundedRectangle(cornerRadius: theme.fieldRadius, style: .continuous))

@@ -75,7 +75,9 @@ private struct ESystemPopoverPresenter<PresentedContent: View>: ViewModifier {
     // 让跨包调用只依赖本模块的 Modifier 类型，避免将 SwiftUI 回部署的 opaque 类型泄漏给应用链接器。
     func body(content: Content) -> some View {
         content.popover(isPresented: isPresented, attachmentAnchor: attachmentAnchor,
-                        arrowEdge: arrowEdge, content: presentedContent)
+                        arrowEdge: arrowEdge) {
+            presentedContent().environment(\.eIsSheetHeader, false)
+        }
     }
 }
 #endif

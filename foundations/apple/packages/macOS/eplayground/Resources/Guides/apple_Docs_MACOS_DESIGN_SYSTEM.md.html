@@ -83,7 +83,7 @@
 <li>用 <code>EBadge(count:)</code> 包裹主按钮的 Label。角标悬浮在图标右上角，工具栏自动预留溢出空间，零或负数隐藏，超过 99 显示 99+，辅助功能读实际计数。独立工具栏项可直接用系统 badge，整组上的系统角标会落到最末一个操作上。</li>
 <li>在 macOS Playground 的「窗口与对话框」打开「预览窗口工具栏」，缩放独立窗口，切换重置按钮，验证角标、更多菜单和收件箱弹层。对照 <a href="https://developer.apple.com/design/human-interface-guidelines/toolbars">Apple 的工具栏指南</a> 和 <a href="https://developer.apple.com/videos/play/wwdc2025/310/">AppKit 系统分组说明</a>。</li>
 </ul>
-<h2 id="mac-组件组合与可选页面模板appleappkit-511">Mac 组件组合与可选页面模板（AppleAppKit 5.1.1）</h2>
+<h2 id="mac-组件组合与可选页面模板appleappkit-512">Mac 组件组合与可选页面模板（AppleAppKit 5.1.2）</h2>
 <p>列宽由主题预设。需要与详情栏共享断点时传 <code>minimumColumnWidth</code>（含内边距）。原图使用 <code>iconStyle: .original</code>，自行指定图像尺寸。<code>ECardItem</code> 的 <code>label</code> 可放状态和地址，独立操作只放 <code>actions</code>。全页状态用 <code>.page(maxContentWidth:)</code>，默认 480 pt。多栏工作区由宿主安排导航和尺寸，内嵌 <code>EBusinessSettingsPanel</code> 或设置分组。</p>
 <p>先按用户任务确定信息层级、导航、列数和主操作。核对项目锁定版本，优先组合该版本的控件和容器。整页模板可选，只有标题、滚动和操作区都适合时才采用。需要独立分栏、固定工具区或不同阅读顺序时，业务层自行布局。示例目录为 <code>foundations/apple/packages/macOS/eplayground/Fixtures/</code>。</p>
 <p>自定义内容读取 <code>@Environment(\.eControlTheme)</code>。卡片和分组取 <code>cardRadius</code>、<code>spacing.cardInset</code>，字段取 <code>fieldRadius</code>，页面取 <code>spacing.pageInset</code>，分区取 <code>spacing.section</code>。已有容器负责的内边距、底色和描边只画一次。独立窗口和 <code>NSHostingView</code> 沿用主窗口的主题与字号偏好。</p>
@@ -270,6 +270,7 @@
 <li><a href="https://developer.apple.com/documentation/swiftui/controls-and-indicators">Native controls</a></li>
 </ul>
 <h2 id="纯图标按钮尺寸">纯图标按钮尺寸</h2>
+<p>macOS 弹窗使用 <code>ESheet</code> 或 <code>EBusinessSheetHeader</code> 的 <code>toolbar</code> 插槽。复制、分享、帮助等操作直接放入插槽，继承与关闭按钮相同的点击区域和反馈。子组件禁止覆盖 <code>.eControlPlacement</code> 或自绘悬停底色。仅系统窗口工具栏使用 <code>.toolbar</code>，页内常驻操作组使用 <code>.contentToolbar</code>。标题栏的普通图标按钮默认透明，悬停或键盘聚焦使用 <code>colors.hover</code>，按下优先使用 <code>colors.pressed</code>。禁用时不显示交互底色，系统焦点环保持可用。</p>
 <p>执行操作统一用 <code>EButton</code>，默认显示文字，传 <code>systemImage</code> 显示图文，再传 <code>iconOnly: true</code> 仅显示图标，弹出操作菜单用 <code>EDropdown</code>。macOS 内容区文字和图文按钮使用主题背景。内容区和弹窗标题栏的普通纯图标按钮和纯图标菜单默认透明，悬停和按下背景分别使用主题的 colors.hover 和 colors.pressed。iOS 普通操作默认透明。3.1.0 起，macOS 内容区图文菜单、按钮、输入框和搜索框默认共用 <code>theme.size.action</code>（36 pt），菜单式选择器同步最小布局高度。工具栏、纯图标菜单和拆分菜单保留原生尺寸。下拉单选和多选均传 <code>EDropdownOption</code> 列表，触发器只展示当前选择。iOS 自定义复合标签自行布局指示器，纯图标菜单无需添加箭头。macOS 其余悬停、按下和焦点反馈由系统处理，iOS 触控区域至少 44 × 44 pt。持续选中使用 <code>.eActionSelected(_:)</code>，业务层无需指定位置、底色或按压样式。</p>
 <p>纯图标菜单与按钮共用主题边长和符号槽。标题栏整组继承同一尺寸，关闭用 <code>ESheetCloseButton</code>，帮助用 <code>EHelpButton</code>，无需逐个指定样式。</p>
 <h2 id="liquid-glass-的使用位置">Liquid Glass 的使用位置</h2>

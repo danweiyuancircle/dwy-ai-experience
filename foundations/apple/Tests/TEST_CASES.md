@@ -2,6 +2,8 @@
 
 ## 跨项目视觉一致性
 
+- 在 Mac Playground 的 ESheet 示例输入名称，对比复制和关闭的点击区域、悬停、键盘焦点与按下底色。清空名称后复制应禁用。用 `testSheetHeaderOwnsIconPlacementEvenWhenAnActionRequestsToolbar` 检查错误的工具栏覆盖不会缩小按钮，窗口工具栏保留原尺寸。
+
 - 在平台主题中调整字段圆角，确认状态标签随之变化，卡片和分组保持各自半径。两端 ekit 的 Design 目录内，直接写死的圆角由 `test_control_corners_follow_platform_theme` 检查。原生窗口外形、二维码边长和业务列数不在检查范围内。
 - Mac 改 `spacing.controlGroup`，确认二级标签上下留白跟随变化。iOS 改 `spacing.formRow`，确认权限说明中四项间的三段距离一起变化。相关测试在 `MacPageTests` 和 `IOSControlTests`。
 - 同一批数据分别用卡片和列表展示，检查标题、颜色、圆角、分隔、选中和禁用态一致。允许信息顺序、列数、主操作位置随任务调整。在独立工具窗口复核字号与主题偏好。

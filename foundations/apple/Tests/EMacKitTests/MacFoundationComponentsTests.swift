@@ -68,6 +68,20 @@ final class MacFoundationComponentsTests: XCTestCase {
         XCTAssertGreaterThan(size.height, 70)
     }
 
+    func testSheetHeaderOwnsIconPlacementEvenWhenAnActionRequestsToolbar() {
+        var theme = EControlTheme.standard
+        theme.actionHeight = 40
+        theme.chromeIconSide = 24
+        let copy = EButton("Copy", systemImage: "copy", iconOnly: true) {}
+            .eControlPlacement(.toolbar)
+        let header = EBusinessSheetHeader(onClose: nil) { copy }.eControlTheme(theme)
+        let close = EBusinessSheetHeader(onClose: {}) { EmptyView() }.eControlTheme(theme)
+        let size = NSHostingView(rootView: header).fittingSize
+        XCTAssertEqual(size, NSHostingView(rootView: close).fittingSize)
+        XCTAssertEqual(size.height, theme.compactActionHeight + 2 * theme.spacing.controlGroup, accuracy: 1)
+        XCTAssertEqual(NSHostingView(rootView: copy.eControlTheme(theme)).fittingSize.height, theme.chromeIconSide, accuracy: 1)
+    }
+
     func testIconActionsUseTheSameButtonAndGlyphSlots() {
         var theme = EControlTheme.standard
         theme.iconSide = 30
@@ -359,9 +373,11 @@ final class MacFoundationComponentsTests: XCTestCase {
         colors.hover = .mint
         colors.text = .purple
         XCTAssertEqual(colors.buttonFeedback(hovering: false, pressed: false), .clear)
+        XCTAssertEqual(colors.buttonFeedback(hovering: false, focused: true, pressed: false), .mint)
         XCTAssertEqual(colors.buttonFeedback(hovering: true, pressed: false), .mint)
         XCTAssertEqual(colors.buttonFeedback(hovering: true, pressed: true), Color.purple.opacity(0.12))
         colors.pressed = .indigo
+        XCTAssertEqual(colors.buttonFeedback(hovering: false, focused: true, pressed: true), .indigo)
         colors.text = .orange
         XCTAssertEqual(colors.buttonFeedback(hovering: false, pressed: true), .indigo)
         XCTAssertEqual(colors.buttonFeedback(hovering: true, pressed: true), .indigo)

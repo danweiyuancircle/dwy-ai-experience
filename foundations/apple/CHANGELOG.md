@@ -27,6 +27,25 @@ Apple App Kit（统一公开仓库中的 Apple 产品）版本记录。
 
 ---
 
+## 5.1.2 - 2026-12-29
+
+修复 macOS 弹窗标题栏中复制、分享等操作因误用窗口工具栏样式而失去悬停反馈、点击区域缩小的问题。Mac Playground 的 ESheet 示例可对照复制与关闭按钮的正常和禁用状态。
+
+### 兼容性
+
+- 向后兼容 5.1.1，公开接口和调用方式不变。
+- macOS 的 ESheet 和 EBusinessSheetHeader 标题栏统一控制图标按钮尺寸与反馈。此前在插槽内指定的 eControlPlacement 不再生效，可移除该覆盖。
+- 普通内容区图标按钮获得键盘焦点时使用主题悬停底色。系统窗口工具栏、独立弹层正文及 iOS 控件保持各自的样式。
+- 最低系统、工具链、依赖、权限和生命周期不变。未升级项目保留旧版图标反馈行为。
+
+Skill 同步检查：已更新 `tools/dwy-cli/templates/ai-tools/skills/Apple/dwy-apple-appkit/SKILL.md`。
+Skill 同步检查：已更新 `tools/dwy-cli/templates/ai-tools/skills/Apple/dwy-apple-appkit/references/ui.md`。
+Skill 同步检查：已更新 `tools/dwy-cli/templates/ai-tools/skills/Apple/dwy-macos/SKILL.md`。
+Skill 同步检查：已更新 `tools/dwy-cli/templates/ai-tools/skills/Apple/dwy-macos/references/design-system.md`。
+Skill 同步检查：已更新 `tools/dwy-cli/templates/ai-tools/skills/Apple/dwy-ios/SKILL.md`，仅同步版本索引。
+Skill 同步检查：已更新 `tools/dwy-cli/templates/ai-tools/skills/Apple/dwy-ios/references/design-system.md`，仅同步版本索引。
+Skill 同步检查：dwy-swift 无需更新，Swift 语言、并发及包接入规则无变化。
+
 ## 5.1.1 - 2026-12-29
 
 修复双端部分控件未跟随主题的问题。Playground 增加同一主题下卡片和列表的对照，开发指南明确页面组合与样式复用边界。

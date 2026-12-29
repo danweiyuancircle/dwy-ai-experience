@@ -9,6 +9,7 @@ description: 开发、排查、评审或适配 macOS 应用时使用，涵盖设
 
 **界面交付必检**
 
+- macOS 弹窗使用 `ESheet` 或 `EBusinessSheetHeader` 的 `toolbar` 插槽。复制、分享、帮助等操作直接放入插槽，继承与关闭按钮相同的点击区域和反馈。子组件禁止覆盖 `.eControlPlacement` 或自绘悬停底色。仅系统窗口工具栏使用 `.toolbar`，页内常驻操作组使用 `.contentToolbar`。验收时对照关闭按钮检查鼠标悬停、键盘聚焦及禁用状态。
 - 修改前找一个同平台同类页面或 Playground 示例，列出要复用的容器、行和操作控件。同层级的主次操作、危险态、禁用与加载反馈必须一致。
 - 自绘区域使用 `@Environment(\.eControlTheme)` 的语义值。禁止复制默认数值、重复叠加卡片背景和内边距、用局部颜色或固定高度重画已有控件。确需例外时说明平台或业务原因与适用范围。
 - 在 Mac Playground「主题与令牌」对照卡片和列表。检查最小窗口和宽窗口，网格按可用宽度排布，筛选项按内容收缩，额外操作使用插槽。悬停操作也须能通过键盘和辅助功能访问。系统工具栏保留原生尺寸。
@@ -16,7 +17,7 @@ description: 开发、排查、评审或适配 macOS 应用时使用，涵盖设
 
 先核对 AppleAppKit 锁定版本。采用 4.0.0 及以上统一接口的项目，下拉只用 `EDropdown`，设置页用 `ESettingsGroup` 与 `ESettingsRow` 的语义工厂。按 `dwy-apple-appkit` 选择参数，禁止自行拼装行、箭头和分隔线。3.x 项目沿用锁定版本的接口。
 
-5.1.1 使用 `ETabs` 管理标签，分段选择使用 `ESegmented`，默认高 36 pt。独立图标用 `EIcon("star")`，普通图片用 `EImage`。ESheet 提供标题栏操作尺寸，EItemGroup 和 EItemRow 提供分组选择列表，详见 `dwy-apple-appkit`。
+5.1.2 使用 `ETabs` 管理标签，分段选择使用 `ESegmented`，默认高 36 pt。独立图标用 `EIcon("star")`，普通图片用 `EImage`。ESheet 提供标题栏操作尺寸，EItemGroup 和 EItemRow 提供分组选择列表，详见 `dwy-apple-appkit`。
 
 涉及内购或订阅，先提醒用户在 App Store Connect 创建对应商品并核对 ID。所有环境只用后台商品，缺失时报告缺项并停用对应购买，禁止模拟商品、写死价格或调试解锁。
 
