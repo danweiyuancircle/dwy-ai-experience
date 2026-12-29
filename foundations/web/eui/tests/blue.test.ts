@@ -131,6 +131,16 @@ it('Blue 默认中文，切换英文及恢复中文不改业务提供的文案',
   } finally { app.unmount() }
 })
 
+it.each([['EDialog', EDialog], ['ESheet', ESheet]] as const)('%s 关闭按钮只在焦点可见时显示焦点环', async (_, component) => {
+  const dialog = mount(component, { props: { open: true, title: '日常交流', 'aria-describedby': undefined } })
+  try {
+    await nextTick()
+    const close = document.querySelector('[role=dialog] button')!
+    expect(close.classList).toContain('focus-visible:ring-2')
+    expect(close.className).not.toMatch(/\bfocus:ring/)
+  } finally { dialog.unmount() }
+})
+
 it('窄屏限制对话框宽度，底部抽屉长内容可滚动', async () => {
   const dialog = mount(EDialog, { props: { open: true, title: '编辑', maxWidth: '48rem' } })
   await nextTick()

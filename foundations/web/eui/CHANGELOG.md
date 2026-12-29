@@ -1,5 +1,10 @@
 # @dwydev/eui
 
+## 6.0.1 - 2026-12-29
+
+- 修复 EDialog 和 ESheet 自动聚焦关闭按钮时出现灰框的问题。鼠标或触屏打开时隐藏焦点环，键盘操作保留焦点提示。ERecordPreview 复用抽屉，自动生效。
+- Skill 同步检查：`tools/dwy-cli/templates/ai-tools/skills/Vue/dwy-vue-appkit/SKILL.md` 无需更新。仅变更关闭按钮的焦点样式及上游同步规则，6.x 的导入、属性、事件、主题接入和迁移步骤均未变化。
+
 ## 6.0.0 - 2026-12-29
 
 - Skill 同步检查：已更新 `tools/dwy-cli/templates/ai-tools/skills/Vue/dwy-vue-appkit/SKILL.md`、`tools/dwy-cli/templates/ai-tools/skills/Vue/dwy-vue-appkit/references/version-resolution.md`、`tools/dwy-cli/templates/ai-tools/skills/Vue/dwy-vue-appkit/references/eui/v6.md`。

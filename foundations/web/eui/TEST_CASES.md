@@ -1,5 +1,7 @@
 # @dwydev/eui 测试用例清单
 
+- `foundations/web/eui/tests/blue.test.ts` 检查 EDialog 和 ESheet 关闭按钮使用 focus-visible。纯展示弹窗与抽屉用鼠标或触屏打开时无焦点环，键盘操作保留焦点环。
+
 - 在 `foundations/web/eui` 运行 `node --test playground/*.test.mjs playground/*/*.test.mjs`。对照 package.json 检查入口、导出类型、同名组件关联和示例源码。分组测试核对工具、图表与动效、扩展组件清单。
 - 浏览器检查桌面亮色与手机暗色。搜索 maskPhone 后进入 API 索引并复制导入语句，查看工具与模板源码。独立预览后台模板，切换后台示例菜单并检查登录预览禁用输入和提交。
 - `foundations/web/eui/playground/catalog.test.mjs` 检查六类页面模板的名称、独立地址、搜索结果和按需加载入口。

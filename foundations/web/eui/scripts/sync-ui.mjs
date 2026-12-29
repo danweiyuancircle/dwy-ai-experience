@@ -92,6 +92,10 @@ async function collect(name) {
       .replaceAll('@/registry/new-york-v4/ui/', '../')
       .replaceAll('"cn"', '"../../utils/cn"')
       .replaceAll('"@lucide/vue"', '"lucide-vue-next"')
+    // 纯展示弹窗会自动聚焦关闭按钮，鼠标和触屏打开时不显示键盘焦点环。
+    if ((name === 'dialog' && path === 'DialogContent.vue') || (name === 'sheet' && path === 'SheetContent.vue')) {
+      source = source.replaceAll('focus:ring-', 'focus-visible:ring-').replaceAll('focus:outline-hidden', 'focus-visible:outline-hidden')
+    }
     // 当前 Vue 声明要求向默认插槽显式传入作用域。
     if (name === 'code-block') source = source.replaceAll('slots.default?.()', 'slots.default?.({})')
     if (name === 'code-block' && path === 'index.ts') {
