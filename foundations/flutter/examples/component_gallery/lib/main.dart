@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import 'catalog.dart';
+import 'tools.dart';
 import 'trips.dart';
 
 Future<void> main() async {
@@ -22,7 +23,7 @@ Future<void> main() async {
   runApp(const EPlayground());
 }
 
-/// Interactive examples keep their data in memory; relaunch to reset.
+/// Shared navigation and appearance for scenes, UI examples and tool demos.
 class EPlayground extends StatefulWidget {
   const EPlayground({super.key});
   @override
@@ -33,7 +34,7 @@ class _EPlaygroundState extends State<EPlayground> {
   Brightness? _brightness;
   @override
   Widget build(BuildContext context) => EApp(
-    title: 'Glass Playground',
+    title: 'Flutter Playground',
     brightness: _brightness,
     locale: const Locale('zh'),
     home: ETabScaffold(
@@ -47,6 +48,11 @@ class _EPlaygroundState extends State<EPlayground> {
           label: '组件',
           icon: CupertinoIcons.square_grid_2x2,
           builder: (_) => const ECatalog(),
+        ),
+        ETab(
+          label: '工具',
+          icon: CupertinoIcons.wrench,
+          builder: (_) => const ETools(),
         ),
         ETab(
           label: '外观',

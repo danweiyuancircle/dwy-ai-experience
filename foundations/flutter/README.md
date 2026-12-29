@@ -2,7 +2,7 @@
 
 iOS 和 Android 使用同一套 Glass 组件。设计、图片与 9 个非 UI 包共用一个 Dart workspace。见 [接入与迁移](docs/design-system.md)。
 
-Playground 统一入口见 [foundations/flutter/playground/README.md](playground/README.md)。当前可运行组件演示为 `examples/component_gallery`。
+通过 [Flutter Playground](playground/README.md) 在同一个应用查看场景、组件、工具和外观。运行工程为 `foundations/flutter/examples/component_gallery`。
 
 ## 当前内容
 

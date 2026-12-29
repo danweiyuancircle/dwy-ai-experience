@@ -1,5 +1,5 @@
 name: glass_playground
-description: DWY mobile glass component playground
+description: DWY Flutter component and tool playground
 version: 0.3.0+1
 publish_to: none
 resolution: workspace
@@ -9,11 +9,24 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  drift: 2.35.3
+  dwy_database: ^0.2.0
   dwy_design: ^0.3.0
   dwy_image: ^0.3.0
+  dwy_log: ^0.2.0
+  dwy_media: ^0.2.0
+  dwy_network: ^0.2.0
+  dwy_permission: ^0.2.0
+  dwy_preferences: ^0.2.0
+  dwy_secure_storage: ^0.2.0
+  dwy_sign_in: ^0.2.0
 dev_dependencies:
+  flutter_secure_storage: 11.2.0
+  flutter_secure_storage_platform_interface: 2.1.1
   flutter_test:
     sdk: flutter
+  image_picker_platform_interface: 2.11.2
+  permission_handler_platform_interface: 4.4.1
 flutter:
   assets:
     - assets/sample.png

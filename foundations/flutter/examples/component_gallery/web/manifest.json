@@ -1,11 +1,11 @@
 {
-    "name": "Glass Playground",
-    "short_name": "Glass Playground",
+    "name": "Flutter Playground",
+    "short_name": "Flutter Playground",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "DWY 移动端玻璃组件预览",
+    "description": "DWY Flutter 组件与基础工具示例",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

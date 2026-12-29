@@ -1,5 +1,13 @@
 # Flutter Playground
 
-Flutter 的 Playground 统一入口。当前组件目录和交互示例位于 [examples/component_gallery](../examples/component_gallery/README.md)，公共演示能力由 `foundations/flutter/packages/edesign` 的 `playground.dart` 提供。
+使用同一个 [Flutter Playground](../examples/component_gallery/README.md) 查看场景、组件、工具和外观。应用入口为 [foundations/flutter/examples/component_gallery/lib/main.dart](../examples/component_gallery/lib/main.dart)。
 
-生产包不依赖 Playground。新增 Flutter 组件示例时，优先扩展 `examples/component_gallery`，并同步对应 package 的测试和文档。
+在仓库根目录运行以下命令。选择 iOS 或 Android 可体验全部工具，选择 Chrome 可查看 Web 支持的示例。
+
+```sh
+cd foundations/flutter/examples/component_gallery
+flutter pub get --enforce-lockfile
+flutter run
+```
+
+生产包不依赖 Playground。组件演示使用 `package:dwy_design/playground.dart`，工具示例在应用内直接调用相应的基础包。

@@ -6,7 +6,7 @@ plugins {
 
 android {
     namespace = "dev.dwy.glass_playground"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
