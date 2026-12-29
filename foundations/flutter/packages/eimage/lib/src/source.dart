@@ -3,9 +3,9 @@ import 'dart:typed_data';
 
 import 'dart:ui' as ui;
 
-import 'package:foundations/flutter/foundation.dart' show SynchronousFuture;
+import 'package:flutter/foundation.dart' show SynchronousFuture;
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
-import 'package:foundations/flutter/widgets.dart';
+import 'package:flutter/widgets.dart';
 
 import 'cache.dart';
 import 'local_file_stub.dart'
@@ -15,9 +15,7 @@ import 'local_file_stub.dart'
 /// Immutable image location. Keep memory buffers unchanged while in use.
 /// Network URLs must not contain credentials; private images need an account cache.
 final class EImageSource {
-  EImageSource._(this._original, {EImageCache? cache, Uri? uri})
-    : _cache = cache,
-      _uri = uri;
+  EImageSource._(this._original);
 
   factory EImageSource.asset(
     String name, {
@@ -62,14 +60,10 @@ final class EImageSource {
     final key = cache.keyFor(uri);
     return EImageSource._(
       _ScopedImage(uri, cache, key, Map.unmodifiable(headers)),
-      cache: cache,
-      uri: uri,
     );
   }
 
   final ImageProvider<Object> _original;
-  final EImageCache? _cache;
-  final Uri? _uri;
   final Set<ImageProvider<Object>> _localVariants = {};
 
   /// Physical-pixel decode bounds for avatars, backgrounds or image widgets.
@@ -82,22 +76,20 @@ final class EImageSource {
         'Decode dimensions must be positive physical pixels.',
       );
     }
-    final ImageProvider<Object> image =
-        cacheWidth == null && cacheHeight == null
-        ? _original
-        : ResizeImage(
-            _original,
-            width: cacheWidth,
-            height: cacheHeight,
-            policy: ResizeImagePolicy.fit,
-          );
-    if (_cache case final cache?) {
-      final key = cache.keyFor(_uri!);
-      cache.track(key, _original);
-      cache.track(key, image);
-    } else {
-      _localVariants.add(image);
+    if (_original case final _ScopedImage network) {
+      network.cache.ensureOpen();
+      if (cacheWidth == null && cacheHeight == null) return network;
+      return _ScopedImage(
+        network.uri,
+        network.cache,
+        network.key,
+        network.headers,
+        width: cacheWidth,
+        height: cacheHeight,
+      ).variant;
     }
+    final image = _resize(_original, cacheWidth, cacheHeight);
+    _localVariants.add(image);
     return image;
   }
 
@@ -133,8 +125,8 @@ final class EImageSource {
   /// Invalidates this source; network variants are evicted within its scope.
   /// Local invalidation covers decode sizes registered through this source.
   Future<void> invalidate() async {
-    if (_cache case final cache?) {
-      await cache.invalidate(_uri!);
+    if (_original case final _ScopedImage network) {
+      await network.cache.invalidate(network.uri);
       return;
     }
     final providers = {..._localVariants, _original};
@@ -152,13 +144,37 @@ final class EImageSource {
   int get hashCode => _original.hashCode;
 
   @override
-  String toString() => 'EImageSource(${_uri == null ? 'local' : 'network'})';
+  String toString() =>
+      'EImageSource(${_original is _ScopedImage ? 'network' : 'local'})';
 }
+
+ImageProvider<Object> _resize(
+  ImageProvider<Object> image,
+  int? width,
+  int? height,
+) => width == null && height == null
+    ? image
+    : ResizeImage(
+        image,
+        width: width,
+        height: height,
+        policy: ResizeImagePolicy.fit,
+      );
 
 // The cache namespace, not the request headers, identifies the account.
 final class _ScopedImage extends ImageProvider<_ScopedImage> {
-  const _ScopedImage(this.uri, this.cache, this.key, this.headers);
+  _ScopedImage(
+    this.uri,
+    this.cache,
+    this.key,
+    this.headers, {
+    int? width,
+    int? height,
+  }) {
+    variant = _resize(this, width, height);
+  }
 
+  late final ImageProvider<Object> variant;
   final Uri uri;
   final EImageCache cache;
   final String key;
@@ -172,7 +188,14 @@ final class _ScopedImage extends ImageProvider<_ScopedImage> {
   ImageStreamCompleter loadImage(
     _ScopedImage key,
     ImageDecoderCallback decode,
-  ) => MultiFrameImageStreamCompleter(codec: _load(decode), scale: 1);
+  ) {
+    final stream = _ScopedStream(cache.track(this.key, variant), _load(decode));
+    // ResizeImage evicts its own failed key. The original must also leave pending.
+    if (identical(variant, this)) {
+      stream.addEphemeralErrorListener((_, _) => imageCache.evict(key));
+    }
+    return stream;
+  }
 
   Future<ui.Codec> _load(ImageDecoderCallback decode) async {
     // Drain the stream so stale entries finish refreshing before cache teardown.
@@ -189,4 +212,17 @@ final class _ScopedImage extends ImageProvider<_ScopedImage> {
 
   @override
   int get hashCode => key.hashCode;
+}
+
+final class _ScopedStream extends MultiFrameImageStreamCompleter {
+  _ScopedStream(this._release, Future<ui.Codec> codec)
+    : super(codec: codec, scale: 1);
+
+  final VoidCallback _release;
+
+  @override
+  void onDisposed() {
+    _release();
+    super.onDisposed();
+  }
 }

@@ -1,7 +1,7 @@
 import 'package:dwy_design/dwy_design.dart';
-import 'package:foundations/flutter/foundation.dart';
-import 'package:foundations/flutter/services.dart';
-import 'package:foundations/flutter/widgets.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 
 import 'catalog.dart';
 import 'trips.dart';

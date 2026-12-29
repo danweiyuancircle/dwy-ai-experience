@@ -12,7 +12,7 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   cupertino_icons: 2.0.0
-  liquid_glass_widgets: 1.31.0
+  liquid_glass_widgets: 1.35.0
 dev_dependencies:
   flutter_test:
     sdk: flutter

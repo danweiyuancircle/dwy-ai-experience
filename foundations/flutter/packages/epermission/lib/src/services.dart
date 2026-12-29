@@ -1,4 +1,4 @@
-import 'package:foundations/flutter/services.dart';
+import 'package:flutter/services.dart';
 
 import 'adapters.dart';
 import 'models.dart';

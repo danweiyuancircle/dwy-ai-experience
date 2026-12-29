@@ -1,5 +1,5 @@
 import 'package:dwy_permission/dwy_permission.dart';
-import 'package:foundations/flutter/services.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// 记录调用并回放预设结果；验证门面契约，不弹系统权限框。

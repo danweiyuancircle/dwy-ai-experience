@@ -29,8 +29,26 @@ try {
 await apple.signOut(); // 客户端侧登出；后端会话注销由业务调用自家接口
 ```
 
-Google 需要业务 App 先完成平台配置（iOS URL Scheme、Android
-`serverClientId`），`EGoogleSignInProvider.initialize` 由库内首次登录时调用。
+### Apple 登录
+
+iOS 使用 `const EAppleSignIn()`。Android 需将示例替换为在 Apple 注册的 Services ID 和 HTTPS 返回地址。
+
+```dart
+final apple = EAppleSignIn(
+  clientId: 'com.example.app.service',
+  redirectUri: Uri.parse('https://example.com/callbacks/sign_in_with_apple'),
+);
+```
+
+Android 宿主还需按 [插件接入说明](https://pub.dev/packages/sign_in_with_apple/versions/8.2.0#android)
+配置回调 Activity 和服务端跳转。缺少配置或返回地址未通过本地检查时，调用 `signIn()` 会收到
+`DwySignInException`，错误码为 `unavailable`，不会拉起授权页。
+
+### Google 登录
+
+宿主先完成平台配置（iOS URL Scheme、Android 通过 Google 服务配置文件提供
+`serverClientId`）。首次调用 `signIn()` 或 `signOut()` 时，适配器会初始化 SDK。
+同一 SDK 实例的所有调用共享初始化，失败后下次操作可重试。宿主不要再自行初始化。
 
 ## 测试
 

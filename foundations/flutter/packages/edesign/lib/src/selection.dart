@@ -1,4 +1,4 @@
-import 'package:foundations/flutter/widgets.dart';
+import 'package:flutter/widgets.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 /// Controlled slider. Keep [value] in range and pass null to disable changes.

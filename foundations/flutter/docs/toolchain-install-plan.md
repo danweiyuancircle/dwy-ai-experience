@@ -8,7 +8,7 @@
 
 - 工具：Flutter 官方 SDK 3.47.9 stable，包含 Dart SDK；发布方 Flutter team，BSD-3-Clause。
 - 官方源仓库：https://github.com/flutter/flutter
-- 版本来源：https://github.com/flutter/foundations/flutter/releases/tag/3.47.9 ，官方页面显示 2026-10-29 标记，已超过 7 天。
+- 版本来源：https://github.com/flutter/flutter/releases/tag/3.47.9 ，官方页面显示 2026-10-29 标记，已超过 7 天。
 - `git ls-remote --tags https://github.com/flutter/flutter.git 3.47.9` 回读提交为 `c197ca5199e9ee5661e865596c9c07294dfab51c`；下载后再核对相同提交。
 - 新发布的 3.50 不作为这次未经验证的自动升级目标。当前包最高最低要求为 Dart 3.12 / Flutter 3.44；3.47.9 仍需通过真实解析确认所有插件和生成器兼容。
 

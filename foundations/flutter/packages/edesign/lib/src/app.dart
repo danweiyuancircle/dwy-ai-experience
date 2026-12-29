@@ -1,6 +1,6 @@
 // The upstream renderer reads the SDK Cupertino theme and localization delegates.
 // ignore: deprecated_member_use
-import 'package:foundations/flutter/cupertino.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 

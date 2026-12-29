@@ -1,7 +1,7 @@
 /// Standalone demonstration entry point. Never exported by dwy_design.dart.
 library;
 
-import 'package:foundations/flutter/widgets.dart';
+import 'package:flutter/widgets.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 import 'dwy_design.dart';
@@ -23,7 +23,7 @@ class EGlassExample {
   final WidgetBuilder builder;
   final bool fullPage;
 
-  /// Same primary entries and order as the 1.31.0 widget catalog, excluding variants.
+  /// Same primary entries and order as the 1.35.0 widget catalog, excluding variants.
   static final groups = <String, List<EGlassExample>>{
     '容器与列表': _controlExamples.take(11).toList(),
     '交互控件': _controlExamples.skip(11).take(12).toList(),

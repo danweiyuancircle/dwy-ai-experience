@@ -9,7 +9,7 @@ resolution: workspace
 dependencies:
   flutter:
     sdk: flutter
-  liquid_glass_widgets: 1.31.0
+  liquid_glass_widgets: 1.35.0
   flutter_cache_manager: 3.6.0
 dev_dependencies:
   flutter_test:

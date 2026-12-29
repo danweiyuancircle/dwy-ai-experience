@@ -3,7 +3,7 @@ import 'dart:io';
 
 import 'package:dwy_design/dwy_design.dart';
 import 'package:dwy_design/playground.dart';
-import 'package:foundations/flutter/widgets.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

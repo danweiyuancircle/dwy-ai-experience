@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:foundations/flutter/foundation.dart' show kIsWeb;
-import 'package:foundations/flutter/services.dart' show TextInputAction;
-import 'package:foundations/flutter/widgets.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/services.dart' show TextInputAction;
+import 'package:flutter/widgets.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 // Glass list rows replace DefaultTextStyle. Keep the host's offline CJK family on Web.
@@ -127,34 +127,54 @@ class ETextField extends StatefulWidget {
 }
 
 class _ETextFieldState extends State<ETextField> {
-  TextEditingController? _owned;
-  TextEditingController get _controller =>
-      widget.controller ?? (_owned ??= TextEditingController());
-  late String _initial = _controller.text;
+  late TextEditingController _controller;
+  late String _initial;
+  late GlobalKey<FormFieldState<String>> _field;
+
+  @override
+  void initState() {
+    super.initState();
+    _bindController();
+  }
+
+  void _bindController() {
+    _field = GlobalKey<FormFieldState<String>>();
+    _controller = widget.controller ?? TextEditingController();
+    _initial = _controller.text;
+    _controller.addListener(_syncText);
+  }
+
+  void _syncText() {
+    final field = _field.currentState;
+    if (field != null && field.value != _controller.text) {
+      field.didChange(_controller.text);
+    }
+  }
 
   @override
   void didUpdateWidget(ETextField oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.controller != oldWidget.controller) {
-      _owned?.dispose();
-      _owned = null;
-      _initial = _controller.text;
+      _controller.removeListener(_syncText);
+      if (oldWidget.controller == null) _controller.dispose();
+      _bindController();
     }
   }
 
   @override
   void dispose() {
-    _owned?.dispose();
+    _controller.removeListener(_syncText);
+    if (widget.controller == null) _controller.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) => FormField<String>(
-    key: ObjectKey(_controller),
+    key: _field,
     enabled: widget.enabled,
     initialValue: _initial,
     autovalidateMode: widget.autovalidateMode,
-    validator: (_) => widget.validator?.call(_controller.text),
+    validator: widget.validator,
     onReset: () {
       _controller.text = _initial;
       widget.onChanged?.call(_initial);
@@ -176,10 +196,7 @@ class _ETextFieldState extends State<ETextField> {
         autocorrect: !widget.obscureText,
         enableSuggestions: !widget.obscureText,
         autofillHints: widget.autofillHints,
-        onChanged: (text) {
-          field.didChange(text);
-          widget.onChanged?.call(text);
-        },
+        onChanged: widget.onChanged,
         onSubmitted: widget.onSubmitted,
       ),
     ),

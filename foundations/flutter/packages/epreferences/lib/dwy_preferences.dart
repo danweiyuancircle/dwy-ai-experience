@@ -92,9 +92,13 @@ String _segment(String value) {
 }
 
 void _validate(String value, String parameter) {
-  if (value.trim().isEmpty || value.runes.any((r) => r < 32 || r == 127)) {
+  // UTF-8 replaces unpaired surrogates with U+FFFD, merging distinct names.
+  if (value.trim().isEmpty ||
+      value.runes.any(
+        (r) => r < 32 || r == 127 || (r >= 0xD800 && r <= 0xDFFF),
+      )) {
     throw ArgumentError(
-      'A nonempty $parameter without control characters is required',
+      'A nonempty Unicode $parameter without control characters is required',
     );
   }
 }

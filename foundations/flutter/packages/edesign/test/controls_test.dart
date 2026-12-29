@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:dwy_design/dwy_design.dart';
-import 'package:foundations/flutter/widgets.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -65,6 +65,59 @@ void main() {
     await tester.pump();
     expect(controller.text, '初始');
     expect(find.text('必填'), findsNothing);
+  });
+
+  testWidgets('controller changes sync validation without echoing edits', (
+    tester,
+  ) async {
+    final form = GlobalKey<FormState>();
+    final first = TextEditingController();
+    final second = TextEditingController(text: '初始');
+    addTearDown(first.dispose);
+    addTearDown(second.dispose);
+    final edits = <String>[];
+    Future<void> host(TextEditingController controller) => tester.pumpWidget(
+      EApp(
+        home: Form(
+          key: form,
+          child: ETextField(
+            controller: controller,
+            autovalidateMode: AutovalidateMode.onUserInteraction,
+            validator: (text) => text!.isEmpty ? '必填' : null,
+            onChanged: edits.add,
+          ),
+        ),
+      ),
+    );
+    await host(first);
+    await tester.enterText(find.byType(EditableText), '输入');
+    await tester.enterText(find.byType(EditableText), '');
+    await tester.pumpAndSettle();
+    expect(find.text('必填'), findsOneWidget);
+    first.text = '更新';
+    await tester.pumpAndSettle();
+    expect(find.text('必填'), findsNothing);
+    expect(edits, ['输入', '']);
+    form.currentState!.reset();
+    await tester.pumpAndSettle();
+    expect(first.text, isEmpty);
+    expect(find.text('必填'), findsNothing);
+    await host(second);
+    first.text = '旧值';
+    await tester.pumpAndSettle();
+    final field = tester.state<FormFieldState<String>>(
+      find.byType(FormField<String>),
+    );
+    expect(field.value, '初始');
+    expect(field.hasInteractedByUser, isFalse);
+    second.clear();
+    await tester.pumpAndSettle();
+    expect(field.value, isEmpty);
+    expect(find.text('必填'), findsOneWidget);
+    form.currentState!.reset();
+    await tester.pumpAndSettle();
+    expect(second.text, '初始');
+    expect(edits, ['输入', '', '', '初始']);
   });
 
   testWidgets('disabled settings tile blocks trailing switch', (tester) async {

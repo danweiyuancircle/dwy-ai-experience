@@ -66,6 +66,16 @@ void main() {
     },
   );
 
+  test('filtered debug skips fields but respects close', () async {
+    log = await ELogger.open(DwyLogConfig(directory: directory));
+    final fields = {
+      'values': ['bad'].map(int.parse),
+    };
+    await log!.debug('hidden', fields: fields);
+    await log!.close();
+    await expectLater(log!.debug('closed', fields: fields), throwsStateError);
+  });
+
   test(
     'recognizes common JSON credential messages and finite number fields',
     () async {

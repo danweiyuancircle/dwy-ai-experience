@@ -47,10 +47,7 @@ final class ELogger {
     DwyLogConfig config, {
     ELogFileOperations? fileOperations,
   }) async {
-    final session = _LogSession(
-      config,
-      fileOperations ?? ELogFileOperations(),
-    );
+    final session = _LogSession(config, fileOperations ?? ELogFileOperations());
     await session.open();
     return ELogger._(session, 'app');
   }
@@ -257,6 +254,8 @@ final class _LogSession {
     Object? error,
     StackTrace? stackTrace,
   ) {
+    // Preserve close and queued failure checks without touching lazy fields.
+    if (level.index < config.minimumLevel.index) return _enqueue(() {});
     final record = <String, Object?>{
       'time': DateTime.now().toUtc().toIso8601String(),
       'level': level.name,
@@ -267,7 +266,6 @@ final class _LogSession {
       if (stackTrace != null) 'stack': _redactText(stackTrace.toString()),
     };
     return _enqueue(() async {
-      if (level.index < config.minimumLevel.index) return;
       _logger.log(switch (level) {
         DwyLogLevel.debug => backend.Level.debug,
         DwyLogLevel.info => backend.Level.info,

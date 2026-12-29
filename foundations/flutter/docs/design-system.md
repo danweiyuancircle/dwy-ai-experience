@@ -10,7 +10,7 @@ flowchart TD
   F --> D[dwy_design · E 组件]
   F --> I[dwy_image · 图片]
   B --> S[SharedKit · 按需选择网络与存储]
-  D --> G[liquid_glass_widgets 1.31.0]
+  D --> G[liquid_glass_widgets 1.35.0]
   I --> G
   I --> C[flutter_cache_manager]
   G --> SDK[Flutter SDK]
@@ -57,4 +57,4 @@ flutter run -d "$DEVICE_ID" -t lib/main.dart
 | 直接使用 Cupertino 控件 | 使用对应 E 入口，先核对参数和回调 |
 | CachedNetworkImageProvider | EImageSource.network，继续由 EImageCache 管理隔离 |
 
-[上游版本与使用要求](https://pub.dev/packages/liquid_glass_widgets/versions/1.31.0) · [Flutter 渲染后端](https://docs.flutter.dev/perf/impeller)。渲染能力由平台和 GPU 决定。Web 用轻量玻璃，模拟器与 Web 都无法证明真机帧率。
+[上游版本与使用要求](https://pub.dev/packages/liquid_glass_widgets/versions/1.35.0) · [Flutter 渲染后端](https://docs.flutter.dev/perf/impeller)。渲染能力由平台和 GPU 决定。Web 用轻量玻璃，模拟器与 Web 都无法证明真机帧率。

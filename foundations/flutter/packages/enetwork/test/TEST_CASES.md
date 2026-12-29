@@ -1,6 +1,6 @@
 # dwy_network 测试范围
 
-2026-11-16：Flutter3.50.0 内置 Dart3.14.0，14项 Dart 测试通过；不代表移动端原生验收完成。
+2026-12-29 使用 Flutter 3.50.3 内置 Dart 3.14.3，覆盖 17 项 Dart 测试。未进行移动端原生验收。
 
 | 用例 | 验证目标 |
 | --- | --- |
@@ -10,7 +10,8 @@
 | does not replay failed writes and reports receive timeout | POST 不自动重放，真实接收超时 |
 | download reports real bytes into its own directory | 下载完整内容、真实字节进度及返回目录所有权 |
 | concurrent downloads never overwrite files in their shared parent | 并发下载目录独立，不覆盖中途创建的父目录用户文件 |
-| failed and cancelled downloads do not leave a final file | HTTP失败及取消不提交最终文件 |
+| failed and cancelled downloads do not leave a final file | HTTP 失败保留合法错误正文，失败及取消不提交最终文件 |
+| request / upload / download preserves HTTP status on malformed error JSON | 503 非法 JSON 保留 HTTP 失败分类与状态码，正文为空，错误摘要不包含原文，不残留临时文件 |
 | preserves product failure payload and cause without unsafe error text | 显式读取业务错误数据，保留cause/stack且默认文本脱敏 |
 | upload sends multipart file and real progress | multipart 文件内容及实际发送进度 |
 | network diagnostics omit request credentials, queries and bodies | 网络诊断不记录凭据和正文 |

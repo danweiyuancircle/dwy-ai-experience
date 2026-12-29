@@ -1,6 +1,6 @@
 // SDK route and tab primitives match the renderer's navigation context.
 // ignore: deprecated_member_use
-import 'package:foundations/flutter/cupertino.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 /// A labeled icon action with the upstream glass hit target and semantics.

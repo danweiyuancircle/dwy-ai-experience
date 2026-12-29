@@ -1,5 +1,5 @@
 import 'package:dwy_design/dwy_design.dart';
-import 'package:foundations/flutter/widgets.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -79,6 +79,45 @@ void main() {
       await tester.pumpAndSettle();
       expect(await result, label == '删除');
     }
+  });
+
+  testWidgets('a picker blocks tab switching until dismissed', (tester) async {
+    await tester.pumpWidget(
+      EApp(
+        home: ETabScaffold(
+          tabs: [
+            ETab(
+              label: '场景',
+              icon: CupertinoIcons.house,
+              builder: (_) => const Text('首页'),
+            ),
+            ETab(
+              label: '设置',
+              icon: CupertinoIcons.gear,
+              builder: (_) => const Text('设置页'),
+            ),
+          ],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final target = tester.getCenter(find.text('设置').first);
+    final result = EPicker.show(
+      tester.element(find.text('首页')),
+      title: '间隔',
+      items: {1: '一天', 7: '一周'},
+      initialValue: 1,
+    );
+    await tester.pumpAndSettle();
+    await tester.tapAt(target);
+    await tester.pumpAndSettle();
+    expect(find.text('首页'), findsOneWidget);
+    await tester.tap(find.text('取消'));
+    await tester.pumpAndSettle();
+    expect(await result, isNull);
+    await tester.tapAt(target);
+    await tester.pumpAndSettle();
+    expect(find.text('设置页'), findsOneWidget);
   });
 
   testWidgets('picker applies selection only on confirmation', (tester) async {

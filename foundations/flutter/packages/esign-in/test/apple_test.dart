@@ -1,16 +1,18 @@
 import 'package:dwy_sign_in/dwy_sign_in.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sign_in_with_apple_platform_interface/sign_in_with_apple_platform_interface.dart';
 
 /// 记录请求并回放预设授权结果的 Fake 平台。
 class FakeApplePlatform extends SignInWithApplePlatform {
   AuthorizationCredentialAppleID? credential;
-  SignInWithAppleAuthorizationException? failure;
+  Exception? failure;
+  WebAuthenticationOptions? options;
+  int calls = 0;
 
   @override
   Future<bool> isAvailable() async => true;
 
-  @override
   @override
   Future<AuthorizationCredentialAppleID> getAppleIDCredential({
     required List<AppleIDAuthorizationScopes> scopes,
@@ -18,6 +20,8 @@ class FakeApplePlatform extends SignInWithApplePlatform {
     String? nonce,
     String? state,
   }) async {
+    calls++;
+    options = webAuthenticationOptions;
     final failure = this.failure;
     if (failure != null) throw failure;
     return credential!;
@@ -42,12 +46,75 @@ void main() {
   late FakeApplePlatform platform;
 
   setUp(() {
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
     platform = FakeApplePlatform();
     SignInWithApplePlatform.instance = platform;
   });
 
   tearDown(() {
+    debugDefaultTargetPlatformOverride = null;
     SignInWithApplePlatform.instance = FakeApplePlatform();
+  });
+
+  test('Android requires a Services ID and HTTPS return URL', () async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    platform.credential = credential();
+    final valid = Uri.parse('https://example.com/login/apple');
+    for (final provider in [
+      const EAppleSignIn(),
+      const EAppleSignIn(clientId: 'com.example.service'),
+      EAppleSignIn(clientId: ' ', redirectUri: valid),
+      for (final url in [
+        'http://example.com/login',
+        'https://localhost/login',
+        'https://127.0.0.1/login',
+        'https://[::1]/login',
+        'https://example.com/login#result',
+        'https://name@example.com/login',
+      ])
+        EAppleSignIn(
+          clientId: 'com.example.service',
+          redirectUri: Uri.parse(url),
+        ),
+    ]) {
+      await expectLater(
+        provider.signIn(),
+        throwsA(
+          isA<DwySignInException>().having(
+            (e) => e.code,
+            'code',
+            'unavailable',
+          ),
+        ),
+      );
+    }
+    expect(platform.calls, 0);
+  });
+
+  test('Android passes web options to the Apple plugin', () async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    platform.credential = credential();
+    final callback = Uri.parse('https://example.com/login/apple');
+    await EAppleSignIn(
+      clientId: 'com.example.service',
+      redirectUri: callback,
+    ).signIn();
+    expect(platform.options?.clientId, 'com.example.service');
+    expect(platform.options?.redirectUri, callback);
+  });
+
+  test('unexpected Apple plugin exceptions use provider_error', () async {
+    platform.failure = Exception('unsupported credential');
+    await expectLater(
+      const EAppleSignIn().signIn(),
+      throwsA(
+        isA<DwySignInException>().having(
+          (e) => e.code,
+          'code',
+          'provider_error',
+        ),
+      ),
+    );
   });
 
   test('maps Apple credentials with joined display name', () async {
@@ -59,6 +126,7 @@ void main() {
     expect(identity.userHint, 'apple-user-1');
     expect(identity.displayName, 'San Zhang');
     expect(identity.email, 'hide@privaterelay.appleid.com');
+    expect(platform.options, isNull);
   });
 
   test('keeps Apple name parts independent when only one is granted', () async {

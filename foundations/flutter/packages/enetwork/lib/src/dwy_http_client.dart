@@ -143,7 +143,9 @@ final class EHttpClient {
           receiveTimeout: config.receiveTimeout,
           followRedirects: false,
         ),
-      );
+      ) {
+    _transport.transformer = _HttpTransformer(_transport.transformer);
+  }
 
   final DwyHttpConfig config;
   final ELogger? _logger;
@@ -436,5 +438,30 @@ final class EHttpClient {
       await Future.wait(_active.map((completion) => completion.future));
       await _diagnosticFailures.close();
     }();
+  }
+}
+
+// Dio decodes error bodies before rejecting requests and again after rejecting downloads.
+final class _HttpTransformer extends dio.Transformer {
+  _HttpTransformer(this._delegate);
+
+  final dio.Transformer _delegate;
+
+  @override
+  Future<String> transformRequest(dio.RequestOptions options) =>
+      _delegate.transformRequest(options);
+
+  @override
+  Future<Object?> transformResponse(
+    dio.RequestOptions options,
+    dio.ResponseBody body,
+  ) async {
+    try {
+      return await _delegate.transformResponse(options, body);
+    } on FormatException {
+      if (options.validateStatus(body.statusCode)) rethrow;
+      // Keep Dio's HTTP failure and status when there is no usable error payload.
+      return null;
+    }
   }
 }

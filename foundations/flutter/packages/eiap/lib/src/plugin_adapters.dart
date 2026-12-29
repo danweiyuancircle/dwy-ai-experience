@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:foundations/flutter/services.dart' show PlatformException;
+import 'package:flutter/services.dart' show PlatformException;
 import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:in_app_purchase_platform_interface/in_app_purchase_platform_interface.dart';
 

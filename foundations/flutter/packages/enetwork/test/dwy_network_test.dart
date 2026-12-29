@@ -26,6 +26,10 @@ void main() {
         case '/invalid':
           request.response.headers.contentType = ContentType.json;
           request.response.write('{broken');
+        case '/invalid-failure':
+          request.response.statusCode = 503;
+          request.response.headers.contentType = ContentType.json;
+          request.response.write('{bad_marker');
         case '/fail':
           request.response.statusCode = 503;
           request.response.headers.contentType = ContentType.json;
@@ -212,7 +216,11 @@ void main() {
   test('failed and cancelled downloads do not leave a final file', () async {
     await expectLater(
       client.download('fail', parent: directory),
-      throwsA(isA<DwyNetworkException>()),
+      throwsA(
+        isA<DwyNetworkException>().having((e) => e.responseData, 'data', {
+          'code': 'unavailable',
+        }),
+      ),
     );
     final cancellation = ERequestCancellation()..cancel();
     await expectLater(
@@ -236,6 +244,36 @@ void main() {
       }
     },
   );
+
+  for (final method in ['request', 'upload', 'download']) {
+    test('$method preserves HTTP status on malformed error JSON', () async {
+      const path = 'invalid-failure';
+      final operation = switch (method) {
+        'request' => client.request<Object?>(path, decode: (value) => value),
+        'upload' => client.upload<Object?>(
+          path,
+          files: const [],
+          decode: (value) => value,
+        ),
+        _ => client.download(path, parent: directory),
+      };
+      await expectLater(
+        operation,
+        throwsA(
+          isA<DwyNetworkException>()
+              .having((e) => e.kind, 'kind', DwyNetworkErrorKind.response)
+              .having((e) => e.statusCode, 'status', 503)
+              .having((e) => e.responseData, 'data', isNull)
+              .having(
+                (e) => e.toString(),
+                'text',
+                isNot(contains('bad_marker')),
+              ),
+        ),
+      );
+      expect(await directory.list().toList(), isEmpty);
+    });
+  }
 
   test('upload sends multipart file and real progress', () async {
     final source = File('${directory.path}/source.txt');

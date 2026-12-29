@@ -11,6 +11,20 @@ void main() {
     preferences = EPreferences(product: 'example', preferences: backend);
   });
 
+  test('rejects unpaired surrogates without aliasing valid scopes', () async {
+    EPreferences scoped(String scope) =>
+        EPreferences(product: 'example', scope: scope, preferences: backend);
+    final key = DwyPreferenceKey.string('key');
+    await scoped('\uFFFD').write(key, 'original');
+    for (final invalid in ['\uD800', '\uDC00']) {
+      expect(() => scoped(invalid), throwsArgumentError);
+      expect(() => DwyPreferenceKey.string(invalid), throwsArgumentError);
+    }
+    await scoped('\u{1F30D}').write(key, 'other');
+    expect(await scoped('\uFFFD').read(key), 'original');
+    expect(await scoped('\u{1F30D}').read(key), 'other');
+  });
+
   test('typed keys round trip and missing values stay absent', () async {
     final enabled = DwyPreferenceKey.boolean('enabled');
     final count = DwyPreferenceKey.integer('count');

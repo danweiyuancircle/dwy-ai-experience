@@ -42,9 +42,13 @@ final class ESecureStorage {
 }
 
 String _segment(String value) {
-  if (value.trim().isEmpty || value.runes.any((r) => r < 32 || r == 127)) {
+  // UTF-8 replaces unpaired surrogates with U+FFFD, merging distinct names.
+  if (value.trim().isEmpty ||
+      value.runes.any(
+        (r) => r < 32 || r == 127 || (r >= 0xD800 && r <= 0xDFFF),
+      )) {
     throw ArgumentError(
-      'A nonempty scope/key without control characters is required',
+      'A nonempty Unicode scope/key without control characters is required',
     );
   }
   return base64Url.encode(utf8.encode(value)).replaceAll('=', '');

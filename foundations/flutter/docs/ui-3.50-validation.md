@@ -6,7 +6,7 @@
 
 已读取团队 Flutter 开发 Skill 和官方 `flutter-add-widget-test`、`dart-run-static-analysis`，采用 WidgetTester 交互测试及 CLI 分析、测试、构建流程。当前会话没有已连接的 Flutter/Dart 官方 MCP，使用同一 SDK 内置 Flutter/Dart CLI。
 
-`dwy_design`、`dwy_image`、`component_gallery` 的最低声明为 Flutter 3.50 / Dart 3.14，直接依赖 `material_ui 1.11.0`。三个成员的源码与测试均使用独立 Material 公开类型，没有旧 `package:foundations/flutter/material.dart` 导入；未引入 Cupertino 风格或无实际需求的兼容桥。
+`dwy_design`、`dwy_image`、`component_gallery` 的最低声明为 Flutter 3.50 / Dart 3.14，直接依赖 `material_ui 1.11.0`。三个成员的源码与测试均使用独立 Material 公开类型，没有旧 `package:flutter/material.dart` 导入；未引入 Cupertino 风格或无实际需求的兼容桥。
 
 | 本轮实际执行 | 结果 |
 | --- | --- |

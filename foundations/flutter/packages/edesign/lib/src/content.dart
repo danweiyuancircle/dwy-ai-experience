@@ -1,6 +1,6 @@
 // Keep the SDK refresh primitive in sync with the upstream scroll physics.
 // ignore: deprecated_member_use
-import 'package:foundations/flutter/cupertino.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 import 'controls.dart';
@@ -120,8 +120,11 @@ class _EPagedListState<T> extends State<EPagedList<T>> {
         parent: AlwaysScrollableScrollPhysics(),
       ),
       slivers: [
-        SliverToBoxAdapter(child: SizedBox(height: padding.top)),
-        CupertinoSliverRefreshControl(onRefresh: () => _request(1)),
+        // 独立占位 sliver 会消耗下拉时的负 overlap，刷新控件必须先收到它。
+        SliverPadding(
+          padding: EdgeInsets.only(top: padding.top),
+          sliver: CupertinoSliverRefreshControl(onRefresh: () => _request(1)),
+        ),
         if (_items.isNotEmpty)
           SliverList.builder(
             itemCount: _items.length,

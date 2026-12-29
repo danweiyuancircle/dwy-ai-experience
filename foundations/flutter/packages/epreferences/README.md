@@ -23,6 +23,8 @@ Future<void> configure() async {
 
 共享移动端项目基线为 **iOS 18+、Android 10+（minSdk 29）**。依赖升级不得静默抬高基线；实际原生插件最低版本仍需依赖解析与构建核验。
 
+`product`、`scope` 和键名必须是有效的 Unicode 字符串。包含未配对 UTF-16 代理码元时抛出 `ArgumentError`，避免编码后共用存储键。
+
 ## 验证
 
 ```bash
@@ -30,7 +32,7 @@ cd foundations/flutter/packages/epreferences
 flutter test
 ```
 
-测试使用注入的内存插件替身，只证明作用域和调用契约。已在Flutter3.50.0 / Dart3.14.0运行5项测试通过。真实平台写入、跨引擎读回和重启恢复需在iOS/Android单独验证，见 `foundations/flutter/docs/foundation-3.50-validation.md`。
+测试使用注入的内存插件替身，只证明作用域和调用契约。真实平台写入、跨引擎读回和重启恢复需在 iOS 和 Android 单独验证，见 `foundations/flutter/docs/foundation-3.50-validation.md`。
 
 ## 依赖
 

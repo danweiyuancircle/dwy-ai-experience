@@ -1,5 +1,5 @@
 import 'package:dwy_media/dwy_media.dart';
-import 'package:foundations/flutter/services.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

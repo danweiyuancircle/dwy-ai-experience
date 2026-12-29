@@ -28,6 +28,7 @@ Future<void> main() async {
 - 默认无自动重试、无自动刷新 token、无业务 envelope 解包。产品 Repository 提供 `decode` 和业务规则。
 - 只记录请求序号、方法、origin、状态及耗时，不记录路径、query、headers、请求/响应正文或原始异常。
 - `DwyNetworkException` 暴露稳定失败分类和 HTTP 状态，保留 `cause` 与原始堆栈，`toString()` 不包含可能带凭据的 Dio 异常文本。产品可显式读取 `responseData` 解码 4xx/5xx 业务错误；禁止直接记录原始 payload/cause。
+- 请求、上传和下载收到 HTTP 错误时保留状态码。错误正文是损坏的 JSON 时，`responseData` 为 null。成功响应的 JSON 解析失败仍归类为 `decode`。
 - decode 中的 FormatException/TypeError 转为协议错误；其他产品程序错误继续抛出，不无差别吞异常。
 - 日志失败通过 `diagnosticFailures` 独立广播，保留 cause/stack，不会把成功的 POST 改成失败，也不会覆盖 HTTP 或取消错误。需要观察的宿主应在请求前订阅，关闭客户端前恢复或取消暂停的订阅。
 

@@ -1,4 +1,4 @@
-import 'package:foundations/flutter/widgets.dart';
+import 'package:flutter/widgets.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 import 'controls.dart';
@@ -71,7 +71,7 @@ class EMenu<T> extends StatelessWidget {
   );
 }
 
-/// 内容由面板统一滚动。使用 builder 的 context 执行 Navigator.pop 返回结果。
+/// 面板覆盖根导航栈及底栏。使用 builder 的 context 执行 Navigator.pop 返回结果。
 abstract final class ESheet {
   static Future<T?> show<T>(
     BuildContext context, {
@@ -86,6 +86,7 @@ abstract final class ESheet {
     T Function()? selection,
   }) => GlassModalSheet.show<T>(
     context: context,
+    useRootNavigator: true,
     barrierLabel: '关闭',
     builder: (sheet) => SafeArea(
       top: false,

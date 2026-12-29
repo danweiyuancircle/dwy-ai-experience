@@ -19,6 +19,8 @@ Future<void> signOutLocally() async {
 
 作用域不可变，账号切换时建立新实例。前缀对每段分别编码；不会因 `a.b/c` 等分隔符碰撞串账号。`clear()` 读取插件键集合，只逐键删除本产品/账号前缀，绝不调用全局 `deleteAll()`。读取、写入及删除错误原样传播；清理非事务，部分删除失败时由上层明确处理，不显示退出清理成功。
 
+`product`、`account` 和键名必须是有效的 Unicode 字符串。包含未配对 UTF-16 代理码元时抛出 `ArgumentError`，避免编码后共用存储键。
+
 Assembly 初始化 Flutter binding，并按插件文档配置平台。需要特定 Keychain accessibility、biometric 等策略时，注入已配置的 `FlutterSecureStorage` 实例；DWY 不默默扩大访问或开启生物识别。产品标识、账号标识与键的编码不提供保密能力；不要把秘密本身作为标识或写入日志。
 
 ## 平台要求与验证
@@ -32,7 +34,7 @@ cd foundations/flutter/packages/esecure-storage
 flutter test
 ```
 
-测试使用内存插件替身，证明作用域边界和失败传播，不证明Keychain/Keystore行为。已在Flutter3.50.0 / Dart3.14.0运行4项测试通过。真机需验证锁屏、重新启动、退出账号清理和升级；不触碰其他账号数据，见 `foundations/flutter/docs/foundation-3.50-validation.md`。
+测试使用内存插件替身，覆盖作用域边界和失败传播。Keychain 和 Keystore 需在真机验证锁屏、重新启动、退出账号清理和升级，见 `foundations/flutter/docs/foundation-3.50-validation.md`。
 
 ## 依赖
 

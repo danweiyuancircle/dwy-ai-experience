@@ -25,7 +25,11 @@ class FakeGooglePlatform extends GoogleSignInPlatform {
   }
 
   @override
-  Future<void> signOut(SignOutParams params) async => signOutCount++;
+  Future<void> signOut(SignOutParams params) async {
+    final failure = this.failure;
+    if (failure != null) throw failure;
+    signOutCount++;
+  }
 
   @override
   Future<void> disconnect(DisconnectParams params) async {}
@@ -125,15 +129,11 @@ void main() {
       code: GoogleSignInExceptionCode.unknownError,
       description: 'offline',
     );
-    await expectLater(
-      EGoogleSignInProvider().signIn(),
-      throwsA(
-        isA<DwySignInException>().having(
-          (error) => error.code,
-          'code',
-          'provider_error',
-        ),
-      ),
+    final provider = EGoogleSignInProvider();
+    final failure = throwsA(
+      isA<DwySignInException>().having((e) => e.code, 'code', 'provider_error'),
     );
+    await expectLater(provider.signIn(), failure);
+    await expectLater(provider.signOut(), failure);
   });
 }

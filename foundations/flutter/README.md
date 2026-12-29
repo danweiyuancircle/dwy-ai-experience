@@ -53,12 +53,12 @@ dependencies:
     git:
       url: https://github.com/danweiyuancircle/dwy-ai-experience.git
       ref: dwy_design@0.3.0
-      path: foundations/flutter/packages/edesign
+      path: flutter/packages/edesign
   dwy_preferences:
     git:
       url: https://github.com/danweiyuancircle/dwy-ai-experience.git
       ref: dwy_preferences@0.2.0
-      path: foundations/flutter/packages/epreferences
+      path: flutter/packages/epreferences
 ~~~
 
 购买、登录、媒体和权限仍由宿主按业务提供配置并发起系统授权。仅使用 UI 不会自动加入这些插件。

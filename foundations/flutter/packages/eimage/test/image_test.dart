@@ -1,8 +1,9 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:dwy_image/dwy_image.dart';
-import 'package:foundations/flutter/widgets.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -15,6 +16,61 @@ PageRoute<T> _route<T>(RouteSettings settings, WidgetBuilder builder) =>
     );
 
 void main() {
+  testWidgets('network tracking follows live decodes and reused providers', (
+    tester,
+  ) async {
+    final owner = (await tester.runAsync(() => TestCache.create('eviction')))!;
+    addTearDown(() => tester.runAsync(owner.close));
+    final cache = owner.cache;
+    final uri = Uri.parse('https://images.example.test/avatar.png');
+    final source = EImageSource.network(uri, cache: cache);
+    final small = source.provider(cacheWidth: 32);
+    final original = source.provider();
+    expect(cache.trackedUrlCount, 0);
+    await tester.runAsync(() async {
+      await cache.manager.putFile(
+        uri.toString(),
+        await imageBytes(),
+        key: cache.keyFor(uri),
+        fileExtension: 'png',
+      );
+    });
+    Future<void> load(ImageProvider<Object> image) async {
+      await tester.runAsync(() async {
+        final done = Completer<void>();
+        final stream = image.resolve(ImageConfiguration.empty);
+        final listener = ImageStreamListener((frame, _) {
+          frame.dispose();
+          done.complete();
+        }, onError: done.completeError);
+        stream.addListener(listener);
+        await done.future.whenComplete(() => stream.removeListener(listener));
+      });
+      await tester.pump();
+    }
+
+    await load(original);
+    await load(small);
+    expect(cache.trackedUrlCount, 1);
+    expect(await original.evict(), isTrue);
+    // Flutter releases cache handles after the next rendered frame.
+    tester.binding.scheduleFrame();
+    await tester.pump();
+    expect(cache.trackedUrlCount, 1);
+    expect(await small.evict(), isTrue);
+    tester.binding.scheduleFrame();
+    await tester.pump();
+    expect(cache.trackedUrlCount, 0);
+    await load(small);
+    await tester.runAsync(source.invalidate);
+    expect(
+      (await small.obtainCacheStatus(configuration: ImageConfiguration.empty))!
+          .untracked,
+      isTrue,
+    );
+    expect(cache.trackedUrlCount, 0);
+  });
+
   testWidgets('memory images decode to bounds while preserving aspect ratio', (
     tester,
   ) async {
@@ -104,7 +160,7 @@ void main() {
           final serving = server.forEach((request) async {
             requests++;
             expect(request.headers.value('x-image-test'), 'present');
-            if (requests == 1) {
+            if (requests <= 2) {
               request.response.statusCode = 503;
               await request.response.close();
               return;
@@ -128,21 +184,28 @@ void main() {
               cache: second.cache,
               headers: const {'x-image-test': 'present'},
             );
-            await expectLater(
-              a.prefetch(context, cacheWidth: 40),
-              throwsA(isA<HttpExceptionWithStatus>()),
-            );
-            await a.invalidate();
+            for (final width in [null, 40]) {
+              await expectLater(
+                a.prefetch(context, cacheWidth: width),
+                throwsA(isA<HttpExceptionWithStatus>()),
+              );
+              await Future<void>.delayed(Duration.zero);
+              final status = await a
+                  .provider(cacheWidth: width)
+                  .obtainCacheStatus(configuration: ImageConfiguration.empty);
+              expect(status!.untracked, isTrue);
+            }
+            await a.prefetch(context);
             await a.prefetch(context, cacheWidth: 40);
             await a.prefetch(context, cacheWidth: 40);
-            expect(requests, 2);
+            expect(requests, 3);
             final key = first.cache.keyFor(uri);
             expect(await first.cache.manager.getFileFromCache(key), isNotNull);
             await a.invalidate();
             await a.prefetch(context, cacheWidth: 40);
-            expect(requests, 3);
-            await b.prefetch(context, cacheWidth: 40);
             expect(requests, 4);
+            await b.prefetch(context, cacheWidth: 40);
+            expect(requests, 5);
             await first.cache.clear();
             expect(await first.cache.manager.getFileFromCache(key), isNull);
             expect(
@@ -152,7 +215,7 @@ void main() {
               isNotNull,
             );
             await b.prefetch(context, cacheWidth: 40);
-            expect(requests, 4);
+            expect(requests, 5);
           } finally {
             await first.close();
             await second.close();

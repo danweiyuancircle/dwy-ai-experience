@@ -1,6 +1,6 @@
 # Flutter Glass 覆盖范围
 
-组件实现见 [设计库](../packages/edesign/README.md)，入口见 [组件目录](../examples/component_gallery/lib/catalog.dart)。上游 1.31.0 的 Widget Catalog 有 85 个主条目，包含构造方式、转场和渲染支持能力。目录按主条目匹配，不把所有变体作为独立控件计数。
+组件实现见 [设计库](../packages/edesign/README.md)，入口见 [组件目录](../examples/component_gallery/lib/catalog.dart)。上游 1.35.0 的 Widget Catalog 有 85 个主条目，包含构造方式、转场和渲染支持能力。目录按主条目匹配，不把所有变体作为独立控件计数。
 
 | 分类 | 主条目 |
 | --- | ---: |

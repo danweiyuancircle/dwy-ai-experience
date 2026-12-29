@@ -14,6 +14,19 @@ void main() {
     );
   });
 
+  test('rejects unpaired surrogates without aliasing valid accounts', () async {
+    ESecureStorage scoped(String account) =>
+        ESecureStorage(product: 'example', account: account, storage: backend);
+    await scoped('\uFFFD').write('key', 'original');
+    for (final invalid in ['\uD800', '\uDC00']) {
+      expect(() => scoped(invalid), throwsArgumentError);
+      expect(() => secrets.read(invalid), throwsArgumentError);
+    }
+    await scoped('\u{1F30D}').write('key', 'other');
+    expect(await scoped('\uFFFD').read('key'), 'original');
+    expect(await scoped('\u{1F30D}').read('key'), 'other');
+  });
+
   test('round trips secrets and removes a single key', () async {
     expect(await secrets.read('token'), isNull);
     await secrets.write('token', 'test-secret');

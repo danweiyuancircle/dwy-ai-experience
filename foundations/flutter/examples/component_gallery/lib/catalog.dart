@@ -1,7 +1,7 @@
 import 'package:dwy_design/dwy_design.dart';
 import 'package:dwy_design/playground.dart';
 import 'package:dwy_image/dwy_image.dart';
-import 'package:foundations/flutter/widgets.dart';
+import 'package:flutter/widgets.dart';
 
 /// The catalog groups related controls so theme and state changes are observable.
 class ECatalog extends StatefulWidget {

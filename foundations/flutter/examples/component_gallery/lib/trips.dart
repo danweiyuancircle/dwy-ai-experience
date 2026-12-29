@@ -1,4 +1,4 @@
-import 'package:foundations/flutter/widgets.dart';
+import 'package:flutter/widgets.dart';
 import 'package:dwy_design/dwy_design.dart';
 
 typedef _Trip = ({String name, DateTime date, String note});

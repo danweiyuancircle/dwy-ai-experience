@@ -1,6 +1,7 @@
 import 'dart:async';
 
-import 'package:foundations/flutter/painting.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:flutter/painting.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 
 /// Owns one disk and memory-cache namespace in the current isolate.
@@ -54,8 +55,12 @@ final class EImageCache {
   static final Set<String> _owners = {};
   final String namespace;
   final _ManagedCache _manager;
-  final Map<String, Set<ImageProvider<Object>>> _providers = {};
+  final Map<String, Map<Object, ImageProvider<Object>>> _providers = {};
   Future<void>? _closing;
+
+  /// Number of URLs retained for scoped memory eviction.
+  @visibleForTesting
+  int get trackedUrlCount => _providers.length;
 
   static EImageCache _create(
     String namespace,
@@ -98,10 +103,19 @@ final class EImageCache {
     return _manager;
   }
 
-  /// Records only providers created through this package for scoped eviction.
-  void track(String key, ImageProvider<Object> provider) {
+  /// Internal registration. Release when Flutter disposes this particular stream.
+  void Function() track(String key, ImageProvider<Object> provider) {
     ensureOpen();
-    (_providers[key] ??= {}).add(provider);
+    final entries = _providers[key] ??= {};
+    // A replacement stream can start before the evicted stream is disposed.
+    final token = Object();
+    entries[token] = provider;
+    return () {
+      entries.remove(token);
+      if (entries.isEmpty && identical(_providers[key], entries)) {
+        _providers.remove(key);
+      }
+    };
   }
 
   /// Rejects accidental reuse after account teardown.
@@ -114,7 +128,7 @@ final class EImageCache {
   Future<void> invalidate(Uri uri) {
     final key = keyFor(uri);
     return _manager.maintain(() async {
-      final providers = _providers.remove(key) ?? {};
+      final providers = _providers.remove(key)?.values.toSet() ?? {};
       for (final provider in providers) {
         await provider.evict();
       }
@@ -141,7 +155,7 @@ final class EImageCache {
   }, closing: true);
 
   Future<void> _evictTracked() async {
-    final providers = _providers.values.expand((value) => value).toSet();
+    final providers = _providers.values.expand((value) => value.values).toSet();
     _providers.clear();
     for (final provider in providers) {
       await provider.evict();
