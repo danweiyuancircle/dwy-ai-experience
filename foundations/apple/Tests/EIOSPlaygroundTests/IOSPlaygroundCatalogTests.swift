@@ -105,6 +105,8 @@ final class IOSPlaygroundCatalogTests: XCTestCase {
         XCTAssertTrue(IOSPlaygroundDestination.tokens.matches(""))
         XCTAssertTrue(IOSPlaygroundDestination.tokens.matches("theme"))
         XCTAssertTrue(IOSPlaygroundDestination.tokens.matches("令牌"))
+        XCTAssertTrue(EIOSDestination.tokens.matches("卡片与列表"))
+        XCTAssertTrue(EIOSDestination.tokens.matches("Cards and list"))
         XCTAssertFalse(IOSPlaygroundDestination.tokens.matches("button"))
         XCTAssertTrue(IOSPlaygroundDestination.component(.button).matches("EButton"))
         XCTAssertFalse(IOSPlaygroundDestination.component(.button).matches("theme"))

@@ -171,6 +171,8 @@
 "Secondary text" = "Secondary text";
 "Caption text" = "Caption text";
 "Theme and tokens" = "Theme and tokens";
+"One theme, two layouts" = "One theme, two layouts";
+"Select a device in either layout. Both use the same spacing, corners and type styles." = "Select a device in either layout. Both use the same spacing, corners and type styles.";
 "Foundations" = "Foundations";
 "Supported capabilities" = "Supported capabilities";
 "Colors" = "Colors";

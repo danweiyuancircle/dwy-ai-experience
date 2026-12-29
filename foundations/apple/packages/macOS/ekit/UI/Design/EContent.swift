@@ -15,7 +15,7 @@ public struct ECard<Content: View>: View {
     }
 
     public var body: some View {
-        let shape = RoundedRectangle(cornerRadius: theme.cardRadius)
+        let shape = RoundedRectangle(cornerRadius: theme.cardRadius, style: .continuous)
         let label = content
             .padding(theme.spacing.cardInset)
             .frame(maxWidth: .infinity, alignment: .leading)

@@ -454,15 +454,31 @@ final class IOSControlTests: XCTestCase {
 
     func testFeedbackRadiiFollowControlAndCardRadii() {
         var theme = EControlTheme.standard
+        XCTAssertEqual(theme.radius.tag, 6)
         XCTAssertEqual(theme.radius.badge, 10)
         XCTAssertEqual(theme.radius.overlay, 24)
         XCTAssertEqual(theme.radius.compactOverlay, theme.radius.field)
         theme.radius.field = 0
         theme.radius.card = 0
+        XCTAssertEqual(theme.radius.tag, 0)
         XCTAssertEqual(theme.radius.badge, 0)
         XCTAssertEqual(theme.radius.overlay, 0)
         XCTAssertEqual(theme.radius.compactOverlay, 0)
         XCTAssertEqual(theme.radius.group, 0)
+    }
+
+    func testPermissionExplanationTracksFormRowSpacing() {
+        func height(_ theme: EControlTheme) -> CGFloat {
+            let view = EPermissionExplanation(title: "Camera", message: "Access required",
+                                              settingsTitle: "Settings", retryTitle: "Retry",
+                                              openSettings: {}, retry: {})
+                .eControlTheme(theme)
+            return UIHostingController(rootView: view).sizeThatFits(in: CGSize(width: 340, height: 600)).height
+        }
+        var theme = EControlTheme.standard
+        let baseline = height(theme)
+        theme.spacing.formRow += 6
+        XCTAssertEqual(height(theme) - baseline, 18, accuracy: 0.5)
     }
 
     func testMenuPickerUsesTextMenuTriggerWithOptionalSelection() {

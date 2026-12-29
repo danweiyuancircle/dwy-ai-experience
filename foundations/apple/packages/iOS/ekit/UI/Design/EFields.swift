@@ -66,7 +66,7 @@ public struct EInput<Leading: View, Trailing: View>: View {
         .frame(minHeight: type == .search ? theme.size.search : theme.size.field)
         .overlay {
             if isInvalid {
-                RoundedRectangle(cornerRadius: theme.radius.field)
+                RoundedRectangle(cornerRadius: theme.radius.field, style: .continuous)
                     .strokeBorder(theme.colors.danger, lineWidth: theme.borderWidth)
                     .allowsHitTesting(false)
             }

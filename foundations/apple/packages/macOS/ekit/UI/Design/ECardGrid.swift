@@ -145,7 +145,7 @@ public struct ECardItem<Icon: View, Label: View, Actions: View>: View {
             .environment(\.eControlTheme, style)
             .foregroundStyle(theme.accent)
             .frame(width: side, height: side)
-            .background(theme.accent.opacity(0.1), in: RoundedRectangle(cornerRadius: theme.cardRadius))
+            .background(theme.accent.opacity(0.1), in: RoundedRectangle(cornerRadius: theme.cardRadius, style: .continuous))
             .accessibilityHidden(true)
     }
 

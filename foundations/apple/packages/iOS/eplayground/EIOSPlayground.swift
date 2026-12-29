@@ -250,7 +250,8 @@ private struct EIOSPlaygroundTokens: View {
                                     "数值直接来自 EControlTheme，并跟随预览设置。"))
                     .foregroundStyle(theme.colors.secondary)
                 EIOSPreviewArea(options: options) {
-                    VStack(alignment: .leading, spacing: 20) {
+                    VStack(alignment: .leading, spacing: theme.spacing.section) {
+                        EIOSLibraryPreview(actionPlacement: options.floatingPlacement ? .floating : .content, query: nil)
                         ECard {
                             VStack(alignment: .leading, spacing: theme.spacing.group) {
                                 Label(text("Reading list · \(itemCount)", "阅读清单 · \(itemCount)"), lucide: "book")
@@ -311,8 +312,9 @@ private struct EIOSPlaygroundTokens: View {
         return VStack(alignment: .leading, spacing: 8) {
             ForEach(entries, id: \.0) { name, color in
                 HStack(spacing: 12) {
-                    RoundedRectangle(cornerRadius: 6).fill(color).frame(width: 44, height: 28)
-                        .overlay { RoundedRectangle(cornerRadius: 6).strokeBorder(theme.colors.border) }
+                    let shape = RoundedRectangle(cornerRadius: theme.radius.field / 2, style: .continuous)
+                    shape.fill(color).frame(width: 44, height: 28)
+                        .overlay { shape.strokeBorder(theme.colors.border, lineWidth: theme.borderWidth) }
                         .accessibilityHidden(true)
                     Text(verbatim: name).font(.callout.monospaced())
                 }

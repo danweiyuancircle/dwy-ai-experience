@@ -3,7 +3,7 @@
 ID: designkit.mac.help-button
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.0
+Package: 5.1.1
 
 ## Purpose
 Place short contextual help beside the setting or action it explains.

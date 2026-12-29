@@ -103,6 +103,7 @@ public struct EBusinessGeneralSettings<Language: Hashable & Identifiable>: View 
 
 /// 关于页统一展示宿主图标、应用名和版本。调用方只配置评分或产品链接。
 public struct EBusinessAboutSettings: View {
+    @Environment(\.eControlTheme) private var theme
     private let bundle: Bundle
     private let privacyURL: URL?
     private let supportURL: URL?
@@ -128,13 +129,13 @@ public struct EBusinessAboutSettings: View {
     }
 
     public var body: some View {
-        VStack(spacing: 4) {
+        VStack(spacing: theme.spacing.inline) {
             Image(nsImage: bundle == .main ? NSApp.applicationIconImage : NSWorkspace.shared.icon(forFile: bundle.bundlePath))
                 .resizable()
                 .scaledToFit()
                 .frame(width: 80, height: 80)
                 .accessibilityHidden(true)
-            Text(verbatim: appName).font(.title2.bold())
+            Text(verbatim: appName).font(theme.typography.pageTitle)
         }
         .frame(maxWidth: .infinity)
         ESettingsGroup {

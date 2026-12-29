@@ -7,6 +7,20 @@ SOURCES = Path(__file__).resolve().parents[1] / "packages"
 
 
 class KitBoundaries(unittest.TestCase):
+    def test_control_corners_follow_platform_theme(self):
+        """只检查基础控件目录的直接圆角字面量，排除业务布局和示例。"""
+        literal = re.compile(r"\bcornerRadius\s*[:(]\s*\d")
+        violations = []
+        for platform in ("macOS", "iOS"):
+            for path in (SOURCES / platform / "ekit").glob("**/Design/*.swift"):
+                if path.name == "EControlTheme.swift":
+                    continue
+                for number, line in enumerate(path.read_text().splitlines(), 1):
+                    code = line.partition("//")[0]
+                    if literal.search(code):
+                        violations.append(f"{path.relative_to(SOURCES)}:{number}")
+        self.assertFalse(violations, f"Use the field, card or tag radius from EControlTheme: {violations}")
+
     def test_google_sign_in_uses_platform_core(self):
         self.assertFalse((SOURCES / "Integrations").exists())
         for platform in ("iOS", "macOS"):

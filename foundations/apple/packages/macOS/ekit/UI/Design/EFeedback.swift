@@ -209,7 +209,7 @@ public struct EToast: View {
     public var body: some View {
         ZStack {
             if let message = center.message {
-                let shape = RoundedRectangle(cornerRadius: theme.cardRadius)
+                let shape = RoundedRectangle(cornerRadius: theme.cardRadius, style: .continuous)
                 HStack(spacing: theme.spacing.controlGroup) {
                     Image(lucide: message.systemImage)
                         .foregroundStyle(message.tone.color(theme.colors))

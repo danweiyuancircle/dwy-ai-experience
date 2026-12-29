@@ -3,7 +3,7 @@
 ID: designkit.mac.tag
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.0
+Package: 5.1.1
 
 ## Purpose
 Label categories and statuses with a non-interactive tag.

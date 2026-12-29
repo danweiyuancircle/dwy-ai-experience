@@ -235,7 +235,7 @@ struct EActionSelection: ViewModifier {
     func body(content: Content) -> some View {
         content.background {
             if selected {
-                RoundedRectangle(cornerRadius: radius).fill(theme.accent.opacity(0.14))
+                RoundedRectangle(cornerRadius: radius, style: .continuous).fill(theme.accent.opacity(0.14))
             }
         }
     }
@@ -284,7 +284,7 @@ private struct EContentButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         let primary = emphasis == .primary
         let text = configuration.role == .destructive ? theme.colors.danger : theme.colors.text
-        let shape = RoundedRectangle(cornerRadius: theme.fieldRadius)
+        let shape = RoundedRectangle(cornerRadius: theme.fieldRadius, style: .continuous)
         return configuration.label
             .fontWeight(.semibold)
             .padding(.horizontal, theme.spacing.group)
@@ -307,7 +307,7 @@ private struct EContentIconButtonStyle: ButtonStyle {
         let feedback = theme.colors.buttonFeedback(hovering: hovering, pressed: configuration.isPressed)
         return configuration.label
             .foregroundColor(configuration.role == .destructive ? theme.colors.danger : nil)
-            .background(enabled && !selected ? feedback : .clear, in: RoundedRectangle(cornerRadius: theme.fieldRadius))
+            .background(enabled && !selected ? feedback : .clear, in: RoundedRectangle(cornerRadius: theme.fieldRadius, style: .continuous))
             .onHover { hovering = $0 }
             .opacity(enabled ? 1 : 0.5)
     }

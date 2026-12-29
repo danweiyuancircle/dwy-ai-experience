@@ -338,7 +338,7 @@ public struct EUnderlineTabs<Selection: Hashable, Content: View>: View {
                         } label: {
                             item.font(theme.typography.body.weight(selected ? .semibold : .medium))
                                 .foregroundStyle(selected ? theme.colors.accent : theme.colors.secondaryText)
-                                .padding(.vertical, 8)
+                                .padding(.vertical, theme.spacing.controlGroup)
                                 .padding(.horizontal, layout == .content ? theme.spacing.cardInset : 0)
                                 // 同行的长标签换行时，短标签仍须共享底线和完整点击高度。
                                 .frame(maxWidth: layout == .equal ? .infinity : nil, maxHeight: .infinity)
@@ -369,7 +369,7 @@ public struct EUnderlineTabs<Selection: Hashable, Content: View>: View {
             }
             .fixedSize(horizontal: false, vertical: true)
             .background(alignment: .bottom) {
-                Rectangle().fill(theme.colors.separator).frame(height: 1)
+                Rectangle().fill(theme.colors.separator).frame(height: theme.borderWidth)
             }
             .animation(reduceMotion ? nil : .easeInOut(duration: 0.18), value: selection)
             .geometryGroup()

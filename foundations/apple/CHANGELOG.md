@@ -27,6 +27,24 @@ Apple App Kit（统一公开仓库中的 Apple 产品）版本记录。
 
 ---
 
+## 5.1.1 - 2026-12-29
+
+修复双端部分控件未跟随主题的问题。Playground 增加同一主题下卡片和列表的对照，开发指南明确页面组合与样式复用边界。
+
+### 兼容性
+
+- 向后兼容 5.1.0，公开接口和调用方式不变。
+- macOS 的控件与分组优先使用主题圆角、间距和文字样式，使用自定义主题时复查密度与对齐。
+- iOS 的卡片、输入、反馈与权限说明跟随主题，已有局部样式覆盖的页面应检查内边距和圆角。
+- 最低系统、工具链、依赖、权限和生命周期不变。未升级项目继续使用原样式。
+
+Skill 同步检查：已更新 `tools/dwy-cli/templates/ai-tools/skills/Apple/dwy-apple-appkit/SKILL.md`。
+Skill 同步检查：已更新 `tools/dwy-cli/templates/ai-tools/skills/Apple/dwy-macos/SKILL.md`。
+Skill 同步检查：已更新 `tools/dwy-cli/templates/ai-tools/skills/Apple/dwy-ios/SKILL.md`。
+Skill 同步检查：已更新 `tools/dwy-cli/templates/ai-tools/skills/Apple/dwy-ios/references/design-system.md`。
+Skill 同步检查：已更新 `tools/dwy-cli/templates/ai-tools/skills/Apple/dwy-apple-appkit/references/ui.md`。
+Skill 同步检查：已更新 `tools/dwy-cli/templates/ai-tools/skills/Apple/dwy-macos/references/design-system.md`。
+
 ## 5.1.0 - 2026-12-28
 
 macOS 新增 `EUnderlineTabs`，用于分段选择下的二级分类。Mac Playground 提供独立的中英文说明和可复制示例。

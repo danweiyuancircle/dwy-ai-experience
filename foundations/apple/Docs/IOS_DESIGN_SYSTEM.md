@@ -46,6 +46,8 @@
 
 ## 从任务选组件
 
+先按任务和可用宽度组合导航、列表、卡片与表单。下表提供示例，业务层决定页面结构、操作位置与内容顺序。自定义内容读取 `@Environment(\.eControlTheme)`，按角色取 `radius.field`、`radius.card`、`radius.group`、`spacing.cardInset` 和 `spacing.pageInset(horizontalSizeClass:)`。原生列表与卡片已有的边距、底色和分隔线只应用一次。保留动态字体与最小触控范围。
+
 先确认项目锁定的 AppleAppKit 版本。以下按 5.0.0 源码说明，旧项目用锁定版本的同类能力。示例取自 `foundations/apple/packages/iOS/eplayground/Fixtures/`，逐一核对可用 API。禁止把 Mac 的页面类型、鼠标悬停或固定阅读宽度直接移到手机上。
 
 | 任务 | 结构和交互 | 可复制示例 |

@@ -69,6 +69,7 @@
 <li>验证触发、滚动、边缘、旋转/窗口变化、取消再开、原目标确认与焦点/键盘恢复。编译或起终点截图不能证明锚点和动态过程正确。</li>
 </ul>
 <h2 id="从任务选组件">从任务选组件</h2>
+<p>先按任务和可用宽度组合导航、列表、卡片与表单。下表提供示例，业务层决定页面结构、操作位置与内容顺序。自定义内容读取 <code>@Environment(\.eControlTheme)</code>，按角色取 <code>radius.field</code>、<code>radius.card</code>、<code>radius.group</code>、<code>spacing.cardInset</code> 和 <code>spacing.pageInset(horizontalSizeClass:)</code>。原生列表与卡片已有的边距、底色和分隔线只应用一次。保留动态字体与最小触控范围。</p>
 <p>先确认项目锁定的 AppleAppKit 版本。以下按 5.0.0 源码说明，旧项目用锁定版本的同类能力。示例取自 <code>foundations/apple/packages/iOS/eplayground/Fixtures/</code>，逐一核对可用 API。禁止把 Mac 的页面类型、鼠标悬停或固定阅读宽度直接移到手机上。</p>
 <table>
 <thead>

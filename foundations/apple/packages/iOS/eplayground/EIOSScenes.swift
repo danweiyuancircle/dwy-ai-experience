@@ -20,8 +20,6 @@ struct EIOSScenes: View {
     @State private var selected = 0
     @State private var reversed = false
     @State private var query = ""
-    @State private var favorites = Set<Int>()
-    @State private var favoritesOnly = false
 
     private var t: IOSPlaygroundChrome { IOSPlaygroundChrome(locale: locale) }
 
@@ -83,32 +81,8 @@ struct EIOSScenes: View {
     }
 
     private var library: some View {
-        let names = [t("Travel notes", "旅行手记"), t("Design references", "设计参考"), t("Reading list", "阅读清单")]
-        let ids = names.indices.filter { (!favoritesOnly || favorites.contains($0)) && (query.isEmpty || names[$0].localizedStandardContains(query)) }
-        return VStack(alignment: .leading, spacing: 16) {
-            ESegmented(Text(t("Filter", "筛选")), selection: $favoritesOnly) {
-                Text(t("All", "全部")).tag(false)
-                Text(t("Favorites", "收藏")).tag(true)
-            }
-            if ids.isEmpty { ContentUnavailableView { Label(t("No results", "没有匹配的资料"), lucide: "folder") } }
-            ForEach(ids, id: \.self) { i in
-                HStack {
-                    Label(names[i], lucide: ["map", "swatch-book", "library"][i])
-                    Spacer()
-                    let saved = favorites.contains(i)
-                    EButton(Text(saved ? t("Unfavorite", "取消收藏") : t("Favorite", "收藏")), iconOnly: true) {
-                        withAnimation(EMotionPreset.feedback.animation(reduceMotion: reduceMotion)) {
-                            if saved { favorites.remove(i) } else { favorites.insert(i) }
-                        }
-                    } icon: {
-                        Image(lucide: "star").resizable()
-                    }
-                    .eActionSelected(saved)
-                    .eControlPlacement(actionPlacement)
-                }
-            }
-        }
-        .searchable(text: $query, prompt: Text(t("Search library", "搜索资料库")))
+        EIOSLibraryPreview(actionPlacement: actionPlacement, query: query)
+            .searchable(text: $query, prompt: Text(t("Search library", "搜索资料库")))
     }
 
     private var account: some View {
@@ -123,7 +97,8 @@ struct EIOSScenes: View {
             Text(t("Local format check only. No account is created.", "仅在本地检查格式，不创建账户。"))
                 .font(.footnote).foregroundStyle(theme.colors.secondary)
         }
-        .padding().background(theme.colors.surface, in: RoundedRectangle(cornerRadius: theme.radius.card))
+        .padding(theme.spacing.cardInset)
+        .background(theme.colors.surface, in: RoundedRectangle(cornerRadius: theme.radius.card, style: .continuous))
         .environment(\.colorScheme, mode.colorScheme ?? scheme)
     }
 
@@ -156,6 +131,94 @@ struct EIOSScenes: View {
         } catch {
             failure = error.localizedDescription
         }
+    }
+}
+
+/// 两个入口共用数据和交互。切换布局时不重建收藏状态，资料库页另有搜索与筛选。
+struct EIOSLibraryPreview: View {
+    @Environment(\.eControlTheme) private var theme
+    @Environment(\.locale) private var locale
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @ScaledMetric(relativeTo: .body) private var iconScale: CGFloat = 1
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var cards = true
+    @State private var favorites = Set<Int>()
+    @State private var favoritesOnly = false
+    let actionPlacement: EControlPlacement
+    var query: String?
+
+    private var t: IOSPlaygroundChrome { IOSPlaygroundChrome(locale: locale) }
+
+    var body: some View {
+        let items = [(t("Travel notes", "旅行手记"), "map"), (t("Design references", "设计参考"), "swatch-book"),
+                     (t("Reading list", "阅读清单"), "library"), (t("Project files", "项目文件"), "folder")]
+        let search = query ?? ""
+        let ids = items.indices.filter {
+            (!favoritesOnly || favorites.contains($0)) && (search.isEmpty || items[$0].0.localizedStandardContains(search))
+        }
+        VStack(alignment: .leading, spacing: theme.spacing.formRow) {
+            if query == nil {
+                Text(t("Cards and list", "卡片与列表")).font(theme.typography.sectionTitle)
+                    .accessibilityAddTraits(.isHeader)
+            }
+            ESegmented(Text(t("Layout", "布局")), selection: $cards) {
+                Text(t("Cards", "卡片")).tag(true)
+                Text(t("List", "列表")).tag(false)
+            }
+            .accessibilityIdentifier("playground.library.layout")
+            if query != nil {
+                ESegmented(Text(t("Filter", "筛选")), selection: $favoritesOnly) {
+                    Text(t("All", "全部")).tag(false)
+                    Text(t("Favorites", "收藏")).tag(true)
+                }
+            }
+            if ids.isEmpty {
+                EStateView(.empty, title: Text(t("No results", "没有匹配的资料")), systemImage: "folder")
+            } else if cards {
+                let minimum = max(theme.size.action, theme.size.iconHit) + theme.size.iconGlyph * iconScale
+                    + 2 * (theme.spacing.controlGroup + theme.spacing.cardInset)
+                let column = GridItem(typeSize.isAccessibilitySize ? .flexible() : .adaptive(minimum: minimum),
+                                      spacing: theme.spacing.formRow, alignment: .top)
+                LazyVGrid(columns: [column], spacing: theme.spacing.formRow) {
+                    ForEach(ids, id: \.self) { i in
+                        ECard {
+                            VStack(alignment: .leading, spacing: theme.spacing.controlGroup) {
+                                HStack(spacing: theme.spacing.controlGroup) {
+                                    EIcon(items[i].1).foregroundStyle(.tint).accessibilityHidden(true)
+                                    Spacer(minLength: 0)
+                                    favorite(i, title: items[i].0)
+                                }
+                                Text(verbatim: items[i].0).font(theme.typography.body)
+                                    .foregroundStyle(theme.colors.primary)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                        }
+                    }
+                }
+            } else {
+                ESettingsGroup {
+                    ForEach(ids, id: \.self) { i in
+                        ESettingsRow.custom(Text(verbatim: items[i].0), systemImage: items[i].1) {
+                            favorite(i, title: items[i].0)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private func favorite(_ id: Int, title: String) -> some View {
+        let saved = favorites.contains(id)
+        return EButton(Text(saved ? t("Unfavorite", "取消收藏") : t("Favorite", "收藏")), iconOnly: true) {
+            withAnimation(EMotionPreset.feedback.animation(reduceMotion: reduceMotion)) {
+                if saved { favorites.remove(id) } else { favorites.insert(id) }
+            }
+        } icon: {
+            Image(lucide: "star").resizable()
+        }
+        .eActionSelected(saved)
+        .eControlPlacement(actionPlacement)
+        .accessibilityValue(Text(verbatim: title))
     }
 }
 

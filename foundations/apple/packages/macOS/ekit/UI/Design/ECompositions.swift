@@ -146,7 +146,7 @@ public struct EItemRow<Content: View>: View {
                         .frame(width: glyph, height: glyph)
                         .frame(width: side, height: side)
                         .background(layout == .summary ? tint.opacity(0.1) : .clear,
-                                    in: RoundedRectangle(cornerRadius: theme.fieldRadius))
+                                    in: RoundedRectangle(cornerRadius: theme.fieldRadius, style: .continuous))
                         .accessibilityHidden(true)
                     content
                 }
@@ -168,7 +168,7 @@ public struct EItemRow<Content: View>: View {
             .padding(.vertical, theme.spacing.inline)
             .frame(maxWidth: .infinity, minHeight: theme.actionHeight)
             .background(isSelected ? theme.colors.selection.opacity(0.20) : (hovered ? theme.colors.hover : .clear),
-                        in: RoundedRectangle(cornerRadius: theme.fieldRadius))
+                        in: RoundedRectangle(cornerRadius: theme.fieldRadius, style: .continuous))
             .contentShape(Rectangle())
             .onHover { hovered = $0 }
             .accessibilityElement(children: .contain)

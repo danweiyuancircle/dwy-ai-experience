@@ -3,7 +3,7 @@
 ID: designkit.mac.tab-bar
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.0
+Package: 5.1.1
 
 ## Purpose
 Add, switch and close workspace pages in a single window.

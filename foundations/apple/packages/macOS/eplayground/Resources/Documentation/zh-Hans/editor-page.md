@@ -3,7 +3,7 @@
 ID: designkit.mac.editor-page
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.0
+Package: 5.1.1
 
 ## 用途
 编辑草稿时统一标题、可滚动字段和固定底部操作区。

@@ -88,10 +88,10 @@ public struct EInput<Leading: View, Trailing: View>: View {
         .padding(.vertical, theme.spacing.inline)
         .frame(minHeight: theme.fieldHeight)
         .accessibilityElement(children: .contain)
-        .background(theme.colors.surface, in: RoundedRectangle(cornerRadius: theme.fieldRadius))
+        .background(theme.colors.surface, in: RoundedRectangle(cornerRadius: theme.fieldRadius, style: .continuous))
         .overlay {
             let border = focused ? Color(nsColor: .keyboardFocusIndicatorColor) : theme.colors.border
-            RoundedRectangle(cornerRadius: theme.fieldRadius)
+            RoundedRectangle(cornerRadius: theme.fieldRadius, style: .continuous)
                 .strokeBorder(isInvalid ? theme.colors.danger : border, lineWidth: focused ? 3 : theme.borderWidth)
                 .allowsHitTesting(false)
         }

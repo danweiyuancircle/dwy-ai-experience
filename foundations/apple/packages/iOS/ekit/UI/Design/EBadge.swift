@@ -110,7 +110,7 @@ public struct ETag: View {
         .foregroundStyle(color.mix(with: theme.colors.primary, by: environment.colorScheme == .light ? 0.45 : 0.15))
         .padding(.horizontal, theme.spacing.controlGroup)
         .padding(.vertical, theme.spacing.inline)
-        .background(color.opacity(0.1), in: RoundedRectangle(cornerRadius: 6))
+        .background(color.opacity(0.1), in: RoundedRectangle(cornerRadius: theme.radius.tag, style: .continuous))
         .accessibilityElement(children: .combine)
     }
 }

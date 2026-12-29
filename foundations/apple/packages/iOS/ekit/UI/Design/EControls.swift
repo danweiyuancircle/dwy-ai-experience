@@ -134,7 +134,7 @@ struct EActionButtonStyle: ButtonStyle {
     @Environment(\.eActionIsSelected) private var selected
     let tint: Color
     func makeBody(configuration: Configuration) -> some View {
-        let shape = RoundedRectangle(cornerRadius: theme.radius.card)
+        let shape = RoundedRectangle(cornerRadius: theme.radius.card, style: .continuous)
         configuration.label
             .contentShape(shape)
             .background(tint.opacity(enabled && configuration.isPressed ? 0.20 : (selected ? 0.12 : 0)), in: shape)

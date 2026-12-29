@@ -1,6 +1,6 @@
 # iOS 与 macOS 组件体系设计
 
-日期：2026-11-12。状态：第二版方案索引，Skill 审查的文档缺项已补齐；尚未完成双端抽取、迁移或发布。
+2026-12-28。当前设计规则以两端的 `EControlTheme` 和[视觉规范](DESIGN_TOKENS.md)为准。历史计划用于了解设计背景，项目接入以锁定版本的公开接口为准。
 
 完整交付范围与阶段以 `foundations/apple/Docs/UI_FOUNDATION_PLAN.md` 为准；全局设计与配置规则分别见 `foundations/apple/Docs/DESIGN_TOKENS.md`、`foundations/apple/Docs/DESIGN_CONFIGURATION.md`。目标已扩展为可供新项目采用的专业 UI 基础库，不仅是按钮封装。
 
@@ -9,7 +9,7 @@
 ## 已确认方向
 
 - 两套独立设计规范与平台组件：iOS / iPadOS 26+；macOS 26+、Apple Silicon。
-- 提炼 ADBox 已有组件，后续应用按产品消费 `EIosKit` 或 `EMacKit`，不复制项目源码。
+- 产品选择 `EIosKit` 或 `EMacKit`。通用控件和容器维护外观与交互，业务层组合页面。仅当多个场景共享交互、状态和可访问性要求时才将组合提升为公共组件。
 - 平台间共用原生语义和已成立的基础能力，不强制共用布局、尺寸、动效或控件实现。
 - 两套规范分别见 `foundations/apple/Docs/IOS_DESIGN_SYSTEM.md`、`foundations/apple/Docs/MACOS_DESIGN_SYSTEM.md`。
 - 原 Mac-only 抽取计划调整为双平台设计优先；已写入 Mac 原型保留，不能据此认定公开接口已稳定。

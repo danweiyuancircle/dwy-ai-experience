@@ -133,18 +133,90 @@ struct EPlaygroundTokensDetail: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
+            VStack(alignment: .leading, spacing: theme.spacing.section) {
                 Text("Theme and tokens", bundle: .module).font(.title2).accessibilityAddTraits(.isHeader)
                 Text(verbatim: "EControlTheme · EMacKit · macOS 26.0").font(.caption).foregroundStyle(theme.colors.secondaryText)
                 Text("Values are read from the injected EControlTheme; light and dark follow the preview appearance setting", bundle: .module)
                     .foregroundStyle(theme.colors.secondaryText)
+                EPreviewArea(options: options) { ELayoutComparison() }
                 EPreviewArea(options: options) { EApplicationScenesPreview() }
                 EPreviewArea(options: options) { ETokenSheet() }
             }
-            .padding(20)
+            .padding(theme.spacing.pageInset)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .accessibilityIdentifier("playground.tokens.page")
+    }
+}
+
+struct ELayoutComparison: View {
+    @Environment(\.eControlTheme) private var theme
+    private let devices = [
+        (name: "Studio Mac", icon: "monitor", address: "192.168.1.12"),
+        (name: "Pixel 9", icon: "smartphone", address: "192.168.1.36"),
+        (name: "iPad Air", icon: "tablet", address: "192.168.1.27"),
+        (name: "MagicBox", icon: "tv", address: "192.168.1.52")
+    ]
+    @State private var selected: String?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: theme.spacing.group) {
+            Text("One theme, two layouts", bundle: .module)
+                .font(theme.typography.sectionTitle).accessibilityAddTraits(.isHeader)
+            Text("Select a device in either layout. Both use the same spacing, corners and type styles.", bundle: .module)
+                .font(theme.typography.secondary).foregroundStyle(theme.colors.secondaryText)
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .top, spacing: theme.spacing.section) {
+                    cards.frame(minWidth: 340, maxWidth: 480)
+                    rows.frame(minWidth: 300)
+                }
+                VStack(alignment: .leading, spacing: theme.spacing.section) {
+                    cards
+                    rows
+                }
+            }
+        }
+    }
+
+    private var cards: some View {
+        VStack(alignment: .leading, spacing: theme.spacing.group) {
+            Text(verbatim: "ECardGrid · ECardItem").font(.caption.monospaced())
+            ECardGrid(.tile, minimumColumnWidth: 160) {
+                ForEach(devices, id: \.name) { device in
+                    ECardItem(action: { selected = device.name }, icon: {
+                        EIcon(device.icon)
+                    }) {
+                        deviceLabel(device)
+                    }
+                    .eActionSelected(selected == device.name)
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func deviceLabel(_ device: (name: String, icon: String, address: String)) -> some View {
+        Text(verbatim: device.name).font(theme.typography.sectionTitle)
+        Text(verbatim: device.address).font(theme.typography.secondary)
+            .foregroundStyle(theme.colors.secondaryText)
+    }
+
+    private var rows: some View {
+        VStack(alignment: .leading, spacing: theme.spacing.group) {
+            Text(verbatim: "EItemGroup · EItemRow").font(.caption.monospaced())
+            EItemGroup(.summary) {
+                ForEach(devices, id: \.name) { device in
+                    EItemRow(systemImage: device.icon, action: { selected = device.name }) {
+                        VStack(alignment: .leading, spacing: theme.spacing.inline) {
+                            deviceLabel(device)
+                        }
+                        Spacer()
+                        if selected == device.name { EIcon("check").foregroundStyle(theme.accent) }
+                    }
+                    .accessibilityAddTraits(selected == device.name ? .isSelected : [])
+                }
+            }
+        }
     }
 }
 

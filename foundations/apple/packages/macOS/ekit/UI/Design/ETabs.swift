@@ -98,7 +98,7 @@ public struct ETabs<Item: Identifiable, Icon: View>: View {
                     Image(lucide: "plus").resizable().scaledToFit()
                         .frame(width: theme.tabAddGlyph, height: theme.tabAddGlyph)
                         .frame(width: theme.tabHeight, height: theme.tabHeight)
-                        .background(theme.colors.hover.opacity(0.6), in: RoundedRectangle(cornerRadius: theme.fieldRadius))
+                        .background(theme.colors.hover.opacity(0.6), in: RoundedRectangle(cornerRadius: theme.fieldRadius, style: .continuous))
                         .contentShape(Rectangle())
                 }
                 .accessibilityLabel(addTitle)

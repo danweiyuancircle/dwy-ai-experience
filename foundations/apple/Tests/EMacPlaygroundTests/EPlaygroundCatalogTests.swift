@@ -89,6 +89,18 @@ final class EPlaygroundCatalogTests: XCTestCase {
     }
 
     @MainActor
+    func testThemeComparisonStacksWhenThePreviewNarrows() {
+        _ = NSApplication.shared
+        func height(_ width: CGFloat) -> CGFloat {
+            let host = NSHostingView(rootView: ELayoutComparison().frame(width: width))
+            return host.fittingSize.height
+        }
+        let wide = height(780)
+        XCTAssertGreaterThan(wide, 0)
+        XCTAssertGreaterThan(height(360), wide)
+    }
+
+    @MainActor
     func testApplicationScenesFitTheNarrowPreviewAcrossAppearances() throws {
         _ = NSApplication.shared
         var theme = EControlTheme.standard

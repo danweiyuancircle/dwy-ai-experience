@@ -237,6 +237,8 @@ final class MacFoundationComponentsTests: XCTestCase {
         XCTAssertEqual(standard.applyingDensity(.compact).fieldHeight, 35)
         theme.fieldRadius = 0
         XCTAssertEqual(theme.badgeRadius, 0)
+        XCTAssertEqual(theme.tagRadius, 0)
+        XCTAssertEqual(theme.cardRadius, 12)
     }
 
     func testDensityPreservesBrandAndType() {
@@ -270,6 +272,7 @@ final class MacFoundationComponentsTests: XCTestCase {
         XCTAssertEqual(theme.fieldHeight, 36)
         XCTAssertEqual(theme.searchHeight, 36)
         XCTAssertEqual(theme.fieldRadius, 9)
+        XCTAssertEqual(theme.tagRadius, 6)
         XCTAssertEqual(theme.cardRadius, 12)
         XCTAssertEqual(theme.iconGlyph, 16)
         XCTAssertEqual(theme.spacing.cardInset, 14)

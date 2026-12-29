@@ -24,9 +24,9 @@ struct EIOSPreviewArea<Content: View>: View {
         content
             .padding(theme.spacing.group)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(theme.colors.background, in: RoundedRectangle(cornerRadius: theme.radius.card))
+            .background(theme.colors.background, in: RoundedRectangle(cornerRadius: theme.radius.card, style: .continuous))
             .overlay {
-                RoundedRectangle(cornerRadius: theme.radius.card)
+                RoundedRectangle(cornerRadius: theme.radius.card, style: .continuous)
                     .strokeBorder(theme.colors.border, lineWidth: theme.borderWidth)
             }
             .eControlTheme(theme)

@@ -28,7 +28,7 @@ public struct EToast: View {
                 // 长文案换行后收小圆角，避免胶囊两端侵入首尾行。
                 ViewThatFits(in: .horizontal) {
                     label.modifier(EFeedbackSurface(shape: Capsule()))
-                    label.modifier(EFeedbackSurface(shape: RoundedRectangle(cornerRadius: theme.radius.card)))
+                    label.modifier(EFeedbackSurface(shape: RoundedRectangle(cornerRadius: theme.radius.card, style: .continuous)))
                 }
                 .modifier(EToastPresentation(center, message: message))
             }
@@ -40,12 +40,18 @@ public struct EToast: View {
 public extension View {
     /// 在底部安全区域内显示一条提示，不改变宿主尺寸。
     func eToast(_ center: EToastCenter) -> some View {
-        overlay(alignment: .bottom) {
-            EToast(center)
-                .frame(maxWidth: 360)
-                .padding(.horizontal, 16)
-                .padding(.bottom, 16)
-        }
+        overlay(alignment: .bottom) { ToastOverlay(center: center) }
+    }
+}
+
+private struct ToastOverlay: View {
+    @Environment(\.eControlTheme) private var theme
+    let center: EToastCenter
+
+    var body: some View {
+        EToast(center)
+            .frame(maxWidth: 360)
+            .padding([.horizontal, .bottom], theme.spacing.group)
     }
 }
 

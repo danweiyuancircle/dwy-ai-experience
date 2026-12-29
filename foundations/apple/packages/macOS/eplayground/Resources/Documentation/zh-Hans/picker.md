@@ -3,7 +3,7 @@
 ID: designkit.mac.picker
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.0
+Package: 5.1.1
 
 ## 用途
 在页面中直接展示少量互斥选项。

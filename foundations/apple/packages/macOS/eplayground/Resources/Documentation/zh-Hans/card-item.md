@@ -3,7 +3,7 @@
 ID: designkit.mac.card-item
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.0
+Package: 5.1.1
 
 ## 用途
 让卡片主体执行主操作，同时为设备或项目提供独立的辅助操作。

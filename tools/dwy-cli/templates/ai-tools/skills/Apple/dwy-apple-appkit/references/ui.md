@@ -1,27 +1,29 @@
 # AppleAppKit 组件选型与迁移
 
-## Mac 整页复用（AppleAppKit 5.1.0）
+## Mac 组件组合与可选页面模板（AppleAppKit 5.1.1）
 
 macOS 5.1.0 起，一级切换用 `ESegmented`，二级分类用 `EUnderlineTabs(Text("分类"), selection: $selection)`，内容传带唯一 `.tag` 的标签。弹窗默认等宽，紧凑布局传 `layout: .content`。示例见 `UnderlineTabsExample.swift`。
 
 列宽由主题预设。需要与详情栏共享断点时传 `minimumColumnWidth`（含内边距）。原图使用 `iconStyle: .original`，自行指定图像尺寸。`ECardItem` 的 `label` 可放状态和地址，独立操作只放 `actions`。全页状态用 `.page(maxContentWidth:)`，默认 480 pt。多栏工作区由宿主安排导航和尺寸，内嵌 `EBusinessSettingsPanel` 或设置分组。
 
-先核对项目锁定版本。旧版只用对应版本公开能力，沿用下表布局，不直接调用新版 API 或自行升级。新页面先按任务选模板，复制对应示例，只替换业务数据、文案、校验与回调。示例目录为 `foundations/apple/packages/macOS/eplayground/Fixtures/`。
+先按用户任务确定信息层级、导航、列数和主操作。核对项目锁定版本，优先组合该版本的控件和容器。整页模板可选，只有标题、滚动和操作区都适合时才采用。需要独立分栏、固定工具区或不同阅读顺序时，业务层自行布局。示例目录为 `foundations/apple/packages/macOS/eplayground/Fixtures/`。
 
-| 场景 | 默认结构 | 示例 |
+自定义内容读取 `@Environment(\.eControlTheme)`。卡片和分组取 `cardRadius`、`spacing.cardInset`，字段取 `fieldRadius`，页面取 `spacing.pageInset`，分区取 `spacing.section`。已有容器负责的内边距、底色和描边只画一次。独立窗口和 `NSHostingView` 沿用主窗口的主题与字号偏好。
+
+| 场景 | 可选组合 | 示例 |
 |---|---|---|
 | 浏览、查找与管理 | `EManagementPage(title:)` 正文放 `ECardGrid` 或 `ESettingsGroup`。可选 `tools` 插槽先放搜索框 `ESearchField`，再平铺 `ESegmented`、菜单或按钮。搜索占余宽，其他控件按内容宽度排列，放不下自动换行。可省略搜索。标题旁的页级操作放 `actions`。List 或 Table 用 `layout: .fill`，固定操作放 `footer`。 | ManagementPageExample.swift |
 | 独立编辑 | `EEditorPage(title:subtitle:)` 正文放 `EField`，actions 依次放取消、保存。默认 640pt 宽度上限，可通过 maxContentWidth 调整、滚动表单和固定操作区。弹窗继续用 `ESheet`。 | EditorPageExample.swift |
 | 空白、加载、失败 | `EStateView(...).page()` 独占区域，短内容居中、长说明滚动。已有标题或筛选时内嵌 `EStateView`，保留清空筛选或重试入口。 | StateViewExample.swift |
 | 设置与属性 | `ESettingsPage(maxContentWidth: 640)` 内依次放 `EPageHeader`、`ESettingsGroup`。逐项启停用 `ESettingsRow.toggle`，只读属性用 `ELabelValue`。 | SettingsPageExample.swift |
 
-设备、项目用 `ECardGrid(.summary)`，应用、素材用 `ECardGrid(.tile)`，由网格按可用宽度换列。整卡主操作与 `ECardItem` 的悬浮 actions 分开，键盘聚焦和 VoiceOver 同样可用。逐行开关常驻。见 CardGridExample.swift 和 CardItemExample.swift。
+需要摘要时用 `ECardGrid(.summary)`，靠图像辨认时用 `ECardGrid(.tile)`，批量对比和多选可用列表或表格。整卡主操作与 `ECardItem` 的悬浮 actions 分开，键盘聚焦和 VoiceOver 同样可用。逐行开关常驻。见 CardGridExample.swift 和 CardItemExample.swift。
 
 沿用主题间距、标题层级和按钮角色。不要在模板内再套整页滚动、重复标题或操作组。交付前检查宽窄窗口、明暗外观、键盘操作、空结果和失败恢复。 功能图标逐个核对当前版本 `foundations/apple/packages/Icons/Lucide.xcassets/lucide-<名称>.imageset`，包括数据驱动的图标名，避免出现问号占位。
 
 ## 组件使用细则
 
-**5.1.0 接入约定。** 先查消费项目的精确版本，4.x 项目使用对应标签的接口，禁止提前更新版本。下文组件示例采用 5.1.0 命名。迁移对照见 `foundations/apple/Docs/MIGRATION.md`。
+**5.1.1 接入约定。** 先查消费项目的精确版本，4.x 项目使用对应标签的接口，禁止提前更新版本。下文组件示例采用 5.1.1 命名。迁移对照见 `foundations/apple/Docs/MIGRATION.md`。
 
 - 分段选择统一用 `ESegmented("范围", selection: $mode) { ... }`，内容使用 `.tag` 提供与绑定类型匹配的稳定标签。单项禁用用 `.eSegmentDisabled(flag)`，整组用 `.disabled(flag)`。macOS 默认高 36 pt，iOS 为胶囊形，点击高度至少 44 pt。选中背景由组件滑动，业务不要增加外框、动画或自绘选中样式。
 - 输入用 `EInput`，显式输入类型用 `EInputType`。进度用 `EProgress`，分享用 `EShareButton`，Mac 工作区标签用 `ETabs`。
@@ -41,7 +43,7 @@ macOS 5.1.0 起，一级切换用 `ESegmented`，二级分类用 `EUnderlineTabs
 
 在锁定的标签中核对 `foundations/apple/packages/Icons/Lucide.xcassets`。双端原生图片分别使用 `NSImage.lucide(_:)` 和 `UIImage.lucide(_:)`。动态名称缺失会记录错误并显示问号，macOS 允许缺图的入口用 `NSImage.lucideIfAvailable(_:)`。缺图时在基础库安装 EUI 依赖后运行 `node foundations/apple/scripts/import-lucide.mjs icon-name`，传入实际名称。运行 `python3 -B -m unittest discover -s foundations/apple/Tests -p "test_lucide_icons.py"` 检查库内调用和资源，应用仍须验证动态名称与实际打包结果。
 
-## macOS 工作区标签栏（5.1.0 源码）
+## macOS 工作区标签栏（5.1.1 源码）
 
 使用 `ETabs(items:selection:canClose:onAdd:title:)`，标签遵循 `Identifiable`，ID 稳定且唯一，选择绑定为可选 ID。首项不可关闭时固定在滚动区外。省略 `onAdd` 隐藏加号，返回 nil 取消，返回已有 ID 只切换。关闭当前项时先选右侧，若无则选末项，清空后选择为 nil。需要异步确认时用 `canClose` 禁止直接关闭，确认后由宿主更新绑定。页面生命周期由宿主管理。示例见 `foundations/apple/packages/macOS/eplayground/Fixtures/TabsExample.swift`。
 
@@ -173,7 +175,7 @@ Debug 设置侧栏独立展示开发者选项，右侧用 `EBusinessDeveloperSet
 - 当前源码的设置组统一用 `ESettingsRow`，先选择对应静态方法，只有缺少合适的内置项时才用 custom。无图标时省略 `systemImage`，不要用空图标占位。标准主题已使用标准密度，仅在确需调整布局时调用 `applyingDensity`，不把字号偏好映射成密度。
 - 菜单栏按 `EMenuBarExtra` 和 `EStatusMenuLayout` 组合。普通子菜单嵌套 `EDropdown`，仅为包含滑块或自定义预览的面板使用 `EStatusMenuSubmenus`。后者默认移入立即打开、移出延迟 280 ms 关闭。验证从设备行移入子菜单、键盘操作、关闭菜单后激活窗口。业务状态可叠加在菜单行上，保留辅助功能说明。
 - 0.17.0 起，通用设置优先使用 `EBusinessStandardSettings` 与 `.eBusinessSettingsSheet`，购买使用 `.ePaywall` 或同一 `EPaywallView` 嵌入宿主。页面读取 `EControlTheme` 的语义色与字号。项目只装配业务数据和动作，使用自定义分类和开发者扩展入口加入产品专属设置。
-### macOS 窗口与分组列表（5.1.0 源码）
+### macOS 窗口与分组列表（5.1.1 源码）
 
 - 弹窗用 `ESheet`，标题栏操作直接放 `EButton`。弹窗标题栏和标签共享 `compactActionHeight`（标准 32 pt），独立窗口工具栏才用 `.toolbar`。分段选择使用 `ESegmented`，macOS 默认高 36 pt。选中背景由控件滑动，业务只提供绑定和带 `.tag` 的选项。
 - 工作区一律使用 `ETabs`。简单页面绑定数组。宿主管理会话时传入只读数组、非可选选择绑定、`addTitle`、`status` 和增删回调，在完成确认后更新数组。不要在外部另画加号。
@@ -182,7 +184,7 @@ Debug 设置侧栏独立展示开发者选项，右侧用 `EBusinessDeveloperSet
 
 ### 统一下拉与设置项（4.0.0，3.x 不可用）
 
-- 先检查项目精确依赖。使用本契约时，两端下拉只用 `EDropdown`。操作菜单传 `EAction`，单选传 `Binding<Value>`，多选传 `Binding<Set<Value>>`，选择模式统一传 `[EDropdownOption<Value>]`。5.1.0 源码的分段选择用 `ESegmented`。
+- 先检查项目精确依赖。使用本契约时，两端下拉只用 `EDropdown`。操作菜单传 `EAction`，单选传 `Binding<Value>`，多选传 `Binding<Set<Value>>`，选择模式统一传 `[EDropdownOption<Value>]`。5.1.1 源码的分段选择用 `ESegmented`。
 - 设置页只用 `ESettingsGroup` 和 `ESettingsRow` 的 `picker / toggle / value / navigation / action / destructive / input / slider`。普通行禁止手绘背景、分隔线和下拉箭头。进入子页用 navigation，直接执行用 action。
 - 个性化优先 `ESettingsRow.custom("标题") { ... }` 替换右侧控件。整行布局无法复用时用 `ESettingsRow.custom { ... }`，分隔线和背景仍由分组负责。选择记忆由业务绑定现有持久化设置，组件不私存值。Lucide 图标使用 `systemImage:`。
 

@@ -1,6 +1,6 @@
 # 全局设计 Tokens 规范
 
-日期：2026-11-12。状态：第二版默认设计基线，已明确首批值与系统策略；token 语义路径尚非全部已实现 API，当前 EControlTheme 原型仍待对齐。
+2026-12-29。下表按 AppleAppKit 5.1.1 的标准主题核对。语义名称用于对照两端角色，实际属性以各平台的 `EControlTheme` 为准。
 
 ## 1. 基本原则
 
@@ -68,26 +68,26 @@ iOS 左滑操作使用 `ESwipeAction`。删除传 `role: .destructive`，组件�
 
 | 语义 | iOS 默认 | Mac 默认 |
 |---|---|---|
-| typography.title | 系统 .title2 | 系统 .title3 |
+| typography.title | 系统 .title2 | 系统 .title2 半粗体，页面标题用 pageTitle |
 | typography.sectionTitle | 系统 .headline | 系统 .headline |
 | typography.body | 系统 .body | 系统 .body |
-| typography.secondary / caption | 系统 .subheadline / .caption | 系统 .callout / .caption |
+| typography.secondary / caption | 系统 .subheadline / .caption | 系统 .subheadline / .caption |
 | typography.monospaced | .body.monospaced()，用于原文/数字等合适内容 | 同语义，本端系统字体及产品字号 |
 | spacing.inline / controlGroup | 4 / 8 pt | 4 / 8 pt |
 | spacing.fieldLabel | 6 pt | 6 pt |
 | spacing.formRow / group | 12 / 16 pt | 8 / 12 pt |
 | spacing.section | 24 pt | 20 pt |
 | spacing.pageInset | iPhone 16 pt；iPad 常规内容区 24 pt | 主内容 20 pt |
-| spacing.cardInset | 16 pt | 12 pt |
-| size.iconGlyph | 普通操作 20 pt；特殊导航优先系统决定 | 普通内容操作 13 pt；toolbar 16 pt，原生控件内字形按系统策略 |
-| size.iconHit | 最小 44×44 pt | 普通图标操作最小 28×28 pt；toolbar/floating 最小 34×34 pt |
-| size.action / field / search | 外部命中/单行外壳最小 44 pt 高，允许内容撑高 | 普通动作默认继承系统 `controlSize`，根主题可用 `actionControlSize` 统一指定；单行字段最小 28 pt，搜索/过滤最小 36 pt |
-| radius.field / card | 12 / 16 pt | 8 / 8 pt |
+| spacing.cardInset | 16 pt | 14 pt |
+| size.iconGlyph | 普通操作 20 pt | 内容 16 pt，工具栏 13 pt |
+| 图标操作 | 最小触点 44×44 pt | 内容布局边长 28 pt，工具栏与浮动布局边长 26 pt，系统管理原生底板 |
+| size.action / field / search | 最小 44 pt，允许内容撑高 | 标准均为 36 pt，字段和搜索可独立覆盖 |
+| radius.field / card | 12 / 16 pt | 9 / 12 pt |
 | radius.button / window / native presentation | 原生样式/容器几何 | 原生样式/容器几何 |
 
-排版角色使用系统可缩放字体，不把默认系统字号展开为另一份静态数字表。尺寸单位是 pt，44/28/34 是实际外部命中或外壳下限，不是要求在 label 内加同等 padding。原生控件的 insets、圆角和高度可由系统确定，不能为了凑表格强行重画。
+页面读取环境主题，表中数值只供验收。Mac 取 `fieldRadius` 和 `cardRadius`，iOS 取 `radius.field`、`radius.card` 和 `radius.group`。自绘圆角矩形使用连续曲线，系统控件保留原生外形。描边取 `borderWidth`，统一以 pt 计。
 
-默认仅提供标准密度；Mac 的 native controlSize 可在明确工具区域使用小号，须满足该场景的命中、可读性与键盘要求。没有真实第二种布局时不另设任意密度倍率。iOS 不通过“紧凑模式”缩小触点或关闭字号放大。
+Mac 通过 `applyingDensity` 在场景根切换紧凑、标准、宽松三档，动作高度分别为 32、36、40 pt。iOS 保留动态字体和最小触控范围。
 
 macOS 的命中范围和原生可见底板分别验收。系统可根据版本、控件类型和尺寸档调整底板，业务页面不固定系统底板的像素高度。
 
@@ -126,12 +126,16 @@ macOS 的命中范围和原生可见底板分别验收。系统可根据版本�
 - iOS 和 Mac 组件内部各自映射 tokens；页面不写平台判断去选择材质。
 - 用户系统的减少透明度、增加对比度、字号和减少动态效果不能被“保持品牌”覆盖掉。
 
-## 7. 对 ADBox 的迁移
+## 7. 同一视觉规则下的不同页面
 
-- `foundations/apple/packages/Foundation/DesignKit/Palette.swift`：品牌色与通用语义分离；旧 gold 等名称先在 ADBox 薄适配中映射，避免一次性修改所有页面。
-- `foundations/apple/packages/Foundation/DesignKit/ControlTokens.swift`：冻结表混有桌面规格，按平台用途重新归类。既有产品行为需验证后再调整，不能整体搬入公共层。
-- `foundations/apple/packages/Foundation/DesignKit/ButtonStyles.swift` 与 MacPressStyle：按使用场景归并反馈策略，已有 EMacKit / EIosKit Motion/EScalePressButtonStyle 先核对，避免重复样式。
-- 旧页面只允许通过临时桥接访问新主题，不长期保留第二套颜色/材质/尺寸来源。迁移完成后删除被替代的定义并更新测试。
+| 决策 | 负责方 | 验收方式 |
+|---|---|---|
+| 字体、语义色、圆角、间距、状态反馈 | 平台主题和组件 | 改主题后同类控件一起变化，检查浅色、深色、对比度和减少动态效果 |
+| 页面结构、信息顺序、分栏、操作位置 | 业务层 | 先看用户需要识别、比较还是编辑，再决定用网格、列表或表单 |
+| 品牌与密度 | 应用入口 | 主窗、独立工具窗、弹层和托管视图传递相同偏好，局部视图不重新创建标准主题 |
+| 专用几何与业务语义 | 业务层 | 保留二维码边长、设备比例、编辑器坐标和危险操作确认，避免为单个产品扩大全局主题 |
+
+同一批应用按图标启动时可以用卡片网格，比较版本、包名时可以用表格。二者共用标题层级、搜索、操作样式和空状态。工具栏已有标题与搜索时直接组合内容区，避免为了套用整页模板重复导航和滚动。模板只在任务与交互结构匹配时使用。
 
 ## 8. 维护与校验
 

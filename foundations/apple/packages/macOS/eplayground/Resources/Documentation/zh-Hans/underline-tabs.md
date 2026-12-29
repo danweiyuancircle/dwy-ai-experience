@@ -3,7 +3,7 @@
 ID: designkit.mac.underline-tabs
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.0
+Package: 5.1.1
 
 ## 用途
 在一级分段选择下方切换二级分类，用下划线标明当前选项。

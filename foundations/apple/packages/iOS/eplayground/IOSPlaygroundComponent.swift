@@ -204,7 +204,7 @@ public enum IOSPlaygroundDestination: Hashable, Sendable {
         case .component(let component): component.matches(query)
         case .tokens:
             query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-                || ["theme", "token", "design", "主题", "令牌", "设计"].contains { keyword in
+                || ["theme", "token", "design", "cards and list", "主题", "令牌", "设计", "卡片与列表"].contains { keyword in
                     keyword.localizedCaseInsensitiveContains(query.trimmingCharacters(in: .whitespacesAndNewlines))
                 }
         }

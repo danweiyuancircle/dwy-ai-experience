@@ -171,6 +171,8 @@
 "Secondary text" = "次要说明";
 "Caption text" = "脚注";
 "Theme and tokens" = "主题与令牌";
+"One theme, two layouts" = "同一主题，两种布局";
+"Select a device in either layout. Both use the same spacing, corners and type styles." = "点击卡片或列表行，两处会同步选中设备。两种布局共用主题的间距、圆角和文字样式。";
 "Foundations" = "基础";
 "Supported capabilities" = "支持的能力";
 "Colors" = "颜色";

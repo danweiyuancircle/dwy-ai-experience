@@ -225,7 +225,7 @@ public struct EStatusMenuRow: View {
             .padding(.vertical, theme.spacing.inline)
             .frame(minHeight: subtitle == nil ? theme.menuRowHeight : theme.menuDetailRowHeight)
             .background((hovered || isSelected) && enabled ? theme.colors.hover : .clear,
-                        in: RoundedRectangle(cornerRadius: theme.fieldRadius))
+                        in: RoundedRectangle(cornerRadius: theme.fieldRadius, style: .continuous))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

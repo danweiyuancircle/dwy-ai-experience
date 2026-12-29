@@ -303,6 +303,8 @@ public struct EControlTheme: Sendable {
     }
     /// 标签和反馈图标沿用标准 9 pt 控件对应的 10 pt 圆角。
     public var badgeRadius: CGFloat { fieldRadius * 10 / 9 }
+    // 短标签比字段更紧凑，宿主改为直角时也应一起变化。
+    var tagRadius: CGFloat { fieldRadius * 2 / 3 }
     /// 内容图标操作的最小布局空间；系统按钮底板由原生尺寸档决定。
     public var iconSide: CGFloat
     public var chromeIconSide: CGFloat

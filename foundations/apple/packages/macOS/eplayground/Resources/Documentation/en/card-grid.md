@@ -3,7 +3,7 @@
 ID: designkit.mac.card-grid
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.0
+Package: 5.1.1
 
 ## Purpose
 Arrange device summaries or app icons in columns that adapt to the available width.

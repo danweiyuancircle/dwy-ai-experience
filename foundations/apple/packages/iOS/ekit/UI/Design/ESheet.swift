@@ -86,9 +86,9 @@ public struct ESheet<Content: View, Actions: View>: View {
             }
         case let .failed(title, detail, close, retry):
             VStack(spacing: theme.spacing.group) {
-                title.font(.headline).foregroundStyle(theme.colors.primary)
-                detail?.foregroundStyle(theme.colors.secondary)
-                HStack {
+                title.font(theme.typography.sectionTitle).foregroundStyle(theme.colors.primary)
+                detail?.font(theme.typography.body).foregroundStyle(theme.colors.secondary)
+                HStack(spacing: theme.spacing.controlGroup) {
                     EButton(emphasis: .secondary, role: .cancel, action: close.action) { close.title }
                     if let retry {
                         EButton(emphasis: .primary, action: retry.action) { retry.title }

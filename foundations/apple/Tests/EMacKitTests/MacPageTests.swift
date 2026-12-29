@@ -6,6 +6,21 @@ import EMacKit
 
 @MainActor
 final class MacPageTests: XCTestCase {
+    func testUnderlineTabsFollowHostSpacing() {
+        _ = NSApplication.shared
+        func height(_ inset: CGFloat) -> CGFloat {
+            var theme = EControlTheme.standard
+            theme.spacing.controlGroup = inset
+            let tabs = EUnderlineTabs(Text("Mode"), selection: .constant(0)) {
+                Text("QR").tag(0)
+                Text("Manual").tag(1)
+            }.eControlTheme(theme)
+            return NSHostingController(rootView: tabs)
+                .sizeThatFits(in: CGSize(width: 380, height: 540)).height
+        }
+        XCTAssertEqual(height(12) - height(8), 8, accuracy: 0.5)
+    }
+
     func testUnderlineTabsFillOnlyInEqualLayout() {
         _ = NSApplication.shared
         func width(_ layout: EUnderlineTabLayout) -> CGFloat {

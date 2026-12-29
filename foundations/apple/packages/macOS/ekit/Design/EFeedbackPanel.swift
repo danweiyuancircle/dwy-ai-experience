@@ -10,6 +10,7 @@ package struct EFeedbackPanel: View {
     @State private var pending: EFeedbackContact?
     @State private var failure: Failure?
     private let contacts: [EFeedbackContact]
+    private let contactIconSide: CGFloat = 34
     private let copy: (String) -> Bool
 
     private struct Failure {
@@ -24,22 +25,25 @@ package struct EFeedbackPanel: View {
     }
 
     package var body: some View {
-        VStack(spacing: 8) {
+        VStack(spacing: theme.spacing.controlGroup) {
             HStack {
-                feedbackText("Contact us").font(.headline).foregroundStyle(theme.colors.text).accessibilityAddTraits(.isHeader)
+                feedbackText("Contact us").font(theme.typography.sectionTitle).foregroundStyle(theme.colors.text).accessibilityAddTraits(.isHeader)
                 Spacer()
                 Button { pending = nil; dismiss() } label: {
-                    Image(lucide: "circle-x").font(.title2).foregroundStyle(theme.colors.secondaryText)
+                    Image(lucide: "circle-x").font(theme.typography.title).foregroundStyle(theme.colors.secondaryText)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(feedbackText("Close"))
             }
-            .padding(.horizontal, 8)
+            .padding(.horizontal, theme.spacing.controlGroup)
             ScrollViewReader { proxy in
                 ScrollView {
                     VStack(spacing: 0) {
                         ForEach(contacts) { contact in
-                            if contact.id != contacts.first?.id { Divider().overlay(theme.colors.separator).padding(.leading, 54) }
+                            if contact.id != contacts.first?.id {
+                                Divider().overlay(theme.colors.separator)
+                                    .padding(.leading, theme.spacing.controlGroup + contactIconSide + theme.spacing.group)
+                            }
                             row(contact)
                             if let failure, failure.id == contact.id {
                                 recovery(failure).id("feedback.recovery")
@@ -53,7 +57,7 @@ package struct EFeedbackPanel: View {
                 }
             }
         }
-        .padding(12)
+        .padding(theme.spacing.group)
         .task(id: pending?.id) {
             guard let contact = pending else { return }
             await perform(contact)
@@ -80,32 +84,32 @@ package struct EFeedbackPanel: View {
             failure = nil
             pending = contact
         } label: {
-            HStack(spacing: 10) {
+            HStack(spacing: theme.spacing.group) {
                 (contact.image ?? Image(lucide: "message-circle"))
                     .resizable().scaledToFit().frame(width: 20, height: 20)
                     .foregroundStyle(icon.foreground)
-                    .frame(width: 34, height: 34)
-                    .background(icon.background, in: RoundedRectangle(cornerRadius: theme.badgeRadius))
+                    .frame(width: contactIconSide, height: contactIconSide)
+                    .background(icon.background, in: RoundedRectangle(cornerRadius: theme.badgeRadius, style: .continuous))
                     .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 3) {
-                    contact.title.font(.body.weight(.medium)).foregroundStyle(theme.colors.text)
-                    contact.detail?.font(.subheadline).foregroundStyle(theme.colors.secondaryText)
+                VStack(alignment: .leading, spacing: theme.spacing.inline) {
+                    contact.title.font(theme.typography.body.weight(.medium)).foregroundStyle(theme.colors.text)
+                    contact.detail?.font(theme.typography.secondary).foregroundStyle(theme.colors.secondaryText)
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 if pending?.id == contact.id {
                     ProgressView().controlSize(.small)
                 } else {
-                    HStack(spacing: 4) {
+                    HStack(spacing: theme.spacing.inline) {
                         feedbackText(action)
                         Image(lucide: isCopy ? "copy" : "arrow-up-right").accessibilityHidden(true)
                     }
-                    .font(.callout.weight(.medium)).foregroundStyle(theme.accent)
+                    .font(theme.typography.body.weight(.medium)).foregroundStyle(theme.accent)
                     .layoutPriority(1)
                 }
             }
-            .padding(.horizontal, 8)
-            .padding(.vertical, 10)
+            .padding(.horizontal, theme.spacing.controlGroup)
+            .padding(.vertical, theme.spacing.controlGroup)
             .frame(minHeight: 60)
             .contentShape(Rectangle())
         }
@@ -117,7 +121,7 @@ package struct EFeedbackPanel: View {
     }
 
     private func recovery(_ error: Failure) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: theme.spacing.fieldLabel) {
             if error.manual {
                 feedbackText("Unable to copy. Copy this value manually.")
                 if let value = error.value { Text(verbatim: value).textSelection(.enabled) }
@@ -130,10 +134,10 @@ package struct EFeedbackPanel: View {
                 feedbackText("Unable to open. Try again.")
             }
         }
-        .font(.callout)
+        .font(theme.typography.body)
         .foregroundStyle(theme.colors.danger)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(8)
+        .padding(theme.spacing.controlGroup)
         .accessibilityAddTraits(.updatesFrequently)
     }
 

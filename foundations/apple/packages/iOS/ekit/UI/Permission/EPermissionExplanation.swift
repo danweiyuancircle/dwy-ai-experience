@@ -26,9 +26,10 @@ public struct EPermissionExplanation: View {
     }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text(verbatim: title).font(.headline).foregroundStyle(theme.colors.primary).accessibilityAddTraits(.isHeader)
-            Text(verbatim: message).foregroundStyle(theme.colors.secondary).fixedSize(horizontal: false, vertical: true)
+        VStack(alignment: .leading, spacing: theme.spacing.formRow) {
+            Text(verbatim: title).font(theme.typography.sectionTitle).foregroundStyle(theme.colors.primary).accessibilityAddTraits(.isHeader)
+            Text(verbatim: message).font(theme.typography.body).foregroundStyle(theme.colors.secondary)
+                .fixedSize(horizontal: false, vertical: true)
             EButton {
                 action = .settings
             } label: { Text(verbatim: settingsTitle) }

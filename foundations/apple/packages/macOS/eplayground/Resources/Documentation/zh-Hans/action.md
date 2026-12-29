@@ -3,7 +3,7 @@
 ID: designkit.mac.action
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.0
+Package: 5.1.1
 
 ## 用途
 在 EDropdown 中声明操作项。

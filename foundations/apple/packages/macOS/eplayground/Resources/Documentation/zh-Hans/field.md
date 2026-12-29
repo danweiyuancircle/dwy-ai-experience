@@ -3,7 +3,7 @@
 ID: designkit.mac.field
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.0
+Package: 5.1.1
 
 ## 用途
 组合标签、编辑器、说明与校验错误。
