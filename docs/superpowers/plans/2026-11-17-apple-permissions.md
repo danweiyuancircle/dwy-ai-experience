@@ -60,9 +60,9 @@
 | 路径 | 职责 |
 |---|---|
 | `foundations/apple/ThirdParty/PermissionsKit/`、`foundations/apple/ThirdParty/PermissionFlow/` | 经审查的上游源码、许可证与来源记录 |
-| `foundations/apple/Sources/Shared/PermissionCore/` | 自有状态、可用能力描述、平台适配协议；不导入平台 UI |
-| `foundations/apple/Sources/iOS/PermissionIOS/` | iOS 权限适配和应用设置入口 |
-| `foundations/apple/Sources/macOS/PermissionMac/` | Mac 权限状态、设置入口、PermissionFlow 引导 |
+| `foundations/apple/packages/Shared/eshared-kit/Permission/` | 自有状态、可用能力描述、平台适配协议；不导入平台 UI |
+| `foundations/apple/packages/iOS/ekit/Permission/` | iOS 权限适配和应用设置入口 |
+| `foundations/apple/packages/macOS/ekit/Permission/` | Mac 权限状态、设置入口、PermissionFlow 引导 |
 | `foundations/apple/Tests/PermissionCoreTests/`、`foundations/apple/Tests/PermissionIOSTests/`、`foundations/apple/Tests/PermissionMacTests/` | 模拟权限提供者测试、平台实现测试 |
 | `foundations/apple/Docs/Permissions.md`、`foundations/apple/Docs/Permissions-Upstream-Audit.md` | 接入文档、能力矩阵、上游审查及维护策略 |
 | `Package.swift`、`foundations/apple/Tests/TEST_CASES.md` | 可选产品导出、真实用例同步 |

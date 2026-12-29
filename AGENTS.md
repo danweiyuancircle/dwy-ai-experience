@@ -15,7 +15,7 @@
 
 ## Apple 功能图标
 
-- macOS、iOS 的基础控件、业务组合、Playground 和模板统一使用 ELucide 的 Lucide SVG。给 E 组件的 `systemImage`、`systemName` 等参数传已收录的 Lucide 小写短横线名称；自定义内容用 `Image(lucide:)`、`Label(_:lucide:)`。缺图先补共享资源，禁止直接使用 SF Symbols、emoji 或另引一套功能图标。
+- macOS、iOS 的基础控件、业务组合、Playground 和模板统一使用 ELucide 的 Lucide SVG。独立功能图标用 `EIcon("refresh-cw")`，普通图片用 `EImage`。按钮等组件的 `systemImage` 参数传已收录的 Lucide 小写短横线名称。需要原生图片或标签时用 `Image(lucide:)`、`Label(_:lucide:)`。缺图先补共享资源，禁止直接使用 SF Symbols、emoji 或另引一套功能图标。
 - 品牌 Logo、应用原图、用户内容与系统控件自行绘制的标记保留原样。修改后运行 `python3 -B -m unittest discover -s foundations/apple/Tests -p "test_lucide_icons.py"`，再按平台完成验证。
 
 ## 源码与公开包分发
