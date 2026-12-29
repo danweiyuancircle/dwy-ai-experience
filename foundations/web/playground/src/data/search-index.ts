@@ -22,7 +22,7 @@ const searchItems: SearchItem[] = [
   { title: 'Dialog 对话框', module: 'EUI 组件', path: '/eui/dialog', content: '对话框 modal 弹窗 draggable fullscreen' },
   { title: 'Drawer 抽屉', module: 'EUI 组件', path: '/eui/drawer', content: '抽屉 侧边面板 drawer direction' },
   { title: 'Message 轻提示', module: 'EUI 组件', path: '/eui/toast', content: 'useMessage 消息提示 success error warning info' },
-  { title: 'Tabs 标签页', module: 'EUI 组件', path: '/eui/tabs', content: '标签页 tab' },
+  { title: '标签页与分段单选', module: 'EUI 组件', path: '/eui/tabs', content: 'ETabs 标签页 ESegmented 分段单选 筛选' },
   { title: 'Menu 菜单', module: 'EUI 组件', path: '/eui/menu', content: '导航菜单 sidebar' },
   { title: 'Card 卡片', module: 'EUI 组件', path: '/eui/card', content: '卡片容器' },
   { title: 'Badge 徽标', module: 'EUI 组件', path: '/eui/badge', content: '徽标 标签 badge variant' },

@@ -1,12 +1,10 @@
 /** Cloud 后台页与表格组件，业务数据和请求由应用提供。 */
 export type { TableColumn } from '../../types'
 export type { OverviewLink, OverviewMetric, OverviewSection } from '../components/data-overview/types'
-export type { SegmentedOption } from '../components/segmented-filter/types'
 export { confirmThen } from '../components/confirm-then/confirmThen'
 export { DEFAULT_LIST_PAGE_SIZE, LIST_PAGE_SIZES } from '../components/paged-table/pageSizes'
 export { STATUS_TONE, presenceClass, completionClass, type StatusTone } from '../../utils/status-tone'
 export { EActionLinkCard } from '../components/action-link-card'
-export { default as ESegmentedFilter } from './ESegmentedFilter.vue'
 export { default as EChartCard } from './EChartCard.vue'
 export { EMetricGrid } from '../components/metric-grid'
 export { default as ERecordCode } from './ERecordCode.vue'

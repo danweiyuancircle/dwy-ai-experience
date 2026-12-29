@@ -29,7 +29,7 @@ EAdminShell 无障碍用例同时核对默认全宽和窄版页头、正文共�
 | `foundations/web/eui/tests/admin/components/record-search/ERecordSearch.eui.test.ts` | 原生搜索语义、关闭自动填充、输入更新关键词，回车与查询按钮均向页面提交；持久标签关联唯一真实输入 id；清空按钮和手动删空各只提交一次查询；外部重置不额外请求；输入法合成回车不提交 |
 | `foundations/web/eui/tests/admin/components/record-search/ERecordSearch.test.ts` | 输入同步关键词，回车和按钮都触发查询 |
 | `foundations/web/eui/tests/admin/components/request-feedback/ERequestFeedback.test.ts` | 显示请求错误并通过重试按钮通知页面重新加载；加载中提供可读状态，隐藏旧错误与重试入口 |
-| `foundations/web/eui/tests/admin/components/segmented-filter/ESegmentedFilter.test.ts` | 选中新档才抛出，取消选中被忽略；有计数时跟在文案后，0 也显示，并画出左侧名字 |
+| `foundations/web/eui/tests/components/segmented.test.ts` | 分段单选、计数、清空和重复点击，与原版 Toggle Group 样式一致，只有 ETabs 提供内容面板 |
 | `foundations/web/eui/tests/admin/components/stat-card/EStatCard.test.ts` | 没有 to 时只展示，有 to 时是带箭头的链接 |
 | `foundations/web/eui/tests/admin/components/status/EStatusBadge.test.ts` | 用描边徽章加上对应档的类；开着和完成走生效色，关掉走停用色，未完成走待办色 |
 | `foundations/web/eui/tests/admin/components/overview-card/EOverviewCard.eui.test.ts` | 保留 App Cloud 既有 EOverviewCard 组件出口；真实 EUI 静态卡展示内容和图标；真实 RouterLink 导航与默认内容 |

@@ -2,8 +2,8 @@
 import { useBlueLocale } from '../../core/locale'
 import { computed, ref, watch } from 'vue'
 import { EDatePicker } from '../../forms'
-import type { SegmentedOption } from '../components/segmented-filter/types'
-import ESegmentedFilter from './ESegmentedFilter.vue'
+import type { SegmentedOption } from '../../components/segmented/types'
+import ESegmented from '../../components/segmented/ESegmented.vue'
 /** 仅提交完整有效的区间。清空任意一端时以 null 解除整个区间。 */
 const props = defineProps<{ label?: string; preset: string; presets: SegmentedOption[]; range?: [string, string] | null; disabledDate?: (date: Date) => boolean }>()
 const emit = defineEmits<{ 'update:preset': [value: string]; 'update:range': [value: [string, string] | null] }>()
@@ -31,7 +31,7 @@ function change(index: number, value?: string) {
 </script>
 <template>
   <div class="contents">
-    <ESegmentedFilter :label="label" :model-value="preset" :options="presets" @update:model-value="emit('update:preset', $event)" />
+    <ESegmented :label="label" :model-value="preset" :options="presets" @update:model-value="emit('update:preset', $event)" />
     <EDatePicker v-for="(part, i) in [t('开始日期', 'Start date'), t('结束日期', 'End date')]" :key="preset + i" ref="pickers"
       class="w-auto" :model-value="dates[i]" :aria-label="part" :placeholder="part" :disabled-date="disabledDate"
       clearable @update:model-value="change(i, $event)" />

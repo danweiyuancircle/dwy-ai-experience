@@ -12,7 +12,7 @@ export const library = {
   },
   '数据展示': {
     ETable: '表格', EDataTable: '数据表格', EPagination: '分页', EExpandableText: '展开文本',
-    EAccordion: '折叠面板', ETabs: '标签页', EEmpty: '空状态',
+    EAccordion: '折叠面板', ETabs: '标签页', ESegmented: '分段单选', EEmpty: '空状态',
   },
   '反馈与浮层': {
     EAlert: '提示', ETooltip: '文字提示', EPopover: '弹出框', EDropdown: '下拉菜单',

@@ -66,9 +66,10 @@ function follow(url: string, event: MouseEvent) {
                   <CollapsibleContent>
                     <SidebarMenuSub>
                       <SidebarMenuSubItem v-for="child in item.children" :key="child.url">
-                        <SidebarMenuSubButton as-child :class="currentLink" :is-active="child.url === active">
+                        <SidebarMenuSubButton as-child :class="[currentLink, child.suffix && 'h-auto min-h-7 flex-wrap gap-y-0 py-1']" :is-active="child.url === active">
                           <a :href="child.url" :aria-current="child.url === active ? 'page' : undefined" @click="follow(child.url, $event)">
                             <span>{{ child.title }}</span>
+                            <small v-if="child.suffix" class="ml-auto min-w-0 text-right text-xs font-normal text-muted-foreground wrap-anywhere">{{ child.suffix }}</small>
                           </a>
                         </SidebarMenuSubButton>
                       </SidebarMenuSubItem>

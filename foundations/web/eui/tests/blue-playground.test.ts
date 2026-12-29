@@ -6,7 +6,16 @@ import * as blue from '../src/core'
 import { shapes } from '../playground/preview/shapes'
 import { entries } from '../playground/preview/library'
 import ESample from '../playground/preview/ESample.vue'
-import { searchGroups } from '../playground/catalog'
+import { groups, searchGroups } from '../playground/catalog'
+
+it('组件侧栏使用真实导出名，概览没有后缀', () => {
+  const links = groups.flatMap(group => group.children)
+  for (const entry of entries) {
+    const link = links.find(item => item.url === '#/play/components/' + entry.name)
+    expect(link).toMatchObject({ title: entry.label, suffix: entry.name })
+  }
+  expect(links.find(item => item.url === '#/play/components')?.suffix).toBeUndefined()
+})
 
 it('配置中心和公告管理分别定位到独立业务场景', () => {
   const matches = (name: string) => searchGroups(name).flatMap(group => group.children.map(item => item.url))

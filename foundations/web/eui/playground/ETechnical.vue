@@ -5,7 +5,7 @@ import {
   EAccordion, EAlert, EAutocomplete, EAvatar, EBadge, EButton, ECard, ECardContent, ELabel, ECheckbox, EDataTable,
   EDatePicker, EDialog, EDropdown, EEmpty, EExpandableText, EForm, EFormDialog, EFormItem,
   EInput, ENumberField, EPagination, EPanel, EPopover, EProgress, ESelect, ESeparator,
-  ESheet, ESkeleton, ESpinner, ESwitch, ETable, ETabs, ETextarea, ETimePicker, ETooltip,
+  ESegmented, ESheet, ESkeleton, ESpinner, ESwitch, ETable, ETabs, ETextarea, ETimePicker, ETooltip,
   useMessage, useMessageBox, type EFormExpose,
 } from '../src/core'
 
@@ -15,6 +15,8 @@ defineProps<{ section: 'basic' | 'forms' | 'feedback' | 'data' }>()
 const toast = useMessage()
 const box = useMessageBox()
 const tab = ref('members')
+const role = ref('all')
+const roleOptions = [{ label: '全部', value: 'all' }, { label: '管理员', value: '管理员' }, { label: '成员', value: '成员' }]
 const form = ref<EFormExpose>()
 const task = reactive({
   name: '', owner: '', period: 'week', limit: 10, date: '', time: '09:00',
@@ -65,11 +67,14 @@ const columns = [{ key: 'name', title: '姓名' }, { key: 'role', title: '角色
           <template #footer><EButton variant="outline" @click="dialog = false">关闭</EButton></template>
         </EDialog>
       </EPanel>
-      <EPanel title="标签页与折叠面板" description="ETabs · EAvatar · EBadge · ESeparator · EAccordion">
+      <EPanel title="标签页与分段单选" description="ETabs 切换成员与权限面板，ESegmented 只筛选成员角色。">
         <ETabs v-model="tab" :items="[{ key: 'members', label: '团队成员' }, { key: 'roles', label: '角色权限' }]">
           <template #tab-members>
-            <template v-for="member in members.slice(0, 3)" :key="member.id">
-              <ESeparator v-if="member.id" />
+            <div class="flex flex-wrap items-center gap-2 py-2">
+              <ESegmented v-model="role" label="角色" :options="roleOptions" />
+            </div>
+            <template v-for="(member, index) in members.slice(0, 3).filter(m => role === 'all' || m.role === role)" :key="member.id">
+              <ESeparator v-if="index" />
               <div class="flex items-center gap-3 py-3 text-sm">
                 <EAvatar :fallback="member.name[0]" />{{ member.name }}
                 <EBadge :variant="member.id ? 'secondary' : 'default'">{{ member.role }}</EBadge>

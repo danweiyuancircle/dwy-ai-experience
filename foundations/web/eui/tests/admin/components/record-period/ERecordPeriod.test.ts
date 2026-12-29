@@ -17,18 +17,6 @@ const EDatePicker = defineComponent({
   template: '<div class="date" />',
 })
 
-const EToggleGroup = defineComponent({
-  name: 'EToggleGroup',
-  props: { modelValue: String },
-  template: '<div class="group"><slot /></div>',
-})
-
-const EToggleGroupItem = defineComponent({
-  name: 'EToggleGroupItem',
-  props: { value: String },
-  template: '<span><slot /></span>',
-})
-
 describe('ERecordPeriod', () => {
   function mountPeriod() {
     return mount(ERecordPeriod, {
@@ -41,7 +29,7 @@ describe('ERecordPeriod', () => {
         ],
         range: ['2026-10-01', '2026-10-14'],
       },
-      global: { stubs: { EDatePicker, EToggleGroup, EToggleGroupItem } },
+      global: { stubs: { EDatePicker } },
     })
   }
 
@@ -57,7 +45,7 @@ describe('ERecordPeriod', () => {
   it('点快捷档向外抛，半截区间不抛', async () => {
     const wrapper = mountPeriod()
 
-    await wrapper.getComponent({ name: 'ESegmentedFilter' }).vm.$emit('update:modelValue', 'last')
+    await wrapper.getComponent({ name: 'ESegmented' }).vm.$emit('update:modelValue', 'last')
     expect(wrapper.emitted('update:preset')).toEqual([['last']])
 
     const picker = wrapper.getComponent({ name: 'EDatePicker' })

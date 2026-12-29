@@ -2,7 +2,7 @@
 import { Check, Plus, FileText } from 'lucide-vue-next'
 import { ref } from 'vue'
 import {
-  EButton, EBadge, EAvatar, ESeparator, ETable, EDataTable, EPagination, EAccordion, ETabs,
+  EButton, EBadge, EAvatar, ESeparator, ETable, EDataTable, EPagination, EAccordion, ETabs, ESegmented,
   EExpandableText, ECard, ECardHeader, ECardTitle, ECardDescription, ECardAction, ECardContent,
   ECardFooter, EPanel, EPageHeader, EConfigProvider, ESelect,
   EAccountMenu, EMenu, EToggle, EToggleGroup, EToggleGroupItem,
@@ -22,7 +22,8 @@ const props = defineProps<{
 }>()
 const page = ref(1)
 const view = ref<'grid' | 'list'>(props.shape === '列表' ? 'list' : 'grid')
-const tab = ref('day')
+const tab = ref('first')
+const channel = ref('all')
 const menu = ref('members')
 const roles = [{ value: 'user', label: '普通用户' }, { value: 'admin', label: '管理员' }]
 const role = ref('user')
@@ -101,11 +102,15 @@ const selected = ref<number[]>([])
     <EAccordion v-else-if="name === 'EAccordion'" class="w-full max-w-sm" :collapsible="shape === '可收起'" :default-value="shape === '可收起' ? undefined : 'members'" :items="[{key:'members',title:'如何添加成员？'},{key:'admin',title:'谁可以修改权限？'}]">
       <template #members>在成员管理里选择邀请成员。</template><template #admin>只有管理员可以调整角色。</template>
     </EAccordion>
-    <ETabs v-else-if="name === 'ETabs' && shape === '按状态'" v-model="tab" :items="[{key:'day',label:'待办'},{key:'week',label:'完成'}]">
-      <template #tab-day>待办 3 项</template><template #tab-week>已完成 8 项</template>
+    <ESegmented v-else-if="name === 'ESegmented'" v-model="channel" label="渠道"
+      :options="shape === '带计数'
+        ? [{ label: '全部', value: 'all', count: 12 }, { label: 'SDK', value: 'sdk', count: 12 }, { label: '网页', value: 'web', count: 0 }]
+        : [{ label: '全部', value: 'all' }, { label: 'SDK', value: 'sdk' }, { label: '网页', value: 'web' }]" />
+    <ETabs v-else-if="name === 'ETabs' && shape === '账单'" v-model="tab" :items="[{key:'first',label:'订单'},{key:'second',label:'用量'}]">
+      <template #tab-first>已支付 3 笔订单</template><template #tab-second>本月已用 512 MB</template>
     </ETabs>
-    <ETabs v-else-if="name === 'ETabs'" v-model="tab" :items="[{key:'day',label:'今日'},{key:'week',label:'本周'}]">
-      <template #tab-day>今日完成 8 项</template><template #tab-week>本周完成 36 项</template>
+    <ETabs v-else-if="name === 'ETabs'" v-model="tab" :items="[{key:'first',label:'团队成员'},{key:'second',label:'角色权限'}]">
+      <template #tab-first>团队共有 8 名成员</template><template #tab-second>管理员可邀请成员</template>
     </ETabs>
     <EViewToggle v-else-if="name === 'EViewToggle'" v-model="view" />
     <ECardGrid v-else-if="name === 'ECardGrid'" class="w-full">

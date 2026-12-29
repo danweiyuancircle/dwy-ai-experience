@@ -120,7 +120,7 @@ const sections: ModuleConfig[] = [
       {
         title: '导航 Navigation',
         items: [
-          { name: 'Tabs 标签页', path: '/eui/tabs' },
+          { name: '标签页与分段单选', path: '/eui/tabs' },
           { name: 'Menu 菜单', path: '/eui/menu' },
           { name: 'Menubar 菜单栏', path: '/eui/menubar' },
           { name: 'NavigationMenu 导航菜单', path: '/eui/navigation-menu' },

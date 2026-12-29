@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { EBarChart } from '../../src/charts'
-import { ESegmentedFilter } from '../../src/admin/blocks'
+import { ESegmented } from '../../src/core'
 
 const period = ref('week')
 const series = computed(() => [
@@ -13,7 +13,7 @@ const series = computed(() => [
 <template>
   <div class="min-w-0 space-y-5">
     <div class="flex flex-wrap items-center gap-3">
-      <ESegmentedFilter v-model="period" label="统计周期" :options="[
+      <ESegmented v-model="period" label="统计周期" :options="[
         { value: 'week', label: '近 7 天' }, { value: 'month', label: '近 30 天' },
       ]" />
     </div>

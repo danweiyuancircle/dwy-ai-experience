@@ -13,6 +13,7 @@
 | 圆角 | 统一 `rounded-md`（0.625rem），不混用不同圆角 |
 | 阴影 | 仅 `shadow-xs` / `shadow-sm`，不用 `shadow-lg` 及以上 |
 | 边框 | 1px `border-border`，不用粗边框 |
+| 同组文字操作 | 导航保留链接，弹窗和命令用 EButton。同级入口统一字号、颜色、手形指针、悬浮底色和键盘焦点，分别检查浅色与深色。禁用和加载状态不显示可点击提示。 |
 | 图标 | 功能图标直接从 `lucide-vue-next` 按需具名导入，例如 `import { CircleHelp, Download, Package } from 'lucide-vue-next'`。不全量导入、不另建图标映射或包装组件，不混用其他图标库或 emoji。已有组件自带图标时不重复添加。纯图标按钮提供 `aria-label`，文字旁的装饰图标设 `aria-hidden="true"`。品牌标志、插画和数据图形按项目设计。 |
 | 字体 | 系统字体栈（不引入额外字体），依赖 Tailwind 默认 |
 
@@ -152,6 +153,8 @@ const { table, keyword, search } = useLocalList(rows, row => row.name)
 ### 表格页
 
 标准列表默认单行。筛选用 EListToolbar 的 `#filters`，搜索在筛选之后，页面级导航、说明与导出同行靠右，用图标配文字。手机可用带无障碍名称的图标按钮。业务对象标题和订阅状态仅在对象详情中保留。
+同一页面内切换多个独立业务视图必须用 `ETabs`，禁止用一排 `EButton`、链接或分段选择器模拟标签。刷新等操作独立靠右，不能作为标签。状态、日期等同一数据集的筛选放在当前视图工具栏。窄屏标签单行横滑，表体滚动时保留标签和分页。
+切换内容插槽用 `ETabs`（`items` 与 `#tab-键名`），只切换一个值用根入口 `ESegmented`（`v-model` 与 `options`，每项含 `label`、非空 `value` 和可选 `count`）。薄封装保留 shadcn-vue 原组件的默认外观，分别复用 Tabs 和 Toggle Group，不改写底色、圆角和选中态。分段单选提供 `label` 或 `aria-label`，不重复拼装 `EToggleGroup`。选项多或文案长用下拉，快捷账期配自定义日期范围用 `ERecordPeriod`，操作用 `EButton`。先核对项目实际导出，5.2.0 尚无 `ESegmented`。
 - 窄屏需要紧凑明细时，`EPageTable mobile-layout="stack"` 用 `#stack-row="{ row, index }"` 替换逐字段布局。行点击与分页仍由表格管理，原有表头排序要提供等效入口。
 - 链接溢出使用 `<ETooltip overflow :content="name"><template #trigger="{ textRef }"><EButton variant="link" class="max-w-full"><span :ref="textRef" class="truncate">{{ name }}</span></EButton></template></ETooltip>`。只测量实际截断文字，链接保留原点击行为。纯文字直接用 overflow。以上插槽须核对安装版本支持。
 - 管理端独立列表默认用带分页的 `EPageTable`，单页也保留总数和分页。`#toolbar` 放 `EListToolbar`，搜索和筛选同行，`#actions` 放新建等页面操作，行操作用 `ERecordActions`。同步时间、数量等状态放在整个按钮组之前，禁止穿插在按钮之间。按钮间距 8px，主操作在最右，窄屏优先整组换行。窄屏换行，表身独立滚动，分页固定在底部。接口已分页时直接绑定返回总数与当前页，禁止二次切片。接口返回全量时用 `useLocalList` 先筛选再分页。

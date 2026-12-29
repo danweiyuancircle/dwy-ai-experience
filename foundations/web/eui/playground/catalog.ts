@@ -39,7 +39,7 @@ export const aiExamples = [
     ['TestResults', '测试结果', '展开测试套件与失败详情'],
   ] },
 ].flatMap(({ load, source, items }) => items.map(([suffix, title, description]) => ({
-  load, source, title, description, names: 'EAI' + suffix, url: '#/play/ai/EAI' + suffix,
+  load, source, title, description, names: 'EAI' + suffix, suffix: 'EAI' + suffix, url: '#/play/ai/EAI' + suffix,
 })))
 
 /** 页面模板按路由加载已有示例，不加入基础组件注册表。 */
@@ -55,6 +55,7 @@ export const pageTemplates = [
 /** 目录、搜索及侧栏共用同一批地址。系统示例沿用 Cloud 原有链接。 */
 interface Example {
   title: string
+  suffix?: string
   description: string
   names: string
   url: string
@@ -72,9 +73,9 @@ export const groups: { title: string; icon: Component; url: string; children: Ex
   { title: '基础组件', icon: Shapes, url: 'components', children: [
     { title: '组件概览', url: '#/play/components', description: '浏览全部形态与属性调试', names: '交互调试' },
     ...entries.map(item => ({
-      title: item.label, url: '#/play/components/' + item.name, description: item.name, names: item.group,
+      title: item.label, suffix: item.name, url: '#/play/components/' + item.name, description: item.name, names: item.group,
     })),
-    { title: '基础与展示', url: '#/play/basic', description: '按钮、徽标、卡片、头像与折叠面板', names: 'EButton EBadge ECard EAvatar EAccordion EPanel ETabs ELabel ESeparator ETooltip EPopover EDropdown' },
+    { title: '基础与展示', url: '#/play/basic', description: '按钮、卡片、标签页与分段单选', names: 'EButton EBadge ECard EAvatar EAccordion EPanel ETabs ESegmented ELabel ESeparator ETooltip EPopover EDropdown' },
     { title: '表单与输入', url: '#/play/forms', description: '表单校验、选择器、日期与自动补全', names: 'EForm EFormItem EInput ESelect EAutocomplete ESwitch ECheckbox ETextarea ENumberField EDatePicker ETimePicker' },
     { title: '反馈与浮层', url: '#/play/feedback', description: '提示、对话框、抽屉与加载状态', names: 'EAlert EDialog ESheet EConfirmDialog EFormDialog EProgress ESpinner ESkeleton' },
     { title: '数据表格', url: '#/play/data', description: '本地搜索、自定义列与分页', names: 'EDataTable ETable EPagination EExpandableText EEmpty' },
@@ -91,10 +92,10 @@ export const groups: { title: string; icon: Component; url: string; children: Ex
     { title: '记录与详情', url: '#/play/records', description: '日期筛选、指标看板、长文本阅读、详情与重试', names: 'EAdminPageHeader ERecordBoard ERecordPeriod EListToolbar ERecordSearch ERecordMetric ERecordProfile ERecordCode ERequestFeedback EStatusBadge EDataOverview EMetricGrid EChartCard' },
     { title: '配置中心', url: '#/play/management', description: '按分组查看和编辑系统配置', names: 'EConfigCenterPage EConfigFieldControl 字段编辑' },
     { title: '公告管理', url: '#/play/announcements', description: '新建、编辑和下架公告', names: 'EAnnouncementManager ERecordActions 新增 删除 增删改查 CRUD' },
-    { title: '支付与订单', url: '#/play/payment', description: '收银台、支付状态与取消订单', names: 'EPaymentCashier EPaymentDialog ESegmentedFilter' },
+    { title: '支付与订单', url: '#/play/payment', description: '收银台、支付状态与取消订单', names: 'EPaymentCashier EPaymentDialog' },
   ] },
   { title: '工具库', icon: Wrench, url: 'kit', children: kitExamples },
-  { title: '图表与动效', icon: ChartColumn, url: 'visual', children: visualExamples },
+  { title: '图表与动效', icon: ChartColumn, url: 'visual', children: visualExamples.map(item => ({ ...item, suffix: item.names })) },
   { title: '扩展组件', icon: ComponentIcon, url: 'extra', children: [
     ...extraExamples,
     { title: '后台框架与登录', description: '独立体验侧栏导航、面包屑和只读登录页', names: 'EAdminShell EAdminBreadcrumb EAdminPageHero EAdminPageHeader EAdminLogin',

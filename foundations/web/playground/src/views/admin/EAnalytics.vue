@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { ELineChart } from '@dwydev/eui/charts'
-import { EChartCard, EPageTable, ERecordMetric, ESegmentedFilter } from '@dwydev/eui/admin/components'
+import { ESegmented } from '@dwydev/eui'
+import { EChartCard, EPageTable, ERecordMetric } from '@dwydev/eui/admin/components'
 
 defineProps<{
   /** 概览仅展示趋势，统计页同时提供每日明细。 */
@@ -21,7 +22,7 @@ const columns = [{ key: 'date', title: '日期' }, { key: 'requests', title: '�
 <template>
   <div class="space-y-6">
     <EChartCard title="请求趋势">
-      <template #extra><ESegmentedFilter v-model="period" :options="periods" /></template>
+      <template #extra><ESegmented aria-label="统计周期" v-model="period" :options="periods" /></template>
       <div class="mb-4 grid grid-cols-3 divide-x border-b pb-4 [&>*]:px-0 max-sm:[&_.text-3xl]:text-lg">
         <ERecordMetric label="请求次数" :value="total" />
         <ERecordMetric label="失败次数" :value="failed" />

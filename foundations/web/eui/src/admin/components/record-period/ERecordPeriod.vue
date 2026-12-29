@@ -5,8 +5,8 @@
 -->
 <script setup lang="ts">
 import { EDatePicker } from '../../../components/date-picker'
-import ESegmentedFilter from '../segmented-filter/ESegmentedFilter.vue'
-import type { SegmentedOption } from '../segmented-filter/types'
+import ESegmented from '../../../components/segmented/ESegmented.vue'
+import type { SegmentedOption } from '../../../components/segmented/types'
 
 defineOptions({ name: 'ERecordPeriod' })
 
@@ -49,7 +49,7 @@ function onRange(value: string | [string, string] | undefined) {
 <template>
   <!-- contents：名字、档位、日期各自参加外层横排。 -->
   <div class="contents">
-    <ESegmentedFilter
+    <ESegmented
       :label="label"
       :model-value="preset"
       :options="presets"

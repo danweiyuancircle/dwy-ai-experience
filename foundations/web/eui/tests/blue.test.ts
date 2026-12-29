@@ -156,10 +156,12 @@ it('手动展开其他组后，同组路由切换仍展开当前项并重置正�
   const layout = mount(EAdminLayout, { props: {
     title: 'Console', home: '/', active: '/a', page: '列表',
     menu: [
-      { title: '运营', url: 'ops', children: [{ title: '教程', url: '/a' }, { title: '用户', url: '/b' }] },
+      { title: '运营', url: 'ops', children: [{ title: '教程', url: '/a', suffix: 'Tutorial' }, { title: '用户', url: '/b' }] },
       { title: '交易', url: 'trade', children: [{ title: '订单', url: '/orders' }] },
     ],
   } })
+  expect(layout.get('a[href="/a"]').text()).toContain('Tutorial')
+  expect(layout.get('a[href="/b"]').text()).toBe('用户')
   const body = layout.get('[data-slot="admin-layout-content"]').element
   body.scrollTop = 200
   const [ops, trade] = layout.findAll('[data-slot="collapsible"] button[aria-expanded]')

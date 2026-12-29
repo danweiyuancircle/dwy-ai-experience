@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { useBlueLocale } from '../src/core/locale'
 import { computed, ref } from 'vue'
-import { EButton, EPanel, useMessageBox } from '../src/core'
-import { ESegmentedFilter } from '../src/admin/blocks'
+import { EButton, EPanel, ESegmented, useMessageBox } from '../src/core'
 import { EPaymentCashier, EPaymentDialog, useOrderCancellation, paymentStatusLabel, type PaymentOrderView } from '../src/payment/ui'
 
 const open = ref(false)
@@ -33,7 +32,7 @@ async function getPaymentOrder(): Promise<{ data: PaymentOrderView }> {
 <template>
   <EPanel title="收银台" description="EPaymentCashier · EPaymentDialog">
     <div class="flex flex-wrap items-center gap-3">
-      <ESegmentedFilter v-model="status" :options="options" label="订单状态" />
+      <ESegmented v-model="status" :options="options" label="订单状态" />
       <EButton variant="outline" @click="open = true">弹窗预览</EButton>
       <EButton v-if="status === 'pending'" variant="outline" @click="cancel(order.orderNo)">取消订单</EButton>
     </div>

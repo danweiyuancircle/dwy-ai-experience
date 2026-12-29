@@ -2,7 +2,7 @@ import { mount } from '@vue/test-utils'
 import { nextTick } from 'vue'
 import { expect, it } from 'vitest'
 import ERecordPeriod from '../src/admin/blocks/ERecordPeriod.vue'
-import ESegmentedFilter from '../src/admin/blocks/ESegmentedFilter.vue'
+import ESegmented from '../src/components/segmented/ESegmented.vue'
 import { EDatePicker } from '../src/forms'
 
 const presets = [{ label: '全部', value: 'all' }, { label: '12 月', value: 'dec' }]
@@ -32,7 +32,7 @@ it('倒序日期不提交，切回快捷档丢弃尚未提交的日期', async (
   await nextTick()
   expect(view.get('[role=alert]').text()).toContain('开始日期不能晚于结束日期')
   expect(view.emitted('update:range')).toBeUndefined()
-  view.getComponent(ESegmentedFilter).vm.$emit('update:modelValue', 'dec')
+  view.getComponent(ESegmented).vm.$emit('update:modelValue', 'dec')
   await view.setProps({ preset: 'dec' })
   expect(view.findAll('input').map(input => input.element.value)).toEqual(['', ''])
   expect(view.emitted('update:preset')).toEqual([['dec']])

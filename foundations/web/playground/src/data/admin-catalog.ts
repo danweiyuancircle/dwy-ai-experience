@@ -57,7 +57,6 @@ export const adminExamples: AdminExample[] = [
     group: '图表与趋势', view: 'EAnalytics', preview: '/admin/quota',
     components: {
       EChartCard: ['图表容器', '传入 title 与可选 description，extra 插槽放周期切换。点击近 14 天，摘要和明细随图表更新。'],
-      ESegmentedFilter: ['分段筛选', 'v-model 和 options 适用于少量固定档位。点击已选项不会清空。列表状态和较长条件优先使用下拉选择。'],
       ERecordMetric: ['摘要数值', '传入 label 和 value。仅需告警时使用 tone="danger"，同一周期的指标共用图表容器。'],
     },
   },

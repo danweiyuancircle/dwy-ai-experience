@@ -1,5 +1,14 @@
 # @dwydev/eui
 
+## 6.0.0 - 2026-12-29
+
+- Skill 同步检查：已更新 `tools/dwy-cli/templates/ai-tools/skills/Vue/dwy-vue-appkit/SKILL.md`、`tools/dwy-cli/templates/ai-tools/skills/Vue/dwy-vue-appkit/references/version-resolution.md`、`tools/dwy-cli/templates/ai-tools/skills/Vue/dwy-vue-appkit/references/eui/v6.md`。
+
+- Playground 侧栏的单组件入口在中文名右侧显示英文导出名。EAdminLayout 二级菜单可用 `suffix` 提供辅助文本，默认布局和面包屑不变。
+
+- 破坏性变更：移除 `@dwydev/eui/admin/components` 的 `ESegmentedFilter` 和 `SegmentedOption` 导出。改从 `@dwydev/eui` 导入 `ESegmented` 和类型 `SegmentedOption`，替换模板标签，保留字符串 v-model、options 与 label。无可见标题时传 aria-label。
+- `ESegmented` 使用 shadcn-vue Toggle Group 默认外观切换单值，`ETabs` 保留原版 Tabs 外观和内容插槽。账期控件自动复用新单选，调用方式保持不变。
+
 ## 5.2.0 - 2026-12-28
 
 - Playground 新增资源目录、公开 API 索引、工具库、图表与动效、扩展示例、后台模板，支持搜索、查看源码和独立预览。仅变更示例站，无需迁移。

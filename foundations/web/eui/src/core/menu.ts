@@ -5,5 +5,10 @@ export interface EAdminMenuItem {
   title: string
   url: string
   icon?: Component
-  children?: { title: string; url: string }[]
+  children?: {
+    title: string
+    url: string
+    /** 右侧辅助文本，不参与面包屑和页面标题。 */
+    suffix?: string
+  }[]
 }

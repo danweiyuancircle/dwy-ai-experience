@@ -83,7 +83,7 @@ watch(hash, () => {
       <component :is="demoView" :key="section" v-bind="demoProps" />
     </div>
     <ECloud v-else-if="!portal" />
-    <EAdminLayout v-else title="EUI" :home="home.url" :menu="menu" :active="hash" :page="pageTitle">
+    <EAdminLayout v-else style="--sidebar-width: 19rem" title="EUI" :home="home.url" :menu="menu" :active="hash" :page="pageTitle">
       <template #logo>
         <span class="grid size-8 place-items-center rounded-lg bg-primary text-primary-foreground"><Layers class="size-5" /></span>
       </template>

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { EDonutChart } from '../../src/charts'
-import { ESegmentedFilter } from '../../src/admin/blocks'
+import { ESegmented } from '../../src/core'
 
 const measure = ref('requests')
 const sources = [
@@ -21,7 +21,7 @@ function formatValue(value: number) {
 <template>
   <div class="min-w-0 space-y-5">
     <div class="flex flex-wrap items-center gap-3">
-      <ESegmentedFilter v-model="measure" label="统计指标" :options="[
+      <ESegmented v-model="measure" label="统计指标" :options="[
         { value: 'requests', label: '请求次数' }, { value: 'traffic', label: '传输流量' },
       ]" />
     </div>

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import { ESegmented } from '@dwydev/eui'
 import DemoBlock from '../components/DemoBlock.vue'
 import ComponentDoc from '../components/ComponentDoc.vue'
 import PropsTable from '../components/PropsTable.vue'
@@ -7,6 +8,8 @@ import EventsTable from '../components/EventsTable.vue'
 import SlotsTable from '../components/SlotsTable.vue'
 
 const activeTab = ref('overview')
+const channel = ref('all')
+const channels = [{ label: '全部', value: 'all' }, { label: 'SDK', value: 'sdk' }, { label: '网页', value: 'web' }]
 const dynamicTab = ref('tab1')
 const closableTab = ref('tab-1')
 const verticalTab = ref('tab-a')
@@ -88,8 +91,8 @@ const slotsData = [
 
 <template>
   <ComponentDoc
-    title="Tabs 标签页"
-    description="标签页组件，支持内容切换、禁用状态、可关闭标签和垂直布局。"
+    title="标签页与分段单选"
+    description="用 ETabs 切换内容面板，用 ESegmented 改变单个值。"
     :toc-items="tocItems"
   >
     <section id="usage">
@@ -100,17 +103,21 @@ const slotsData = [
     <section id="basic">
       <DemoBlock
         title="基础标签页"
-        description="使用 items 数组定义标签，v-model 绑定当前激活的 key"
+        description="切换标签查看对应面板，在概览中切换渠道只更新请求次数。"
         code='<ETabs v-model="activeTab" :items="items">
-  <template #tab-overview>概览内容</template>
+  <template #tab-overview>
+    <ESegmented v-model="channel" label="渠道" :options="channels" />
+  </template>
   <template #tab-details>详情内容</template>
 </ETabs>'
       >
         <ETabs v-model="activeTab" :items="basicItems">
           <template #tab-overview>
             <div class="p-4 bg-muted/30 rounded-md">
-              <h4 class="font-medium mb-2">概览</h4>
-              <p class="text-sm text-muted-foreground">这里显示概览信息，包括统计数据和关键指标。</p>
+              <div class="flex flex-wrap items-center gap-2">
+                <ESegmented v-model="channel" label="渠道" :options="channels" />
+              </div>
+              <p class="mt-2 text-sm text-muted-foreground">请求次数 {{ channel === 'all' ? 244 : channel === 'sdk' ? 180 : 64 }}</p>
             </div>
           </template>
           <template #tab-details>
