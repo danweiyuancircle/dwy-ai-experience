@@ -3,7 +3,7 @@
 ID: designkit.mac.state-view
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.2
+Package: 5.1.3
 
 ## Purpose
 Present an explicit idle, loading, empty, failure or success result.

@@ -3,7 +3,7 @@
 ID: designkit.mac.image
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.2
+Package: 5.1.3
 
 ## 用途
 显示资源图片或已解码的图片。

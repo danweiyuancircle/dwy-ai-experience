@@ -1,6 +1,6 @@
 # AppleAppKit 组件选型与迁移
 
-## Mac 组件组合与可选页面模板（AppleAppKit 5.1.2）
+## Mac 组件组合与可选页面模板（AppleAppKit 5.1.3）
 
 macOS 5.1.0 起，一级切换用 `ESegmented`，二级分类用 `EUnderlineTabs(Text("分类"), selection: $selection)`，内容传带唯一 `.tag` 的标签。弹窗默认等宽，紧凑布局传 `layout: .content`。示例见 `UnderlineTabsExample.swift`。
 
@@ -23,7 +23,7 @@ macOS 5.1.0 起，一级切换用 `ESegmented`，二级分类用 `EUnderlineTabs
 
 ## 组件使用细则
 
-**5.1.2 接入约定。** 先查消费项目的精确版本，4.x 项目使用对应标签的接口，禁止提前更新版本。下文组件示例采用 5.1.2 命名。迁移对照见 `foundations/apple/Docs/MIGRATION.md`。
+**5.1.3 接入约定。** 先查消费项目的精确版本，4.x 项目使用对应标签的接口，禁止提前更新版本。下文组件示例采用 5.1.3 命名。迁移对照见 `foundations/apple/Docs/MIGRATION.md`。
 
 - 分段选择统一用 `ESegmented("范围", selection: $mode) { ... }`，内容使用 `.tag` 提供与绑定类型匹配的稳定标签。单项禁用用 `.eSegmentDisabled(flag)`，整组用 `.disabled(flag)`。macOS 默认高 36 pt，iOS 为胶囊形，点击高度至少 44 pt。选中背景由组件滑动，业务不要增加外框、动画或自绘选中样式。
 - 输入用 `EInput`，显式输入类型用 `EInputType`。进度用 `EProgress`，分享用 `EShareButton`，Mac 工作区标签用 `ETabs`。
@@ -43,7 +43,7 @@ macOS 5.1.0 起，一级切换用 `ESegmented`，二级分类用 `EUnderlineTabs
 
 在锁定的标签中核对 `foundations/apple/packages/Icons/Lucide.xcassets`。双端原生图片分别使用 `NSImage.lucide(_:)` 和 `UIImage.lucide(_:)`。动态名称缺失会记录错误并显示问号，macOS 允许缺图的入口用 `NSImage.lucideIfAvailable(_:)`。缺图时在基础库安装 EUI 依赖后运行 `node foundations/apple/scripts/import-lucide.mjs icon-name`，传入实际名称。运行 `python3 -B -m unittest discover -s foundations/apple/Tests -p "test_lucide_icons.py"` 检查库内调用和资源，应用仍须验证动态名称与实际打包结果。
 
-## macOS 工作区标签栏（5.1.2 源码）
+## macOS 工作区标签栏（5.1.3 源码）
 
 使用 `ETabs(items:selection:canClose:onAdd:title:)`，标签遵循 `Identifiable`，ID 稳定且唯一，选择绑定为可选 ID。首项不可关闭时固定在滚动区外。省略 `onAdd` 隐藏加号，返回 nil 取消，返回已有 ID 只切换。关闭当前项时先选右侧，若无则选末项，清空后选择为 nil。需要异步确认时用 `canClose` 禁止直接关闭，确认后由宿主更新绑定。页面生命周期由宿主管理。示例见 `foundations/apple/packages/macOS/eplayground/Fixtures/TabsExample.swift`。
 
@@ -68,7 +68,7 @@ macOS 进度范围使用 `EProgressScope`，菜单栏使用 `EMenuBarExtra`。
 
 页内常驻操作栏先检查锁定版本的 `EControlPlacement` 是否包含 `.contentToolbar`。支持时在 `EActionGroup` 设置 `.eControlPlacement(.contentToolbar)`，次要按钮使用系统无边框样式，主按钮继承主题强调色，危险操作传 `role: .destructive`。升级时为穷举该枚举的代码补齐新分支。窗口工具栏保留 `.toolbar`。
 
-5.0.0 起双端的 `EBadge(count:)` 和 `EBadge(dot:)` 统一悬浮在图标右上角。工具栏与导航栏会为角标预留空间。状态和属性用 `ETag`，需要图标时传 `icon: tone.symbolName`。
+5.0.0 起双端的 `EBadge(count:)` 和 `EBadge(dot:)` 统一悬浮在图标右上角。工具栏与导航栏会为角标预留空间。5.1.3 起 macOS 工具栏对称预留固定间距。隐藏角标时传零或 false，保留 EBadge，避免图标与相邻按钮移动。状态和属性用 `ETag`，需要图标时传 `icon: tone.symbolName`。
 
 2.x 至 4.x 的 `eToolbarBadge(_:)` 最小宽高为 16 pt，多位数按内容扩宽。按钮尺寸和系统工具栏高度沿用原有规则，宿主无需添加尺寸覆盖。
 
@@ -175,7 +175,7 @@ Debug 设置侧栏独立展示开发者选项，右侧用 `EBusinessDeveloperSet
 - 当前源码的设置组统一用 `ESettingsRow`，先选择对应静态方法，只有缺少合适的内置项时才用 custom。无图标时省略 `systemImage`，不要用空图标占位。标准主题已使用标准密度，仅在确需调整布局时调用 `applyingDensity`，不把字号偏好映射成密度。
 - 菜单栏按 `EMenuBarExtra` 和 `EStatusMenuLayout` 组合。普通子菜单嵌套 `EDropdown`，仅为包含滑块或自定义预览的面板使用 `EStatusMenuSubmenus`。后者默认移入立即打开、移出延迟 280 ms 关闭。验证从设备行移入子菜单、键盘操作、关闭菜单后激活窗口。业务状态可叠加在菜单行上，保留辅助功能说明。
 - 0.17.0 起，通用设置优先使用 `EBusinessStandardSettings` 与 `.eBusinessSettingsSheet`，购买使用 `.ePaywall` 或同一 `EPaywallView` 嵌入宿主。页面读取 `EControlTheme` 的语义色与字号。项目只装配业务数据和动作，使用自定义分类和开发者扩展入口加入产品专属设置。
-### macOS 窗口与分组列表（5.1.2 源码）
+### macOS 窗口与分组列表（5.1.3 源码）
 
 - macOS 弹窗使用 `ESheet` 或 `EBusinessSheetHeader` 的 `toolbar` 插槽。复制、分享、帮助等操作直接放入插槽，继承与关闭按钮相同的点击区域和反馈。子组件禁止覆盖 `.eControlPlacement` 或自绘悬停底色。仅系统窗口工具栏使用 `.toolbar`，页内常驻操作组使用 `.contentToolbar`。标题栏和标签共享 `compactActionHeight`（标准 32 pt）。分段选择使用 `ESegmented`，macOS 默认高 36 pt。选中背景由控件滑动，业务只提供绑定和带 `.tag` 的选项。
 - 工作区一律使用 `ETabs`。简单页面绑定数组。宿主管理会话时传入只读数组、非可选选择绑定、`addTitle`、`status` 和增删回调，在完成确认后更新数组。不要在外部另画加号。
@@ -184,7 +184,7 @@ Debug 设置侧栏独立展示开发者选项，右侧用 `EBusinessDeveloperSet
 
 ### 统一下拉与设置项（4.0.0，3.x 不可用）
 
-- 先检查项目精确依赖。使用本契约时，两端下拉只用 `EDropdown`。操作菜单传 `EAction`，单选传 `Binding<Value>`，多选传 `Binding<Set<Value>>`，选择模式统一传 `[EDropdownOption<Value>]`。5.1.2 源码的分段选择用 `ESegmented`。
+- 先检查项目精确依赖。使用本契约时，两端下拉只用 `EDropdown`。操作菜单传 `EAction`，单选传 `Binding<Value>`，多选传 `Binding<Set<Value>>`，选择模式统一传 `[EDropdownOption<Value>]`。5.1.3 源码的分段选择用 `ESegmented`。
 - 设置页只用 `ESettingsGroup` 和 `ESettingsRow` 的 `picker / toggle / value / navigation / action / destructive / input / slider`。普通行禁止手绘背景、分隔线和下拉箭头。进入子页用 navigation，直接执行用 action。
 - 个性化优先 `ESettingsRow.custom("标题") { ... }` 替换右侧控件。整行布局无法复用时用 `ESettingsRow.custom { ... }`，分隔线和背景仍由分组负责。选择记忆由业务绑定现有持久化设置，组件不私存值。Lucide 图标使用 `systemImage:`。
 

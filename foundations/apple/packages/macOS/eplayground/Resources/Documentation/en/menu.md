@@ -3,7 +3,7 @@
 ID: designkit.mac.menu
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.2
+Package: 5.1.3
 
 ## Purpose
 Use one dropdown for single selection, multiple selection or commands.

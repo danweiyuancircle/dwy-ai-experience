@@ -1,6 +1,6 @@
 # Mac 设计规范与组件复用
 
-## Mac 组件组合与可选页面模板（AppleAppKit 5.1.2）
+## Mac 组件组合与可选页面模板（AppleAppKit 5.1.3）
 
 macOS 5.1.0 起，一级切换用 `ESegmented`，二级分类用 `EUnderlineTabs(Text("分类"), selection: $selection)`，内容传带唯一 `.tag` 的标签。弹窗默认等宽，紧凑布局传 `layout: .content`。示例见 `UnderlineTabsExample.swift`。
 
@@ -27,7 +27,7 @@ macOS 5.1.0 起，一级切换用 `ESegmented`，二级分类用 `EUnderlineTabs
 
 - AppleAppKit 2.0.1 起，页内常驻操作组使用 `.eControlPlacement(.contentToolbar)`，次要按钮无边框，沿用主题正文色。窗口工具栏仍用 `.toolbar`。穷举 `EControlPlacement` 的代码补齐新分支。
 
-- 5.1.2 源码的工作区标签使用 `ETabs`。宿主持有标签数组、可选的选中 ID 与页面状态。通过 Playground「组件概览」验证新增、关闭、首项固定和溢出切换。
+- 5.1.3 源码的工作区标签使用 `ETabs`。宿主持有标签数组、可选的选中 ID 与页面状态。通过 Playground「组件概览」验证新增、关闭、首项固定和溢出切换。
 
 - 状态文字与图标从主题取色，普通、成功、警告、危险状态使用统一语义。设置行按组呈现，无图标时不占位。字号和密度独立。
 
@@ -47,7 +47,7 @@ macOS 5.1.0 起，一级切换用 `ESegmented`，二级分类用 `EUnderlineTabs
 - 窗口、工具栏、控件尺寸、键鼠与焦点采用 macOS 原生行为。系统已有玻璃背景的区域避免重复叠加材质。
 - 控件保留原生 ButtonRole、Binding、键盘与可访问名称。尺寸明确区分字形和命中；忙碌时保留名称，危险语义不被品牌 tint 覆盖，focus 与 selected 可共存。
 - 并排操作按钮和菜单触发器保持语义配色一致。系统窗口工具栏使用原生整组外观。
-- AppleAppKit 3.0.1 起，内容区主次文字和图文按钮共用主题最小高度。5.1.2 源码的图标用 `EIcon("star")` 或 `EButton`，传入 Lucide 名称。内容区和弹窗标题栏的普通纯图标按钮和纯图标菜单默认透明，悬停和按下背景分别使用主题的 colors.hover 和 colors.pressed。
+- AppleAppKit 3.0.1 起，内容区主次文字和图文按钮共用主题最小高度。5.1.3 源码的图标用 `EIcon("star")` 或 `EButton`，传入 Lucide 名称。内容区和弹窗标题栏的普通纯图标按钮和纯图标菜单默认透明，悬停和按下背景分别使用主题的 colors.hover 和 colors.pressed。
 - 执行动作用按钮，列出命令用 Menu，绑定选值用 Picker，显示自定义内容用 popover。
 - 公共文案保留原生可本地化类型或 Text/Label builder，库资源使用所属 target 的 bundle。主题使用稳定值配置；Environment、本地化与更新策略按可用的 Apple SwiftUI Skill 查证，不把闭包或高频业务更新塞入全局主题。
 - 自绘建议框、popover 和确认呈现需验证滚动裁剪、窗口移动/缩放、屏幕边缘、首次点击、焦点恢复与取消；平台窗/应用生命周期留明确宿主，不由通用控件查找全局首个窗口。

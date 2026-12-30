@@ -3,7 +3,7 @@
 ID: designkit.mac.combo-box
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.2
+Package: 5.1.3
 
 ## Purpose
 Edit raw text with native NSComboBox suggestions and explicit submission.

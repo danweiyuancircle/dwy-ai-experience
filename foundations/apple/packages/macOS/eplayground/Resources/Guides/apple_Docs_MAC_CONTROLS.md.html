@@ -61,7 +61,7 @@ python3 -B -m unittest foundations/apple/Tests/test_kit_boundaries.py
 <p>窗口提示水平居中，使用圆角和轻阴影，宽度最多 360 pt。悬停或聚焦时暂停计时，键盘聚焦后可用 Esc、Return 或空格清除。</p>
 <p>破坏性变更：旧消息绑定改为上述调用，移除独立通知组件。状态色枚举 <code>EStatusTone.failure</code> 统一改为 <code>.error</code>。</p>
 <p><code>MacControlHostTests</code> 验证短提示宽高、长文换行、正文字号变化，以及实际窗口宿主中的提示底部间距和内容尺寸。前台键盘与 VoiceOver 仍需交互验收。</p>
-<h3 id="macos-窗口与分组列表512-源码">macOS 窗口与分组列表（5.1.2 源码）</h3>
+<h3 id="macos-窗口与分组列表513-源码">macOS 窗口与分组列表（5.1.3 源码）</h3>
 <ul>
 <li>macOS 弹窗使用 <code>ESheet</code> 或 <code>EBusinessSheetHeader</code> 的 <code>toolbar</code> 插槽。复制、分享、帮助等操作直接放入插槽，继承与关闭按钮相同的点击区域和反馈。子组件禁止覆盖 <code>.eControlPlacement</code> 或自绘悬停底色。仅系统窗口工具栏使用 <code>.toolbar</code>，页内常驻操作组使用 <code>.contentToolbar</code>。标题栏和标签共享 <code>compactActionHeight</code>（标准 32 pt）。分段选择使用 <code>ESegmented</code>，macOS 默认高 36 pt。选中背景由控件滑动，业务只提供绑定和带 <code>.tag</code> 的选项。</li>
 <li>工作区一律使用 <code>ETabs</code>。简单页面绑定数组。宿主管理会话时传入只读数组、非可选选择绑定、<code>addTitle</code>、<code>status</code> 和增删回调，在完成确认后更新数组。不要在外部另画加号。</li>

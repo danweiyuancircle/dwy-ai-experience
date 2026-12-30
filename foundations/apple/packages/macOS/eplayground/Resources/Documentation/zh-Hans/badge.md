@@ -3,7 +3,7 @@
 ID: designkit.mac.badge
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.2
+Package: 5.1.3
 
 ## 用途
 在宿主视图上展示未读数或圆点。

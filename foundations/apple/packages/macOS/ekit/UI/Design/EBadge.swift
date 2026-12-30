@@ -30,6 +30,11 @@ public struct EBadge<Content: View>: View {
     }
 
     public var body: some View {
+        // 工具栏四周固定预留半个数字徽标的高度，计数变化时图标与相邻按钮都不移动。
+        label.padding(environment.eControlPlacement == .toolbar ? 8 : 0)
+    }
+
+    @ViewBuilder private var label: some View {
         if !visible {
             content
         } else if let count {
@@ -41,16 +46,8 @@ public struct EBadge<Content: View>: View {
         }
     }
 
-    @ViewBuilder private var decorated: some View {
-        if environment.eControlPlacement == .toolbar {
-            // 系统栏需要把悬浮部分计入布局，避免被裁切或盖住相邻操作。
-            ZStack(alignment: .topTrailing) {
-                content
-                mark
-            }
-        } else {
-            content.overlay(alignment: .topTrailing) { mark }
-        }
+    private var decorated: some View {
+        content.overlay(alignment: .topTrailing) { mark }
     }
 
     private var mark: some View {
@@ -68,7 +65,10 @@ public struct EBadge<Content: View>: View {
             }
         }
         .fixedSize()
-        .alignmentGuide(.trailing) { min(3, $0.width * 0.3) }
+        .alignmentGuide(.trailing) {
+            let inset = min(3, $0.width * 0.3)
+            return environment.eControlPlacement == .toolbar ? max(inset, $0.width * 0.5 - 4) : inset
+        }
         .alignmentGuide(.top) { $0.height * 0.5 }
         .allowsHitTesting(false)
         .accessibilityHidden(true)

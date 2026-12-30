@@ -3,7 +3,7 @@
 ID: designkit.mac.status-menu-row
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.2
+Package: 5.1.3
 
 ## 用途
 在系统菜单栏面板内呈现紧凑的操作或子菜单入口。

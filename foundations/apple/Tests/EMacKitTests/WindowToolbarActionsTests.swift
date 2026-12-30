@@ -65,12 +65,12 @@ final class WindowToolbarActionsTests: XCTestCase {
         for scheme in [ColorScheme.light, .dark] {
             for placement in [EControlPlacement.content, .toolbar] {
                 let sample = EBadge(count: 108) { Color.gray.frame(width: 16, height: 16) }.eControlPlacement(placement)
-                    .frame(width: 60, height: 44, alignment: .bottomLeading)
+                    .frame(width: 60, height: 44)
                     .environment(\.colorScheme, scheme)
                 let bitmap = NSBitmapImageRep(cgImage: try XCTUnwrap(ImageRenderer(content: sample).cgImage))
-                let upper = try XCTUnwrap(bitmap.colorAt(x: 18, y: 25)?.usingColorSpace(.sRGB))
+                let upper = try XCTUnwrap(bitmap.colorAt(x: 40, y: 10)?.usingColorSpace(.sRGB))
                 XCTAssertGreaterThan(upper.blueComponent, upper.redComponent)
-                XCTAssertEqual(bitmap.colorAt(x: 18, y: 40)?.alphaComponent, 0)
+                XCTAssertEqual(bitmap.colorAt(x: 40, y: 26)?.alphaComponent, 0)
             }
         }
     }
@@ -85,17 +85,23 @@ final class WindowToolbarActionsTests: XCTestCase {
         XCTAssertEqual(EBadge(count: 10, max: 9) { EmptyView() }.value, "9+")
     }
 
-    func testBadgeReservesSpaceOnlyForPositiveCountsAndCapsItsWidth() {
-        func size(_ count: Int) -> CGSize {
-            NSHostingView(rootView: EBadge(count: count) { Color.clear.frame(width: 16, height: 16) }.eControlPlacement(.toolbar).fixedSize()).fittingSize
+    func testToolbarBadgeKeepsIconCenteredAndLabelSizeStable() throws {
+        func label(_ count: Int) -> some View {
+            EBadge(count: count) { Color.red.frame(width: 14, height: 14) }
+                .eControlPlacement(.toolbar)
+                .fixedSize()
         }
-        XCTAssertEqual(size(0), size(-1))
-        XCTAssertEqual(size(1).height, 24, accuracy: 0.5, "角标中心与图标顶边对齐")
-        XCTAssertLessThan(size(1).width, 32, "角标必须与图标横向重叠")
-        XCTAssertGreaterThan(size(1).width, size(0).width)
-        XCTAssertGreaterThan(size(12).width, size(1).width)
-        XCTAssertEqual(size(100), size(123456))
-        XCTAssertLessThanOrEqual(size(100).height, 24)
+        let expected = NSHostingView(rootView: label(0)).fittingSize
+        for count in [-1, 0, 1, 12, 100] {
+            XCTAssertEqual(NSHostingView(rootView: label(count)).fittingSize, expected, "count \(count)")
+            let sample = label(count).frame(width: 60, height: 44)
+            let bitmap = NSBitmapImageRep(cgImage: try XCTUnwrap(ImageRenderer(content: sample).cgImage))
+            // 右上角会被徽标覆盖，用左下角和相邻外侧像素检查图标位置。
+            let corner = try XCTUnwrap(bitmap.colorAt(x: 23, y: 28)?.usingColorSpace(.sRGB))
+            XCTAssertGreaterThan(corner.redComponent, corner.blueComponent)
+            XCTAssertEqual(bitmap.colorAt(x: 22, y: 28)?.alphaComponent, 0)
+            XCTAssertEqual(bitmap.colorAt(x: 23, y: 29)?.alphaComponent, 0)
+        }
     }
 }
 #endif

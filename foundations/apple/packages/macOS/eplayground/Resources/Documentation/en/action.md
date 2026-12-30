@@ -3,7 +3,7 @@
 ID: designkit.mac.action
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.2
+Package: 5.1.3
 
 ## Purpose
 Declare a command inside EDropdown.
