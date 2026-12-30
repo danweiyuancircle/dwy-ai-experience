@@ -24,7 +24,11 @@ public struct EIOSPlayground: View {
                 .navigationTitle(Text(verbatim: "EIosKit"))
                 .searchable(text: $query, prompt: Text(verbatim: text("Search components", "搜索组件")))
         } detail: {
-            detail(text)
+            if selection == .workspace {
+                NavigationStack { detail(text) }
+            } else {
+                detail(text)
+            }
         }
         .navigationSplitViewStyle(.balanced)
         .onChange(of: widthClass, initial: true) { _, width in

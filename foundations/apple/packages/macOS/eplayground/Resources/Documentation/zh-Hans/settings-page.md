@@ -12,4 +12,5 @@ Package: 5.1.3
 ## 能力
 - 页面骨架 — 带标准边距和分区间距的可滚动页面。
 - 最大内容宽度 — maxContentWidth 限制宽窗口下的行长。
-- 分组 — 用一个 EPageHeader 和多个 ESettingsGroup，组内放 ESettingsRow。常规设置页从 640 pt 阅读宽度开始。示例选项仅在本地生效。
+- 设置 — 点击「打开设置」，由 eBusinessSettingsSheet 在当前窗口呈现独立模态框。EBusinessSettingsPanel 左侧切换通用、文件传输和通知，右侧用 ESettingsGroup 与 ESettingsRow 编辑。示例值仅在本页保留。
+- 属性 — 用 properties: true 预览只读 ESettingsPage，阅读宽度上限 640 pt。

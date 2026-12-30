@@ -132,6 +132,30 @@ final class IOSPlaygroundCatalogTests: XCTestCase {
         XCTAssertEqual(Set(IOSPlaygroundComponent.form.scenarios), [.normal, .disabled, .busy, .invalid])
     }
 
+    func testSettingsExampleKeepsAllPreferencesOnOnePage() throws {
+        XCTAssertTrue(IOSPlaygroundComponent.settingsRow.matches("单页设置"))
+        let source = try EIOSPlaygroundCatalog.exampleSource(for: .settingsRow)
+        XCTAssertEqual(source.components(separatedBy: "ESettingsGroup {").count - 1, 3)
+        XCTAssertEqual(source.components(separatedBy: "ESettingsRow.picker(").count - 1, 4)
+        XCTAssertEqual(source.components(separatedBy: "ESettingsRow.toggle(").count - 1, 4)
+        XCTAssertFalse(source.contains("ESegmented"))
+        XCTAssertFalse(source.contains("ESettingsRow.navigation"))
+    }
+
+    func testFormAndSheetShowValidationBeforeCommittingDrafts() throws {
+        for component in [IOSPlaygroundComponent.form, .sheet] {
+            let source = try EIOSPlaygroundCatalog.exampleSource(for: component)
+            XCTAssertTrue(source.contains("EField("))
+            XCTAssertTrue(source.contains("trimmingCharacters(in: .whitespacesAndNewlines)"))
+            XCTAssertTrue(source.contains("isInvalid: error != nil"))
+            XCTAssertTrue(source.contains(".disabled(error != nil ||"))
+        }
+        let form = try EIOSPlaygroundCatalog.exampleSource(for: .form)
+        XCTAssertTrue(form.contains("draft = saved"))
+        XCTAssertTrue(form.contains("saved = editedName"))
+        XCTAssertTrue(form.contains(".disabled(isBusy)"))
+    }
+
     func testBundledExampleMatchesCompiledFixtureWithoutPlatformGuard() throws {
         let directory = playgroundDirectory.appendingPathComponent("Fixtures")
         for component in IOSPlaygroundComponent.allCases {
@@ -214,6 +238,20 @@ final class IOSPlaygroundCatalogTests: XCTestCase {
                 .filter { $0.pathExtension == "swift" }
                 .map { try String(contentsOf: $0, encoding: .utf8) }
         }
+    }
+
+    func testLibraryDetailModes() {
+        let items = EIOSLibraryItem.samples(IOSPlaygroundChrome(locale: Locale(identifier: "zh-Hans")))
+        XCTAssertEqual(Set(items.map(\.id)).count, items.count)
+        XCTAssertEqual(items.filter(\.separatesAttributes).map(\.title), ["项目文件"])
+        XCTAssertTrue(items.contains { $0.title == "旅行手记" && !$0.separatesAttributes })
+    }
+
+    func testLibraryIsDiscoverableByLayout() {
+        for query in ["管理列表", "网格", "List", "Grid", "详情", "速览", "Detail", "Preview"] {
+            XCTAssertTrue(EIOSDestination.workspace.matches(query), query)
+        }
+        XCTAssertFalse(EIOSDestination.account.matches("网格"))
     }
 
     private var repositoryRoot: URL {

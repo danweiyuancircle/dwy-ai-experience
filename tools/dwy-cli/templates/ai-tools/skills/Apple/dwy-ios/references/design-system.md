@@ -1,29 +1,13 @@
-# iOS 设计规范与组件复用
+# iOS 平台交互与验收
 
-## 从任务选组件
+按 `dwy-ui` 确定任务和操作顺序。使用 AppleAppKit 时查 `dwy-apple-appkit` 的 iOS 组件组合表，保留系统导航、菜单和浮动操作。不要把 Mac 的固定阅读宽度、悬停操作搬到手机上。
 
-先按任务和可用宽度组合导航、列表、卡片与表单。下表提供示例，业务层决定页面结构、操作位置与内容顺序。自定义内容读取 `@Environment(\.eControlTheme)`，按角色取 `radius.field`、`radius.card`、`radius.group`、`spacing.cardInset` 和 `spacing.pageInset(horizontalSizeClass:)`。原生列表与卡片已有的边距、底色和分隔线只应用一次。保留动态字体与最小触控范围。
-
-先确认项目锁定的 AppleAppKit 版本。以下按 5.1.3 源码说明，旧项目用锁定版本的同类能力。示例取自 `foundations/apple/packages/iOS/eplayground/Fixtures/`，逐一核对可用 API。禁止把 Mac 的页面类型、鼠标悬停或固定阅读宽度直接移到手机上。
-
-| 任务 | 结构和交互 | 可复制示例 |
-|---|---|---|
-| 浏览设备、快捷指令、进程 | 需要同时看标题和副信息时用原生 List。行首图标、主副标题、行尾状态或操作。进入详情和行尾操作分开，保留原生侧滑，关键动作有可见入口。 | SwipeActionExample、DropdownExample |
-| 浏览应用、图片或素材 | 主要靠图标识别时用 LazyVGrid 和 ECard。按可用宽度、文字和字号决定列数，辅助字号可切到摘要行。单一动作使用 ECard(action:)，有独立操作时用静态卡片与同级按钮。 | CardExample、ActionExample |
-| 搜索、分类与结果 | 导航内优先 searchable，已有页内工具区可用 EInput。少量互斥条件用 ESegmented，放不下用 EDropdown。筛选后保留输入和清除入口。 | InputExample、SegmentedExample、DropdownExample |
-| 编辑与提交 | EForm 包含 EField 和 EInput，错误紧随字段，取消保留原值。提交放在 actions 或系统工具栏，避免重复。弹层沿用 ESheet。 | FormExample、FieldExample、SheetExample |
-| 偏好与属性 | ESettingsGroup 分组，ESettingsRow 放开关和选项，ELabelValue 展示只读信息。长值允许换行，可复制值加 ECopyButton。 | SettingsGroupExample、LabelValueExample、CopyButtonExample |
-| 加载、空白、失败 | 初次空白给创建入口，无匹配给清除筛选，失败给恢复动作。EStateView 占结果区域，刷新尽量保留旧内容，EProgress 表示局部工作。 | StateViewExample、ProgressExample |
-
-采用 EControlTheme 的语义字号与颜色。外边距由 spacing.pageInset(horizontalSizeClass:) 决定，卡片使用 cardInset，分组之间用 section，同组控件用 controlGroup。宿主和组件只留一层内边距。使用当前版本已收录的 Lucide 名称，实际应用图标保留原图。
-
-## 组件边界与验证
-
-新增组件先核对至少两个实际复用场景，现有接口够用时直接组合。摘要行、管理工具区和网格属于候选布局，勿假设已有同名页面 API。完整评审表见 `foundations/apple/Docs/IOS_DESIGN_SYSTEM.md`。检查 375、393、430 pt 和 iPad 分屏，覆盖中英文、深浅色、辅助字号、VoiceOver、键盘与操作恢复。
-
-- App 和独立 scene 在各自根注入主题，沿用语义字号、动态字体与触控区域。独立图标按钮使用正方形命中框，图标等比居中。
-
-- AppleAppKit 5.1.3 源码中，`EIcon("star")` 和 `EButton` 等组件接收 Lucide 名称。旧系统符号名称按语义迁移。用 iOS Playground 的「主题与设计令牌」检查浅色、深色与增强对比度，保留系统导航、菜单和浮动操作的原生交互。
+- 列表进入详情与行尾操作分开，关键操作不能仅靠侧滑发现。搜索与筛选支持清除，返回后保留原选择。
+- 应用设置固定采用单页分组，所有分类在同一个纵向滚动区内依次展示，开关和选项直接在行内修改。不用分段控件切换分类，也不把分类折叠到子页。
+- 设置项长值可以换行。表单错误紧随字段，键盘出现后提交与取消仍可达，取消保留原值。
+- 短说明锚定触发点，单选完成后收起，多选和连续调整保持打开。紧凑宽度适配为 sheet 时提供退出路径。
+- App 和独立 scene 沿用相同主题偏好。图标等比居中，验证可见尺寸与实际触控区域。
+- 检查 375、393、430 pt 和 iPad 分屏，覆盖中英文、明暗与增强对比、辅助字号、VoiceOver、键盘与操作恢复。
 
 - 评审自定义 `.glass` 或 `.glassEffect` 时，先确认它悬浮在哪块可见内容上，并检查父容器是否把样式传给无关子控件。系统导航、工具栏和 sheet 采用平台外观；表单、列表和弹窗内部操作使用标准控件。分别验证可见外形与命中范围。[Apple HIG · Materials](https://developer.apple.com/design/human-interface-guidelines/materials)
 
@@ -40,3 +24,4 @@
 - 版本分支、原生玻璃、减少透明度和动态字体适配集中在组件内部。内容卡不默认玻璃化，系统导航不重复叠材质。
 - 遥控器方向盘、镜像控制等业务专用图形可在业务基础组件内自行适配，须记录具体文件、基础库缺口与验证边界；自行实现部分的系统适配、交互和可访问性由项目负责。
 - 展示、行为测试与最低和当前支持系统的实际交互分别验收。影响玻璃时覆盖 iOS 26 引入节点。
+- 资料详情默认用独立页面，摘要和属性依次展示。需要留在列表快速查看时，提供独立的半屏速览入口，允许展开属性或进入详情。只有内容和属性都值得单独浏览时才在详情页分段，默认展示内容。

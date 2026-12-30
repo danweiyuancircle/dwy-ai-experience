@@ -105,7 +105,12 @@ public struct EWorkspacePreview: View {
                     .padding(.horizontal, theme.spacing.group * 2)
                     Divider()
                     if matches.isEmpty {
-                        EStateView(.empty, title: text("No matching devices"), systemImage: "search") {}
+                        EStateView(.empty, title: text("No matching devices"), systemImage: "search") {
+                            EButton(LocalizedStringResource("Clear filters", bundle: .atURL(Bundle.module.bundleURL))) {
+                                query = ""
+                                filter = .all
+                            }
+                        }
                         Spacer()
                     } else {
                         List(selection: Binding(get: { device?.id }, set: { selection = $0 })) {

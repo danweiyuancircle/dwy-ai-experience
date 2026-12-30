@@ -10,6 +10,8 @@
 
 ## 平台目标
 
+应用设置固定采用单页分组，所有分类在同一个纵向滚动区内依次展示，开关和选项直接在行内修改。不用分段控件切换分类，也不把分类折叠到子页。
+
 - iOS / iPadOS 26.0 起，回归覆盖 iOS 26 和最新支持的大版本。
 - `EIosKit` 只负责平台 UI。业务配置留调用方；公共语义和现有主题枚举沿用 `EMacKit / EIosKit`。
 - 系统栏沿用原生外观。自定义组件按用途和降低透明度设置选择 Liquid Glass 或常规材质。
@@ -56,7 +58,7 @@
 | 浏览应用、图片或素材 | 主要靠图标识别时用 LazyVGrid 和 ECard。按可用宽度、文字和字号决定列数，辅助字号可切到摘要行。单一动作使用 ECard(action:)，有独立操作时用静态卡片与同级按钮。 | CardExample、ActionExample |
 | 搜索、分类与结果 | 导航内优先 searchable，已有页内工具区可用 EInput。少量互斥条件用 ESegmented，放不下用 EDropdown。筛选后保留输入和清除入口。 | InputExample、SegmentedExample、DropdownExample |
 | 编辑与提交 | EForm 包含 EField 和 EInput，错误紧随字段，取消保留原值。提交放在 actions 或系统工具栏，避免重复。弹层沿用 ESheet。 | FormExample、FieldExample、SheetExample |
-| 偏好与属性 | ESettingsGroup 分组，ESettingsRow 放开关和选项，ELabelValue 展示只读信息。长值允许换行，可复制值加 ECopyButton。 | SettingsGroupExample、LabelValueExample、CopyButtonExample |
+| 偏好与属性 | 同一滚动页按用途排列多个 ESettingsGroup，ESettingsRow 放开关和选项，ELabelValue 展示只读信息。长值允许换行，可复制值加 ECopyButton。 | SettingsGroupExample、LabelValueExample、CopyButtonExample |
 | 加载、空白、失败 | 初次空白给创建入口，无匹配给清除筛选，失败给恢复动作。EStateView 占结果区域，刷新尽量保留旧内容，EProgress 表示局部工作。 | StateViewExample、ProgressExample |
 
 采用 EControlTheme 的语义字号与颜色。外边距由 spacing.pageInset(horizontalSizeClass:) 决定，卡片使用 cardInset，分组之间用 section，同组控件用 controlGroup。宿主和组件只留一层内边距。使用当前版本已收录的 Lucide 名称，实际应用图标保留原图。

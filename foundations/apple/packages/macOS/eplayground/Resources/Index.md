@@ -260,7 +260,7 @@ Present a short task or custom settings in the current window’s native sheet.
 - Standard business settings — eBusinessSettingsSheet uses the same presentation and title bar. The preview uses EBusinessStandardSettings, including Help and Feedback and About.
 
 ## Parameters, state and constraints
-Keep edits in a draft when Cancel needs to discard them. Set an appropriate frame for a scrollable sheet, as the example does. Choose Show sheet to see the close button in the title bar. The close button, Escape, and Cancel discard the draft. Return saves it. A custom title bar can use `ESheetCloseButton` directly. Use EAlert for short confirmations and EToolWindow for tools that can remain open while work continues.
+Keep edits in a draft when Cancel needs to discard them. Set an appropriate frame for a scrollable sheet, as the example does. Choose Show sheet to see the close button in the title bar. The close button, Escape, and Cancel discard the draft. Return saves a nonempty change after trimming surrounding whitespace. A custom title bar can use `ESheetCloseButton` directly. Use EAlert for short confirmations and EToolWindow for tools that can remain open while work continues.
 
 ## Validation status and known limits
 Draft edits stay in the preview. Selecting a feedback channel can open a mail draft or a link, or copy the displayed contact. Foreground keyboard, cancel and settings selection should be checked in a native window.
@@ -284,7 +284,7 @@ Playground Package: 5.1.3
 - 标准业务设置 — eBusinessSettingsSheet 复用同一呈现和标题栏。示例装配 EBusinessStandardSettings，包含「帮助与反馈」和「关于」。
 
 ## 参数、状态与约束
-需要取消编辑时，先把修改留在草稿里。带滚动正文的弹窗可参照示例给出适合内容的尺寸。点击「显示弹窗」后可在标题栏看到关闭按钮。点击关闭、按 Esc 或点击「取消」都会丢弃草稿，按回车会保存。自定义标题栏可以直接使用 `ESheetCloseButton`。简短确认用 EAlert，需要与主窗口并行操作的工具用 EToolWindow。
+需要取消编辑时，先把修改留在草稿里。带滚动正文的弹窗可参照示例给出适合内容的尺寸。点击「显示弹窗」后可在标题栏看到关闭按钮。点击关闭、按 Esc 或点击「取消」都会丢弃草稿，去掉首尾空白后，名称非空且有变化时才能按回车保存。自定义标题栏可以直接使用 `ESheetCloseButton`。简短确认用 EAlert，需要与主窗口并行操作的工具用 EToolWindow。
 
 ## 验证状态与已知限制
 草稿只保存在示例中。选择反馈渠道可打开邮件草稿、跳转链接或复制联系方式。在原生窗口检验键盘、取消和设置分类切换。
@@ -328,16 +328,17 @@ struct SheetExample: View {
                         .accessibilityIdentifier("playground.designkit.mac.sheet.name")
                 }
             } toolbar: {
-                ECopyButton(draft.name, title: resource("Copy name"), confirmation: resource("Copied"))
-                    .disabled(draft.name.isEmpty)
+                ECopyButton(draft.trimmedName, title: resource("Copy name"), confirmation: resource("Copied"))
+                    .disabled(draft.trimmedName.isEmpty)
             } footer: {
                 EActionGroup {
                     EButton(resource("Cancel"), role: .cancel) { self.draft = nil }
                         .accessibilityIdentifier("playground.designkit.mac.sheet.cancel")
                     EButton(resource("Save"), emphasis: .primary) {
-                        name = draft.name
+                        name = draft.trimmedName
                         self.draft = nil
                     }
+                    .disabled(!draft.canSave)
                     .keyboardShortcut(.defaultAction)
                     .accessibilityIdentifier("playground.designkit.mac.sheet.save")
                 }
@@ -355,10 +356,16 @@ struct SheetExample: View {
     }
 }
 
-@Observable private final class NameDraft: Identifiable {
+@Observable final class NameDraft: Identifiable {
+    private let original: String
     var name: String
+    var trimmedName: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
+    var canSave: Bool { !trimmedName.isEmpty && trimmedName != original }
 
-    init(_ name: String) { self.name = name }
+    init(_ name: String) {
+        original = name
+        self.name = name
+    }
 }
 #endif
 ```
@@ -3291,7 +3298,8 @@ Shared page insets and scrolling.
 ## Capabilities
 - Page scaffold — scrollable page with the standard inset and section spacing.
 - Max content width — maxContentWidth limits line length on wide windows.
-- Groups — use EPageHeader once followed by ESettingsGroup sections with ESettingsRow controls. Start with a 640 pt reading width. The sample stores choices locally.
+- Settings — choose Open settings to present a modal sheet using eBusinessSettingsSheet. EBusinessSettingsPanel switches between General, File transfer and Notifications in the sidebar. Edit ESettingsRow controls inside ESettingsGroup on the right. Changes stay local to the preview.
+- Properties — use properties: true to preview a read-only ESettingsPage with a 640 pt reading width.
 
 # ESettingsPage
 
@@ -3307,7 +3315,8 @@ Package: 5.1.3
 ## 能力
 - 页面骨架 — 带标准边距和分区间距的可滚动页面。
 - 最大内容宽度 — maxContentWidth 限制宽窗口下的行长。
-- 分组 — 用一个 EPageHeader 和多个 ESettingsGroup，组内放 ESettingsRow。常规设置页从 640 pt 阅读宽度开始。示例选项仅在本地生效。
+- 设置 — 点击「打开设置」，由 eBusinessSettingsSheet 在当前窗口呈现独立模态框。EBusinessSettingsPanel 左侧切换通用、文件传输和通知，右侧用 ESettingsGroup 与 ESettingsRow 编辑。示例值仅在本页保留。
+- 属性 — 用 properties: true 预览只读 ESettingsPage，阅读宽度上限 640 pt。
 
 ```swift
 #if os(macOS)
@@ -3318,35 +3327,76 @@ struct SettingsPageExample: View {
     var bundle: Bundle = .main
     /// SettingsPageExample(properties: true) 展示只读属性。
     var properties = false
+    @State private var showingSettings = false
     @State private var appearance = 0
-    @State private var enabled = false
+    @State private var language = 0
+    @State private var showName = true
+    @State private var destination = 0
+    @State private var confirm = true
+    @State private var retention = 30
+    @State private var notify = true
+    @State private var sound = false
 
     var body: some View {
-        ESettingsPage(maxContentWidth: 640) {
-            if properties {
+        if properties {
+            ESettingsPage(maxContentWidth: 640) {
                 EPageHeader(title: Text("Device details", bundle: bundle))
                 ESettingsGroup {
                     ESettingsRow.custom { ELabelValue(Text("Device name", bundle: bundle), value: Text(verbatim: "Studio Mac")) }
                     ESettingsRow.custom { ELabelValue(Text("IP address", bundle: bundle), value: Text(verbatim: "192.168.1.12")) }
                     ESettingsRow.custom { ELabelValue(Text("System", bundle: bundle), value: Text(verbatim: "macOS 26")) }
                 }
-            } else {
-                preferences
             }
+        } else {
+            EButton(LocalizedStringResource("Open settings", bundle: .atURL(bundle.bundleURL))) { showingSettings = true }
+                .accessibilityIdentifier("playground.settings-page.open")
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .eBusinessSettingsSheet(isPresented: $showingSettings) {
+                    EBusinessSettingsPanel(sections: sections, onClose: { showingSettings = false })
+                }
         }
     }
 
-    @ViewBuilder private var preferences: some View {
-        EPageHeader(title: Text("Settings", bundle: bundle))
-        ESettingsGroup {
-            ESettingsRow.picker(Text("Appearance", bundle: bundle), systemImage: "sun", selection: $appearance, options: [
-                EDropdownOption(0, Text("Light", bundle: bundle), systemImage: "sun"),
-                EDropdownOption(1, Text("Dark", bundle: bundle), systemImage: "moon"),
-            ])
-        }
-        ESettingsGroup {
-            ESettingsRow.toggle(Text("Background work", bundle: bundle), systemImage: "bell", isOn: $enabled)
-        }
+    // 状态由呈现设置的页面持有，切换分类和重新打开面板时保留用户选择。
+    var sections: [EBusinessSettingsSection] {
+        [
+            EBusinessSettingsSection(id: "general", title: Text("General", bundle: bundle), systemImage: "sliders-horizontal") {
+                ESettingsGroup {
+                    ESettingsRow.picker(Text("Appearance", bundle: bundle), systemImage: "sun", selection: $appearance, options: [
+                        EDropdownOption(0, Text("Follow system", bundle: bundle)),
+                        EDropdownOption(1, Text("Light", bundle: bundle)),
+                        EDropdownOption(2, Text("Dark", bundle: bundle)),
+                    ])
+                    ESettingsRow.picker(Text("Language", bundle: bundle), systemImage: "globe", selection: $language, options: [
+                        EDropdownOption(0, Text("简体中文", bundle: bundle)),
+                        EDropdownOption(1, Text("English", bundle: bundle)),
+                        EDropdownOption(2, Text("Follow system", bundle: bundle)),
+                    ])
+                    ESettingsRow.toggle(Text("Show device name", bundle: bundle), systemImage: "monitor", isOn: $showName)
+                }
+            },
+            EBusinessSettingsSection(id: "transfer", title: Text("File transfer", bundle: bundle), systemImage: "download") {
+                ESettingsGroup {
+                    ESettingsRow.picker(Text("Save to", bundle: bundle), systemImage: "folder", selection: $destination, options: [
+                        EDropdownOption(0, Text("Downloads", bundle: bundle)),
+                        EDropdownOption(1, Text("Documents", bundle: bundle)),
+                        EDropdownOption(2, Text("Always ask", bundle: bundle)),
+                    ])
+                    ESettingsRow.toggle(Text("Confirm before receiving", bundle: bundle), systemImage: "shield", isOn: $confirm)
+                    ESettingsRow.picker(Text("Keep history", bundle: bundle), systemImage: "history", selection: $retention, options: [
+                        EDropdownOption(30, Text("30 days", bundle: bundle)),
+                        EDropdownOption(7, Text("7 days", bundle: bundle)),
+                        EDropdownOption(0, Text("Never", bundle: bundle)),
+                    ])
+                }
+            },
+            EBusinessSettingsSection(id: "notifications", title: Text("Notifications", bundle: bundle), systemImage: "bell") {
+                ESettingsGroup {
+                    ESettingsRow.toggle(Text("Notify on completion", bundle: bundle), systemImage: "bell", isOn: $notify)
+                    ESettingsRow.toggle(Text("Play sound", bundle: bundle), systemImage: "volume-2", isOn: $sound)
+                }
+            }
+        ]
     }
 }
 #endif

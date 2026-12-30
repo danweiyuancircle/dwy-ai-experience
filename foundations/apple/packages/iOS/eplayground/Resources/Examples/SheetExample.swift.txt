@@ -4,6 +4,7 @@ import EIosKit
 /// 展示浏览和编辑两种原生 Sheet。取消或下拉后保留上次已保存的值。
 struct SheetExample: View {
     @Environment(\.eControlTheme) private var theme
+    @Environment(\.locale) private var locale
     private enum Sample: String, Identifiable {
         case browse, edit
         var id: Self { self }
@@ -13,25 +14,29 @@ struct SheetExample: View {
     @State private var name = "Studio Display"
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            EButton("Browse devices") { presented = .browse }
-            EButton("Edit device name") { presented = .edit }
+        let zh = locale.language.languageCode?.identifier == "zh"
+        let editTitle = Text(verbatim: zh ? "编辑设备名称" : "Edit device name")
+        VStack(alignment: .leading, spacing: theme.spacing.group) {
+            EButton(action: { presented = .browse }) { Text(verbatim: zh ? "浏览设备" : "Browse devices") }
+            EButton(action: { presented = .edit }) { editTitle }
             Text(verbatim: name)
                 .foregroundStyle(theme.colors.secondary)
         }
         .eSheet(item: $presented) { sample in
             switch sample {
             case .browse:
-                ESheet(title: Text("Nearby devices"), dismissTitle: Text("Close"), detents: [.medium, .large]) {
+                ESheet(title: Text(verbatim: zh ? "附近设备" : "Nearby devices"),
+                       dismissTitle: Text(verbatim: zh ? "关闭" : "Close"), detents: [.medium, .large]) {
                     List {
                         Label(name, lucide: "tv")
-                        ForEach(["Living room TV", "Bedroom TV", "Meeting room display", "Guest room TV"], id: \.self) { device in
+                        ForEach(zh ? ["客厅电视", "卧室电视", "会议室显示器", "客房电视"]
+                                   : ["Living room TV", "Bedroom TV", "Meeting room display", "Guest room TV"], id: \.self) { device in
                             Label(device, lucide: "tv")
                         }
                     }
                 }
             case .edit:
-                NameEditor(name: $name)
+                NameEditor(name: $name, title: editTitle, zh: zh)
             }
         }
     }
@@ -40,23 +45,31 @@ struct SheetExample: View {
         @Environment(\.dismiss) private var dismiss
         @Binding var name: String
         @State private var draft: String
+        let title: Text
+        let zh: Bool
 
-        init(name: Binding<String>) {
+        init(name: Binding<String>, title: Text, zh: Bool) {
             _name = name
             _draft = State(initialValue: name.wrappedValue)
+            self.title = title
+            self.zh = zh
         }
 
         var body: some View {
             let editedName = draft.trimmingCharacters(in: .whitespacesAndNewlines)
-            ESheet(title: Text("Edit device name"), dismissTitle: Text("Cancel"), actions: {
-                Button("Save") {
+            let error = editedName.isEmpty ? Text(verbatim: zh ? "请输入设备名称" : "Name is required") : nil
+            let field = Text(verbatim: zh ? "设备名称" : "Device name")
+            ESheet(title: title, dismissTitle: Text(verbatim: zh ? "取消" : "Cancel"), detents: [.medium, .large], actions: {
+                EButton(action: {
                     name = editedName
                     dismiss()
-                }
-                .disabled(editedName.isEmpty || editedName == name)
+                }) { Text(verbatim: zh ? "保存" : "Save") }
+                .disabled(error != nil || editedName == name)
             }) {
                 EForm {
-                    EInput(Text("Device name"), text: $draft)
+                    EField(field, error: error) {
+                        EInput(field, text: $draft, isInvalid: error != nil)
+                    }
                 }
             }
         }

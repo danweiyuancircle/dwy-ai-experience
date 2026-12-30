@@ -12,7 +12,7 @@
 <h3 id="主题入口与宿主">主题入口与宿主</h3>
 <ul>
 <li>应用在入口根据用户偏好生成 <code>EControlTheme</code>，通过 <code>.eControlTheme(_:)</code> 注入。主窗口、设置 sheet、独立创建的菜单栏内容宿主使用同一来源。可随主题变化的组件从当前环境读取语义色、字体和间距；<code>.standard</code> 只作为创建主题的起点。</li>
-<li>设置从所属主窗口呈现为模态 sheet。多分类设置使用玻璃侧栏，右侧使用实底设置区。系统菜单栏中的“设置”先收起菜单，再打开所属主窗口的设置 sheet。</li>
+<li>应用设置固定从所属主窗口打开单独的模态框，左侧常驻分类，右侧编辑选中分类。切换分类不关闭弹框，关闭后回到原工作区。菜单、齿轮与 ⌘, 共用同一入口。左侧沿用系统材质，右侧为实底内容区。从菜单栏进入时先收起菜单。</li>
 </ul>
 <h3 id="顶部系统菜单栏">顶部系统菜单栏</h3>
 <ul>
@@ -84,7 +84,7 @@
 <li>在 macOS Playground 的「窗口与对话框」打开「预览窗口工具栏」，缩放独立窗口，切换重置按钮，验证角标、更多菜单和收件箱弹层。对照 <a href="https://developer.apple.com/design/human-interface-guidelines/toolbars">Apple 的工具栏指南</a> 和 <a href="https://developer.apple.com/videos/play/wwdc2025/310/">AppKit 系统分组说明</a>。</li>
 </ul>
 <h2 id="mac-组件组合与可选页面模板appleappkit-513">Mac 组件组合与可选页面模板（AppleAppKit 5.1.3）</h2>
-<p>列宽由主题预设。需要与详情栏共享断点时传 <code>minimumColumnWidth</code>（含内边距）。原图使用 <code>iconStyle: .original</code>，自行指定图像尺寸。<code>ECardItem</code> 的 <code>label</code> 可放状态和地址，独立操作只放 <code>actions</code>。全页状态用 <code>.page(maxContentWidth:)</code>，默认 480 pt。多栏工作区由宿主安排导航和尺寸，内嵌 <code>EBusinessSettingsPanel</code> 或设置分组。</p>
+<p>列宽由主题预设。需要与详情栏共享断点时传 <code>minimumColumnWidth</code>（含内边距）。原图使用 <code>iconStyle: .original</code>，自行指定图像尺寸。<code>ECardItem</code> 的 <code>label</code> 可放状态和地址，独立操作只放 <code>actions</code>。全页状态用 <code>.page(maxContentWidth:)</code>，默认 480 pt。多栏工作区由宿主安排导航和尺寸。应用设置使用独立模态框，工作区内只展示当前对象的属性。</p>
 <p>先按用户任务确定信息层级、导航、列数和主操作。核对项目锁定版本，优先组合该版本的控件和容器。整页模板可选，只有标题、滚动和操作区都适合时才采用。需要独立分栏、固定工具区或不同阅读顺序时，业务层自行布局。示例目录为 <code>foundations/apple/packages/macOS/eplayground/Fixtures/</code>。</p>
 <p>自定义内容读取 <code>@Environment(\.eControlTheme)</code>。卡片和分组取 <code>cardRadius</code>、<code>spacing.cardInset</code>，字段取 <code>fieldRadius</code>，页面取 <code>spacing.pageInset</code>，分区取 <code>spacing.section</code>。已有容器负责的内边距、底色和描边只画一次。独立窗口和 <code>NSHostingView</code> 沿用主窗口的主题与字号偏好。</p>
 <table>
@@ -112,9 +112,9 @@
 <td>StateViewExample.swift</td>
 </tr>
 <tr>
-<td>设置与属性</td>
-<td><code>ESettingsPage(maxContentWidth: 640)</code> 内依次放 <code>EPageHeader</code>、<code>ESettingsGroup</code>。逐项启停用 <code>ESettingsRow.toggle</code>，只读属性用 <code>ELabelValue</code>。</td>
-<td>SettingsPageExample.swift</td>
+<td>应用设置</td>
+<td>从主窗口调用 <code>.eBusinessSettingsSheet</code>，用 <code>EBusinessSettingsPanel</code> 左侧切换分类、右侧编辑。<code>ESettingsPage</code> 仅作局部内容容器，不替代模态框。</td>
+<td>SettingsPageExample.swift、BusinessSettingsPanelExample.swift</td>
 </tr>
 </tbody>
 </table>

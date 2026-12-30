@@ -6,8 +6,9 @@ import EIosKit
 struct FormExample: View {
     let isBusy: Bool
     let isInvalid: Bool
-    @State private var name = ""
-    @State private var saved = 0
+    @Environment(\.locale) private var locale
+    @State private var draft = "Studio Display"
+    @State private var saved = "Studio Display"
 
     init(isBusy: Bool = false, isInvalid: Bool = false) {
         self.isBusy = isBusy
@@ -15,16 +16,31 @@ struct FormExample: View {
     }
 
     var body: some View {
+        let zh = locale.language.languageCode?.identifier == "zh"
+        let title = Text(verbatim: zh ? "设备名称" : "Device name")
+        let editedName = draft.trimmingCharacters(in: .whitespacesAndNewlines)
+        let error = editedName.isEmpty ? Text(verbatim: zh ? "请输入设备名称" : "Name is required")
+            : isInvalid ? Text(verbatim: zh ? "名称不可用" : "Name unavailable") : nil
         EForm {
-            EField(Text("Name"), error: isInvalid ? Text("Name is required") : nil) {
-                EInput(Text("Name"), text: $name, isInvalid: isInvalid)
+            EField(title, error: error) {
+                EInput(title, text: $draft, isInvalid: error != nil)
             }
             EActionGroup {
-                EButton("Save", emphasis: .primary, isBusy: isBusy) { saved += 1 }
-                EButton("Cancel") {}
+                EButton(emphasis: .primary, isBusy: isBusy, action: {
+                    saved = editedName
+                    draft = editedName
+                }) { Text(verbatim: zh ? "保存" : "Save") }
+                .disabled(error != nil || editedName == saved)
+                EButton(role: .cancel, action: { draft = saved }) { Text(verbatim: zh ? "取消" : "Cancel") }
+                    .disabled(draft == saved)
             }
-            Text("Save count: \(saved)")
+            ELabelValue {
+                Text(verbatim: zh ? "已保存的名称" : "Saved name")
+            } value: {
+                Text(verbatim: saved)
+            }
         }
+        .disabled(isBusy)
         .frame(height: 320)
     }
 }

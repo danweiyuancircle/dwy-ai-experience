@@ -16,7 +16,7 @@
 ### 主题入口与宿主
 
 - 应用在入口根据用户偏好生成 `EControlTheme`，通过 `.eControlTheme(_:)` 注入。主窗口、设置 sheet、独立创建的菜单栏内容宿主使用同一来源。可随主题变化的组件从当前环境读取语义色、字体和间距；`.standard` 只作为创建主题的起点。
-- 设置从所属主窗口呈现为模态 sheet。多分类设置使用玻璃侧栏，右侧使用实底设置区。系统菜单栏中的“设置”先收起菜单，再打开所属主窗口的设置 sheet。
+- 应用设置固定从所属主窗口打开单独的模态框，左侧常驻分类，右侧编辑选中分类。切换分类不关闭弹框，关闭后回到原工作区。菜单、齿轮与 ⌘, 共用同一入口。左侧沿用系统材质，右侧为实底内容区。从菜单栏进入时先收起菜单。
 
 ### 顶部系统菜单栏
 
@@ -62,7 +62,7 @@ content.eWindowToolbarActions(compactBelow: 520, moreTitle: Text("更多"), prim
 
 ## Mac 组件组合与可选页面模板（AppleAppKit 5.1.3）
 
-列宽由主题预设。需要与详情栏共享断点时传 `minimumColumnWidth`（含内边距）。原图使用 `iconStyle: .original`，自行指定图像尺寸。`ECardItem` 的 `label` 可放状态和地址，独立操作只放 `actions`。全页状态用 `.page(maxContentWidth:)`，默认 480 pt。多栏工作区由宿主安排导航和尺寸，内嵌 `EBusinessSettingsPanel` 或设置分组。
+列宽由主题预设。需要与详情栏共享断点时传 `minimumColumnWidth`（含内边距）。原图使用 `iconStyle: .original`，自行指定图像尺寸。`ECardItem` 的 `label` 可放状态和地址，独立操作只放 `actions`。全页状态用 `.page(maxContentWidth:)`，默认 480 pt。多栏工作区由宿主安排导航和尺寸。应用设置使用独立模态框，工作区内只展示当前对象的属性。
 
 先按用户任务确定信息层级、导航、列数和主操作。核对项目锁定版本，优先组合该版本的控件和容器。整页模板可选，只有标题、滚动和操作区都适合时才采用。需要独立分栏、固定工具区或不同阅读顺序时，业务层自行布局。示例目录为 `foundations/apple/packages/macOS/eplayground/Fixtures/`。
 
@@ -73,7 +73,7 @@ content.eWindowToolbarActions(compactBelow: 520, moreTitle: Text("更多"), prim
 | 浏览、查找与管理 | `EManagementPage(title:)` 正文放 `ECardGrid` 或 `ESettingsGroup`。可选 `tools` 插槽先放搜索框 `ESearchField`，再平铺 `ESegmented`、菜单或按钮。搜索占余宽，其他控件按内容宽度排列，放不下自动换行。可省略搜索。标题旁的页级操作放 `actions`。List 或 Table 用 `layout: .fill`，固定操作放 `footer`。 | ManagementPageExample.swift |
 | 独立编辑 | `EEditorPage(title:subtitle:)` 正文放 `EField`，actions 依次放取消、保存。默认 640pt 宽度上限，可通过 maxContentWidth 调整、滚动表单和固定操作区。弹窗继续用 `ESheet`。 | EditorPageExample.swift |
 | 空白、加载、失败 | `EStateView(...).page()` 独占区域，短内容居中、长说明滚动。已有标题或筛选时内嵌 `EStateView`，保留清空筛选或重试入口。 | StateViewExample.swift |
-| 设置与属性 | `ESettingsPage(maxContentWidth: 640)` 内依次放 `EPageHeader`、`ESettingsGroup`。逐项启停用 `ESettingsRow.toggle`，只读属性用 `ELabelValue`。 | SettingsPageExample.swift |
+| 应用设置 | 从主窗口调用 `.eBusinessSettingsSheet`，用 `EBusinessSettingsPanel` 左侧切换分类、右侧编辑。`ESettingsPage` 仅作局部内容容器，不替代模态框。 | SettingsPageExample.swift、BusinessSettingsPanelExample.swift |
 
 标准设置弹窗用于常规偏好，复杂三栏工作台保留宿主导航并嵌入设置内容。页面标题与操作放不下时，操作换至下一行。表格、可重排列表及自带滚动的正文选择填充模式，避免两层滚动条。
 

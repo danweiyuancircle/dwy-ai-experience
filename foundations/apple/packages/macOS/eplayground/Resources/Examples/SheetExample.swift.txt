@@ -36,16 +36,17 @@ struct SheetExample: View {
                         .accessibilityIdentifier("playground.designkit.mac.sheet.name")
                 }
             } toolbar: {
-                ECopyButton(draft.name, title: resource("Copy name"), confirmation: resource("Copied"))
-                    .disabled(draft.name.isEmpty)
+                ECopyButton(draft.trimmedName, title: resource("Copy name"), confirmation: resource("Copied"))
+                    .disabled(draft.trimmedName.isEmpty)
             } footer: {
                 EActionGroup {
                     EButton(resource("Cancel"), role: .cancel) { self.draft = nil }
                         .accessibilityIdentifier("playground.designkit.mac.sheet.cancel")
                     EButton(resource("Save"), emphasis: .primary) {
-                        name = draft.name
+                        name = draft.trimmedName
                         self.draft = nil
                     }
+                    .disabled(!draft.canSave)
                     .keyboardShortcut(.defaultAction)
                     .accessibilityIdentifier("playground.designkit.mac.sheet.save")
                 }
@@ -63,9 +64,15 @@ struct SheetExample: View {
     }
 }
 
-@Observable private final class NameDraft: Identifiable {
+@Observable final class NameDraft: Identifiable {
+    private let original: String
     var name: String
+    var trimmedName: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
+    var canSave: Bool { !trimmedName.isEmpty && trimmedName != original }
 
-    init(_ name: String) { self.name = name }
+    init(_ name: String) {
+        original = name
+        self.name = name
+    }
 }
 #endif

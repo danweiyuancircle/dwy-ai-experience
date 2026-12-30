@@ -4,6 +4,7 @@
 <h2 id="标签与角标">标签与角标</h2>
 <p><code>ETag</code> 用于非交互属性与状态，图标可选。<code>EBadge(count:)</code> 和 <code>EBadge(dot:)</code> 悬浮在单个图标右上角。导航栏指定 <code>.eControlPlacement(.navigation)</code> 预留溢出空间。数字保留真实辅助功能值，圆点的业务说明由宿主提供。</p>
 <h2 id="平台目标">平台目标</h2>
+<p>应用设置固定采用单页分组，所有分类在同一个纵向滚动区内依次展示，开关和选项直接在行内修改。不用分段控件切换分类，也不把分类折叠到子页。</p>
 <ul>
 <li>iOS / iPadOS 26.0 起，回归覆盖 iOS 26 和最新支持的大版本。</li>
 <li><code>EIosKit</code> 只负责平台 UI。业务配置留调用方；公共语义和现有主题枚举沿用 <code>EMacKit / EIosKit</code>。</li>
@@ -102,7 +103,7 @@
 </tr>
 <tr>
 <td>偏好与属性</td>
-<td>ESettingsGroup 分组，ESettingsRow 放开关和选项，ELabelValue 展示只读信息。长值允许换行，可复制值加 ECopyButton。</td>
+<td>同一滚动页按用途排列多个 ESettingsGroup，ESettingsRow 放开关和选项，ELabelValue 展示只读信息。长值允许换行，可复制值加 ECopyButton。</td>
 <td>SettingsGroupExample、LabelValueExample、CopyButtonExample</td>
 </tr>
 <tr>

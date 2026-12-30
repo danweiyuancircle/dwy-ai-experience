@@ -5,26 +5,14 @@ description: 开发、排查、评审或适配 iOS 26+、iPadOS 26+ 应用时使
 
 # iOS 开发
 
-设计页面时先明确业务任务，再查[组件选型与视觉规则](references/design-system.md)。整页模板可选。优先复用控件与容器，颜色、字体、圆角、间距、边框和状态反馈沿用所在平台的主题。布局、导航、信息顺序和操作组合由产品决定。独立窗口要传递同一套主题偏好。
+涉及界面时，按 `dwy-ui` 判断信息层级、操作顺序和需要确认的设计范围，再查[平台交互与验收](references/design-system.md)。已接入或计划接入 AppleAppKit 时，按 `dwy-apple-appkit` 核对锁定版本、组件选型、主题参数和 Playground 示例。
 
 **界面交付必检**
 
-- 修改前找一个同平台同类页面或 Playground 示例，列出要复用的容器、行和操作控件。同层级的主次操作、危险态、禁用与加载反馈必须一致。
-- 自绘区域使用 `@Environment(\.eControlTheme)` 的语义值。禁止复制默认数值、重复叠加卡片背景和内边距、用局部颜色或固定高度重画已有控件。确需例外时说明平台或业务原因与适用范围。
-- 在 iOS Playground「主题与设计令牌」对照卡片和列表。检查窄屏、辅助字号和安全区，空间不足时降列或换行。图标操作保留至少 44 × 44 pt 的触控范围，主要操作必须可见或可通过系统菜单访问。
+- 检查窄屏、辅助字号和安全区，空间不足时降列或换行。图标操作保留至少 44 × 44 pt 的触控范围。紧凑布局将浮层转为 sheet 时提供明确退出路径。
 - 验收时核对浅色、深色、长文案和关键状态。切换布局须保留选择、筛选和编辑状态。交付说明实际检查项与未验证项。
 
-AppleAppKit 5.1.3 使用 `ESegmented`、`EInput`、`EIcon("star")`、`EProgress` 和 `EShareButton`。已发布项目按锁定版本选用组件。
-
-简短只读说明用锚定触发控件的 `EPopover`，点击外部由系统收起，不加“关闭”“知道了”或 ×。普通菜单和选值用 `EDropdown`。自定义浮层内单选完成后调用 `dismiss()`，多选、滑块等连续调整保持打开。需要明确确认时 SwiftUI 用 `.eAlert`，仅 macOS AppKit 需要原生返回码时用 `EAlert`。复杂表单用 `ESheet`。iOS 紧凑布局若适配为 sheet，按实际呈现提供退出路径，不能只依赖点击外部。
-
-先核对 AppleAppKit 锁定版本。采用 4.0.0 统一接口的项目，下拉只用 `EDropdown`，设置页用 `ESettingsGroup` 与 `ESettingsRow` 的语义工厂。按 `dwy-apple-appkit` 选择参数，禁止自行拼装行、箭头和分隔线。3.x 项目沿用锁定版本的接口。
-
 涉及内购或订阅，先提醒用户在 App Store Connect 创建对应商品并核对 ID。所有环境只用后台商品，缺失时报告缺项并停用对应购买，禁止模拟商品、写死价格或调试解锁。
-
-AppleAppKit 3.1.0 起，输入框和搜索框默认跟随 `theme.size.action`，触控下限 44 pt。独立覆盖使用 `size.field` 与 `size.search`。自绘文字读取 `colors.primary` 和 `colors.secondary`，遮罩使用 `colors.scrim`。
-
-项目已接入或计划接入 AppleAppKit 时，按 `dwy-apple-appkit` 核对实际依赖、锁定版本和公开接口。3.0.1 起功能图标使用 Lucide SVG，采用新版语义配色，保留 iOS 动态字体、触控尺寸与原生材质。
 
 UI 尺寸统一使用 pt，包括布局、间距、圆角和自绘描边。禁止用 px 定义尺寸或按 `displayScale`、`backingScaleFactor` 反算线宽。自绘控件边框默认 1pt，复用主题。系统分隔线和焦点环由系统绘制。位图采样与导出分辨率不属于 UI 尺寸。
 
@@ -42,7 +30,7 @@ UI 尺寸统一使用 pt，包括布局、间距、圆角和自绘描边。禁�
 
 界面开发与评审同时遵循 `dwy-swift` 的图标视觉一致性、按钮语义与样式一致性、重复能力封装与复用要求；跨页面检查同类入口，不仅检查当前页面。
 
-涉及 UI、主题或组件抽取时，先读项目规范与[设计规范与组件复用](references/design-system.md)。优先复用满足需求的组件，产品特有组合放在业务 UI 层，不把个别产品的品牌或几何规格推广到其他项目。
+抽取组件时按 `dwy-apple-architecture` 判断复用边界，产品专属组合留在业务 UI 层。
 
 iOS 单端与双端项目内部均按 App①、Features②、ProdBiz③、SharedKit④四层；BusinessUI 属于②，产品平台业务适配属于③，不增加第五层。新项目按 `dwy-apple-architecture` 的目录与依赖规则执行；只生成所选平台，追加另一端不搬已有壳或升级依赖。
 

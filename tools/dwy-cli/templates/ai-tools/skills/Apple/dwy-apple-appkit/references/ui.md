@@ -1,10 +1,46 @@
 # AppleAppKit 组件选型与迁移
 
+## 按任务选择布局与验收
+
+先明确用户任务，列出页面所需控件并核对目标版本的组件和主题。已有同类页面时沿用它的导航、信息顺序和操作位置。缺少先例时按下表选参考，按 `dwy-ui` 确认布局。多套方案共用同一套基础组件和设计变量，单个控件示例不能替代整页确认稿。
+
+### 双端布局索引
+
+先按任务查一行，再看对应平台的组合表。以下是源码参考，文件相对于 macOS 的 `foundations/apple/packages/macOS/eplayground/` 和 iOS 的 `foundations/apple/packages/iOS/eplayground/`。Fixtures 只展示相应组合，不能据此判定整页已获确认。消费项目按锁定版本核对入口。
+
+| 模式 | 适用条件 | macOS | iOS | 重点验收 |
+|---|---|---|---|---|
+| 设置 | 应用偏好，按平台固定布局 | `Fixtures/SettingsPageExample.swift` 独立模态框，左侧分类、右侧编辑。标准业务面板看 `Fixtures/BusinessSettingsPanelExample.swift` | `Fixtures/SettingsGroupExample.swift` 单页分组，就地修改 | Mac 切换分类保留更改，关闭返回主窗口。iOS 长值换行，单层滚动可达末项 |
+| 管理列表 | 按名称查找或比较同类对象 | `--page workspace` 搜索与筛选看 `EWorkspacePreview.swift`，`--page pages.templates` 逐行开关看 `Fixtures/ManagementPageExample.swift` | 搜索“管理列表”进入资料库样板，切到列表，见 `EIOSScenes.swift`。侧滑看 `Fixtures/SwipeActionExample.swift` | 无匹配可清除筛选，关键操作不能只靠悬停或侧滑 |
+| 详情 | 列表放不下对象的低频属性 | `--page workspace` 在 `EWorkspacePreview.swift` 宽窗并排、窄窗打开详情 | 资料库 `EIOSScenes.swift` → `EIOSLibraryDetail.swift`。点标题默认进入独立详情，眼睛按钮打开半屏速览，内容和属性都需要单独浏览时用分段详情 | 返回后保留选择、筛选与滚动位置，切换对象不显示旧值 |
+| 编辑 | 需要保留草稿、校验和提交 | `--page pages.editor` 看 `Fixtures/EditorPageExample.swift` | 搜索 EForm，见 `Fixtures/FormExample.swift`。按示例状态检查忙碌和错误 | 原值和全空白不可提交，错误紧随字段，取消还原原值，键盘不挡提交 |
+| 网格 | 图像能区分对象，逐项识别比横向比较重要 | `--page pages.apps` 或 `--page pages.materials` 看 `Fixtures/ManagementPageExample.swift`，单独控件看 `Fixtures/CardGridExample.swift` | 搜索“网格”进入资料库样板，在 `EIOSScenes.swift` 切换卡片和列表 | 辅助字号降列，切换保留收藏，独立操作与整卡点击分开 |
+| 任务弹层 | 在当前页面完成一次短任务 | `--page sheet` 打开编辑弹层，见 `Fixtures/SheetExample.swift` | 搜索 ESheet，打开“编辑设备名称”，见 `Fixtures/SheetExample.swift`。短任务可从半屏展开 | 取消不写回，保存有效改动，结束后回到触发位置 |
+
+新增布局范例时保留任务、适用条件、同平台源码和验收路径。正式范例再关联已确认的运行截图，区分概念预览和真实运行。平台验证按 `dwy-ios`、`dwy-macos` 执行。
+
+## iOS 组件组合（AppleAppKit 5.1.3）
+
+先看 `foundations/apple/packages/iOS/eplayground/EIOSScenes.swift`，再查 `foundations/apple/packages/iOS/eplayground/Fixtures/`。下表是组合示例，摘要行、管理工具区和网格不代表同名页面 API。
+
+| 任务 | 结构和交互 | 可复制示例 |
+|---|---|---|
+| 浏览设备、快捷指令、进程 | 需要同时看标题和副信息时用原生 List。行首图标、主副标题、行尾状态或操作。进入详情和行尾操作分开，保留原生侧滑，关键动作有可见入口。 | SwipeActionExample、DropdownExample |
+| 浏览应用、图片或素材 | 主要靠图标识别时用 LazyVGrid 和 ECard。按可用宽度、文字和字号决定列数，辅助字号可切到摘要行。单一动作使用 ECard(action:)，有独立操作时用静态卡片与同级按钮。 | CardExample、ActionExample |
+| 搜索、分类与结果 | 导航内优先 searchable，已有页内工具区可用 EInput。少量互斥条件用 ESegmented，放不下用 EDropdown。筛选后保留输入和清除入口。 | InputExample、SegmentedExample、DropdownExample |
+| 编辑与提交 | EForm 包含 EField 和 EInput，错误紧随字段，取消保留原值。提交放在 actions 或系统工具栏，避免重复。弹层沿用 ESheet。 | FormExample、FieldExample、SheetExample |
+| 偏好与属性 | 同一滚动页按用途排列多个 ESettingsGroup，ESettingsRow 放开关和选项，ELabelValue 展示只读信息。长值允许换行，可复制值加 ECopyButton。 | SettingsGroupExample、LabelValueExample、CopyButtonExample |
+| 加载、空白、失败 | 初次空白给创建入口，无匹配给清除筛选，失败给恢复动作。EStateView 占结果区域，刷新尽量保留旧内容，EProgress 表示局部工作。 | StateViewExample、ProgressExample |
+
+自定义内容从 `@Environment(\.eControlTheme)` 读取 `radius.field`、`radius.card`、`radius.group` 和 `spacing.pageInset(horizontalSizeClass:)`。卡片用 `spacing.cardInset`，分组间用 `spacing.section`，组内用 `spacing.controlGroup`。原生列表和卡片已有的边距、底色与分隔线只应用一次。
+
+3.1.0 起输入框与搜索框跟随 `theme.size.action`，触控下限 44 pt。独立覆盖用 `size.field` 和 `size.search`。文字用 `colors.primary`、`colors.secondary`，遮罩用 `colors.scrim`。
+
 ## Mac 组件组合与可选页面模板（AppleAppKit 5.1.3）
 
 macOS 5.1.0 起，一级切换用 `ESegmented`，二级分类用 `EUnderlineTabs(Text("分类"), selection: $selection)`，内容传带唯一 `.tag` 的标签。弹窗默认等宽，紧凑布局传 `layout: .content`。示例见 `UnderlineTabsExample.swift`。
 
-列宽由主题预设。需要与详情栏共享断点时传 `minimumColumnWidth`（含内边距）。原图使用 `iconStyle: .original`，自行指定图像尺寸。`ECardItem` 的 `label` 可放状态和地址，独立操作只放 `actions`。全页状态用 `.page(maxContentWidth:)`，默认 480 pt。多栏工作区由宿主安排导航和尺寸，内嵌 `EBusinessSettingsPanel` 或设置分组。
+列宽由主题预设。需要与详情栏共享断点时传 `minimumColumnWidth`（含内边距）。原图使用 `iconStyle: .original`，自行指定图像尺寸。`ECardItem` 的 `label` 可放状态和地址，独立操作只放 `actions`。全页状态用 `.page(maxContentWidth:)`，默认 480 pt。多栏工作区由宿主安排导航和尺寸。应用设置使用独立模态框，工作区内只展示当前对象的属性。
 
 先按用户任务确定信息层级、导航、列数和主操作。核对项目锁定版本，优先组合该版本的控件和容器。整页模板可选，只有标题、滚动和操作区都适合时才采用。需要独立分栏、固定工具区或不同阅读顺序时，业务层自行布局。示例目录为 `foundations/apple/packages/macOS/eplayground/Fixtures/`。
 
@@ -15,11 +51,13 @@ macOS 5.1.0 起，一级切换用 `ESegmented`，二级分类用 `EUnderlineTabs
 | 浏览、查找与管理 | `EManagementPage(title:)` 正文放 `ECardGrid` 或 `ESettingsGroup`。可选 `tools` 插槽先放搜索框 `ESearchField`，再平铺 `ESegmented`、菜单或按钮。搜索占余宽，其他控件按内容宽度排列，放不下自动换行。可省略搜索。标题旁的页级操作放 `actions`。List 或 Table 用 `layout: .fill`，固定操作放 `footer`。 | ManagementPageExample.swift |
 | 独立编辑 | `EEditorPage(title:subtitle:)` 正文放 `EField`，actions 依次放取消、保存。默认 640pt 宽度上限，可通过 maxContentWidth 调整、滚动表单和固定操作区。弹窗继续用 `ESheet`。 | EditorPageExample.swift |
 | 空白、加载、失败 | `EStateView(...).page()` 独占区域，短内容居中、长说明滚动。已有标题或筛选时内嵌 `EStateView`，保留清空筛选或重试入口。 | StateViewExample.swift |
-| 设置与属性 | `ESettingsPage(maxContentWidth: 640)` 内依次放 `EPageHeader`、`ESettingsGroup`。逐项启停用 `ESettingsRow.toggle`，只读属性用 `ELabelValue`。 | SettingsPageExample.swift |
+| 应用设置 | 从主窗口调用 `.eBusinessSettingsSheet`，用 `EBusinessSettingsPanel` 左侧切换分类、右侧编辑。`ESettingsPage` 仅作局部内容容器，不替代模态框。 | SettingsPageExample.swift、BusinessSettingsPanelExample.swift |
 
 需要摘要时用 `ECardGrid(.summary)`，靠图像辨认时用 `ECardGrid(.tile)`，批量对比和多选可用列表或表格。整卡主操作与 `ECardItem` 的悬浮 actions 分开，键盘聚焦和 VoiceOver 同样可用。逐行开关常驻。见 CardGridExample.swift 和 CardItemExample.swift。
 
 沿用主题间距、标题层级和按钮角色。不要在模板内再套整页滚动、重复标题或操作组。交付前检查宽窄窗口、明暗外观、键盘操作、空结果和失败恢复。 功能图标逐个核对当前版本 `foundations/apple/packages/Icons/Lucide.xcassets/lucide-<名称>.imageset`，包括数据驱动的图标名，避免出现问号占位。
+
+3.1.0 起 macOS 内容区图文菜单、按钮、输入框和搜索框共用 `theme.size.action`（默认 36 pt）。菜单式选择器同步最小布局高度，工具栏、纯图标菜单和拆分菜单保留原生尺寸。旧项目需保持输入框高度时核对该版本的 `fieldHeight = 30`。文字用 `colors.text`、`colors.secondaryText`，浮层阴影用 `colors.shadow`。
 
 ## 组件使用细则
 
@@ -125,7 +163,7 @@ macOS 在基础库根运行 `swift run MacControlsGallery --page toast`，可将
 | 可错过的短反馈 | 根视图持有 `@State private var toast = EToastCenter()` 并挂载一次 `.eToast(toast)`。子视图复用所属宿主的实例，独立窗口各自持有。 |
 | 需要持续阅读、撤销或重试 | 页面持有状态，使用已有字段、内容状态和操作控件。不能把必须处理的错误放进自动消失的提示。 |
 | 必须确认或关闭 | SwiftUI 用 `.eAlert`，错误传 error 绑定。仅 AppKit 模态返回码用 `EAlert`。 |
-| macOS 设置、帮助、菜单栏 | `EBusinessStandardSettings` 配合 `.eBusinessSettingsSheet`。2.0.0 起，独立设置窗口用 `EBusinessSettingsPanel(standard:)` 并省略 `onClose`，沿用系统关闭按钮。简短说明用 `EHelpButton`。菜单栏用 `EMenuBarExtra` 和 `EStatusMenuLayout`，操作和状态由应用提供。 |
+| macOS 设置、帮助、菜单栏 | `EBusinessStandardSettings` 配合 `.eBusinessSettingsSheet`。所有设置入口共用主窗口的模态呈现。简短说明用 `EHelpButton`。菜单栏用 `EMenuBarExtra` 和 `EStatusMenuLayout`，操作和状态由应用提供。 |
 
 短反馈示例：`toast.show("已保存", tone: .success)`、`toast.show("已删除", systemImage: "trash")`。已解析原文用 `toast.show(verbatim: text)`。默认 `.neutral`，另有 `.success`、`.warning`、`.error`。自定义 Lucide 图标 仅替换图标。新消息替换上一条并重新计时两秒，VoiceOver 下保留，macOS 悬停和聚焦也暂停。页面不再另设计时器。
 
@@ -138,6 +176,8 @@ macOS 在基础库根运行 `swift run MacControlsGallery --page toast`，可将
 - iOS 穷举 `EControlPlacement` 时处理 `.automatic`。升级前继续使用已锁定版本的公开接口。基础库不保留旧名转发，业务迁移由接入项目负责。
 
 ## 修改基础库后的验证
+
+新增组件先核对至少两个真实复用场景，现有接口够用时直接组合。在 Mac Playground「主题与令牌」或 iOS Playground「主题与设计令牌」对照卡片与列表，按对应平台规范验收。iOS 完整评审表见 `foundations/apple/Docs/IOS_DESIGN_SYSTEM.md`。
 
 同步更新公开声明、库内调用、测试、示例和双语说明。从仓库根运行对应平台的示例和离线指南同步脚本，修改源文件后先生成，再用下列命令校验。不要直接改生成副本。
 
@@ -187,6 +227,8 @@ Debug 设置侧栏独立展示开发者选项，右侧用 `EBusinessDeveloperSet
 - 先检查项目精确依赖。使用本契约时，两端下拉只用 `EDropdown`。操作菜单传 `EAction`，单选传 `Binding<Value>`，多选传 `Binding<Set<Value>>`，选择模式统一传 `[EDropdownOption<Value>]`。5.1.3 源码的分段选择用 `ESegmented`。
 - 设置页只用 `ESettingsGroup` 和 `ESettingsRow` 的 `picker / toggle / value / navigation / action / destructive / input / slider`。普通行禁止手绘背景、分隔线和下拉箭头。进入子页用 navigation，直接执行用 action。
 - 个性化优先 `ESettingsRow.custom("标题") { ... }` 替换右侧控件。整行布局无法复用时用 `ESettingsRow.custom { ... }`，分隔线和背景仍由分组负责。选择记忆由业务绑定现有持久化设置，组件不私存值。Lucide 图标使用 `systemImage:`。
+
+### 按钮、文字与操作反馈
 
 - 执行操作统一用 `EButton`，默认显示文字，传 `systemImage` 显示图文，再传 `iconOnly: true` 仅显示图标，弹出操作菜单用 `EDropdown`。AppleAppKit 3.0.1 起，macOS 内容区文字和图文按钮由主题统一绘制，系统工具栏和浮动操作保留原生样式。内容区和弹窗标题栏的普通纯图标按钮和纯图标菜单默认透明，悬停和按下背景分别使用主题的 colors.hover 和 colors.pressed。iOS 普通操作默认透明。3.1.0 起，macOS 内容区图文菜单、按钮、输入框和搜索框默认共用 `theme.size.action`（36 pt），菜单式选择器同步最小布局高度。工具栏、纯图标菜单和拆分菜单保留原生尺寸。下拉单选和多选均传 `EDropdownOption` 列表，触发器只展示当前选择。iOS 自定义复合标签自行布局指示器，纯图标菜单无需添加箭头。macOS 其余悬停、按下和焦点反馈由系统处理，iOS 触控区域至少 44 × 44 pt。持续选中使用 `.eActionSelected(_:)`，业务层无需指定位置、底色或按压样式。
 - 执行动作用按钮，列出命令用 `EDropdown`，绑定选值用 `EDropdown`，显示自定义内容用 `EPopover`。只有系统 `.toolbar` 使用 `EToolbarIconItem`。

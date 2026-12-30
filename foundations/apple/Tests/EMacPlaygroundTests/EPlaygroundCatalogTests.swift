@@ -7,6 +7,24 @@ import AppKit
 
 final class EPlaygroundCatalogTests: XCTestCase {
     @MainActor
+    func testSheetDraftRequiresANonemptyChange() {
+        let draft = NameDraft("Studio Mac")
+        XCTAssertFalse(draft.canSave)
+        draft.name = " \n "
+        XCTAssertFalse(draft.canSave)
+        draft.name = " Studio Mac "
+        XCTAssertFalse(draft.canSave)
+        draft.name = " Studio Mac 2 "
+        XCTAssertTrue(draft.canSave)
+        XCTAssertEqual(draft.trimmedName, "Studio Mac 2")
+    }
+
+    @MainActor
+    func testSettingsTemplateUsesThreeStableSidebarSections() {
+        XCTAssertEqual(SettingsPageExample().sections.map(\.id), ["general", "transfer", "notifications"])
+    }
+
+    @MainActor
     func testPageTemplatesOpenWithSourceAndLocalizedTitles() throws {
         XCTAssertEqual(EPageTemplate.apps.title(locale: Locale(identifier: "zh-Hans")), "应用管理")
         XCTAssertEqual(EPageTemplate.apps.title(locale: Locale(identifier: "en")), "App management")

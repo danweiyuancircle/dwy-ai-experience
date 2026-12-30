@@ -81,7 +81,7 @@ struct EIOSScenes: View {
     }
 
     private var library: some View {
-        EIOSLibraryPreview(actionPlacement: actionPlacement, query: query)
+        EIOSLibraryPreview(actionPlacement: actionPlacement, query: $query)
             .searchable(text: $query, prompt: Text(t("Search library", "搜索资料库")))
     }
 
@@ -143,18 +143,19 @@ struct EIOSLibraryPreview: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var cards = true
     @State private var favorites = Set<Int>()
+    @State private var detail: EIOSLibraryItem?
+    @State private var preview: EIOSLibraryItem?
+    @State private var pendingDetail: EIOSLibraryItem?
     @State private var favoritesOnly = false
     let actionPlacement: EControlPlacement
-    var query: String?
+    let query: Binding<String>?
 
     private var t: IOSPlaygroundChrome { IOSPlaygroundChrome(locale: locale) }
 
     var body: some View {
-        let items = [(t("Travel notes", "旅行手记"), "map"), (t("Design references", "设计参考"), "swatch-book"),
-                     (t("Reading list", "阅读清单"), "library"), (t("Project files", "项目文件"), "folder")]
-        let search = query ?? ""
-        let ids = items.indices.filter {
-            (!favoritesOnly || favorites.contains($0)) && (search.isEmpty || items[$0].0.localizedStandardContains(search))
+        let search = query?.wrappedValue ?? ""
+        let items = EIOSLibraryItem.samples(t).filter {
+            (!favoritesOnly || favorites.contains($0.id)) && (search.isEmpty || $0.title.localizedStandardContains(search))
         }
         VStack(alignment: .leading, spacing: theme.spacing.formRow) {
             if query == nil {
@@ -172,39 +173,93 @@ struct EIOSLibraryPreview: View {
                     Text(t("Favorites", "收藏")).tag(true)
                 }
             }
-            if ids.isEmpty {
-                EStateView(.empty, title: Text(t("No results", "没有匹配的资料")), systemImage: "folder")
+            if items.isEmpty {
+                EStateView(.empty, title: Text(t("No results", "没有匹配的资料")), systemImage: "folder") {
+                    EButton(action: {
+                        query?.wrappedValue = ""
+                        favoritesOnly = false
+                    }) { Text(verbatim: t("Clear filters", "清除筛选")) }
+                }
             } else if cards {
-                let minimum = max(theme.size.action, theme.size.iconHit) + theme.size.iconGlyph * iconScale
+                let minimum = (query == nil ? 1 : 2) * max(theme.size.action, theme.size.iconHit) + theme.size.iconGlyph * iconScale
                     + 2 * (theme.spacing.controlGroup + theme.spacing.cardInset)
                 let column = GridItem(typeSize.isAccessibilitySize ? .flexible() : .adaptive(minimum: minimum),
                                       spacing: theme.spacing.formRow, alignment: .top)
                 LazyVGrid(columns: [column], spacing: theme.spacing.formRow) {
-                    ForEach(ids, id: \.self) { i in
+                    ForEach(items) { item in
                         ECard {
                             VStack(alignment: .leading, spacing: theme.spacing.controlGroup) {
                                 HStack(spacing: theme.spacing.controlGroup) {
-                                    EIcon(items[i].1).foregroundStyle(.tint).accessibilityHidden(true)
+                                    EIcon(item.icon).foregroundStyle(.tint).accessibilityHidden(true)
                                     Spacer(minLength: 0)
-                                    favorite(i, title: items[i].0)
+                                    actions(item)
                                 }
-                                Text(verbatim: items[i].0).font(theme.typography.body)
-                                    .foregroundStyle(theme.colors.primary)
-                                    .fixedSize(horizontal: false, vertical: true)
+                                title(item)
                             }
                         }
                     }
                 }
             } else {
                 ESettingsGroup {
-                    ForEach(ids, id: \.self) { i in
-                        ESettingsRow.custom(Text(verbatim: items[i].0), systemImage: items[i].1) {
-                            favorite(i, title: items[i].0)
+                    ForEach(items) { item in
+                        ESettingsRow.custom {
+                            HStack(spacing: theme.spacing.controlGroup) {
+                                EIcon(item.icon).foregroundStyle(.tint).accessibilityHidden(true)
+                                title(item)
+                                Spacer(minLength: 0)
+                                actions(item)
+                            }
                         }
                     }
                 }
             }
         }
+        .navigationDestination(item: $detail) { item in
+            EIOSLibraryDetail(item: item, openDetail: nil)
+                .navigationTitle(t("Library detail", "资料详情"))
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .topBarTrailing) { favorite(item.id, title: item.title) }
+                }
+        }
+        .eSheet(item: $preview, onDismiss: {
+            // 等速览完全退出后再入栈，避免两次转场争用导航栏。
+            if let pendingDetail {
+                detail = pendingDetail
+                self.pendingDetail = nil
+            }
+        }) { item in
+            ESheet(title: Text(t("Quick look", "速览")), dismissTitle: Text(t("Close", "关闭")),
+                   detents: [.medium, .large], actions: { favorite(item.id, title: item.title) }) {
+                EIOSLibraryDetail(item: item) {
+                    pendingDetail = item
+                    preview = nil
+                }
+            }
+        }
+    }
+
+    @ViewBuilder private func title(_ item: EIOSLibraryItem) -> some View {
+        let label = Text(verbatim: item.title).font(theme.typography.body)
+            .foregroundStyle(theme.colors.primary).fixedSize(horizontal: false, vertical: true)
+        if query == nil {
+            label
+        } else {
+            EButton(action: { detail = item }) {
+                label.frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+    }
+
+    @ViewBuilder private func actions(_ item: EIOSLibraryItem) -> some View {
+        if query != nil {
+            EButton(Text(t("Quick look", "速览")), iconOnly: true) { preview = item } icon: {
+                Image(lucide: "eye").resizable()
+            }
+            .eControlPlacement(actionPlacement)
+            .accessibilityValue(Text(verbatim: item.title))
+        }
+        favorite(item.id, title: item.title)
     }
 
     private func favorite(_ id: Int, title: String) -> some View {

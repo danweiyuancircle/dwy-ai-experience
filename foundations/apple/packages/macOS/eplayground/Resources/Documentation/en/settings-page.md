@@ -12,4 +12,5 @@ Shared page insets and scrolling.
 ## Capabilities
 - Page scaffold — scrollable page with the standard inset and section spacing.
 - Max content width — maxContentWidth limits line length on wide windows.
-- Groups — use EPageHeader once followed by ESettingsGroup sections with ESettingsRow controls. Start with a 640 pt reading width. The sample stores choices locally.
+- Settings — choose Open settings to present a modal sheet using eBusinessSettingsSheet. EBusinessSettingsPanel switches between General, File transfer and Notifications in the sidebar. Edit ESettingsRow controls inside ESettingsGroup on the right. Changes stay local to the preview.
+- Properties — use properties: true to preview a read-only ESettingsPage with a 640 pt reading width.

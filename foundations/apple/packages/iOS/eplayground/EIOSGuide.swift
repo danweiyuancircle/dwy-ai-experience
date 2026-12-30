@@ -41,6 +41,7 @@ enum EIOSDestination: Hashable {
         if term.isEmpty { return true }
         if case .component(let item) = self { return item.matches(term) }
         if self == .tokens && IOSPlaygroundDestination.tokens.matches(term) { return true }
+        if self == .workspace && "管理列表 网格 详情 速览 List Grid Detail Preview".localizedStandardContains(term) { return true }
         return label.en.localizedStandardContains(term) || label.zh.contains(term)
     }
 }

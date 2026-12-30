@@ -2,6 +2,11 @@
 
 ## 跨项目视觉一致性
 
+- 管理列表与网格：用管理列表、网格、List、Grid 搜索 iOS 资料库，切换布局保留收藏。无匹配时清除搜索和筛选，检查结果恢复。macOS 工作区同样检查无结果恢复、宽窄切换和详情对应的设备。检索由 `testLibraryIsDiscoverableByLayout` 覆盖。
+- 编辑与任务弹层：原值和全空白禁用保存，取消恢复原值，有效改动去除首尾空白后提交。iOS 表单忙碌时不可重复操作。见 `testSheetDraftRequiresANonemptyChange` 和 `testFormAndSheetShowValidationBeforeCommittingDrafts`，交互另在 Playground 验证。
+
+- 应用设置示例使用通用、文件传输、通知三组八项。macOS 从主窗口打开设置模态框，切换左侧分类并返回，检查右侧修改保留，关闭后仍在原页面。iOS 在同一滚动页内修改开关与下拉，检查首尾分组可达、长值换行和辅助字号。示例值不写入真实偏好。
+
 - 在 Mac Playground 的 ESheet 示例输入名称，对比复制和关闭的点击区域、悬停、键盘焦点与按下底色。清空名称后复制应禁用。用 `testSheetHeaderOwnsIconPlacementEvenWhenAnActionRequestsToolbar` 检查错误的工具栏覆盖不会缩小按钮，窗口工具栏保留原尺寸。
 
 - 在平台主题中调整字段圆角，确认状态标签随之变化，卡片和分组保持各自半径。两端 ekit 的 Design 目录内，直接写死的圆角由 `test_control_corners_follow_platform_theme` 检查。原生窗口外形、二维码边长和业务列数不在检查范围内。
@@ -207,3 +212,4 @@ Playground 目录新增 page-header、settings-page、item-row、sidebar-item、
 - iOS 的 `testSymbolsShareSquareSlotsAndButtonGeometry` 检查五种符号的图标区域、渲染边界和按钮几何。
 - iOS 的 `testBusySystemImageButtonKeepsItsSize` 检查图文按钮显示进度时的宽度与高度保持稳定。
 - Mac 的 `testIconActionsUseTheSameButtonAndGlyphSlots` 和 `testSymbolInkFitsTheSameSquareWithoutStretching` 分别检查按钮尺寸，以及内容区、标题栏中图标的实际可见边界和居中。
+- iOS 资料详情：`testLibraryDetailModes` 检查资料标识唯一和分段条件。模拟器从卡片和列表点标题，旅行手记同页显示摘要和属性，项目文件在内容与属性间切换。点眼睛打开半屏速览，展开属性后进入详情，关闭速览不应跳转。检查收藏同步和返回后的筛选、搜索与布局。

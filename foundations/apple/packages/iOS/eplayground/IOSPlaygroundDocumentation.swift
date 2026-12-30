@@ -182,15 +182,17 @@ extension IOSPlaygroundComponent {
                 ])
         case .form:
             IOSPlaygroundDocumentation(
-                summary: t("Scrolling form container with adaptive page insets.", "带自适应页边距的滚动表单容器。"),
+                summary: t("Edit a device name in a scrolling form. Cancel restores the saved name.", "编辑表单使用自适应页边距，取消时恢复已保存的设备名称。"),
                 capabilities: [
                     t("Insets are 16 pt compact and 24 pt regular.", "页边距 compact 16 pt、regular 24 pt。"),
                     t("Keyboard dismisses interactively when scrolling.", "滚动时键盘可交互收起。"),
                     t("Use style: .grouped for system sections.", "使用 style: .grouped 呈现系统分组。"),
                 ],
                 constraints: [
-                    t("Do not give it a fixed height; the host owns FocusState and keyboard toolbar.",
-                      "不要固定高度；FocusState 与键盘工具栏由宿主负责。"),
+                    t("Save requires a changed, nonblank name. Busy locks editing. Switch back to Normal to leave the error preview.",
+                      "名称不能为空或与已保存值相同。忙碌时锁定编辑，切回正常状态可退出错误演示。"),
+                    t("Only the embedded preview limits height. The host owns FocusState and keyboard toolbar.",
+                      "仅嵌套预览限制高度。FocusState 与键盘工具栏由宿主负责。"),
                 ])
         case .card:
             IOSPlaygroundDocumentation(
@@ -205,7 +207,7 @@ extension IOSPlaygroundComponent {
                 ])
         case .settingsRow:
             IOSPlaygroundDocumentation(
-                summary: t("ESettingsRow provides settings rows inside one group.", "ESettingsRow 把标准设置行放在同一分组中。"),
+                summary: t("Single-page settings with ESettingsRow for General, File Transfers and Notifications.", "单页设置用 ESettingsRow 分为通用、文件传输和通知三组。"),
                 capabilities: [
                     t("The group manages dividers, insets and corners.", "分组统一管理分隔线、内边距和圆角。"),
                     t("Use picker, toggle, input, slider and value for standard rows.", "常用行直接用 picker、toggle、input、slider 和 value。"),
@@ -213,6 +215,7 @@ extension IOSPlaygroundComponent {
                     t("Use custom for a trailing control or a complete custom row.", "用 custom 自定义尾部控件或整行。"),
                 ],
                 constraints: [
+                    t("Edit all eight preferences in place. Changes affect only this preview.", "八项偏好在同一页直接修改，仅对当前示例生效。"),
                     t("Supply the label once and let the group draw the dividers.", "标题只传一次，行间分隔线交给分组。"),
                 ])
         case .labelValue:
@@ -338,9 +341,10 @@ extension IOSPlaygroundComponent {
             )
         case .sheet:
             IOSPlaygroundDocumentation(
-                summary: t("A native sheet with a shared title bar and dismiss action.", "带统一标题栏与关闭按钮的系统 Sheet。"),
+                summary: t("Browse nearby devices or edit a name in a native sheet.", "在原生任务弹层中浏览附近设备或编辑设备名称。"),
                 capabilities: [
                     t("Defaults to full height and accepts native detents for browsing.", "默认全高，可传原生高度档位用于浏览。"),
+                    t("Only Save commits a valid name. Cancel or swipe down discards the draft.", "保存才写入有效名称，取消或下拉关闭会舍弃草稿。"),
                     t("Optional toolbar actions can refresh content or save a form.", "可在工具栏添加刷新、保存等操作。"),
                     t("Use task for loading and retry. Clear it to show the result.", "task 控制加载与失败重试，清空后显示结果。"),
                     t("Saving can disable both the close button and swipe dismissal.", "保存期间可同时禁用关闭按钮和下拉关闭。"),
