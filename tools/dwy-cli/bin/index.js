@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import { parseArgs } from 'node:util'
 import { readFileSync } from 'fs'
 import { fileURLToPath } from 'url'
 import { dirname, resolve } from 'path'
@@ -40,7 +41,19 @@ if ((argv.includes('--version') || argv.includes('-V')) && argv[0] !== 'skills')
     console.error(error.message)
     process.exitCode = 1
   }
-} else if (['upgrade', 'refresh', 'migrate', 'source'].includes(argv[0])) {
+} else if (argv[0] === 'refresh' && !wantsHelp(argv)) {
+  try {
+    const { values } = parseArgs({ args: argv.slice(1), options: {
+      current: { type: 'boolean' }, 'dry-run': { type: 'boolean' }, workspace: { type: 'string', multiple: true, default: [] },
+    } })
+    if (values.current && values.workspace.length) throw new Error('--current 不能与 --workspace 同用')
+    if (values.workspace.some(dir => !dir.trim())) throw new Error('--workspace 需要工作区路径')
+    await refreshAll({ current: values.current, dryRun: values['dry-run'], workspaceRoots: values.workspace.map(dir => resolve(dir)) })
+  } catch (error) {
+    console.error(error.message)
+    process.exitCode = 1
+  }
+} else if (['upgrade', 'migrate', 'source'].includes(argv[0])) {
   if (argv.length > (argv[0] === 'source' ? 2 : 1)) {
     console.error(`未知命令: dwy ${argv.join(' ')}`)
     printHelp()
@@ -48,7 +61,6 @@ if ((argv.includes('--version') || argv.includes('-V')) && argv[0] !== 'skills')
   } else {
     try {
       if (argv[0] === 'upgrade') await selfUpgrade()
-      if (argv[0] === 'refresh') await refreshAll()
       if (argv[0] === 'migrate') await migrateSkills()
       if (argv[0] === 'source') await manageTemplateSource(argv[1])
     } catch (error) {

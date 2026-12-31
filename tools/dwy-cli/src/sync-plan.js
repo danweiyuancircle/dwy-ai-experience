@@ -79,7 +79,7 @@ async function isRetiredSkillEntry(dest, homeDir, retiredCopies) {
   })
   // 同名旧目录可能已被替换。只清理指向 DWY 的链接或与旧共享副本一致的目录。
   if (stat?.isSymbolicLink()) {
-    return path.resolve(path.dirname(dest), await fs.readlink(dest)) === shared && !await existsEntry(shared)
+    return path.resolve(path.dirname(dest), await fs.readlink(dest)) === shared && (retiredCopies.has(name) || !await existsEntry(shared))
   }
   return stat?.isDirectory() && oldCopy?.startsWith('directory:')
     && (await snapshotRefreshPaths([dest])).get(dest) === oldCopy
@@ -95,6 +95,8 @@ export async function buildSyncPlan({
   migratedRuleSources = {},
   contentActions = {},
   refreshSkills = false,
+  refreshHooks = false,
+  previewGlobal,
   preservedSkillNames = new Set(),
   retiredCopies,
   skillScope = { destinations: ['project'], globalSkills: [] },
@@ -121,7 +123,7 @@ export async function buildSyncPlan({
   const selectedSkillNames = new Set(selected.skills.map(item => item.name))
   const skillSources = new Map(scans.skills.map(item => [item.name, item]))
   const neededSkills = new Map()
-  const addedGlobalPaths = new Set(), removedGlobalPaths = new Set()
+  const addedGlobalPaths = previewGlobal?.skills ?? new Set(), removedGlobalPaths = new Set()
   const localCleanup = new Map()
   const linked = new Set()
   let projectChanged = !global && contentTypes.length > 0
@@ -131,9 +133,17 @@ export async function buildSyncPlan({
     operations.splice(beforeRules < 0 ? operations.length : beforeRules, 0, { kind, label, paths, run })
   }
   const addConfig = async (kind, label, paths, boundary, run) => {
-    for (const dest of paths) await assertConfigPath(dest, boundary)
+    const check = async () => {
+      for (const dest of paths) {
+        await assertConfigPath(dest, boundary)
+        if (['hooks', 'remove-hooks'].includes(kind) && await fs.pathExists(dest) && !(await fs.lstat(dest)).isFile()) {
+          throw new Error(`Hook 路径不是普通文件，保留原内容：${dest}`)
+        }
+      }
+    }
+    await check()
     add(kind, label, paths, async () => {
-      for (const dest of paths) await assertConfigPath(dest, boundary)
+      await check()
       await run()
     })
   }
@@ -239,7 +249,7 @@ export async function buildSyncPlan({
       }
     }
     for (const remove of localCleanup.values()) remove()
-    if (neededSkills.size) {
+    if (neededSkills.size && !retiredCopies) {
       const skills = [...neededSkills.values()]
       const preserved = []
       if (refreshSkills && !global) {
@@ -364,11 +374,11 @@ export async function buildSyncPlan({
         const dest = path.join(root, 'hooks', name)
         if (await existsEntry(dest)) paths.push(dest)
       }
-      if (await hasManagedHookConfig(platform, root, names)) paths.push(hookConfigFile(platform, root))
+      if (await hasManagedHookConfig(platform, root, names, codexHome)) paths.push(hookConfigFile(platform, root))
       if (!paths.length) return false
       await addConfig('remove-hooks', label, paths, boundary, async () => {
         if (platform === 'antigravity') await assertAntigravityScripts(paths, root)
-        await removeManagedHooks(platform, root, names, paths)
+        await removeManagedHooks(platform, root, names, paths, codexHome)
       })
       return true
     }
@@ -383,14 +393,16 @@ export async function buildSyncPlan({
       }
       const available = scans.hooks.filter(hook => manifests.some(manifest => manifest.name === hook.name && (!manifest.platforms || manifest.platforms.includes(platform))))
       const provided = !global && !remove ? await globalHookNames({ platform, sourceDir, homeDir, codexHome }) : new Set()
+      if (!global) for (const name of previewGlobal?.hooks.get(platform) || []) provided.add(name)
       const hooks = remove ? [] : available.filter(hook => !provided.has(hook.name))
+      if (global && previewGlobal) previewGlobal.hooks.set(platform, hooks.map(hook => hook.name))
       const root = !global ? local : platform === 'antigravity' ? path.join(homeDir, '.gemini', 'config')
         : platform === 'codex' ? codexHome : path.join(homeDir, '.claude')
       const boundary = global && platform === 'codex' ? codexHome : targetRoot
       const historical = (targetState.platforms[platform]?.hooks || []).filter(safeName)
       const allManaged = new Set([...scans.hooks.map(hook => hook.name), ...(remove ? historical : []), ...approved(platform, 'hooks')])
       if (remove || hooks.length === 0) {
-        await removeHooks(platform, root, boundary, allManaged, `${remove ? '移除' : '全局已启用，清理重复'} ${PLATFORM_LABELS[platform]} ${global ? '全局' : '项目'} 托管 Hooks`)
+        await removeHooks(platform, root, boundary, allManaged, `${remove || !provided.size ? '移除' : '全局已启用，清理重复'} ${PLATFORM_LABELS[platform]} ${global ? '全局' : '项目'} 托管 Hooks`)
       } else {
         await assertHooksEnabled(platform, root)
         const paths = hooks.map(hook => path.join(root, 'hooks', hook.name))
@@ -414,12 +426,15 @@ export async function buildSyncPlan({
               await assertAntigravityScripts(paths, root)
               return syncAntigravityHooks(root, await readHookConfig(platform, root), allManaged, hooks, paths)
             }
-            return sync({ sourceDir, projectDir: targetRoot, global, homeDir, codexHome, selected: { skills: [], hooks }, syncTypes: ['hooks'], staleRemovals: staleRemovals[platform] })
+            return sync({ sourceDir, projectDir: targetRoot, global, homeDir, codexHome, selected: { skills: [], hooks },
+              syncTypes: ['hooks'], managedHooks: allManaged })
           })
       }
       if (provided.size) add('inherit', `${PLATFORM_LABELS[platform]} Hooks 使用全局：${[...provided].join('、')}；项目不重复安装`, [], async () => {})
-      platformState(platform).hooks = remove ? [] : [...new Set([...hooks.map(hook => hook.name), ...retained(platform, 'hooks')])].sort()
-      if (global && !remove && !isHome && !sharedCodexRoot) {
+      if (!refreshHooks || hooks.length || historical.length) {
+        platformState(platform).hooks = remove ? [] : [...new Set([...hooks.map(hook => hook.name), ...retained(platform, 'hooks')])].sort()
+      }
+      if (global && !refreshHooks && !remove && !isHome && !sharedCodexRoot) {
         const duplicates = new Set(available.map(hook => hook.name))
         if (await removeHooks(platform, local, projectDir, duplicates, `全局优先，清理当前项目 ${PLATFORM_LABELS[platform]} 重复 Hooks`)
           && nextProject.platforms[platform]) {

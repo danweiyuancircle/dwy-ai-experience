@@ -1,17 +1,20 @@
 import fs from 'fs-extra'
 import path from 'node:path'
 import os from 'node:os'
+import { isDeepStrictEqual } from 'node:util'
+import { discoverProjects, registerProjects, validState } from './project-registry.js'
+import { loadSkillMigrations } from './skill-migrations.js'
 import { confirm, isCancel } from '@clack/prompts'
 import { SEARCH_PLACEHOLDER, searchableMultiselect, searchableSelect } from './searchable-select.js'
 import { normalizeSkillScope, resolveProjectSkillDir, resolveGlobalSkillDir, copySkillsToProjectPlatforms, deduplicateProjectSkills } from './sync-global-skills.js'
-import { ensureSharedSkills, refreshSharedSkills } from './skill-store.js'
+import { ensureSharedSkills, prepareSharedSkills, refreshSharedSkills } from './skill-store.js'
 import { chalk } from './utils.js'
 import { HIDDEN_SKILL_CATEGORY, interactiveSelect, loadHookManifests, readBaselineDoc, resolveSourceDir, scanExisting, scanHooks, scanRules, scanSkills } from './sync.js'
 import { hasManagedBaseline, parseManagedRuleNames, scanExistingCodexHooks, scanExistingCodexSkills } from './sync-codex.js'
 import { scanExistingCursorRules } from './sync-cursor.js'
 import { selfUpgrade } from './self-upgrade.js'
 import { buildSyncPlan, contentOptions, projectSkillChoices, PLATFORM_LABELS, PLATFORM_SYNC_TYPES } from './sync-plan.js'
-import { assertConfigPath, baselineProviders, globalBaselinePath, globalHookNames, hasManagedHookConfig } from './sync-inheritance.js'
+import { assertConfigPath, baselineProviders, globalBaselinePath, globalHookNames, hasManagedHookConfig, knownHookNames, refreshHooks } from './sync-inheritance.js'
 import { snapshotRefreshPaths, reportRefreshChanges } from './refresh-changes.js'
 
 const PLATFORM_OPTIONS = [
@@ -108,11 +111,13 @@ function createEmptyPlatformState() {
   return { skills: [], rules: [], commands: [], hooks: [] }
 }
 
-async function loadSyncState(root) {
+async function loadSyncState(root, strict = false) {
   const file = path.join(root, ...SYNC_STATE_PATH)
   if (!await fs.pathExists(file)) return { version: 1, platforms: {}, skillScope: normalizeSkillScope(undefined), syncMode: DEFAULT_SYNC_MODE }
+  await assertConfigPath(file, root)
   const state = await fs.readJson(file)
-  return { version: 1, platforms: state.platforms || {}, skillScope: normalizeSkillScope(state.skillScope), syncMode: normalizeSyncMode(state.syncMode) }
+  if (strict && !validState(state)) throw new Error(`同步状态无效：${file}`)
+  return { version: 1, contentTypes: state.contentTypes, platforms: state.platforms || {}, skillScope: normalizeSkillScope(state.skillScope), syncMode: normalizeSyncMode(state.syncMode) }
 }
 
 async function saveSyncState(root, state) {
@@ -146,137 +151,163 @@ async function managedNames(root, global, codexHome) {
   }
 }
 
-const SKILL_RENAMES = new Map([
-  ['dwy-dependency-choice', 'dwy-tech'],
-  ['dwy-open-source-selection', 'dwy-tech'],
-  ['dwy-development-review', 'dwy-dev'],
-  ['dwy-product-taste', 'dwy-product'],
-  ['dwy-scope-guard', 'dwy-roadmap'],
-  ['dwy-tool-discovery', 'dwy-tech'],
-  ['dwy-project-requirements', 'dwy-requirements'],
-  ['dwy-project-learning', 'dwy-notes'],
-  ['dwy-project-knowledge', 'dwy-notes'],
-  ['dwy-product-ui', 'dwy-ui'],
-  ['dwy-ui-design', 'dwy-ui'],
-  ['dwy-logging-privacy', 'dwy-logging'],
-  ['dwy-technical-design-doc', 'dwy-project-map'],
-  ['dwy-technical-design', 'dwy-project-map'],
-  ['dwy-build-cache', 'dwy-debug-build-run'],
-  ['dwy-macos-local-debug', 'dwy-debug-build-run'],
-  ['dwy-apple-local-debug', 'dwy-debug-build-run'],
-  ['dwy-apple-debug', 'dwy-debug-build-run'],
-  ['dwy-product-principles', 'dwy-product'],
-  ['dwy-requirements-analysis', 'dwy-requirements'],
-  ['dwy-release-planning', 'dwy-roadmap'],
-  ['dwy-task-management', 'dwy-task'],
-  ['dwy-technology-selection', 'dwy-tech'],
-  ['dwy-product-ui-guidelines', 'dwy-ui'],
-  ['dwy-development-workflow', 'dwy-dev'],
-  ['dwy-project-audit', 'dwy-audit'],
-  ['dwy-project-architecture-overview', 'dwy-project-map'],
-  ['dwy-project-key-note', 'dwy-notes'],
-  ['dwy-external-delivery-doc', 'dwy-docs'],
-  ['dwy-client-stability', 'dwy-stability'],
-  ['dwy-logging-guidelines', 'dwy-logging'],
-  ['dwy-git-commit', 'dwy-git'],
-  ['dwy-library-release', 'dwy-share-release'],
-  ['dwy-github-action-publish', 'dwy-github-actions'],
-  ['dwy-ios-app-store-release', 'dwy-app-store'],
-  ['dwy-deploy-first', 'dwy-deploy'],
-  ['dwy-mirror-source', 'dwy-mirrors'],
-  ['dwy-apifox-update', 'dwy-apifox'],
-  ['dwy-android-development', 'dwy-android'],
-  ['dwy-android-support-only', 'dwy-android-support'],
-  ['dwy-androidx-only', 'dwy-androidx'],
-  ['dwy-ios-development', 'dwy-ios'],
-  ['dwy-macos-development', 'dwy-macos'],
-  ['dwy-swift-development', 'dwy-swift'],
-  ['dwy-flutter-development', 'dwy-flutter'],
-  ['dwy-dart-development', 'dwy-dart'],
-  ['dwy-harmony-development', 'dwy-harmony'],
-  ['dwy-python-development', 'dwy-python'],
-  ['dwy-python-fastapi', 'dwy-fastapi'],
-  ['dwy-vue-development', 'dwy-vue'],
-])
-
-function includeRenamedSkills(names, skills) {
-  for (const [oldName, newName] of SKILL_RENAMES) {
-    if (names.has(oldName) && skills.some(skill => skill.name === newName)) names.add(newName)
+// 其他项目只能接管可追溯到共享库的入口；不能仅凭模板同名覆盖个人文件。
+async function projectSkillNames(root, platform, names, homeDir, recorded, background) {
+  const dir = resolveProjectSkillDir(root, platform)
+  const managed = new Set(recorded)
+  const preserved = new Set()
+  if (!dir) return { managed, preserved }
+  for (const name of names) {
+    const dest = path.join(dir, name)
+    const link = await fs.readlink(dest).catch(error => {
+      if (['EINVAL', 'ENOENT'].includes(error.code)) return null
+      throw error
+    })
+    if (link && path.resolve(dir, link) === path.join(homeDir, '.dwy', 'skills', name)) managed.add(name)
+    else if (background && (link || !managed.has(name))) preserved.add(name)
   }
-  return names
+  return { managed, preserved }
 }
 
-/** 无交互刷新共享 Skills 和已有配置，清理全局及当前项目中模板已移除的受管 Skills。 */
-export async function refreshAll({
+/** 从最新模板刷新一次共享库和全局配置，再按项目独立迁移。预览只生成计划。 */
+export async function refreshAll(options = {}) {
+  if (!options.dryRun || options.sourceDir || process.env.DWY_TEMPLATE_SOURCE_DIR) return refreshProjects(options)
+  const previewRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'dwy-preview-'))
+  try {
+    return await refreshProjects(options, previewRoot)
+  } finally {
+    await fs.remove(previewRoot)
+  }
+}
+
+async function refreshProjects({
   sourceDir, projectDir = process.cwd(), homeDir = os.homedir(),
   codexHome = process.env.CODEX_HOME || path.join(homeDir, '.codex'),
-} = {}) {
-  let prune = true
-  sourceDir ||= await resolveSourceDir({ homeDir, onFallback: () => { prune = false } })
-  prune &&= await fs.pathExists(path.join(sourceDir, 'skills'))
-  const { retiredCopies } = await refreshSharedSkills({ sourceDir, homeDir, prune })
-  const isHome = await fs.realpath(projectDir) === await fs.realpath(homeDir)
+  current = false, workspaceRoots = [], dryRun = false,
+}, previewRoot) {
+  let offline = false
+  sourceDir ||= await resolveSourceDir({ homeDir, previewRoot, onFallback: () => { offline = true } })
+  const prune = !offline && await fs.pathExists(path.join(sourceDir, 'skills'))
   const scans = { skills: await scanSkills(sourceDir), rules: await scanRules(sourceDir), hooks: await scanHooks(sourceDir), commands: [] }
+  const includeRenamedSkills = await loadSkillMigrations(sourceDir, scans.skills)
   const baseline = await readBaselineDoc(sourceDir)
-  let projectState = await loadSyncState(projectDir), globalState = await loadSyncState(homeDir)
-  for (const scope of isHome ? ['global'] : ['global', 'project']) {
-    const global = scope === 'global', root = global ? homeDir : projectDir
+  const registry = current ? { projects: [], warnings: [] } : await discoverProjects({ homeDir, workspaceRoots, hookNames: knownHookNames(scans.hooks), codexHome })
+  for (const warning of registry.warnings) console.warn(warning)
+  if (dryRun) console.log('预览刷新计划，不修改配置、共享库或项目登记。')
+  const { retiredCopies } = await refreshSharedSkills({ sourceDir, homeDir, prune, deferPrune: true, dryRun })
+  if (offline) {
+    console.warn('模板更新失败，已暂停入口迁移与清理。')
+    return
+  }
+  let globalState = await loadSyncState(homeDir, true)
+  const available = new Set(scans.skills.map(skill => skill.name))
+  const previewGlobal = dryRun ? { skills: new Set(), hooks: new Map() } : undefined
+  const currentPath = await fs.realpath(projectDir)
+  const isHome = currentPath === await fs.realpath(homeDir)
+  const projects = isHome ? [] : [projectDir]
+  for (const dir of registry.projects) {
+    if (dir !== currentPath && dir !== projectDir) projects.push(dir)
+  }
+
+  async function refreshScope(root, global, background) {
+    const scope = global ? 'global' : 'project'
+    const label = global ? '全局' : background ? root : '当前项目'
+    let projectState = global ? globalState : await loadSyncState(root, true)
     const existing = await managedNames(root, global, codexHome)
     for (const platform of Object.keys(PLATFORM_SYNC_TYPES).filter(p => !global || p !== 'cursor')) {
       const state = (global ? globalState : projectState).platforms[platform]
-      // 共用项目目录，不能把另一个平台的链接当成自己新增的启用记录。
-      if (!global && platform === 'antigravity' && !state && !existing.antigravity.hooks.size) continue
+      const { hooks, removedHooks } = await refreshHooks({ platform, root, global, homeDir, codexHome, sourceDir,
+        hooks: scans.hooks, state, existing: existing[platform].hooks, prune: !offline })
+      // 两个平台共用项目目录，不能把另一个平台的链接当成自己新增的启用记录。
+      if (!global && platform === 'antigravity' && !state && !hooks.length && !removedHooks.length) continue
       const names = type => new Set([...(state?.[type] || []), ...existing[platform][type]])
-      const removedSkills = prune
-        ? (state?.skills || []).filter(name => !scans.skills.some(skill => skill.name === name))
-        : []
-      const skillNames = names('skills')
+      const { managed, preserved } = global ? { managed: new Set(state?.skills), preserved: new Set() }
+        : await projectSkillNames(root, platform, existing[platform].skills, homeDir, state?.skills, background)
+      const skillNames = background ? new Set(managed) : names('skills')
       if (!global && (platform === 'codex' || platform === 'antigravity')) {
         const other = platform === 'codex' ? 'antigravity' : 'codex'
         for (const name of projectState.platforms[other]?.skills || []) {
-          if (!state?.skills?.includes(name)) skillNames.delete(name)
+          if (!state?.skills?.includes(name)) {
+            skillNames.delete(name)
+            managed.delete(name)
+          }
         }
       }
-      includeRenamedSkills(skillNames, scans.skills)
+      const removedSkills = prune ? [...managed].filter(name => !available.has(name)) : []
+      if (prune) includeRenamedSkills(skillNames)
+      for (const name of preserved) {
+        if (skillNames.has(name) && available.has(name)) throw new Error(`迁移目标与个人入口冲突：${name}`)
+      }
       const selected = { skills: scans.skills.filter(item => skillNames.has(item.name)),
-        rules: scans.rules.filter(item => names('rules').has(platform === 'cursor' ? buildCursorRuleName(item.name) : item.name)
+        rules: background || global ? [] : scans.rules.filter(item => names('rules').has(platform === 'cursor' ? buildCursorRuleName(item.name) : item.name)
           || (state?.rules || []).includes(item.name)) }
-      const hookNames = names('hooks')
-      const mergedHook = 'pre-git-commit-check.sh'
-      const replacedHooks = scans.hooks.some(item => item.name === mergedHook)
-        ? (state?.hooks || []).filter(name => /^pre-git-commit-(backtick|ai-signature|testcode|changelog)-check\.sh$/.test(name))
-        : []
-      if (replacedHooks.length) hookNames.add(mergedHook)
-      const hooks = scans.hooks.filter(item => hookNames.has(item.name))
-      const baselinePath = global ? globalBaselinePath(platform, homeDir, codexHome) : path.join(projectDir, 'AGENTS.md')
-      const managedBaseline = PLATFORM_SYNC_TYPES[platform].includes('baseline') && await hasManagedBaseline(baselinePath)
+      const baselinePath = global ? globalBaselinePath(platform, homeDir, codexHome) : path.join(root, 'AGENTS.md')
+      const managedBaseline = !background && PLATFORM_SYNC_TYPES[platform].includes('baseline') && await hasManagedBaseline(baselinePath)
       const contentTypes = PLATFORM_SYNC_TYPES[platform].filter(type => type === 'baseline'
-        ? baseline.trim() && (state?.baseline || managedBaseline)
-        : type === 'hooks' ? hooks.length : type === 'skills' ? selected.skills.length || removedSkills.length : selected[type]?.length)
+        ? !background && baseline.trim() && (state?.baseline || managedBaseline)
+        : type === 'hooks' ? hooks.length || removedHooks.length : type === 'skills' ? selected.skills.length || removedSkills.length : selected[type]?.length)
       if (!contentTypes.length) continue
       const plan = await buildSyncPlan({ scope, platforms: [platform], contentTypes, selected,
-        scans: { ...scans, hooks }, sourceDir, projectDir, homeDir, codexHome, projectState, globalState, baseline,
+        scans: { ...scans, hooks }, sourceDir, projectDir: root, homeDir, codexHome, projectState, globalState, baseline,
         staleEntries: staleEntries(scans, global ? globalState : projectState, existing, [platform]),
-        staleRemovals: { [platform]: { skills: removedSkills, hooks: replacedHooks } },
-        retiredCopies,
+        staleRemovals: { [platform]: { skills: removedSkills, hooks: removedHooks } },
+        refreshHooks: true, preservedSkillNames: preserved, retiredCopies, previewGlobal,
       })
       const paths = plan.operations.flatMap(operation => operation.paths)
-      if (plan.projectChanged) paths.push(path.join(projectDir, ...SYNC_STATE_PATH))
-      if (plan.globalChanged) paths.push(path.join(homeDir, ...SYNC_STATE_PATH))
-      const before = await snapshotRefreshPaths(paths)
-      for (const operation of plan.operations) await operation.run()
+      const nextState = global ? plan.nextGlobal : plan.nextProject
+      const changed = !isDeepStrictEqual(global ? globalState : projectState, nextState)
+      const file = path.join(root, ...SYNC_STATE_PATH)
+      if (changed) {
+        await assertConfigPath(file, root)
+        paths.push(file)
+      }
+      const title = `${label} ${PLATFORM_LABELS[platform]}`
+      if (dryRun) {
+        console.log(title)
+        for (const operation of plan.operations) {
+          console.log(`  ${operation.label}`)
+          for (const dest of operation.paths) console.log(`    ${dest}`)
+        }
+        if (changed) console.log(`  更新同步记录 ${file}`)
+      } else {
+        const before = await snapshotRefreshPaths(paths)
+        for (const operation of plan.operations) await operation.run()
+        if (changed) {
+          await assertConfigPath(file, root)
+          await saveSyncState(root, nextState)
+        }
+        reportRefreshChanges(title, before, await snapshotRefreshPaths(paths))
+      }
       projectState = plan.nextProject
       globalState = plan.nextGlobal
-      if (plan.projectChanged) {
-        await assertConfigPath(path.join(projectDir, ...SYNC_STATE_PATH), projectDir)
-        await saveSyncState(projectDir, projectState)
-      }
-      if (plan.globalChanged) {
-        await assertConfigPath(path.join(homeDir, ...SYNC_STATE_PATH), homeDir)
-        await saveSyncState(homeDir, globalState)
-      }
-      reportRefreshChanges(`${global ? '全局' : '当前项目'} ${PLATFORM_LABELS[platform]}`, before, await snapshotRefreshPaths(paths))
     }
+  }
+
+  await refreshScope(homeDir, true, false)
+  const succeeded = []
+  const failures = []
+  for (const dir of projects) {
+    try {
+      await refreshScope(dir, false, dir !== projectDir)
+      succeeded.push(dir)
+    } catch (error) {
+      failures.push(`${dir}：${error.message}`)
+    }
+  }
+  if (!dryRun) await registerProjects({ homeDir, projects: succeeded, workspaceRoots })
+  console.log(`${dryRun ? '预览' : '刷新'}项目 ${projects.length} 个，失败 ${failures.length} 个，登记检查提示 ${registry.warnings.length} 项。`)
+  if (registry.failed || failures.length) throw new Error(['部分项目刷新失败，已保留旧共享副本。', ...failures].join('\n'))
+  if (current || registry.warnings.length) {
+    if (retiredCopies.size) console.warn('部分项目未检查，保留旧共享副本。')
+  } else if (retiredCopies.size) {
+    const paths = [...retiredCopies.keys()].map(name => path.join(homeDir, '.dwy', 'skills', name))
+    if (dryRun) {
+      for (const dest of paths) console.log(`  计划清理退役共享副本 ${dest}`)
+      return
+    }
+    const before = await snapshotRefreshPaths(paths)
+    await prepareSharedSkills({ skills: [], homeDir, retireNames: new Set(retiredCopies.keys()) })
+    reportRefreshChanges('退役共享 Skills', before, await snapshotRefreshPaths(paths))
   }
 }
 
@@ -427,7 +458,10 @@ export async function migrateSkills({
       skills: names.filter(name => !duplicates.has(name)).sort(),
     }
   }
-  if (Object.keys(existingByPlatform).length) await saveSyncState(projectDir, state)
+  if (Object.keys(existingByPlatform).length) {
+    await saveSyncState(projectDir, state)
+    await registerProjects({ homeDir, projects: [projectDir] })
+  }
   console.log(chalk.green(`迁移完成：${linked} 个项目链接，${globalCount} 个使用全局入口，${retained.length} 个历史条目保留。`))
   return { linked, global: globalCount, retained }
 }
@@ -483,7 +517,8 @@ export async function syncAll({
     unionSets(...platforms.map(platform => platform === 'cursor' && type === 'rules' ? cursorRules : existing[platform][type]))]))
   const defaults = buildSelectionDefaultsFromSyncState(current, targetState, platforms)
   for (const type of ['skills', 'rules', 'hooks']) defaults[type] = unionSets(defaults[type], current[type])
-  includeRenamedSkills(defaults.skills, scans.skills)
+  const includeRenamedSkills = await loadSkillMigrations(sourceDir, scans.skills)
+  includeRenamedSkills(defaults.skills)
   const preservedSkillNames = new Set(!showHidden && !selectedOverride
     ? scans.skills.filter(skill => skill.category === HIDDEN_SKILL_CATEGORY).map(skill => skill.name) : [])
   const visibleSkills = scans.skills.filter(skill => !preservedSkillNames.has(skill.name))
@@ -599,6 +634,7 @@ export async function syncAll({
     await operation.run()
     if (!['state', 'inherit'].includes(operation.kind)) console.log(chalk.green(`已完成：${operation.label}`))
   }
+  if (!global || plan.projectChanged) await registerProjects({ homeDir, projects: [projectDir] })
   console.log(chalk.green('同步完成。'))
   return plan.operations.map(({ kind, label, paths }) => ({ kind, label, paths }))
 }

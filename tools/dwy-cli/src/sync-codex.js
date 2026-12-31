@@ -8,7 +8,7 @@ import {
   scanSkills,
   scanHooks,
   resolveSourceDir,
-  copyFilter,
+  copyHooks,
   logAction,
 } from './sync.js'
 
@@ -238,27 +238,6 @@ export async function scanExistingCodexHooks(proj, configDir = path.join(proj, '
   return new Set(entries.filter(n => n !== '.gitkeep' && n !== '.DS_Store'))
 }
 
-async function copyCodexHooks(hooks, configDir) {
-  if (hooks.length === 0) return 0
-  const dir = path.join(configDir, 'hooks')
-  await fs.ensureDir(dir)
-  for (const h of hooks) {
-    if (!await fs.pathExists(h.sourcePath)) {
-      logAction(`.codex/hooks/${h.name}`, 'yellow', '!')
-      continue
-    }
-    const dest = path.join(dir, h.name)
-    await fs.copy(h.sourcePath, dest, { overwrite: true, filter: copyFilter(h.sourcePath) })
-    if (!await fs.pathExists(dest)) {
-      logAction(`.codex/hooks/${h.name}`, 'yellow', '!')
-      continue
-    }
-    await fs.chmod(dest, 0o755)
-    logAction(`.codex/hooks/${h.name}`)
-  }
-  return hooks.length
-}
-
 function globalHookCommand(configDir, name) {
   const script = path.join(configDir, 'hooks', name).replace(/\\/g, '/')
   return `bash '${script.replace(/'/g, "'\\''")}'`
@@ -307,10 +286,11 @@ export function buildCodexHooksJson(manifests, selectedHookNames, global, config
 }
 
 /** 只识别完整生成命令及已知历史格式，保留同名个人路径。 */
-export function isManagedCodexHookCommand(command, managedHookNames, configDir) {
+export function isManagedCodexHookCommand(command, managedHookNames, configDir, codexHome) {
   if (typeof command !== 'string') return false
   return [...managedHookNames].some(name => [
     globalHookCommand(configDir, name),
+    ...(codexHome ? [globalHookCommand(codexHome, name)] : []),
     `bash "$(git rev-parse --show-toplevel)/.codex/hooks/${name}"`,
     `bash "$(git rev-parse --show-toplevel)"/.codex/hooks/${name}`,
     ...legacyGlobalHookCommands(name),
@@ -318,7 +298,7 @@ export function isManagedCodexHookCommand(command, managedHookNames, configDir) 
 }
 
 /** 只替换指定托管注册，保留其他命令及配置字段。 */
-export function mergeCodexHooks(existingHooks, generatedHooks, managedHookNames, configDir) {
+export function mergeCodexHooks(existingHooks, generatedHooks, managedHookNames, configDir, codexHome) {
   const merged = {}
   const sourceEvents = new Set([
     ...Object.keys(existingHooks || {}),
@@ -329,7 +309,7 @@ export function mergeCodexHooks(existingHooks, generatedHooks, managedHookNames,
     const kept = []
 
     for (const cfg of existingHooks?.[event] || []) {
-      const remainingHooks = (cfg.hooks || []).filter(hook => !isManagedCodexHookCommand(hook.command, managedHookNames, configDir))
+      const remainingHooks = (cfg.hooks || []).filter(hook => !isManagedCodexHookCommand(hook.command, managedHookNames, configDir, codexHome))
       if (remainingHooks.length > 0) kept.push({ ...cfg, hooks: remainingHooks })
     }
 
@@ -340,18 +320,18 @@ export function mergeCodexHooks(existingHooks, generatedHooks, managedHookNames,
   return Object.keys(merged).length > 0 ? merged : undefined
 }
 
-async function syncCodexHooksJson(sourceDir, configDir, selectedHookNames, global, staleHookNames) {
+async function syncCodexHooksJson(sourceDir, configDir, selectedHookNames, global, staleHookNames, managedHooks, codexHome) {
   const dest = path.join(configDir, 'hooks.json')
   const manifests = await loadHookManifests(sourceDir)
   const generated = buildCodexHooksJson(manifests, selectedHookNames, global, configDir)
-  const managedHookNames = new Set(
+  const managedHookNames = managedHooks ?? new Set(
     [...manifests.map(manifest => manifest.name), ...staleHookNames],
   )
 
   let nextJson
   if (await fs.pathExists(dest)) {
     const existing = await fs.readJson(dest)
-    const nextHooks = mergeCodexHooks(existing.hooks, generated.hooks, managedHookNames, configDir)
+    const nextHooks = mergeCodexHooks(existing.hooks, generated.hooks, managedHookNames, configDir, codexHome)
     if (!nextHooks) {
       if (!existing.hooks) return 0
       const { hooks, ...rest } = existing
@@ -362,6 +342,7 @@ async function syncCodexHooksJson(sourceDir, configDir, selectedHookNames, globa
       }
       nextJson = rest
     } else {
+      if (JSON.stringify(existing.hooks) === JSON.stringify(nextHooks)) return 0
       nextJson = { ...existing, hooks: nextHooks }
     }
   } else {
@@ -386,6 +367,7 @@ export async function syncCodex({
   sharedSkills,
   syncTypes = ['skills', 'hooks'],
   staleRemovals = {},
+  managedHooks,
 } = {}) {
   const sourceDir = sourceDirOverride || await resolveSourceDir({ homeDir })
   if (!await fs.pathExists(sourceDir)) {
@@ -426,15 +408,15 @@ export async function syncCodex({
     syncedCount += await copySkillsFlat(skills, proj)
   }
   if (syncTypes.includes('hooks')) {
-    syncedCount += await copyCodexHooks(syncedSelection.hooks, configDir)
-    syncedCount += await syncCodexHooksJson(sourceDir, configDir, selectedHookNames, global, staleRemovals.hooks || [])
+    syncedCount += await copyHooks(syncedSelection.hooks, configDir)
+    syncedCount += await syncCodexHooksJson(sourceDir, configDir, selectedHookNames, global, staleRemovals.hooks || [], managedHooks, codexHome)
   }
 
   const skillTemplateNames = new Set([
     ...scans.skills.map(s => s.name),
     ...(staleRemovals.skills || new Set()),
   ])
-  const hookTemplateNames = new Set([
+  const hookTemplateNames = managedHooks ?? new Set([
     ...scans.hooks.map(h => h.name),
     ...(staleRemovals.hooks || new Set()),
   ])

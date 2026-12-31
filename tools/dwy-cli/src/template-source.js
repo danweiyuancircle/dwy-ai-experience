@@ -240,7 +240,7 @@ async function refreshTemplates(root, cache, repositoryUrl) {
  * 从固定公开仓库更新用户模板缓存；只读取已验证的目录，不执行模板脚本。
  * 显式目录优先，其次用户配置的本地模板；更新失败保留缓存，无有效缓存才用随包模板。
  */
-export async function resolveTemplateSource({ homeDir = os.homedir(), repository = REMOTE, onFallback } = {}) {
+export async function resolveTemplateSource({ homeDir = os.homedir(), repository = REMOTE, onFallback, previewRoot } = {}) {
   const explicitSourceDir = process.env.DWY_TEMPLATE_SOURCE_DIR
   if (explicitSourceDir) {
     if (!await fs.pathExists(explicitSourceDir)) {
@@ -265,22 +265,24 @@ export async function resolveTemplateSource({ homeDir = os.homedir(), repository
       console.warn('本地模板目录不存在；回退 GitHub。')
     }
   }
-  const cache = path.join(root, 'template-source')
+  const cacheRoot = previewRoot || root
+  const cache = path.join(cacheRoot, 'template-source')
   const progress = process.stdout.isTTY ? spinner() : null
   progress?.start('正在检查 AI 模板更新，首次获取可能较慢')
   try {
-    await refreshTemplates(root, cache, repository)
+    await refreshTemplates(cacheRoot, cache, repository)
     progress?.stop('AI 模板已就绪')
     const revision = (await fs.readFile(path.join(cache, REVISION_FILE), 'utf8')).trim()
-    const date = await git(['show', '-s', '--format=%cI', revision], path.join(root, 'template-repository-v2'))
+    const date = await git(['show', '-s', '--format=%cI', revision], path.join(cacheRoot, 'template-repository-v2'))
       .catch(() => '未知')
     console.log(`模板仓库提交时间：${date}`)
     return cache
   } catch (error) {
     progress?.stop('模板更新未完成，正在检查本地来源')
     onFallback?.()
+    const fallback = path.join(root, 'template-source')
     try {
-      await validateCache(cache)
+      await validateCache(fallback)
     } catch {
       const bundled = path.join(PACKAGE_ROOT, 'templates', 'ai-tools')
       await validateTemplates(bundled)
@@ -288,6 +290,6 @@ export async function resolveTemplateSource({ homeDir = os.homedir(), repository
       return bundled
     }
     console.warn(`模板更新失败（${error.message}）；继续使用本地缓存。`)
-    return cache
+    return fallback
   }
 }

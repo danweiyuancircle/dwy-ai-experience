@@ -270,7 +270,8 @@ async function copyItems(items, targetDir) {
   return items.length
 }
 
-async function copyHooks(items, targetDir) {
+/** Claude 和 Codex 共用脚本安装逻辑，保留未变文件的时间戳。 */
+export async function copyHooks(items, targetDir) {
   if (items.length === 0) return 0
   const hooksTargetDir = path.join(targetDir, 'hooks')
   await fs.ensureDir(hooksTargetDir)
@@ -280,6 +281,10 @@ async function copyHooks(items, targetDir) {
       continue
     }
     const dest = path.join(hooksTargetDir, hook.name)
+    if (await fs.pathExists(dest) && (await fs.readFile(dest)).equals(await fs.readFile(hook.sourcePath))) {
+      if (((await fs.stat(dest)).mode & 0o777) !== 0o755) await fs.chmod(dest, 0o755)
+      continue
+    }
     await fs.copy(hook.sourcePath, dest, { overwrite: true, filter: copyFilter(hook.sourcePath) })
     if (!await fs.pathExists(dest)) {
       logAction(`hooks/${hook.name}`, 'yellow', '!')
@@ -374,11 +379,11 @@ export function mergeClaudeHooks(existingHooks, generatedHooks, managedHookNames
   return Object.keys(merged).length > 0 ? merged : undefined
 }
 
-async function syncSettings(sourceDir, targetDir, selectedHookNames, global, staleHookNames) {
+async function syncSettings(sourceDir, targetDir, selectedHookNames, global, staleHookNames, managedHooks) {
   const settingsDest = path.join(targetDir, 'settings.json')
   const manifests = await loadHookManifests(sourceDir)
   const generatedSettings = buildClaudeHooksSettings(manifests, selectedHookNames, global)
-  const managedHookNames = new Set(
+  const managedHookNames = managedHooks ?? new Set(
     [...manifests.map(manifest => manifest.name), ...staleHookNames],
   )
 
@@ -399,6 +404,7 @@ async function syncSettings(sourceDir, targetDir, selectedHookNames, global, sta
     const nextHooks = mergeClaudeHooks(existing.hooks, generatedSettings.hooks, managedHookNames)
     if (nextHooks) merged.hooks = nextHooks
     else delete merged.hooks
+    if (JSON.stringify(existing) === JSON.stringify(merged)) return 0
     action = 'merged'
   } else {
     merged = generatedSettings
@@ -425,6 +431,7 @@ export async function syncClaude({
   sharedSkills,
   syncTypes = ['skills', 'rules', 'hooks'],
   staleRemovals = {},
+  managedHooks,
 } = {}) {
   const sourceDir = sourceDirOverride || await resolveSourceDir({ homeDir })
   if (!await fs.pathExists(sourceDir)) {
@@ -486,13 +493,13 @@ export async function syncClaude({
     syncedCount += await copyItems(skills, projectTargetDir)
   }
   if (syncTypes.includes('hooks')) {
-    syncedCount += await syncSettings(sourceDir, projectTargetDir, selectedHookNames, global, approvedStaleHooks)
+    syncedCount += await syncSettings(sourceDir, projectTargetDir, selectedHookNames, global, approvedStaleHooks, managedHooks)
     syncedCount += await copyHooks(syncedSelection.hooks, projectTargetDir)
   }
 
   const skillTemplateNames = new Set([...scans.skills.map(s => s.name), ...approvedStaleSkills])
   const ruleTemplateNames = new Set([...scans.rules.map(r => r.name), ...approvedStaleRules])
-  const hookTemplateNames = new Set([...scans.hooks.map(h => h.name), ...approvedStaleHooks])
+  const hookTemplateNames = managedHooks ?? new Set([...scans.hooks.map(h => h.name), ...approvedStaleHooks])
   if (syncTypes.includes('skills')) removedCount += await removeUnselected('skills', existing.skills, new Set(syncedSelection.skills.map(s => s.name)), skillTemplateNames, projectTargetDir)
   if (syncTypes.includes('rules')) removedCount += await removeUnselected('rules', existing.rules, new Set(), ruleTemplateNames, projectTargetDir)
   if (syncTypes.includes('hooks')) removedCount += await removeUnselected('hooks', existing.hooks, selectedHookNames, hookTemplateNames, projectTargetDir)

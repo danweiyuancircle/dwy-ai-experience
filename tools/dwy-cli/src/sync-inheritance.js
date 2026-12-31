@@ -1,6 +1,6 @@
 import fs from 'fs-extra'
 import path from 'node:path'
-import { registeredAntigravityHook, syncAntigravityHooks } from './sync-antigravity.js'
+import { managedAntigravityHook, registeredAntigravityHook, syncAntigravityHooks } from './sync-antigravity.js'
 import { buildClaudeHooksSettings, isManagedClaudeHookCommand, mergeClaudeHooks, loadHookManifests, scanHooks } from './sync.js'
 import { buildCodexHooksJson, hasManagedBaseline, isLegacyGlobalCodexHookCommand, isManagedCodexHookCommand, mergeCodexHooks } from './sync-codex.js'
 
@@ -27,11 +27,50 @@ export async function readHookConfig(platform, root) {
 }
 
 /** 查找待移除名称的托管注册；不要求脚本仍在，便于清理坏配置。 */
-export async function hasManagedHookConfig(platform, root, names) {
-  const config = await readHookConfig(platform, root)
-  if (platform === 'antigravity') return [...names].some(name => registeredAntigravityHook(config, root, name))
+export async function hasManagedHookConfig(platform, root, names, codexHome) {
+  return hasRegistration(await readHookConfig(platform, root), platform, root, names, codexHome)
+}
+
+function hasRegistration(config, platform, root, names, codexHome) {
+  if (platform === 'antigravity') return [...names].some(name => managedAntigravityHook(config, root, name))
   const matches = platform === 'claude' ? isManagedClaudeHookCommand : isManagedCodexHookCommand
-  return Object.values(config.hooks || {}).some(configs => configs.some(cfg => cfg.hooks.some(hook => matches(hook.command, names, root))))
+  return Object.values(config.hooks || {}).some(configs => configs.some(cfg => cfg.hooks.some(hook => matches(hook.command, names, root, codexHome))))
+}
+
+const mergedHook = 'pre-git-commit-check.sh'
+const replacedHooks = ['backtick', 'ai-signature', 'testcode', 'changelog'].map(kind => `pre-git-commit-${kind}-check.sh`)
+
+/** 项目发现和刷新共用的候选名称，仍须核对实际注册才能认定归属。 */
+export function knownHookNames(hooks) {
+  return new Set([...hooks.map(hook => hook.name), ...replacedHooks])
+}
+
+/** 只读识别已启用和需移除的托管 Hook。孤立注册不能作为新装脚本的依据。 */
+export async function refreshHooks({ platform, root, global, homeDir, codexHome, sourceDir, hooks, state, existing, prune }) {
+  const result = { hooks: [], removedHooks: [] }
+  if (!prune || !['claude', 'codex', 'antigravity'].includes(platform)) return result
+  if (!await fs.pathExists(path.join(sourceDir, 'hook-manifests/hooks.json')) || !await fs.pathExists(path.join(sourceDir, 'hooks'))) return result
+  const dir = global ? platform === 'antigravity' ? path.join(homeDir, '.gemini', 'config')
+    : platform === 'claude' ? path.join(homeDir, '.claude') : codexHome
+    : path.join(root, platform === 'antigravity' ? '.agents' : `.${platform}`)
+  const config = await readHookConfig(platform, dir)
+  if (config.disableAllHooks === true) return result
+  const manifests = await loadHookManifests(sourceDir)
+  const available = new Set(hooks.filter(hook => manifests.some(item =>
+    item.name === hook.name && (!item.platforms || item.platforms.includes(platform)))).map(hook => hook.name))
+  const enabled = new Set(state?.hooks || [])
+  for (const name of knownHookNames(hooks)) {
+    if (enabled.has(name) || !hasRegistration(config, platform, dir, [name], codexHome)) continue
+    if (existing.has(name)) enabled.add(name)
+    else result.removedHooks.push(name)
+  }
+  if (available.has(mergedHook) && replacedHooks.some(name => enabled.has(name))) {
+    if (existing.has(mergedHook) && !enabled.has(mergedHook)) throw new Error(`Hook 合并目标冲突，保留已有脚本：${path.join(dir, 'hooks', mergedHook)}`)
+    enabled.add(mergedHook)
+  }
+  for (const name of enabled) if (!available.has(name)) result.removedHooks.push(name)
+  result.hooks = hooks.filter(hook => enabled.has(hook.name) && available.has(hook.name))
+  return result
 }
 
 /** 不隐式改变用户的全局禁用开关；启用前明确报告冲突。 */
@@ -40,7 +79,7 @@ export async function assertHooksEnabled(platform, root) {
 }
 
 /** 只移除指定托管脚本和注册，不补装或更新其他 Hooks。 */
-export async function removeManagedHooks(platform, root, names, paths) {
+export async function removeManagedHooks(platform, root, names, paths, codexHome) {
   const file = hookConfigFile(platform, root)
   if (platform === 'antigravity' && paths.includes(file)) {
     return syncAntigravityHooks(root, await readHookConfig(platform, root), names, [], paths)
@@ -48,7 +87,7 @@ export async function removeManagedHooks(platform, root, names, paths) {
   if (paths.includes(file)) {
     const config = await readHookConfig(platform, root)
     const merge = platform === 'claude' ? mergeClaudeHooks : mergeCodexHooks
-    const nextHooks = merge(config.hooks, undefined, names, root)
+    const nextHooks = merge(config.hooks, undefined, names, root, codexHome)
     const next = { ...config }
     if (nextHooks) next.hooks = nextHooks
     else delete next.hooks

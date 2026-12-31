@@ -74,7 +74,8 @@ test('实际帮助说明远端模板、离线缓存和 CLI 升级', () => {
   assert.match(help, /dwy refresh.*无交互/)
   assert.match(help, /所有环境均不显示选择或确认页面/)
   assert.match(help, /清理模板已移除的受管 Skills/)
-  assert.match(help, /当前项目已有 Skills/)
+  assert.match(help, /已登记项目的 Skills 和 Hooks/)
+  for (const flag of ['--current', '--workspace', '--dry-run']) assert.ok(help.includes('dwy refresh ' + flag))
 })
 
 test('dwy 启动展示品牌，取消后退出', async t => {

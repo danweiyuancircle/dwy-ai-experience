@@ -14,6 +14,14 @@ export function registeredAntigravityHook(config, root, name) {
   return isDeepStrictEqual(group, antigravityGroup(root, name))
 }
 
+/** 项目移动后，只有原目录不同、其余结构完整一致的组仍归 dwy 管理。 */
+export function managedAntigravityHook(config, root, name) {
+  if (registeredAntigravityHook(config, root, name)) return true
+  const command = config[`dwy-${name}`]?.PreToolUse?.[0]?.hooks?.[0]?.command
+  const oldRoot = typeof command === 'string' && command.match(/^bash '(\/.*\/\.agents)\/hooks\/[^/]*'$/)?.[1]
+  return oldRoot && path.basename(root) === '.agents' && registeredAntigravityHook(config, oldRoot.replaceAll("'\\''", "'"), name)
+}
+
 // Antigravity 忽略非零退出码。将原脚本作为固定源码执行，工具输入仅通过 stdin 传递。
 const header = '#!/bin/bash\n# dwy Antigravity PreToolUse\n'
 
@@ -59,26 +67,23 @@ DWY_PY
 /** 只修改当前计划覆盖的脚本和命名组，保留用户配置。 */
 export async function syncAntigravityHooks(root, config, names, hooks, paths) {
   const file = path.join(root, 'hooks.json')
+  const before = JSON.stringify(config)
   for (const name of names) {
-    if (registeredAntigravityHook(config, root, name)) delete config[`dwy-${name}`]
+    if (managedAntigravityHook(config, root, name)) delete config[`dwy-${name}`]
   }
   for (const { name } of hooks) {
-    const previous = config[`dwy-${name}`]
-    if (Object.hasOwn(config, `dwy-${name}`)) {
-      // 项目移动后仅替换结构完全一致、指向原项目同名脚本的注册。
-      const command = previous?.PreToolUse?.[0]?.hooks?.[0]?.command
-      const oldRoot = typeof command === 'string' && command.match(/^bash '(\/.*\/\.agents)\/hooks\/[^/]*'$/)?.[1]
-      if (!oldRoot || path.basename(root) !== '.agents' || !registeredAntigravityHook(config, oldRoot.replaceAll("'\\''", "'"), name)) {
-        throw new Error(`Antigravity Hook 组名冲突：dwy-${name}`)
-      }
-    }
+    if (Object.hasOwn(config, `dwy-${name}`)) throw new Error(`Antigravity Hook 组名冲突：dwy-${name}`)
     config[`dwy-${name}`] = antigravityGroup(root, name)
   }
   for (const { name, sourcePath } of hooks) {
-    await fs.outputFile(path.join(root, 'hooks', name), adaptHook(await fs.readFile(sourcePath, 'utf8')))
+    const dest = path.join(root, 'hooks', name)
+    const content = adaptHook(await fs.readFile(sourcePath, 'utf8'))
+    if (!await fs.pathExists(dest) || await fs.readFile(dest, 'utf8') !== content) await fs.outputFile(dest, content)
   }
-  if (Object.keys(config).length) await fs.outputJson(file, config, { spaces: 2 })
-  else await fs.remove(file)
+  if (before !== JSON.stringify(config)) {
+    if (Object.keys(config).length) await fs.outputJson(file, config, { spaces: 2 })
+    else await fs.remove(file)
+  }
   for (const dest of paths) {
     if (dest !== file && !hooks.some(hook => hook.name === path.basename(dest))) await fs.remove(dest)
   }

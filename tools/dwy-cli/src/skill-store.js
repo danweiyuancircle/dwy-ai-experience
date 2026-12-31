@@ -40,8 +40,8 @@ export async function ensureSharedSkills({ skills, homeDir = os.homedir() }) {
  * 将当前模板 Skills 准备到稳定用户目录，返回指向共享副本的条目。
  * 同一用户的刷新互斥；完整副本准备失败时不替换旧内容。外部 Skills 缓存不纳入本模块清单。
  */
-export async function prepareSharedSkills({ skills, homeDir = os.homedir(), prune = false }) {
-  if (skills.length === 0 && !prune) return []
+export async function prepareSharedSkills({ skills, homeDir = os.homedir(), prune = false, retireNames }) {
+  if (skills.length === 0 && !prune && !retireNames?.size) return []
   for (const skill of skills) {
     validateName(skill.name)
     if (!(await fs.stat(path.join(skill.sourcePath, 'SKILL.md'))).isFile()) {
@@ -76,10 +76,10 @@ export async function prepareSharedSkills({ skills, homeDir = os.homedir(), prun
       installed.add(skill.name)
       prepared.push({ ...skill, sourcePath: dest })
     }
-    if (prune) {
+    if (prune || retireNames) {
       const current = new Set(skills.map(skill => skill.name))
       for (const name of installed) {
-        if (current.has(name)) continue
+        if (current.has(name) || (retireNames && !retireNames.has(name))) continue
         const dest = path.join(store, name)
         await entryParent(dest, path.join(root, 'skill-backups'))
         replacements.push({ dest, old: path.join(staging, `${name}.old`), saved: false, replaced: false })
@@ -197,7 +197,7 @@ export async function linkSkill({ skill, dest, backupRoot }) {
 }
 
 /** 刷新共享副本；仅在来源明确时清理清单内已从模板移除的副本。 */
-export async function refreshSharedSkills({ sourceDir, homeDir = os.homedir(), prune = true } = {}) {
+export async function refreshSharedSkills({ sourceDir, homeDir = os.homedir(), prune = true, deferPrune = false, dryRun = false } = {}) {
   sourceDir ||= await resolveSourceDir({ homeDir, onFallback: () => { prune = false } })
   prune &&= await fs.pathExists(path.join(sourceDir, 'skills'))
   const names = await readInstalledNames(homeDir)
@@ -208,9 +208,22 @@ export async function refreshSharedSkills({ sourceDir, homeDir = os.homedir(), p
   const store = path.join(homeDir, '.dwy', 'skills')
   const paths = [...updated, ...retired].map(name => path.join(store, name))
   const before = await snapshotRefreshPaths(paths)
-  await prepareSharedSkills({ skills: scans, homeDir, prune })
-  const after = await snapshotRefreshPaths(paths)
-  reportRefreshChanges('共享 Skills', before, after)
+  const sources = await snapshotRefreshPaths(scans.map(skill => skill.sourcePath))
+  const after = new Map(before)
+  const changed = scans.filter(skill => {
+    const dest = path.join(store, skill.name)
+    after.set(dest, sources.get(skill.sourcePath))
+    return !names.includes(skill.name) || after.get(dest) !== before.get(dest)
+  })
+  if (dryRun) {
+    if (!deferPrune) for (const name of retired) after.set(path.join(store, name), null)
+    reportRefreshChanges('预览共享 Skills', before, after)
+  } else {
+    await prepareSharedSkills({ skills: changed, homeDir, retireNames: deferPrune ? undefined : new Set(retired) })
+    const actual = await snapshotRefreshPaths(paths)
+    reportRefreshChanges('共享 Skills', before, actual)
+    for (const [dest, value] of actual) after.set(dest, value)
+  }
   const retiredCopies = new Map(retired.map(name => [name, before.get(path.join(store, name))]))
   const removed = retired.filter(name => retiredCopies.get(name) && after.get(path.join(store, name)) === null)
   return { updated, removed, retiredCopies }
