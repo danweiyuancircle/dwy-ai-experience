@@ -147,7 +147,9 @@ test('Python 和 Vue 基础库仅保留统一入口，接入资料随安装分�
     assert.ok(index.includes(baseline), name)
     if (name === 'dwy-vue-appkit') {
       assert.match(index, /^\| EUI 4\.0\.0 .*4\.x .*\(eui\/guide\.md\)/m)
-      assert.match(index, /^\| EUI 5\.0\.0 .*5\.x .*\(eui\/v5\.md\)/m)
+      assert.match(index, /^\| EUI 5\.0\.x .*\(eui\/v5\.md#默认入口与组件变化\).*无 AI 子入口/m)
+      assert.match(index, /^\| EUI 5\.1\.x .*\(eui\/v5\.md#ai-组件\)/m)
+      assert.match(index, /^\| EUI 5\.2\.0 起的 5\.x .*\(eui\/v5\.md#从-51x-升级到-520\)/m)
       const migration = await fs.readFile(path.join(refs, 'eui/v5.md'), 'utf8')
       for (const entry of ['@dwydev/eui/blue/theme', '@dwydev/eui/theme', '@dwydev/eui/auth/account', '@dwydev/eui/management', '@dwydev/eui/shell']) {
         assert.ok(migration.includes(entry), entry)

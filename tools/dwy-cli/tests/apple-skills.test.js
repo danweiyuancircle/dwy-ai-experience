@@ -22,7 +22,12 @@ test('Apple 平台与 Swift 指向统一的 UI 决策和 AppKit 组件资料', a
     assert.match(entry, /\bdwy-apple-appkit\b/, name)
     const guide = name === 'dwy-swift' ? 'conventions.md' : 'design-system.md'
     const reference = await fs.readFile(path.join(apple, name, 'references', guide), 'utf8')
-    assert.doesNotMatch(entry + reference, /AppleAppKit \d+\.\d+\.\d+|\b(?:EDropdown|ESettingsRow|EControlTheme|ESheet|ETabs)\b/, name)
+    // 平台指南可标明能力的起始版本，依赖版本仍由 AppKit 指南统一维护。
+    const guideText = entry + reference
+    for (const [, version] of guideText.matchAll(/AppleAppKit (\d+\.\d+\.\d+(?: 起，)?)/g)) {
+      assert.ok(version.endsWith(' 起，') && kit.includes(version), name)
+    }
+    assert.doesNotMatch(guideText, /\b(?:EDropdown|ESettingsRow|EControlTheme|ESheet|ETabs)\b/, name)
   }
   const ui = await fs.readFile(path.join(apple, 'dwy-apple-appkit/references/ui.md'), 'utf8')
   for (const example of ['ManagementPageExample', 'SwipeActionExample', 'SettingsGroupExample']) {
