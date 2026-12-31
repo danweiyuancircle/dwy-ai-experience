@@ -28,7 +28,7 @@ UI 尺寸统一使用 pt，包括布局、间距、圆角和自绘描边。禁�
 
 系统回归默认覆盖 iOS 26 和当前最新支持的大版本。仅在功能存在明确系统差异时增加中间版本。iOS 18 及更早版本退出常规适配和回归。屏幕尺寸、可访问性及关键业务验证按改动范围执行。
 
-在本机模拟器安装、更新或启动 Debug 应用时，使用 Apple 本地调试 Skill（`dwy-apple-debug`）选择并复用固定 QA 设备。
+在本机模拟器安装、更新或启动 Debug 应用时，使用 `dwy-debug-build-run` 的 iOS 模拟器流程选择并复用固定 QA 设备。
 
 按需阅读：[布局与安全区](references/layout.md)、[系统外观与 Liquid Glass](references/appearance.md)、[弹窗和锚点](references/presentations.md)、[iOS 踩坑](references/pitfalls.md)。界面变更先确定受影响系统、屏幕尺寸、滚动和交互，再验证布局、可访问性与视觉；编译通过不等于设备验收。
 

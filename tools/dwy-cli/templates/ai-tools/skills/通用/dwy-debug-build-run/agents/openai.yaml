@@ -1,0 +1,4 @@
+interface:
+  display_name: "dwy-debug-build-run"
+  short_description: "按目标环境更新并验证最新调试实例，按任务管理项目构建缓存"
+  default_prompt: "使用 $dwy-debug-build-run 按本次任务和目标环境选择流程，只执行已授权的构建、运行验证或缓存管理操作。"

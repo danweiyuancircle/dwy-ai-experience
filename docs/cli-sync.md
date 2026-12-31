@@ -117,7 +117,7 @@ Skills 副本集中在用户目录的 `.dwy/skills`，项目和全局通过目�
 | `dwy-ios-development` | `dwy-ios` |
 | `dwy-macos-development` | `dwy-macos` |
 | `dwy-swift-development` | `dwy-swift` |
-| `dwy-apple-local-debug` | `dwy-apple-debug` |
+| `dwy-build-cache`、`dwy-macos-local-debug`、`dwy-apple-local-debug`、`dwy-apple-debug` | `dwy-debug-build-run`（create-dwy 0.49.0 起，按任务和目标环境读取资料。原 Apple 调试脚本移到新 Skill 的 `scripts` 目录） |
 | `dwy-flutter-development` | `dwy-flutter` |
 | `dwy-dart-development` | `dwy-dart` |
 | `dwy-harmony-development` | `dwy-harmony` |

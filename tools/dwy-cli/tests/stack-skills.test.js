@@ -61,8 +61,10 @@ test('语言与基础库技能可发现，引用资料存在，Python 和 Vue �
   assert.deepEqual(rules, [])
 })
 
-test('构建缓存由通用规范触发，覆盖历史清理、只读限制与释放量复测', async () => {
-  const skill = (await scanSkills(source)).find(item => item.name === 'dwy-build-cache')
+test('调试构建入口按操作和目标加载资料，保留独立的构建缓存流程', async () => {
+  const skills = await scanSkills(source)
+  assert.ok(!skills.some(item => ['dwy-build-cache', 'dwy-apple-debug'].includes(item.name)))
+  const skill = skills.find(item => item.name === 'dwy-debug-build-run')
   assert.equal(skill?.category, '通用')
   const baseline = await fs.readFile(path.join(source, 'AGENTS.md'), 'utf8')
   assert.match(baseline, /仅盘点时不删除/)
@@ -73,11 +75,20 @@ test('构建缓存由通用规范触发，覆盖历史清理、只读限制与�
     assert.match(rule, /用户明确要求.*构建缓存/)
     assert.match(rule, /仅.*报错.*日志.*配置.*不触发/)
   }
-  assert.match(baseline, /必须使用 `dwy-build-cache`/)
-  assert.match(content, /Jenkins.*不检查本机缓存/)
-  assert.match(content, /包括历史遗留项，直接清理/)
-  assert.match(content, /无法排除并发写入时跳过/)
-  assert.match(content, /复测同一卷可用字节/)
+  assert.match(baseline, /必须使用 `dwy-debug-build-run`/)
+  assert.match(content, /只读.*目标/)
+  assert.doesNotMatch(content, /xcodebuild|simctl|LaunchServices|App Store Connect|DerivedData/)
+  const reference = name => fs.readFile(path.join(skill.sourcePath, 'references', name + '.md'), 'utf8')
+  for (const name of ['build-cache', 'web', 'desktop', 'mobile', 'service', 'apple']) {
+    assert.ok(content.includes(`references/${name}.md`), name)
+    await reference(name)
+  }
+  assert.match(await reference('web'), /热更新/)
+  const cache = await reference('build-cache')
+  assert.match(cache, /Jenkins.*不检查本机缓存/)
+  assert.match(cache, /包括历史遗留项，直接清理/)
+  assert.match(cache, /无法排除并发写入时跳过/)
+  assert.match(cache, /复测同一卷可用字节/)
 })
 
 test('剩余技术栈和流程规则均有技能替代，模板不再分发 Rules', async () => {

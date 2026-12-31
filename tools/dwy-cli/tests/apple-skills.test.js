@@ -7,7 +7,7 @@ import { scanRules, scanSkills } from '../src/sync.js'
 import { copySkillsToProjectPlatforms } from '../src/sync-global-skills.js'
 
 const source = path.resolve('templates/ai-tools')
-const names = ['dwy-apple-appkit', 'dwy-swift', 'dwy-apple-architecture', 'dwy-ios', 'dwy-macos', 'dwy-apple-debug']
+const names = ['dwy-apple-appkit', 'dwy-swift', 'dwy-apple-architecture', 'dwy-ios', 'dwy-macos', 'dwy-debug-build-run']
 
 test('Apple 平台与 Swift 指向统一的 UI 决策和 AppKit 组件资料', async () => {
   const apple = path.join(source, 'skills/Apple')
@@ -60,7 +60,10 @@ test('双端六类布局都能定位到对应平台的 Playground 源码', async
 test('Apple 付费功能全环境只使用 App Store Connect 商品', async () => {
   const apple = path.join(source, 'skills/Apple')
   for (const name of names) {
-    const content = await fs.readFile(path.join(apple, name, 'SKILL.md'), 'utf8')
+    const file = name === 'dwy-debug-build-run'
+      ? path.join(source, 'skills/通用', name, 'references/apple.md')
+      : path.join(apple, name, 'SKILL.md')
+    const content = await fs.readFile(file, 'utf8')
     assert.match(content, /先提醒用户.*App Store Connect.*创建.*商品/, name)
     assert.match(content, /所有环境.*禁止.*模拟商品/, name)
     assert.doesNotMatch(content, /debugUnlockAll|EDeveloperUnlockRow/, name)
@@ -95,7 +98,10 @@ test('Apple 技能经现有同步流程安装后附带资料和脚本可访问',
   try {
     const skills = (await scanSkills(source)).filter(item => names.includes(item.name))
     await copySkillsToProjectPlatforms({ projectDir: path.join(temp, 'project'), homeDir: path.join(temp, 'home'), platforms: ['codex'], skills })
-    const debugScripts = path.join(temp, 'project', '.agents', 'skills', 'dwy-apple-debug', 'scripts')
+    const debugScripts = path.join(temp, 'project', '.agents', 'skills', 'dwy-debug-build-run', 'scripts')
+    for (const file of ['apple.md', 'macos.md', 'ios-simulator.md']) {
+      await fs.access(path.join(debugScripts, '..', 'references', file))
+    }
     await fs.access(path.join(debugScripts, 'build_debug.py'))
     await fs.access(path.join(debugScripts, 'ios_qa_device.py'))
     for (const skill of skills) {

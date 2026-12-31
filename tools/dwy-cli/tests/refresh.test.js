@@ -243,7 +243,9 @@ test('refresh 将已启用的旧 Skill 迁到新名', async t => {
     ['通用', 'dwy-logging-privacy', 'dwy-logging'],
     ['通用', 'dwy-technical-design-doc', 'dwy-project-map'],
     ['通用', 'dwy-technical-design', 'dwy-project-map'],
-    ['Apple', 'dwy-macos-local-debug', 'dwy-apple-debug'],
+    ['通用', 'dwy-build-cache', 'dwy-debug-build-run'],
+    ['Apple', 'dwy-macos-local-debug', 'dwy-debug-build-run', '通用'],
+    ['Apple', 'dwy-apple-debug', 'dwy-debug-build-run', '通用'],
     ['通用', 'dwy-product-principles', 'dwy-product'],
     ['通用', 'dwy-requirements-analysis', 'dwy-requirements'],
     ['通用', 'dwy-release-planning', 'dwy-roadmap'],
@@ -270,7 +272,7 @@ test('refresh 将已启用的旧 Skill 迁到新名', async t => {
     ['Apple', 'dwy-ios-development', 'dwy-ios'],
     ['Apple', 'dwy-macos-development', 'dwy-macos'],
     ['Apple', 'dwy-swift-development', 'dwy-swift'],
-    ['Apple', 'dwy-apple-local-debug', 'dwy-apple-debug'],
+    ['Apple', 'dwy-apple-local-debug', 'dwy-debug-build-run', '通用'],
     ['Flutter', 'dwy-flutter-development', 'dwy-flutter'],
     ['Flutter', 'dwy-dart-development', 'dwy-dart'],
     ['HarmonyOS', 'dwy-harmony-development', 'dwy-harmony'],
@@ -286,9 +288,9 @@ test('refresh 将已启用的旧 Skill 迁到新名', async t => {
   }
   const skills = renamed.map(([, name]) => ({ name }))
   await syncAll({ ...options, scope: 'global', selectedPlatforms: ['codex'], selected: { skills } })
-  for (const [category, oldName, newName] of renamed) {
+  for (const [category, oldName, newName, target = category] of renamed) {
     await fs.remove(skillSource(category, oldName))
-    await fs.outputFile(path.join(skillSource(category, newName), 'SKILL.md'), '# ' + newName)
+    await fs.outputFile(path.join(skillSource(target, newName), 'SKILL.md'), '# ' + newName)
   }
 
   await refreshAll(options)
