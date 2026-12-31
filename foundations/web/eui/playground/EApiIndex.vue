@@ -31,7 +31,7 @@ async function copy(code: string) {
     copied.value = code
     message.success('已复制导入语句')
   } catch (error) {
-    if (!(error instanceof DOMException) && navigator.clipboard) throw error
+    if (!(error instanceof DOMException)) throw error
     message.error('无法访问剪贴板，可选中导入语句复制')
   }
 }

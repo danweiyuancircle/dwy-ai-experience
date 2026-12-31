@@ -1,5 +1,7 @@
 # @dwydev/eui 测试用例清单
 
+- `foundations/web/eui/tests/kit/copy/copy.test.ts`、`foundations/web/eui/tests/blue-auth.test.ts` 和 `foundations/web/eui/tests/components/business.test.ts` 验证没有 Clipboard API 时 copyText、EAdminAiKeyCard 和 ECodeBlock 仍可复制，浏览器拒绝时按失败处理。浏览器用非本机 HTTP 地址打开 `#/play/auth` 的密钥页，分别复制 AI Key 和弹窗内的 Secret Key，粘贴内容应一致。
+
 - `foundations/web/eui/tests/blue.test.ts` 检查 EDialog 和 ESheet 关闭按钮使用 focus-visible。纯展示弹窗与抽屉用鼠标或触屏打开时无焦点环，键盘操作保留焦点环。
 
 - 在 `foundations/web/eui` 运行 `node --test playground/*.test.mjs playground/*/*.test.mjs`。对照 package.json 检查入口、导出类型、同名组件关联和示例源码。分组测试核对工具、图表与动效、扩展组件清单。

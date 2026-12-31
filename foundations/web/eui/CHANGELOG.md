@@ -1,5 +1,11 @@
 # @dwydev/eui
 
+## 6.0.2 - 2026-12-31
+
+- 修复 copyText 在非本机 HTTP 页面无法复制的问题。没有 Clipboard API 时改用 execCommand，弹窗内和焦点停在密码框时同样可用。浏览器拒绝写入时抛出 DOMException，公开签名不变。EAdminAiKeyCard 和 EApiKeyPage 的复制按钮自动生效。
+- ECodeBlock 的复制改为调用 copyText，没有 Clipboard API 时也可复制。
+- Skill 同步检查：已更新 `tools/dwy-cli/templates/ai-tools/skills/Vue/dwy-vue-appkit/references/ekit/guide.md`
+
 ## 6.0.1 - 2026-12-29
 
 - 修复 EDialog 和 ESheet 自动聚焦关闭按钮时出现灰框的问题。鼠标或触屏打开时隐藏焦点环，键盘操作保留焦点提示。ERecordPreview 复用抽屉，自动生效。

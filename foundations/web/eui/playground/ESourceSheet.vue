@@ -29,7 +29,7 @@ async function copy() {
     await copyText(text.value)
     message.success('源码已复制')
   } catch (cause) {
-    if (!(cause instanceof DOMException) && navigator.clipboard) throw cause
+    if (!(cause instanceof DOMException)) throw cause
     message.error('无法访问剪贴板，可选中源码复制')
   }
 }

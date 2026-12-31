@@ -3,6 +3,7 @@ import type { ECodeBlockProps } from './types'
 import { computed, ref, watch } from 'vue'
 import { Copy, WrapText, ChevronDown } from 'lucide-vue-next'
 import { EButton } from '../button'
+import { copyText } from '../../kit/copy/core'
 
 const props = defineProps<ECodeBlockProps>()
 const lines = computed(() => props.code.split('\n'))
@@ -13,12 +14,8 @@ watch(() => props.wrap, value => wrapped.value = value)
 watch(() => props.code, () => feedback.value = '')
 
 async function copy() {
-  if (!navigator.clipboard?.writeText) {
-    feedback.value = '请手动复制'
-    return
-  }
   try {
-    await navigator.clipboard.writeText(props.code)
+    await copyText(props.code)
     feedback.value = '已复制'
   } catch (error) {
     if (!(error instanceof DOMException)) throw error

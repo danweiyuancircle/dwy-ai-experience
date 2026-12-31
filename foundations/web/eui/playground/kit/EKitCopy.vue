@@ -6,10 +6,6 @@ import { copyText } from '../../src/kit'
 const value = ref('已完成本周任务')
 const status = ref('')
 async function copy() {
-  if (!navigator.clipboard?.writeText) {
-    status.value = '当前环境不支持写入剪贴板，请使用 HTTPS 或本机页面。'
-    return
-  }
   try {
     await copyText(value.value)
     status.value = '已复制到剪贴板'

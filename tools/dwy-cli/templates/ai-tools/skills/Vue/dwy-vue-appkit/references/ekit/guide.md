@@ -118,6 +118,10 @@ import { now, formatTimestamp } from '@dwydev/eui/kit'
 
 `copyText` 快捷函数 + `useClipboard` composable（VueUse 再导出）。
 
+- EUI 6.0.2 起，`copyText` 在没有 Clipboard API 时（如内网 HTTP 页面）自动改用 `execCommand('copy')`，弹窗内同样可用。在点击等用户操作的处理函数中直接调用，业务侧不再预判 `navigator.clipboard` 或另写兼容实现。浏览器拒绝写入时抛出 `DOMException`，由调用方提示用户手动复制。EAdminAiKeyCard 和 EApiKeyPage 的复制按钮自动生效。
+- EUI 6.0.1 及更早版本的 `copyText` 只使用 Clipboard API，在非本机 HTTP 页面会失败。
+- `useClipboard` 默认不启用 `execCommand`，在非本机 HTTP 页面不执行复制。传 `{ legacy: true }` 后可用，但不报告复制失败，弹窗内可能未实际写入。HTTP 页面、弹窗内或要求确认写入结果时，组件内也用 `copyText`。
+
 ### qs — 查询字符串
 
 `stringify / parse` + `StringifyOptions / ParseOptions`。

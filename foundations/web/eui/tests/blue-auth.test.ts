@@ -5,6 +5,8 @@ import { defineComponent, markRaw } from 'vue'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { ERegisterPage, createPasswordRules } from '../src/auth/account-ui'
 import { EConfigProvider } from '../src/core'
+import { EAdminAiKeyCard } from '../src/auth/api-key'
+import { mockInsecureClipboard, restoreClipboard } from './helpers/mock-clipboard'
 
 it('密码字段跟随语言切换，保留自定义标签和已输入内容', async () => {
   const page = mount(defineComponent({
@@ -90,6 +92,20 @@ it('普通账户只请求自身的凭证和连接信息', async () => {
   expect(page.text()).not.toContain('AI Key')
   expect(api.createApiKey).not.toHaveBeenCalled()
   page.unmount()
+})
+
+it('没有 Clipboard API 时仍可复制新生成的 AI Key', async () => {
+  const setData = mockInsecureClipboard(true)
+  const api = { status: vi.fn().mockResolvedValue({data:null}), revoke: vi.fn(), issue: vi.fn().mockResolvedValue({data:{suffix:'0001',created_at:'2026-01-01T00:00:00Z',key:'demo-key-0001'}}) }
+  const card = mount(EAdminAiKeyCard, {props:{api}})
+  await flushPromises()
+  await card.get('button').trigger('click')
+  await flushPromises()
+  await card.findAll('button').find(button => button.text() === '复制')!.trigger('click')
+  await flushPromises()
+  restoreClipboard()
+  expect(setData).toHaveBeenCalledWith('text/plain', 'demo-key-0001')
+  card.unmount()
 })
 
 it('改邮箱验证后关闭再打开保持冷却时间，不重复发送', async () => {

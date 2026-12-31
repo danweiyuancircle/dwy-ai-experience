@@ -2,6 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import { Check, ChevronLeft, ChevronRight, Copy, RotateCcw } from 'lucide-vue-next'
 import { EBadge, EButton, EEmpty, EInput, ESelect, ESwitch, useMessage } from '../../src/core'
+import { copyText } from '../../src/kit/copy'
 import { entries, library } from './library'
 import ESample from './ESample.vue'
 import { shapes } from './shapes'
@@ -32,7 +33,7 @@ const code = computed(() => "import { " + name.value + " } from '@dwydev/eui'")
 const visible = computed(() => current.value ? [{ group: current.value.group, items: [current.value] }] : groups.value)
 async function copy() {
   try {
-    await navigator.clipboard.writeText(code.value)
+    await copyText(code.value)
     copied.value = true
   } catch { message.error('无法访问剪贴板，请选择代码复制') }
 }

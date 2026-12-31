@@ -2,7 +2,7 @@
 
 构建完成后用 Node ESM 直接加载公开包入口，验证日期插件和文件下载模块解析。
 
-> 回测基准：233 个测试用例，13 个测试文件。版本变更后必须全部通过。
+> 回测基准：244 个测试用例，13 个测试文件。版本变更后必须全部通过。
 >
 > 运行命令：`cd foundations/web/eui/src/kit && pnpm vitest run`
 
@@ -220,7 +220,7 @@
 
 ---
 
-## 6. copy 模块（3 个）
+## 6. copy 模块（14 个）
 
 `tests/copy/copy.test.ts`
 
@@ -229,8 +229,16 @@ useClipboard 行为由 @vueuse/core 保证，这里只做再导出的冒烟测�
 | # | 用例 |
 |---|------|
 | 1 | copyText 调用 clipboard.writeText |
-| 2 | useClipboard 是函数 |
-| 3 | useClipboard() 返回 { text, copy, copied, isSupported }，isSupported 是 ref（有 .value） |
+| 2 | Clipboard API 拒绝写入时原样抛错，不改用 execCommand |
+| 3 | 没有 Clipboard API 时通过 execCommand 原样写入文本 |
+| 4 | copy 事件已处理时，execCommand 返回 false 也算成功（WebKit 无选区） |
+| 5 | 不移动焦点，焦点元素上的 copy 处理不能改写内容 |
+| 6-8 | 焦点或残留选区停在密码框导致被拒时，临时移开后重试，结束后恢复焦点和选区 |
+| 9 | 焦点在普通文本框且复制被拒时，不清除选区重试 |
+| 10 | 浏览器拒绝执行时抛出 NotAllowedError 的 DOMException |
+| 11-12 | 复制成功或失败后，都不影响用户之后的手动复制 |
+| 13 | useClipboard 是函数 |
+| 14 | useClipboard() 返回 { text, copy, copied, isSupported }，isSupported 是 ref（有 .value） |
 
 ---
 
@@ -344,7 +352,7 @@ cd foundations/web/eui/src/kit && pnpm vitest run
 
 # 2. 期望结果
 # Test Files  13 passed (13)
-# Tests       233 passed (233)
+# Tests       244 passed (244)
 
 # 3. 单模块测试（调试用）
 pnpm vitest run src/date

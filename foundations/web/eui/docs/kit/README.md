@@ -131,6 +131,21 @@ import { isPhone, isEmail, isIdCard, isUrl, isRequired, minLength, maxLength } f
 
 ---
 
+### copy — 剪贴板
+
+```ts
+import { copyText, useClipboard } from '@dwydev/eui/kit'
+
+await copyText('要复制的内容')
+```
+
+| 函数 | 说明 |
+|------|------|
+| `copyText(text)` | 一次性复制，组件内和弹窗内均可用。没有 Clipboard API 时（如内网 HTTP 页面）改用 `execCommand('copy')`，应在点击等用户操作的处理函数中直接调用。浏览器拒绝写入时抛出 `DOMException` |
+| `useClipboard(options)` | VueUse 再导出，提供 `copied` 等响应式状态。默认在非本机 HTTP 页面不执行复制。传 `{ legacy: true }` 后改用 `execCommand`，但不报告失败，弹窗内可能未实际写入。这类场景用 `copyText` |
+
+---
+
 ### hooks — Vue Composables
 
 ```ts

@@ -8,10 +8,6 @@ const result = computed(() => /^\d+$/.test(bytes.value) && Number(bytes.value) <
   ? formatFileSize(Number(bytes.value)) : '')
 const message = ref('')
 async function copy() {
-  if (!navigator.clipboard) {
-    message.value = '当前环境不支持剪贴板，请手动复制。'
-    return
-  }
   try {
     await copyText(result.value)
     message.value = '已复制'
