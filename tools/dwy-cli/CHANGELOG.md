@@ -1,5 +1,14 @@
 # create-dwy
 
+## [0.49.0] - 2026-12-31
+
+### Changed
+
+- 本地调试统一使用 `dwy-debug-build-run`，按目标读取网页、桌面、移动设备或服务说明。网页热更新无需加载构建缓存流程，单独编译、测试和正式打包不切换调试实例。
+- 先运行 `dwy upgrade`，再运行 `dwy refresh`。已启用的 `dwy-build-cache`、`dwy-apple-debug`、`dwy-apple-local-debug` 和 `dwy-macos-local-debug` 合并到新入口。其他项目的受管入口在对应项目刷新时迁移。手动调用脚本时改用新 Skill 的 `scripts` 目录。
+- 扩展旧项目 Rules 的识别范围，保留用户自行修改的规则。架构设计移入通用分类，各平台基础库的版本与接入说明集中到对应 AppKit Skill。
+- 同步通用模板的文件路径、Lucide 图标、开发范围和提交分组规范，更新 Go、Vue、Apple 和 Flutter 基础库接入资料。
+
 ## [0.48.1] - 2026-12-21
 
 ### Fixed
