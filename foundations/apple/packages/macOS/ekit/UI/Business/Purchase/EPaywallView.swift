@@ -92,7 +92,7 @@ private struct EPaywallPresentation: ViewModifier {
 
 private struct EPaywallContent<Summary: View, Details: View>: View {
     @Environment(\.eControlTheme) private var theme
-    @State private var showsSubscriptionDetails = false
+    @State private var detailsPlanID: String?
     @State private var selectedProductID: String?
     @State private var session: Int?
     let configuration: EPaywallConfiguration
@@ -157,20 +157,6 @@ private struct EPaywallContent<Summary: View, Details: View>: View {
                     planRow(option, selected: option.id == plan?.id, snapshot: snapshot)
                 }
             }
-            if let plan, plan.billing == .monthly || plan.billing == .annual,
-               let text = configuration.subscriptionDetails {
-                EButton { showsSubscriptionDetails = true } label: {
-                    Text("Subscription details", tableName: "Purchase", bundle: .module)
-                }
-                .popover(isPresented: $showsSubscriptionDetails) {
-                    VStack(alignment: .leading, spacing: theme.spacing.controlGroup) {
-                        Text("Subscription details", tableName: "Purchase", bundle: .module).font(theme.typography.sectionTitle)
-                        Text(verbatim: text).font(theme.typography.secondary).fixedSize(horizontal: false, vertical: true)
-                    }
-                    .frame(width: 300, alignment: .leading)
-                    .padding(theme.spacing.pageInset)
-                }
-            }
             if !configuration.features.isEmpty { featureComparison }
             details
             if let url = configuration.manageSubscriptionURL {
@@ -199,44 +185,82 @@ private struct EPaywallContent<Summary: View, Details: View>: View {
 
     private func planRow(_ plan: EPaywallPlan, selected: Bool, snapshot: EPurchaseSnapshot) -> some View {
         let owned = snapshot.purchasedProductIDs.contains(plan.id)
-        return Button {
-            selectedProductID = plan.id
-        } label: {
-            ECard {
-                HStack(spacing: theme.spacing.group) {
-                    Image(lucide: owned ? "circle-check" : selected ? "circle-dot" : "circle")
-                        .font(theme.typography.title)
-                        .foregroundStyle(selected || owned ? theme.accent : theme.colors.secondaryText)
-                        .accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: theme.spacing.inline) {
-                        ViewThatFits(in: .horizontal) {
-                            HStack(alignment: .firstTextBaseline, spacing: theme.spacing.group) {
-                                planTitle(plan).fixedSize()
-                                Spacer(minLength: 0)
-                                priceText(plan, snapshot: snapshot).font(theme.typography.sectionTitle).fixedSize()
-                            }
-                            VStack(alignment: .leading, spacing: theme.spacing.inline) {
-                                planTitle(plan)
-                                priceText(plan, snapshot: snapshot).font(theme.typography.sectionTitle)
-                            }
+        return ECard {
+            HStack(spacing: theme.spacing.group) {
+                Image(lucide: owned ? "circle-check" : selected ? "circle-dot" : "circle")
+                    .font(theme.typography.title)
+                    .foregroundStyle(selected || owned ? theme.accent : theme.colors.secondaryText)
+                    .accessibilityHidden(true)
+                    .allowsHitTesting(false)
+                VStack(alignment: .leading, spacing: theme.spacing.inline) {
+                    ViewThatFits(in: .horizontal) {
+                        HStack(alignment: .firstTextBaseline, spacing: theme.spacing.group) {
+                            planTitle(plan).fixedSize()
+                            Spacer(minLength: 0)
+                            priceText(plan, snapshot: snapshot).font(theme.typography.sectionTitle).fixedSize()
                         }
+                        VStack(alignment: .leading, spacing: theme.spacing.inline) {
+                            planTitle(plan)
+                            priceText(plan, snapshot: snapshot).font(theme.typography.sectionTitle)
+                        }
+                    }
+                    .allowsHitTesting(false)
+                    HStack(spacing: theme.spacing.inline) {
                         if let detail = plan.detail {
                             Text(verbatim: detail).font(theme.typography.secondary)
                                 .foregroundStyle(theme.colors.secondaryText)
                                 .fixedSize(horizontal: false, vertical: true)
+                                .allowsHitTesting(false)
+                        }
+                        if plan.billing == .monthly || plan.billing == .annual,
+                           let text = configuration.subscriptionDetails {
+                            subscriptionLink(plan.id, text: text)
                         }
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .frame(minHeight: theme.actionHeight + theme.spacing.group)
-                .contentShape(Rectangle())
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .eControlTheme(cardTheme(selected: selected))
+            .frame(minHeight: theme.actionHeight + theme.spacing.group)
+            // 背景按钮延伸到卡片边缘，说明链接独立响应，不受商品加载状态影响。
+            .background {
+                Button { selectedProductID = plan.id } label: {
+                    Color.clear.contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text(verbatim: plan.title))
+                .accessibilityAddTraits(selected ? .isSelected : [])
+                .accessibilityIdentifier("paywall.plan.\(plan.id)")
+                .disabled(!snapshot.canPurchase(plan.id) || isCompletingTransaction)
+                .padding(-theme.spacing.cardInset)
+            }
+        }
+        .eControlTheme(cardTheme(selected: selected))
+    }
+
+    private func subscriptionLink(_ id: String, text: String) -> some View {
+        let title = Text("Subscription details", tableName: "Purchase", bundle: .module)
+        return Button { detailsPlanID = id } label: {
+            HStack(spacing: theme.spacing.inline) {
+                Image(lucide: "info").accessibilityHidden(true)
+                title
+            }
+            .font(theme.typography.secondary)
+            .foregroundStyle(theme.accent)
+            .fixedSize()
         }
         .buttonStyle(.plain)
-        .accessibilityAddTraits(selected ? .isSelected : [])
-        .accessibilityIdentifier("paywall.plan.\(plan.id)")
-        .disabled(!snapshot.canPurchase(plan.id) || isCompletingTransaction)
+        .accessibilityIdentifier("paywall.details.\(id)")
+        .popover(isPresented: Binding(
+            get: { detailsPlanID == id },
+            set: { if !$0 && detailsPlanID == id { detailsPlanID = nil } }
+        )) {
+            VStack(alignment: .leading, spacing: theme.spacing.controlGroup) {
+                title.font(theme.typography.sectionTitle)
+                Text(verbatim: text).font(theme.typography.secondary).fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(width: 300, alignment: .leading)
+            .padding(theme.spacing.pageInset)
+        }
     }
 
     private func cardTheme(selected: Bool) -> EControlTheme {

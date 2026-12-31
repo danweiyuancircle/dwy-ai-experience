@@ -3,7 +3,7 @@
 ID: designkit.mac.progress-view
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.3
+Package: 5.2.0
 
 ## 用途
 展示外部任务的定量或不定量进度与明确操作。

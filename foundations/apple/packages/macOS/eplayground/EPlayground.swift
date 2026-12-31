@@ -461,7 +461,7 @@ extension EPlaygroundLaunch {
 extension EPlaygroundComponent {
     var scenarios: [EPlaygroundScenario] {
         switch self {
-        case .button, .actionGroup: [.normal, .disabled, .busy]
+        case .button, .proActionButton, .actionGroup: [.normal, .disabled, .busy]
         case .field: [.normal, .disabled, .invalid]
         case .form: [.normal, .disabled, .busy, .invalid]
         case .menu, .comboBox: [.normal, .disabled, .empty]
@@ -481,6 +481,7 @@ struct EPlaygroundFixture: View {
     @ViewBuilder private var example: some View {
         switch component {
         case .button: ButtonExample(bundle: .module, isBusy: scenario == .busy)
+        case .proActionButton: ProActionButtonExample(bundle: .module, isBusy: scenario == .busy)
         case .tabBar: TabsExample(bundle: .module)
         case .icon: IconExample(bundle: .module)
         case .image: ImageExample()

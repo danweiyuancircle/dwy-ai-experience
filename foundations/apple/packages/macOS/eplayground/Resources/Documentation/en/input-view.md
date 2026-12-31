@@ -3,7 +3,7 @@
 ID: designkit.mac.input-view
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.3
+Package: 5.2.0
 
 ## Purpose
 Edit plain text or a masked password. Clear the value without submitting.

@@ -60,7 +60,7 @@ content.eWindowToolbarActions(compactBelow: 520, moreTitle: Text("更多"), prim
 - 用 `EBadge(count:)` 包裹主按钮的 Label。角标叠在图标右上角，工具栏始终保留对称间距。计数为零或负数时隐藏角标，保留 EBadge，让图标与相邻按钮保持原位。超过 99 显示 99+，辅助功能读实际计数。独立工具栏项可直接用系统 badge，整组上的系统角标会落到最末一个操作上。
 - 在 macOS Playground 的「窗口与对话框」打开「预览窗口工具栏」，缩放独立窗口，切换重置按钮，验证角标、更多菜单和收件箱弹层。对照 [Apple 的工具栏指南](https://developer.apple.com/design/human-interface-guidelines/toolbars) 和 [AppKit 系统分组说明](https://developer.apple.com/videos/play/wwdc2025/310/)。
 
-## Mac 组件组合与可选页面模板（AppleAppKit 5.1.3）
+## Mac 组件组合与可选页面模板（AppleAppKit 5.2.0）
 
 列宽由主题预设。需要与详情栏共享断点时传 `minimumColumnWidth`（含内边距）。原图使用 `iconStyle: .original`，自行指定图像尺寸。`ECardItem` 的 `label` 可放状态和地址，独立操作只放 `actions`。全页状态用 `.page(maxContentWidth:)`，默认 480 pt。多栏工作区由宿主安排导航和尺寸。应用设置使用独立模态框，工作区内只展示当前对象的属性。
 

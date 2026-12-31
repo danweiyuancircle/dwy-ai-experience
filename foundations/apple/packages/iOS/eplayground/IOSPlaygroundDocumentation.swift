@@ -13,6 +13,18 @@ private func t(_ en: String, _ zh: String) -> IOSPlaygroundText { IOSPlaygroundT
 extension IOSPlaygroundComponent {
     public var documentation: IOSPlaygroundDocumentation {
         switch self {
+        case .proActionButton:
+            IOSPlaygroundDocumentation(
+                summary: t("Compare locked and unlocked actions with eProLock and EProActionButton.",
+                           "对照 eProLock 和 EProActionButton 在锁定与解锁时的外观。"),
+                capabilities: [
+                    t("Use icon, tile, row, inline or primary placement.", "支持图标、卡片、列表行、行内和主操作五个位置。"),
+                    t("A locked menu action uses its icon slot for the lock.", "菜单项锁定时，锁标占用原图标位置。"),
+                    t("Busy buttons prevent repeated taps.", "忙碌中的专业操作按钮阻止重复点击。")
+                ],
+                constraints: [
+                    t("The host checks access. Both samples only count taps.", "权益由宿主检查。两组示例只记录点击次数。")
+                ])
         case .button:
             IOSPlaygroundDocumentation(
                 summary: t("Trigger an explicit action with native emphasis, role, busy and disabled semantics.",

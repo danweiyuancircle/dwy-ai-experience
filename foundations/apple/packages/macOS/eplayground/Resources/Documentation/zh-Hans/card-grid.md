@@ -3,7 +3,7 @@
 ID: designkit.mac.card-grid
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.3
+Package: 5.2.0
 
 ## 用途
 在可用宽度内排列设备摘要或应用图标，随窗口宽度调整列数。

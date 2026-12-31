@@ -19,6 +19,7 @@ public struct IOSPlaygroundText: Sendable, Hashable {
 /// 稳定的组件身份，不随标题、语言或目录位置变化。新增公开 E* 可视组件时必须在此补项，目录覆盖测试会拦截遗漏。
 public enum IOSPlaygroundComponent: String, CaseIterable, Identifiable, Sendable {
     case button = "button"
+    case proActionButton = "pro-action-button"
     case icon = "icon"
     case keyboardButton = "keyboard-button"
     case copyAction = "copy-action"
@@ -54,6 +55,7 @@ public enum IOSPlaygroundComponent: String, CaseIterable, Identifiable, Sendable
     public var symbol: String {
         switch self {
         case .button: "EButton"
+        case .proActionButton: "EProActionButton"
         case .icon: "EIcon"
         case .keyboardButton: "EKeyboardButton"
         case .copyAction: "ECopyButton"
@@ -89,7 +91,7 @@ public enum IOSPlaygroundComponent: String, CaseIterable, Identifiable, Sendable
 
     public var category: IOSPlaygroundCategory {
         switch self {
-        case .button, .keyboardButton, .copyAction, .shareButton, .menu, .menuItem, .swipeAction, .actionGroup: .actions
+        case .button, .proActionButton, .keyboardButton, .copyAction, .shareButton, .menu, .menuItem, .swipeAction, .actionGroup: .actions
         case .picker, .toggle: .selection
         case .textField, .field, .form: .input
         case .icon, .card, .settingsRow, .labelValue, .badge, .tag, .stateView, .videoPlayer: .content
@@ -101,7 +103,7 @@ public enum IOSPlaygroundComponent: String, CaseIterable, Identifiable, Sendable
     /// 示例在 Playground 中可切换的状态。第一项必须是 normal；实际改变示例内容的状态（busy/invalid/empty）必须有对应 fixture 参数。
     public var scenarios: [IOSPlaygroundScenario] {
         switch self {
-        case .button, .actionGroup: [.normal, .disabled, .busy]
+        case .button, .proActionButton, .actionGroup: [.normal, .disabled, .busy]
         case .textField, .field: [.normal, .disabled, .invalid]
         case .form: [.normal, .disabled, .busy, .invalid]
         case .menu: [.normal, .disabled, .empty]
@@ -112,6 +114,7 @@ public enum IOSPlaygroundComponent: String, CaseIterable, Identifiable, Sendable
     var chineseName: String {
         switch self {
         case .button: "按钮"
+        case .proActionButton: "权益锁与专业操作按钮"
         case .icon: "图标"
         case .keyboardButton: "键盘按钮"
         case .copyAction: "复制"

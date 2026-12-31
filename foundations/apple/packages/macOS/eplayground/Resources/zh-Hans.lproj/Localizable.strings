@@ -22,6 +22,9 @@
 "Business workflows" = "业务流程";
 "Accessibility values are the actual system settings; change them in System Settings to verify behavior" = "以上显示真实系统辅助设置；在系统设置中调整后验证行为";
 "Action completed" = "操作完成";
+"Locked" = "已锁定";
+"Unlocked" = "已解锁";
+"Requires Pro" = "需要专业版";
 "Action count: %lld" = "动作次数：%lld";
 "Actions" = "操作";
 "Add item" = "添加项目";

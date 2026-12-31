@@ -3,7 +3,7 @@
 ID: designkit.mac.management-page
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.3
+Package: 5.2.0
 
 ## Purpose
 Browse devices, applications or templates with a shared header and search controls.

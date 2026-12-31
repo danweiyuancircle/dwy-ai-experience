@@ -186,6 +186,20 @@ final class EPlaygroundCatalogTests: XCTestCase {
         }
     }
 
+    func testProActionsCoverBothStatesAndEveryLockPlacement() throws {
+        let component = EPlaygroundComponent.proActionButton
+        XCTAssertTrue(component.matches("权益锁"))
+        XCTAssertTrue(component.scenarios.contains(.busy))
+        let source = try EPlaygroundCatalog.documentation(for: component, locale: Locale(identifier: "en")).swift
+        for placement in ["icon", "tile", "row", "inline", "primary"] {
+            XCTAssertTrue(source.contains("placement: .\(placement),"))
+        }
+        XCTAssertTrue(source.contains("preview(locked: true)"))
+        XCTAssertTrue(source.contains("preview(locked: false)"))
+        XCTAssertTrue(source.contains("EProActionButton("))
+        XCTAssertTrue(source.contains("lockedHint: locked ? hint : nil"))
+    }
+
     func testCatalogCoversEveryPublicMacVisualComponent() throws {
         let directory = repositoryRoot.appendingPathComponent("foundations/apple/packages/macOS/ekit/UI/Design")
         let regex = try NSRegularExpression(pattern: #"public struct (E\w+)(?:<[^\n]+>)?: View\b"#)

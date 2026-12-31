@@ -2,6 +2,8 @@
 
 ## 跨项目视觉一致性
 
+- macOS 付费页提供订阅说明时，月付和年付各自在续订副标题后显示说明链接，买断不显示。点击未选套餐的链接只打开对应说明，关闭后原选项和购买按钮保持不变。点击卡片边缘、价格和标题均切换套餐。切换买断时对比表位置不跳动。未提供说明时不预留空行。
+
 - 管理列表与网格：用管理列表、网格、List、Grid 搜索 iOS 资料库，切换布局保留收藏。无匹配时清除搜索和筛选，检查结果恢复。macOS 工作区同样检查无结果恢复、宽窄切换和详情对应的设备。检索由 `testLibraryIsDiscoverableByLayout` 覆盖。
 - 编辑与任务弹层：原值和全空白禁用保存，取消恢复原值，有效改动去除首尾空白后提交。iOS 表单忙碌时不可重复操作。见 `testSheetDraftRequiresANonemptyChange` 和 `testFormAndSheetShowValidationBeforeCommittingDrafts`，交互另在 Playground 验证。
 

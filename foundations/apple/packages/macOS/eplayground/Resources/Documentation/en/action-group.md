@@ -3,7 +3,7 @@
 ID: designkit.mac.action-group
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.1.3
+Package: 5.2.0
 
 ## Purpose
 Group related actions in content, toolbar or floating placement.

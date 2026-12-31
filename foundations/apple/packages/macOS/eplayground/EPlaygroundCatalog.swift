@@ -4,6 +4,7 @@ import Foundation
 /// 稳定组件身份，不随标题、语言或目录位置变化。辅助值类型随所属组件说明。
 public enum EPlaygroundComponent: String, CaseIterable, Identifiable, Sendable {
     case button = "button"
+    case proActionButton = "pro-action-button"
     case icon = "icon"
     case image = "image"
     case sheet = "sheet"
@@ -57,6 +58,7 @@ public enum EPlaygroundComponent: String, CaseIterable, Identifiable, Sendable {
     public var symbol: String {
         switch self {
         case .button: "EButton"
+        case .proActionButton: "EProActionButton"
         case .icon: "EIcon"
         case .image: "EImage"
         case .sheet: "ESheet"
@@ -111,6 +113,7 @@ public enum EPlaygroundComponent: String, CaseIterable, Identifiable, Sendable {
     var fixtureName: String {
         switch self {
         case .button: "ButtonExample"
+        case .proActionButton: "ProActionButtonExample"
         case .icon: "IconExample"
         case .image: "ImageExample"
         case .sheet: "SheetExample"
@@ -162,7 +165,7 @@ public enum EPlaygroundComponent: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .button, .icon, .image, .sheet, .popover, .shareLink, .menu, .picker, .underlineTabs, .toggle, .searchField, .comboBox, .text, .progressView, .form:
             .native
-        case .sheetCloseButton, .copyAction, .statusMenuLayout, .statusMenuRow, .action, .actionGroup, .inputView,
+        case .proActionButton, .sheetCloseButton, .copyAction, .statusMenuLayout, .statusMenuRow, .action, .actionGroup, .inputView,
              .field, .card, .cardGrid, .cardItem, .settingsRow, .labelValue, .badge, .tag, .stateView, .toast, .pageHeader,
              .managementPage, .editorPage,
              .settingsPage, .settingsPanel, .itemGroup, .itemRow, .sidebarItem, .applicationIcon, .reorderableList,
@@ -172,6 +175,7 @@ public enum EPlaygroundComponent: String, CaseIterable, Identifiable, Sendable {
     }
 
     func matches(_ query: String) -> Bool {
+        if self == .proActionButton, "eProLock 权益锁 专业操作按钮".localizedStandardContains(query) { return true }
         if self == .managementPage, "管理页面 设备管理 搜索 筛选 网格 列表".localizedStandardContains(query) { return true }
         if self == .editorPage, "编辑页面 编辑表单 保存 取消".localizedStandardContains(query) { return true }
         if self == .settingsPage, "设置页面 偏好设置".localizedStandardContains(query) { return true }
@@ -208,7 +212,7 @@ enum EPlaygroundCategory: String, CaseIterable, Identifiable {
 
 /// 包资源与展示/复制共用，缺失时抛错，不静默跳到其他组件。
 public enum EPlaygroundCatalog {
-    public static let version = "5.1.3"
+    public static let version = "5.2.0"
 
     public struct Documentation: Sendable {
         public let markdown: String

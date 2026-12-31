@@ -268,24 +268,27 @@ public struct EAction: View {
     @Environment(\.self) private var environment
     private let title: Text
     private let systemImage: String?
+    private let lockedHint: Text?
     private let role: ButtonRole?
     private let tone: EStatusTone?
     private let action: () -> Void
 
     /// tone 用于额外的状态提示，省略时沿用菜单样式。危险角色优先于状态色。
+    /// lockedHint 非空时用原生菜单唯一的图标位显示锁，保留名称与点击行为。
     public init(_ title: Text, systemImage: String? = nil, role: ButtonRole? = nil,
-                tone: EStatusTone? = nil, action: @escaping () -> Void) {
+                tone: EStatusTone? = nil, lockedHint: Text? = nil, action: @escaping () -> Void) {
         self.title = title
-        self.systemImage = systemImage
+        self.lockedHint = lockedHint
+        self.systemImage = lockedHint == nil ? systemImage : "lock"
         self.role = role
         self.tone = tone
         self.action = action
     }
 
-    /// 使用资源标题。systemImage 为 Lucide 图标名，省略时只显示文字。
+    /// 传入 lockedHint 表示受限，使用资源标题。systemImage 为 Lucide 图标名，省略时只显示文字。
     public init(_ title: LocalizedStringResource, systemImage: String? = nil, role: ButtonRole? = nil,
-                tone: EStatusTone? = nil, action: @escaping () -> Void) {
-        self.init(Text(title), systemImage: systemImage, role: role, tone: tone, action: action)
+                tone: EStatusTone? = nil, lockedHint: Text? = nil, action: @escaping () -> Void) {
+        self.init(Text(title), systemImage: systemImage, role: role, tone: tone, lockedHint: lockedHint, action: action)
     }
 
     public var body: some View {
@@ -296,6 +299,7 @@ public struct EAction: View {
                 title
             }
         }
+        .accessibilityHint(lockedHint ?? Text(verbatim: ""))
         if let color = tint(in: environment) {
             item.foregroundStyle(color).tint(color)
         } else {

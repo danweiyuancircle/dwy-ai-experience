@@ -9,6 +9,7 @@ struct EIOSPlaygroundFixture: View {
     @ViewBuilder var body: some View {
         switch component {
         case .button: ButtonExample(isBusy: scenario == .busy)
+        case .proActionButton: ProActionButtonExample(isBusy: scenario == .busy)
         case .icon: IconExample()
         case .keyboardButton: KeyboardButtonExample()
         case .copyAction: CopyButtonExample()

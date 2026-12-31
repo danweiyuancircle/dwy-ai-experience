@@ -1,6 +1,19 @@
 # 全局设计 Tokens 规范
 
-2026-12-30。下表按 AppleAppKit 5.1.3 的标准主题核对。语义名称用于对照两端角色，实际属性以各平台的 `EControlTheme` 为准。
+2026-12-31。下表按 AppleAppKit 5.2.0 的标准主题核对。语义名称用于对照两端角色，实际属性以各平台的 `EControlTheme` 为准。
+
+## 专业版操作（AppleAppKit 5.2.0）
+
+专业版入口使用 `EProActionButton` 或 `.eProLock(_:placement:hint:)`。主次按钮分别用 `.primary`、`.inline`，列表用 `.row`，工具卡片用 `.tile`，纯图标用 `.icon`。原生菜单使用 `EAction(lockedHint:)`，受限时传本地化提示，由菜单的唯一图标位显示锁；免费或已解锁时传 `nil`。业务页面禁止自行叠放、偏移或拼接付费锁。系统权限、密钥库和文件访问错误独立展示。
+
+权益尚未加载时先等待确认，不提前显示锁或放行。展示和执行使用同一权限判断，免费用户仍能点击查看解锁说明。取消购买丢弃操作，购买成功后只接续仍有效的操作，删除、卸载和恢复默认须保留用户确认。验证明暗外观、长标题、辅助功能、加载中、免费、已购及过期状态。
+
+```swift
+EProActionButton(Text("导出"), isLocked: locked, lockedHint: Text("需要专业版"),
+                 emphasis: .secondary, action: requestExport)
+```
+
+`requestExport` 由宿主检查权限再导出。仅需标记时把修饰器放在图标或标签上，整行仍只有一个点击目标。主次按钮锁标标准尺寸在 iOS 为 13 pt，在 macOS 为 11 pt。行尾及卡片为 12 pt，纯图标在 iOS 为 11 pt，在 macOS 为 10 pt。
 
 ## 1. 基本原则
 

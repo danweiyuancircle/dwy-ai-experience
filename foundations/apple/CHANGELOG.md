@@ -27,6 +27,26 @@ Apple App Kit（统一公开仓库中的 Apple 产品）版本记录。
 
 ---
 
+## 5.2.0 - 2026-12-31
+
+双端新增专业版按钮、列表、工具卡片、图标和原生菜单的锁标，按主题适配前景色。Mac 付费页将订阅说明放入月付和年付选项，查看说明不切换套餐。两端 Playground 增加锁标示例、页面布局及组件组合指南。
+
+### 兼容性
+
+- 源码兼容 5.1.3 的普通调用。新增 EProActionButton 和 eProLock，EAction 的 lockedHint 默认为 nil。引用 EAction.init 函数值的调用方需用闭包适配新增参数。
+- 已有同名自建按钮的应用应移除本地定义，继续由业务层控制权限和购买后的动作。
+- 最低系统、权限、依赖和购买生命周期不变，原生菜单受限时使用唯一图标位展示锁。
+- 需要操作锁标或 Mac 订阅说明布局的应用建议升级。仅使用无关控件的应用可以跳过。
+
+Skill 同步检查：已更新 `tools/dwy-cli/templates/ai-tools/skills/Apple/dwy-apple-appkit/SKILL.md`，同步接入指引和验收规则。
+Skill 同步检查：已更新 `tools/dwy-cli/templates/ai-tools/skills/Apple/dwy-apple-appkit/references/ui.md`，同步接入指引和验收规则。
+Skill 同步检查：已更新 `tools/dwy-cli/templates/ai-tools/skills/Apple/dwy-ios/SKILL.md`，同步接入指引和验收规则。
+Skill 同步检查：已更新 `tools/dwy-cli/templates/ai-tools/skills/Apple/dwy-ios/references/design-system.md`，同步接入指引和验收规则。
+Skill 同步检查：已更新 `tools/dwy-cli/templates/ai-tools/skills/Apple/dwy-macos/SKILL.md`，同步接入指引和验收规则。
+Skill 同步检查：已更新 `tools/dwy-cli/templates/ai-tools/skills/Apple/dwy-macos/references/design-system.md`，同步接入指引和验收规则。
+Skill 同步检查：已更新 `tools/dwy-cli/templates/ai-tools/skills/Apple/dwy-swift/SKILL.md`，同步页面组合指引，锁标不影响并发或语言规则。
+Skill 同步检查：已更新 `tools/dwy-cli/templates/ai-tools/skills/Apple/dwy-swift/references/conventions.md`，同步页面组合指引，锁标不影响并发或语言规则。
+
 ## 5.1.3 - 2026-12-30
 
 修复 macOS 窗口工具栏显示徽标时图标向左下方偏移的问题。数字和圆点叠在图标右上角，数量变化时图标与相邻按钮保持原位。

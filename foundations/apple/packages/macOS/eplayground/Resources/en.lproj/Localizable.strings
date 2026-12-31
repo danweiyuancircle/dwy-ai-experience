@@ -22,6 +22,9 @@
 "Business workflows" = "Business workflows";
 "Accessibility values are the actual system settings; change them in System Settings to verify behavior" = "Accessibility values are the actual system settings; change them in System Settings to verify behavior";
 "Action completed" = "Action completed";
+"Locked" = "Locked";
+"Unlocked" = "Unlocked";
+"Requires Pro" = "Requires Pro";
 "Action count: %lld" = "Action count: %lld";
 "Actions" = "Actions";
 "Add item" = "Add item";

@@ -3,7 +3,7 @@
 ID: designkit.mac.sheet
 Module: EMacKit
 Platform: macOS 26.0+
-Playground Package: 5.1.3
+Playground Package: 5.2.0
 
 ## 用途
 在当前窗口用原生 Sheet 承载短任务或自定义设置。

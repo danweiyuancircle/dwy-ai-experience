@@ -5,6 +5,8 @@ description: 接入、开发、排查、升级或评审 AppleAppKit 时使用，
 
 # AppleAppKit 自有基础库
 
+5.2.0 起，受限入口按[专业版操作](references/ui.md#专业版操作appleappkit-520)接入 `EProActionButton`、`eProLock` 或菜单 `EAction(lockedHint:)`，展示不替代业务授权。
+
 新项目和已有项目都以对应平台的 `EControlTheme` 和基础组件为设计边界。颜色、字体、间距、圆角、边框及交互状态沿用基础库定义，独立窗口传递同一套主题偏好。不得为区分项目或设计方案另定一套视觉参数。
 
 设计、预览和实现前，先核对目标版本。已有满足需求的基础组件必须使用。缺少整页模板或组合组件时，用现有控件组合布局。只有核实基础库缺少所需能力后，才按[页面 UI 的组件入口](#页面-ui-的组件入口)处理缺口。
@@ -28,7 +30,7 @@ description: 接入、开发、排查、升级或评审 AppleAppKit 时使用，
 - **1.0.0** 改用 `ESharedKit`、`EIosKit`、`EMacKit`。同步修改依赖、导入、权限类型与测试，不留旧入口。见 `foundations/apple/Docs/MIGRATION.md`。下文的 0.x 版本号标明能力引入或变化时间，不代表当时使用 1.0.0 模块名。
 - **2.0.0** 将 iOS 单项权限产品合并为 `EIOSPermission`，定位改用 `EPermissions.location`。删除 `ESocialSignInGoogle` 依赖与导入，改用本端 Kit 的 Google 登录入口。`ESharedKit` 会引入 GoogleSignIn SDK。源码根目录改为 `foundations/apple/packages/`。从 0.45.0 直升时也要应用 1.0.0 的映射。
 - **2.0.1** macOS 的 `EControlPlacement` 新增 `.contentToolbar`。穷举场景的 switch 需补齐此分支。页内常驻操作组使用新场景，窗口工具栏保留 `.toolbar`。
-- 历史缓存可能将 3.0.0 解析为旧的操作栏提交。接入本版组件请精确锁定 5.1.3，并核对检出提交与远端标签一致。
+- 历史缓存可能将 3.0.0 解析为旧的操作栏提交。接入本版组件请精确锁定 5.2.0，并核对检出提交与远端标签一致。
 - **4.0.0** 移除旧下拉、设置行及 iOS 外观和语言专用入口。按[组件资料](references/ui.md)中的「统一下拉与设置项」迁移，更新业务代码、测试和示例。
 - **3.1.0** 在场景根注入 `.eControlTheme(theme)`，用 `theme.size.action` 设置内容区基准高度。自绘内容使用语义色，品牌渠道与原生材质保留系统或品牌配色。
 - **3.0.2** 修正 macOS 内容区动作菜单高度，使用主题尺寸，业务不再单独设置高度和圆角。

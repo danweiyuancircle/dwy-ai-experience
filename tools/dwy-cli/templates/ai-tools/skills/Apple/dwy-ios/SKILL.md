@@ -5,6 +5,8 @@ description: 开发、排查、评审或适配 iOS 26+、iPadOS 26+ 应用时使
 
 # iOS 开发
 
+AppleAppKit 5.2.0 起，涉及专业版入口时遵循[平台锁标规则](references/design-system.md#专业版入口)，应用保留权益检查。
+
 涉及界面时，按 `dwy-ui` 判断信息层级、操作顺序和需要确认的设计范围，再查[平台交互与验收](references/design-system.md)。已接入或计划接入 AppleAppKit 时，按 `dwy-apple-appkit` 核对锁定版本、组件选型、主题参数和 Playground 示例。
 
 **界面交付必检**

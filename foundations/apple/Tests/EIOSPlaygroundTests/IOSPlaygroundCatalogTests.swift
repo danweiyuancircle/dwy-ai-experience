@@ -31,6 +31,20 @@ final class IOSPlaygroundCatalogTests: XCTestCase {
         }
     }
 
+    func testProActionsCoverBothStatesAndEveryLockPlacement() throws {
+        let component = IOSPlaygroundComponent.proActionButton
+        XCTAssertTrue(component.matches("权益锁"))
+        XCTAssertTrue(component.scenarios.contains(.busy))
+        let source = try EIOSPlaygroundCatalog.exampleSource(for: component)
+        for placement in ["icon", "tile", "row", "inline", "primary"] {
+            XCTAssertTrue(source.contains("placement: .\(placement),"))
+        }
+        XCTAssertTrue(source.contains("preview(locked: true)"))
+        XCTAssertTrue(source.contains("preview(locked: false)"))
+        XCTAssertTrue(source.contains("EProActionButton("))
+        XCTAssertTrue(source.contains("lockedHint: locked ? hint : nil"))
+    }
+
     func testCatalogCoversEveryPublicIOSVisualComponent() throws {
         let views = try NSRegularExpression(pattern: #"public struct (E\w+)(?:<[^\n]+>)?: (?:View|ViewModifier)\b"#)
         var symbols: Set<String> = []
