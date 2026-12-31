@@ -27,6 +27,20 @@ Apple App Kit（统一公开仓库中的 Apple 产品）版本记录。
 
 ---
 
+## 5.4.0 - 2026-12-31
+
+EMacKit 新增 EFileBrowser 独立文件浏览器和可写的 MacBusinessGallery 示例。目录与扁平清单共用选择、搜索、排序、文件操作和 Finder 拖放，具体读写、授权与传输由宿主提供。
+
+### 兼容性
+
+- 源码兼容 5.3.0，既有接口和默认交互不变。
+- 接入新场景时，每个会话提供稳定的 EFileBrowserProvider 实例，按支持范围设置 EFileCapabilities。未提供的操作不显示。
+- 最低系统、包依赖和权限声明不变。宿主继续负责访问范围、同名冲突、操作确认和传输期间的权限复核。
+- 需要 macOS 文件浏览场景的项目建议升级。iOS 无新增文件浏览器接口。
+
+Skill 同步检查：已更新 `tools/dwy-cli/templates/ai-tools/skills/Apple/dwy-apple-appkit/SKILL.md`，补充 5.4.0 接口与能力边界。
+Skill 同步检查：已更新 `tools/dwy-cli/templates/ai-tools/skills/Apple/dwy-macos/SKILL.md`，补充目录、授权清单及 Finder 拖放的接入规则。
+
 ## 5.3.0 - 2026-12-31
 
 区分警告文字、徽标和标签背景。EBadge 的警告数字按填充色亮度选择黑白前景，ETag 的警告文字搭配独立背景。

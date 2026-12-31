@@ -47,7 +47,7 @@ if (ios) {
 } else {
   for (const [file, title] of [
     ['Mac-Business-Kit', 'macOS 业务组件接入'], ['MACOS_DESIGN_SYSTEM'], ['MAC_CONTROLS'],
-    ['Mac-Shared-Compositions'], ['Mac-Platform-Dialogs'], ['COMPONENT_SPECIFICATIONS'],
+    ['MAC_FILE_BROWSER', 'macOS 文件浏览器'], ['Mac-Shared-Compositions'], ['Mac-Platform-Dialogs'], ['COMPONENT_SPECIFICATIONS'],
     ['DESIGN_CONFIGURATION'], ['DESIGN_TOKENS'], ['DESIGN_SYSTEMS'], ['MOTION'],
     ['LAYERING'], ['ARCHITECTURE'], ['Permissions'], ['SYNC_CORE'], ['ICLOUD_SYNC_INTEGRATION']
   ]) add('guides', `foundations/apple/Docs/${file}.md`, title)
@@ -60,6 +60,7 @@ if (ios) {
     ['MacControls/Sources/MacControlsGallery/MacControlsGallery.swift', 'Playground 主窗口、设置与系统菜单栏'],
     ['MacBusiness/Sources/MacBusinessGallery/MacBusinessGallery.swift', '业务组件宿主示例'],
     ['MacBusiness/Sources/MacBusinessGallery/GalleryAccount.swift', '业务示例的账号状态'],
+    ['MacBusiness/Sources/MacBusinessGallery/GalleryFiles.swift', '文件浏览器与临时目录示例'],
     ['Motion/MotionGalleryApp.swift', 'SwiftUI 动效示例源码'],
     ['Permissions/PermissionsApp.swift', '权限宿主示例源码'],
   ]) add('examples', host(source), title)

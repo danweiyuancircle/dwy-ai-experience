@@ -31,7 +31,20 @@ struct MacBusinessGallery: App {
                 }
         }
         .defaultSize(width: 800, height: 600)
+        .defaultLaunchBehavior(CommandLine.arguments.contains("--files") ? .suppressed : .automatic)
         .commands { GalleryWindowCommands() }
+
+        Window("文件浏览器 · 临时示例", id: "files") {
+            GalleryFileWindow(provider: dockDelegate.files)
+                .eBusinessPreferences(preferences)
+                .onAppear {
+                    NSApp.setActivationPolicy(.regular)
+                    NSApp.activate()
+                    EAppLog.info("File browser gallery opened.")
+                }
+        }
+        .defaultSize(width: 920, height: 640)
+        .defaultLaunchBehavior(.suppressed)
 
         Settings {
             gallerySettings(preferences: preferences, shortcuts: shortcuts, account: account)
@@ -43,7 +56,23 @@ struct MacBusinessGallery: App {
 
 @MainActor
 private final class GalleryDockDelegate: NSObject, NSApplicationDelegate {
+    let files = GalleryFiles()
     private var openMain: (() -> Void)?
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        guard CommandLine.arguments.contains("--files") else { return }
+        NSApp.setActivationPolicy(.regular)
+        let window = NSWindow(contentViewController: NSHostingController(rootView: GalleryFileWindow(provider: files)))
+        window.title = "文件浏览器 · 临时示例"
+        window.setContentSize(NSSize(width: 920, height: 640))
+        window.center()
+        window.makeKeyAndOrderFront(nil)
+        NSApp.activate()
+    }
+
+    func applicationWillTerminate(_ notification: Notification) {
+        files.cleanUp()
+    }
 
     func installOpenAction(_ action: @escaping () -> Void) {
         openMain = action
@@ -105,6 +134,9 @@ private struct BusinessGalleryHome: View {
                 }
                 ESettingsRow.custom(Text("Help and Feedback")) {
                     EButton("Open Help") { showHelp = true }
+                }
+                ESettingsRow.custom(Text("文件浏览器"), detail: Text("临时示例目录，退出后清除")) {
+                    EButton("打开文件浏览器") { openWindow(id: "files") }
                 }
                 ESettingsRow.custom(Text("File Actions")) {
                     EFileActions(fileName: "example.txt") { .data(Data("Example export\n".utf8)) }

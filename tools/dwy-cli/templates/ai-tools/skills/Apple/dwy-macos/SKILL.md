@@ -5,6 +5,8 @@ description: 开发、排查、评审或适配 macOS 应用时使用，涵盖设
 
 # macOS 开发
 
+AppleAppKit 5.4.0 起，文件浏览场景优先用 `EFileBrowser`。目录使用路径导航，授权清单传 `flatListTitle`。Finder 文件承诺保留原始设备会话，交付前重新校验写入权限，交付策略不同可提供 `promiseDownload`。详细示例见 `foundations/apple/Docs/MAC_FILE_BROWSER.md`。
+
 AppleAppKit 5.3.0 起，警告角标与标签按[平台警告色](references/design-system.md#警告色)使用主题色。
 
 AppleAppKit 5.2.0 起，涉及专业版入口时遵循[平台锁标规则](references/design-system.md#专业版入口)，应用保留权益检查。
