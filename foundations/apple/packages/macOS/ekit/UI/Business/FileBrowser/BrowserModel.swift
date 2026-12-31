@@ -61,7 +61,12 @@ final class BrowserModel {
     private(set) var path: String
     private(set) var items: [EFileItem] = []
     private(set) var visible: [EFileItem] = []
-    var query = "" { didSet { filter() } }
+    var query = "" {
+        didSet {
+            if query.count > 200 { query = String(query.prefix(200)) }
+            filter()
+        }
+    }
     var order = BrowserOrder.name { didSet { filter() } }
     var selection = Set<String>()
     var selected: [EFileItem] { visible.filter { selection.contains($0.id) } }
@@ -83,8 +88,10 @@ final class BrowserModel {
     func text(_ key: String.LocalizationValue) -> String { fileBrowserText(key, locale: locale) }
 
     private func filter() {
-        visible = items.filter { query.isEmpty || $0.name.localizedCaseInsensitiveContains(query) }
-            .sorted(by: order.precedes)
+        let needle = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        visible = items.filter {
+            needle.isEmpty || $0.name.range(of: needle, options: [.caseInsensitive, .diacriticInsensitive]) != nil
+        }.sorted(by: order.precedes)
         selection.formIntersection(visible.map(\.id))
     }
 

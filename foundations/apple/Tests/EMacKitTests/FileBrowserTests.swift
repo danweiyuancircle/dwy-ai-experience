@@ -220,6 +220,21 @@ final class FileBrowserTests: XCTestCase {
         XCTAssertEqual(promises, ["/a"])
     }
 
+    func testSearchTrimsWhitespaceIgnoresAccentsAndLimitsPastes() async {
+        let provider = Provider()
+        let longName = String(repeating: "z", count: 200)
+        provider.load = { _ in [EFileItem(name: "Café", isDirectory: false), EFileItem(name: longName, isDirectory: false)] }
+        let model = BrowserModel(provider: provider, initialPath: "/")
+        await model.load("/")
+        model.query = "  CAFE\n"
+        XCTAssertEqual(model.visible.map(\.name), ["Café"])
+        model.query = "  "
+        XCTAssertEqual(model.visible.count, 2)
+        model.query = longName + "x"
+        XCTAssertEqual(model.query, longName)
+        XCTAssertEqual(model.visible.map(\.name), [longName])
+    }
+
     func testFilteringAndRefreshingCannotLeaveAnInvisibleTarget() async {
         let provider = Provider()
         let a = EFileItem(name: "A", isDirectory: false, size: 5000000000)
