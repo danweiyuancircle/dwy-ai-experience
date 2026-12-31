@@ -111,7 +111,12 @@ public struct EControlTheme: Sendable {
                 : UIColor(red: 222 / 255, green: 222 / 255, blue: 227 / 255, alpha: 1)
         })
         public var success = Color(uiColor: .systemGreen)
-        public var warning = Color(uiColor: .systemOrange)
+        /// 警告文字和图标，避免用作角标底色。
+        public var warning = adaptive(0xB45309, dark: 0xFBBF24, system: .label)
+        /// 警告徽标的实色背景，数字颜色由 EBadge 根据亮度选择。
+        public var warningFill = adaptive(0xFF9500, dark: 0xFF9F0A, system: .systemOrange)
+        /// 承载警告文字的浅色背景，深色模式使用暗色表面。
+        public var warningSurface = adaptive(0xFFF3E0, dark: 0x402B12, system: .systemBackground)
         public var danger = adaptive(0xC3313E, dark: 0xFF6C78, system: .systemRed)
         public var selection = adaptive(0xF1F4F7, system: .tertiarySystemFill)
     }

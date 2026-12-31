@@ -3,7 +3,7 @@
 ID: designkit.mac.pro-action-button
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.2.0
+Package: 5.3.0
 
 ## Purpose
 Compare locked and unlocked actions using EProActionButton and eProLock.

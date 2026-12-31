@@ -349,6 +349,22 @@ final class IOSControlTests: XCTestCase {
         XCTAssertEqual(custom.accentPair(scheme: .light, contrast: .standard).accent, .purple)
     }
 
+    func testWarningTextAndBadgeContrast() {
+        let colors = EControlTheme.standard.colors
+        var environment = EnvironmentValues()
+        for scheme in [ColorScheme.light, .dark] {
+            environment.colorScheme = scheme
+            func luminance(_ color: Color) -> Double {
+                let rgb = color.resolve(in: environment)
+                return 0.2126 * Double(rgb.linearRed) + 0.7152 * Double(rgb.linearGreen) + 0.0722 * Double(rgb.linearBlue)
+            }
+            let ink = luminance(colors.warning) + 0.05
+            let surface = luminance(colors.warningSurface) + 0.05
+            XCTAssertGreaterThanOrEqual(max(ink, surface) / min(ink, surface), 4.5)
+            XCTAssertGreaterThanOrEqual((luminance(colors.warningFill) + 0.05) / 0.05, 7)
+        }
+    }
+
     func testMenuItemUsesDangerBeforeWarningAndInheritsTintByDefault() {
         let theme = EControlTheme.standard
         let danger = EAction(Text("Delete"), systemImage: "trash", role: .destructive, tone: .warning) {}

@@ -1,6 +1,12 @@
 # 全局设计 Tokens 规范
 
-2026-12-31。下表按 AppleAppKit 5.2.0 的标准主题核对。语义名称用于对照两端角色，实际属性以各平台的 `EControlTheme` 为准。
+2026-12-31。下表按 AppleAppKit 5.3.0 的标准主题核对。语义名称用于对照两端角色，实际属性以各平台的 `EControlTheme` 为准。
+
+## 警告色（AppleAppKit 5.3.0）
+
+AppleAppKit 5.3.0 起，警告文字和图标用 `theme.colors.warning`，鲜橙角标背景用 `theme.colors.warningFill`，浅底用 `theme.colors.warningSurface`。`EBadge` 和 `ETag` 传 `tone: .warning` 即可。角标按对比度自动选择黑色或白色数字，标签保留警告色文字。
+
+在两端 Playground 的角标示例中对照数字角标和图文标签，分别切换浅色、深色及增强对比度。自定义主题应同时检查三种颜色，避免用同一个橙色覆盖所有用途。
 
 ## 专业版操作（AppleAppKit 5.2.0）
 
@@ -44,7 +50,7 @@ EProActionButton(Text("导出"), isLocked: locked, lockedHint: Text("需要专�
 
 | 类别 | 必须定义的语义 | 平台边界与规则 |
 |---|---|---|
-| 颜色 | background、surface、elevatedSurface、text.primary/secondary、separator、accent/onAccent、success、warning、danger、selection | UIKit / AppKit 动态语义色各自映射；不能把 separator 当正文色 |
+| 颜色 | background、surface、elevatedSurface、text.primary/secondary、separator、accent/onAccent、success、warning、warningFill、warningSurface、danger、selection | UIKit / AppKit 动态语义色各自映射；不能把 separator 当正文色 |
 | 排版 | title、sectionTitle、body、secondary、caption、monospaced、数字/状态所需角色 | iOS 语义字体/Dynamic Type；Mac 系统字体及产品字号；禁止统一固定成一套 13/14pt |
 | 间距 | inline、controlGroup、fieldLabel、formRow、group、section、pageInset | 内部使用离散尺度；首批从 ADBox 实际间距归并，明确使用场景后固定，不追求所有现有数字原样保留 |
 | 尺寸 | iconGlyph、iconHit、control、field、search、row、toolbarAction、contentWidth | 字形与触点分开；iOS 通用舒适触点以 44pt 级为基准，Mac 使用本端规范/原生 controlSize；都允许内容撑高 |
@@ -70,7 +76,7 @@ EProActionButton(Text("导出"), isLocked: locked, lockedHint: Text("需要专�
 | elevatedSurface | 原生 popover/sheet/面板背景；自绘卡只用本端 surface 与明确分隔 | 不默认给内容卡套玻璃 |
 | border | `theme.colors.border` 在 iOS 浅色为 #DEDEE3、深色为 #3A3A40，macOS 保留系统分隔色 | 卡片与输入框等自绘控件使用，增强对比度时单独适配 |
 | separator | 普通浅色 #E8EBEF | 普通分隔线使用，系统边线不额外叠画 |
-| danger / warning / success | 危险色浅色 #C3313E、深色 #FF6C78，警告与成功使用系统动态色，保留原生 role | 危险色不能被 accent 覆盖，状态仍包含文字或必要图标 |
+| danger / warning / success | 危险色浅色 #C3313E、深色 #FF6C78，警告使用文字、填充和浅底三种主题色，成功使用动态色 | 危险色不能被 accent 覆盖，状态仍包含文字或必要图标 |
 | selection / focus | 普通浅色 iOS 自绘选择底为 #F1F4F7，macOS 自绘选中行叠加 20% 的 #3282E6，原生控件保留系统选择和焦点机制 | 自绘选中条只有在原生机制无法覆盖时引用本端语义，不用颜色单独表达 |
 
 iOS 左滑操作使用 `ESwipeAction`。删除传 `role: .destructive`，组件同时保留系统危险角色并应用动态红色。警告传 `tone: .warning`，组件应用动态橙色。普通动作沿用系统外观。应用传标签和回调，危险角色优先于传入的其他状态；确认删除的交互由调用方决定。

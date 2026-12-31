@@ -3,7 +3,7 @@
 ID: designkit.mac.pro-action-button
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.2.0
+Package: 5.3.0
 
 ## 用途
 对照 EProActionButton 和 eProLock 在锁定与解锁时的外观。

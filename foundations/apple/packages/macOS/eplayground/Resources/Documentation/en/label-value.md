@@ -3,7 +3,7 @@
 ID: designkit.mac.label-value
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.2.0
+Package: 5.3.0
 
 ## Purpose
 Display a readable, selectable static value next to its meaning.

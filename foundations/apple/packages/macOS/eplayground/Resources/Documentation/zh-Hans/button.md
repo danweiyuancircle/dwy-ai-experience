@@ -3,7 +3,7 @@
 ID: designkit.mac.button
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.2.0
+Package: 5.3.0
 
 ## 用途
 触发明确操作，保留原生主次、危险、忙碌和禁用语义。

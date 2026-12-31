@@ -338,7 +338,10 @@ final class MacFoundationComponentsTests: XCTestCase {
             let minimum = increasedContrast ? 7.0 : 4.5
             XCTAssertEqual(rgb(colors.warning), increasedContrast
                            ? (isDark ? 0xFFE082 : 0x654000)
-                           : (isDark ? 0xFBBF24 : 0x946000))
+                           : (isDark ? 0xFBBF24 : 0xB45309))
+            XCTAssertEqual(rgb(colors.warningFill), isDark ? (increasedContrast ? 0xFFB340 : 0xFF9F0A) : 0xFF9500)
+            XCTAssertGreaterThanOrEqual(contrast(colors.warning, colors.warningSurface), minimum)
+            XCTAssertGreaterThanOrEqual(contrast(.black, colors.warningFill), minimum)
             XCTAssertEqual(rgb(colors.danger), increasedContrast
                            ? (isDark ? 0xFDA4AF : 0x991B1B)
                            : (isDark ? 0xFF6C78 : 0xC3313E))

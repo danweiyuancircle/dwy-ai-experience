@@ -3,7 +3,7 @@
 ID: designkit.mac.card-item
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.2.0
+Package: 5.3.0
 
 ## Purpose
 Give a device or project card a primary action and independent secondary controls.

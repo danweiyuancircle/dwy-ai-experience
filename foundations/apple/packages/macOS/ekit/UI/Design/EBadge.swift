@@ -51,7 +51,7 @@ public struct EBadge<Content: View>: View {
     }
 
     private var mark: some View {
-        let fill = tone.markColor(in: environment)
+        let fill = tone == .warning ? environment.eControlTheme.colors.warningFill : tone.markColor(in: environment)
         return Group {
             if let value {
                 Text(verbatim: value)
@@ -105,10 +105,10 @@ public struct ETag: View {
             title
         }
         .font(theme.typography.caption)
-        .foregroundStyle(color.mix(with: theme.colors.text, by: 0.2))
+        .foregroundStyle(tone == .warning ? color : color.mix(with: theme.colors.text, by: 0.2))
         .padding(.horizontal, theme.spacing.controlGroup)
         .padding(.vertical, theme.spacing.inline)
-        .background(color.opacity(0.1), in: RoundedRectangle(cornerRadius: theme.tagRadius, style: .continuous))
+        .background(tone == .warning ? theme.colors.warningSurface : color.opacity(0.1), in: RoundedRectangle(cornerRadius: theme.tagRadius, style: .continuous))
         .accessibilityElement(children: .combine)
     }
 }

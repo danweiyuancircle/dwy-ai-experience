@@ -39,6 +39,8 @@ enum EPlaygroundTokens {
             ColorToken(name: "selection", color: colors.selection),
             ColorToken(name: "success", color: colors.success),
             ColorToken(name: "warning", color: colors.warning),
+            ColorToken(name: "warningFill", color: colors.warningFill),
+            ColorToken(name: "warningSurface", color: colors.warningSurface),
             ColorToken(name: "danger", color: colors.danger),
         ]
     }

@@ -3,7 +3,7 @@
 ID: designkit.mac.item-group
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.2.0
+Package: 5.3.0
 
 ## 用途
 选择列表按可见行自动绘制分隔线。

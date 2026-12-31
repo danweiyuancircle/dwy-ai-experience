@@ -19,6 +19,12 @@
 
 新增布局范例时保留任务、适用条件、同平台源码和验收路径。正式范例再关联已确认的运行截图，区分概念预览和真实运行。平台验证按 `dwy-ios`、`dwy-macos` 执行。
 
+## 警告色（AppleAppKit 5.3.0）
+
+AppleAppKit 5.3.0 起，警告文字和图标用 `theme.colors.warning`，鲜橙角标背景用 `theme.colors.warningFill`，浅底用 `theme.colors.warningSurface`。`EBadge` 和 `ETag` 传 `tone: .warning` 即可。角标按对比度自动选择黑色或白色数字，标签保留警告色文字。
+
+在双端 Playground 的角标示例中核对浅色、深色和增强对比度，保留文字、图标或辅助功能说明。
+
 ## 专业版操作（AppleAppKit 5.2.0）
 
 专业版入口使用 `EProActionButton` 或 `.eProLock(_:placement:hint:)`。主次按钮分别用 `.primary`、`.inline`，列表用 `.row`，工具卡片用 `.tile`，纯图标用 `.icon`。原生菜单使用 `EAction(lockedHint:)`，受限时传本地化提示，由菜单的唯一图标位显示锁；免费或已解锁时传 `nil`。业务页面禁止自行叠放、偏移或拼接付费锁。系统权限、密钥库和文件访问错误独立展示。
@@ -32,7 +38,7 @@ EProActionButton(Text("导出"), isLocked: locked, lockedHint: Text("需要专�
 
 `requestExport` 由宿主检查权限再导出。仅需标记时把修饰器放在图标或标签上，整行仍只有一个点击目标。主次按钮锁标标准尺寸在 iOS 为 13 pt，在 macOS 为 11 pt。行尾及卡片为 12 pt，纯图标在 iOS 为 11 pt，在 macOS 为 10 pt。
 
-## iOS 组件组合（AppleAppKit 5.2.0）
+## iOS 组件组合（AppleAppKit 5.3.0）
 
 先看 `foundations/apple/packages/iOS/eplayground/EIOSScenes.swift`，再查 `foundations/apple/packages/iOS/eplayground/Fixtures/`。下表是组合示例，摘要行、管理工具区和网格不代表同名页面 API。
 
@@ -49,7 +55,7 @@ EProActionButton(Text("导出"), isLocked: locked, lockedHint: Text("需要专�
 
 3.1.0 起输入框与搜索框跟随 `theme.size.action`，触控下限 44 pt。独立覆盖用 `size.field` 和 `size.search`。文字用 `colors.primary`、`colors.secondary`，遮罩用 `colors.scrim`。
 
-## Mac 组件组合与可选页面模板（AppleAppKit 5.2.0）
+## Mac 组件组合与可选页面模板（AppleAppKit 5.3.0）
 
 macOS 5.1.0 起，一级切换用 `ESegmented`，二级分类用 `EUnderlineTabs(Text("分类"), selection: $selection)`，内容传带唯一 `.tag` 的标签。弹窗默认等宽，紧凑布局传 `layout: .content`。示例见 `UnderlineTabsExample.swift`。
 
@@ -74,7 +80,7 @@ macOS 5.1.0 起，一级切换用 `ESegmented`，二级分类用 `EUnderlineTabs
 
 ## 组件使用细则
 
-**5.2.0 接入约定。** 先查消费项目的精确版本，4.x 项目使用对应标签的接口，禁止提前更新版本。下文组件示例采用 5.2.0 命名。迁移对照见 `foundations/apple/Docs/MIGRATION.md`。
+**5.3.0 接入约定。** 先查消费项目的精确版本，4.x 项目使用对应标签的接口，禁止提前更新版本。下文组件示例采用 5.3.0 命名。迁移对照见 `foundations/apple/Docs/MIGRATION.md`。
 
 - 分段选择统一用 `ESegmented("范围", selection: $mode) { ... }`，内容使用 `.tag` 提供与绑定类型匹配的稳定标签。单项禁用用 `.eSegmentDisabled(flag)`，整组用 `.disabled(flag)`。macOS 默认高 36 pt，iOS 为胶囊形，点击高度至少 44 pt。选中背景由组件滑动，业务不要增加外框、动画或自绘选中样式。
 - 输入用 `EInput`，显式输入类型用 `EInputType`。进度用 `EProgress`，分享用 `EShareButton`，Mac 工作区标签用 `ETabs`。
@@ -94,7 +100,7 @@ macOS 5.1.0 起，一级切换用 `ESegmented`，二级分类用 `EUnderlineTabs
 
 在锁定的标签中核对 `foundations/apple/packages/Icons/Lucide.xcassets`。双端原生图片分别使用 `NSImage.lucide(_:)` 和 `UIImage.lucide(_:)`。动态名称缺失会记录错误并显示问号，macOS 允许缺图的入口用 `NSImage.lucideIfAvailable(_:)`。缺图时在基础库安装 EUI 依赖后运行 `node foundations/apple/scripts/import-lucide.mjs icon-name`，传入实际名称。运行 `python3 -B -m unittest discover -s foundations/apple/Tests -p "test_lucide_icons.py"` 检查库内调用和资源，应用仍须验证动态名称与实际打包结果。
 
-## macOS 工作区标签栏（5.2.0 源码）
+## macOS 工作区标签栏（5.3.0 源码）
 
 使用 `ETabs(items:selection:canClose:onAdd:title:)`，标签遵循 `Identifiable`，ID 稳定且唯一，选择绑定为可选 ID。首项不可关闭时固定在滚动区外。省略 `onAdd` 隐藏加号，返回 nil 取消，返回已有 ID 只切换。关闭当前项时先选右侧，若无则选末项，清空后选择为 nil。需要异步确认时用 `canClose` 禁止直接关闭，确认后由宿主更新绑定。页面生命周期由宿主管理。示例见 `foundations/apple/packages/macOS/eplayground/Fixtures/TabsExample.swift`。
 
@@ -228,7 +234,7 @@ Debug 设置侧栏独立展示开发者选项，右侧用 `EBusinessDeveloperSet
 - 当前源码的设置组统一用 `ESettingsRow`，先选择对应静态方法，只有缺少合适的内置项时才用 custom。无图标时省略 `systemImage`，不要用空图标占位。标准主题已使用标准密度，仅在确需调整布局时调用 `applyingDensity`，不把字号偏好映射成密度。
 - 菜单栏按 `EMenuBarExtra` 和 `EStatusMenuLayout` 组合。普通子菜单嵌套 `EDropdown`，仅为包含滑块或自定义预览的面板使用 `EStatusMenuSubmenus`。后者默认移入立即打开、移出延迟 280 ms 关闭。验证从设备行移入子菜单、键盘操作、关闭菜单后激活窗口。业务状态可叠加在菜单行上，保留辅助功能说明。
 - 0.17.0 起，通用设置优先使用 `EBusinessStandardSettings` 与 `.eBusinessSettingsSheet`，购买使用 `.ePaywall` 或同一 `EPaywallView` 嵌入宿主。页面读取 `EControlTheme` 的语义色与字号。项目只装配业务数据和动作，使用自定义分类和开发者扩展入口加入产品专属设置。
-### macOS 窗口与分组列表（5.2.0 源码）
+### macOS 窗口与分组列表（5.3.0 源码）
 
 - macOS 弹窗使用 `ESheet` 或 `EBusinessSheetHeader` 的 `toolbar` 插槽。复制、分享、帮助等操作直接放入插槽，继承与关闭按钮相同的点击区域和反馈。子组件禁止覆盖 `.eControlPlacement` 或自绘悬停底色。仅系统窗口工具栏使用 `.toolbar`，页内常驻操作组使用 `.contentToolbar`。标题栏和标签共享 `compactActionHeight`（标准 32 pt）。分段选择使用 `ESegmented`，macOS 默认高 36 pt。选中背景由控件滑动，业务只提供绑定和带 `.tag` 的选项。
 - 工作区一律使用 `ETabs`。简单页面绑定数组。宿主管理会话时传入只读数组、非可选选择绑定、`addTitle`、`status` 和增删回调，在完成确认后更新数组。不要在外部另画加号。
@@ -237,7 +243,7 @@ Debug 设置侧栏独立展示开发者选项，右侧用 `EBusinessDeveloperSet
 
 ### 统一下拉与设置项（4.0.0，3.x 不可用）
 
-- 先检查项目精确依赖。使用本契约时，两端下拉只用 `EDropdown`。操作菜单传 `EAction`，单选传 `Binding<Value>`，多选传 `Binding<Set<Value>>`，选择模式统一传 `[EDropdownOption<Value>]`。5.2.0 源码的分段选择用 `ESegmented`。
+- 先检查项目精确依赖。使用本契约时，两端下拉只用 `EDropdown`。操作菜单传 `EAction`，单选传 `Binding<Value>`，多选传 `Binding<Set<Value>>`，选择模式统一传 `[EDropdownOption<Value>]`。5.3.0 源码的分段选择用 `ESegmented`。
 - 设置页只用 `ESettingsGroup` 和 `ESettingsRow` 的 `picker / toggle / value / navigation / action / destructive / input / slider`。普通行禁止手绘背景、分隔线和下拉箭头。进入子页用 navigation，直接执行用 action。
 - 个性化优先 `ESettingsRow.custom("标题") { ... }` 替换右侧控件。整行布局无法复用时用 `ESettingsRow.custom { ... }`，分隔线和背景仍由分组负责。选择记忆由业务绑定现有持久化设置，组件不私存值。Lucide 图标使用 `systemImage:`。
 

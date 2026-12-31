@@ -27,6 +27,24 @@ Apple App Kit（统一公开仓库中的 Apple 产品）版本记录。
 
 ---
 
+## 5.3.0 - 2026-12-31
+
+区分警告文字、徽标和标签背景。EBadge 的警告数字按填充色亮度选择黑白前景，ETag 的警告文字搭配独立背景。
+
+### 兼容性
+
+- 源码兼容 5.2.0，新增 warningFill 和 warningSurface，原有 warning 用于文字和图标。
+- 使用默认主题的应用无需改调用，警告色会随升级变化。自定义主题若需覆盖警告徽标及标签背景，应分别设置新属性。
+- 最低系统、权限、依赖和业务状态不变。
+- 需要统一警告色的应用建议升级，其他应用可跳过。
+
+Skill 同步检查：已更新 `tools/dwy-cli/templates/ai-tools/skills/Apple/dwy-apple-appkit/SKILL.md`，同步警告色使用约定。
+Skill 同步检查：已更新 `tools/dwy-cli/templates/ai-tools/skills/Apple/dwy-apple-appkit/references/ui.md`，同步警告色使用约定。
+Skill 同步检查：已更新 `tools/dwy-cli/templates/ai-tools/skills/Apple/dwy-ios/SKILL.md`，同步警告色使用约定。
+Skill 同步检查：已更新 `tools/dwy-cli/templates/ai-tools/skills/Apple/dwy-ios/references/design-system.md`，同步警告色使用约定。
+Skill 同步检查：已更新 `tools/dwy-cli/templates/ai-tools/skills/Apple/dwy-macos/SKILL.md`，同步警告色使用约定。
+Skill 同步检查：已更新 `tools/dwy-cli/templates/ai-tools/skills/Apple/dwy-macos/references/design-system.md`，同步警告色使用约定。
+
 ## 5.2.0 - 2026-12-31
 
 双端新增专业版按钮、列表、工具卡片、图标和原生菜单的锁标，按主题适配前景色。Mac 付费页将订阅说明放入月付和年付选项，查看说明不切换套餐。两端 Playground 增加锁标示例、页面布局及组件组合指南。

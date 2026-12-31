@@ -3,12 +3,13 @@
 ID: designkit.mac.tag
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.2.0
+Package: 5.3.0
 
 ## 用途
 用非交互标签标注分类或状态。
 
 ## 能力
+- 警告标签 — 文字和图标使用 warning，背景使用 warningSurface。
 - 分类 — 默认只显示文字，适合 Pro 等属性。
 - 状态 — 可传入 Lucide 图标，辅助说明状态。
 - 主题 — 普通、主色、成功、警告和错误五种语义色跟随深浅模式。

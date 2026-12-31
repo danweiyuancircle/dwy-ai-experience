@@ -3,7 +3,7 @@
 ID: designkit.mac.picker
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.2.0
+Package: 5.3.0
 
 ## Purpose
 Present a small set of mutually exclusive choices directly on screen.

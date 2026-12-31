@@ -212,7 +212,7 @@ enum EPlaygroundCategory: String, CaseIterable, Identifiable {
 
 /// 包资源与展示/复制共用，缺失时抛错，不静默跳到其他组件。
 public enum EPlaygroundCatalog {
-    public static let version = "5.2.0"
+    public static let version = "5.3.0"
 
     public struct Documentation: Sendable {
         public let markdown: String

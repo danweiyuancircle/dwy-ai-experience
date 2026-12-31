@@ -247,7 +247,9 @@ final class EPlaygroundCatalogTests: XCTestCase {
         theme.colors.border = .purple
         theme.colors.pressed = .indigo
         let colors = EPlaygroundTokens.colors(theme.colors)
-        XCTAssertEqual(colors.count, 20)
+        XCTAssertEqual(colors.count, 22)
+        XCTAssertEqual(colors.first { $0.name == "warningFill" }?.color, theme.colors.warningFill)
+        XCTAssertEqual(colors.first { $0.name == "warningSurface" }?.color, theme.colors.warningSurface)
         XCTAssertEqual(colors.first { $0.name == "pressed" }?.color, .indigo)
         XCTAssertEqual(colors.first { $0.name == "actionSurface" }?.color, theme.colors.actionSurface)
         XCTAssertEqual(colors.first { $0.name == "shadow" }?.color, theme.colors.shadow)

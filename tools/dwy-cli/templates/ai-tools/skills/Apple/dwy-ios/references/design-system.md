@@ -1,5 +1,9 @@
 # iOS 平台交互与验收
 
+## 警告色
+
+AppleAppKit 5.3.0 起，警告文字和图标用 `theme.colors.warning`，鲜橙角标背景用 `theme.colors.warningFill`，浅底用 `theme.colors.warningSurface`。`EBadge` 和 `ETag` 传 `tone: .warning` 即可。角标按对比度自动选择黑色或白色数字，标签保留警告色文字。
+
 ## 专业版入口
 
 专业版入口使用 `EProActionButton` 或 `.eProLock(_:placement:hint:)`。主次按钮分别用 `.primary`、`.inline`，列表用 `.row`，工具卡片用 `.tile`，纯图标用 `.icon`。原生菜单使用 `EAction(lockedHint:)`，受限时传本地化提示，由菜单的唯一图标位显示锁；免费或已解锁时传 `nil`。业务页面禁止自行叠放、偏移或拼接付费锁。系统权限、密钥库和文件访问错误独立展示。

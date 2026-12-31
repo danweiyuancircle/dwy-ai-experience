@@ -50,7 +50,12 @@ public struct ESemanticColors: Sendable {
     }
     public var onAccent: Color
     public var success: Color
+    /// 警告文字和图标，避免用作角标底色。
     public var warning: Color
+    /// 警告徽标的实色背景，数字颜色由 EBadge 根据亮度选择。
+    public var warningFill: Color
+    /// 承载警告文字的浅色背景，深色模式使用暗色表面。
+    public var warningSurface: Color
     public var danger: Color
     public var selection: Color
     private static let standard = ESemanticColors(appearance: nil)
@@ -179,7 +184,9 @@ public struct ESemanticColors: Sendable {
         accent = adaptive(light: 0x076BE3, dark: 0x93C5FD, highLight: 0x1E40AF, systemAccentForeground: false)
         onAccent = adaptive(light: 0xFFFFFF, dark: 0x0A1A33, systemAccentForeground: true)
         success = adaptive(light: 0x047857, dark: 0x4ADE80, highLight: 0x064E3B, highDark: 0x86EFAC)
-        warning = adaptive(light: 0x946000, dark: 0xFBBF24, highLight: 0x654000, highDark: 0xFFE082)
+        warning = adaptive(light: 0xB45309, dark: 0xFBBF24, highLight: 0x654000, highDark: 0xFFE082)
+        warningFill = adaptive(light: 0xFF9500, dark: 0xFF9F0A, highLight: 0xFF9500, highDark: 0xFFB340)
+        warningSurface = adaptive(light: 0xFFF3E0, dark: 0x402B12, highLight: 0xFFFFFF, highDark: 0x201505)
         danger = adaptive(light: 0xC3313E, dark: 0xFF6C78, highLight: 0x991B1B, highDark: 0xFDA4AF)
     }
 }

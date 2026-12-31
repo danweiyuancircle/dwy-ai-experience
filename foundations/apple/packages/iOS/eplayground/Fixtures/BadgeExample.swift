@@ -12,10 +12,14 @@ struct BadgeExample: View {
                 }
             }
             HStack(spacing: 32) {
-                EBadge(count: 12, max: 9, tone: .warning) { favorite }
                 EBadge(dot: true) { favorite }
                     .accessibilityValue(Text("Added to favorites"))
                 EBadge(count: 108) { favorite }.eControlPlacement(.navigation)
+            }
+            // 角标与标签沿用各自的警告背景和前景色。
+            HStack(spacing: 24) {
+                EBadge(count: 12, max: 9, tone: .warning) { favorite }
+                ETag(Text("Warning"), tone: .warning, icon: "triangle-alert")
             }
         }
         .padding()

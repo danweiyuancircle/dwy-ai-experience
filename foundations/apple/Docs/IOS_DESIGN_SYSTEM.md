@@ -1,5 +1,7 @@
 # iOS 设计规范与组件抽取方案
 
+AppleAppKit 5.3.0 起，警告文字和图标用 `theme.colors.warning`，鲜橙角标背景用 `theme.colors.warningFill`，浅底用 `theme.colors.warningSurface`。`EBadge` 和 `ETag` 传 `tone: .warning` 即可。角标按对比度自动选择黑色或白色数字，标签保留警告色文字。
+
 2026-12-27 · iOS 26+。现有能力按 EIosKit 5.0.0 工作树核对。管理布局为待评审方案，业务迁移和真机验收尚未执行。
 
 完整组件目录与交付标准见 `foundations/apple/Docs/UI_FOUNDATION_PLAN.md`；tokens 和配置遵循 `foundations/apple/Docs/DESIGN_TOKENS.md`、`foundations/apple/Docs/DESIGN_CONFIGURATION.md`。本文件负责 iOS 的平台差异，不重复维护另一份全局 token 表。

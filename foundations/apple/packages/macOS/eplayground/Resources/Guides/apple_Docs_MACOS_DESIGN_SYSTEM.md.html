@@ -1,4 +1,5 @@
 <!doctype html><html lang="zh-Hans"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'"><link rel="stylesheet" href="reader.css"><title>macOS 设计与组件规范</title><main><h1 id="macos-设计与组件规范">macOS 设计与组件规范</h1>
+<p>AppleAppKit 5.3.0 起，警告文字和图标用 <code>theme.colors.warning</code>，鲜橙角标背景用 <code>theme.colors.warningFill</code>，浅底用 <code>theme.colors.warningSurface</code>。<code>EBadge</code> 和 <code>ETag</code> 传 <code>tone: .warning</code> 即可。角标按对比度自动选择黑色或白色数字，标签保留警告色文字。</p>
 <p>适用于工具、效率、文档与创作类 Mac 应用。</p>
 <p>完整组件目录与交付标准见 <code>foundations/apple/Docs/UI_FOUNDATION_PLAN.md</code>；tokens 和配置遵循 <a href="apple_Docs_DESIGN_TOKENS.md.html"><code>foundations/apple/Docs/DESIGN_TOKENS.md</code></a>、<a href="apple_Docs_DESIGN_CONFIGURATION.md.html"><code>foundations/apple/Docs/DESIGN_CONFIGURATION.md</code></a>。本文件负责 Mac 的平台差异，不重复维护另一份全局 token 表。</p>
 <h2 id="平台目标">平台目标</h2>
@@ -83,7 +84,7 @@
 <li>用 <code>EBadge(count:)</code> 包裹主按钮的 Label。角标叠在图标右上角，工具栏始终保留对称间距。计数为零或负数时隐藏角标，保留 EBadge，让图标与相邻按钮保持原位。超过 99 显示 99+，辅助功能读实际计数。独立工具栏项可直接用系统 badge，整组上的系统角标会落到最末一个操作上。</li>
 <li>在 macOS Playground 的「窗口与对话框」打开「预览窗口工具栏」，缩放独立窗口，切换重置按钮，验证角标、更多菜单和收件箱弹层。对照 <a href="https://developer.apple.com/design/human-interface-guidelines/toolbars">Apple 的工具栏指南</a> 和 <a href="https://developer.apple.com/videos/play/wwdc2025/310/">AppKit 系统分组说明</a>。</li>
 </ul>
-<h2 id="mac-组件组合与可选页面模板appleappkit-520">Mac 组件组合与可选页面模板（AppleAppKit 5.2.0）</h2>
+<h2 id="mac-组件组合与可选页面模板appleappkit-530">Mac 组件组合与可选页面模板（AppleAppKit 5.3.0）</h2>
 <p>列宽由主题预设。需要与详情栏共享断点时传 <code>minimumColumnWidth</code>（含内边距）。原图使用 <code>iconStyle: .original</code>，自行指定图像尺寸。<code>ECardItem</code> 的 <code>label</code> 可放状态和地址，独立操作只放 <code>actions</code>。全页状态用 <code>.page(maxContentWidth:)</code>，默认 480 pt。多栏工作区由宿主安排导航和尺寸。应用设置使用独立模态框，工作区内只展示当前对象的属性。</p>
 <p>先按用户任务确定信息层级、导航、列数和主操作。核对项目锁定版本，优先组合该版本的控件和容器。整页模板可选，只有标题、滚动和操作区都适合时才采用。需要独立分栏、固定工具区或不同阅读顺序时，业务层自行布局。示例目录为 <code>foundations/apple/packages/macOS/eplayground/Fixtures/</code>。</p>
 <p>自定义内容读取 <code>@Environment(\.eControlTheme)</code>。卡片和分组取 <code>cardRadius</code>、<code>spacing.cardInset</code>，字段取 <code>fieldRadius</code>，页面取 <code>spacing.pageInset</code>，分区取 <code>spacing.section</code>。已有容器负责的内边距、底色和描边只画一次。独立窗口和 <code>NSHostingView</code> 沿用主窗口的主题与字号偏好。</p>

@@ -1,5 +1,8 @@
 <!doctype html><html lang="zh-Hans"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'"><link rel="stylesheet" href="reader.css"><title>全局设计 Tokens 规范</title><main><h1 id="全局设计-tokens-规范">全局设计 Tokens 规范</h1>
-<p>2026-12-31。下表按 AppleAppKit 5.2.0 的标准主题核对。语义名称用于对照两端角色，实际属性以各平台的 <code>EControlTheme</code> 为准。</p>
+<p>2026-12-31。下表按 AppleAppKit 5.3.0 的标准主题核对。语义名称用于对照两端角色，实际属性以各平台的 <code>EControlTheme</code> 为准。</p>
+<h2 id="警告色appleappkit-530">警告色（AppleAppKit 5.3.0）</h2>
+<p>AppleAppKit 5.3.0 起，警告文字和图标用 <code>theme.colors.warning</code>，鲜橙角标背景用 <code>theme.colors.warningFill</code>，浅底用 <code>theme.colors.warningSurface</code>。<code>EBadge</code> 和 <code>ETag</code> 传 <code>tone: .warning</code> 即可。角标按对比度自动选择黑色或白色数字，标签保留警告色文字。</p>
+<p>在两端 Playground 的角标示例中对照数字角标和图文标签，分别切换浅色、深色及增强对比度。自定义主题应同时检查三种颜色，避免用同一个橙色覆盖所有用途。</p>
 <h2 id="专业版操作appleappkit-520">专业版操作（AppleAppKit 5.2.0）</h2>
 <p>专业版入口使用 <code>EProActionButton</code> 或 <code>.eProLock(_:placement:hint:)</code>。主次按钮分别用 <code>.primary</code>、<code>.inline</code>，列表用 <code>.row</code>，工具卡片用 <code>.tile</code>，纯图标用 <code>.icon</code>。原生菜单使用 <code>EAction(lockedHint:)</code>，受限时传本地化提示，由菜单的唯一图标位显示锁；免费或已解锁时传 <code>nil</code>。业务页面禁止自行叠放、偏移或拼接付费锁。系统权限、密钥库和文件访问错误独立展示。</p>
 <p>权益尚未加载时先等待确认，不提前显示锁或放行。展示和执行使用同一权限判断，免费用户仍能点击查看解锁说明。取消购买丢弃操作，购买成功后只接续仍有效的操作，删除、卸载和恢复默认须保留用户确认。验证明暗外观、长标题、辅助功能、加载中、免费、已购及过期状态。</p>
@@ -58,7 +61,7 @@
 <tbody>
 <tr>
 <td>颜色</td>
-<td>background、surface、elevatedSurface、text.primary/secondary、separator、accent/onAccent、success、warning、danger、selection</td>
+<td>background、surface、elevatedSurface、text.primary/secondary、separator、accent/onAccent、success、warning、warningFill、warningSurface、danger、selection</td>
 <td>UIKit / AppKit 动态语义色各自映射；不能把 separator 当正文色</td>
 </tr>
 <tr>
@@ -166,7 +169,7 @@
 </tr>
 <tr>
 <td>danger / warning / success</td>
-<td>危险色浅色 #C3313E、深色 #FF6C78，警告与成功使用系统动态色，保留原生 role</td>
+<td>危险色浅色 #C3313E、深色 #FF6C78，警告使用文字、填充和浅底三种主题色，成功使用动态色</td>
 <td>危险色不能被 accent 覆盖，状态仍包含文字或必要图标</td>
 </tr>
 <tr>

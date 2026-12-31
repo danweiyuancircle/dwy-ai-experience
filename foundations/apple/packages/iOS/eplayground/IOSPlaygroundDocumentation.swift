@@ -248,6 +248,7 @@ extension IOSPlaygroundComponent {
                 capabilities: [
                     t("Hide non-positive counts and cap the display at 99+ by default.", "非正数自动隐藏，默认超过 99 显示 99+。"),
                     t("VoiceOver keeps the full count.", "辅助功能保留完整数量。"),
+                    t("Warning badges use warningFill with black or white digits chosen for contrast.", "警告角标使用 warningFill 鲜橙底色，按对比度选择黑色或白色数字。"),
                     t("Counts float at the top trailing corner, including in navigation bars.", "内容区和导航栏的数字都悬浮在右上角。"),
                 ],
                 constraints: [
@@ -259,6 +260,7 @@ extension IOSPlaygroundComponent {
                 summary: t("Label a category or status with a non-interactive tag.", "用非交互标签标注分类或状态。"),
                 capabilities: [
                     t("Choose neutral, primary, success, warning or error.", "支持普通、主色、成功、警告和错误五种语义色。"),
+                    t("Warning tags use warning text on warningSurface.", "警告标签使用 warning 文字和 warningSurface 浅底。"),
                     t("Use text alone for categories.", "分类可仅显示文字。"),
                     t("Add a Lucide icon to clarify status.", "可用 Lucide 图标辅助表达状态。"),
                 ],

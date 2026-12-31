@@ -3,7 +3,7 @@
 ID: designkit.mac.management-page
 Module: EMacKit
 Platform: macOS 26.0+
-Package: 5.2.0
+Package: 5.3.0
 
 ## 用途
 浏览设备、应用或模板，统一标题、搜索和筛选布局。
